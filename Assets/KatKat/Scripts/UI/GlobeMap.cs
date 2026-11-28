@@ -164,6 +164,9 @@ namespace KatKat.UI
     public sealed class GlobeRimGraphic : MaskableGraphic
     {
         public float OffY;
+        /// <summary>2026-11-29 (kullanıcı: "birleşme noktasındaki beyazlığı gökyüzüne göre optimize et"): parıltı rengi ve gücü
+        /// o anki gökyüzünün ufuk renginden (TickSkyPalette).</summary>
+        public Color Glow = new Color(0.94f, 0.98f, 1f, 0.8f);
 
         protected override void OnPopulateMesh(VertexHelper vh)
         {
@@ -171,9 +174,9 @@ namespace KatKat.UI
             if (!GlobeWarp.On) return;
             var pts = GlobeWarp.Outline();
             var center = new Vector2(0f, GlobeWarp.Yb - 2000f);
-            var inside = new Color(0.8f, 0.93f, 1f, 0f);
-            var line = new Color(0.94f, 0.98f, 1f, 0.8f);
-            var outer = new Color(0.6f, 0.82f, 1f, 0f);
+            var inside = new Color(Glow.r, Glow.g, Glow.b, 0f);
+            var line = Glow;
+            var outer = new Color(Glow.r, Glow.g, Glow.b, 0f);
             for (int i = 0; i < pts.Count; i++)
             {
                 var a = pts[Mathf.Max(0, i - 1)]; var b = pts[Mathf.Min(pts.Count - 1, i + 1)];
@@ -200,46 +203,84 @@ namespace KatKat.UI
     /// </summary>
     public static class GlobeSpace
     {
-        private static Sprite _sp;
-        public static Sprite Sprite
-        {
-            get
-            {
-                if (_sp) return _sp;
-                const int W = 360, H = 780;
-                var t = new Texture2D(W, H, TextureFormat.RGBA32, false) { name = "GlobeSky", hideFlags = HideFlags.DontSave };
-                var px = new Color[W * H];
-                var top = new Color(0.024f, 0.56f, 1f);   // kullanıcının gökyüzü görselinden ölçüldü (6,143,254)
-                var mid = new Color(0.13f, 0.66f, 0.99f);  // (34,167,253)
-                var low = new Color(0.45f, 0.82f, 1f);     // ufukta açılır (62,186,253 → pus)
-                for (int y = 0; y < H; y++)
-                for (int x = 0; x < W; x++)
-                {
-                    float v = y / (float)H, u = x / (float)W; // v: 0 alt, 1 üst
-                    float k = Mathf.SmoothStep(0f, 1f, v);
-                    Color c = k > 0.5f ? Color.Lerp(mid, top, (k - 0.5f) * 2f) : Color.Lerp(low, mid, k * 2f);
-                    // Güneş ışıması (sağ üst) ve hafif yatay pus dalgalanması.
-                    float dx = u - 0.82f, dy = v - 0.88f;
-                    float sun = Mathf.Exp(-(dx * dx * 6f + dy * dy * 14f));
-                    c = Color.Lerp(c, new Color(0.85f, 0.95f, 1f), sun * 0.25f);
-                    float haze = (Mathf.PerlinNoise(u * 2f + 11f, v * 4f) - 0.5f) * 0.05f;
-                    c += new Color(haze, haze, haze * 0.5f, 0f);
-                    c.a = 1f;
-                    px[y * W + x] = c;
-                }
-                var rnd = new System.Random(4242);
-                for (int s = 0; s < 70; s++) // 2026-11-28 kullanıcı: "yıldızlar daha sönük": yalnız en üstte, çok soluk
-                {
-                    int x = rnd.Next(W), y = H - 1 - rnd.Next(H / 4);
-                    px[y * W + x] = Color.Lerp(px[y * W + x], Color.white, 0.1f + 0.18f * (float)rnd.NextDouble());
-                }
-                t.SetPixels(px);
-                t.wrapMode = TextureWrapMode.Clamp;
-                t.Apply(false, true);
-                return _sp = Sprite.Create(t, new Rect(0, 0, W, H), new Vector2(0.5f, 0.5f), 100f);
-            }
-        }
+        /// <summary>
+        /// 2026-11-29 (kullanıcı: "gökyüzü haritanın konseptine göre renk alsın. Kızıl gezegene göre, marsa göre, uzaya göre ... gerçekçi
+        /// şekilde adapte et"): gezegen sırasına göre gökyüzü paleti (üst, orta, ufuk, güneş ışıması, yıldız yoğunluğu, bulut
+        /// görünürlüğü ve rengi). 0 tepe: gündüz mavisi; 1 ada: tropik camgöbeği; 2 fener: gün batımı; 3 şehir: lavanta alacakaranlık;
+        /// 4 bulut: pastel pembe-mavi; 5 çöl: sıcak pus; 6 mars: tozlu turuncu-kızıl; 7 ay: kara uzay; 8 neon: mor uzay.
+        /// </summary>
+        public struct SkyPal { public Color Top, Mid, Low, Sun; public float SunAmt, Stars, Clouds; public Color CloudTint; }
 
+        public static readonly SkyPal[] Pals =
+        {
+            new SkyPal { Top = new Color(0.024f, 0.56f, 1f), Mid = new Color(0.13f, 0.66f, 0.99f), Low = new Color(0.45f, 0.82f, 1f), Sun = new Color(0.85f, 0.95f, 1f), SunAmt = 0.25f, Stars = 0.25f, Clouds = 1f, CloudTint = Color.white },
+            new SkyPal { Top = new Color(0.02f, 0.50f, 0.92f), Mid = new Color(0.10f, 0.72f, 0.98f), Low = new Color(0.62f, 0.94f, 1f), Sun = new Color(1f, 0.98f, 0.85f), SunAmt = 0.35f, Stars = 0.15f, Clouds = 1f, CloudTint = Color.white },
+            new SkyPal { Top = new Color(0.16f, 0.20f, 0.52f), Mid = new Color(0.78f, 0.42f, 0.50f), Low = new Color(1f, 0.72f, 0.42f), Sun = new Color(1f, 0.85f, 0.55f), SunAmt = 0.6f, Stars = 0.7f, Clouds = 0.9f, CloudTint = new Color(1f, 0.82f, 0.78f) },
+            new SkyPal { Top = new Color(0.26f, 0.30f, 0.72f), Mid = new Color(0.58f, 0.55f, 0.92f), Low = new Color(0.95f, 0.82f, 0.95f), Sun = new Color(1f, 0.9f, 0.95f), SunAmt = 0.35f, Stars = 0.55f, Clouds = 0.9f, CloudTint = new Color(0.95f, 0.9f, 1f) },
+            new SkyPal { Top = new Color(0.38f, 0.55f, 0.98f), Mid = new Color(0.74f, 0.68f, 1f), Low = new Color(1f, 0.84f, 0.94f), Sun = new Color(1f, 0.95f, 0.98f), SunAmt = 0.4f, Stars = 0.3f, Clouds = 1f, CloudTint = new Color(1f, 0.94f, 0.98f) },
+            new SkyPal { Top = new Color(0.12f, 0.46f, 0.88f), Mid = new Color(0.48f, 0.72f, 0.94f), Low = new Color(1f, 0.88f, 0.66f), Sun = new Color(1f, 0.96f, 0.8f), SunAmt = 0.55f, Stars = 0.1f, Clouds = 0.6f, CloudTint = new Color(1f, 0.96f, 0.88f) },
+            new SkyPal { Top = new Color(0.20f, 0.05f, 0.06f), Mid = new Color(0.62f, 0.24f, 0.12f), Low = new Color(0.95f, 0.62f, 0.38f), Sun = new Color(1f, 0.85f, 0.65f), SunAmt = 0.35f, Stars = 0.6f, Clouds = 0f, CloudTint = new Color(1f, 0.75f, 0.6f) },
+            new SkyPal { Top = new Color(0.01f, 0.01f, 0.04f), Mid = new Color(0.03f, 0.04f, 0.11f), Low = new Color(0.13f, 0.16f, 0.28f), Sun = new Color(0.7f, 0.8f, 1f), SunAmt = 0.15f, Stars = 1.6f, Clouds = 0f, CloudTint = Color.white },
+            new SkyPal { Top = new Color(0.04f, 0.01f, 0.10f), Mid = new Color(0.18f, 0.05f, 0.32f), Low = new Color(0.46f, 0.20f, 0.62f), Sun = new Color(0.95f, 0.6f, 1f), SunAmt = 0.3f, Stars = 1.4f, Clouds = 0f, CloudTint = Color.white },
+        };
+
+        private static readonly Sprite[] _skies = new Sprite[Pals.Length];
+        public static Sprite Sprite => Sky(0);
+
+        public static Sprite Sky(int pal)
+        {
+            pal = Mathf.Clamp(pal, 0, Pals.Length - 1);
+            if (_skies[pal]) return _skies[pal];
+            var P = Pals[pal];
+            const int W = 360, H = 780;
+            var t = new Texture2D(W, H, TextureFormat.RGBA32, false) { name = "GlobeSky" + pal, hideFlags = HideFlags.DontSave };
+            var px = new Color[W * H];
+            for (int y = 0; y < H; y++)
+            for (int x = 0; x < W; x++)
+            {
+                float v = y / (float)H, u = x / (float)W; // v: 0 alt, 1 üst
+                float k = Mathf.SmoothStep(0f, 1f, v);
+                Color c = k > 0.5f ? Color.Lerp(P.Mid, P.Top, (k - 0.5f) * 2f) : Color.Lerp(P.Low, P.Mid, k * 2f);
+                float dx = u - 0.82f, dy = v - 0.88f;
+                float sun = Mathf.Exp(-(dx * dx * 6f + dy * dy * 14f));
+                c = Color.Lerp(c, P.Sun, sun * P.SunAmt);
+                // Ufuk ışıması (gün batımı/toz pusu): ufka yakın bant.
+                float hz = Mathf.Exp(-Mathf.Pow((v - 0.3f) / 0.14f, 2f));
+                c = Color.Lerp(c, P.Low, hz * 0.25f);
+                float haze = (Mathf.PerlinNoise(u * 2f + 11f, v * 4f) - 0.5f) * 0.05f;
+                c += new Color(haze, haze, haze * 0.5f, 0f);
+                // Uzayda hafif bulutsu (nebula) lekeleri.
+                if (P.Stars > 1f)
+                {
+                    float neb = Mathf.PerlinNoise(u * 3f + pal, v * 5f + 2f) * Mathf.PerlinNoise(u * 7f + 5f, v * 9f);
+                    c = Color.Lerp(c, P.Sun * 0.5f, Mathf.Clamp01(neb - 0.25f) * 0.35f);
+                }
+                c.a = 1f;
+                px[y * W + x] = c;
+            }
+            var rnd = new System.Random(4242 + pal);
+            int count = Mathf.RoundToInt(160 * P.Stars);
+            for (int s = 0; s < count; s++)
+            {
+                float sx = (float)rnd.NextDouble() * W, sv = (P.Stars > 1f ? 0.25f : 0.5f) + (P.Stars > 1f ? 0.75f : 0.5f) * (float)rnd.NextDouble();
+                float sy = sv * H;
+                float kk = Mathf.Clamp01((sv - 0.4f) / 0.5f);
+                float bright = (0.18f + 0.32f * (float)rnd.NextDouble()) * (0.35f + 0.65f * kk) * (P.Stars > 1f ? 1.8f : 1f);
+                float rad = rnd.NextDouble() < 0.15 ? 1.8f : 1.1f;
+                for (int dy = -3; dy <= 3; dy++)
+                for (int dx = -3; dx <= 3; dx++)
+                {
+                    int x = Mathf.RoundToInt(sx) + dx, y = Mathf.RoundToInt(sy) + dy;
+                    if (x < 0 || y < 0 || x >= W || y >= H) continue;
+                    float d = Mathf.Sqrt((x - sx) * (x - sx) + (y - sy) * (y - sy));
+                    px[y * W + x] = Color.Lerp(px[y * W + x], Color.white, Mathf.Clamp01(bright * Mathf.Exp(-(d * d) / (rad * rad))));
+                }
+            }
+            t.SetPixels(px);
+            t.wrapMode = TextureWrapMode.Clamp;
+            t.Apply(false, true);
+            return _skies[pal] = Sprite.Create(t, new Rect(0, 0, W, H), new Vector2(0.5f, 0.5f), 100f);
+        }
         private static readonly Sprite[] _clouds = new Sprite[4];
 
         private static float Fbm(float x, float y)

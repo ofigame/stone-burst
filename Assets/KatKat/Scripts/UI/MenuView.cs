@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using KatKat.View;
 using UnityEngine;
@@ -873,7 +873,9 @@ namespace KatKat.UI
             int focusRegion = sheet < 0 ? ThemeDefinition.RegionOf(current) : Mathf.Clamp(sheet, 0, regions - 1);
             CurrentSheet = focusRegion;
             Theme = ThemeDefinition.ForLevel(focusRegion * ThemeDefinition.RegionSize);
-            var page = NewPage(Theme.MapSprite);
+            // 2026-11-29 (kullanıcı: "çentiğin arka kısmında gökyüzü değil başka görsel var. üst taraf en üste kadar gökyüzü olsun"):
+            // küre haritada tam ekran zemin (güvenli alanın dışı dahil) gökyüzü.
+            var page = NewPage(GlobeOn ? GlobeSpace.Sprite : Theme.MapSprite);
             FitPageToFullWidth(page);
             var m = _map = new MapState { Total = total, Current = current, Regions = regions, HighestUnlocked = highestUnlocked, IsCompleted = isCompleted };
             if (StarsOf != null) for (int i = 0; i < total; i++) m.StarSum += StarsOf(i);
@@ -911,6 +913,9 @@ namespace KatKat.UI
             _globeSeams.Clear();
             _layerBg = Layer(content, "World");
             _layerSeam = Layer(content, "Seams"); // küre harita: gezegenler arası renk geçişi
+            _globeLife.Clear();
+            _globeSeg = -1;
+            _layerLife = GlobeOn ? Layer(content, "Life") : null; // küre harita: kelebek, su halkası, ışıltı
             m.LayerShadow = Layer(content, "RoadShadow");
             m.LayerEdge = Layer(content, "RoadEdge");
             m.LayerFill = Layer(content, "RoadFill");
@@ -931,7 +936,8 @@ namespace KatKat.UI
             _seenFrontier = current;
             _cloudStart = _clock;
 
-            for (int r = 0; r < regions; r++) RegionSign(signs, r, total);
+            // 2026-11-29 (kullanıcı: "harita içerisindeki dünya harita isminin olduğu çerçeveleri kaldıralım"): küre haritada bölge tabelası yok.
+            if (!GlobeOn) for (int r = 0; r < regions; r++) RegionSign(signs, r, total);
             EndSign(signs, total);
 
             // v10 Mavi Liman: sabit üst kabuk (mor sahne, logo, altın şerit, bölge etiketi, Ayarlar, yıldız kapsülü).
@@ -1190,6 +1196,7 @@ namespace KatKat.UI
             int region = 0;
             for (int r = 0; r < m.Regions; r++) if (SignY(r) <= mid) region = r;
             if (region != m.HeaderRegion) SetHeaderRegion(region);
+            UpdateGlobeHeader();
             ApplyGlobeWarp();
         }
 
@@ -1291,7 +1298,7 @@ namespace KatKat.UI
             if (theme != Theme)
             {
                 // Arka plan geçişi: eski resim üstte sönümlenir (320 ms).
-                if (_bgFade != null && _bg.sprite != null)
+                if (_bgFade != null && _bg.sprite != null && !GlobeOn)
                 {
                     _bgFade.sprite = _bg.sprite;
                     _bgFade.enabled = true;
@@ -1299,7 +1306,7 @@ namespace KatKat.UI
                     _bgFadeT = 0f;
                 }
                 Theme = theme;
-                if (theme.MapSprite != null)
+                if (theme.MapSprite != null && !GlobeOn) // küre haritada zemin hep gökyüzü
                 {
                     _bg.sprite = theme.MapSprite;
                     _bg.enabled = true;
@@ -1353,17 +1360,29 @@ namespace KatKat.UI
             Pos(node.rectTransform, pos, new Vector2(size, size));
             if (area.HasValue)
             {
-                // 2026-11-28 (kullanıcı: "daha kabartılı olsunlar"): altta koyu kalın kenar (kabarık taban), üstte parlak ışık.
-                var baseCol = new Color(tint.r * 0.45f, tint.g * 0.45f, tint.b * 0.45f, 0.95f);
-                var lip = node.gameObject.AddComponent<Shadow>();
-                lip.effectColor = baseCol;
-                lip.effectDistance = new Vector2(0f, -size * 0.09f);
-                var drop = node.gameObject.AddComponent<Shadow>();
-                drop.effectColor = new Color(0f, 0f, 0f, 0.28f);
-                drop.effectDistance = new Vector2(0f, -size * 0.16f);
-                var shine = UiFactory.Image("Shine", node.transform, View.SpecialArt.Glow, new Color(1f, 1f, 1f, unlocked ? 0.6f : 0.45f));
+                // 2026-11-29 (kullanıcı: "bölüm butonlarını 3d yapalım. bu haliyle arkaplanda kayboluyor"): kalın silindir düğme —
+                // zemine düşen yumuşak gölge, koyu yan yüz (daire + gövde bandı), beyaz kenar halkası, renkli üst yüz, üstte parlak ışık.
+                float h3 = size * 0.17f, rimW = size * 1.14f;
+                var sideCol = new Color(tint.r * 0.5f, tint.g * 0.5f, tint.b * 0.5f, 1f);
+                int at = node.transform.GetSiblingIndex();
+                Image Part(string n, Sprite sp, Color c, Vector2 p, Vector2 sz)
+                {
+                    var im = UiFactory.Image(n, content, sp, c);
+                    im.raycastTarget = false;
+                    Pos(im.rectTransform, p, sz);
+                    im.transform.SetSiblingIndex(at++);
+                    return im;
+                }
+                Part("Shadow3D", View.SpecialArt.Glow, new Color(0f, 0f, 0f, 0.42f), pos + new Vector2(0f, -h3 - size * 0.2f), new Vector2(size * 1.5f, size * 0.55f));
+                Part("Side3D", UiArt.Circle, sideCol, pos + new Vector2(0f, -h3), new Vector2(rimW, rimW));
+                Part("Band3D", UiArt.Box, sideCol, pos + new Vector2(0f, -h3 * 0.5f), new Vector2(rimW, h3));
+                Part("Rim3D", UiArt.Circle, Color.white, pos, new Vector2(rimW, rimW));
+                node.transform.SetSiblingIndex(at);
+                // Üst yüz: sol üstte parlak ışık, alt kenarda hafif koyuluk (kubbe hissi).
+                var shine = UiFactory.Image("Shine", node.transform, View.SpecialArt.Glow, new Color(1f, 1f, 1f, unlocked ? 0.7f : 0.5f));
                 shine.raycastTarget = false;
-                UiFactory.Place(shine.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-size * 0.08f, size * 0.2f), new Vector2(size * 0.62f, size * 0.32f));
+                UiFactory.Place(shine.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-size * 0.1f, size * 0.22f), new Vector2(size * 0.66f, size * 0.34f));
+                shine.transform.SetAsFirstSibling();
             }
             if (isCurrent || final)
             {
@@ -1749,7 +1768,7 @@ namespace KatKat.UI
                 SetScroll(next);
                 UpdateMap();
             }
-            if (_bgFade != null && _bgFade.enabled)
+            if (_bgFade != null && _bgFade.enabled && !GlobeOn) // küre haritada geçişi gökyüzü paleti yönetir
             {
                 _bgFadeT += dt / 0.32f;
                 _bgFade.color = new Color(1f, 1f, 1f, 1f - Mathf.Clamp01(_bgFadeT));

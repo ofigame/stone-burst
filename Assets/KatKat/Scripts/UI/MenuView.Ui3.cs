@@ -187,7 +187,11 @@ namespace KatKat.UI
                 UiFactory.Place(img.rectTransform, new Vector2(0.5f, 1f), new Vector2(-418f, cy + 8f), new Vector2(160f, 160f));
                 RegionIconFx.Attach(img, theme.Id); // 2026-11-20: fener ışığı, akan su, salınan palmiye
             }
-            var title = U3Text("RegionName", front, ThemeDefinition.RegionTitle(region), 56, true, Ui3.Ink);
+            // 2026-11-29 (kullanıcı: "üst çubukta haritanın isimlerinide güncelleyelim"): küre haritada ekranın ortasındaki gezegenin adı
+            // ve o gezegen kesitinin bölüm aralığı.
+            string name = ThemeDefinition.RegionTitle(region);
+            if (GlobeHeader(out var gName, out int gSeg, out int gFirst, out int gLast)) { name = gName; region = gSeg; first = gFirst; last = gLast; }
+            var title = U3Text("RegionName", front, name, 56, true, Ui3.Ink);
             UiFactory.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(-100f, cy), new Vector2(400f, 72f));
             FitText(title, 32);
             var sep = UiFactory.Image("Separator", front, UiArt.Box, new Color(Ui3.Divider.r, Ui3.Divider.g, Ui3.Divider.b, 1f));

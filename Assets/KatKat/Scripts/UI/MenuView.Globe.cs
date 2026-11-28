@@ -31,6 +31,8 @@ namespace KatKat.UI
             public Vector2[] Pts;          // karo yerelinde (x merkez 0, y alttan), alttan yukarı
             public float[] Arc;
             public float Len;
+            public int Index;                                  // gezegen sırası (gökyüzü paleti)
+            public Dictionary<char, List<Vector2>> Life;       // w su halkası, f kelebek, s ışıltı (0..1 uv, sol alt köken)
         }
 
         private static GlobePart[] _globe;
@@ -82,8 +84,11 @@ namespace KatKat.UI
                         cur = new GlobePart
                         {
                             Id = f[1], RoadTop = float.Parse(f[2]), RoadBot = float.Parse(f[3]), Top = C(4), Bot = C(7),
-                            Sprite = SpecialArt.V6("globe/g" + parts.Count),
+                            Sprite = SpecialArt.V6("globe/g" + parts.Count), Index = parts.Count,
+                            Life = MapMotion.GlobePoints("g" + parts.Count),
                         };
+                        // Uzay gezegenlerinde yıldızlı zemin su sayılmasın: halka yok.
+                        if (cur.Id == "mars" || cur.Id == "ay" || cur.Id == "neon") cur.Life['w'].Clear();
                         xs.Clear();
                         continue;
                     }
@@ -97,7 +102,20 @@ namespace KatKat.UI
             }
         }
 
-        private static GlobePart GlobeTilePart(int k) => _globe[((k / 2) % _globe.Length + _globe.Length) % _globe.Length];
+        /// <summary>2026-11-29 (kullanıcı: "aynı haritaları art arda 10 tane yapalım"): her gezegen art arda bu kadar karo.</summary>
+        private const int GlobeRepeat = 10;
+
+        /// <summary>
+        /// 2026-11-29 (kullanıcı: "yeşillik-köy-balıkçı-şehir-bulut-uzay-kızıl gezegen-ay bu sırayla olsun"; çöl: "Şehirden sonra"):
+        /// gezegen sırası (dosya sırası g0..g8: tepe, ada, fener, şehir, bulut, çöl, mars, ay, neon).
+        /// </summary>
+        private static readonly int[] GlobeOrder = { 0, 2, 1, 3, 5, 4, 8, 6, 7 };
+
+        private static GlobePart GlobeTilePart(int k)
+        {
+            int n = GlobeOrder.Length;
+            return _globe[GlobeOrder[((k / GlobeRepeat) % n + n) % n]];
+        }
 
         private static Vector2 GlobeAt(GlobePart p, float s)
         {
@@ -153,7 +171,7 @@ namespace KatKat.UI
         private sealed class SkyCloud { public RectTransform T; public float X, Y, Speed; }
         private readonly List<SkyCloud> _skyClouds = new List<SkyCloud>();
 
-        private RectTransform _skyImage;
+        private RectTransform _skyImage, _skyCloudLayer;
 
         /// <summary>
         /// 2026-11-28 (kullanıcı: "bulutları hareketli yap. oldukları yerde hafif hareket etsinler"): gökyüzü görseli yerinde çok
@@ -162,6 +180,8 @@ namespace KatKat.UI
         private void TickSkyClouds()
         {
             if (KatKat.UI.Motion.Reduced) return;
+            TickGlobeLife(_clock);
+            TickSkyPalette();
             if (_skyImage != null)
             {
                 float x = 14f * Mathf.Sin(_clock * 0.21f) + 5f * Mathf.Sin(_clock * 0.53f + 1.3f);
@@ -174,7 +194,9 @@ namespace KatKat.UI
                 float dx = 34f * Mathf.Sin(_clock * 0.31f + ph) + 9f * Mathf.Sin(_clock * 0.83f + ph * 1.7f); // 2026-11-28: "birazdaha hareket"
                 float dy = 9f * Mathf.Sin(_clock * 0.47f + ph * 0.8f);
                 float s = 1f + 0.035f * Mathf.Sin(_clock * 0.39f + ph * 1.3f);
-                c.T.anchoredPosition = new Vector2(c.X + dx, c.Y + dy);
+                // Y: ufuk çizgisinin üstünde (görünüm üstünden ufuk = görünümün %30'u).
+                float hz = _map != null ? _map.ViewH * 0.30f : 576f;
+                c.T.anchoredPosition = new Vector2(c.X + dx, c.Y - hz + dy);
                 float sx = Mathf.Sign(c.T.localScale.x);
                 c.T.localScale = new Vector3(sx * s, s, 1f);
             }
@@ -194,10 +216,7 @@ namespace KatKat.UI
         /// <summary>Görünüm alanının arkasına uzay, önüne atmosfer parıltısı (ShowLevels).</summary>
         private void BuildGlobeFrame(RectTransform viewport)
         {
-            var space = UiFactory.Image("Space", viewport, GlobeSpace.Sprite, Color.white);
-            space.raycastTarget = false;
-            UiFactory.Stretch(space.rectTransform, 0, 0, 0, 0);
-            space.transform.SetSiblingIndex(0);
+            // 2026-11-29: gökyüzü tam ekran sayfa zemininde (MenuView._bg, çentik dahil); görünüm alanı saydam, arkasından görünür.
             _skyClouds.Clear();
             // 2026-11-28 (kullanıcı: gökyüzü görseli "bunu kullan"): üstte kullanıcının bulutlu gökyüzü görseli (docs/varliklar/gorseller/
             // harita/yeni_gokyuzu.png → PremiumV6/globe/sky); görünümün üstünde, ekran genişliğinde (oranı korunur).
@@ -224,19 +243,22 @@ namespace KatKat.UI
             var c0 = SpecialArt.V6("globe/cloud-0"); var c1 = SpecialArt.V6("globe/cloud-1");
             if (c0 != null && c1 != null)
             {
+                // 2026-11-29 (kullanıcı: "bulutlar kısmen haritaya denk gelsin ve üzerinde olsun" → "haritanın içine alma birleşme noktasında azıcık üstüne koy"): bulutlar haritanın önünde; alttakiler
+                // kenarları ufuk çizgisinin ~20 birim üstüne biner, haritanın içine girmez (Y: ufkun üstünde, bulut merkezi).
                 var layer = UiFactory.Rect("SkyClouds", viewport);
                 UiFactory.Stretch(layer, 0, 0, 0, 0);
-                layer.SetSiblingIndex(1);
-                AddSkyCloud(layer, c0, new Vector2(-300f, -410f), 430f, false, 0f);
-                AddSkyCloud(layer, c1, new Vector2(330f, -380f), 280f, false, 1.7f);
-                AddSkyCloud(layer, c1, new Vector2(400f, -540f), 340f, true, 3.1f);
-                AddSkyCloud(layer, c0, new Vector2(-60f, -170f), 240f, true, 4.4f);
-                AddSkyCloud(layer, c1, new Vector2(-470f, -70f), 220f, false, 5.6f);
+                _skyCloudLayer = layer;
+                AddSkyCloud(layer, c0, new Vector2(-330f, 96f), 440f, false, 0f);
+                AddSkyCloud(layer, c1, new Vector2(340f, 62f), 300f, false, 1.7f);
+                AddSkyCloud(layer, c1, new Vector2(70f, 51f), 260f, true, 3.1f);
+                AddSkyCloud(layer, c0, new Vector2(-40f, 250f), 240f, true, 4.4f);
+                AddSkyCloud(layer, c1, new Vector2(-470f, 420f), 220f, false, 5.6f);
             }            var rimRt = UiFactory.Rect("GlobeRim", viewport);
             UiFactory.Stretch(rimRt, 0, 0, 0, 0);
             rimRt.gameObject.AddComponent<CanvasRenderer>();
             _globeRim = rimRt.gameObject.AddComponent<GlobeRimGraphic>();
             _globeRim.raycastTarget = false;
+            if (_skyCloudLayer != null) _skyCloudLayer.SetAsLastSibling(); // bulutlar haritanın ve ufuk parıltısının önünde
         }
 
         private void AddSkyCloud(RectTransform layer, Sprite sp, Vector2 topPos, float w, bool flip, float phase)
@@ -273,7 +295,12 @@ namespace KatKat.UI
                     float tw = sp.texture.width, th = sp.texture.height;
                     g.Uv = new Rect(r0.x / tw, r0.y / th, r0.width / tw, r0.height / th);
                     g.Y0 = k * _globeH; g.H = _globeH; g.W = GlobeW;
+                    // 2026-11-29 (kullanıcı: "harita görsellerindeki su alanlarına hareket ekleyelim bir önceki haritadaki gibi"): su
+                    // dalgalanır ve parlar, yaprak salınır (MapMotion maskesi, tools/map_motion_masks.ps1 -Globe).
+                    var mot = MapMotion.For(sp, "PremiumV6/globe/");
+                    if (mot != null) g.material = mot;
                     _bgTiles[k] = holder.gameObject;
+                    BuildGlobeLife(k, part);
                 }
                 if (k > 0 && !_globeSeams.ContainsKey(k))
                 {
@@ -298,10 +325,219 @@ namespace KatKat.UI
             }
             var drop = new List<int>();
             foreach (var kv in _bgTiles) if (!keep.Contains(kv.Key)) drop.Add(kv.Key);
-            foreach (var k in drop) { UiFactory.Kill(_bgTiles[k]); _bgTiles.Remove(k); }
+            foreach (var k in drop)
+            {
+                UiFactory.Kill(_bgTiles[k]); _bgTiles.Remove(k);
+                if (_globeLife.TryGetValue(k, out var life)) { foreach (var it in life) if (it.T != null) UiFactory.Kill(it.T.gameObject); _globeLife.Remove(k); }
+            }
             drop.Clear();
             foreach (var kv in _globeSeams) if (!keep.Contains(kv.Key)) drop.Add(kv.Key);
             foreach (var k in drop) { UiFactory.Kill(_globeSeams[k]); _globeSeams.Remove(k); }
+        }
+
+        // ---- Canlılık: kelebek, su halkası, kristal/kaya ışıltısı (2026-11-29, kullanıcı: "kelebekleri ve kaya taşlara ışıltı
+        // ekleyelim"). Konumlar karonun 0..1 uv'sinde; her kare küre bükmesiyle yerleşir (GlobeWarp), ufukta söner. ----
+
+        /// <summary>
+        /// Gökyüzü ufuktaki gezegenin paletini alır (GlobeSpace.Pals); iki gezegen arasındaki ek yerine yaklaşırken üst gezegenin
+        /// gökyüzü üstte yumuşakça belirir (sayfa zemini _bg + _bgFade). Bulutlar uzayda kaybolur, gün batımında renk alır.
+        /// </summary>
+        private void TickSkyPalette()
+        {
+            if (_map == null || !GlobeOn || _bg == null) return;
+            float yH = GlobeWarp.Yb + GlobeWarp.R * GlobeWarp.Limb;
+            int k = Mathf.FloorToInt(yH / _globeH);
+            float f = yH / _globeH - k;
+            int pa = GlobeTilePart(k).Index, pb = GlobeTilePart(k + 1).Index;
+            float t = pa == pb ? 0f : Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((f - 0.55f) / 0.45f));
+            var sa = GlobeSpace.Sky(pa);
+            if (_bg.sprite != sa) { _bg.sprite = sa; _bg.enabled = true; _bgFit.aspectRatio = sa.rect.width / sa.rect.height; }
+            if (_bgFade != null)
+            {
+                bool on = t > 0.005f;
+                _bgFade.enabled = on;
+                if (on)
+                {
+                    var sb = GlobeSpace.Sky(pb);
+                    if (_bgFade.sprite != sb) { _bgFade.sprite = sb; _bgFade.GetComponent<AspectRatioFitter>().aspectRatio = sb.rect.width / sb.rect.height; }
+                    _bgFade.color = new Color(1f, 1f, 1f, t);
+                }
+            }
+            var A = GlobeSpace.Pals[pa]; var B = GlobeSpace.Pals[pb];
+            float cl = Mathf.Lerp(A.Clouds, B.Clouds, t);
+            var tint = Color.Lerp(A.CloudTint, B.CloudTint, t); tint.a = cl;
+            if (_globeRim != null)
+            {
+                // Ufuk parıltısı gökyüzünün ufuk renginde; gündüz hafif açık, uzayda sönük.
+                var low = Color.Lerp(A.Low, B.Low, t);
+                float day = Mathf.Lerp(A.Stars > 1f ? 0f : 1f, B.Stars > 1f ? 0f : 1f, t);
+                var glow = Color.Lerp(low, Color.white, 0.25f * day);
+                glow.a = Mathf.Lerp(0.3f, 0.55f, day);
+                if (_globeRim.Glow != glow) { _globeRim.Glow = glow; _globeRim.SetVerticesDirty(); }
+            }
+            foreach (var c in _skyClouds)
+            {
+                if (c.T == null) continue;
+                var img = c.T.GetComponent<Image>();
+                if (img != null) img.color = tint;
+            }
+        }
+
+        private int _globeSeg = -1;
+        private static readonly string[] PlanetNames = { "Yeşil Tepe", "Kayalı Ada", "Fenerli Bahçe", "Küre Şehir", "Bulut Adası", "Kristal Çöl", "Kızıl Gezegen", "Kristal Ay", "Neon Gezegen" };
+
+        /// <summary>
+        /// 2026-11-29 (kullanıcı: "üst çubukta haritanın isimlerinide güncelleyelim"): ekranın ortasındaki gezegen kesiti (aynı gezegenin
+        /// art arda GlobeRepeat karosu): sıra, ad (9 dil, strings.txt planet.N) ve bölüm aralığı.
+        /// </summary>
+        private bool GlobeHeader(out string name, out int seg, out int first, out int last)
+        {
+            name = null; seg = first = last = 0;
+            if (!GlobeOn || _map == null || _globeSeg < 0) return false;
+            seg = _globeSeg;
+            int idx = GlobeTilePart(seg * GlobeRepeat).Index;
+            name = Loc.T("planet." + idx, PlanetNames[idx % PlanetNames.Length]);
+            first = seg * GlobeRepeat * GlobeNodes + 1;
+            last = Mathf.Min(_map.Total, (seg + 1) * GlobeRepeat * GlobeNodes);
+            return true;
+        }
+
+        /// <summary>Ekranın ortasındaki gezegen kesiti değişince başlık kartı yenilenir (UpdateMap).</summary>
+        private void UpdateGlobeHeader()
+        {
+            if (!GlobeOn || _map == null) return;
+            float mid = ScrollY + _map.ViewH * 0.5f;
+            int seg = Mathf.Max(0, Mathf.FloorToInt(mid / _globeH) / GlobeRepeat);
+            if (seg == _globeSeg) return;
+            _globeSeg = seg;
+            SetHeaderRegion(Mathf.Max(0, _map.HeaderRegion));
+        }
+
+        private sealed class LifeItem
+        {
+            public int Kind;            // 0 kelebek, 1 halka, 2 ışıltı
+            public RectTransform T;
+            public Image A, B;          // kelebek kanatları / halka / ışıltı
+            public int K, From, To;
+            public float Phase, Speed;
+            public Vector2 At;
+            public List<Vector2> Pts;
+        }
+
+        private readonly Dictionary<int, List<LifeItem>> _globeLife = new Dictionary<int, List<LifeItem>>();
+        private RectTransform _layerLife;
+        private static readonly Color[] LifeFlyColors = { new Color(1f, 0.78f, 0.25f), new Color(0.55f, 0.8f, 1f), new Color(1f, 0.6f, 0.82f) };
+
+        private void BuildGlobeLife(int k, GlobePart part)
+        {
+            if (_layerLife == null || KatKat.UI.Motion.Reduced || part.Life == null) return;
+            var list = new List<LifeItem>();
+            var rng = new System.Random(k * 7919 + 31);
+            var flowers = part.Life['f'];
+            if (flowers.Count >= 2)
+                for (int i = 0; i < 2; i++)
+                {
+                    var root = UiFactory.Rect("Kelebek", _layerLife);
+                    root.anchorMin = root.anchorMax = new Vector2(0.5f, 0f);
+                    root.sizeDelta = Vector2.one;
+                    var col = LifeFlyColors[(k + i) % LifeFlyColors.Length];
+                    Image W(bool left)
+                    {
+                        var img = UiFactory.Image(left ? "Sol" : "Sag", root, MapMotion.Wing(), col);
+                        img.raycastTarget = false;
+                        img.rectTransform.pivot = new Vector2(0f, 0.5f);
+                        img.rectTransform.sizeDelta = new Vector2(34f, 50f);
+                        img.rectTransform.anchoredPosition = Vector2.zero;
+                        return img;
+                    }
+                    var l = W(true); var r = W(false);
+                    var body = UiFactory.Image("Govde", root, View.SpecialArt.Disc, new Color(0.25f, 0.18f, 0.12f));
+                    body.raycastTarget = false;
+                    body.rectTransform.sizeDelta = new Vector2(9f, 34f);
+                    list.Add(new LifeItem { Kind = 0, T = root, A = l, B = r, K = k, Pts = flowers, From = rng.Next(flowers.Count),
+                        Phase = (float)rng.NextDouble() * 10f, Speed = 0.8f + 0.4f * (float)rng.NextDouble() });
+                }
+            var water = part.Life['w'];
+            for (int i = 0; i < Mathf.Min(4, water.Count); i++)
+            {
+                var img = UiFactory.Image("Halka", _layerLife, View.FxKit.Ring, new Color(1f, 1f, 1f, 0f));
+                img.raycastTarget = false;
+                img.rectTransform.anchorMin = img.rectTransform.anchorMax = new Vector2(0.5f, 0f);
+                list.Add(new LifeItem { Kind = 1, T = img.rectTransform, A = img, K = k, At = water[(i * 3 + k) % water.Count],
+                    Phase = (float)rng.NextDouble() * 6f, Speed = 3.2f + 1.6f * (float)rng.NextDouble() });
+            }
+            var spark = part.Life['s'];
+            for (int i = 0; i < Mathf.Min(7, spark.Count); i++)
+            {
+                var img = UiFactory.Image("Isilti", _layerLife, View.FxKit.Star, new Color(1f, 1f, 1f, 0f));
+                img.raycastTarget = false;
+                img.rectTransform.anchorMin = img.rectTransform.anchorMax = new Vector2(0.5f, 0f);
+                list.Add(new LifeItem { Kind = 2, T = img.rectTransform, A = img, K = k, At = spark[(i * 2 + k) % spark.Count],
+                    Phase = (float)rng.NextDouble() * 6f, Speed = 2.2f + 1.6f * (float)rng.NextDouble() });
+            }
+            _globeLife[k] = list;
+        }
+
+        private Vector2 LifePos(int k, Vector2 uv) => new Vector2((uv.x - 0.5f) * GlobeW, (k + uv.y) * _globeH);
+
+        private static void LifePlace(RectTransform t, Vector2 p, float rot)
+        {
+            if (!GlobeWarp.On) { t.anchoredPosition = p; t.localScale = Vector3.one; t.localEulerAngles = new Vector3(0f, 0f, rot); return; }
+            var q = GlobeWarp.Map(p, out float s);
+            t.anchoredPosition = q;
+            t.localScale = new Vector3(s, s, 1f);
+            t.localEulerAngles = new Vector3(0f, 0f, rot);
+        }
+
+        private void TickGlobeLife(float t)
+        {
+            foreach (var kv in _globeLife)
+            foreach (var it in kv.Value)
+            {
+                if (it.T == null) continue;
+                if (it.Kind == 0)
+                {
+                    // 6 sn döngü: 4,2 sn çiçekten çiçeğe kavisli uçuş, 1,8 sn konup kanat açıp kapama (eski harita gibi).
+                    float cyc = 6f / it.Speed, tt = t + it.Phase * cyc;
+                    int n = Mathf.FloorToInt(tt / cyc);
+                    float u = tt / cyc - n;
+                    int a = (it.From + n * 3) % it.Pts.Count, b = (it.From + n * 3 + 1) % it.Pts.Count;
+                    var pa = LifePos(it.K, it.Pts[a]); var pb = LifePos(it.K, it.Pts[b]);
+                    float e = Mathf.Clamp01(u / 0.7f); e = e * e * (3f - 2f * e);
+                    var pos = Vector2.Lerp(pa, pb, e) + new Vector2(Mathf.Sin(tt * 2.1f) * 13f, Mathf.Sin(e * Mathf.PI) * 65f + Mathf.Sin(tt * 3.3f) * 9f);
+                    bool rest = u >= 0.7f;
+                    float hz = rest ? 1.1f : 7.5f;
+                    float open = rest ? 0.55f + 0.45f * Mathf.Abs(Mathf.Sin(tt * hz * Mathf.PI)) : 0.2f + 0.8f * Mathf.Abs(Mathf.Sin(tt * hz * Mathf.PI));
+                    it.A.rectTransform.localScale = new Vector3(-open, 1f, 1f);
+                    it.B.rectTransform.localScale = new Vector3(open, 1f, 1f);
+                    float dir = pb.x >= pa.x ? -1f : 1f;
+                    LifePlace(it.T, pos, rest ? Mathf.Sin(tt * 0.8f) * 6f : dir * 14f + Mathf.Sin(tt * 4f) * 6f);
+                    float al = GlobeWarp.On ? GlobeWarp.Alpha(pos) : 1f;
+                    var c = it.A.color; c.a = al; it.A.color = c; it.B.color = c;
+                }
+                else if (it.Kind == 1)
+                {
+                    float x = Mathf.Repeat(t / it.Speed + it.Phase, 1f);
+                    var p = LifePos(it.K, it.At);
+                    LifePlace(it.T, p, 0f);
+                    float sz = 22f + 76f * x;
+                    it.T.sizeDelta = new Vector2(sz, sz * 0.45f);
+                    float al = GlobeWarp.On ? GlobeWarp.Alpha(p) : 1f;
+                    it.A.color = new Color(1f, 1f, 1f, 0.55f * (1f - x) * Mathf.Clamp01(x * 6f) * al);
+                }
+                else
+                {
+                    // Işıltı: kısa parlayıp söner, dönerek büyür (kristal/kaya üstünde).
+                    float x = Mathf.Repeat(t / it.Speed + it.Phase, 1f);
+                    float pulse = x < 0.35f ? Mathf.Sin(x / 0.35f * Mathf.PI) : 0f;
+                    var p = LifePos(it.K, it.At);
+                    LifePlace(it.T, p, x * 90f);
+                    float sz = 26f + 30f * pulse;
+                    it.T.sizeDelta = new Vector2(sz, sz);
+                    float al = GlobeWarp.On ? GlobeWarp.Alpha(p) : 1f;
+                    it.A.color = new Color(1f, 1f, 0.95f, 0.95f * pulse * al);
+                }
+            }
         }
 
         /// <summary>Karonun bölüm çizgisi: karodaki ilk bölümden son bölüme yol orta çizgisi boyunca (köprüye girmez).</summary>
@@ -346,7 +582,7 @@ namespace KatKat.UI
         {
             if (!GlobeOn) return null;
             int k = index / GlobeNodes;
-            return GlobeNodeColors[((k / 2) % _globe.Length + _globe.Length) % _globe.Length % GlobeNodeColors.Length];
+            return GlobeNodeColors[GlobeTilePart(k).Index % GlobeNodeColors.Length];
         }
 
         /// <summary>Bükmeyi uygular: karolar, ek yerleri, çizgiler yeniden örülür; düğüm, maskot ve tabelalar yer ve boy alır.</summary>
@@ -355,6 +591,9 @@ namespace KatKat.UI
             var m = _map;
             if (m == null || !GlobeOn) return;
             GlobeParams();
+            TickSkyPalette();
+            TickGlobeLife(_clock);
+            TickSkyClouds(); // bulutlar ufka göre yerleşir (ilk karede de)
             foreach (var go in _bgTiles.Values) if (go != null) { var g = go.GetComponent<Graphic>(); if (g != null) g.SetVerticesDirty(); }
             foreach (var go in _globeSeams.Values) if (go != null) foreach (var g in go.GetComponentsInChildren<Graphic>()) g.SetVerticesDirty();
             foreach (var arr in m.Chunks.Values)

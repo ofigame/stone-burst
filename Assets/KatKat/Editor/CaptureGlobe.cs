@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -24,7 +24,7 @@ namespace KatKat.EditorTools
         {
             Directory.CreateDirectory(Path.Combine(PeelCapture.OutDir, "../globe"));
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            foreach (int p in new[] { 12, 25, 40, 70, 130, 250, 600 })
+            foreach (int p in new[] { 30, 68, 100, 170, 240, 310, 380, 450, 520, 590 })
                 GameCapture.ShotPublic($"../globe/harita_{p:000}.png", 1080, 1920, gc => { CaptureV13Pages.Progress(gc, p); gc.ShowLevels(); });
             Debug.Log("[KatKat] küre harita yakalamaları tamam");
         }

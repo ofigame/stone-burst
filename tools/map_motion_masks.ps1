@@ -1,10 +1,12 @@
-# Yolculuk haritası hareket maskeleri (2026-11-19; kullanıcı: "yolculuk görselimizdeki su ağaç çicek gibi objelere hareket
+﻿# Yolculuk haritası hareket maskeleri (2026-11-19; kullanıcı: "yolculuk görselimizdeki su ağaç çicek gibi objelere hareket
 # katabilir miyiz" → "evet bahçeden başla"). Her şerit parçası için yarım çözünürlüklü maske:
 #   R = su (dalga + parıltı + akış), G = yaprak/ağaç/ot (rüzgârda salınım), B = çiçek (küçük salınım).
 # Çıktı: Assets/KatKat/Resources/PremiumV6/map/<ad>-motion.png ve <ad>-motion.txt (su ve çiçek noktaları: kelebek/halka),
 # kontrol görselleri Logs/map_motion/<ad>-check.jpg.
 # Kullanım: powershell -ExecutionPolicy Bypass -File tools/map_motion_masks.ps1 [-Names garden-0,garden-1,garden-2]
-param([string[]]$Names = @("garden-0", "garden-1", "garden-2", "coast-0", "coast-1", "coast-2", "desert-0", "desert-1", "desert-2"))
+param([string[]]$Names = @("garden-0", "garden-1", "garden-2", "coast-0", "coast-1", "coast-2", "desert-0", "desert-1", "desert-2"), [switch]$Globe)
+# -Globe (2026-11-29, küre harita g0..g8): çiçek kanalı kapalı (kristaller pembe-mor), kelebek noktaları yeşil alandan ("f"),
+# kristal/kaya ışıltı noktaları ("s"); köprü bandı daha geniş. Kullanım: -Globe (adlar g0..g8, klasör PremiumV6/globe).
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $mapDir = Join-Path $root 'Assets\KatKat\Resources\PremiumV6\map'
@@ -50,7 +52,7 @@ public static class MapMotionMask
         return o;
     }
 
-    public static string Build(string src, string outPng, string outTxt, string check, bool yellowFlowers)
+    public static string Build(string src, string outPng, string outTxt, string check, bool yellowFlowers, bool globe)
     {
         int W, H; byte[] px;
         using (var bmp = new Bitmap(src))
@@ -100,7 +102,8 @@ public static class MapMotionMask
         for (int y = 0; y < h; y++) for (int x = 0; x < w; x++)
         {
             float fy = y / (float)h, fx = x / (float)w;
-            if ((fy < 0.075f || fy > 0.925f) && fx > 0.3f && fx < 0.7f) { int k = y * w + x; leaf[k] = 0; flower[k] = 0; }
+            float lo = globe ? 0.1f : 0.075f, hi = globe ? 0.88f : 0.925f;
+            if ((fy < lo || fy > hi) && fx > 0.3f && fx < 0.7f) { int k = y * w + x; leaf[k] = 0; flower[k] = 0; water[k] = 0; }
         }
         // Yolun kenar çizgisi yaprak sayılmasın: bej yolun 7 px yakınında yaprak yok.
         var path = new float[w * h];
@@ -111,6 +114,7 @@ public static class MapMotionMask
         leaf = Box(leaf, w, h, 4);
         for (int k = 0; k < leaf.Length; k++) leaf[k] = Ss(0.38f, 0.62f, leaf[k]);
         // Yoğun çiçek kümeleri (çiçekli ağaç tacı, lavanta tarhı) ağaç gibi salınsın: yaprak kanalına geçer.
+        if (globe) for (int k = 0; k < flower.Length; k++) flower[k] = 0f; // küre: mor/kızıl/sarı zeminler çiçek sayılmasın
         var dense = Box(flower, w, h, 10);
         for (int k = 0; k < flower.Length; k++) { float d = Ss(0.35f, 0.55f, dense[k]); leaf[k] = Math.Max(leaf[k], flower[k] * d); flower[k] *= 1 - d; }
         water = Box(water, w, h, 2); leaf = Box(leaf, w, h, 2); flower = Box(flower, w, h, 2);
@@ -131,13 +135,32 @@ public static class MapMotionMask
         // Noktalar (0..1, sol alt köken — Unity uv): su halkaları ve kelebeklerin uğradığı çiçekler.
         var sb = new StringBuilder();
         var rng = new Random(src.Length);
-        int nw = 0, nf = 0;
-        for (int tries = 0; tries < 20000 && (nw < 14 || nf < 14); tries++)
+        int nw = 0, nf = 0, ns = 0;
+        // Küre: kristal (doygun mor/pembe/camgöbeği, parlak) ve kaya (gri, dokulu) ışıltı noktaları; kelebek için yeşil alan.
+        var gem = new float[w * h]; var green2 = new float[w * h]; var rock = new float[w * h];
+        if (globe)
+        {
+            for (int k = 0; k < gem.Length; k++)
+            {
+                float hh = hue[k], ss = sat[k], vv = val[k];
+                bool purple = hh > 0.72f && hh < 0.97f, cyan = hh > 0.48f && hh < 0.6f;
+                gem[k] = (purple && ss > 0.45f && vv > 0.6f) || (cyan && ss > 0.45f && vv > 0.9f && water[k] < 0.3f) ? 1f : 0f;
+                green2[k] = hh > 0.17f && hh < 0.4f && ss > 0.45f && vv > 0.45f ? 1f : 0f;
+                float var = Math.Max(0f, m2[k] - m1[k] * m1[k]);
+                rock[k] = ss < 0.25f && vv > 0.35f && vv < 0.85f && var > 0.004f ? 1f : 0f;
+            }
+            gem = Box(gem, w, h, 3); green2 = Box(green2, w, h, 12); rock = Box(rock, w, h, 4);
+            for (int k = 0; k < flower.Length; k++) flower[k] = 0f; // kristaller kıpırdamasın
+        }
+        for (int tries = 0; tries < 40000 && (nw < 14 || nf < 14 || (globe && ns < 16)); tries++)
         {
             int x = rng.Next(w), y = rng.Next(h), k = y * w + x;
+            if (globe && (y < h * 0.1f || y > h * 0.88f)) continue;
             string uv = (x / (float)w).ToString("0.0000", CultureInfo.InvariantCulture) + " " + (1f - y / (float)h).ToString("0.0000", CultureInfo.InvariantCulture);
             if (nw < 14 && water[k] > 0.9f && y > h * 0.1f && y < h * 0.9f) { sb.AppendLine("w " + uv); nw++; }
-            else if (nf < 14 && flower[k] > 0.7f) { sb.AppendLine("f " + uv); nf++; }
+            else if (!globe && nf < 14 && flower[k] > 0.7f) { sb.AppendLine("f " + uv); nf++; }
+            else if (globe && nf < 10 && green2[k] > 0.97f) { sb.AppendLine("f " + uv); nf++; }
+            else if (globe && ns < 16 && (gem[k] > 0.55f || (ns < 8 && rock[k] > 0.6f))) { sb.AppendLine("s " + uv); ns++; }
         }
         File.WriteAllText(outTxt, sb.ToString());
         // Kontrol: görselin üstüne maske renkleri (su mavi, yaprak yeşil, çiçek pembe).
@@ -161,12 +184,13 @@ public static class MapMotionMask
             Marshal.Copy(cb, 0, d.Scan0, cb.Length); c.UnlockBits(d);
             c.Save(check, ImageFormat.Jpeg);
         }
-        return string.Format("{0}: {1}x{2}, su noktası {3}, çiçek noktası {4}", Path.GetFileName(src), w, h, nw, nf);
+        return string.Format("{0}: {1}x{2}, su noktası {3}, çiçek/kelebek noktası {4}, ışıltı {5}", Path.GetFileName(src), w, h, nw, nf, ns);
     }
 }
 '@
 
+if ($Globe) { $mapDir = Join-Path $root 'Assets\KatKat\Resources\PremiumV6\globe'; if ($PSBoundParameters.Keys -notcontains 'Names') { $Names = 0..8 | % { "g$_" } } }
 foreach ($n in ($Names -join "," -split ",")) {
     $src = Join-Path $mapDir "$n.png"
-    [MapMotionMask]::Build($src, (Join-Path $mapDir "$n-motion.png"), (Join-Path $mapDir "$n-motion.txt"), (Join-Path $logDir "$n-check.jpg"), -not $n.StartsWith("desert"))
+    [MapMotionMask]::Build($src, (Join-Path $mapDir "$n-motion.png"), (Join-Path $mapDir "$n-motion.txt"), (Join-Path $logDir "$n-check.jpg"), -not $n.StartsWith("desert"), [bool]$Globe)
 }

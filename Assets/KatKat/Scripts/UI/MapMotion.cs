@@ -25,10 +25,10 @@ namespace KatKat.UI
         public static bool Enabled = true;
 
         /// <summary>Parçanın hareket malzemesi; maske/shader yoksa ya da hareket kapalıysa null (düz çizim).</summary>
-        public static Material For(Sprite part)
+        public static Material For(Sprite part, string folder = "PremiumV6/map/")
         {
             if (!Enabled || Motion.Reduced || part == null) return null;
-            if (_mats.TryGetValue(part.name, out var m)) return m;
+            if (_mats.TryGetValue(folder + part.name, out var m)) return m;
             if (!_shaderTried)
             {
                 _shaderTried = true;
@@ -38,14 +38,31 @@ namespace KatKat.UI
                 if (_shader != null && !_shader.isSupported) _shader = null;
             }
             Texture2D mask = null;
-            if (_shader != null) mask = KatKat.View.Res.Load<Texture2D>("PremiumV6/map/" + part.name + "-motion");
+            if (_shader != null) mask = KatKat.View.Res.Load<Texture2D>(folder + part.name + "-motion");
             if (mask != null)
             {
                 m = new Material(_shader) { name = "MapMotion_" + part.name, hideFlags = HideFlags.DontSave };
                 m.SetTexture("_Motion", mask);
             }
-            _mats[part.name] = m;
+            _mats[folder + part.name] = m;
             return m;
+        }
+
+        /// <summary>
+        /// 2026-11-29 küre harita: parçanın noktaları (0..1 uv, sol alt köken): w su halkası, f kelebek, s ışıltı (kristal/kaya).
+        /// </summary>
+        public static Dictionary<char, List<Vector2>> GlobePoints(string name)
+        {
+            var d = new Dictionary<char, List<Vector2>> { ['w'] = new List<Vector2>(), ['f'] = new List<Vector2>(), ['s'] = new List<Vector2>() };
+            var ta = KatKat.View.Res.Load<TextAsset>("PremiumV6/globe/" + name + "-motion");
+            if (ta == null) return d;
+            foreach (var line in ta.text.Split('\n'))
+            {
+                var s = line.Trim().Split(' ');
+                if (s.Length < 3 || !d.ContainsKey(s[0][0])) continue;
+                d[s[0][0]].Add(new Vector2(float.Parse(s[1], CultureInfo.InvariantCulture), float.Parse(s[2], CultureInfo.InvariantCulture)));
+            }
+            return d;
         }
 
         /// <summary>Kelebek ve su halkaları: karonun dünya dikdörtgeninin çocuğu olarak kurulur.</summary>

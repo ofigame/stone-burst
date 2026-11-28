@@ -37,6 +37,15 @@ region.6	İnci Sahili	Pearl Beach	Playa de Perlas	شاطئ اللؤلؤ	Perlenst
 region.7	Gül Vadisi	Rose Valley	Valle de Rosas	وادي الورود	Rosental	Valle delle Rose	Vallée des Roses	ローズバレー	장미 계곡
 region.8	Altın Kumlar	Golden Sands	Arenas Doradas	الرمال الذهبية	Goldsand	Sabbie d'Oro	Sables Dorés	ゴールデンサンド	황금 모래
 region.9	Martı Limanı	Gull Harbour	Puerto Gaviota	ميناء النورس	Möwenhafen	Porto dei Gabbiani	Port des Mouettes	カモメハーバー	갈매기 항구
+planet.0	Yeşil Tepe	Green Hill	Colina Verde	التل الأخضر	Grüner Hügel	Collina Verde	Colline Verte	グリーンヒル	초록 언덕
+planet.1	Kayalı Ada	Rocky Isle	Isla Rocosa	الجزيرة الصخرية	Felseninsel	Isola Rocciosa	Île Rocheuse	ロッキー島	바위 섬
+planet.2	Fenerli Bahçe	Lantern Garden	Jardín de Faroles	حديقة الفوانيس	Laternengarten	Giardino delle Lanterne	Jardin des Lanternes	ランタンガーデン	등불 정원
+planet.3	Küre Şehir	Globe City	Ciudad Esfera	مدينة الكرة	Kugelstadt	Città Sfera	Cité Sphère	グローブシティ	구슬 도시
+planet.4	Bulut Adası	Cloud Isle	Isla de Nubes	جزيرة السحاب	Wolkeninsel	Isola delle Nuvole	Île des Nuages	雲の島	구름 섬
+planet.5	Kristal Çöl	Crystal Desert	Desierto de Cristal	صحراء الكريستال	Kristallwüste	Deserto di Cristallo	Désert de Cristal	クリスタル砂漠	수정 사막
+planet.6	Kızıl Gezegen	Red Planet	Planeta Rojo	الكوكب الأحمر	Roter Planet	Pianeta Rosso	Planète Rouge	赤い惑星	붉은 행성
+planet.7	Kristal Ay	Crystal Moon	Luna de Cristal	قمر الكريستال	Kristallmond	Luna di Cristallo	Lune de Cristal	クリスタルムーン	수정 달
+planet.8	Neon Gezegen	Neon Planet	Planeta Neón	كوكب النيون	Neonplanet	Pianeta Neon	Planète Néon	ネオンプラネット	네온 행성
 color.coral	mercan	coral	coral	مرجاني	korallrote	corallo	corail	コーラル	산호색
 color.blue	turkuaz	turquoise	turquesa	فيروزي	türkise	turchese	turquoise	ターコイズ	청록색
 color.yellow	inci	pearl	perla	لؤلؤي	perlweiße	perla	perle	パール	진주색
