@@ -29,8 +29,14 @@ namespace KatKat.EditorTools
         {
             Directory.CreateDirectory(Path.Combine(PeelCapture.OutDir, "su"));
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            Shot("01_ilk_damlalar", 0, gc => { });
-            Shot("02_derin_kuyular", 1, gc => { });
+            // 2026-11-28: deneme bölümlerinde su hedefi kalmadı; gerçek su bölümleri (katalog 19, 115).
+            Lvl("01_sulu_taslar_019", 19, gc => { });
+            Lvl("02_sulu_taslar_115", 115, gc => { });
+            Lvl("03_akis_015", 19, gc => { Fill(gc, 0.3f); Pour(gc); gc.Board.AdvanceWater(0.15f); });
+            Lvl("03_akis_030", 19, gc => { Fill(gc, 0.3f); Pour(gc); gc.Board.AdvanceWater(0.3f); });
+            Lvl("03_akis_045", 19, gc => { Fill(gc, 0.3f); Pour(gc); gc.Board.AdvanceWater(0.45f); });
+            Lvl("03_akis_070", 19, gc => { Fill(gc, 0.3f); Pour(gc); gc.Board.AdvanceWater(0.7f); });
+            if (Environment.GetEnvironmentVariable("KATKAT_SU_KISA") == "1") { Debug.Log("[KatKat] su yakalamaları (kısa) tamam"); return; }
             Shot("03_damlalar_ucuyor", 0, gc => { TapWaterGroup(gc); Run(gc, 900f); });
             Shot("04_tepsi_yarim", 1, gc => { Fill(gc, 0.45f); });
             Shot("05_tepsi_neredeyse_dolu", 2, gc => { Fill(gc, 0.85f); });
@@ -50,6 +56,19 @@ namespace KatKat.EditorTools
             Shot("07_su_ve_renk", 7, gc => { });
             Shot("08_patron", 9, gc => { });
             Debug.Log("[KatKat] su yakalamaları tamam → " + Path.Combine(PeelCapture.OutDir, "su"));
+        }
+
+        private static void Lvl(string name, int level, Action<GameController> act)
+        {
+            GameCapture.ShotPublic($"su/{name}.png", W, H, gc =>
+            {
+                gc.StartLevel(level - 1);
+                gc.Hud.HideRuleCard(false);
+                act(gc);
+                UnityEngine.Canvas.ForceUpdateCanvases();
+                gc.Board.AdvanceWater(0.02f);
+                gc.Hud.AdvanceWaterBar(0.04f);
+            });
         }
 
         private static void Shot(string name, int lab, Action<GameController> act)

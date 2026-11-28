@@ -1,0 +1,310 @@
+﻿using UnityEngine;
+using UnityEngine.UI;
+
+namespace KatKat.UI
+{
+    /// <summary>
+    /// Küre harita bükmesi (2026-11-28, kullanıcı: "küre gibi çeviriyormuşum gibi"; "alt kısım küre olmayacak üst kısım küre olacak.
+    /// alt kısım normal görünecek"; "incelterek küre görüntüsü verme. sağdan soldan tam ekran olsun görsel. Üstten %15 boşluk ver
+    /// o boşlukta gökyüzü ve bulutlar olsun").
+    /// <para>Sınır satırının (<see cref="Yb"/>) altı düz; üstünde yüzey yalnız dikeyde R yarıçaplı kürenin üstünden kıvrılıp
+    /// bakandan uzaklaşır (θ = (y − Yb)/R, perspektifle kısalır); θ = 90° ufuk: düz, tam genişlik. Ufkun arkası görünmez; üstünde
+    /// gökyüzü ve bulutlar (MenuView.Globe).</para>
+    /// </summary>
+    public static class GlobeWarp
+    {
+        public static bool On;
+        public static float Yb, R = 1000f, Dist = 3f;
+        public const float Limb = Mathf.PI * 0.5f;
+
+        /// <summary>Parçaların yarı genişliği (yanlar daralmaz: tam ekran).</summary>
+        public static float HalfWidthToLimb => 560f;
+
+        /// <summary>
+        /// Bükülmüş konum (içerik uzayı); <paramref name="vis"/> görünürlük (0 ufkun arkası). 2026-11-28 (kullanıcı: "o kısmı
+        /// incelterek küre görüntüsü verme. sağdan soldan tam ekran olsun görsel"): x değişmez; yalnız dikeyde sınırın üstü
+        /// R yarıçaplı kürenin üstünden ufka kıvrılır (perspektifle kısalır), ufuk düz ve tam genişlikte.
+        /// </summary>
+        private static Vector2 Bend(Vector2 p, out float vis)
+        {
+            vis = 1f;
+            float d = p.y - Yb;
+            if (d <= 0f) return p;
+            float th = Mathf.Min(d / R, Limb + 0.25f);
+            float y = R * Mathf.Sin(th), z = -R * (1f - Mathf.Cos(th));
+            float q = Dist * R / (Dist * R - z);
+            // 2026-11-28 (kullanıcı: "o geçişi bulutla kapatma geçişteki çizgiyi yok et"): yüzey ufka yaklaşırken yumuşakça
+            // saydamlaşır, gökyüzünün ufuk pusuna erir (keskin kenar yok).
+            float f = Mathf.Clamp01((Limb - th) / 0.5f);
+            vis = f * f * (3f - 2f * f);
+            return new Vector2(p.x, Yb + y * q);
+        }
+
+        /// <summary>Ufkun görünümdeki yüksekliği (sınırın üstünde).</summary>
+        public static float HorizonAbove => R * Dist / (Dist + 1f);
+        public static Vector2 Map(Vector2 p) => Bend(p, out _);
+
+        /// <summary>Konum ve yerel ölçek (alan çarpanının karekökü); arkadaysa ölçek 0.</summary>
+        public static Vector2 Map(Vector2 p, out float s)
+        {
+            var o = Bend(p, out float vis);
+            if (vis <= 0f) { s = 0f; return o; }
+            const float e = 4f;
+            var a = Bend(p + new Vector2(e, 0f), out _) - o;
+            var b = Bend(p + new Vector2(0f, e), out _) - o;
+            s = Mathf.Sqrt(Mathf.Abs(a.x * b.y - a.y * b.x)) / e * Mathf.Clamp01(vis * 1.5f);
+            return o;
+        }
+
+        public static float Alpha(Vector2 p) { Bend(p, out float v); return v; }
+
+        /// <summary>Aydınlık: düz kısım tam; ufka doğru hafif kararır.</summary>
+        public static float Light(Vector2 p)
+        {
+            float d = p.y - Yb;
+            if (d <= 0f) return 1f;
+            float th = Mathf.Min(d / R, Limb);
+            return Mathf.Clamp01(1f - 0.35f * (1f - Mathf.Cos(th)));
+        }
+
+        /// <summary>Ufuk çizgisi (içerik uzayı): tam genişlikte.</summary>
+        public static System.Collections.Generic.List<Vector2> Outline()
+        {
+            var pts = new System.Collections.Generic.List<Vector2>();
+            for (int i = 0; i <= 24; i++) pts.Add(new Vector2(Mathf.Lerp(-640f, 640f, i / 24f), Yb + HorizonAbove));
+            return pts;
+        }
+    }
+    /// <summary>Bir gezegen parçası: dokulu ızgara ağı, her köşe küreye sarılır, gölgelenir; arka yüz saydam.</summary>
+    [RequireComponent(typeof(CanvasRenderer))]
+    public sealed class GlobeTileGraphic : MaskableGraphic
+    {
+        public Texture Tex;
+        public Rect Uv = new Rect(0, 0, 1, 1);
+        /// <summary>İçerikte alt kenar y, yükseklik, genişlik.</summary>
+        public float Y0, H, W = 1080f;
+        private const int Cols = 24, Rows = 56;
+
+        public override Texture mainTexture => Tex != null ? Tex : s_WhiteTexture;
+
+        protected override void OnPopulateMesh(VertexHelper vh)
+        {
+            vh.Clear();
+            // Küre açıkken yanlar kürenin kenarına kadar ayna gibi uzatılır (resmin kenar şeridi yansır).
+            float half = GlobeWarp.On ? Mathf.Max(W * 0.5f, GlobeWarp.HalfWidthToLimb + 20f) : W * 0.5f;
+            for (int r = 0; r <= Rows; r++)
+            for (int c = 0; c <= Cols; c++)
+            {
+                float v = r / (float)Rows;
+                float x = -half + 2f * half * c / Cols;
+                float f = (x + W * 0.5f) / W;
+                float u = f < 0f ? -f : f > 1f ? 2f - f : f;
+                var p = new Vector2(x, Y0 + H * v);
+                float l = 1f, a = 1f;
+                if (GlobeWarp.On) { l = GlobeWarp.Light(p); a = GlobeWarp.Alpha(p); p = GlobeWarp.Map(p); }
+                vh.AddVert(p, new Color(l, l, l, a), new Vector2(Uv.x + Uv.width * u, Uv.y + Uv.height * v));
+                if (r > 0 && c > 0)
+                {
+                    int i = r * (Cols + 1) + c;
+                    vh.AddTriangle(i - Cols - 2, i - 1, i);
+                    vh.AddTriangle(i - Cols - 2, i, i - Cols - 1);
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// İki gezegen arasındaki ek yeri (kullanıcı: "görsellerde renk farklılıkları var bu nedenle bağlantı noktalarında yumuşak bir
+    /// geçiş yapman lazım"): komşu görsel ek yerinden ayna gibi bu yana uzatılır ve sönerek karışır. <see cref="Up"/>: alttaki
+    /// görsel ek yerinin üstüne yansır; değilse üstteki görsel alta. Ek yerinde iki görsel yarı yarıya (kesintisiz), <see cref="B"/>
+    /// uzaklıkta yalnız kendi görseli. Köprü sütunları karışmaz (alfa 0).
+    /// </summary>
+    [RequireComponent(typeof(CanvasRenderer))]
+    public sealed class GlobeSeamGraphic : MaskableGraphic
+    {
+        public Texture Tex;
+        public Rect Uv = new Rect(0, 0, 1, 1);
+        public float Y, B = 420f, H = 1915f, W = 1080f;
+        public bool Up;
+        private static readonly float[] Us = { 0f, 0.09f, 0.18f, 0.27f, 0.355f, 0.395f, 0.605f, 0.645f, 0.73f, 0.82f, 0.91f, 1f };
+        private static readonly float[] Ax = { 1f, 1f, 1f, 1f, 1f, 0f, 0f, 1f, 1f, 1f, 1f, 1f };
+        private const int Rows = 16;
+
+        public override Texture mainTexture => Tex != null ? Tex : s_WhiteTexture;
+
+        protected override void OnPopulateMesh(VertexHelper vh)
+        {
+            vh.Clear();
+            int cols = Us.Length;
+            for (int r = 0; r <= Rows; r++)
+            {
+                float d = B * r / Rows;
+                float y = Up ? Y + d : Y - d;
+                float v = Up ? (H - d) / H : d / H;
+                float a = 0.5f * Mathf.Pow(1f - d / B, 1.3f);
+                for (int c = 0; c < cols; c++)
+                {
+                    var p = new Vector2(-W * 0.5f + W * Us[c], y);
+                    float l = 1f, vis = 1f;
+                    if (GlobeWarp.On) { l = GlobeWarp.Light(p); vis = GlobeWarp.Alpha(p); p = GlobeWarp.Map(p); }
+                    vh.AddVert(p, new Color(l, l, l, a * Ax[c] * vis), new Vector2(Uv.x + Uv.width * Us[c], Uv.y + Uv.height * v));
+                    if (r > 0 && c > 0)
+                    {
+                        int i = r * cols + c;
+                        vh.AddTriangle(i - cols - 1, i - 1, i);
+                        vh.AddTriangle(i - cols - 1, i, i - cols);
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>Kürenin silüeti boyunca beyaz-mavi atmosfer parıltısı (görünüm alanı yereli; içerikten + OffY).</summary>
+    [RequireComponent(typeof(CanvasRenderer))]
+    public sealed class GlobeRimGraphic : MaskableGraphic
+    {
+        public float OffY;
+
+        protected override void OnPopulateMesh(VertexHelper vh)
+        {
+            vh.Clear();
+            if (!GlobeWarp.On) return;
+            var pts = GlobeWarp.Outline();
+            var center = new Vector2(0f, GlobeWarp.Yb - 2000f);
+            var inside = new Color(0.8f, 0.93f, 1f, 0f);
+            var line = new Color(0.94f, 0.98f, 1f, 0.8f);
+            var outer = new Color(0.6f, 0.82f, 1f, 0f);
+            for (int i = 0; i < pts.Count; i++)
+            {
+                var a = pts[Mathf.Max(0, i - 1)]; var b = pts[Mathf.Min(pts.Count - 1, i + 1)];
+                var d = (b - a).normalized;
+                var n = new Vector2(-d.y, d.x);
+                if (Vector2.Dot(n, pts[i] - center) < 0f) n = -n;
+                var p = pts[i] + new Vector2(0f, OffY);
+                vh.AddVert(p - n * 18f, inside, Vector2.zero);
+                vh.AddVert(p, line, Vector2.zero);
+                vh.AddVert(p + n * 100f, outer, Vector2.zero);
+                if (i > 0)
+                {
+                    int k = i * 3;
+                    vh.AddTriangle(k - 3, k, k + 1); vh.AddTriangle(k - 3, k + 1, k - 2);
+                    vh.AddTriangle(k - 2, k + 1, k + 2); vh.AddTriangle(k - 2, k + 2, k - 1);
+                }
+            }
+        }
+    }
+    /// <summary>
+    /// Zemin: açık, geçişli gökyüzü (2026-11-28, kullanıcı: "kızıl yapmayalım mavi gökyüzü yapalım" → "gökyüzü ise daha açık ve
+    /// geçişli renk olsun düz mavi yapmışsın"): üstte yumuşak gök mavisi, aşağı doğru açılıp ufukta beyazımsı pusa döner; sağ üstte
+    /// güneş ışıması, en üstte çok soluk yıldızlar. Bulutlar ayrı sprite (<see cref="Cloud"/>).
+    /// </summary>
+    public static class GlobeSpace
+    {
+        private static Sprite _sp;
+        public static Sprite Sprite
+        {
+            get
+            {
+                if (_sp) return _sp;
+                const int W = 360, H = 780;
+                var t = new Texture2D(W, H, TextureFormat.RGBA32, false) { name = "GlobeSky", hideFlags = HideFlags.DontSave };
+                var px = new Color[W * H];
+                var top = new Color(0.024f, 0.56f, 1f);   // kullanıcının gökyüzü görselinden ölçüldü (6,143,254)
+                var mid = new Color(0.13f, 0.66f, 0.99f);  // (34,167,253)
+                var low = new Color(0.45f, 0.82f, 1f);     // ufukta açılır (62,186,253 → pus)
+                for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    float v = y / (float)H, u = x / (float)W; // v: 0 alt, 1 üst
+                    float k = Mathf.SmoothStep(0f, 1f, v);
+                    Color c = k > 0.5f ? Color.Lerp(mid, top, (k - 0.5f) * 2f) : Color.Lerp(low, mid, k * 2f);
+                    // Güneş ışıması (sağ üst) ve hafif yatay pus dalgalanması.
+                    float dx = u - 0.82f, dy = v - 0.88f;
+                    float sun = Mathf.Exp(-(dx * dx * 6f + dy * dy * 14f));
+                    c = Color.Lerp(c, new Color(0.85f, 0.95f, 1f), sun * 0.25f);
+                    float haze = (Mathf.PerlinNoise(u * 2f + 11f, v * 4f) - 0.5f) * 0.05f;
+                    c += new Color(haze, haze, haze * 0.5f, 0f);
+                    c.a = 1f;
+                    px[y * W + x] = c;
+                }
+                var rnd = new System.Random(4242);
+                for (int s = 0; s < 70; s++) // 2026-11-28 kullanıcı: "yıldızlar daha sönük": yalnız en üstte, çok soluk
+                {
+                    int x = rnd.Next(W), y = H - 1 - rnd.Next(H / 4);
+                    px[y * W + x] = Color.Lerp(px[y * W + x], Color.white, 0.1f + 0.18f * (float)rnd.NextDouble());
+                }
+                t.SetPixels(px);
+                t.wrapMode = TextureWrapMode.Clamp;
+                t.Apply(false, true);
+                return _sp = Sprite.Create(t, new Rect(0, 0, W, H), new Vector2(0.5f, 0.5f), 100f);
+            }
+        }
+
+        private static readonly Sprite[] _clouds = new Sprite[4];
+
+        private static float Fbm(float x, float y)
+        {
+            float s = 0f, a = 0.5f, f = 1f;
+            for (int o = 0; o < 5; o++) { s += a * Mathf.PerlinNoise(x * f + 17.3f * o, y * f + 9.1f * o); f *= 2.03f; a *= 0.5f; }
+            return s;
+        }
+
+        /// <summary>
+        /// Gerçekçi kümülüs bulutu (kullanıcı: "Bulutlar olmamış daha doğal ve gerçekçi olsun"): üst üste binen kabarık yumrular +
+        /// fraktal gürültü; tabanı düzleşir; üstten aydınlık (beyaz), alta ve yumru aralarına doğru gri-mavi gölge, kenarlar yumuşak.
+        /// Oran 2:1, dört çeşit.
+        /// </summary>
+        public static Sprite Cloud(int variant)
+        {
+            variant = ((variant % _clouds.Length) + _clouds.Length) % _clouds.Length;
+            if (_clouds[variant]) return _clouds[variant];
+            const int W = 320, H = 160;
+            var t = new Texture2D(W, H, TextureFormat.RGBA32, false) { name = "GlobeCloud", hideFlags = HideFlags.DontSave };
+            var px = new Color[W * H];
+            var rnd = new System.Random(900 + variant * 31);
+            int n = 6 + rnd.Next(4);
+            var bx = new float[n]; var by = new float[n]; var br = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float u = 0.18f + 0.64f * (i + (float)rnd.NextDouble() * 0.6f) / n;
+                float mid = 1f - Mathf.Abs(u - 0.5f) * 1.6f; // ortadakiler yüksek ve büyük
+                br[i] = (0.13f + 0.11f * mid) * (0.8f + 0.4f * (float)rnd.NextDouble());
+                bx[i] = u;
+                by[i] = 0.3f + br[i] * 0.8f + 0.08f * mid * (float)rnd.NextDouble();
+            }
+            float seed = variant * 13.7f;
+            for (int y = 0; y < H; y++)
+            for (int x = 0; x < W; x++)
+            {
+                float u = (x + 0.5f) / W, v = (y + 0.5f) / H * 0.5f; // v ölçeği: piksel kare (oran 2:1)
+                float d = 0f, hi = 0f;
+                for (int i = 0; i < n; i++)
+                {
+                    float dx = u - bx[i], dy = (v - by[i] * 0.5f) * 1.0f;
+                    float g = Mathf.Exp(-(dx * dx + dy * dy * 1.3f) / (br[i] * br[i] * 0.55f));
+                    d += g;
+                    hi = Mathf.Max(hi, g * Mathf.Clamp01((v - by[i] * 0.5f) / br[i] * 0.9f + 0.55f));
+                }
+                float noise = Fbm(u * 7f + seed, v * 7f + seed);
+                d = d * 0.9f + (noise - 0.5f) * 0.55f;
+                // Düz taban.
+                d *= Mathf.SmoothStep(0f, 1f, (v - 0.13f) / 0.06f);
+                float ta = Mathf.Clamp01((d - 0.38f) / 0.24f); float a = ta * ta * (3f - 2f * ta); // Mathf.SmoothStep eşik değil, ara değerdir
+                if (a <= 0.003f) { px[y * W + x] = new Color(1f, 1f, 1f, 0f); continue; }
+                // Işık: yukarı ve yumru tepelerine doğru beyaz; alt ve iç kısım gri-mavi.
+                float light = Mathf.Clamp01(0.35f + hi * 0.75f + (v - 0.15f) * 1.1f + (noise - 0.5f) * 0.4f);
+                var c = Color.Lerp(new Color(0.70f, 0.77f, 0.88f), Color.white, light);
+                // Kenarda ince aydınlık (arkadan vuran ışık).
+                float rim = Mathf.Clamp01(1f - Mathf.Abs(a - 0.35f) / 0.35f) * 0.25f;
+                c = Color.Lerp(c, Color.white, rim);
+                c.a = a;
+                px[y * W + x] = c;
+            }
+            t.SetPixels(px);
+            t.wrapMode = TextureWrapMode.Clamp;
+            t.filterMode = FilterMode.Bilinear;
+            t.Apply(false, true);
+            return _clouds[variant] = Sprite.Create(t, new Rect(0, 0, W, H), new Vector2(0.5f, 0.5f), 100f);
+        }
+    }
+}

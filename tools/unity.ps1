@@ -51,6 +51,7 @@ switch ($Command) {
     'capture-concept' { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureConcept.RunBatch') 'capture-concept' }
     'capture-rules' { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureRuleDemo.RunBatch') 'capture-rules' }
     'capture-bucket' { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureBucket.RunBatch') 'capture-bucket' } # 2026-11-23 kova kipi
+    'capture-globe'  { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureGlobe.RunBatch') 'capture-globe' } # 2026-11-28 küre harita
     'capture-water'  { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureWater.RunBatch') 'capture-water' } # 2026-11-25 su kipi
     'capture-kap'    { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureContainerAudit.RunBatch') 'capture-kap' } # 2026-11-26 kova/torba yerleşim denetimi
     'audit-kap'      { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.ContainerAudit.RunBatch') 'audit-kap' } # 2026-11-26 kova/torba tüm bölüm denetimi

@@ -537,25 +537,72 @@ namespace KatKat.View
             _waterClock += dt;
             bool show = (_waterUnits > 0 && _layers.Count > 0) || _waterDrain >= 0f;
             _waterFill.gameObject.SetActive(show);
+            UpdateFountain(show);
             if (!show) return;
             if (_layers.Count > 0) _waterColor = _layers[_layers.Count - 1];
             int frame = KatKat.UI.Motion.Reduced ? 0 : Mathf.FloorToInt((_waterClock + transform.position.x * 0.37f) * 10f);
             // Dolu; boşalırken seviye yukarıdan aşağı iner (su şeklin en altından akar: BoardView akışı oradan başlar).
             int level = _waterDrain >= 0f ? Mathf.RoundToInt(WaterArt.FillLevels * (1f - Mathf.Clamp01(_waterDrain))) : WaterArt.FillLevels;
-            _waterFill.sprite = WaterArt.SymbolFill(_waterColor, level, frame);
+            // 2026-11-28 (kullanıcı: "Parlak Sulu Beşli İkon Seti.png bunları kullanalım"): rengin sulu taş yüzü varsa taşın yüzünü
+            // örter (oyuğu suyla dolu hazır görsel) ve oyuk suyunda kayan ışık katmanı; boşalırken ikisi söner. Yoksa eski dolgu.
+            var icon = WaterArt.WaterIcon(_waterColor);
+            _waterFill.sprite = icon != null ? icon : WaterArt.SymbolFill(_waterColor, level, frame);
             _waterFill.sortingOrder = _renderer.sortingOrder + 3;
+            UpdateWaterShimmer(icon != null, frame);
             float a = 1f, sy = 1f;
             if (_waterDrain >= 0f)
             {
                 // Boşalma: seviye 0,45 sn'de dibe iner.
                 _waterDrain += dt / 0.45f;
                 if (_waterDrain >= 1f) { _waterDrain = -1f; _waterFill.gameObject.SetActive(false); return; }
+                if (icon != null) a = 1f - Mathf.Clamp01(_waterDrain);
             }
             _waterFill.color = new Color(1f, 1f, 1f, a);
+            if (_waterShim != null) _waterShim.color = new Color(1f, 1f, 1f, a);
             const float pulse = 1f; // oyuğa oturur, büyüyüp küçülmez
             float w = Size * SymbolWidth * pulse / Mathf.Max(0.01f, _waterFill.sprite.bounds.size.x);
             _waterFill.transform.localPosition = TopFaceLocal - new Vector3(0f, Size * SymbolWidth * 0.5f * (1f - sy), 0f);
             _waterFill.transform.localScale = new Vector3(w, w * sy, 1f);
+        }
+
+        private SpriteRenderer _waterShim;
+
+        /// <summary>Sulu taş yüzünün oyuk suyunda kayan ışık (yüz görselinin çocuğu: aynı yer ve boy, 1 birim).</summary>
+        private void UpdateWaterShimmer(bool on, int frame)
+        {
+            if (!on) { if (_waterShim != null) _waterShim.enabled = false; return; }
+            if (_waterShim == null)
+            {
+                var go = new GameObject("WaterShimmer");
+                go.transform.SetParent(_waterFill.transform, false);
+                _waterShim = go.AddComponent<SpriteRenderer>();
+            }
+            _waterShim.enabled = true;
+            _waterShim.sprite = WaterArt.IconShimmer(_waterColor, frame);
+            _waterShim.sortingOrder = _waterFill.sortingOrder + 1;
+            float k = _waterFill.sprite.bounds.size.x / Mathf.Max(0.001f, _waterShim.sprite.bounds.size.x);
+            _waterShim.transform.localScale = new Vector3(k, k, 1f);
+        }
+
+        // 2026-11-28 (kullanıcı: "3 boyutlu ortasından yükselen fişkiye" → "taşma serbest olsun, yap"): havuzun ortasından fıskiye.
+        private WaterFountain _fountain;
+
+        private void UpdateFountain(bool show)
+        {
+            bool want = show && WaterArt.DropStyle && WaterArt.Fountain3D &&!KatKat.UI.Motion.Reduced && _renderer != null;
+            if (!want) { if (_fountain != null) _fountain.gameObject.SetActive(false); return; }
+            bool fresh = false;
+            if (_fountain == null)
+            {
+                var go = new GameObject("WaterFountain");
+                go.transform.SetParent(transform, false);
+                _fountain = go.AddComponent<WaterFountain>();
+                fresh = true;
+            }
+            if (!_fountain.gameObject.activeSelf) { _fountain.gameObject.SetActive(true); fresh = true; }
+            _fountain.transform.localPosition = TopFaceLocal;
+            _fountain.Setup(Size * SymbolWidth, _renderer.sortingOrder, WaterArt.FountainBaseY);
+            _fountain.SetPower(_waterDrain >= 0f ? 0f : 1f, fresh);
         }
 
         private float SpecialScale()

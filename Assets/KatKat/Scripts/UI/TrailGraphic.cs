@@ -25,7 +25,25 @@ namespace KatKat.UI
             SetVerticesDirty();
         }
 
+        /// <summary>2026-11-28 küre harita: köşeler <see cref="GlobeWarp"/> ile küreye sarılır (açıksa).</summary>
+        public bool Globe;
+
         protected override void OnPopulateMesh(VertexHelper vh)
+        {
+            Build(vh);
+            if (!Globe || !GlobeWarp.On) return;
+            var v = new UIVertex();
+            for (int i = 0; i < vh.currentVertCount; i++)
+            {
+                vh.PopulateUIVertex(ref v, i);
+                Vector2 p = v.position;
+                v.color.a = (byte)(v.color.a * GlobeWarp.Alpha(p));
+                v.position = GlobeWarp.Map(p);
+                vh.SetUIVertex(v, i);
+            }
+        }
+
+        private void Build(VertexHelper vh)
         {
             vh.Clear();
             if (_points.Count < 2) return;

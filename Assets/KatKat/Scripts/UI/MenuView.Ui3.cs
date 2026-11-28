@@ -127,6 +127,14 @@ namespace KatKat.UI
             srt.pivot = new Vector2(0.5f, 1f);
             srt.sizeDelta = new Vector2(1600f, 26f);
             srt.anchoredPosition = new Vector2(0f, -U3TopH);
+            // 2026-11-28 küre harita (kullanıcı: "en üst alandaki yeşil arkaplanı kaldıralım oraya da gökyüzü devam etsin"): panel
+            // saydam (dokunuşu yine tutar), desen ve gölge yok; arkasında haritanın gökyüzü ve bulutları görünür.
+            if (GlobeOn)
+            {
+                panel.color = new Color(1f, 1f, 1f, 0f);
+                foreach (Transform c in panel.transform) c.gameObject.SetActive(false);
+                shadow.gameObject.SetActive(false);
+            }
 
             // 2) Logo (150, 24, 360, 140): Stone Burst iki satırlı logo (2026-11-09); fenerin üstüne binmesin diye sağa alındı.
             var logoSprite = PremiumArt.V4("ui/logo-stoneburst");

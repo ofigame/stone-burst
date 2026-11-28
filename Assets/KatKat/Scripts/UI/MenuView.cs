@@ -484,6 +484,7 @@ namespace KatKat.UI
         /// <summary>i. bölümün (0 tabanlı, bütün katalog) yoldaki yeri: alttan yukarı S kıvrımlı; her bölge başında tabela boşluğu.</summary>
         private static Vector2 NodePos(int i)
         {
+            if (GlobeOn) return GlobeNodePos(i);
             float y = NodeY(i);
             return new Vector2(RoadX(y), y);
         }
@@ -576,6 +577,8 @@ namespace KatKat.UI
         }
 
         private const float CloudChunk = 420f;
+        /// <summary>Haritada bulut örtüsü (2026-11-28 kaldırıldı).</summary>
+        private const bool MapClouds = false;
         private static int _seenFrontier = -1;
         private float _cloudStart;
 
@@ -640,7 +643,9 @@ namespace KatKat.UI
         {
             var m = _map;
             if (m.LayerPuffs == null) return;
-            int c0 = Mathf.Max(0, Mathf.FloorToInt((Mathf.Max(y0, m.CloudFrom - CloudChunk)) / CloudChunk));
+            // 2026-11-28 (kullanıcı: "harita üzerindeki bulutları kaldıralım"): kilitli bölümlerin üstünde bulut örtüsü yok.
+            if (!MapClouds) return;
+            int c0 =Mathf.Max(0, Mathf.FloorToInt((Mathf.Max(y0, m.CloudFrom - CloudChunk)) / CloudChunk));
             int c1 = Mathf.FloorToInt(Mathf.Min(y1, m.Height + 300f) / CloudChunk);
             var keep = new HashSet<int>();
             for (int c = c0; c <= c1; c++)
@@ -656,6 +661,7 @@ namespace KatKat.UI
         private void TickClouds()
         {
             if (_map == null) return;
+            TickSkyClouds();
             float open = Mathf.Clamp01((_clock - _cloudStart - 0.5f) / 1.6f);
             float e = open * open * (3f - 2f * open);
             foreach (var kv in _map.Clouds)
@@ -673,9 +679,11 @@ namespace KatKat.UI
                     col.a = p.BaseA * (1f - e);
                     p.Img.color = col;
                     float s = 1f + 0.25f * e;
-                    p.T.localScale = new Vector3(Mathf.Sign(p.T.localScale.x) * s, s, 1f);
+                    WarpCloud(p.T, new Vector2(x, y), new Vector3(Mathf.Sign(p.T.localScale.x) * s, s, 1f));
+                    continue;
                 }
-                p.T.anchoredPosition = new Vector2(x, y);
+                // Küre haritada konum ve boy küreye uyar (taban boy: yön işareti, 1).
+                WarpCloud(p.T, new Vector2(x, y), new Vector3(Mathf.Sign(p.T.localScale.x), 1f, 1f));
             }
         }
 
@@ -820,6 +828,7 @@ namespace KatKat.UI
         /// <summary>Haritada y yüksekliğinde yolun ortası (içerik x'i, merkez 0). Şerit yoksa eski S eğrisi.</summary>
         private static float RoadX(float y)
         {
+            if (GlobeOn) return GlobeRoadX(y);
             if (!LoadRoad()) return PathAmp * Mathf.Sin((y - StartY - SignGap) / NodeStep * 0.82f);
             int k = Mathf.FloorToInt(y / _stripPart);
             var road = Road(ThemeAtY((k + 0.5f) * _stripPart));
@@ -832,10 +841,10 @@ namespace KatKat.UI
             return (Mathf.Lerp(a, b, t - i) - 0.5f) * StripW;
         }
 
-        private static float NodeY(int i) => StartY + SignGap + i * NodeStep + (i / ThemeDefinition.RegionSize) * SignGap;
+        private static float NodeY(int i) => GlobeOn ? GlobeNodePos(i).y : StartY + SignGap + i * NodeStep + (i / ThemeDefinition.RegionSize) * SignGap;
 
         /// <summary>Bölge tabelası: bölgenin ilk düğümüyle bir önceki düğüm arasındaki boşluğun ortası (yolun üstü).</summary>
-        private static float SignY(int region) => NodeY(region * ThemeDefinition.RegionSize) - (SignGap + NodeStep) * 0.5f;
+        private static float SignY(int region) => GlobeOn ? GlobeSignY(region) : NodeY(region * ThemeDefinition.RegionSize) - (SignGap + NodeStep) * 0.5f;
 
         /// <summary>Yolun kontrol noktası: -1 başlangıç (ilk tabelanın altı), total bitiş (son tabelanın üstü).</summary>
         private static Vector2 PathPoint(int k, int total)
@@ -881,7 +890,7 @@ namespace KatKat.UI
             var content = UiFactory.Rect("Content", viewport);
             content.anchorMin = content.anchorMax = new Vector2(0.5f, 0f);
             content.pivot = new Vector2(0.5f, 0f);
-            m.Height = PathPoint(total, total).y + 120f;
+            m.Height = GlobeOn ? GlobeHeight(total) : PathPoint(total, total).y + 120f;
             content.sizeDelta = new Vector2(1000f, m.Height);
             var scroll = viewport.gameObject.AddComponent<ScrollRect>();
             scroll.content = content;
@@ -899,7 +908,9 @@ namespace KatKat.UI
             // Katmanlar: gölge < kenar < dolgu < taş çizgisi < tabelalar < düğümler (parçalar sonradan eklense de sıra korunur).
             // v5: dünya resmi yolla birlikte kayar (bölgenin teması, sanal karolar; eklemlerde sis bandı).
             _bgTiles.Clear();
+            _globeSeams.Clear();
             _layerBg = Layer(content, "World");
+            _layerSeam = Layer(content, "Seams"); // küre harita: gezegenler arası renk geçişi
             m.LayerShadow = Layer(content, "RoadShadow");
             m.LayerEdge = Layer(content, "RoadEdge");
             m.LayerFill = Layer(content, "RoadFill");
@@ -909,6 +920,9 @@ namespace KatKat.UI
             m.LayerFog = Layer(content, "CloudFog");     // açılmamış bölümlerin üstünde bulut örtüsü
             m.LayerPuffs = Layer(content, "CloudPuffs");
             m.LayerPin = Layer(content, "MascotPin"); // maskot bütün düğümlerin üstünde
+            _signsLayer = signs;
+            _globeRim = null;
+            if (GlobeOn) BuildGlobeFrame(viewport);
             // Bulut sınırı: oyuncunun ulaştığı bölümün hemen üstü. Oturumda önceki gösterimden ilerlediyse aradaki
             // bulutlar açılış animasyonuyla kalkar.
             m.CloudEdge = CloudEdgeY(UnlockAll ? total - 1 : current); // deneme "hepsi açık": bulut yok
@@ -1040,7 +1054,8 @@ namespace KatKat.UI
         {
             var m = _map;
             if (m == null || m.Content == null) return;
-            float y0 = ScrollY - Margin, y1 = ScrollY + m.ViewH + Margin;
+            // Küre haritada görünen içerik ufka kadar uzar (ön nokta + R·π/2 ≈ görünüm × 1,15).
+            float y0 = ScrollY - Margin, y1 = ScrollY + m.ViewH * (GlobeOn ? 1.2f : 1f) + Margin;
 
             // Düğümler. E paketi: NodeY artan olduğu için ilk görünür düğüm ikili aramayla bulunur (önceden her
             // kaydırmada 0'dan taranıyordu; 10.000 bölümde haritanın üst ucunda adım başı ~5,6 ms).
@@ -1064,8 +1079,15 @@ namespace KatKat.UI
             foreach (var i in drop) { UiFactory.Kill(m.Nodes[i]); m.Nodes.Remove(i); }
 
             // Yol parçaları (25 bölümlük; komşu parçalar aynı uç noktayı paylaşır, yuvarlak uç birleşimi gizler).
-            int chunks = Mathf.CeilToInt((m.Total + 1) / ChunkLevels);
+            // Küre harita: karo başına bir parça (karonun bölümleri arası; köprüden geçmez).
+            int chunks = GlobeOn ? 0 : Mathf.CeilToInt((m.Total + 1) / ChunkLevels);
             var keepC = new HashSet<int>();
+            if (GlobeOn)
+                for (int k = Mathf.Max(0, Mathf.FloorToInt(y0 / _globeH)); k * _globeH <= y1 && k * GlobeNodes < m.Total; k++)
+                {
+                    keepC.Add(k);
+                    if (!m.Chunks.ContainsKey(k)) m.Chunks[k] = BuildGlobeTrail(k);
+                }
             for (int c = Mathf.Max(0, first / (int)ChunkLevels - 1); c < chunks; c++)
             {
                 int k0 = c * (int)ChunkLevels - 1, k1 = Mathf.Min(m.Total, (c + 1) * (int)ChunkLevels - 1);
@@ -1082,9 +1104,11 @@ namespace KatKat.UI
             // Dünya karoları (görünen aralık).
             // v6: şerit varsa karo yüksekliği şerit parçasıdır; sahil bölgelerinde parçalar ek yeri görünmeden
             // birleşir (sis yok). Şeridi olmayan temalar eski resmi kullanır; tema değişen eklemde sis bandı kalır.
-            bool strip = LoadRoad();
+            bool globe = GlobeOn;
+            if (globe) UpdateGlobeTiles(y0, y1);
+            bool strip = !globe && LoadRoad();
             float tileH = strip ? _stripPart : 1240f * 1672f / 941f * 0.72f;
-            int t0 = Mathf.Max(0, Mathf.FloorToInt(y0 / tileH)), t1 = Mathf.FloorToInt(y1 / tileH);
+            int t0 = Mathf.Max(0, Mathf.FloorToInt(y0 / tileH)), t1 = globe ? -1 : Mathf.FloorToInt(y1 / tileH);
             var keepT = new HashSet<int>();
             for (int k = t0; k <= t1; k++)
             {
@@ -1156,7 +1180,7 @@ namespace KatKat.UI
                 _bgTiles[k] = holder.gameObject;
             }
             var dropT = new List<int>();
-            foreach (var kv in _bgTiles) if (!keepT.Contains(kv.Key)) dropT.Add(kv.Key);
+            if (!globe) foreach (var kv in _bgTiles) if (!keepT.Contains(kv.Key)) dropT.Add(kv.Key);
             foreach (var k in dropT) { UiFactory.Kill(_bgTiles[k]); _bgTiles.Remove(k); }
 
             UpdateClouds(y0, y1);
@@ -1166,6 +1190,7 @@ namespace KatKat.UI
             int region = 0;
             for (int r = 0; r < m.Regions; r++) if (SignY(r) <= mid) region = r;
             if (region != m.HeaderRegion) SetHeaderRegion(region);
+            ApplyGlobeWarp();
         }
 
         private static ThemeDefinition TileTheme(MapState m, float y)
@@ -1183,11 +1208,20 @@ namespace KatKat.UI
             float ya = PathPoint(k0, m.Total).y, yb = PathPoint(k1, m.Total).y;
             for (float y = ya; y < yb; y += 12f) pts.Add(new Vector2(RoadX(y), y));
             pts.Add(new Vector2(RoadX(yb), yb));
-            var theme = ThemeDefinition.ForLevel(Mathf.Clamp(k0 + 1, 0, m.Total - 1));
+            return RoadSet(pts, k0 + 1);
+        }
+
+        /// <summary>Bölüm çizgisi katmanları (gölge, kenar, dolgu, temanın renkli kesikleri); küre haritada bükülür.</summary>
+        private GameObject[] RoadSet(List<Vector2> pts, int level)
+        {
+            var m = _map;
+            var theme = ThemeDefinition.ForLevel(Mathf.Clamp(level, 0, m.Total - 1));
             bool desert = theme.Id == "desert";
             Color edge = desert ? new Color32(0xB9, 0x8A, 0x55, 0xFF) : theme.Id == "garden" ? new Color32(0xB9, 0xA5, 0x80, 0xFF) : new Color32(0xC2, 0xA8, 0x82, 0xFF);
             Color fill = desert ? new Color32(0xF4, 0xDF, 0xB8, 0xFF) : new Color32(0xF7, 0xEC, 0xD6, 0xFF);
             Color accent = desert ? new Color32(0xEE, 0x8C, 0x4A, 0xFF) : theme.Id == "garden" ? new Color32(0x6F, 0xC2, 0x5E, 0xFF) : new Color32(0x3F, 0xB8, 0xD4, 0xFF);
+            var area = GlobeNodeColor(level); // küre haritada çizgi kesikleri bölüm noktası renginde
+            if (area.HasValue) accent = area.Value;
             var shadowPts = new List<Vector2>(pts.Count);
             foreach (var p in pts) shadowPts.Add(p + new Vector2(0f, -10f));
             return new[]
@@ -1205,6 +1239,7 @@ namespace KatKat.UI
             var rt = Layer(layer, "Road");
             rt.gameObject.AddComponent<CanvasRenderer>();
             var g = rt.gameObject.AddComponent<TrailGraphic>();
+            g.Globe = GlobeOn;
             g.color = color;
             g.SetPath(pts, width, dash, gap);
             return rt.gameObject;
@@ -1309,11 +1344,27 @@ namespace KatKat.UI
             }
             float size = isCurrent ? 150f : unlocked ? 112f : 78f;
             // 2026-11-19 (kullanıcı: "yolculukta olduğumuz bölüm mavi değil kırmızı renkte olsun"): bulunulan bölüm kırmızı.
-            var tint = !unlocked ? new Color(0.96f, 0.92f, 0.84f) : isCurrent ? CurrentNodeRed : new Color(0.28f, 0.74f, 0.66f);
-            var node = UiFactory.Image("Level" + (index + 1), content, nodeSprite ?? UiArt.Circle, tint);
+            var area = GlobeNodeColor(index); // küre haritada gezegene göre renk
+            var tint = !unlocked ? new Color(0.96f, 0.92f, 0.84f) : isCurrent ? CurrentNodeRed : area ?? new Color(0.28f, 0.74f, 0.66f);
+            // Küre haritada açık bölüm beyaz daireden (renk kirlenmesin); kabarıklık aşağıda gölge ve ışıkla.
+            var node = UiFactory.Image("Level" + (index + 1), content, area.HasValue && unlocked ? UiArt.Circle : nodeSprite ?? UiArt.Circle, tint);
             node.preserveAspect = true;
             node.raycastTarget = unlocked || tappable;
             Pos(node.rectTransform, pos, new Vector2(size, size));
+            if (area.HasValue)
+            {
+                // 2026-11-28 (kullanıcı: "daha kabartılı olsunlar"): altta koyu kalın kenar (kabarık taban), üstte parlak ışık.
+                var baseCol = new Color(tint.r * 0.45f, tint.g * 0.45f, tint.b * 0.45f, 0.95f);
+                var lip = node.gameObject.AddComponent<Shadow>();
+                lip.effectColor = baseCol;
+                lip.effectDistance = new Vector2(0f, -size * 0.09f);
+                var drop = node.gameObject.AddComponent<Shadow>();
+                drop.effectColor = new Color(0f, 0f, 0f, 0.28f);
+                drop.effectDistance = new Vector2(0f, -size * 0.16f);
+                var shine = UiFactory.Image("Shine", node.transform, View.SpecialArt.Glow, new Color(1f, 1f, 1f, unlocked ? 0.6f : 0.45f));
+                shine.raycastTarget = false;
+                UiFactory.Place(shine.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-size * 0.08f, size * 0.2f), new Vector2(size * 0.62f, size * 0.32f));
+            }
             if (isCurrent || final)
             {
                 var ring = node.gameObject.AddComponent<Outline>();
@@ -1323,11 +1374,12 @@ namespace KatKat.UI
             if (unlocked)
             {
                 var num = UiFactory.Title("Num", node.transform, (index + 1).ToString(), index + 1 >= 1000 ? (isCurrent ? 40 : 32) : index + 1 >= 100 ? (isCurrent ? 50 : 40) : (isCurrent ? 60 : 48),
-                    UiArt.Cream, isCurrent ? CurrentNodeRedDark : UiArt.HudTealDark);
+                    UiArt.Cream, isCurrent ? CurrentNodeRedDark : area.HasValue ? new Color(area.Value.r * 0.35f, area.Value.g * 0.35f, area.Value.b * 0.35f) : UiArt.HudTealDark);
                 UiFactory.Stretch(num.rectTransform, 6, 6, 0, 8);
                 num.fontSizeMax = num.fontSize;
                 num.fontSizeMin = 22;
                 num.enableAutoSizing = true;
+                num.fontStyle |= TMPro.FontStyles.Bold; // 2026-11-28 kullanıcı: "açık olan bölüm butonlarındaki sayıları kalın puntolu yap"
             }
             int stars = done && StarsOf != null ? StarsOf(index) : 0;
             if (stars > 0)

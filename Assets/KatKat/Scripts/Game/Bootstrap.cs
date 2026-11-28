@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -131,6 +131,28 @@ namespace KatKat.Game
             return _splashTile = tex;
         }
 
+        private static Texture2D _clearSpot;
+
+        /// <summary>Beyaz elips leke: ortası tam beyaz (iç %75), kenara doğru yumuşakça saydamlaşır.</summary>
+        private static Texture2D ClearSpot()
+        {
+            if (_clearSpot != null) return _clearSpot;
+            const int N = 128;
+            var tex = new Texture2D(N, N, TextureFormat.RGBA32, false) { name = "splash_clear", wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+            var px = new Color32[N * N];
+            for (int y = 0; y < N; y++)
+            for (int x = 0; x < N; x++)
+            {
+                float u = (x + 0.5f) / N * 2f - 1f, v = (y + 0.5f) / N * 2f - 1f;
+                float r = Mathf.Sqrt(u * u + v * v);
+                float t = Mathf.Clamp01((1f - r) / 0.25f);
+                px[y * N + x] = new Color32(255, 255, 255, (byte)(255 * t * t * (3f - 2f * t)));
+            }
+            tex.SetPixels32(px);
+            tex.Apply(false, true);
+            return _clearSpot = tex;
+        }
+
         /// <summary>Simgenin çizgisine uzaklık (px; ≤0 çizginin içi). Çizgi simgeler: dış hat kalınlığı <paramref name="w"/>.</summary>
         private static float IconDistance(int kind, Vector2 p, float r, float w)
         {
@@ -236,6 +258,16 @@ namespace KatKat.Game
             var area = ((RectTransform)go.transform).rect.size;
             if (area.x < 10f) area = new Vector2(1080f, 1920f);
             bg.uvRect = new Rect(0f, 0f, area.x / TileUnits, area.y / TileUnits);
+            // 2026-11-28 (kullanıcı: "ofigame'in hemen altında ve yakın çevresinde beyaz zeminin üzerinde objeler olmasın düz beyaz
+            // olsun"): logonun çevresinde ve biraz altında desensiz beyaz alan; kenarı desene yumuşakça geçer.
+            var clear = new GameObject("LogoClear", typeof(RectTransform)).AddComponent<RawImage>();
+            clear.transform.SetParent(go.transform, false);
+            clear.texture = ClearSpot();
+            clear.raycastTarget = false;
+            var cr = clear.rectTransform;
+            cr.anchorMin = cr.anchorMax = new Vector2(0.5f, 0.5f);
+            cr.sizeDelta = new Vector2(1500f, 1250f);
+            cr.anchoredPosition = new Vector2(0f, -70f);
             var img = new GameObject("Logo", typeof(RectTransform)).AddComponent<RawImage>();
             img.transform.SetParent(go.transform, false);
             img.texture = logo;

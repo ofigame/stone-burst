@@ -345,11 +345,11 @@ namespace KatKat.View
             var path = pts.ToArray();
             var arc = new float[path.Length];
             for (int i = 1; i < path.Length; i++) arc[i] = arc[i - 1] + (path[i] - path[i - 1]).magnitude;
-            _pours.Add(new Pour { Path = path, Arc = arc, Length = arc[arc.Length - 1], Units = units, Width = _pitch * (0.2f + 0.05f * units) }); // 2026-11-26: ince su ipliği (kalın boru değil)
+            _pours.Add(new Pour { Path = path, Arc = arc, Length = arc[arc.Length - 1], Units = units, Width = _pitch * (0.30f + 0.06f * units) }); // 2026-11-28: belirgin su akışı (önce 0,2 + 0,05 ince iplikti)
         }
 
         private float PourDist(float age) => Mathf.Max(0f, PourV0 * _pitch * age + 0.5f * PourAccel * _pitch * age * age);
-        private float TailDelay(Pour p) => 0.45f + 0.12f * p.Units;
+        private float TailDelay(Pour p) => 0.6f + 0.14f * p.Units; // 2026-11-28: akış daha uzun görünür
 
         /// <summary>Toplam yol: sabit yol + son noktadan kova suyuna düşüş.</summary>
         private float TotalLen(Pour p)
@@ -425,8 +425,9 @@ namespace KatKat.View
             int n = pts.Count;
             if (n < 2) return;
             float k = 1f / Mathf.Max(0.01f, _pitch);
-            var pl = new Vector3[5];
-            var cl = new Color[5];
+            const int P = 8;
+            var pl = new Vector3[P];
+            var cl = new Color[P];
             Vector3[] prev = null;
             Color[] prevC = null;
             float along = 0f;
@@ -445,18 +446,26 @@ namespace KatKat.View
                 // gövde yarı saydam (altındaki taş seçilir), kenarda koyu kırılma çizgisi, bir yanda dar parlak yansıma, aşağı kayan
                 // açık çizgiler akışı gösterir.
                 float sway = Mathf.Sin(along * k * 4.2f - _waterClock * 13f) * _pitch * 0.012f;
-                w *= 1f + 0.16f * Mathf.Sin(along * k * 9f - _waterClock * 24f) + 0.08f * Mathf.Sin(along * k * 17f - _waterClock * 31f);
+                w *= 1f + 0.09f * Mathf.Sin(along * k * 9f - _waterClock * 24f) + 0.05f * Mathf.Sin(along * k * 17f - _waterClock * 31f);
                 var c = p + nrm * sway;
-                float streak = 0.5f + 0.5f * Mathf.Sin(along * k * 6f - _waterClock * 22f);
-                var body = Color.Lerp(new Color(0.20f, 0.60f, 1f), new Color(0.62f, 0.92f, 1f), 0.2f + 0.4f * streak);
-                var edge = new Color(0.10f, 0.40f, 0.90f, 0f);
-                pl[0] = c - nrm * w * 0.5f; cl[0] = edge;
-                pl[1] = c - nrm * w * 0.34f; cl[1] = new Color(0.12f, 0.46f, 0.92f, 0.85f);
-                pl[2] = c - nrm * w * 0.14f; cl[2] = new Color(0.95f, 1f, 1f, 0.92f);
-                pl[3] = c + nrm * w * 0.34f; cl[3] = new Color(body.r, body.g, body.b, 0.72f);
-                pl[4] = c + nrm * w * 0.5f; cl[4] = edge;
+                // 2026-11-28 (kullanıcı: "hücreden kovaya akan su görüntü olarak suya benzemiyor ve çok zayıf kalıyor daha belirgin ve
+                // daha suya benzemeli"): koyu lacivert dış çizgi (açık tepside seçilir), canlı mavi opak gövde, bir yanda beyaz ışık
+                // şeridi, akışla aşağı kayan açık bantlar (su akıyor hissi).
+                float streak = 0.5f + 0.5f * Mathf.Sin(along * k * 5f - _waterClock * 20f);
+                float band = Mathf.Clamp01((Mathf.Sin(along * k * 2.6f - _waterClock * 14f) - 0.55f) * 2.5f);
+                var body = Color.Lerp(new Color(0.42f, 0.84f, 1f), new Color(0.80f, 0.97f, 1f), 0.3f * streak + 0.6f * band);
+                var mid = Color.Lerp(new Color(0.12f, 0.56f, 1f), new Color(0.40f, 0.80f, 1f), 0.5f * band);
+                var edge = new Color(0.04f, 0.30f, 0.82f);
+                pl[0] = c - nrm * w * 0.56f; cl[0] = new Color(edge.r, edge.g, edge.b, 0f);
+                pl[1] = c - nrm * w * 0.46f; cl[1] = new Color(edge.r, edge.g, edge.b, 0.9f);
+                pl[2] = c - nrm * w * 0.34f; cl[2] = new Color(mid.r, mid.g, mid.b, 0.88f);
+                pl[3] = c - nrm * w * 0.20f; cl[3] = new Color(1f, 1f, 1f, 0.95f);
+                pl[4] = c - nrm * w * 0.02f; cl[4] = new Color(body.r, body.g, body.b, 0.8f);
+                pl[5] = c + nrm * w * 0.30f; cl[5] = new Color(mid.r, mid.g, mid.b, 0.86f);
+                pl[6] = c + nrm * w * 0.46f; cl[6] = new Color(edge.r, edge.g, edge.b, 0.9f);
+                pl[7] = c + nrm * w * 0.56f; cl[7] = new Color(edge.r, edge.g, edge.b, 0f);
                 if (prev != null)
-                    for (int j = 0; j < 4; j++) Quad(prev[j], pl[j], pl[j + 1], prev[j + 1], prevC[j], cl[j], cl[j + 1], prevC[j + 1]);
+                    for (int j = 0; j < P - 1; j++) Quad(prev[j], pl[j], pl[j + 1], prev[j + 1], prevC[j], cl[j], cl[j + 1], prevC[j + 1]);
                 prev = (Vector3[])pl.Clone();
                 prevC = (Color[])cl.Clone();
             }
@@ -841,7 +850,7 @@ namespace KatKat.View
                 float surf = SurfaceAt(o.x);
                 if (!p.Landed && PourDist(p.Age) >= total) { p.Landed = true; Land(p.Units, o.x); }
                 // Tazyik: düştüğü yerde sürekli köpük ve sıçrama tacı.
-                if (!KatKat.UI.Motion.Reduced && UnityEngine.Random.value < dt * 10f)
+                if (!KatKat.UI.Motion.Reduced && UnityEngine.Random.value < dt * 22f)
                 {
                     // İplikten kopan damlacık: yol üzerinde rastgele bir noktadan yana savrulur, düşer.
                     float hd = Mathf.Min(PourDist(p.Age), total), tl = PourDist(p.Age - TailDelay(p));
