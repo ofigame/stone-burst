@@ -53,7 +53,8 @@ namespace KatKat.UI
         /// </summary>
         public static Dictionary<char, List<Vector2>> GlobePoints(string name)
         {
-            var d = new Dictionary<char, List<Vector2>> { ['w'] = new List<Vector2>(), ['f'] = new List<Vector2>(), ['s'] = new List<Vector2>() };
+            var d = new Dictionary<char, List<Vector2>> { ['w'] = new List<Vector2>(), ['f'] = new List<Vector2>(), ['s'] = new List<Vector2>(), ['l'] = new List<Vector2>() };
+            if (GlobeLamps.TryGetValue(name, out var lamps)) d['l'].AddRange(lamps);
             var ta = KatKat.View.Res.Load<TextAsset>("PremiumV6/globe/" + name + "-motion");
             if (ta == null) return d;
             foreach (var line in ta.text.Split('\n'))
@@ -64,6 +65,17 @@ namespace KatKat.UI
             }
             return d;
         }
+
+        /// <summary>
+        /// 2026-11-29: sokak lambalarının cam merkezleri (0..1 uv, sol alt köken; görsellerin parlak sarı camından ölçüldü).
+        /// g1 Kayalı Ada, g2 Fenerli Bahçe, g3 Küre Şehir. Görsel değişirse yeniden ölçülmeli.
+        /// </summary>
+        private static readonly Dictionary<string, Vector2[]> GlobeLamps = new Dictionary<string, Vector2[]>
+        {
+            ["g1"] = new[] { new Vector2(0.3052f, 0.8928f), new Vector2(0.1427f, 0.7136f), new Vector2(0.8337f, 0.7481f), new Vector2(0.8319f, 0.3962f) },
+            ["g2"] = new[] { new Vector2(0.2985f, 0.9005f), new Vector2(0.7989f, 0.7676f), new Vector2(0.1471f, 0.6537f), new Vector2(0.7674f, 0.5126f), new Vector2(0.0808f, 0.4057f), new Vector2(0.7393f, 0.3017f) },
+            ["g3"] = new[] { new Vector2(0.3035f, 0.9197f), new Vector2(0.6882f, 0.9033f), new Vector2(0.1625f, 0.6990f), new Vector2(0.8234f, 0.6821f), new Vector2(0.0578f, 0.4729f), new Vector2(0.8651f, 0.4203f) },
+        };
 
         /// <summary>Kelebek ve su halkaları: karonun dünya dikdörtgeninin çocuğu olarak kurulur.</summary>
         public static void AddLife(RectTransform tile, Sprite part, int seed)

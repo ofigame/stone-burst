@@ -385,7 +385,9 @@ namespace KatKat.UI
                 var img = c.T.GetComponent<Image>();
                 if (img != null) img.color = tint;
             }
-            TickSkyExtras(1f - cl, Color.Lerp(A.Sun, B.Sun, t));
+            // 2026-11-29 (kullanıcı: "bulutlu gökyüzü olan yerlerde gezegen olmasın"): az da olsa bulut varsa (Kristal Çöl 0,6)
+            // gezegen ve büyük yıldız yok; yalnız bulutsuz göklerde (bulut < 0,25'te belirmeye başlar).
+            TickSkyExtras(Mathf.Clamp01(1f - cl / 0.25f), Color.Lerp(A.Sun, B.Sun, t));
         }
 
         // ---- 2026-11-29 (kullanıcı: "bulut olmayan gökyüzlerinde büyük yıldızlar olsun yıldızlar parlayıp sönsün. hareket eden
@@ -499,9 +501,10 @@ namespace KatKat.UI
 
         private sealed class LifeItem
         {
-            public int Kind;            // 0 kelebek, 1 halka, 2 ışıltı
+            public int Kind;            // 0 kelebek, 1 halka, 2 ışıltı, 3 lamba ışığı
             public RectTransform T;
-            public Image A, B;          // kelebek kanatları / halka / ışıltı
+            public Image A, B;          // kelebek kanatları / halka / ışıltı + parıltı / huzme + hale
+            public bool Small;
             public int K, From, To;
             public float Phase, Speed;
             public Vector2 At;
@@ -514,9 +517,25 @@ namespace KatKat.UI
 
         private void BuildGlobeLife(int k, GlobePart part)
         {
-            if (_layerLife == null || KatKat.UI.Motion.Reduced || part.Life == null) return;
+            if (_layerLife == null || part.Life == null) return;
             var list = new List<LifeItem>();
             var rng = new System.Random(k * 7919 + 31);
+            // 2026-11-29 (kullanıcı: "sokak lambalarına fenerdeki gibi ışık saçma koyalım"): lamba camından dışa yayılan, yavaşça
+            // dönen ışık huzmeleri ve sıcak hale; hafifçe titrer. Azaltılmış harekette sabit yanar.
+            if (part.Life.TryGetValue('l', out var lamps))
+                foreach (var at in lamps)
+                {
+                    var root = UiFactory.Rect("Lamba", _layerLife);
+                    root.anchorMin = root.anchorMax = new Vector2(0.5f, 0f);
+                    root.sizeDelta = Vector2.one;
+                    var halo = UiFactory.Image("Hale", root, View.FxKit.Glow, new Color(1f, 0.85f, 0.45f, 0f));
+                    halo.raycastTarget = false;
+                    var rays = UiFactory.Image("Huzme", root, GlobeSpace.LampRays, new Color(1f, 0.9f, 0.6f, 0f));
+                    rays.raycastTarget = false;
+                    list.Add(new LifeItem { Kind = 3, T = root, A = rays, B = halo, K = k, At = at,
+                        Phase = (float)rng.NextDouble() * 6f, Speed = (rng.Next(2) == 0 ? 1f : -1f) * (6f + 4f * (float)rng.NextDouble()) });
+                }
+            if (KatKat.UI.Motion.Reduced) { _globeLife[k] = list; return; }
             var flowers = part.Life['f'];
             if (flowers.Count >= 2)
                 for (int i = 0; i < 2; i++)
@@ -550,14 +569,23 @@ namespace KatKat.UI
                 list.Add(new LifeItem { Kind = 1, T = img.rectTransform, A = img, K = k, At = water[(i * 3 + k) % water.Count],
                     Phase = (float)rng.NextDouble() * 6f, Speed = 3.2f + 1.6f * (float)rng.NextDouble() });
             }
+            // 2026-11-29 (kullanıcı: "haritadaki taşlara daha fazla ışıltı verelim"): 7 yerine tüm noktalar, her noktada iki ışıltı
+            // (biri küçük, yanında), arkalarında yumuşak parıltı; daha sık, daha uzun ve daha büyük parlar.
             var spark = part.Life['s'];
-            for (int i = 0; i < Mathf.Min(7, spark.Count); i++)
+            for (int i = 0; i < spark.Count * 2; i++)
             {
-                var img = UiFactory.Image("Isilti", _layerLife, View.FxKit.Star, new Color(1f, 1f, 1f, 0f));
-                img.raycastTarget = false;
-                img.rectTransform.anchorMin = img.rectTransform.anchorMax = new Vector2(0.5f, 0f);
-                list.Add(new LifeItem { Kind = 2, T = img.rectTransform, A = img, K = k, At = spark[(i * 2 + k) % spark.Count],
-                    Phase = (float)rng.NextDouble() * 6f, Speed = 2.2f + 1.6f * (float)rng.NextDouble() });
+                bool second = i >= spark.Count;
+                var at = spark[i % spark.Count];
+                if (second) at += new Vector2(((i * 37) % 2 == 0 ? 1f : -1f) * 0.018f, 0.012f);
+                var root = UiFactory.Rect("Isilti", _layerLife);
+                root.anchorMin = root.anchorMax = new Vector2(0.5f, 0f);
+                root.sizeDelta = Vector2.one;
+                var glow = UiFactory.Image("Parilti", root, View.FxKit.Glow, new Color(1f, 1f, 1f, 0f));
+                glow.raycastTarget = false;
+                var star = UiFactory.Image("Yildiz", root, View.FxKit.Star, new Color(1f, 1f, 1f, 0f));
+                star.raycastTarget = false;
+                list.Add(new LifeItem { Kind = 2, T = root, A = star, B = glow, K = k, At = at, Small = second,
+                    Phase = (float)rng.NextDouble() * 6f, Speed = 1.5f + 1.3f * (float)rng.NextDouble() });
             }
             _globeLife[k] = list;
         }
@@ -609,17 +637,36 @@ namespace KatKat.UI
                     float al = GlobeWarp.On ? GlobeWarp.Alpha(p) : 1f;
                     it.A.color = new Color(1f, 1f, 1f, 0.55f * (1f - x) * Mathf.Clamp01(x * 6f) * al);
                 }
+                else if (it.Kind == 2)
+                {
+                    // Işıltı: parlayıp söner, dönerek büyür (kristal/kaya üstünde); arkasında yumuşak parıltı.
+                    float x = Mathf.Repeat(t / it.Speed + it.Phase, 1f);
+                    float pulse = x < 0.5f ? Mathf.Sin(x / 0.5f * Mathf.PI) : 0f;
+                    var p = LifePos(it.K, it.At);
+                    LifePlace(it.T, p, 0f);
+                    float k = it.Small ? 0.6f : 1f;
+                    float sz = (30f + 52f * pulse) * k;
+                    it.A.rectTransform.sizeDelta = new Vector2(sz, sz);
+                    it.A.rectTransform.localEulerAngles = new Vector3(0f, 0f, x * 120f);
+                    it.B.rectTransform.sizeDelta = new Vector2(sz * 1.6f, sz * 1.6f);
+                    float al = GlobeWarp.On ? GlobeWarp.Alpha(p) : 1f;
+                    it.A.color = new Color(1f, 1f, 0.95f, pulse * al);
+                    it.B.color = new Color(1f, 0.95f, 1f, 0.5f * pulse * al);
+                }
                 else
                 {
-                    // Işıltı: kısa parlayıp söner, dönerek büyür (kristal/kaya üstünde).
-                    float x = Mathf.Repeat(t / it.Speed + it.Phase, 1f);
-                    float pulse = x < 0.35f ? Mathf.Sin(x / 0.35f * Mathf.PI) : 0f;
+                    // Lamba: dönen huzmeler, nefes alan sıcak hale, hafif titreme.
                     var p = LifePos(it.K, it.At);
-                    LifePlace(it.T, p, x * 90f);
-                    float sz = 26f + 30f * pulse;
-                    it.T.sizeDelta = new Vector2(sz, sz);
+                    LifePlace(it.T, p, 0f);
+                    bool still = KatKat.UI.Motion.Reduced;
+                    float br = still ? 0.85f : 0.82f + 0.1f * Mathf.Sin(t * 1.7f + it.Phase) + 0.05f * Mathf.Sin(t * 11f + it.Phase * 3f);
+                    float sz = 330f * (still ? 1f : 0.94f + 0.06f * Mathf.Sin(t * 1.1f + it.Phase));
+                    it.A.rectTransform.sizeDelta = new Vector2(sz, sz);
+                    if (!still) it.A.rectTransform.localEulerAngles = new Vector3(0f, 0f, t * it.Speed + it.Phase * 30f);
+                    it.B.rectTransform.sizeDelta = new Vector2(190f, 190f);
                     float al = GlobeWarp.On ? GlobeWarp.Alpha(p) : 1f;
-                    it.A.color = new Color(1f, 1f, 0.95f, 0.95f * pulse * al);
+                    it.A.color = new Color(1f, 0.92f, 0.62f, Mathf.Min(1f, 1.05f * br) * al);
+                    it.B.color = new Color(1f, 0.86f, 0.45f, 0.85f * br * al);
                 }
             }
         }

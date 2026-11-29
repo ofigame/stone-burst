@@ -316,6 +316,42 @@ namespace KatKat.UI
             }
         }
 
+        private static Sprite _lampRays;
+
+        /// <summary>
+        /// 2026-11-29 (kullanıcı: "sokak lambalarına fenerdeki gibi ışık saçma koyalım"): lambanın camından dışa yayılan ışık
+        /// huzmeleri: 14 yumuşak, uca doğru incelip sönen ışın + sıcak hale. Beyaz; renk Image.color ile, yavaşça döndürülür.
+        /// </summary>
+        public static Sprite LampRays
+        {
+            get
+            {
+                if (_lampRays) return _lampRays;
+                const int S = 192;
+                const int N = 14;
+                var t = new Texture2D(S, S, TextureFormat.RGBA32, false) { name = "GlobeLampRays", hideFlags = HideFlags.DontSave };
+                var px = new Color[S * S];
+                for (int y = 0; y < S; y++)
+                for (int x = 0; x < S; x++)
+                {
+                    float u = (x + 0.5f) / S * 2f - 1f, v = (y + 0.5f) / S * 2f - 1f;
+                    float r = Mathf.Sqrt(u * u + v * v);
+                    float ang = Mathf.Atan2(v, u);
+                    // Işın genişliği düzensiz: uzun/kısa ışınlar sırayla.
+                    float beam = Mathf.Pow(0.5f + 0.5f * Mathf.Cos(ang * N), 3.5f);
+                    int idx = Mathf.FloorToInt((ang + Mathf.PI) / (2f * Mathf.PI) * N + 0.5f) % N;
+                    float len = idx % 2 == 0 ? 1f : 0.72f;
+                    float fall = Mathf.Clamp01(1f - r / len);
+                    float rays = beam * fall * Mathf.Clamp01(r * 6f);
+                    float halo = Mathf.Exp(-r * r * 14f) * 0.75f;
+                    float a = Mathf.Clamp01(rays + halo) * Mathf.Clamp01((1f - r) * 5f);
+                    px[y * S + x] = new Color(1f, 1f, 1f, a);
+                }
+                t.SetPixels(px); t.wrapMode = TextureWrapMode.Clamp; t.Apply(false, true);
+                return _lampRays = Sprite.Create(t, new Rect(0, 0, S, S), new Vector2(0.5f, 0.5f), 100f);
+            }
+        }
+
         private static readonly Sprite[] _planets = new Sprite[3];
 
         /// <summary>
