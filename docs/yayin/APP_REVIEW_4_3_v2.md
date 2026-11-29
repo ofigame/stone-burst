@@ -6,7 +6,7 @@ Kullanıcı (2026-11-29): "Oyunda özgünlüğe özen gösterelim ve spama düş
 
 Yeni yapı: test altını kapalı (gerçek AdMob birimleri), gerçek para kapalı; mağazada yalnız SB Gold ile alınan kalpler ve güçlendiriciler ("Yakında" kartları kaldırıldı).
 
-Video: `Builds/Video/StoneBurst_review_en.mp4`, YouTube'da liste dışı: [YOUTUBE_URL].
+Video: `Builds/Video/StoneBurst_review_gameplay_en.mp4` (gerçek oynanış, yazısız, kapaksız; kullanıcı: 'App Store Connect videosu gerçek video olacak'), YouTube'da liste dışı: https://www.youtube.com/watch?v=scb5WnpZoMk.
 
 ---
 
@@ -40,8 +40,8 @@ The size of the group the player builds decides the reward: 5-6 stones create a 
 6. Content
 A globe-shaped Journey map with 1,000 handcrafted levels, each verified to be solvable by our own solver, rule levels (Exact Moves, Don't Touch the Bombs, Scarce Color and more), a daily puzzle, collection stones and leaderboards.
 
-This short video, recorded from the submitted build, shows the layer peeling, a water level, a gravel level with the Shovel and a bag level:
-[YOUTUBE_URL]
+This gameplay video, recorded from the submitted build, starts on the Journey map and plays three levels from start to finish: a gravel level (level 120, Rocket, Golden Roll and the Shovel), a Water Bucket level (level 123) and a regular level (level 125):
+https://www.youtube.com/watch?v=scb5WnpZoMk
 
 Stone Burst is an original game designed and built from scratch by our studio. It is not based on a template and shares no code or assets with other apps.
 
@@ -67,7 +67,7 @@ WHERE TO SEE IT
 - Level 19: Water Bucket level (water drains into the bucket; tap Send to fill the goal; do not tap bomb stacks).
 - Level 45: Gravel level (gravel spreads if left alone; only the Shovel clears it).
 - Map > Daily: a new rule puzzle every day.
-Video recorded from this build: [YOUTUBE_URL]
+Gameplay video recorded from this build (levels 120 gravel, 123 water bucket, 125 regular): https://www.youtube.com/watch?v=scb5WnpZoMk
 
 This is the full release build with live ads (optional rewarded ads and ads between levels). No account or login is needed; regular levels play offline. There are no real-money purchases: SB Gold is earned from daily puzzles and collection stones and spent on hearts and boosters.
 ```

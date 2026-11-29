@@ -206,6 +206,7 @@ namespace KatKat.UI
         {
             var m = _map;
             GlobeWarp.On = GlobeOn && !KatKat.UI.Motion.Reduced;
+            GlobeWarp.ScreenHalf = GlobeW * 0.5f + _mapSide; // tablette yanlara (FitPageToFullWidth)
             // 2026-11-28 (kullanıcı: "alt kısım küre olmayacak üst kısım küre olacak"; "Üstten %15 boşluk ver"): görünümün alt
             // %45'i düz; üstü dikeyde ufka kıvrılır, ufuk görünümün %70'inde (üst kartın altında ~%15 gökyüzü ve bulut bandı).
             GlobeWarp.Yb = ScrollY + m.ViewH * 0.45f;

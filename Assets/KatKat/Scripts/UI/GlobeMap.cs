@@ -18,7 +18,13 @@ namespace KatKat.UI
         public const float Limb = Mathf.PI * 0.5f;
 
         /// <summary>Parçaların yarı genişliği (yanlar daralmaz: tam ekran).</summary>
-        public static float HalfWidthToLimb => 560f;
+        public static float HalfWidthToLimb => Mathf.Max(560f, ScreenHalf);
+
+        /// <summary>
+        /// Görünümün yarı genişliği (içerik birimi). 2026-11-29 (kullanıcı: "tablet boyutunda kenarlar kötü duruyor. harita sağdan
+        /// soldan tam ekran olmalı"): tablette görünüm 1080'lik sütundan geniş; karolar kenara kadar aynalanarak uzar.
+        /// </summary>
+        public static float ScreenHalf = 560f;
 
         /// <summary>
         /// Bükülmüş konum (içerik uzayı); <paramref name="vis"/> görünürlük (0 ufkun arkası). 2026-11-28 (kullanıcı: "o kısmı
@@ -71,7 +77,8 @@ namespace KatKat.UI
         public static System.Collections.Generic.List<Vector2> Outline()
         {
             var pts = new System.Collections.Generic.List<Vector2>();
-            for (int i = 0; i <= 24; i++) pts.Add(new Vector2(Mathf.Lerp(-640f, 640f, i / 24f), Yb + HorizonAbove));
+            float half = Mathf.Max(640f, ScreenHalf + 100f); // tablette ekran kenarına kadar (2026-11-29)
+            for (int i = 0; i <= 24; i++) pts.Add(new Vector2(Mathf.Lerp(-half, half, i / 24f), Yb + HorizonAbove));
             return pts;
         }
     }
@@ -91,7 +98,7 @@ namespace KatKat.UI
         {
             vh.Clear();
             // Küre açıkken yanlar kürenin kenarına kadar ayna gibi uzatılır (resmin kenar şeridi yansır).
-            float half = GlobeWarp.On ? Mathf.Max(W * 0.5f, GlobeWarp.HalfWidthToLimb + 20f) : W * 0.5f;
+            float half = GlobeWarp.On ? Mathf.Max(W * 0.5f, GlobeWarp.HalfWidthToLimb + 20f) : Mathf.Max(W * 0.5f, GlobeWarp.ScreenHalf + 20f);
             for (int r = 0; r <= Rows; r++)
             for (int c = 0; c <= Cols; c++)
             {
