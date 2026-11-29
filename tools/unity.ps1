@@ -78,6 +78,7 @@ switch ($Command) {
     'stone-bounds' { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.StoneModelTools.ReportBounds') 'stone-bounds' }
     'capture-game-before' { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureV10Game.Before') 'capture-game-before' }
     'capture-game-after' { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureV10Game.After') 'capture-game-after' }
+    'capture-update'  { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureUpdate.Run') 'capture-update' }
     'capture-v11'     { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureV11.Run') 'capture-v11' }
     'capture-v12'     { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureV12.Run') 'capture-v12' }
     'capture-v13-pages' { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureV13Pages.Run') 'capture-v13-pages' }

@@ -2,6 +2,12 @@
 <!-- Google Play uygulama içi puan penceresi (kullanıcı 2026-11-14: "android için de ekle"). Scripts/Game/PlayReview.cs çağırır. -->
 <dependencies>
   <androidPackages>
+    <!-- Açılışta güncelleme denetimi (2026-11-29); Scripts/Game/AppUpdate.cs çağırır. -->
+    <androidPackage spec='com.google.android.play:app-update:2.1.0'>
+      <repositories>
+        <repository>https://maven.google.com/</repository>
+      </repositories>
+    </androidPackage>
     <androidPackage spec='com.google.android.play:review:2.0.2'>
       <repositories>
         <repository>https://maven.google.com/</repository>

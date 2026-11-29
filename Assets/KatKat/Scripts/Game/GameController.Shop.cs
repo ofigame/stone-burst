@@ -32,7 +32,7 @@ namespace KatKat.Game
             _menu.GiftPending = () => Wallet.HasPendingGift(Meta, _stones);
             _menu.ClaimGiftPressed = ClaimStoneGift;
             _menu.BuyBoosterPressed = BuyBoosterFromShop;
-            _menu.BuyProductPressed = id => _menu.ShowToast(Loc.T("shop.soon.note"));
+            _menu.BuyProductPressed = id => _menu.ShowToast(Loc.T("shop.earn.note"));
             _menu.BuyHeartsPressed = o => BuyHearts(o, null);
             _hud.BoosterPressed += OnBoosterPressed;
             if (TestUnlockAll)

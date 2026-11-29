@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using KatKat.Game;
@@ -161,6 +161,81 @@ namespace KatKat.EditorTools
                 // 6) Kullanıcı (2026-11-28): "kova bölümüne geçerken haritadan bölümü parmak seçsin" → harita, el düğüme ve OYNA'ya
                 // dokunur, kural kartında Başla, su kovası bölümü gerçek hızda (kurgu iki gönderimden sonra keser).
                 Scene("p6_harita_su", 18, (gc, rec) => { gc.ShowLevels(); MapHold(gc, rec, 0.5f); EnterLevel(gc, rec, 18); Mark("su"); PlayWhole(gc, rec, 1.0f); });
+                // 7) Google Ads reklamı (2026-11-29; kullanıcı: "oyunun anasayfasında parmak haritayı kaydırarak bir bölüme
+                // tıklasın girsin, bölüm su bölümü olsun. temposunu daha önce anlatmıştım"): harita açık, parmak haritayı ileriye
+                // kaydırır (gezegenler), geri getirir, su bölümüne (19) dokunur, OYNA, Başla; bölüm gerçek hızda oynanır.
+                // Aynı gün: "harita kısmına 110. bölümden başla parmakla ilerle 120. bölüme gir" → 120 su değil; kullanıcı "123 (su)".
+                Scene("g1_harita_su", 122, (gc, rec) =>
+                {
+                    // Deneme güçlendiricileri önceden verilir: bölüm başında "Yeni güçlendirici … hediye" bildirimi çıkmasın.
+                    for (int lv = 1; lv <= 123; lv++) KatKat.Meta.Wallet.GrantTrials(gc.SaveService.Data.meta, lv);
+                    gc.ShowLevels(); MapHold(gc, rec, 1.5f); // açılıştaki "güncel bölüme kay" oturur (kurgu "hazir"dan başlar)
+                    Action tickMenu = () => gc.Menu.Tick(Dt / 1000f);
+                    float target = gc.Menu.NodeCenterScrollForTest(122) + 140f; // 123 ortanın biraz altında (dokunuş rahat)
+                    gc.Menu.ScrollMapForTest(gc.Menu.NodeCenterScrollForTest(109));
+                    Mark("hazir");
+                    MapHold(gc, rec, 0.6f);
+                    // İleri kaydırma: içerik aşağı iner (parmak yukarıdan aşağı); her kaydırma en çok ~850 birim, arada parmak kalkar.
+                    _hand.Enter(new Vector2(W * 0.62f, H * 0.30f));
+                    Mark("kaydir");
+                    // 2026-11-29: ilk deneme 6 kısa kaydırma 8,7 sn sürdü → uzun ve çevik kaydırmalar (Google Ads 30 sn altı).
+                    for (int s = 0; s < 6 && gc.Menu.ScrollYForTest < target - 4f; s++)
+                    {
+                        Glide(new Vector2(W * (s % 2 == 0 ? 0.62f : 0.56f), H * 0.83f), s == 0 ? 0.32f : 0.24f, tickMenu, rec);
+                        float step = Mathf.Min(1250f, target - gc.Menu.ScrollYForTest);
+                        DragMap(gc, rec, step, 0.4f + 0.3f * step / 1250f);
+                        Hold(0.06f, tickMenu, rec);
+                    }
+                    Hold(0.2f, tickMenu, rec);
+                    Mark("dokun");
+                    EnterLevel(gc, rec, 122); gc.Hud.HideToast(); Mark("su"); PlayWhole(gc, rec, 1.0f);
+                });
+                // 9) Google Ads v2 (2026-11-29; kullanıcı: "reklam videosunun girişi direkt oyun olacak. Prizma ve roket çıkarsa onlarıda
+                // kullansın. ardından haritadan kısa kaydırma ile 120. bölüme girecek. çakıl temizleyip ardından bitecek ve bitiş kapağı
+                // gelecek"): g2_oyun = reklam bölümü (soyma, dev grup, prizma); g3_harita_cakil = 116 civarından kısa kaydırma, 120
+                // (çakıl; kayıtlı çözüm tepsiden roket, prizma ve kürek kullanır), bölüm sonu.
+                Scene("g2_oyun", 18, (gc, rec) => { StartCustomDirect(gc, AdLevel(), 18); PlayAd(gc, rec); });
+                Scene("g3_harita_cakil", 119, (gc, rec) =>
+                {
+                    for (int lv = 1; lv <= 120; lv++) KatKat.Meta.Wallet.GrantTrials(gc.SaveService.Data.meta, lv);
+                    gc.ShowLevels(); MapHold(gc, rec, 1.5f);
+                    Action tickMenu = () => gc.Menu.Tick(Dt / 1000f);
+                    float target = gc.Menu.NodeCenterScrollForTest(119) + 140f;
+                    gc.Menu.ScrollMapForTest(target - 1100f);
+                    Mark("hazir");
+                    MapHold(gc, rec, 0.4f);
+                    _hand.Enter(new Vector2(W * 0.6f, H * 0.30f));
+                    Mark("kaydir");
+                    for (int s = 0; s < 3 && gc.Menu.ScrollYForTest < target - 4f; s++)
+                    {
+                        Glide(new Vector2(W * 0.6f, H * 0.83f), s == 0 ? 0.3f : 0.24f, tickMenu, rec);
+                        float step = Mathf.Min(1250f, target - gc.Menu.ScrollYForTest);
+                        DragMap(gc, rec, step, 0.4f + 0.3f * step / 1250f);
+                        Hold(0.06f, tickMenu, rec);
+                    }
+                    Hold(0.15f, tickMenu, rec);
+                    Mark("dokun");
+                    EnterLevel(gc, rec, 119); gc.Hud.HideToast(); Mark("oyun");
+                    // Kayıtlı çözüm çakılı temizlemiyor (çakılı yalnız Kürek siler): son hamleden önce tepsiye Kürek gelir, parmak
+                    // onu çakıla bırakır, çakıllar temizlenir, son hamleyle bölüm biter (çözüm bozulmasın diye en sonda).
+                    PlayWhole(gc, rec, 1.0f, ShovelBeforeLast(gc, rec));
+                });
+                // 10) App Review gerçek oynanış videosu (2026-11-29; kullanıcı: "App Store Connect videosu gerçek video olacak. anasayfadan
+                // başlasın ileri bölümlere girsin su kovası bölümü, çakıl bölümü, birtanede normal bölüm. oyunu oyna katmanları soy büyük grup
+                // patlat prizma roket kullan. bitişindede kapak kullanma"): her sahne haritada başlar, parmak kaydırıp bölüme girer, bölüm
+                // sonuna dek oynanır. 120 çakıl (roket, prizma, Kürek), 123 su kovası, 125 normal (tepsiden 5 özel taş). Yazı ve kapak yok.
+                // KATKAT_TRAILER_LANGS=en KATKAT_TRAILER_ONLY=v1_cakil,v2_su,v3_normal; kurgu tools/trailer-review.ps1 -Real.
+                Scene("v1_cakil", 124, (gc, rec) => { MapToLevel(gc, rec, 119); PlayWhole(gc, rec, 1.0f, ShovelBeforeLast(gc, rec)); });
+                Scene("v2_su", 124, (gc, rec) => { MapToLevel(gc, rec, 122); PlayWhole(gc, rec, 1.0f); });
+                Scene("v3_normal", 124, (gc, rec) => { MapToLevel(gc, rec, 124); PlayWhole(gc, rec, 1.0f); });
+                // 8) App Review özgünlük videosu (2026-11-29; kullanıcı: "Oyunumuzdaki diğer oyunlardan en büyük farklılığı katmanlı
+                // yapısı ve sürükle bırak ile patlatma yok direkt grupları patlatıp katmanlar soyuluyor ve su bölümleri taş toplama
+                // bölümleri var … Vİdeoda özellikle sulu bölümleri çakıllı bölümleri ve taş toplama bölümlerini koyalım").
+                // KATKAT_TRAILER_LANGS=en KATKAT_TRAILER_ONLY=r1_katman,r2_su,r3_cakil,r4_torba; kurgu tools/trailer-review.ps1.
+                Scene("r1_katman", 18, (gc, rec) => { StartCustomDirect(gc, AdLevel(), 18); PlayAd(gc, rec); });
+                Scene("r2_su", 18, (gc, rec) => { StartDirect(gc, 18); PlayWhole(gc, rec, 1.0f); });
+                Scene("r3_cakil", 119, (gc, rec) => { StartDirect(gc, 119); PlayWhole(gc, rec, 1.0f, ShovelBeforeLast(gc, rec)); });
+                Scene("r4_torba", 14, (gc, rec) => { StartDirect(gc, 14); PlayWhole(gc, rec, 1.0f); });
                 // 3) Harita: maskot kendi yerinde (23, torba).
                 Scene("p3_harita", 22, (gc, rec) => { gc.ShowLevels(); MapHold(gc, rec, 1.4f); EnterLevel(gc, rec, 22); });
                 // 4) Torbalı bölüm.
@@ -174,6 +249,59 @@ namespace KatKat.EditorTools
                 BgMotion.ClockOverride = null;
             }
             Debug.Log("[KatKat] Reklam v2 kareleri tamam → " + _root);
+        }
+
+        /// <summary>
+        /// Ana sayfa haritası açılır (güncel bölüm ortada), parmak haritayı hedef bölüme kaydırır (ileri: yukarıdan aşağı, geri:
+        /// aşağıdan yukarı; her kaydırma en çok 1250 birim), bölüme dokunur, OYNA ve kural kartında Başla.
+        /// </summary>
+        private static void MapToLevel(GameController gc, Action rec, int index)
+        {
+            for (int lv = 1; lv <= index + 1; lv++) KatKat.Meta.Wallet.GrantTrials(gc.SaveService.Data.meta, lv);
+            gc.ShowLevels(); MapHold(gc, rec, 1.6f);
+            Action tickMenu = () => gc.Menu.Tick(Dt / 1000f);
+            float target = gc.Menu.NodeCenterScrollForTest(index) + 140f;
+            _hand.Enter(new Vector2(W * 0.6f, H * 0.5f));
+            Mark("kaydir");
+            for (int s = 0; s < 6 && Mathf.Abs(gc.Menu.ScrollYForTest - target) > 4f; s++)
+            {
+                float delta = Mathf.Clamp(target - gc.Menu.ScrollYForTest, -1250f, 1250f);
+                Glide(new Vector2(W * (s % 2 == 0 ? 0.6f : 0.55f), H * (delta > 0f ? 0.83f : 0.17f)), s == 0 ? 0.35f : 0.26f, tickMenu, rec);
+                DragMap(gc, rec, delta, 0.45f + 0.35f * Mathf.Abs(delta) / 1250f);
+                Hold(0.08f, tickMenu, rec);
+            }
+            Hold(0.2f, tickMenu, rec);
+            Mark("dokun");
+            EnterLevel(gc, rec, index);
+            gc.Hud.HideToast();
+            Mark("oyun");
+        }
+
+        /// <summary>Kayıtlı çözümün son hamlesinden önce tepsiye Kürek gelir, parmak onu bir çakıla bırakır, çakıllar temizlenir
+        /// (2026-11-29 reklam ve App Review videoları; çözümler çakılı temizlemiyor, çakılı yalnız Kürek siler).</summary>
+        private static Action<int, Action> ShovelBeforeLast(GameController gc, Action rec)
+        {
+            int lastStep = gc.CurrentLevel.Solution.Count - 1;
+            return (i, tick) =>
+            {
+                if (i != lastStep) return;
+                var st = gc.Session.State;
+                int gravel = -1;
+                for (int c = 0; c < st.Board.Count && gravel < 0; c++) if (st.Board[c].Active && st.Board[c].Gravel) gravel = c;
+                if (gravel < 0) return;
+                st.Tray.Add(KatKat.Core.SpecialKind.Shovel);
+                int slotIdx = st.Tray.Count - 1;
+                gc.Hud.SetTrayVisible(true);
+                gc.Hud.SetTray(st.Tray, -1);
+                Hold(0.35f, tick, rec);
+                Mark("kurek");
+                var slot = FindDeep(gc.Hud.transform, "Slot" + slotIdx);
+                if (slot != null) TapAt(UiPx(slot), tick, rec, null);
+                int gx = st.Board.X(gravel), gy = st.Board.Y(gravel);
+                TapAt(CellPx(gc, gx, gy), tick, rec, () => gc.PlayStep(new KatKat.Levels.StepData { Type = "use", Row = slotIdx, X = gx, Y = gy }));
+                WaitIdle(gc, tick, rec);
+                Hold(0.3f, tick, rec);
+            };
         }
 
         /// <summary>Harita: maskot kendi düğümünde, oyundaki normal hâliyle (menünün kendi saatiyle) bekler.</summary>
@@ -280,6 +408,29 @@ namespace KatKat.EditorTools
             }
         }
 
+        /// <summary>
+        /// Parmakla harita kaydırma: el bastırır, harita <paramref name="delta"/> birim kayarken el içerikle birlikte gider
+        /// (yumuşak hızlanıp yavaşlayan sürükleme), sonra kalkar. Pozitif delta ileriki bölümlere gider.
+        /// </summary>
+        private static void DragMap(GameController gc, Action rec, float delta, float sec)
+        {
+            var content = gc.Menu.MapContentForTest;
+            Action tick = () => gc.Menu.Tick(Dt / 1000f);
+            if (content == null) { Hold(sec, tick, rec); return; }
+            for (int f = 1; f <= 4; f++) { _hand.Press = f / 4f; tick(); rec(); }
+            float y0 = gc.Menu.ScrollYForTest;
+            var hand0 = _hand.Pos;
+            var c0 = UiPx(content);
+            int n = Mathf.Max(1, Mathf.RoundToInt(Fps * sec));
+            for (int f = 1; f <= n; f++)
+            {
+                gc.Menu.ScrollMapForTest(y0 + delta * Ease(f / (float)n));
+                _hand.Pos = hand0 + (UiPx(content) - c0);
+                tick(); rec();
+            }
+            for (int f = 3; f >= 0; f--) { _hand.Press = f / 4f; tick(); rec(); }
+        }
+
         /// <summary>Kararsız bekleyiş: parmak hedefin üstünde hafifçe gezinir (dokunmaz).</summary>
         private static void Ponder(float sec, Action tick, Action rec)
         {
@@ -374,15 +525,18 @@ namespace KatKat.EditorTools
             Mark("son");
         }
 
-        private static void PlayWhole(GameController gc, Action rec, float speed)
+        private static void PlayWhole(GameController gc, Action rec, float speed, Action<int, Action> beforeStep = null)
         {
             Action tick = () => TickPromo(gc, Dt * speed);
             var sol = gc.CurrentLevel.Solution;
             gc.Board.Director.TimeScale = speed;
             _hand.Enter(new Vector2(W + 80f, 300f));
+            int si = -1;
             foreach (var step in sol)
             {
+                si++;
                 if (gc.IsCelebrating || gc.Hud.PanelOpen) break;
+                beforeStep?.Invoke(si, tick);
                 Vector2 at;
                 if (step.Type == "send") Mark("gonder");
                 if (step.Type == "send")

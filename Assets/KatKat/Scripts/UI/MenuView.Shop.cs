@@ -124,14 +124,20 @@ namespace KatKat.UI
             const float W = 1000f;
             float y = -10f;
 
+            // 2026-11-29 (kullanıcı: "mağazada yakında olan şeyleri kapatalım can ve güçlendiriciler kalsın zaten günlük
+            // bulmacayla ve koleksiyon taşlarıyla sb gold kazanabiliyorlar"): gerçek para kapalıyken başlangıç paketi,
+            // reklamsız oyna ve SB Gold paketleri gösterilmez; yalnız SB Gold ile alınan kalpler ve güçlendiriciler.
+            bool iap = ShopCatalog.IapEnabled;
             // 1) Öne çıkanlar: başlangıç paketi (tek sefer) ve reklamsız oyna.
             const float FeatW = 490f, FeatH = 330f;
+            if (iap) {
             if (!m.StarterBought)
                 FeatureCard(content, "Starter", new Vector2(-(FeatW + 20f) * 0.5f, y - FeatH * 0.5f), FeatW, FeatH, ShopArt("starter"),
                     Loc.T("shop.starter"), Loc.F("shop.starter.desc", ShopCatalog.StarterIngots), Loc.T("shop.once"), false, ShopCatalog.StarterId);
             FeatureCard(content, "NoAds", new Vector2(m.StarterBought ? 0f : (FeatW + 20f) * 0.5f, y - FeatH * 0.5f), m.StarterBought ? W : FeatW, FeatH,
                 ShopArt("noads"), Loc.T("shop.noads"), Loc.F("shop.noads.desc", ShopCatalog.NoAdsIngots), null, m.NoAds, ShopCatalog.NoAdsId);
             y -= FeatH + 30f;
+            }
 
             // 1b) Kalpler (2026-11-20; kullanıcı: "mağazada can da satın alınsın"): doldur, sınırsız 1 saat, sınırsız 3 saat.
             y = SectionTitle(content, Loc.T("hearts.title"), y);
@@ -151,7 +157,8 @@ namespace KatKat.UI
             }
             y -= BH + 30f;
 
-            // 3) Külçe paketleri (2×2).
+            // 3) Külçe paketleri (2×2) — yalnız gerçek para açıkken.
+            if (iap) {
             y = SectionTitle(content, Loc.T("shop.packs"), y);
             const float PW = 490f, PH = 300f;
             for (int i = 0; i < ShopCatalog.Packs.Length; i++)
@@ -162,9 +169,10 @@ namespace KatKat.UI
                 PackCard(content, p, new Vector2(px, py), PW, PH, i == 1 ? Loc.T("shop.popular") : i == 3 ? Loc.T("shop.bestvalue") : null);
             }
             y -= 2f * PH + 20f + 30f;
+            }
 
             // 4) Alt not.
-            var note = U3Text("Legal", content, Loc.T(ShopCatalog.IapEnabled ? "shop.legal" : "shop.soon.note"), 26, false, Ui3.InkSecondary);
+            var note = U3Text("Legal", content, Loc.T(iap ? "shop.legal" : "shop.earn.note"), 26, false, Ui3.InkSecondary);
             note.textWrappingMode = TMPro.TextWrappingModes.Normal;
             UiFactory.Place(note.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, y - 50f), new Vector2(W - 40f, 100f));
             FitText(note, 18);

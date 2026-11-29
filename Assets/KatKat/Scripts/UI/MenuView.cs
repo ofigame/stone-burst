@@ -1020,6 +1020,12 @@ namespace KatKat.UI
         /// <summary>Haritanın şu anki kaydırma konumu (ölçüm/test/tanıtım kaydı).</summary>
         public float ScrollYForTest => ScrollY;
 
+        /// <summary>2026-11-29 reklam kaydı: harita içeriği (parmakla kaydırmada el içerikle birlikte gider).</summary>
+        public RectTransform MapContentForTest => _map?.Content;
+
+        /// <summary>2026-11-29 reklam kaydı: <paramref name="i"/> düğümünü görünüm ortasına getiren kaydırma konumu.</summary>
+        public float NodeCenterScrollForTest(int i) => _map == null ? 0f : NodePos(i).y - _map.ViewH * 0.5f;
+
         /// <summary>2026-11-28 tanıtım kaydı: görünen düğüm nesnesi (yoksa null).</summary>
         public RectTransform NodeForTest(int i) => _map != null && _map.Nodes.TryGetValue(i, out var go) && go != null ? (RectTransform)go.transform : null;
 

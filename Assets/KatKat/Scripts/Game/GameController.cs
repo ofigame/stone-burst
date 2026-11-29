@@ -74,6 +74,7 @@ namespace KatKat.Game
             if (_reopenSettings) { _reopenSettings = false; ShowSettings(); }
             else if (requested >= 0) StartLevel(Mathf.Clamp(requested, 0, Mathf.Max(0, _catalog.Count - 1)));
             else ShowHome();
+            StartCoroutine(UpdateCheckFlow());
         }
 
         private static bool _reopenSettings;
