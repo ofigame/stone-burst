@@ -281,6 +281,116 @@ namespace KatKat.UI
             t.Apply(false, true);
             return _skies[pal] = Sprite.Create(t, new Rect(0, 0, W, H), new Vector2(0.5f, 0.5f), 100f);
         }
+        // ---- 2026-11-29 (kullanıcı: "bulut olmayan gökyüzlerinde büyük yıldızlar olsun yıldızlar parlayıp sönsün. hareket eden
+        // gezegenlerde koyalım bulut olmayanlara"): parlayan büyük yıldız ve gezegen sprite'ları (kodla çizilir). ----
+
+        private static Sprite _bigStar;
+
+        /// <summary>Dört kollu, yumuşak haleli parlak yıldız (beyaz; renk Image.color ile).</summary>
+        public static Sprite BigStar
+        {
+            get
+            {
+                if (_bigStar) return _bigStar;
+                const int S = 96;
+                var t = new Texture2D(S, S, TextureFormat.RGBA32, false) { name = "GlobeBigStar", hideFlags = HideFlags.DontSave };
+                var px = new Color[S * S];
+                for (int y = 0; y < S; y++)
+                for (int x = 0; x < S; x++)
+                {
+                    float u = (x + 0.5f) / S * 2f - 1f, v = (y + 0.5f) / S * 2f - 1f;
+                    float r = Mathf.Sqrt(u * u + v * v);
+                    float core = Mathf.Exp(-r * r * 90f);
+                    float halo = Mathf.Exp(-r * r * 9f) * 0.35f;
+                    // Kollar: yatay/dikey ince, çapraz kısa.
+                    float arm = Mathf.Exp(-Mathf.Abs(u) * 40f) * Mathf.Clamp01(1f - Mathf.Abs(v)) + Mathf.Exp(-Mathf.Abs(v) * 40f) * Mathf.Clamp01(1f - Mathf.Abs(u));
+                    float du = (u + v) * 0.7071f, dv = (u - v) * 0.7071f;
+                    float diag = (Mathf.Exp(-Mathf.Abs(du) * 50f) * Mathf.Clamp01(1f - Mathf.Abs(dv) * 2.2f) + Mathf.Exp(-Mathf.Abs(dv) * 50f) * Mathf.Clamp01(1f - Mathf.Abs(du) * 2.2f)) * 0.45f;
+                    float a = Mathf.Clamp01(core + halo + arm * 0.9f + diag);
+                    float edge = Mathf.Clamp01((1f - r) * 4f); // kare kenarında sıfır
+                    a *= edge;
+                    px[y * S + x] = new Color(1f, 1f, 1f, a);
+                }
+                t.SetPixels(px); t.wrapMode = TextureWrapMode.Clamp; t.Apply(false, true);
+                return _bigStar = Sprite.Create(t, new Rect(0, 0, S, S), new Vector2(0.5f, 0.5f), 100f);
+            }
+        }
+
+        private static readonly Sprite[] _planets = new Sprite[3];
+
+        /// <summary>
+        /// Uzak gezegen: 0 mavi-yeşil (bulutlu dünya), 1 halkalı kum sarısı, 2 pembe-mor buzul. Sol üstten aydınlık, sağ altta
+        /// gece yüzü, ince atmosfer kenarı; 1'de eğik halka (arka yarısı gezegenin arkasında). Oran: halkalı 2:1, diğerleri 1:1.
+        /// </summary>
+        public static Sprite Planet(int kind)
+        {
+            kind = ((kind % _planets.Length) + _planets.Length) % _planets.Length;
+            if (_planets[kind]) return _planets[kind];
+            bool ring = kind == 1;
+            int H = 192, W = ring ? 384 : 192;
+            var t = new Texture2D(W, H, TextureFormat.RGBA32, false) { name = "GlobePlanet" + kind, hideFlags = HideFlags.DontSave };
+            var px = new Color[W * H];
+            Color a0, a1, atm;
+            switch (kind)
+            {
+                case 0: a0 = new Color(0.16f, 0.46f, 0.86f); a1 = new Color(0.30f, 0.70f, 0.38f); atm = new Color(0.55f, 0.85f, 1f); break;
+                case 1: a0 = new Color(0.93f, 0.74f, 0.45f); a1 = new Color(0.78f, 0.52f, 0.30f); atm = new Color(1f, 0.88f, 0.6f); break;
+                default: a0 = new Color(0.86f, 0.52f, 0.92f); a1 = new Color(0.55f, 0.40f, 0.95f); atm = new Color(1f, 0.7f, 1f); break;
+            }
+            float R = H * 0.40f, cx = W * 0.5f, cy = H * 0.5f;
+            const float tilt = 0.30f, rot = -0.32f; // halka eğikliği ve dönüklüğü
+            float cr = Mathf.Cos(rot), sr = Mathf.Sin(rot);
+            for (int y = 0; y < H; y++)
+            for (int x = 0; x < W; x++)
+            {
+                float dx = (x + 0.5f - cx) / R, dy = (y + 0.5f - cy) / R;
+                float d2 = dx * dx + dy * dy;
+                Color c = Color.clear;
+                // Halka koordinatı (eğik düzlem).
+                float ru = dx * cr - dy * sr, rv = (dx * sr + dy * cr) / tilt;
+                float rr = Mathf.Sqrt(ru * ru + rv * rv);
+                bool inRing = ring && rr > 1.35f && rr < 2.05f;
+                Color ringC = Color.clear;
+                if (inRing)
+                {
+                    float band = 0.55f + 0.45f * Mathf.Sin(rr * 26f);
+                    float edge = Mathf.Clamp01((rr - 1.35f) * 12f) * Mathf.Clamp01((2.05f - rr) * 12f);
+                    ringC = Color.Lerp(new Color(0.95f, 0.85f, 0.65f), new Color(0.75f, 0.6f, 0.45f), band);
+                    ringC.a = 0.85f * edge * (0.6f + 0.4f * band);
+                }
+                bool front = rv < 0f; // halkanın ön yarısı (aşağıda)
+                if (d2 < 1f)
+                {
+                    float z = Mathf.Sqrt(1f - d2);
+                    // Yüzey deseni: enlem bantları + gürültü.
+                    float lat = dy, n = Mathf.PerlinNoise(dx * 2.6f + kind * 5f, dy * 2.6f + 3f);
+                    float pat = kind == 0 ? (n > 0.52f ? 1f : 0f) : 0.5f + 0.5f * Mathf.Sin(lat * (kind == 1 ? 11f : 7f) + n * 3f);
+                    Color s = Color.Lerp(a0, a1, pat);
+                    if (kind == 0) s = Color.Lerp(s, Color.white, Mathf.Clamp01((Mathf.PerlinNoise(dx * 4f + 9f, dy * 6f) - 0.6f) * 3f)); // bulutlar
+                    // Işık sol üstten.
+                    float lit = Mathf.Clamp01(-0.55f * dx + 0.55f * dy + 0.62f * z);
+                    s *= 0.22f + 0.95f * lit;
+                    float rim = Mathf.Pow(1f - z, 3f);
+                    s = Color.Lerp(s, atm, rim * 0.7f * (0.4f + 0.6f * lit));
+                    float aa = Mathf.Clamp01((1f - Mathf.Sqrt(d2)) * R * 0.9f);
+                    s.a = aa;
+                    c = s;
+                    if (inRing && front) c = Color.Lerp(c, new Color(ringC.r, ringC.g, ringC.b, 1f), ringC.a);
+                }
+                else
+                {
+                    // İnce atmosfer halesi.
+                    float out1 = Mathf.Sqrt(d2) - 1f;
+                    float glow = Mathf.Exp(-out1 * 14f) * 0.45f;
+                    c = new Color(atm.r, atm.g, atm.b, glow);
+                    if (inRing) { float a = ringC.a + c.a * (1f - ringC.a); c = new Color(ringC.r, ringC.g, ringC.b, a); }
+                }
+                px[y * W + x] = c;
+            }
+            t.SetPixels(px); t.wrapMode = TextureWrapMode.Clamp; t.Apply(false, true);
+            return _planets[kind] = Sprite.Create(t, new Rect(0, 0, W, H), new Vector2(0.5f, 0.5f), 100f);
+        }
+
         private static readonly Sprite[] _clouds = new Sprite[4];
 
         private static float Fbm(float x, float y)

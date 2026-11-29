@@ -10,8 +10,12 @@ namespace KatKat.Tests
     /// <summary>Canlı maç kabul kontrolleri (docs/vr1/CLAUDE_CANLI_MAC.md §6).</summary>
     public sealed class LiveMatchTests
     {
-        /// <summary>Unity ve tools/CoreTests (dotnet test) için aynı: Resources/Live havuzu.</summary>
-        private static string PoolPath => Path.Combine(Path.GetDirectoryName(ProductionLevelTests.LevelsDir()), "Live", "live_pool_v1.txt");
+        /// <summary>Unity ve tools/CoreTests (dotnet test) için aynı: oyunun kullandığı havuz Resources/Live (v5).</summary>
+        private static string LiveDir => Path.Combine(Path.GetDirectoryName(ProductionLevelTests.LevelsDir()), "Live");
+        /// <summary>2026-11-29 temizlik: oyunda kullanılmayan eski havuzlar (v1, v3, v4, diffhands_v2) yalnız testler için
+        /// Tests/EditMode/LivePools'a taşındı (pakete girmez).</summary>
+        private static string OldPoolDir => Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(ProductionLevelTests.LevelsDir())), "Tests", "EditMode", "LivePools");
+        private static string PoolPath => Path.Combine(OldPoolDir, "live_pool_v1.txt");
 
         private static LayerColor Col(char c) => c switch { 'C' => LayerColor.Coral, 'B' => LayerColor.Blue, 'Y' => LayerColor.Yellow, _ => LayerColor.Purple };
 
@@ -398,7 +402,7 @@ namespace KatKat.Tests
 
         private static string V4PoolPath => Path.Combine(Path.GetDirectoryName(PoolPath), "live_pool_v4.txt");
 
-        private static string V5PoolPath => Path.Combine(Path.GetDirectoryName(PoolPath), "live_pool_v5.txt");
+        private static string V5PoolPath => Path.Combine(LiveDir, "live_pool_v5.txt");
 
         [Test]
         public void Default_ThreeLayers_7x6_FifteenSeconds_ThreeRounds_NoAttack_FullBoard_DifferentHands()

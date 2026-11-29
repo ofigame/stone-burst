@@ -610,7 +610,7 @@ namespace KatKat.Tests
             _gc.Hud.Panel.Press(0);
             yield return null;
             Assert.AreEqual(GameStatus.Idle, _gc.Session.State.Status, "yeniden denenen reklam ödülü verdi");
-            Assert.AreEqual(1, _gc.Session.State.MovesLeft);
+            Assert.AreEqual(2, _gc.Session.State.MovesLeft, "2026-11-29: reklam +2 hamle");
         }
 
         [UnityTest]
@@ -621,13 +621,13 @@ namespace KatKat.Tests
             int zpeGamesBefore = /* ZPE v3: kayıtlar geçmiş listesinde; zpeGames v2 toplamıyla dondu */ (_gc.SaveService.Data.meta.zpeHistory?.Count ?? 0);
             yield return PlayPath(lossPath);
             Assert.AreEqual(GameStatus.LostOutOfMoves, _gc.Session.State.Status);
-            Assert.IsTrue(_gc.ExtraMovesOffered, "kayıp kartında reklam teklifi (+1 hamle ve 1 taş)");
+            Assert.IsTrue(_gc.ExtraMovesOffered, "kayıp kartında reklam teklifi (+2 hamle ve 1 taş)");
             Assert.AreEqual(zpeGamesBefore + 1, (_gc.SaveService.Data.meta.zpeHistory?.Count ?? 0), "kayıp ZPE'ye yazıldı");
             KatKat.Meta.FakeRewardedAds fake = GameController.FakeAds;
             fake.Next = KatKat.Meta.AdOutcome.Rewarded;
             _gc.PressExtraMovesForTest();
             Assert.AreEqual(GameStatus.Idle, _gc.Session.State.Status, "oturum sürüyor");
-            Assert.AreEqual(1, _gc.Session.State.MovesLeft, "2026-11-09: +1 hamle");
+            Assert.AreEqual(2, _gc.Session.State.MovesLeft, "2026-11-29: +2 hamle");
             Assert.IsTrue(_gc.PlaceOfferActive, "dört taşlık yerleştirme şeridi açık");
             Assert.IsTrue(_gc.Hud.PlaceRowVisible);
             Assert.LessOrEqual(_gc.PlaceColors.Count, 4);
@@ -648,7 +648,7 @@ namespace KatKat.Tests
             Assert.AreEqual(layersBefore + 1, _gc.Session.State.Board[px, py].Layers.Count);
             Assert.AreEqual(color, _gc.Session.State.Board[px, py].Top);
             Assert.IsFalse(_gc.Hud.PlaceRowVisible, "diğer taşlar kayboldu");
-            Assert.AreEqual(1, _gc.Session.State.MovesLeft, "yerleştirme hamle harcamaz");
+            Assert.AreEqual(2, _gc.Session.State.MovesLeft, "yerleştirme hamle harcamaz");
             Assert.IsTrue(_gc.LastOutcome.Has(KatKat.Meta.AssistFlags.RewardedAd));
             Assert.AreEqual(zpeGamesBefore, (_gc.SaveService.Data.meta.zpeHistory?.Count ?? 0), "kayıp geri çekildi; reklamlı oturum ZPE'ye girmez");
             Assert.IsFalse(_gc.Hud.PanelOpen);

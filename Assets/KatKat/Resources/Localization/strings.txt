@@ -468,7 +468,7 @@ heart.offer.inf.desc	Bu sürede kaybetsen de kalp gitmez.	Lose all you like, no 
 hearts.unlimited	Sınırsız: {0}	Unlimited: {0}	Ilimitado: {0}	غير محدود: {0}	Unbegrenzt: {0}	Illimitati: {0}	Illimités : {0}	むせいげん: {0}	무제한: {0}
 hearts.inf.got	Sınırsız kalp açıldı!	Unlimited hearts on!	¡Corazones ilimitados activados!	تم تفعيل القلوب غير المحدودة!	Unbegrenzte Herzen aktiv!	Cuori illimitati attivi!	Cœurs illimités activés !	ハートむせいげんスタート!	무제한 하트 시작!
 hearts.already	Kalplerin zaten dolu.	Your hearts are already full.	Tus corazones ya están llenos.	قلوبك ممتلئة بالفعل.	Deine Herzen sind schon voll.	I tuoi cuori sono già pieni.	Tes cœurs sont déjà pleins.	ハートはもうまんタンだよ。	하트가 이미 가득해요.
-ad.place.offer	Reklam izle: +{0} hamle ve 1 taş	Watch ad: +{0} move and 1 stone	Ver anuncio: +{0} movimiento y 1 piedra	شاهد إعلانًا: +{0} حركة وحجر	Werbung: +{0} Zug und 1 Stein	Guarda: +{0} mossa e 1 pietra	Pub : +{0} coup et 1 pierre	こうこくで +{0}手と ストーン1つ	광고 보기: +{0} 이동과 돌 1개
+ad.place.offer	Reklam izle: +{0} hamle ve 1 taş	Watch ad: +{0} moves and 1 stone	Ver anuncio: +{0} movimientos y 1 piedra	شاهد إعلانًا: +{0} حركات وحجر	Werbung: +{0} Züge und 1 Stein	Guarda: +{0} mosse e 1 pietra	Pub : +{0} coups et 1 pierre	こうこくで +{0}手と ストーン1つ	광고 보기: +{0} 이동과 돌 1개
 place.pick	Bir taş seç	Pick a stone	Elige una piedra	اختر حجرًا	Wähle einen Stein	Scegli una pietra	Choisis une pierre	ストーンをえらんで	돌을 고르세요
 place.where	Koyacağın yere dokun	Tap where to place it	Toca dónde colocarla	المس مكان وضعه	Tippe, wo er hin soll	Tocca dove metterla	Touche l'endroit où la poser	おくばしょをタップ	놓을 곳을 누르세요
 place.bad	Buraya konamaz	Can't place it here	No se puede aquí	لا يمكن وضعه هنا	Hier nicht möglich	Non si può qui	Impossible ici	ここにはおけない	여기에는 놓을 수 없어요

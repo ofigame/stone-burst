@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using KatKat.Core;
 using KatKat.Meta;
 using NUnit.Framework;
@@ -44,7 +44,7 @@ namespace KatKat.Tests
             var res = Path.GetDirectoryName(ProductionLevelTests.LevelsDir());
             var c = AdConfig.Parse(File.ReadAllText(Path.Combine(res, "Ads", "ad_config.json")));
             Assert.AreEqual(5f, c.SearchSeconds);
-            Assert.AreEqual(1, c.ExtraMoves);
+            Assert.AreEqual(2, c.ExtraMoves); // 2026-11-29: +2 hamle
             Assert.AreEqual(1, c.ExtraMovesPerLevel);
             Assert.AreEqual(8, c.InterstitialFirstLevel);
             Assert.AreEqual(3, c.InterstitialEveryLevels);

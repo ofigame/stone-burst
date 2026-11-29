@@ -20,6 +20,9 @@ namespace KatKat.UI
         /// <summary>Rozetler arası dikey adım (rozet ~152 yüksek). 2026-11-23 (kullanıcı: "aralarına boşluk koyalım"): 172 → 196, kartlar arası ~40 px.</summary>
         private const float BadgeStep = 196f;
 
+        /// <summary>Sol askı sütununun sağa kayması (px).</summary>
+        private const float LeftHangShift = 18f; // 2026-11-29: 34 çok fazlaydı; sol ip panelin sol kenarının hemen içinde
+
         /// <summary>Tabela yazı alanı (rozet boyuna oranla): merkezi alttan %19, genişlik %76, yükseklik %21.</summary>
         private const float PlaqueY = 0.19f, PlaqueW = 0.84f, PlaqueH = 0.21f;
 
@@ -43,7 +46,9 @@ namespace KatKat.UI
             // 2026-11-23 (kullanıcı: "üst alandan iple sarkıyormuş gibi olsun … ipten sallanma efekti"): rozetin bütün parçaları
             // tek askıda; HangColumns ipleri bağlar ve askıyı ipin ucundan hafifçe sallar.
             var hold = UiFactory.Rect(name + HangSuffix, shell);
-            UiFactory.Place(hold, new Vector2(0.5f, 1f), new Vector2(-V11ColumnX, centerY), new Vector2(BadgeW, h));
+            // 2026-11-29 (kullanıcı: "sol taraftaki iple asılı menüleri biraz sağa alalım çünkü yukarıdaki ip sol taraftan taşıyor"):
+            // sol ip üst panelin kenarının içinde kalsın diye askılar LeftHangShift kadar sağda.
+            UiFactory.Place(hold, new Vector2(0.5f, 1f), new Vector2(-V11ColumnX + LeftHangShift, centerY), new Vector2(BadgeW, h));
             shell = hold;
             var at = Vector2.zero;
 
@@ -124,8 +129,21 @@ namespace KatKat.UI
         {
             var art = BadgeArt("rozet-gunluk");
             if (art == null || DailyPressed == null || LivePressed == null) return; // canlı maç kapalıysa Günlük alt menüde
-            BadgeButton("DailyButton", shell, art, BadgeSlotY(2), Loc.T("daily.title"), false, 26, () => DailyPressed?.Invoke(), out _, new Color(1f, 0.55f, 0.3f, 1f));
+            var b = BadgeButton("DailyButton", shell, art, BadgeSlotY(2), Loc.T("daily.title"), false, 26, () => DailyPressed?.Invoke(), out _, new Color(1f, 0.55f, 0.3f, 1f));
+            // 2026-11-29 (kullanıcı: "günlük bulmaca çözülmediyse menü butonunda bir bildirim olsun"): bugünkü bulmaca çözülmediyse
+            // takvimin sağ üstünde kırmızı nokta (sıralama uyarısıyla aynı), hafifçe nabız atar.
+            if (DailyPending != null && DailyPending())
+            {
+                var dot = UiFactory.Image("DailyDot", b.transform, Ui3.Rounded(16f, new Color32(0xE5, 0x3B, 0x2E, 0xFF), new Color32(0xE5, 0x3B, 0x2E, 0xFF), 3f, Color.white), Color.white);
+                dot.pixelsPerUnitMultiplier = 1f;
+                dot.raycastTarget = false;
+                UiFactory.Place(dot.rectTransform, new Vector2(1f, 1f), new Vector2(-30f, -22f), new Vector2(34f, 34f));
+                if (!KatKat.UI.Motion.Reduced) dot.gameObject.AddComponent<DotPulse>();
+            }
         }
+
+        /// <summary>Günlük bulmaca bugün çözülmedi mi (rozette bildirim noktası).</summary>
+        public Func<bool> DailyPending;
 
         private string ZpeValueText()
         {
@@ -141,6 +159,18 @@ namespace KatKat.UI
             string value = ZpeValueText();
             BadgeButton("ZpeButton", root, art, BadgeSlotY(0), value, false, 38, () => ZpePressed?.Invoke(), out _, new Color(0.2f, 0.85f, 1f, 1f));
             return true;
+        }
+    }
+
+    /// <summary>Bildirim noktası yavaşça nabız atar (ölçek 1 → 1.18).</summary>
+    public sealed class DotPulse : MonoBehaviour
+    {
+        private float _t;
+        private void Update()
+        {
+            _t += Time.unscaledDeltaTime;
+            float k = 1f + 0.18f * Mathf.Pow(0.5f + 0.5f * Mathf.Sin(_t * 4.2f), 2f);
+            transform.localScale = new Vector3(k, k, 1f);
         }
     }
 

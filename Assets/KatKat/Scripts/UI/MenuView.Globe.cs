@@ -192,7 +192,7 @@ namespace KatKat.UI
                 if (c.T == null) continue;
                 float ph = c.Speed; // evre
                 float dx = 34f * Mathf.Sin(_clock * 0.31f + ph) + 9f * Mathf.Sin(_clock * 0.83f + ph * 1.7f); // 2026-11-28: "birazdaha hareket"
-                float dy = 9f * Mathf.Sin(_clock * 0.47f + ph * 0.8f);
+                float dy = 6f + 6f * Mathf.Sin(_clock * 0.47f + ph * 0.8f); // yalnız yukarı salınır, ufka inmez
                 float s = 1f + 0.035f * Mathf.Sin(_clock * 0.39f + ph * 1.3f);
                 // Y: ufuk çizgisinin üstünde (görünüm üstünden ufuk = görünümün %30'u).
                 float hz = _map != null ? _map.ViewH * 0.30f : 576f;
@@ -218,6 +218,7 @@ namespace KatKat.UI
         {
             // 2026-11-29: gökyüzü tam ekran sayfa zemininde (MenuView._bg, çentik dahil); görünüm alanı saydam, arkasından görünür.
             _skyClouds.Clear();
+            BuildSkyExtras(viewport);
             // 2026-11-28 (kullanıcı: gökyüzü görseli "bunu kullan"): üstte kullanıcının bulutlu gökyüzü görseli (docs/varliklar/gorseller/
             // harita/yeni_gokyuzu.png → PremiumV6/globe/sky); görünümün üstünde, ekran genişliğinde (oranı korunur).
             // Altındaki kodla çizilen açık gradyan yedek. Kodla üretilen bulutlar kaldırıldı.
@@ -248,11 +249,12 @@ namespace KatKat.UI
                 var layer = UiFactory.Rect("SkyClouds", viewport);
                 UiFactory.Stretch(layer, 0, 0, 0, 0);
                 _skyCloudLayer = layer;
-                AddSkyCloud(layer, c0, new Vector2(-330f, 96f), 440f, false, 0f);
-                AddSkyCloud(layer, c1, new Vector2(340f, 62f), 300f, false, 1.7f);
-                AddSkyCloud(layer, c1, new Vector2(70f, 51f), 260f, true, 3.1f);
-                AddSkyCloud(layer, c0, new Vector2(-40f, 250f), 240f, true, 4.4f);
-                AddSkyCloud(layer, c1, new Vector2(-470f, 420f), 220f, false, 5.6f);
+                // 2026-11-29 (kullanıcı: "bulutları ufuk çizgisinin yukarısına alalım. ufuk çizgisini kapatmasın ve ufuk çizgisinde olan
+                // ortadaki bulutu kaldıralım"): Y artık bulutun ALT kenarının ufuktan yüksekliği; salınımda bile ufka değmez.
+                AddSkyCloud(layer, c0, new Vector2(-330f, 20f), 400f, false, 0f);
+                AddSkyCloud(layer, c1, new Vector2(350f, 20f), 290f, false, 1.7f);
+                AddSkyCloud(layer, c0, new Vector2(-40f, 165f), 230f, true, 4.4f);
+                AddSkyCloud(layer, c1, new Vector2(-470f, 362f), 220f, false, 5.6f);
             }            var rimRt = UiFactory.Rect("GlobeRim", viewport);
             UiFactory.Stretch(rimRt, 0, 0, 0, 0);
             rimRt.gameObject.AddComponent<CanvasRenderer>();
@@ -267,6 +269,7 @@ namespace KatKat.UI
             img.raycastTarget = false;
             var rt = img.rectTransform;
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
+            rt.pivot = new Vector2(0.5f, 0f); // alt kenardan (ufka göre)
             rt.sizeDelta = new Vector2(w, w * sp.rect.height / sp.rect.width);
             rt.anchoredPosition = topPos;
             if (flip) rt.localScale = new Vector3(-1f, 1f, 1f);
@@ -349,6 +352,7 @@ namespace KatKat.UI
             int k = Mathf.FloorToInt(yH / _globeH);
             float f = yH / _globeH - k;
             int pa = GlobeTilePart(k).Index, pb = GlobeTilePart(k + 1).Index;
+            _skyPal = pa;
             float t = pa == pb ? 0f : Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((f - 0.55f) / 0.45f));
             var sa = GlobeSpace.Sky(pa);
             if (_bg.sprite != sa) { _bg.sprite = sa; _bg.enabled = true; _bgFit.aspectRatio = sa.rect.width / sa.rect.height; }
@@ -381,9 +385,89 @@ namespace KatKat.UI
                 var img = c.T.GetComponent<Image>();
                 if (img != null) img.color = tint;
             }
+            TickSkyExtras(1f - cl, Color.Lerp(A.Sun, B.Sun, t));
+        }
+
+        // ---- 2026-11-29 (kullanıcı: "bulut olmayan gökyüzlerinde büyük yıldızlar olsun yıldızlar parlayıp sönsün. hareket eden
+        // gezegenlerde koyalım bulut olmayanlara"): bulutsuz gökyüzlerinde (Kızıl Gezegen, Kristal Ay, Neon) ufkun üstünde parlayıp
+        // sönen büyük yıldızlar ve yavaşça yana süzülen uzak gezegenler. Görünürlük bulut yoğunluğunun tersi; gezegen geçişinde
+        // yumuşakça belirir. Azaltılmış harekette sabit. ----
+
+        private sealed class SkyThing { public Image I; public float X, Y, Size, Phase, Speed; public bool Planet; }
+        private readonly List<SkyThing> _skyThings = new List<SkyThing>();
+        private RectTransform _skyExtras;
+
+        private void BuildSkyExtras(RectTransform viewport)
+        {
+            _skyThings.Clear();
+            _skyExtras = UiFactory.Rect("SkyExtras", viewport);
+            UiFactory.Stretch(_skyExtras, 0, 0, 0, 0);
+            _skyExtras.SetSiblingIndex(0); // haritanın ve bulutların arkasında
+            var rnd = new System.Random(7177);
+            // Gezegenler: (tür, x, ufuktan yükseklik, boy, hız px/sn).
+            AddSkyThing(GlobeSpace.Planet(1), -120f, 175f, 250f, 0.6f, 7f, true);
+            AddSkyThing(GlobeSpace.Planet(0), 330f, 95f, 120f, 2.1f, -5f, true);
+            AddSkyThing(GlobeSpace.Planet(2), -420f, 250f, 64f, 4.0f, 9f, true);
+            for (int i = 0; i < 16; i++)
+            {
+                float x = -520f + 1040f * (float)rnd.NextDouble();
+                float y = 40f + 500f * (float)rnd.NextDouble();
+                float s = 28f + 40f * (float)rnd.NextDouble();
+                AddSkyThing(GlobeSpace.BigStar, x, y, s, (float)rnd.NextDouble() * 6.28f, 0.7f + 1.3f * (float)rnd.NextDouble(), false);
+            }
+        }
+
+        private void AddSkyThing(Sprite sp, float x, float y, float size, float phase, float speed, bool planet)
+        {
+            var img = UiFactory.Image(planet ? "SkyPlanet" : "SkyStar", _skyExtras, sp, new Color(1f, 1f, 1f, 0f));
+            img.raycastTarget = false;
+            var rt = img.rectTransform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
+            rt.sizeDelta = new Vector2(size, size * sp.rect.height / sp.rect.width);
+            _skyThings.Add(new SkyThing { I = img, X = x, Y = y, Size = size, Phase = phase, Speed = speed, Planet = planet });
+        }
+
+        private void TickSkyExtras(float vis, Color tint)
+        {
+            if (_skyExtras == null) return;
+            bool on = vis > 0.01f;
+            if (_skyExtras.gameObject.activeSelf != on) _skyExtras.gameObject.SetActive(on);
+            if (!on) return;
+            bool still = KatKat.UI.Motion.Reduced;
+            float hz = _map != null ? _map.ViewH * 0.30f : 576f;
+            float tm = _clock;
+            foreach (var s in _skyThings)
+            {
+                if (s.I == null) continue;
+                var rt = s.I.rectTransform;
+                if (s.Planet)
+                {
+                    // Yana çok yavaş süzülür; ekranın bir ucundan çıkınca öbür uçtan girer, hafifçe iner-kalkar.
+                    const float span = 1400f;
+                    float x = still ? s.X : Mathf.Repeat(s.X + s.Speed * tm + span * 0.5f, span) - span * 0.5f;
+                    float y = s.Y + (still ? 0f : 6f * Mathf.Sin(tm * 0.25f + s.Phase));
+                    rt.anchoredPosition = new Vector2(x, y - hz);
+                    if (!still) rt.localEulerAngles = new Vector3(0f, 0f, 3f * Mathf.Sin(tm * 0.11f + s.Phase));
+                    s.I.color = new Color(1f, 1f, 1f, 0.95f * vis);
+                }
+                else
+                {
+                    // Parlayıp söner: çoğu zaman sönük, ara ara parlak; parlarken büyür ve hafifçe döner.
+                    float w = still ? 0.5f : Mathf.Pow(0.5f + 0.5f * Mathf.Sin(tm * s.Speed + s.Phase), 3f);
+                    rt.anchoredPosition = new Vector2(s.X, s.Y - hz);
+                    float k = 0.7f + 0.55f * w;
+                    rt.localScale = new Vector3(k, k, 1f);
+                    if (!still) rt.localEulerAngles = new Vector3(0f, 0f, 12f * Mathf.Sin(tm * 0.3f + s.Phase));
+                    var c = Color.Lerp(Color.white, tint, 0.35f);
+                    c.a = vis * (0.3f + 0.7f * w);
+                    s.I.color = c;
+                }
+            }
         }
 
         private int _globeSeg = -1;
+        /// <summary>Son gösterilen gökyüzü paleti (mağaza zemini de bunu kullanır).</summary>
+        private static int _skyPal;
         private static readonly string[] PlanetNames = { "Yeşil Tepe", "Kayalı Ada", "Fenerli Bahçe", "Küre Şehir", "Bulut Adası", "Kristal Çöl", "Kızıl Gezegen", "Kristal Ay", "Neon Gezegen" };
 
         /// <summary>

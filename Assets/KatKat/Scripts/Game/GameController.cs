@@ -188,6 +188,8 @@ namespace KatKat.Game
             _catalog = LevelCatalog.Load();
             SetupMeta();
             _menu.DailyPressed = ShowDaily;
+            // 2026-11-29 (kullanıcı: "günlük bulmaca çözülmediyse menü butonunda bir bildirim olsun"): rozette kırmızı nokta.
+            _menu.DailyPending = () => _daily != null && _daily.Available && !_daily.WonToday;
             _menu.PilotPressed = ShowPilots; // vr1 pilot katalog (yalnız prototip anahtarı açıkken görünür)
             _menu.CollectionPressed = ShowCollection;
             // v10 taş vitrini: koleksiyonda kazanılmış karta dokununca ve taş kazanılınca (3D model ya da büyük PNG).

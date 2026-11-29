@@ -540,6 +540,67 @@ namespace KatKat.UI
             FillGoals(_u1Chip.rectTransform, goals, false, _u1Chip.rectTransform.sizeDelta.y);
         }
 
+        /// <summary>Ödül kalemi: gerçek simgesi ve "+n" yazısı.</summary>
+        public readonly struct Reward
+        {
+            public readonly Sprite Icon; public readonly string Text;
+            public Reward(Sprite icon, string text) { Icon = icon; Text = text; }
+        }
+
+        /// <summary>
+        /// 2026-11-29 (kullanıcı: "günlük bulmacada verilen ödüller ödül ekranında gerçek görselleriyle sunulsun. can kalple sb gold
+        /// külçe iconuyla. diğer ödüller varsa da onlar da kendi iconlarıyla sunulsun"): alt başlık kapsülü ödül satırına döner;
+        /// her kalem simge + "+n", ortalı. Simgeler sırayla zıplayarak belirir.
+        /// </summary>
+        public void SetRewards(IList<Reward> items)
+        {
+            if (!_u1 || _u1Chip == null || items == null || items.Count == 0) return;
+            _u1Subtitle.gameObject.SetActive(false);
+            var chip = _u1Chip.rectTransform;
+            float h = chip.sizeDelta.y;
+            float icon = Mathf.Min(78f, h - 12f);
+            const float textW = 92f, gap = 34f;
+            float itemW = icon + 8f + textW;
+            float total = items.Count * itemW + (items.Count - 1) * gap;
+            chip.sizeDelta = new Vector2(Mathf.Clamp(total + 70f, 560f, 820f), h);
+            float scale = Mathf.Min(1f, (chip.sizeDelta.x - 50f) / total);
+            float x = -total * scale * 0.5f;
+            for (int i = 0; i < items.Count; i++)
+            {
+                var it = items[i];
+                var item = UiFactory.Rect("Reward" + i, chip);
+                UiFactory.Place(item, new Vector2(0.5f, 0.5f), new Vector2(x + itemW * scale * 0.5f, 0f), new Vector2(itemW, h));
+                item.localScale = new Vector3(scale, scale, 1f);
+                var ic = UiFactory.Image("Icon", item, it.Icon, Color.white);
+                ic.preserveAspect = true;
+                ic.raycastTarget = false;
+                UiFactory.Place(ic.rectTransform, new Vector2(0f, 0.5f), new Vector2(icon * 0.5f, 2f), new Vector2(icon, icon));
+                if (!KatKat.UI.Motion.Reduced) ic.gameObject.AddComponent<RewardPop>().Delay = 0.35f + 0.18f * i;
+                var n = Ui1.Label("Count", item, it.Text, 44, _u3 ? Ui3.Ink : Ui1.TealDark);
+                n.alignment = TMPro.TextAlignmentOptions.MidlineLeft;
+                n.raycastTarget = false;
+                UiFactory.Place(n.rectTransform, new Vector2(0f, 0.5f), new Vector2(icon + 8f + textW * 0.5f, 2f), new Vector2(textW, h - 8f));
+                n.enableAutoSizing = true; n.fontSizeMax = 44; n.fontSizeMin = 24;
+                x += (itemW + gap) * scale;
+            }
+        }
+
+        /// <summary>Ödül simgesi gecikmeyle büyüyüp yerine oturur.</summary>
+        private sealed class RewardPop : MonoBehaviour
+        {
+            public float Delay;
+            private float _t;
+            private void Awake() => transform.localScale = Vector3.zero;
+            private void Update()
+            {
+                _t += Time.unscaledDeltaTime;
+                float u = Mathf.Clamp01((_t - Delay) / 0.4f);
+                float k = u <= 0f ? 0f : 1f + 0.35f * Mathf.Sin(u * Mathf.PI) * (1f - u) + (Mathf.SmoothStep(0f, 1f, u) - 1f);
+                transform.localScale = new Vector3(k, k, 1f);
+                if (u >= 1f) { transform.localScale = Vector3.one; enabled = false; }
+            }
+        }
+
         /// <summary>ui1/16: kart içinde mor ZPE kapsülü (altın çerçeve), gerçek sonuç/değişim metni.</summary>
         private void BadgeUi1(string text)
         {

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using KatKat.Levels;
@@ -40,7 +40,7 @@ namespace KatKat.Meta
     {
         public int Version = 1;
         public float SearchSeconds = 5f;
-        public int ExtraMoves = 1; // 2026-11-09: +1 hamle ve 1 taş yerleştirme (kullanıcı)
+        public int ExtraMoves = 2; // 2026-11-09: +1 hamle ve 1 taş yerleştirme (kullanıcı); 2026-11-29 (kullanıcı: "reklam ile verilen 1 hamleyi 2 hamle yapalım"): +2
         public int ExtraMovesPerLevel = 1;
         // 2026-11-26 (kullanıcı: "hem oyuncuyu boğmayalım hem de para kazanalım"): 11→8. bölüm, 4→3 bölümde bir, 240→150 sn,
         // ödüllüden sonra 120→90 sn, oturum sınırı 8→12 (Resources/Ads/ad_config.json ile aynı).

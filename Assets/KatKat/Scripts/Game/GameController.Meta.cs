@@ -539,6 +539,20 @@ namespace KatKat.Game
                 new HudView.PanelButton(Loc.T("btn.levels"), UiIcon.Play, true, ShowLevels),
                 new HudView.PanelButton(Loc.T("daily.title"), UiIcon.Menu, false, ShowDaily));
             _hud.PanelStars(rewarded ? stars : 0);
+            if (rewarded)
+            {
+                // 2026-11-29 (kullanıcı: "ödüller ödül ekranında gerçek görselleriyle sunulsun. can kalple sb gold külçe iconuyla"):
+                // yıldız, SB Gold külçesi, can (kalp) ve sıralama puanı (kupa) kendi simgeleriyle.
+                var items = new List<ResultPanel.Reward>();
+                var star = PremiumArt.Get("icon_star") ?? ProceduralArt.StarSprite;
+                if (star != null) items.Add(new ResultPanel.Reward(star, "+" + stars));
+                var ingot = MenuView.ShopArt("ingot");
+                if (ingot != null && _daily.Config.IngotReward > 0) items.Add(new ResultPanel.Reward(ingot, "+" + _daily.Config.IngotReward));
+                if (_daily.Config.HeartReward > 0) items.Add(new ResultPanel.Reward(MenuView.HeartSprite(), "+" + _daily.Config.HeartReward));
+                var cup = MenuView.RankArt("trophy");
+                if (cup != null) items.Add(new ResultPanel.Reward(cup, "+" + stars));
+                _hud.PanelRewards(items);
+            }
         }
 
         private void ShowDailyLost(GameStatus status)

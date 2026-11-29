@@ -95,8 +95,10 @@ namespace KatKat.UI
         {
             // 2026-11-20 (kullanıcı: "mağazanın arkaplanını bulanık yapalım biraz"): harita görselinin bulanık kopyası; tema
             // henüz yoksa (haritadan önce açılırsa) düz.
+            // 2026-11-29 (kullanıcı: "eski kullanılmayan arkaplanları uygulama içerisinden tamamen kaldıralım"): eski harita resimleri
+            // kalktı; küre haritada mağaza zemini o anki gezegenin gökyüzü (zaten yumuşak geçişli, bulanıklık gerekmez).
             var mapBg = Theme != null ? Theme.MapSprite : null;
-            var page = NewPage(mapBg != null ? (KatKat.View.BlurredBackdrop.For(mapBg) ?? mapBg) : null);
+            var page = NewPage(GlobeOn ? GlobeSpace.Sky(_skyPal) : mapBg != null ? (KatKat.View.BlurredBackdrop.For(mapBg) ?? mapBg) : null);
             _shopPage = page;
 
             var bb = ShellRoundButton("Back", page, PremiumArt.V4("icons/back") ?? UiArt.Icon(UiIcon.Back), 110f, back);

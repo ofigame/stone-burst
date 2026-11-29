@@ -50,7 +50,7 @@ namespace KatKat.UI
         /// (ana/ikincil düğme), krem panel (liste, kendi kartı, bilgi), krem satır. Podyum, kupa, madalya, halka, maskot,
         /// rozet ve arka plan sıralama paketinden kalır.
         /// </summary>
-        private static Sprite RankArt(string key)
+        internal static Sprite RankArt(string key)
         {
             if (Ui1.Ready)
             {

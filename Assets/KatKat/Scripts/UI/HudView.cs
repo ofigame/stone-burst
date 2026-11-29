@@ -1519,6 +1519,9 @@ namespace KatKat.UI
         public void PanelStars(int stars) { if (_panel != null && stars > 0) _panel.SetStars(stars); }
         /// <summary>ui1/15: kayıp kartında kalan hedef özeti.</summary>
         public void PanelGoals(IList<GoalState> goals) => _panel?.SetGoalSummary(goals);
+
+        /// <summary>Kartın alt başlığı yerine simgeli ödül satırı (günlük bulmaca).</summary>
+        public void PanelRewards(IList<ResultPanel.Reward> items) => _panel?.SetRewards(items);
         /// <summary>ui1/14: kartın sağ üst kapat düğmesi.</summary>
         public void PanelClose(System.Action act) => _panel?.AddClose(act);
         /// <summary>Açık kartın düğme kilidini kaldırır (sonuçsuz dönen reklam).</summary>
