@@ -62,6 +62,33 @@ namespace KatKat.View
             return k == SpecialKind.Rainbow ? Rainbow : k.IsRocket() ? Rocket : null;
         }
 
+        /// <summary>
+        /// 2026-11-29 (kullanıcı: "roketin izleri roketin rengine göre olacak"): kristal mızrak renkleri. Yatay (satır) turkuaz,
+        /// dikey (sütun) mercan; iz, kıvılcım, parlama ve şerit ışığı bu renkte.
+        /// </summary>
+        public static readonly Color RowTint = new Color(0.16f, 0.88f, 0.82f, 1f), ColumnTint = new Color(1f, 0.42f, 0.36f, 1f);
+        public static Color RocketTint(Vector3 axis) => Mathf.Abs(axis.x) >= Mathf.Abs(axis.y) ? RowTint : ColumnTint;
+        /// <summary>
+        /// Roket izinin renkleri. 2026-11-29 (kullanıcı: "dikey kırmızı roketi kullandığımızda izleri kırmızı alev gibi olmalı
+        /// mevcuttaki efekti kırmızı yapacağız"): dikey roket eski alev izinin kırmızısı: sıcak turuncu çekirdek, kırmızı alev, koyu
+        /// kırmızı kuyruk; açık tahta zemininde pembeleşmesin diye alev normal karışımla (eklemeli değil). Yatay turkuaz ışık.
+        /// </summary>
+        public static void RocketFlame(Vector3 axis, out Color core, out Color flame, out Color tail, out bool additive)
+        {
+            if (Mathf.Abs(axis.x) >= Mathf.Abs(axis.y))
+            {
+                flame = RowTint; core = Light(RowTint, 0.35f); tail = RowTint; additive = true;
+                return;
+            }
+            core = new Color(1f, 0.74f, 0.36f, 1f);
+            flame = new Color(0.96f, 0.16f, 0.07f, 1f);
+            tail = new Color(0.62f, 0.03f, 0.02f, 1f);
+            additive = false;
+        }
+
+        /// <summary>Rengin açık (beyaza yakın) hâli: izin çekirdeği ve kıvılcım başı.</summary>
+        public static Color Light(Color c, float k = 0.65f) { var l = Color.Lerp(c, Color.white, k); l.a = c.a; return l; }
+
         /// <summary>Simgenin görüntü dönüşü: v11'de hiç (yön görselde), eski rulo roketinde sütun 90°.</summary>
         public static float Angle(SpecialKind k) => !HasV11 && k.Single() == SpecialKind.RocketColumn ? 90f : 0f;
 

@@ -171,7 +171,7 @@ namespace KatKat.View
 
         // ---- Ortak parçalar ------------------------------------------------------------------------
 
-        private sealed class Token { public SpriteRenderer Sr; public Vector3 Pos, Base; public float Age, Dur, Peak, Squash; public Vector2 Axis; public bool Spin; }
+        private sealed class Token { public SpriteRenderer Sr; public Vector3 Pos, Base; public Color Tint = Color.white; public float Age, Dur, Peak, Squash; public Vector2 Axis; public bool Spin; }
 
         /// <summary>Özel taşın kendi simgesi: büyür (%115), esneyerek sıkışır (squash &amp; stretch), titrer; sonunda söner.</summary>
         private void PunchToken(Sprite s, Vector3 pos, float sizeWorld, float angle, float durMs, float peak, Vector2 axis, bool spin)
@@ -298,8 +298,10 @@ namespace KatKat.View
             int n = targets.Count;
             int tier = BoosterFxConfig.Tier(n, c.Tiers);
             _soundsThisBlast = 0;
-            Color gold = new Color(1f, 0.86f, 0.38f, 1f);
-            Color main = n > 0 ? targets[0].Color : gold;
+            // 2026-11-29 (kullanıcı: "prizmada kullanıldığında hangi renkte kullanıldıysa onun renginde olacak animasyon izleri"):
+            // altın yerine seçilen taşın rengi: halka, parlama, yörünge parçacıkları, ışınlar, final dalgası ve yıldızlar.
+            Color main = n > 0 ? targets[0].Color : new Color(1f, 0.86f, 0.38f, 1f);
+            Color gold = SpecialArt.Light(main, 0.25f);
 
             // Aşama 1 – aktivasyon (dokunuşla aynı kare).
             PunchToken(token, src, Cell * 0.95f, 0f, c.ActivateMs + c.TargetMs, c.ActivateScale, Vector2.right, true);
@@ -367,14 +369,14 @@ namespace KatKat.View
                 RingFx(src, gold, 0.5f, c.FinalWave * big, c.FinalMs / 1000f + 0.1f, 0.55f);
                 RingFx(src, main, 0.3f, c.FinalWave * 0.7f * big, c.FinalMs / 1000f, 0.4f);
                 Emit(FxKit.Glow, true, Order - 3, _board.WorldCenter, Vector3.zero, c.FinalMs / 1000f, Cell * 6f, Cell * 9f,
-                    new Color(1f, 0.96f, 0.85f, c.FinalFlash * (tier >= 2 ? 1.2f : 1f)), new Color(1f, 0.9f, 0.7f, 0f));
+                    new Color(gold.r, gold.g, gold.b, c.FinalFlash * (tier >= 2 ? 1.2f : 1f)), new Color(main.r, main.g, main.b, 0f));
                 int st = N(tier >= 2 ? c.FinalStarsBig : c.FinalStars);
                 for (int i = 0; i < st; i++)
                 {
                     float a = R(0f, Mathf.PI * 2f);
                     var d = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f);
                     Emit(FxKit.Star, true, Order + 4, src + d * Cell * 0.3f, d * Cell * R(2.5f, 4.5f), R(0.4f, 0.6f), Cell * 0.45f, Cell * 0.06f,
-                        new Color(1f, 0.97f, 0.85f, 1f), new Color(1f, 0.85f, 0.4f, 0f), drag: 2.5f, rot: R(0f, 45f), rotVel: R(-160f, 160f));
+                        SpecialArt.Light(main, 0.55f), new Color(main.r, main.g, main.b, 0f), drag: 2.5f, rot: R(0f, 45f), rotVel: R(-160f, 160f));
                 }
                 if (tier >= 1) _board.ShakeBoard(c.Shake * (tier == 3 ? 1.6f : tier == 2 ? 1.25f : 1f), 260f);
                 Sound?.Invoke("goal-collect", tier >= 2 ? -2f : 0f, c.Volume);
@@ -435,17 +437,19 @@ namespace KatKat.View
                     b.Glow.SetPosition(k, p);
                 }
                 float fade = 1f - tail;
-                var inner = Color.Lerp(b.Color, Color.white, 0.65f);
+                // 2026-11-29: ışın seçilen rengin kendisi (eskiden %65 beyaza karışıp soluk görünüyordu); uçta hafif açık.
+                var inner = Color.Lerp(b.Color, Color.white, 0.2f);
+                var tip = Color.Lerp(b.Color, Color.white, 0.45f);
                 b.Core.startColor = new Color(inner.r, inner.g, inner.b, 0.95f * fade);
-                b.Core.endColor = new Color(1f, 1f, 1f, fade);
-                b.Glow.startColor = new Color(b.Color.r, b.Color.g, b.Color.b, 0.25f * fade);
-                b.Glow.endColor = new Color(b.Color.r, b.Color.g, b.Color.b, 0.55f * fade);
+                b.Core.endColor = new Color(tip.r, tip.g, tip.b, fade);
+                b.Glow.startColor = new Color(b.Color.r, b.Color.g, b.Color.b, 0.45f * fade);
+                b.Glow.endColor = new Color(b.Color.r, b.Color.g, b.Color.b, 0.8f * fade);
                 b.Core.widthMultiplier = b.Width;
                 b.Glow.widthMultiplier = b.Width * (BoosterFxConfig.Current.Rainbow.BeamGlowWidth / Mathf.Max(0.01f, BoosterFxConfig.Current.Rainbow.BeamWidth));
                 // Işın üzerinde ilerleyen enerji parçacığı.
                 if (!b.Arrived && UnityEngine.Random.value < ms * BoosterFxConfig.Current.Rainbow.BeamSparkRate * Cfg.ParticleK)
                     Emit(FxKit.Dot, true, Order + 3, BeamPoint(b, head, b.Age), Vector3.zero, 0.18f, Cell * 0.14f, Cell * 0.03f,
-                        new Color(1f, 1f, 1f, 1f), new Color(b.Color.r, b.Color.g, b.Color.b, 0f));
+                        SpecialArt.Light(b.Color, 0.5f), new Color(b.Color.r, b.Color.g, b.Color.b, 0f));
             }
         }
 
@@ -456,6 +460,7 @@ namespace KatKat.View
             public SpriteRenderer Sr;
             public LineRenderer Core, Glow;
             public Vector3 From, Dir;
+            public Color Tint, CoreC, TailC;
             public float Age, LaunchAt, EndCells, Scale, OutAge;
             public readonly List<Vector3> Hist = new List<Vector3>();
             public bool Out;
@@ -475,20 +480,21 @@ namespace KatKat.View
             int tier = BoosterFxConfig.Tier(hits.Count, c.Tiers);
             _soundsThisBlast = 0;
             axis = axis.normalized;
-            var flame = c.TrailFlame;
+            // 2026-11-29: iz ve kıvılcımlar mızrağın renginde (yatay turkuaz ışık, dikey kırmızı alev).
+            SpecialArt.RocketFlame(axis, out var light, out var flame, out var tail, out bool addFlame);
 
             // Aşama 1 – aktivasyon: %115, sıkışma, ters yönde esneme beklentisi, motor kıvılcımları, ince halka.
             PunchToken(token, src, Cell * 0.95f, tokenAngle, c.ActivateMs + 30f, c.ActivateScale, axis, false);
             // 2026-11-26 (kullanıcı: "Efektler çok pasif"): halka 1,4 → ActivateRing, motor kıvılcımı 5 → LaunchSparks.
-            RingFx(src, new Color(1f, 0.85f, 0.4f, 1f), 0.25f, c.ActivateRing, 0.26f, 1f);
-            Flash(src, new Color(1f, 0.9f, 0.55f, 1f), c.LaunchFlash * 0.6f, c.ActivateMs / 1000f + 0.06f, 0.7f);
+            RingFx(src, flame, 0.25f, c.ActivateRing, 0.26f, 1f);
+            Flash(src, light, c.LaunchFlash * 0.6f, c.ActivateMs / 1000f + 0.06f, 0.7f);
             for (int s = -1; s <= 1; s += 2)
             {
                 var end = src + axis * s * Cell * 0.45f;
                 int k = N(c.LaunchSparks);
                 for (int i = 0; i < k; i++)
                     Emit(FxKit.Dot, true, Order + 5, end, (axis * s * R(0.3f, 1.2f) + new Vector3(R(-0.6f, 0.6f), R(-0.6f, 0.6f), 0f)) * Cell, c.ActivateMs / 1000f + 0.05f,
-                        Cell * 0.14f, Cell * 0.04f, new Color(1f, 0.92f, 0.5f, 1f), new Color(flame.r, flame.g, flame.b, 0f), drag: 2f);
+                        Cell * 0.14f, Cell * 0.04f, light, new Color(flame.r, flame.g, flame.b, 0f), drag: 2f);
             }
             Sound?.Invoke("special-charge", 2f, c.Volume * 0.7f);
             Haptic?.Invoke(0);
@@ -496,8 +502,8 @@ namespace KatKat.View
             // Aşama 2 – iki zıt yöne fırlatma (her şerit).
             At(c.ActivateMs, () =>
             {
-                Flash(src, new Color(1f, 0.86f, 0.45f, 1f), c.LaunchFlash, 0.22f, 1f);
-                RingFx(src, new Color(1f, 0.95f, 0.75f, 1f), 0.3f, c.LaunchFlash * 0.9f, 0.24f, 0.85f);
+                Flash(src, light, c.LaunchFlash, 0.22f, 1f);
+                RingFx(src, addFlame ? SpecialArt.Light(flame, 0.8f) : light, 0.3f, c.LaunchFlash * 0.9f, 0.24f, 0.85f);
                 Sound?.Invoke("rocket-sweep", 0f, c.Volume);
                 Haptic?.Invoke(lanes.Count > 1 ? 2 : 1);
                 foreach (var lane in lanes)
@@ -509,8 +515,8 @@ namespace KatKat.View
                         var r = new RocketFx
                         {
                             Sr = hs != null ? Sprite(hs, Order + 7) : null,
-                            Core = Line(false, Order + 6), Glow = Line(true, Order + 5),
-                            From = lane.Start, Dir = axis * s, EndCells = cells,
+                            Core = Line(false, Order + 6), Glow = Line(addFlame, Order + 5),
+                            From = lane.Start, Dir = axis * s, EndCells = cells, Tint = flame, CoreC = light, TailC = tail,
                             Scale = hs != null ? Cell * 1.3f / Lossy / Mathf.Max(0.0001f, token != null ? Mathf.Max(token.bounds.size.x, token.bounds.size.y) : Mathf.Max(hs.bounds.size.x, hs.bounds.size.y)) : 1f,
                         };
                         _rockets.Add(r);
@@ -567,7 +573,7 @@ namespace KatKat.View
                 if (!r.Out && done)
                 {
                     r.Out = true;
-                    Flash(pos, new Color(1f, 0.85f, 0.45f, 1f), 1.6f, 0.2f, 0.9f);
+                    Flash(pos, r.CoreC, 1.6f, 0.2f, 0.9f);
                 }
                 float fadeK = r.Out ? 1f : 0f;
                 // İz: geçmiş konumlar, uzunluk sınırlı; çekirdek beyaz-sarı, dış alev turuncu-altın; uca doğru incelir.
@@ -605,8 +611,11 @@ namespace KatKat.View
                 r.Glow.widthCurve = AnimationCurve.Linear(0f, 1f, 1f, 0.25f);
                 r.Core.widthMultiplier = w * 0.45f;
                 r.Glow.widthMultiplier = w * 1.25f * c.Flame;
-                r.Core.startColor = c.TrailCore; r.Core.endColor = new Color(c.TrailCore.r, c.TrailCore.g, c.TrailCore.b, 0f);
-                r.Glow.startColor = c.TrailFlame; r.Glow.endColor = new Color(1f, 0.8f, 0.35f, 0f);
+                // Eski alev izinin yapısı: sıcak çekirdek → alev → kuyrukta sönen koyu ton (dikeyde kırmızı alev).
+                var core = r.CoreC; core.a = c.TrailCore.a;
+                var glow = r.Tint; glow.a = Mathf.Max(0.85f, c.TrailFlame.a);
+                r.Core.startColor = core; r.Core.endColor = new Color(r.Tint.r, r.Tint.g, r.Tint.b, 0f);
+                r.Glow.startColor = glow; r.Glow.endColor = new Color(r.TailC.r, r.TailC.g, r.TailC.b, 0f);
                 // Roket yarısı: hız yönünde uzar; çıkışta söner.
                 if (r.Sr != null)
                 {
@@ -622,13 +631,13 @@ namespace KatKat.View
                 {
                     var back = -r.Dir;
                     Emit(FxKit.Dot, true, Order + 4, pos + back * Cell * 0.3f, (back * R(1f, 2.5f) + new Vector3(R(-0.9f, 0.9f), R(-0.9f, 0.9f), 0f)) * Cell, R(0.18f, 0.32f),
-                        Cell * R(0.08f, 0.14f), Cell * 0.02f, new Color(1f, 0.95f, 0.6f, 1f), new Color(1f, 0.55f, 0.15f, 0f), drag: 3f, stretch: 0.12f / Mathf.Max(0.01f, Cell));
+                        Cell * R(0.08f, 0.14f), Cell * 0.02f, r.CoreC, new Color(r.Tint.r, r.Tint.g, r.Tint.b, 0f), drag: 3f, stretch: 0.12f / Mathf.Max(0.01f, Cell));
                 }
                 if (!r.Out && speed > 0.7f && UnityEngine.Random.value < ms * c.StreakRate * Cfg.ParticleK)
                 {
                     var off = new Vector3(-r.Dir.y, r.Dir.x, 0f) * R(-0.45f, 0.45f) * Cell;
                     Emit(FxKit.Streak, true, Order + 3, pos - r.Dir * Cell * 0.8f + off, r.Dir * Cell * 4f, 0.14f, Cell * 0.5f, Cell * 0.2f,
-                        new Color(1f, 1f, 0.9f, 0.7f), new Color(1f, 0.9f, 0.6f, 0f), stretch: 0.2f / Mathf.Max(0.01f, Cell));
+                        new Color(1f, 1f, 1f, 0.7f), new Color(r.Tint.r, r.Tint.g, r.Tint.b, 0f), stretch: 0.2f / Mathf.Max(0.01f, Cell));
                 }
                 if (r.Out && (n <= 2 || r.OutAge > 400f))
                 {
@@ -653,7 +662,7 @@ namespace KatKat.View
                 sr.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(axis.y, axis.x) * Mathf.Rad2Deg);
                 var size = FxKit.Streak.bounds.size;
                 sr.color = new Color(1f, 1f, 1f, 0f);
-                var tk = new Token { Sr = sr, Pos = mid, Base = new Vector3(len / Lossy / size.x, Cell * 0.55f / Lossy / size.y, 1f), Dur = 380f };
+                var tk = new Token { Sr = sr, Pos = mid, Tint = SpecialArt.Light(SpecialArt.RocketTint(axis), 0.45f), Base = new Vector3(len / Lossy / size.x, Cell * 0.55f / Lossy / size.y, 1f), Dur = 380f };
                 _laneGlows.Add(tk);
             });
         }
@@ -668,7 +677,7 @@ namespace KatKat.View
                 t.Age += ms;
                 float x = Mathf.Clamp01(t.Age / t.Dur);
                 t.Sr.transform.localScale = new Vector3(t.Base.x * Mathf.Lerp(0.2f, 1f, EaseOutCubic(Mathf.Min(1f, x * 2.2f))), t.Base.y * (1f - x * 0.6f), 1f);
-                t.Sr.color = new Color(1f, 0.93f, 0.7f, Cfg.Rocket.LaneGlow * (1f - x));
+                t.Sr.color = new Color(t.Tint.r, t.Tint.g, t.Tint.b, Cfg.Rocket.LaneGlow * (1f - x));
                 if (x >= 1f) { Release(t.Sr); _laneGlows.RemoveAt(i); }
             }
         }

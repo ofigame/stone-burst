@@ -88,10 +88,12 @@ namespace KatKat.View
         {
             var fx = Particles;
             float s = WorldPitch;
-            fx.Emit(FxKit.Glow, true, order - 1, pos, -dir * s * 0.3f, 0.28f, s * 0.7f, s * 0.2f, new Color(1f, 0.85f, 0.45f, 0.55f), new Color(1f, 0.4f, 0.1f, 0f));
+            // 2026-11-29: iz mızrağın renginde (yatay turkuaz, dikey mercan).
+            SpecialArt.RocketFlame(dir, out var lite, out var tint, out _, out _);
+            fx.Emit(FxKit.Glow, true, order - 1, pos, -dir * s * 0.3f, 0.28f, s * 0.7f, s * 0.2f, new Color(lite.r, lite.g, lite.b, 0.55f), new Color(tint.r, tint.g, tint.b, 0f));
             var side = new Vector3(-dir.y, dir.x, 0f);
             fx.Emit(FxKit.Dot, true, order, pos, (-dir * R(1.5f, 3f) + side * R(-1.2f, 1.2f)) * s, R(0.25f, 0.4f), s * 0.12f, s * 0.02f,
-                new Color(1f, 0.95f, 0.7f, 1f), new Color(1f, 0.5f, 0.1f, 0f), gravity: -s * 3f, drag: 2.5f, stretch: 0.2f / Mathf.Max(0.01f, s));
+                lite, new Color(tint.r, tint.g, tint.b, 0f), gravity: -s * 3f, drag: 2.5f, stretch: 0.2f / Mathf.Max(0.01f, s));
         }
 
         /// <summary>

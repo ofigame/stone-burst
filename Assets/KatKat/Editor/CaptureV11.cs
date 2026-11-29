@@ -67,12 +67,13 @@ namespace KatKat.EditorTools
                 Shot("v11/oyun/sonra_gunluk_tas_kullanildi.png", n, gc => { Own(gc); gc.ShowDaily(); gc.PressDailyEnterForTest(); gc.StartDaily(); gc.UseDailyPowerForTest(); });
                 Shot("v11/oyun/sonra_gunluk_tas_centik.png", Sizes[2], gc => { Own(gc); gc.ShowDaily(); gc.PressDailyEnterForTest(); gc.StartDaily(); });
                 // Roket bölünmesi: yatay ve dikey, ateşlemeden sonra dört an.
-                foreach (var kind in new[] { SpecialKind.RocketRow, SpecialKind.RocketColumn })
-                    foreach (int ms in new[] { 60, 160, 300, 480 })
+                foreach (var kind in new[] { SpecialKind.RocketRow, SpecialKind.RocketColumn, SpecialKind.RocketColumn2, SpecialKind.Rainbow })
+                    foreach (int ms in new[] { 160, 480, 750, 1050 })
                     {
                         var k2 = kind;
                         int t = ms;
-                        Shot($"v11/oyun/sonra_bolunme_{(k2 == SpecialKind.RocketRow ? "yatay" : "dikey")}_{t:000}ms.png", n, gc => Fire(gc, k2, t));
+                        string nm = k2 == SpecialKind.RocketRow ? "yatay" : k2 == SpecialKind.RocketColumn ? "dikey" : k2 == SpecialKind.Rainbow ? "prizma" : "cift";
+                        Shot($"v11/oyun/sonra_bolunme_{nm}_{t:000}ms.png", n, gc => Fire(gc, k2, t));
                     }
             }
             finally
@@ -117,6 +118,7 @@ namespace KatKat.EditorTools
         private static void Tray(GameController gc)
         {
             gc.StartLevel(218);
+            gc.Hud.HideRuleCard(false);
             var st = gc.Session.State;
             st.Tray.Clear();
             st.Tray.Add(SpecialKind.RocketRow);
@@ -146,6 +148,7 @@ namespace KatKat.EditorTools
         private static void Fire(GameController gc, SpecialKind kind, int ms)
         {
             gc.StartLevel(37);
+            gc.Hud.HideRuleCard(false); // 2026-11-29: bölüm tanıtım kartı tahtayı örtüyordu
             var st = gc.Session.State;
             st.Tray.Clear();
             st.Tray.Add(kind);

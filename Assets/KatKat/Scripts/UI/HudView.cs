@@ -1004,7 +1004,7 @@ namespace KatKat.UI
                 _trayDiscs[i].color = full ? SlotOn : SlotEmpty;
                 // 2026-11-20: boş yuva soluk daire (tepsi alanı belli olsun, güçlendiriciler sağda tek başına kalmasın).
                 ((Image)_traySlots[i].targetGraphic).color = full ? new Color(1f, 0.96f, 0.85f, 0.26f) : new Color(1f, 0.96f, 0.86f, 0.1f); // 2026-11-26 (kullanıcı: "Belli olmuyorlar"): dolu yuvada da yumuşak krem zemin
-                SetSkill(_traySlots[i], full ? icon : null, full && tray[i] != SpecialKind.Rainbow ? RocketGlow : Color.white, full, full && tray[i] == SpecialKind.Rainbow);
+                SetSkill(_traySlots[i], full ? icon : null, full && tray[i] != SpecialKind.Rainbow ? (tray[i].Single() == SpecialKind.RocketColumn ? SpecialArt.ColumnTint : RocketGlow) : Color.white, full, full && tray[i] == SpecialKind.Rainbow);
                 if (full)
                 {
                     icon.color = Color.white; // kova kipinde boş yuvanın soluk simgesi
