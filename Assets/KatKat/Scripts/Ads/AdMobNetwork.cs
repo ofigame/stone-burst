@@ -92,25 +92,27 @@ namespace KatKat.Game.Ads
             Debug.Log("[KatKat] ATT durumu: " + status);
             net.Start();
         }
+#endif
 
-        /// <summary>Kısa gecikme (MonoBehaviour gerektirmeyen yardımcı).</summary>
+        /// <summary>Kısa gecikme (MonoBehaviour gerektirmeyen yardımcı). <paramref name="until"/> verilirse koşul
+        /// sağlanınca süre dolmadan çalışır.</summary>
         private sealed class Delay : MonoBehaviour
         {
-            public static void Run(float seconds, Action act)
+            public static void Run(float seconds, Action act, Func<bool> until = null)
             {
                 var go = new GameObject("KatKatDelay");
                 DontDestroyOnLoad(go);
-                go.AddComponent<Delay>().StartCoroutine(Wait(go, seconds, act));
+                go.AddComponent<Delay>().StartCoroutine(Wait(go, seconds, act, until));
             }
 
-            private static System.Collections.IEnumerator Wait(GameObject go, float s, Action act)
+            private static System.Collections.IEnumerator Wait(GameObject go, float s, Action act, Func<bool> until)
             {
-                yield return new WaitForSecondsRealtime(s);
+                float end = Time.realtimeSinceStartup + s;
+                while (Time.realtimeSinceStartup < end && (until == null || !until())) yield return null;
                 act?.Invoke();
                 Destroy(go);
             }
         }
-#endif
 
         /// <summary>Ayarlar → "Gizlilik seçenekleri" (AB'de zorunlu düğme). Gerekmiyorsa false.</summary>
         public static bool PrivacyOptionsRequired =>
@@ -147,7 +149,9 @@ namespace KatKat.Game.Ads
             var ad = _rewarded;
             if (ad == null || !ad.CanShowAd()) { LoadRewarded(); done?.Invoke(AdOutcome.Failed, null); return; }
             _rewarded = null;
-            bool earned = false, finished = false;
+            bool finished = false;
+            int earned = 0; // ödül geri çağrısı ana iş parçacığı dışında gelebilir: yalnız bayrak yazar
+            const float RewardGrace = 2f;
             string token = placement + "-" + Guid.NewGuid().ToString("N");
             void Finish(AdOutcome o)
             {
@@ -157,9 +161,21 @@ namespace KatKat.Game.Ads
                 LoadRewarded();
                 done?.Invoke(o, token);
             }
-            ad.OnAdFullScreenContentClosed += () => Finish(earned ? AdOutcome.Rewarded : AdOutcome.Cancelled);
+            // 2026-11-30 (kullanıcı, gerçek sürüm Android: "reklamı izledim fakat can vermedi", günlük bulmacaya da
+            // girmedi): Android'de (Unity Ads arabulucu) ödül geri çağrısı kapanma olayından SONRA gelebiliyor;
+            // kapanınca hemen karar verilirse ödül "iptal" sayılıyordu. Kapanınca ödül en çok 2 sn beklenir.
+            ad.OnAdFullScreenContentClosed += () =>
+            {
+                Debug.Log("[KatKat] Ödüllü reklam kapandı (" + placement + "), ödül " + (System.Threading.Volatile.Read(ref earned) == 1 ? "geldi" : "bekleniyor"));
+                Delay.Run(RewardGrace, () =>
+                {
+                    bool got = System.Threading.Volatile.Read(ref earned) == 1;
+                    Debug.Log("[KatKat] Ödüllü reklam sonucu (" + placement + "): " + (got ? "ödül" : "iptal"));
+                    Finish(got ? AdOutcome.Rewarded : AdOutcome.Cancelled);
+                }, () => System.Threading.Volatile.Read(ref earned) == 1);
+            };
             ad.OnAdFullScreenContentFailed += _ => Finish(AdOutcome.Failed);
-            ad.Show(_ => earned = true);
+            ad.Show(_ => System.Threading.Volatile.Write(ref earned, 1));
         }
 
         public void ShowInterstitial(string placement, Action<bool> done)
