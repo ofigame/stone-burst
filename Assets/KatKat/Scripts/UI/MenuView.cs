@@ -755,6 +755,38 @@ namespace KatKat.UI
             _retMascot.localScale = new Vector3(1f + 0.1f * land, 1f - 0.1f * land, 1f);
             _retMascot.localRotation = Quaternion.Euler(0f, 0f, 6f * Mathf.Sin(_clock * 2.6f));
             _retArrow.anchoredPosition = new Vector2(0f, -58f + (below ? -1f : 1f) * 6f * Mathf.Abs(Mathf.Sin(_clock * Mathf.PI / 0.6f)));
+            // 2026-12-01 (kullanıcı: "bölüme götürmek için çıkan maskot 1. bölümün üzerine denk geldiği için bölüme giremiyorum"):
+            // düğme ortada sabitken alttaki düğümü kapatıyordu. Orta, sol ve sağ arasından görünür düğümlere en uzak yere kayar.
+            var pos = _ret.anchoredPosition;
+            pos.x = Mathf.MoveTowards(pos.x, ReturnSlotX(), dt * 1400f);
+            _ret.anchoredPosition = pos;
+        }
+
+        /// <summary>Dönüş düğmesi için orta/sol/sağ yuvalardan, düğmenin bandındaki görünür bölüm düğümlerine en uzak olanı.</summary>
+        private float ReturnSlotX()
+        {
+            var parent = _ret.parent as RectTransform;
+            if (parent == null || _map == null) return 0f;
+            float half = parent.rect.width * 0.5f - 95f;
+            float[] slots = { 0f, -half, half };
+            float y = _ret.anchoredPosition.y;
+            float best = 0f, bestD = -1f;
+            foreach (float sx in slots)
+            {
+                float d = float.MaxValue;
+                foreach (var kv in _map.Nodes)
+                {
+                    if (kv.Value == null || !kv.Value.activeInHierarchy) continue;
+                    // Düğümün düğme ebeveynindeki yeri (alt-orta çapaya göre).
+                    var lp = (Vector2)parent.InverseTransformPoint(kv.Value.transform.position);
+                    lp.y -= parent.rect.yMin;
+                    lp.x -= parent.rect.center.x;
+                    if (Mathf.Abs(lp.y - y) > 170f) continue; // düğmenin dikey bandı dışında
+                    d = Mathf.Min(d, Mathf.Abs(lp.x - sx));
+                }
+                if (d > bestD + 1f) { bestD = d; best = sx; }
+            }
+            return best;
         }
 
         // ---- Logo bulutları (kullanıcı: "logomuzun arkaplanına bulut efekti verelim") -------------------------

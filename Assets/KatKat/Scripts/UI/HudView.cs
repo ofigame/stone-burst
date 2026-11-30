@@ -1622,6 +1622,7 @@ namespace KatKat.UI
         private void Update()
         {
             TickToast(Time.unscaledDeltaTime);
+            TickEarlyHelp(Time.unscaledDeltaTime); // 2026-11-30 bedava hamle kartı, ödül sandığı
             TickBoosterFx(Time.unscaledDeltaTime);
             foreach (var c in _chips) c.Tick(Time.unscaledDeltaTime);
             TickBottomButtons(Time.unscaledDeltaTime);

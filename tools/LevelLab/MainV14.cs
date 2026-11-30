@@ -44,14 +44,18 @@ static partial class Program
     };
 
     // 2026-11-21 (kullanıcı: "Sadece yeşili iptal et kaldır oyundan"; "lacivert 61'de açılsın"): yeşil yok, beş renk.
-    static readonly string[] V14AllColors = { "coral", "blue", "yellow", "purple", "navy" };
+    // 2026-11-30 (kullanıcı: "görsel olarakta zevk veren hale getirelim. taşlar kırmızı, turkuaz, mor olsun"): ilk renkler mercan
+    // (kırmızı), turkuaz, mor; inci (yellow) 21'de açılır. Sıra 1. bölüm vitrininin ilk 3 rengini de belirler.
+    static readonly string[] V14AllColors = { "coral", "blue", "purple", "yellow", "navy" };
 
     /// <summary>Renk açılış sırası (kullanıcı 2026-11-16: "ilk beyaz ve turkuaz ile başla sonra kırmızı gelsin, sonra mor
     /// gelsin sonra yeşil sonra mavi. Bunu geniş bir bölüme yay tüm taşlar hemen çıkmasın"). Beyaz = inci (yellow),
     /// turkuaz = blue, kırmızı = coral, mor = purple, yeşil = green, mavi = navy (lacivert yıldız).</summary>
     static readonly (string color, int intro)[] V14ColorIntro =
     {
-        ("yellow", 1), ("blue", 1), ("coral", 5), ("purple", 21), ("navy", 61), // 2026-11-27: kırmızı 8 → 5 (iki renkle tahta kendiliğinden eriyordu, mantık kurulamıyordu)
+        // 2026-11-27: kırmızı 8 → 5 (iki renkle tahta kendiliğinden eriyordu, mantık kurulamıyordu).
+        // 2026-11-30 (kullanıcı: "taşlar kırmızı, turkuaz, mor olsun"): mercan, turkuaz, mor 1'den; inci 21'de.
+        ("coral", 1), ("blue", 1), ("purple", 1), ("yellow", 21), ("navy", 61),
     };
 
     /// <summary>Bölüm n'de açılmış renkler (açılış sırasıyla).</summary>
@@ -84,20 +88,28 @@ static partial class Program
     const int MinMoveLimit = 10;
 
     // 2026-11-27: 2–10 %45, 11–20 %25, 21–30 %18, 31–100 %10, 101–300 %4, 301+ %2; nefes %35.
-    static double V14RandomCap(int n) => V14Breath(n) ? 0.35 : n <= 4 ? 0.85 : n <= 10 ? 0.45 : n <= 20 ? 0.25 : n <= 30 ? 0.18 : n <= 100 ? 0.10 : n <= 300 ? 0.04 : 0.02;
+    static double V14RandomCap(int n) => n <= 30 ? V14RampCap(n) : V14Breath(n) ? 0.35 : n <= 100 ? 0.10 : n <= 300 ? 0.04 : 0.02;
+
+    /// <summary>2026-11-30 yumuşak rampa (kullanıcı reklam sonrası verisiyle onayladı: "Yumuşak rampa"): 5. bölümde rastgele bot
+    /// %19'a, 14'te %2'ye düşüyordu; yeni oyuncu 5–6'da duvara çarpıp siliyordu. Rastgele bot kazanma tabanı: 2–10 %50 (2026-12-01: %30, tavan %75),
+    /// 11–20 %40 → %22, 21–30 %20 → %8 (31+ eski eğri). Açgözlü oyuncu 2–20'de kazanmalı.</summary>
+    static double V14RandomMin(int n) => n <= 1 ? 0 : n <= 10 ? 0.30 : n <= 20 ? 0.40 - (n - 11) * 0.02 : n <= 30 ? 0.20 - (n - 21) * (0.12 / 9) : 0;
+    static double V14RampCap(int n) => n <= 10 ? 0.75 : V14RandomMin(n) + 0.25;
+    static bool V14GreedyMustWin(int n) => n >= 2 && n <= 20;
 
     /// <summary>2026-11-26: plan yapmayan iyi oyuncu yaklaşığı (yumuşak açgözlü bot) için taban: bölüm "imkânsız" hissettirmesin,
     /// kaybeden oyuncu yakın kaybetsin ve yeniden denesin. 100'den sonra insan planı bottan çok güçlü; taban yok.</summary>
     // 2026-11-27 taban gevşedi (tavan geldi): 2–10 %40, nefes %40, 11–30 %25.
-    static double V14SoftMin(int n) => n <= 1 ? 0 : n <= 10 ? 0.4 : V14Breath(n) ? 0.4 : n <= 30 ? 0.25 : n <= 100 ? (V14Master(n) ? 0.06 : 0.10) : 0;
+    // 2026-11-30 yumuşak rampa: 2–10 %75, 11–20 %55, 21–30 %35; 2026-12-01 2–10 %60 (görev alt katta, "çok basit ve anlamsız").
+    static double V14SoftMin(int n) => n <= 1 ? 0 : n <= 10 ? 0.60 : n <= 20 ? 0.55 : n <= 30 ? 0.35 : n <= 100 ? (V14Master(n) ? 0.06 : 0.10) : 0;
 
     /// <summary>2026-11-27 (kullanıcı: "bölümler çok kolay rasgele geçebiliyorum 200 ün üstündeki bölümleri bile … kolay bölümde bile
     /// bir mantık olsun"): plan yapmadan büyük grubu seçen oyuncu yaklaşığı (yumuşak açgözlü bot, 48 oyun) için tavan. Düzgün rastgele
     /// bot 200'den sonra %2–3 kazanıyordu ama bu bot 201–300'de ortalama %42 kazanıyordu: insanın "rastgele" basışı budur.</summary>
     static double V14SoftMax(int n)
     {
-        if (n <= 1) return 1;
-        double c = V14Breath(n) ? 0.75 : n <= 4 ? 1.0 : n <= 10 ? 0.80 : n <= 30 ? 0.50 : n <= 100 ? 0.32 : n <= 300 ? 0.18 : 0.12;
+        if (n <= 30) return 1; // 2026-11-30 yumuşak rampa: üst sınır rastgele bot tavanında
+        double c =V14Breath(n) ? 0.75 : n <= 4 ? 1.0 : n <= 10 ? 0.80 : n <= 30 ? 0.50 : n <= 100 ? 0.32 : n <= 300 ? 0.18 : 0.12;
         if (V14Master(n)) c *= 0.6;
         return c;
     }
@@ -123,6 +135,8 @@ static partial class Program
         /// <summary>2026-11-28 günlük: yumuşak açgözlü bot kazanma tavanı (negatif = bölüm numarasından).</summary>
         public double SoftCap = -1;
         public bool Breath, Master, Showcase, GreedyMustLose, NoSpecialsInSolution;
+        /// <summary>2026-12-01: görev rengi üst katta yok, alt katlarda yoğun (2–10).</summary>
+        public bool HideGoal;
         /// <summary>Vitrin 2/3: çözümün ilk iki adımı zorunlu (roket ya da Altın Rulo doğar → tepsiden kullanılır).</summary>
         public SpecialKind ForcedSpecial;
         /// <summary>Vitrin 5: çözüm döner tabanla başlar (döndürme hedef renginden 3+ grup kurar).</summary>
@@ -184,6 +198,10 @@ static partial class Program
             sp.BlobMin = 3; sp.BlobMax = 6; sp.Frac = 0.6; sp.MaxGroup = 6;
             // 2026-11-27 (kullanıcı: "kolay bölümde bile bir mantık olsun"): lekeler 2–5, çözüm en az 5 hamle.
             sp.BlobMin = 2; sp.BlobMax = 5; sp.LenLo = 5;
+            // 2026-12-01 (kullanıcı: "İlk katman görev taşlarından ziyade diğer taşlar olacak ve mantıklı ama kolay temizlemeler ile
+            // alt katmanlardaki görev taşlarına erişeceğiz. Bu haliyle çok basit ve anlamsız"): tek görev rengi; üst katta görev rengi
+            // yok (diğer iki renk), görev rengi alt katta yoğun.
+            sp.ColorGoals = 1; sp.HideGoal = true; sp.Frac = 0.7;
         }
         else if (n <= 14)
         {
@@ -533,8 +551,11 @@ static partial class Program
         return V14HasInteriorHole(set, d.Width, d.Height) || d.Cells.Any(c => c.Active && c.Layers.Count == 0);
     }
 
-    static LevelData V14Board(V14Spec sp, Random rng, List<string> palette, out string shape)
+    static LevelData V14Board(V14Spec sp, Random rng, List<string> palette, out string shape, string hidden = null)
     {
+        // hidden: görev rengi; üst katta kullanılmaz, alt katlarda %65 olasılıkla seçilir (2026-12-01, 2–10).
+        var topColors = hidden == null ? palette : palette.Where(p => p != hidden).ToList();
+        bool IsTop(int idx, int level, Dictionary<int, int> dep) => hidden != null && level == dep[idx] - 1;
         int w = sp.W, h = sp.H;
         shape = null;
         var cells = sp.Showcase ? null : V14EarlyShape(sp.N, out shape);
@@ -555,7 +576,7 @@ static partial class Program
             foreach (var seed in open)
             {
                 if (done.Contains(seed)) continue;
-                string col = palette[rng.Next(palette.Count)];
+                string col = hidden == null ? palette[rng.Next(palette.Count)] : IsTop(seed, level, depth) ? topColors[rng.Next(topColors.Count)] : rng.NextDouble() < 0.65 ? hidden : topColors[rng.Next(topColors.Count)];
                 int size = sp.BlobMin + rng.Next(sp.BlobMax - sp.BlobMin + 1);
                 var frontier = new List<int> { seed };
                 while (frontier.Count > 0 && size > 0)
@@ -593,8 +614,8 @@ static partial class Program
                     if (big == null) break;
                     int pick = big[rng.Next(big.Count)];
                     var near = Neighbours5(pick, w, h).Where(nb => byIndex.ContainsKey(nb) && depth[nb] > level).Select(nb => colorAt[(nb, level)]).ToHashSet();
-                    var free = palette.Where(p => !near.Contains(p)).ToList();
-                    colorAt[(pick, level)] = free.Count > 0 ? free[rng.Next(free.Count)] : palette.Where(p => p != colorAt[(pick, level)]).OrderBy(_ => rng.Next()).First();
+                    var free = palette.Where(p => !near.Contains(p) && !(IsTop(pick, level, depth) && p == hidden)).ToList();
+                    colorAt[(pick, level)] = free.Count > 0 ? free[rng.Next(free.Count)] : palette.Where(p => p != colorAt[(pick, level)] && !(IsTop(pick, level, depth) && p == hidden)).OrderBy(_ => rng.Next()).First();
                 }
         }
         if (!sp.Showcase)
@@ -624,8 +645,8 @@ static partial class Program
                 var (lv, cp) = bigs.OrderBy(t => t.level).ThenByDescending(t => t.comp.Count).Last();
                 int pick = cp.OrderByDescending(c => Neighbours5(c, w, h).Count(nb => cp.Contains(nb))).ThenBy(_ => rng.Next()).First();
                 var near = Neighbours5(pick, w, h).Where(nb => byIndex.ContainsKey(nb) && depth[nb] > lv).Select(nb => colorAt[(nb, lv)]).ToHashSet();
-                var free = palette.Where(p => !near.Contains(p)).ToList();
-                colorAt[(pick, lv)] = free.Count > 0 ? free[rng.Next(free.Count)] : palette.Where(p => p != colorAt[(pick, lv)]).OrderBy(_ => rng.Next()).First();
+                var free = palette.Where(p => !near.Contains(p) && !(IsTop(pick, lv, depth) && p == hidden)).ToList();
+                colorAt[(pick, lv)] = free.Count > 0 ? free[rng.Next(free.Count)] : palette.Where(p => p != colorAt[(pick, lv)] && !(IsTop(pick, lv, depth) && p == hidden)).OrderBy(_ => rng.Next()).First();
             }
         }
         foreach (var kv in byIndex)
@@ -1052,8 +1073,11 @@ static partial class Program
         if (sp.GreedyMustLose && (ev.GreedyBig || ev.GreedyGoal)) v += 8;
         if (!ev.NeedsSpecialsOk) v += 6;
         // 2–10 kolay (2026-11-20): rastgele oynayan bile çoğunlukla kazanmalı.
-        bool tooHard = sp.N >= 2 && sp.N <= 10 && ev.Rand < 0.08; // 2026-11-27: kolay bölüm imkânsız da olmasın
-        if (tooHard) v += 10 + (0.08 - ev.Rand) * 100;
+        // 2026-11-30 yumuşak rampa: 2–30 rastgele bot tabanı ve 2–20 açgözlü oyuncu kazanmalı (eski: yalnız 2–10 %8 tabanı).
+        double randMin = sp.Exact ? 0 : V14RandomMin(sp.N);
+        bool greedyMiss = V14GreedyMustWin(sp.N) && !sp.Exact && !(ev.GreedyBig || ev.GreedyGoal);
+        bool tooHard = ev.Rand < randMin || greedyMiss;
+        if (tooHard) v += 10 + Math.Max(0, randMin - ev.Rand) * 100 + (greedyMiss ? 5 : 0);
         ev.Violation = v;
         if (v > 0)
         {
@@ -1063,7 +1087,8 @@ static partial class Program
 
         // Sıkıştırma: daha kısa çözüm var mı (genişlik 150, bir eksik hamle sınırıyla; en çok iki tur). Pay en iyi bulunana göre.
         // Sınır küçülünce rastgele ve açgözlü botların kazanması ancak azalır (aynı tohum, aynı hamle dizisi), yeniden ölçülmez.
-        for (int round = 0; round < 2 && L > 1; round++)
+        // 2026-11-30: 1–30'da sıkıştırma yok (sınırı ölçümden sonra daraltıp rastgele/açgözlü tabanını sessizce bozuyordu).
+        for (int round = 0; round < 2 && L > 1 && sp.N > 30; round++)
         {
             var tight = Clone(d);
             tight.MoveLimit = L - 1;
@@ -1153,7 +1178,7 @@ static partial class Program
             var palette = unlocked.OrderBy(_ => rng.Next()).Take(Math.Min(sp.Colors, unlocked.Count)).ToList();
             var goalColors = palette.OrderBy(_ => rng.Next()).ToList();
             var mult = Enumerable.Range(0, 4).Select(_ => 0.9 + rng.NextDouble() * 0.2).ToArray();
-            var board = V14Board(sp, rng, palette, out var shape);
+            var board = V14Board(sp, rng, palette, out var shape, sp.HideGoal ? goalColors[0] : null);
             // Bölüm 1 iki renkle (beyaz, turkuaz): soyulan katın altı üstle aynı renk; gruplar birleşip roket doğurmaz (roket 2. bölümde).
             if (sp.NoSpecialsInSolution) foreach (var c in board.Cells) for (int i = 0; i < c.Layers.Count; i++) c.Layers[i] = c.Layers[^1];
             if (sp.ForcedSpecial != SpecialKind.None)

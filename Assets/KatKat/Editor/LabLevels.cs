@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
 using KatKat.Core;
 using KatKat.Levels;
@@ -156,10 +157,9 @@ namespace KatKat.EditorTools
         private static Spec CatalogSpec(int n)
         {
             float t = Mathf.Clamp01((n - 15) / 600f);
-            // O bölümde açılmış renkler (LevelLab V14ColorIntro: inci ve turkuaz 1, mercan 8, mor 21, lacivert 61).
-            var open = new List<string> { "yellow", "blue" };
-            if (n >= 8) open.Add("coral");
-            if (n >= 21) open.Add("purple");
+            // O bölümde açılmış renkler (LevelLab V14ColorIntro, 2026-11-30: mercan, turkuaz, mor 1; inci 21; lacivert 61).
+            var open = new List<string> { "coral", "blue", "purple" };
+            if (n >= 21) open.Add("yellow");
             if (n >= 61) open.Add("navy");
             // Toplam görev taşı ilerledikçe 60 → 110; üç torba rengi yalnız 500 sonrası iki bölümde bir (toplam aynı, renk başına az).
             int bagColors = n >= 500 && ((n - 15) / 8) % 2 == 1 ? 3 : 2;
@@ -238,9 +238,8 @@ namespace KatKat.EditorTools
         private static Spec CatalogWaterSpec(int n)
         {
             float t = Mathf.Clamp01((n - 19) / 600f);
-            var open = new List<string> { "yellow", "blue" };
-            if (n >= 8) open.Add("coral");
-            if (n >= 21) open.Add("purple");
+            var open = new List<string> { "coral", "blue", "purple" }; // 2026-11-30: mercan, turkuaz, mor 1; inci 21
+            if (n >= 21) open.Add("yellow");
             if (n >= 61) open.Add("navy");
             int idx = (n - 19) / 8;
             int[] kinds = { 1, 3, 4, 6 };
@@ -296,6 +295,54 @@ namespace KatKat.EditorTools
             File.WriteAllText("Logs/catalog_water.md", report.ToString());
             AssetDatabase.Refresh();
             Debug.Log($"[Katalog su] {made} su bölümü yazıldı");
+        }
+
+        /// <summary>
+        /// 2026-12-01 (kullanıcı: "2 su, 5 torba olsun"): reklam videoları su bölümünü gösterdiği için yeni oyuncu su kipini 2. bölümde,
+        /// torbayı 5. bölümde görür. İkisi de kolay: 2 kat, 3 renk (mercan, turkuaz, mor), iri gruplar, bol süre, örtü/bomba yok.
+        /// Yalnız level_002 ve level_005 yazılır; katalogdaki 15+8k torba ve 19+8k su bölümleri değişmez.
+        /// </summary>
+        [MenuItem("KatKat/İlk su (2) ve torba (5) bölümlerini üret")]
+        public static void BuildEarlyTrials()
+        {
+            const string Dir = "Assets/KatKat/Resources/Levels";
+            var palette = new[] { "coral", "blue", "purple" };
+            var report = new StringBuilder("# İlk su ve torba bölümleri\n\n");
+            string water = null, wtext = null;
+            for (int k = 0; k < 6 && water == null; k++)
+            {
+                var sp = new Spec
+                {
+                    // İlk deneme (8×8, tek tip 2 kat, kopya 0,5) çok kolaydı: açgözlü bot 8 hamleden önce bitiriyordu, tahta reddedildi.
+                    Title = "level_2", Seed = 2 * 6151 + 1009 * k, W = 8, H = 9, NotchBottom = true, NotchKind = 1,
+                    MinL = 2, MaxL = 3, Colors = 3, Copy = 0.45, WaterCells = 9, WaterDeep = false, WaterUnits = (x, y, l, r) => 1,
+                    WaterShare = 0.66f, Timed = 300, Pace = 5.0f, Protect = 0, Catalog = true, Palette = palette, Refill = 18,
+                };
+                try { water = WaterLevel(sp, "level_002", out wtext); }
+                catch (Exception e) { Debug.LogWarning($"[İlk su] deneme {k}: {e.Message}"); }
+            }
+            if (water == null) throw new Exception("[İlk su] level_002 üretilemedi");
+            File.WriteAllText(Path.Combine(Dir, "level_002.json"), water, new UTF8Encoding(false));
+            report.Append($"- 2 (su): {wtext}\n");
+
+            string bag = null, btext = null;
+            for (int k = 0; k < 6 && bag == null; k++)
+            {
+                var sp = new Spec
+                {
+                    Title = "level_5", Seed = 5 * 7919 + 1009 * k, W = 8, H = 9, NotchKind = 0, MinL = 2, MaxL = 3, Colors = 3,
+                    Timed = 300, Orders = 4, BucketColors = 2, TargetMin = 20, TargetMax = 25, Copy = 0.34, Pace = 4.5f,
+                    Refill = 16, Catalog = true, Palette = palette,
+                };
+                try { bag = BucketLevel(sp, "level_005", out var d, out var v, out var orders); btext = $"{orders}, süre {d.TimeLimit} sn"; }
+                catch (Exception e) { Debug.LogWarning($"[İlk torba] deneme {k}: {e.Message}"); }
+            }
+            if (bag == null) throw new Exception("[İlk torba] level_005 üretilemedi");
+            File.WriteAllText(Path.Combine(Dir, "level_005.json"), bag, new UTF8Encoding(false));
+            report.Append($"- 5 (torba): {btext}\n");
+            File.WriteAllText("Logs/early_trials.md", report.ToString());
+            AssetDatabase.Refresh();
+            Debug.Log("[İlk su/torba] " + report.ToString().Replace("\n", " "));
         }
 
         [MenuItem("KatKat/Test bölümlerini üret (Lab)")]
@@ -671,6 +718,51 @@ namespace KatKat.EditorTools
             return sb.ToString();
         }
 
+        /// <summary>
+        /// Katman derinliği başına (0 = üst yüzey, 1 = bir alttaki) bitişik aynı renk grubu tavanı: aşan grubun en çok komşulu
+        /// taşı, komşularında o derinlikte olmayan renge boyanır. Derinlik hücre başına üstten sayılır.
+        /// </summary>
+        private static void CapGroups(Spec sp, List<string>[,] layers, List<string> colors, System.Random rng, int[] caps)
+        {
+            string At(int x, int y, int d)
+            {
+                if (x < 0 || y < 0 || x >= sp.W || y >= sp.H || layers[x, y] == null) return null;
+                var l = layers[x, y];
+                return d < l.Count ? l[l.Count - 1 - d] : null;
+            }
+            var dirs = new[] { (1, 0), (-1, 0), (0, 1), (0, -1) };
+            for (int d = 0; d < caps.Length; d++)
+                for (int guard = 0; guard < 600; guard++)
+                {
+                    List<(int x, int y)> big = null;
+                    var seen = new bool[sp.W, sp.H];
+                    for (int y = 0; y < sp.H && big == null; y++)
+                    for (int x = 0; x < sp.W && big == null; x++)
+                    {
+                        string c = At(x, y, d);
+                        if (c == null || seen[x, y]) continue;
+                        var comp = new List<(int x, int y)> { (x, y) };
+                        seen[x, y] = true;
+                        for (int q = 0; q < comp.Count; q++)
+                            foreach (var (dx, dy) in dirs)
+                            {
+                                int nx = comp[q].x + dx, ny = comp[q].y + dy;
+                                if (At(nx, ny, d) == c && !seen[nx, ny]) { seen[nx, ny] = true; comp.Add((nx, ny)); }
+                            }
+                        if (comp.Count > caps[d]) big = comp;
+                    }
+                    if (big == null) break;
+                    var pick = big.OrderByDescending(p => dirs.Count(t => big.Contains((p.x + t.Item1, p.y + t.Item2)))).ThenBy(_ => rng.Next()).First();
+                    var near = new HashSet<string>();
+                    foreach (var (dx, dy) in dirs) { var n = At(pick.x + dx, pick.y + dy, d); if (n != null) near.Add(n); }
+                    var l = layers[pick.x, pick.y];
+                    string cur = l[l.Count - 1 - d];
+                    var free = colors.Where(c => !near.Contains(c)).ToList();
+                    if (free.Count == 0) free = colors.Where(c => c != cur).ToList();
+                    l[l.Count - 1 - d] = free[rng.Next(free.Count)];
+                }
+        }
+
         private static string Cells(Spec sp, System.Random rng)
         {
             var palette = new List<string>(sp.Palette ?? Palette);
@@ -697,6 +789,9 @@ namespace KatKat.EditorTools
                 layers[x, y] = l;
                 top[x, y] = l[l.Count - 1];
             }
+            // 2026-12-01 (kullanıcı: "su bölümlerinde çoook büyük gruplar var … özellikle üst katmanda olmayacak. alt katmanda kısmen
+            // büyük gruplar olabilir"): su bölümünde üst yüzeyde grup en çok 4, bir alttaki katta en çok 6 taş.
+            if (sp.IsWater) CapGroups(sp, layers, colors, rng, new[] { 4, 6 });
             // Özel hücre seçimi: çakıl, bomba (korunan), ataş, buz, yıldız aynı hücreye düşmez.
             var used = new HashSet<int>();
             var gravel = new HashSet<int>();

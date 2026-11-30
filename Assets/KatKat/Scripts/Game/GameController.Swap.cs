@@ -121,16 +121,20 @@ namespace KatKat.Game
         {
             _idleSec = 0f;
             if (_idleShown) { _idleShown = false; _board.HideIdleHint(); }
+            _autoShown = false;
         }
 
         /// <summary>Her kare: oyuncu <see cref="IdleHintDelay"/> sn bir şey yapmazsa en büyük patlatılabilir grup yanıp söner.</summary>
-        private void IdleHintTick(float dt)
+        private void IdleHintTick(float dt) => IdleHintStep(dt, Input.touchCount > 0 || Input.GetMouseButton(0) || Input.anyKeyDown);
+
+        private void IdleHintStep(float dt, bool input)
         {
-            bool input = Input.touchCount > 0 || Input.GetMouseButton(0) || Input.anyKeyDown;
+            bool auto = AutoHintMode; // 2026-11-30: 1–20. bölümde 8 sn, planlayıcının grubu, ışıltılı (GameController.EarlyHelp)
             bool calm = !input && CurrentPhase == Phase.Idle && _session != null && _session.State.Status == GameStatus.Idle
                 && !_hud.PanelOpen && !_menu.IsOpen && !_tourOn && _boosterMode == null && !_paintMode && _traySlot < 0
-                && !_swapPending && !_board.IsPlaying;
+                && !_swapPending && !_board.IsPlaying && !_hud.EarlyCardOpen && (!auto || AutoHintCalm);
             if (!calm) { ResetIdleHint(); return; }
+            if (auto) { AutoHintStep(dt); return; }
             // 2026-11-22 (kullanıcı: "büyüme küçülme sürekli devam etmesin 2 defa büyüyüp küçülsün sonra dursun yine dokunulmaz ise
             // belli süre sonra tekrar hatırlatsın"): iki nabızdan sonra durur, süre sıfırlanır; hareketsizlik sürerse yeniden.
             if (_idleShown)

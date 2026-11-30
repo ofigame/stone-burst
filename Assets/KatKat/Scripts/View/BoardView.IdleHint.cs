@@ -14,6 +14,9 @@ namespace KatKat.View
         private readonly List<SpriteRenderer> _idleGlows = new List<SpriteRenderer>(), _idleFrames = new List<SpriteRenderer>(), _idleCores = new List<SpriteRenderer>();
         private readonly List<StackView> _idleStacks = new List<StackView>();
         private float _idleT;
+        private bool _idleGlowOn;
+        /// <summary>Testler: otomatik ipucunun ışığı açık mı.</summary>
+        public bool IdleGlowOn => _idleGlowOn && _idleStacks.Count > 0;
         /// <summary>Yanıp sönme periyodu (sn).</summary>
         public const float IdleBlink = 0.9f;
         /// <summary>Nabızdaki en büyük ek boy (taş boyu oranı).</summary>
@@ -27,11 +30,13 @@ namespace KatKat.View
         /// <summary>Yakalama/testler: yanıp sönmeyi verilen süre (sn) ilerletir.</summary>
         public void AdvanceIdleHint(float sec) { if (_idleStacks.Count > 0) TickIdleHint(sec); }
 
-        public void ShowIdleHint(IList<Coord> cells)
+        /// <param name="glow">2026-11-30 otomatik ipucu (1–20. bölüm, EarlyHelp): büyüyüp küçülmenin altında yumuşak, nabızlı sıcak ışık.</param>
+        public void ShowIdleHint(IList<Coord> cells, bool glow = false)
         {
             HideIdleHint();
             if (cells == null) return;
             _idleT = 0f;
+            _idleGlowOn = glow;
             for (int i = 0; i < cells.Count; i++)
             {
                 var s = StackAt(cells[i].X, cells[i].Y);
@@ -58,6 +63,7 @@ namespace KatKat.View
 
         public void HideIdleHint()
         {
+            _idleGlowOn = false;
             foreach (var s in _idleStacks) if (s != null) s.transform.localScale = Vector3.one;
             _idleStacks.Clear();
             foreach (var g in _idleGlows) if (g != null) g.gameObject.SetActive(false);
@@ -89,6 +95,24 @@ namespace KatKat.View
                 var s = _idleStacks[i];
                 if (s == null) continue;
                 s.transform.localScale = Vector3.one * (1f + IdleGrow * pulse);
+                if (!_idleGlowOn || i >= _idleGlows.Count) continue;
+                // 2026-11-30 otomatik ipucu: taşın üstünde nabızla parlayıp sönen sıcak ışık ve altın çerçeve (taşın altındaki
+                // ışık komşu taşların arkasında kalıp görünmüyordu).
+                var at = s.transform.position + transform.TransformVector(new Vector3(0f, _pitch * 0.04f, 0f));
+                var g = _idleGlows[i];
+                g.gameObject.SetActive(true);
+                g.sortingOrder = 894;
+                g.color = new Color(1f, 0.92f, 0.6f, 0.16f + 0.40f * pulse);
+                g.transform.position = at;
+                float gs = _pitch * (1.05f + 0.25f * pulse) / (g.sprite.rect.width / g.sprite.pixelsPerUnit);
+                g.transform.localScale = new Vector3(gs, gs, 1f);
+                var f = _idleFrames[i];
+                f.gameObject.SetActive(true);
+                f.sortingOrder = 895;
+                f.color = new Color(1f, 0.8f, 0.25f, 0.55f + 0.45f * pulse);
+                f.transform.position = at;
+                float fs = _pitch * (1f + IdleGrow * pulse) / (f.sprite.rect.width / f.sprite.pixelsPerUnit);
+                f.transform.localScale = new Vector3(fs, fs, 1f);
             }
         }
     }

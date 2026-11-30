@@ -73,7 +73,8 @@ namespace KatKat.Game
 #endif
             if (_reopenSettings) { _reopenSettings = false; ShowSettings(); }
             else if (requested >= 0) StartLevel(Mathf.Clamp(requested, 0, Mathf.Max(0, _catalog.Count - 1)));
-            else ShowHome();
+            else if (!TryFtueDirectStart()) ShowHome(); // 2026-12-01: yeni oyuncu doğrudan 1. bölüme
+
             StartCoroutine(UpdateCheckFlow());
         }
 
@@ -363,6 +364,7 @@ namespace KatKat.Game
             _heartAtStake = false;
             EndPlaceOffer();
             ResetPaidHint();
+            EarlyHelpReset(); // 2026-11-30 bedava hamle hakkı, otomatik ipucu
             OutcomeBegin(_level, _sessionKind, moveBonus);
             _previewRow = -1;
             // Tema bölümün bölgesinden; dünya, tepsi, çerçeve ve yuva birlikte değişir (v3 §8).
@@ -488,6 +490,7 @@ namespace KatKat.Game
             HintTick();
             TrialTickPress();
             IdleHintTick(Time.unscaledDeltaTime);
+            TourRetryTick();
             // 2026-11-21 (kullanıcı: "Taş kaydırmayı iptal edelim oyunun dinamiğini bozuyor"): sürükle-değiştir girdisi kapalı.
             if (_screen.x != Screen.width || _screen.y != Screen.height)
             {
@@ -1085,6 +1088,7 @@ namespace KatKat.Game
                 finally { _silentWin = false; }
                 _hud.HidePanel();
             }
+            EarlyHelpLeave();
             FxParticles.Active?.Clear();
         }
 
@@ -1185,6 +1189,10 @@ namespace KatKat.Game
                     break;
                 }
                 case GameStatus.LostOutOfMoves:
+                    SetPhase(Phase.Ended);
+                    // 2026-11-30: 1–20. bölümde önce bir kez bedava +5 hamle teklifi; ret edilince mevcut kayıp kartı.
+                    if (!TryOfferFreeMoves(s.Status)) ShowLost(s.Status);
+                    break;
                 case GameStatus.LostNoLegalMoves:
                 case GameStatus.LostHazard:
                     SetPhase(Phase.Ended);
@@ -1204,6 +1212,7 @@ namespace KatKat.Game
             // v9 B: günlük bulmaca ana ilerlemeye ve yıldızlara yazılmaz; ödül günlüğü ayrıdır.
             if (_sessionKind == KatKat.Meta.SessionKind.Daily) { OnDailyWon(); return; }
             if (_sessionKind == KatKat.Meta.SessionKind.Trial) { OnTrialWon(); return; }
+            bool completedBefore = _save.Data.IsCompleted(_level.Id); // 2026-11-30 ödül sandığı yalnız ilk kazanımda
             _save.MarkCompleted(_level.Id, _levelIndex, _catalog.Count);
             _save.RecordStars(_level.Id, EarnedStars); // reklamlı ipucu: −1 yıldız (en az 1)
             // v12: sıralama yıldızı yalnız reklamsız kazanımdan (kullanıcı kararı); geçiş reklamı sayacı.
@@ -1220,6 +1229,7 @@ namespace KatKat.Game
             HeartOnWon();
             EndPlaceOffer();
             CloudOnWon();
+            GrantRewardChest(completedBefore, _levelIndex >= 0 && _levelIndex < _catalog.Count && _catalog.Levels[_levelIndex] == _level);
             if (_silentWin) return; // bölümden çıkılırken: kayıt tamam, kart ve ses yok
             // v10: normal bölüm ödül kartı ilk gösterilirken bir kez (yıldızlar ve kart yeniden çizimi tekrar çalmaz).
             _sound.PlayReward();
@@ -1243,6 +1253,7 @@ namespace KatKat.Game
                 new HudView.PanelButton(Loc.T("btn.replay"), UiIcon.Restart, false, () => StartLevel(_levelIndex)));
             // v10 P5: bölüm sonu ZPE değişimi (normal bölüm).
             if (_sessionKind == KatKat.Meta.SessionKind.Normal) _hud.SetResultBadge(Vr1Badge(ZpeChangeText())); // vr1 P1: buzlu taş ilerlemesi sonuçta da
+            ShowPendingChest(); // 2026-11-30: 3, 5, 7, 10. bölüm ilk kazanımında zafer kartının üstünde sandık
         }
 
         private void ShowLost(GameStatus status)
@@ -1298,6 +1309,7 @@ namespace KatKat.Game
             _hud.HidePanel();
             _session.Restart();
             ResetPaidHint(); // vr1 P0: yeniden başlatma yeni denemedir (ipucu hakkı ve bedeli denemeye bağlı)
+            EarlyHelpReset(); // 2026-11-30: bedava +5 hamle denemede bir kez
             TourOnRestart();
             OutcomeRestart();
             TimedBegin(); // süreli bölüm: süre baştan (2026-11-23 hata: süre bitince "yeniden dene" sonrası süre durmuş kalıyordu)

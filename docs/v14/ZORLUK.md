@@ -1,4 +1,4 @@
-# v14 zorluk tablosu (LevelLab `v14`, 2026-11-27 15:02)
+# v14 zorluk tablosu (LevelLab `v14`, 2026-11-30 23:57)
 
 Kaynak: `docs/v14/PLAN.md`. Bütün sayılar üreticinin ölçümüdür (`levels_src_v14/_olcum/*.tsv`), tahmin değildir.
 
@@ -15,10 +15,10 @@ Denetim: 0 sorunlu bölüm (statik doğrulama, kayıtlı çözüm, iç boşluk, 
 
 | Bölüm | Tahta | Kat | Renk | Görev | Çözüm (ort.) | Pay (nefes dışı) | Pay (nefes) | Rastgele bot ort. / en çok (nefes dışı) | Açgözlü kazanır (nefes dışı) | Yumuşak bot ort. | Nefes | Usta | Tür | Yedek |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1–5 | 7×7 (3), 7×8 (1), 8×8 (1) | 2-2 | 2–3 | 2 | 5,0 | 4–6 | — | %62,4 / %85,5 | 5/5 | %95 | 0 | 0 | 0 | 2 |
-| 6–7 | 8×8 (2) | 2-2 | 3 | 2 | 5,0 | 5 | — | %15,3 / %15,5 | 1/2 | %73 | 0 | 0 | 0 | 0 |
-| 8–14 | 7×7 (3), 8×8 (2), 8×9 (1), 7×8 (1) | 2-2 | 3 | 1–2 | 4,7 | 4–7 | 7 | %14,1 / %25,0 | 3/6 | %61 | 1 | 0 | 0 | 2 |
-| 15–30 | 7×8 (11), 7×7 (5) | 2-2 | 3–4 | 2 | 5,0 | 3–6 | 7 | %8,1 / %26,5 | 7/14 | %47 | 2 | 2 | 2 | 2 |
+| 1–5 | 7×7 (3), 7×8 (1), 8×8 (1) | 2-2 | 3 | 2 | 4,8 | 5–6 | — | %70,5 / %86,5 | 5/5 | %98 | 0 | 0 | 0 | 1 |
+| 6–7 | 8×8 (2) | 2-2 | 3 | 2 | 5,0 | 7–8 | — | %55,0 / %58,0 | 2/2 | %99 | 0 | 0 | 0 | 0 |
+| 8–14 | 7×7 (3), 8×8 (2), 8×9 (1), 7×8 (1) | 2-2 | 3 | 1–2 | 5,3 | 4–8 | 8 | %55,4 / %59,5 | 6/6 | %97 | 1 | 0 | 0 | 0 |
+| 15–30 | 7×8 (11), 7×7 (5) | 2-2 | 3–4 | 2 | 4,3 | 4–6 | 7–8 | %33,0 / %55,0 | 11/14 | %89 | 2 | 2 | 2 | 0 |
 | 31–60 | 7×8 (17), 8×8 (13) | 2-2, 3-3 | 3–4 | 2–3 | 5,9 | 4–5 | 6 | %1,0 / %7,5 | 0/26 | %24 | 4 | 3 | 5 | 0 |
 | 61–100 | 8×8 (21), 8×9 (18), 7×9 (1) | 2-2, 3-3 | 3–5 | 2–3 | 6,6 | 1–6 | 6 | %0,4 / %3,0 | 0/35 | %21 | 5 | 4 | 7 | 1 |
 | 101–200 | 8×9 (82), 8×8 (10), 7×9 (8) | 2-2, 3-3 | 3–5 | 2–3 | 6,9 | 2–5 | 6–7 | %0,1 / %2,0 | 0/86 | %13 | 14 | 10 | 16 | 0 |
@@ -30,26 +30,26 @@ Denetim: 0 sorunlu bölüm (statik doğrulama, kayıtlı çözüm, iç boşluk, 
 
 ## PLAN ölçütleri (sayım)
 
-- Pay bandı dışında: 544 bölüm (kesin hamle türleri ve usta bölümleri: pay 1–99'da ≤ 1, sonra 0).
-- Rastgele bot tavanı aşan: 2 bölüm (öğretici turlu 1–3 hariç).
+- Pay bandı dışında: 554 bölüm (kesin hamle türleri ve usta bölümleri: pay 1–99'da ≤ 1, sonra 0).
+- Rastgele bot tavanı aşan: 0 bölüm (öğretici turlu 1–3 hariç).
 - 31+ nefes dışı açgözlü botun kazandığı: 0 bölüm.
-- Yedek aday (bir ölçüt tutmadı, en yakın aday): 9 bölüm.
+- Yedek aday (bir ölçüt tutmadı, en yakın aday): 4 bölüm.
 
 ## Örnek bölümler
 
 | Bölüm | Tür | Tahta | Kat | Renk | Hedefler | Mekanik | Çözüm / sınır | Rastgele | Açgözlü | Şekil |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | vitrin | 7×8 | 2-2 | 3 | coral 12,blue 11 | refill | 4 / 10 | %68,5 | kazanır | dalga |
-| 2 | normal | 7×7 | 2-2 | 2 | blue 35,yellow 41 | refill | 5+2t / 10 | %69,0 | kazanır | artı 7×7 |
-| 3 | normal | 7×7 | 2-2 | 2 | yellow 47,blue 41 | refill | 5+2t / 10 | %69,5 | kazanır | yuvarlak 7×7 |
-| 4 | normal | 7×7 | 2-2 | 2 | blue 47,yellow 46 | refill | 6+1t / 10 | %85,5 | kazanır | çanak 7×7 |
-| 5 | normal | 8×8 | 2-2 | 3 | blue 41,yellow 34 | refill | 5+3t / 10 | %19,5 | kazanır | artı 8×8 |
-| 6 | normal | 8×8 | 2-2 | 3 | coral 35,yellow 35 | refill | 5+3t / 10 | %15,5 | kaybeder | yuvarlak 8×8 |
-| 9 | normal | 8×8 | 2-2 | 3 | coral 33,yellow 26 | refill | 5+3t / 10 | %18,0 | kazanır | artı 8×8 |
-| 15 | normal | 7×7 | 2-2 | 3 | coral 31,blue 32 | refill | 4+3t / 10 | %18,5 | kazanır | zikzak |
-| 18 | nefes | 7×8 | 2-2 | 3 | yellow 42,coral 35 | refill | 5+4t / 12 | %17,0 | kazanır | kum saati |
-| 21 | normal | 7×8 | 2-2 | 4 | purple 27,yellow 29 | clip,refill | 5+3t / 10 | %0,5 | kaybeder | U (ayna) |
-| 27 | tür:exact | 7×8 | 2-2 | 4 | blue 18,yellow 22 | clip,refill | 5+3t / 10 | %3,0 | kaybeder | kesik köşe (ayna) |
+| 2 | normal | 7×7 | 2-2 | 3 | blue 23,purple 21 | refill | 5+1t / 10 | %86,5 | kazanır | artı 7×7 |
+| 3 | normal | 7×7 | 2-2 | 3 | purple 17,coral 23 | refill | 5+2t / 11 | %52,0 | kazanır | yuvarlak 7×7 |
+| 4 | normal | 7×7 | 2-2 | 3 | coral 22,purple 20 | refill | 5+1t / 11 | %74,5 | kazanır | çanak 7×7 |
+| 5 | normal | 8×8 | 2-2 | 3 | purple 24,blue 20 | refill | 5+1t / 10 | %71,0 | kazanır | artı 8×8 |
+| 6 | normal | 8×8 | 2-2 | 3 | purple 26,coral 28 | refill | 5+2t / 12 | %58,0 | kazanır | yuvarlak 8×8 |
+| 9 | normal | 8×8 | 2-2 | 3 | purple 30,coral 23 | refill | 6+2t / 12 | %55,0 | kazanır | artı 8×8 |
+| 15 | normal | 7×7 | 2-2 | 3 | coral 19,blue 18 | refill | 5+1t / 10 | %55,0 | kazanır | kesik köşe (ayna) |
+| 18 | nefes | 7×8 | 2-2 | 3 | blue 19,coral 20 | refill | 4+2t / 11 | %48,5 | kazanır | kum saati |
+| 21 | normal | 7×8 | 2-2 | 4 | yellow 15,coral 17 | clip,refill | 6+1t / 10 | %45,0 | kazanır | U (ayna) |
+| 27 | tür:exact | 7×8 | 2-2 | 4 | blue 14,coral 17 | clip,refill | 4+2t / 10 | %17,0 | kazanır | kesik köşe (ayna) |
 | 40 | usta | 7×8 | 3-3 | 4 | blue 27,purple 20 | clip,refill | 6+4t / 10 | %1,0 | kaybeder | kesik köşe (ayna) |
 | 41 | normal | 7×8 | 3-3 | 4 | coral 16,blue 15,star 3 | star,refill | 8+4t / 13 | %0,0 | kaybeder | dalga |
 | 57 | tür:protect | 8×8 | 3-3 | 4 | yellow 33,purple 37,coral 27 | refill,crystal | 6+5t / 10 | %0,5 | kaybeder | çatı (ayna) |
@@ -73,11 +73,6 @@ Denetim: 0 sorunlu bölüm (statik doğrulama, kayıtlı çözüm, iç boşluk, 
 ## Bayraklı bölümler
 
 - 1 (vitrin): YEDEK: vitrin1 özel taş;
-- 4 (normal): YEDEK: rastgele;
-- 11 (normal): YEDEK: kolay;
-- 13 (normal): YEDEK: kolay;
-- 18 (nefes): YEDEK: kolay;
-- 20 (usta): YEDEK: rastgele;
 - 86 (normal): YEDEK: sert;
 - 302 (normal): döndürmeyle başlar;
 - 303 (normal): döndürmeyle başlar;

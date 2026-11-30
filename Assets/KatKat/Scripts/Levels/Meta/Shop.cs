@@ -175,6 +175,8 @@ namespace KatKat.Meta
             target.starterBought |= local.starterBought;
             foreach (var g in local.stoneGifts) if (!target.stoneGifts.Contains(g)) target.stoneGifts.Add(g);
             foreach (var t in local.boostTrials) if (!target.boostTrials.Contains(t)) target.boostTrials.Add(t);
+            target.rewardChests ??= new List<string>();
+            if (local.rewardChests != null) foreach (var c in local.rewardChests) if (!target.rewardChests.Contains(c)) target.rewardChests.Add(c);
         }
     }
 }

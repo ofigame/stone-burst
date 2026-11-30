@@ -34,13 +34,24 @@ namespace KatKat.Game
         private readonly List<TourInfo> _tourQueue = new List<TourInfo>();
         private readonly Dictionary<int, string> _guideText = new Dictionary<int, string>();
         private int _tourCursor, _guideUntil;
-        private bool _tourOn, _tourInfoShowing;
+        private bool _tourOn, _tourInfoShowing, _tourRetry;
+
+        /// <summary>Her kare: tur gösterilemediyse (pencere/menü açıktı) engel kalkınca yeniden dener.</summary>
+        private void TourRetryTick()
+        {
+            if (!_tourRetry) return;
+            if (!_tourOn || _session == null) { _tourRetry = false; return; }
+            if (CurrentPhase != Phase.Idle || _hud.PanelOpen) return;
+            TourShowCurrent();
+        }
         private float _tourInfoSince;
         private int _tourSpecialSeen;
 
         private const string TourPrefPrefix = "katkat.tour.";
 
         public bool TourActive => _tourOn;
+        /// <summary>Test: tur katmanı (yönlendirme halkası/bilgi) ekranda mı.</summary>
+        public bool TourOverlayVisible => _tourOverlay != null && _tourOverlay.Visible;
         public bool TourInfoShowing => _tourOn && _tourInfoShowing;
 
         /// <summary>Yakalama aracı: bilgi adımına dokunmuş gibi geç.</summary>
@@ -165,7 +176,15 @@ namespace KatKat.Game
         /// <summary>Kararlı duruma her dönüşte (Idle) çağrılır: sıradaki bilgi ya da yönlendirme adımı.</summary>
         private void TourShowCurrent()
         {
-            if (!_tourOn || _session == null || CurrentPhase != Phase.Idle || _hud.PanelOpen) { if (_tourOverlay != null && !_tourOn) HideTour(); return; }
+            if (!_tourOn || _session == null || CurrentPhase != Phase.Idle || _hud.PanelOpen)
+            {
+                if (_tourOverlay != null && !_tourOn) HideTour();
+                // 2026-12-01 (kullanıcı: "ilk bölümde öğretici yok"): yeni oyuncu açılışta doğrudan 1. bölüme girince bölüm hazır
+                // olduğu karede açılış katmanı/pencere açıktı; tur bir daha denenmiyordu. Engel kalkınca Update yeniden dener.
+                _tourRetry = _tourOn;
+                return;
+            }
+            _tourRetry = false;
             if (_tourQueue.Count > 0)
             {
                 var info = _tourQueue[0];

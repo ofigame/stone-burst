@@ -79,6 +79,7 @@ switch ($Command) {
     'capture-game-before' { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureV10Game.Before') 'capture-game-before' }
     'capture-game-after' { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureV10Game.After') 'capture-game-after' }
     'capture-update'  { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureUpdate.Run') 'capture-update' }
+    'capture-early'   { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureEarlyHelp.RunBatch') 'capture-early' } # 2026-11-30 bedava hamle, sandık, otomatik ipucu
     'capture-v11'     { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureV11.Run') 'capture-v11' }
     'capture-v12'     { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureV12.Run') 'capture-v12' }
     'capture-v13-pages' { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureV13Pages.Run') 'capture-v13-pages' }
@@ -103,6 +104,7 @@ switch ($Command) {
     'capture-pop'     { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.GameCapture.CapturePop') 'capture-pop' } # taş akışı ara kareleri (2026-11-19)
     'catalog-bags'    { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.LabLevels.BuildCatalogBags') 'catalog-bags' } # 2026-11-24 15'ten 8'de bir torba bölümü → Resources/Levels
     'catalog-water'   { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.LabLevels.BuildCatalogWater') 'catalog-water' } # 2026-11-26 19'dan 8'de bir su (kova) bölümü
+    'early-trials'    { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.LabLevels.BuildEarlyTrials') 'early-trials' } # 2026-12-01 2. bölüm su, 5. bölüm torba (kolay)
     'lab-levels'      { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.LabLevels.Build') 'lab-levels' } # 2026-11-21 yeni özellik test bölümleri → Resources/Lab
     'build-android'   { $c = Invoke-Unity @('-quit', '-buildTarget', 'Android', '-executeMethod', 'KatKat.EditorTools.BuildScripts.BuildAndroid') 'build-android' }
     'build-android-acik' { $c = Invoke-Unity @('-quit', '-buildTarget', 'Android', '-executeMethod', 'KatKat.EditorTools.BuildScripts.BuildAndroidUnlockAll') 'build-android-acik' }

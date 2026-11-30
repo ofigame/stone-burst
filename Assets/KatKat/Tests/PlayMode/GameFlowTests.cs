@@ -20,6 +20,9 @@ namespace KatKat.Tests
         public IEnumerator LoadGame()
         {
             GameController.RequestedLevel = 0;
+            // 2026-11-30: 1–20. bölümdeki bedava +5 hamle teklifi kayıp kartından önce çıkar; buradaki kayıp kartı testleri onu
+            // beklemez (teklif EarlyHelpFlowTests'te sınanır).
+            GameController.FreeMovesEnabled = false;
             GameController.SaveDirectoryOverride = System.IO.Path.Combine(Application.temporaryCachePath, "katkat_test_save");
             if (System.IO.Directory.Exists(GameController.SaveDirectoryOverride)) System.IO.Directory.Delete(GameController.SaveDirectoryOverride, true);
             yield return SceneManager.LoadSceneAsync("Game", LoadSceneMode.Single);

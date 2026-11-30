@@ -1,0 +1,85 @@
+using System;
+using System.Collections.Generic;
+
+namespace KatKat.Meta
+{
+    /// <summary>
+    /// İlk bölümlerde oyuncuyu tutan yardımlar (kullanıcı, 2026-11-30: "reklamla gelen yeni oyuncuların yarısı ilk gün oyunu
+    /// siliyor"; ilk bölümler daha eğlenceli ve tutucu olsun). Yalnız normal ana bölümler (günlük, canlı maç, deneme/torba/su
+    /// hariç); kurallar saf, Unity'siz (EditMode ve tools/CoreTests sınar).
+    /// <list type="bullet">
+    /// <item>İlk kayıpta bedava +5 hamle: 1–20. bölümde hamle bitip kaybedilince, reklam/altın teklifinden ÖNCE, denemede bir kez.</item>
+    /// <item>Bölüm sonu ödül sandığı: 3, 5, 7, 10. bölüm ilk kez kazanılınca güçlendirici hediyesi; kayıtta işaretlenir.</item>
+    /// <item>Takılınca otomatik ipucu: 1–20. bölümde 8 sn dokunulmazsa ipucu planlayıcısının grubu nabızla gösterilir (hak harcamaz).</item>
+    /// </list>
+    /// </summary>
+    public static class EarlyHelp
+    {
+        /// <summary>Bedava hamle ve otomatik ipucunun geçerli olduğu son bölüm (1 tabanlı).</summary>
+        public const int LastLevel = 20;
+        /// <summary>Bedava teklifin verdiği hamle.</summary>
+        public const int FreeMoves = 5;
+        /// <summary>Otomatik ipucu için dokunuşsuz bekleme (sn).</summary>
+        public const float AutoHintDelay = 8f;
+
+        public static bool InEarlyRange(int levelNumber) => levelNumber >= 1 && levelNumber <= LastLevel;
+
+        /// <param name="mainLevel">Normal ana bölüm (günlük/deneme/özel/torba/su değil).</param>
+        /// <param name="outOfMoves">Kayıp nedeni hamle bitmesi (kristal/çıkışsız/süre kaybında teklif yok).</param>
+        /// <param name="usedThisAttempt">Bu denemede teklif zaten çıktı (kabul ya da ret).</param>
+        public static bool CanOfferFreeMoves(bool mainLevel, int levelNumber, bool outOfMoves, bool usedThisAttempt) =>
+            mainLevel && outOfMoves && !usedThisAttempt && InEarlyRange(levelNumber);
+
+        public static bool AutoHintOn(bool mainLevel, int levelNumber) => mainLevel && InEarlyRange(levelNumber);
+
+        // ---- Ödül sandığı -------------------------------------------------------------------------------------------
+
+        private static readonly Dictionary<int, Booster[]> Chests = new Dictionary<int, Booster[]>
+        {
+            // Güçlendiriciler 11 (+3 Hamle), 16 (Taş Değiştir), 25 (Bomba) bölümde açılır; sandık bunları önceden çantaya koyar.
+            { 3, new[] { Booster.Moves } },
+            { 5, new[] { Booster.Moves, Booster.Recolor } },
+            { 7, new[] { Booster.Recolor, Booster.Bomb } },
+            { 10, new[] { Booster.Moves, Booster.Recolor, Booster.Bomb } },
+        };
+
+        /// <summary>Sandıklı bölüm numaraları (artan).</summary>
+        public static readonly int[] ChestLevels = { 3, 5, 7, 10 };
+
+        /// <summary>Bölümün sandık içeriği (sandık yoksa boş).</summary>
+        public static IReadOnlyList<Booster> ChestFor(int levelNumber) =>
+            Chests.TryGetValue(levelNumber, out var c) ? c : Array.Empty<Booster>();
+
+        public static bool ChestClaimed(MetaSave m, int levelNumber) =>
+            m != null && m.rewardChests != null && m.rewardChests.Contains(levelNumber.ToString());
+
+        /// <summary>Sandık bu kazanımda verilmeli mi: sandıklı bölüm, normal ana bölüm, ilk kazanım ve daha önce verilmemiş.</summary>
+        public static bool ChestDue(MetaSave m, bool mainLevel, int levelNumber, bool completedBefore) =>
+            mainLevel && !completedBefore && ChestFor(levelNumber).Count > 0 && !ChestClaimed(m, levelNumber);
+
+        /// <summary>
+        /// Sandığı açar: güçlendiriciler cüzdana eklenir, bölüm kayıtta işaretlenir. Daha önce verildiyse ya da sandık yoksa
+        /// hiçbir şey değişmez ve boş liste döner. Kaydı çağıran yazar.
+        /// </summary>
+        public static List<Booster> GrantChest(MetaSave m, int levelNumber)
+        {
+            var got = new List<Booster>();
+            if (m == null) return got;
+            m.rewardChests ??= new List<string>();
+            var items = ChestFor(levelNumber);
+            if (items.Count == 0 || ChestClaimed(m, levelNumber)) return got;
+            m.rewardChests.Add(levelNumber.ToString());
+            foreach (var b in items) { Wallet.Add(m, b, 1); got.Add(b); }
+            return got;
+        }
+
+        /// <summary>Analitik için içerik: "moves,recolor".</summary>
+        public static string ItemsKey(IReadOnlyList<Booster> items)
+        {
+            if (items == null || items.Count == 0) return "";
+            var parts = new string[items.Count];
+            for (int i = 0; i < items.Count; i++) parts[i] = ShopCatalog.Key(items[i]);
+            return string.Join(",", parts);
+        }
+    }
+}

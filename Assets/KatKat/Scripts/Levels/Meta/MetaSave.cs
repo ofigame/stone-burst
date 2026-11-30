@@ -66,6 +66,9 @@ namespace KatKat.Meta
         /// girişte sıfırlanır) ve internete dönünce gösterilecek tek geçiş reklamı borcu.</summary>
         public int offlineWins;
         public bool offlineAdDue;
+        /// <summary>2026-11-30 ilk bölüm ödül sandığı (<see cref="EarlyHelp"/>): sandığı verilmiş bölüm numaraları ("3", "5"…); tekrar oynayınca
+        /// yeniden verilmez.</summary>
+        public List<string> rewardChests = new List<string>();
 
         public void Sanitize()
         {
@@ -83,6 +86,7 @@ namespace KatKat.Meta
             pendingReveal ??= new List<string>();
             boostTrials ??= new List<string>();
             stoneGifts ??= new List<string>();
+            rewardChests ??= new List<string>();
             if (ingots < 0) ingots = 0;
             if (boostMoves < 0) boostMoves = 0;
             if (boostRecolor < 0) boostRecolor = 0;
