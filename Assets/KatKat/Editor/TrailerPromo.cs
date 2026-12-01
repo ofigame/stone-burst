@@ -220,6 +220,11 @@ namespace KatKat.EditorTools
                     // onu çakıla bırakır, çakıllar temizlenir, son hamleyle bölüm biter (çözüm bozulmasın diye en sonda).
                     PlayWhole(gc, rec, 1.0f, ShovelBeforeLast(gc, rec));
                 });
+                // 9b) Google Ads 15 sn (2026-12-01; kullanıcı: "15 sn yap ama tek bölüm içerisinde roket ve prizma kullansın", "tek bölümde
+                // geçsin reklam"): harita yok, doğrudan 120 (çakıl); kayıtlı çözüm tepsiden roket ve prizma, sonda Kürek. Kurgu
+                // tools/trailer-gads15.ps1 (use_* işaretlerinden kesitler).
+                Scene("k2_reklam", 119, (gc, rec) => { StartCustomDirect(gc, AdLevel2(), 119); PlayAd2(gc, rec); });
+                Scene("k1_tek", 119, (gc, rec) => { StartDirect(gc, 119); Mark("oyun"); PlayWhole(gc, rec, 1.0f, ShovelBeforeLast(gc, rec)); });
                 // 10) App Review gerçek oynanış videosu (2026-11-29; kullanıcı: "App Store Connect videosu gerçek video olacak. anasayfadan
                 // başlasın ileri bölümlere girsin su kovası bölümü, çakıl bölümü, birtanede normal bölüm. oyunu oyna katmanları soy büyük grup
                 // patlat prizma roket kullan. bitişindede kapak kullanma"): her sahne haritada başlar, parmak kaydırıp bölüme girer, bölüm
@@ -525,6 +530,81 @@ namespace KatKat.EditorTools
             Mark("son");
         }
 
+        /// <summary>Reklam bölümü 2 (docs/reklam_bolum/level_reklam2.json; kaynak reklam_bolum2.txt, LevelLab adshow ile derlenir).</summary>
+        private static LevelData AdLevel2()
+        {
+            var path = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "docs", "reklam_bolum", "level_reklam2.json");
+            return LevelParser.Parse(File.ReadAllText(path), "level_reklam2.json");
+        }
+
+        /// <summary>
+        /// 15 sn reklam oynanışı (2026-12-01; kullanıcı: "parmak birkaç patlama yapacak kürek kazanacak çakılları temizleyecek sonra
+        /// büyük gruba ulaşmak için düşünecek ve büyük grubu bulup patlatacak roket kazanacak ardından diğer büyük grupla prizma
+        /// kazanacak roket ve prizmayı kullanacak o patlama animasyonları net görünecek"). Bölüm Prizma ile kazanılır.
+        /// </summary>
+        private static void PlayAd2(GameController gc, Action rec)
+        {
+            // 15 sn'ye sığsın: oyun animasyonları 1,3× (patlamalar yine net), el hızlı; tepsi ipucu yazısı gizli.
+            const float sp = 1.3f;
+            Action tick = () => { TickPromo(gc, Dt * sp); gc.Hud.HideToast(); };
+            gc.Board.Director.TimeScale = sp;
+            Action<int, int> tap = (x, y) => gc.PlayStep(new StepData { Type = "tap", X = x, Y = y });
+            Action<Vector2, float> go = (to, ponder) =>
+            {
+                float sec = Mathf.Clamp(Vector2.Distance(_hand.Pos, to) / 900f, 0.25f, 0.45f);
+                Glide(to, sec, tick, rec);
+                if (ponder > 0f) Ponder(ponder, tick, rec);
+            };
+            Action<Vector2, Action> press = (to, act) => { go(to, 0f); Hold(0.05f, tick, rec); TapAt(to, tick, rec, act); };
+            Action<int, int, int> use = (slotIdx, x, y) =>
+            {
+                var slot = FindDeep(gc.Hud.transform, "Slot" + slotIdx);
+                if (slot != null) press(UiPx(slot), () => gc.PressTraySlot(slotIdx));
+                Hold(0.1f, tick, rec);
+                press(CellTip(gc, x, y), () => gc.PlayStep(new StepData { Type = "use", Row = slotIdx, X = x, Y = y }));
+            };
+            _hand.Enter(new Vector2(W * 0.9f, H * 0.35f));
+            Hold(0.15f, tick, rec);
+            Mark("basla");
+            // Birkaç patlama: lacivert üçlü, inci üçlü (altından mercan çıkar, mercan grubu büyür).
+            press(CellTip(gc, 5, 5), () => tap(4, 5));
+            WaitIdle(gc, tick, rec); Hold(0.1f, tick, rec);
+            press(CellTip(gc, 3, 2), () => tap(2, 2));
+            WaitIdle(gc, tick, rec); Hold(0.1f, tick, rec);
+            // Turkuaz dörtlü → Kürek tepsiye.
+            Mark("kurek_kazan");
+            press(CellTip(gc, 3, 0), () => tap(2, 0));
+            WaitIdle(gc, tick, rec); Hold(0.2f, tick, rec);
+            // Kürek çakıla: bütün çakıl tek tek kalkar, altta 6'lık mor sıra açılır.
+            Mark("kurek");
+            use(0, 1, 7);
+            WaitIdle(gc, tick, rec); Hold(0.25f, tick, rec);
+            // Düşünür: önce mercan yığınına, sonra açılan mor sıraya bakar; mor sırayı bulur → satır roketi.
+            Mark("dusun");
+            go(CellTip(gc, 5, 2), 0.45f);
+            go(CellTip(gc, 2, 6) + new Vector2(10f, -10f), 0.4f);
+            Mark("roket_kazan");
+            press(CellTip(gc, 2, 6), () => tap(3, 6));
+            WaitIdle(gc, tick, rec); Hold(0.2f, tick, rec);
+            // Dev mercan grubu (10) → Prizma.
+            Mark("prizma_kazan");
+            press(CellTip(gc, 5, 1), () => tap(5, 1));
+            WaitIdle(gc, tick, rec); Hold(0.25f, tick, rec);
+            // Roket: 4. sıra baştan sona.
+            Mark("roket");
+            use(0, 3, 3);
+            WaitIdle(gc, tick, rec); Hold(0.2f, tick, rec);
+            // Prizma: inciye → tahtadaki bütün inciler toplanır, bölüm kazanılır.
+            Mark("prizma");
+            use(0, 4, 6);
+            _hand.Leave();
+            int g = 0;
+            while (!gc.Hud.PanelOpen && g++ < Fps * 10) { tick(); rec(); }
+            Mark("kart");
+            Hold(1.5f, tick, rec);
+            Mark("son");
+        }
+
         private static void PlayWhole(GameController gc, Action rec, float speed, Action<int, Action> beforeStep = null)
         {
             Action tick = () => TickPromo(gc, Dt * speed);
@@ -546,6 +626,8 @@ namespace KatKat.EditorTools
                 }
                 else if (step.Type == "use")
                 {
+                    var tray = gc.Session.State.Tray;
+                    Mark("use_" + (step.Row >= 0 && step.Row < tray.Count ? tray[step.Row].ToString().ToLowerInvariant() : "x"));
                     var slot = FindDeep(gc.Hud.transform, "Slot" + step.Row);
                     if (slot != null) TapAt(UiPx(slot), tick, rec, null);
                     at = CellPx(gc, step.X, step.Y);

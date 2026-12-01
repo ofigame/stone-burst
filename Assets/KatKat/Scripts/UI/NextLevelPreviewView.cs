@@ -64,6 +64,10 @@ namespace KatKat.UI
             var label = UiFactory.Text("Label", root, Loc.T("ui.next"), 34, UiArt.Brown, TextAnchor.MiddleLeft);
             label.lineSpacing = 0.9f;
             UiFactory.Place(label.rectTransform, new Vector2(0f, 0.5f), new Vector2(128f, 24f), new Vector2(150f, 100f));
+            // 2026-12-01: İspanyolca "Siguiente" / İtalyanca "successivo" 150 px'e sığmıyor, kelime ortadan bölünüp
+            // "Nivel 121" satırına biniyordu. Satırlar sözlükte elle bölünmüş: kelime bölünmez, en uzun satır sığana dek küçülür.
+            label.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+            label.enableAutoSizing = true; label.fontSizeMax = 34; label.fontSizeMin = 20;
             var num = UiFactory.Text("Number", root, Loc.F("ui.level", data.Number), 26, new Color(UiArt.Brown.r, UiArt.Brown.g, UiArt.Brown.b, 0.8f), TextAnchor.MiddleLeft, FontStyle.Normal);
             UiFactory.Place(num.rectTransform, new Vector2(0f, 0.5f), new Vector2(128f, -40f), new Vector2(150f, 34f));
             if (data.NewRegion && data.Theme != null)

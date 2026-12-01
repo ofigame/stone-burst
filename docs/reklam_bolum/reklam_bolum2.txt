@@ -1,0 +1,20 @@
+// 2026-12-01 reklam bölümü 2 (yalnız 15 sn Google Ads çekimi; oyuna eklenmez). Kullanıcı: "parmak birkaç patlama yapacak kürek
+// kazanacak çakılları temizleyecek sonra büyük gruba ulaşmak için düşünecek ve büyük grubu bulup patlatacak roket kazanacak ardından
+// diğer büyük grupla prizma kazanacak roket ve prizmayı kullanacak". Akış: lacivert üçlü → inci üçlü (altından mercan, mercan 9 olur)
+// → turkuaz dörtlü (Kürek) → Kürek çakılı kaldırır (altta 6'lık mor sıra) → mor sıra (satır roketi) → 9'luk mercan (Prizma) → roket → Prizma.
+id: level_reklam2
+moves: 6
+roll: off
+specials: on
+goals: coral 10, yellow 24
+grid:
+#     cpn   pcb   byb   cnb   ybp   cpy   #
+pnp   yby   npn   ycb   cyc   pnc   ybc   npn
+nyn   ynp   bcy   pcy   bcy   nyc   ync   cpb
+bcb   pyn   bnp   nbn   ypb   bcp   pyc   bny
+bpy   ncb   pyn   cnp   pbc   bpy   ncp   pyb
+ybn   cpy   pcb   bny   nbn   pyn   bcn   pcp
+pnpG  ybpG  ncpG  ycp   cyp   pnp   yby   npn
+cnyG  ynbG  cbnG  npb   bcy   nyc   ynb   cby
+#     pycG  bnyG  nbn   ypb   bcy   pyp   #
+solution: 4,5 ; 2,2 ; 2,0 ; use 0,1,7 ; 3,6 ; 5,1 ; use 0,3,3 ; use 0,4,6
