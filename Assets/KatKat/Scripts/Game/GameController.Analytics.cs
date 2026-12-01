@@ -35,6 +35,51 @@ namespace KatKat.Game
                 GameAnalytics.Property("highest_level", (_save.Data.highestUnlocked + 1).ToString());
         }
 
+        // ---- Üyelik işareti (kullanıcı 2026-12-01: panelde "üye olanlar / üye olmayanlar") ------------------------------
+
+        /// <summary>Cihazda Firebase Auth uid'i (Online kurulumu atar; yoksa null).</summary>
+        public static System.Func<string> FirebaseUid;
+        private string _reportedAccount;
+        private IAnalyticsSink _reportedSink;
+
+        /// <summary>Hesap türü: playgames, gamecenter, anon (AppGallery), test; giriş yoksa none.</summary>
+        internal static string AccountKind(IAccountService a)
+        {
+            if (a == null || a.State != AccountState.SignedIn) return "none";
+            switch (a.GetType().Name)
+            {
+                case "PlayGamesAccountService": return "playgames";
+                case "GameCenterAccountService": return "gamecenter";
+                case "RestAccountService": return "anon";
+                default: return "test";
+            }
+        }
+
+        /// <summary>
+        /// Hesap durumu ya da analitik hedefi değişince "account" ve "highest_level" kullanıcı özellikleri ile kullanıcı
+        /// kimliği (üyede Firebase uid) yeniden bildirilir. Hedef açılışta geç bağlandığı için her karede ucuz denetim.
+        /// </summary>
+        private void AnalyticsAccountTick()
+        {
+            var sink = GameAnalytics.Sink;
+            if (sink == null || _save == null) return;
+            string kind = AccountKind(Account);
+            string uid = null;
+            if (kind != "none")
+            {
+                try { uid = FirebaseUid?.Invoke(); } catch (System.Exception) { uid = null; }
+                if (uid == null && kind == "anon") uid = Account.PlayerId; // REST hesabında PlayerId = Firebase uid
+            }
+            string key = kind + "|" + uid;
+            if (ReferenceEquals(sink, _reportedSink) && key == _reportedAccount) return;
+            bool firstForSink = !ReferenceEquals(sink, _reportedSink);
+            _reportedSink = sink;
+            _reportedAccount = key;
+            GameAnalytics.Property("account", kind);
+            GameAnalytics.UserId(uid);
+            if (firstForSink) GameAnalytics.Property("highest_level", (_save.Data.highestUnlocked + 1).ToString());
+        }
+
         // ---- Uygulama içi puan isteği ----------------------------------------------------------------------------
 
         /// <summary>Sistem puan penceresi istendiğinde (cihazda iOS StoreKit; testlerde sayılır).</summary>

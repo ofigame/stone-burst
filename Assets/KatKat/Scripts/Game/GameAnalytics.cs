@@ -8,6 +8,8 @@ namespace KatKat.Game
     {
         void Event(string name, IReadOnlyList<KeyValuePair<string, object>> parameters);
         void UserProperty(string name, string value);
+        /// <summary>Analytics kullanıcı kimliği (üyede Firebase uid; null: temizle). Panel üyeleri oyuncu satırına bağlar.</summary>
+        void UserId(string id);
     }
 
     /// <summary>
@@ -36,6 +38,12 @@ namespace KatKat.Game
             catch (Exception e) { UnityEngine.Debug.LogWarning("[KatKat] Analytics: " + e.Message); }
         }
 
+        public static void UserId(string id)
+        {
+            try { Sink?.UserId(id); }
+            catch (Exception e) { UnityEngine.Debug.LogWarning("[KatKat] Analytics: " + e.Message); }
+        }
+
         public static void Property(string name, string value)
         {
             try { Sink?.UserProperty(name, value); }
@@ -57,6 +65,9 @@ namespace KatKat.Game
         }
 
         public void UserProperty(string name, string value) => Properties[name] = value;
+
+        public string UserIdValue;
+        public void UserId(string id) => UserIdValue = id;
 
         public int Count(string name) => Events.FindAll(e => e.name == name).Count;
         public Dictionary<string, object> Last(string name) => Events.FindLast(e => e.name == name).p;

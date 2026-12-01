@@ -491,6 +491,7 @@ namespace KatKat.Game
             TrialTickPress();
             IdleHintTick(Time.unscaledDeltaTime);
             TourRetryTick();
+            AnalyticsAccountTick();
             // 2026-11-21 (kullanıcı: "Taş kaydırmayı iptal edelim oyunun dinamiğini bozuyor"): sürükle-değiştir girdisi kapalı.
             if (_screen.x != Screen.width || _screen.y != Screen.height)
             {

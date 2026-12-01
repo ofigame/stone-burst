@@ -41,6 +41,8 @@ namespace KatKat.Game.Online
         }
 
         public void UserProperty(string name, string value) => FirebaseAnalytics.SetUserProperty(name, value);
+
+        public void UserId(string id) => FirebaseAnalytics.SetUserId(id);
     }
 }
 #endif

@@ -772,6 +772,34 @@ namespace KatKat.Tests
         }
 
         [UnityTest]
+        public IEnumerator Analytics_AccountKindAndUserId_FollowSignIn()
+        {
+            // 2026-12-01: panelde üye / üye olmayan ayrımı → "account" kullanıcı özelliği ve üyede Firebase uid.
+            var sink = new RecordingAnalytics();
+            GameAnalytics.Sink = sink;
+            GameController.FirebaseUid = () => "uid-123";
+            try
+            {
+                yield return null;
+                Assert.AreEqual("none", sink.Properties["account"]);
+                Assert.IsNull(sink.UserIdValue);
+                Assert.IsTrue(sink.Properties.ContainsKey("highest_level"), "her oyuncu için en yüksek bölüm bildirilir");
+                bool ok = false;
+                _gc.Account.SignIn(false, r => ok = r);
+                Assert.IsTrue(ok);
+                yield return null;
+                Assert.AreEqual("test", sink.Properties["account"]);
+                Assert.AreEqual("uid-123", sink.UserIdValue);
+            }
+            finally
+            {
+                GameController.FirebaseUid = null;
+                GameAnalytics.Sink = null;
+                PlayerPrefs.DeleteKey("katkat.account.test.id");
+            }
+        }
+
+        [UnityTest]
         public IEnumerator Analytics_LevelEvents_And_ReviewOnlyAfterHappyWin()
         {
             // 2026-11-09: oyun olayları (Firebase Analytics) ve uygulama içi puan isteği kuralları.

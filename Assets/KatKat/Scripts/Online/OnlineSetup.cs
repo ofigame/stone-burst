@@ -21,6 +21,8 @@ namespace KatKat.Game.Online
             var account = new PlayGamesAccountService();
 #endif
             GameController.AccountProvider = account;
+            // Analytics kullanıcı kimliği = Firebase uid (yönetim paneli üye listesini oyuncu satırlarına bağlar).
+            GameController.FirebaseUid = () => Firebase.Auth.FirebaseAuth.DefaultInstance.CurrentUser?.UserId;
             FirebaseApp.CheckAndFixDependenciesAsync().ContinueWithOnMainThread(t =>
             {
                 if (t.Result == DependencyStatus.Available)
