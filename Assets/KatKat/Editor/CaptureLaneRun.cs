@@ -8,8 +8,8 @@ using UnityEngine;
 namespace KatKat.EditorTools
 {
     /// <summary>
-    /// 2026-12-02 köprü koşusu görsel denetimi: giriş, kara, köprü, ikinci kara, kapı ve sonuç kartı; üç bölge; otomatik oyuncunun
-    /// farklı bölümlerde kaç ek topladığı (zorluk eğrisi). Çıktı Logs/captures/kosu/.
+    /// 2026-12-02 şerit koşusu görsel denetimi: örnek parkurun önemli anları (S virajı, yokuş zirvesi, iniş, köprü, rampa uçuşu,
+    /// vadi sıçraması, üç güzergâh, sonuç kartı) ve otomatik oyuncunun topladıkları. Çıktı Logs/captures/kosu/.
     /// </summary>
     public static class CaptureLaneRun
     {
@@ -27,54 +27,43 @@ namespace KatKat.EditorTools
         {
             string dir = Path.Combine(PeelCapture.OutDir, "kosu");
             Directory.CreateDirectory(dir);
+            foreach (var f in Directory.GetFiles(dir, "*.png")) File.Delete(f);
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             LaneRun.ManualTime = true;
             try
             {
-                Seq(dir, "coast", 22);
-                Shot(dir, "garden_kopru", "garden", 120, 0.5f);
-                Shot(dir, "desert_kopru", "desert", 260, 0.5f);
-                Shot(dir, "desert_kara", "desert", 260, 0.2f);
-                foreach (int lv in new[] { 22, 29, 50, 100, 200, 400 })
+                var r = LaneRun.Begin(22, "garden", null);
+                r.Auto = true;
+                r.ForceCanvas(W, H);
+                for (int i = 0; i < 20; i++) r.Step(1f / 30f);
+                Save(r, Path.Combine(dir, "01_giris.png"));
+                foreach (var (s, n) in new[] { (20f, "02_baslangic"), (44f, "03_s_viraji"), (96f, "04_yokus"), (113f, "05_zirve"), (128f, "06_inis"),
+                             (162f, "07_kopru_eksik_tahta"), (184.5f, "08_rampa_ucus"), (200f, "09_kemer"), (220f, "10_viraj_hareketli"),
+                             (246f, "11_hendek"), (272f, "12_buyuk_rampa"), (284.5f, "13_vadi_sicrama"), (296f, "14_inis_yildiz"), (312f, "15_uc_guzergah") })
                 {
-                    var r = LaneRun.Begin(lv, "garden", null);
-                    r.Auto = true;
-                    int guard = 0;
-                    while (!r.Finished && !r.InCard && guard++ < 6000) r.Step(1f / 60f);
-                    Debug.Log($"[KatKat] koşu {lv}: otomatik oyuncu {r.Collected.Count}/{r.Available} ek: " + string.Join(",", r.Collected));
-                    r.Close();
+                    r.AdvanceToS(s);
+                    Save(r, Path.Combine(dir, n + ".png"));
                 }
+                int guard = 0;
+                while (!r.InCard && !r.Finished && guard++ < 3000) r.Step(1f / 30f);
+                if (!r.Finished) Save(r, Path.Combine(dir, "16_kart.png"));
+                Debug.Log($"[KatKat] koşu örnek: süre {r.Elapsed:0.0} sn, yol {r.CourseLength:0} m, yıldız {r.Stars}/{r.StarsAvailable}, hamle {r.MovesGot}, roket {r.RocketsGot} (nadir {r.Available}), çarpma {r.Hits}, düşme {r.Falls}");
+                r.Close();
+
+                foreach (int lv in new[] { 22, 100, 300 })
+                {
+                    var q = LaneRun.Begin(lv, "garden", null);
+                    q.Auto = true;
+                    int g = 0;
+                    while (!q.Finished && !q.InCard && g++ < 9000) q.Step(1f / 60f);
+                    Debug.Log($"[KatKat] koşu {lv}: süre {q.Elapsed:0.0} sn, yıldız {q.Stars}/{q.StarsAvailable}, hamle {q.MovesGot}, roket {q.RocketsGot}, çarpma {q.Hits}, düşme {q.Falls}");
+                    q.Close();
+                }
+                var plan = RunRewardPlan.Make(0, 4, 2);
+                Debug.Log("[KatKat] dağıtım 4 hamle + 2 roket: hamle " + string.Join(",", plan.moves) + " roket " + string.Join(",", plan.rockets));
             }
             finally { LaneRun.ManualTime = false; }
             Debug.Log("[KatKat] koşu yakalamaları tamam → " + dir);
-        }
-
-        private static void Seq(string dir, string theme, int level)
-        {
-            var r = LaneRun.Begin(level, theme, null);
-            r.Auto = true;
-            r.ForceCanvas(W, H);
-            for (int i = 0; i < 20; i++) r.Step(1f / 30f);
-            Save(r, Path.Combine(dir, $"{theme}_01_giris.png"));
-            foreach (var (p, n) in new[] { (0.12f, "02_kara"), (0.3f, "03_kopru_basi"), (0.5f, "04_kopru"), (0.75f, "05_ikinci_kara"), (0.93f, "06_kapi") })
-            {
-                r.AdvanceTo(p);
-                Save(r, Path.Combine(dir, $"{theme}_{n}.png"));
-            }
-            int guard = 0;
-            while (!r.InCard && !r.Finished && guard++ < 600) r.Step(1f / 30f);
-            if (!r.Finished) Save(r, Path.Combine(dir, $"{theme}_07_kart.png"));
-            r.Close();
-        }
-
-        private static void Shot(string dir, string name, string theme, int level, float p)
-        {
-            var r = LaneRun.Begin(level, theme, null);
-            r.Auto = true;
-            r.ForceCanvas(W, H);
-            r.AdvanceTo(p);
-            Save(r, Path.Combine(dir, name + ".png"));
-            r.Close();
         }
 
         private static void Save(LaneRun r, string path)

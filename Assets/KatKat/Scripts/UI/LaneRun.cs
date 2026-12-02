@@ -4,77 +4,116 @@ using KatKat.Core;
 using KatKat.View;
 using UnityEngine;
 using UnityEngine.UI;
+using K = KatKat.UI.RunItemKind;
 using Text = TMPro.TextMeshProUGUI;
 
 namespace KatKat.UI
 {
-    /// <summary>Köprü koşusunda toplanan ek: sırayla sonraki bölümlere birer tane dağıtılır.</summary>
+    /// <summary>Koşuda toplanan nadir ödül.</summary>
     public enum RunBonus { None = 0, Moves1 = 1, Moves2 = 2, Moves3 = 3, Rocket = 10 }
 
     /// <summary>
-    /// 2026-12-02 köprü koşusu testi (kullanıcı: "karada başlayacak köprüden geçip karadan devam ederek bölüme girecek … bu koşuda
-    /// toplanmayı bekleyen hamleler olsun. Roket olabilir. Bunlar ek olacak … kolay kolay alamayacak, bölüm seviyesine göre zorluğu
-    /// artacak"; "kazanacağı ekler 7 bölüme yayılsın"). Üç şeritli kısa koşu: kara → köprü → kara → bölüm kapısı (~8–11 sn).
-    /// Sağa-sola kaydırma şerit, yukarı kaydırma zıplama. Engele çarpınca yavaşlar, koşu bitmez; ek kaçar. En çok 7 ek, en çok 1 roket.
-    /// Ana oyundan bağımsız: dünyadan uzakta (y −5000) kendi kamerası, ışığı ve tuvali; bitince her şeyi siler, sis ve ortam ışığını
-    /// geri yükler. Karakter docs/3d/karakter (Resources/LaneRun, eski animasyon; klipler elle örneklenir).
+    /// 2026-12-02 bölümler arası 3D şerit koşusu (yalnız Test listesi; kullanıcının ayrıntılı koşu tanımı). Spline yol üzerinde üç
+    /// şerit: virajlar, yokuş-iniş, köprü, hendek, rampa ve vadi sıçraması. Sağa-sola kaydır şerit, yukarı zıpla, aşağı kay (havada
+    /// aşağı: hızlı iniş). Ana toplanan yıldız; nadir ödül +1 hamle ve roket (sonraki 7 bölüme dağılır, <see cref="RunRewardPlan"/>).
+    /// Çarpınca kısa sendeleme ve yavaşlama; suya düşünce ileriden güvenli noktadan devam; toplananlar silinmez; koşu atlanabilir.
+    /// Ana oyundan bağımsız: dünyadan uzakta (y −5000) kendi kamerası, ışığı, sesi ve tuvali; bitince her şeyi siler.
     /// </summary>
     public sealed class LaneRun : MonoBehaviour
     {
         public const int Layer = 30;
         public const float LaneW = 1.45f;
         public const int MaxBonus = 7;
-        private const float LandA = 34f, BridgeEnd = 100f, End = 140f; // 2026-12-02: yol ≈1,55 kat uzadı
-        private const float JumpV = 8.6f, Gravity = 22f;
+        private const float Gravity = LaneRunCourses.Gravity, JumpV = LaneRunCourses.JumpV;
+        private const float SlideTime = 0.75f, StandTop = 1.65f, SlideTop = 0.85f;
+        private const float TerrainW = 26f, Deep = -14f;
+        private static float PathHalf => LaneW * 1.5f + 0.35f;
 
         /// <summary>Yakalama: zamanı dışarıdan ilerlet (<see cref="Step"/>).</summary>
         public static bool ManualTime;
-        /// <summary>Otomatik oyuncu (yakalama ve test): engelden kaçar, ekleri dener.</summary>
+        /// <summary>Oyunun ses ayarı (GameController verir).</summary>
+        public static bool SoundOn = true;
+        /// <summary>Otomatik oyuncu (yakalama ve test).</summary>
         public bool Auto;
         public bool Finished { get; private set; }
         public readonly List<RunBonus> Collected = new List<RunBonus>();
+        public int Stars { get; private set; }
+        public int StarsAvailable { get; private set; }
+        public int Hits { get; private set; }
+        public int Falls { get; private set; }
         public Camera Cam => _cam;
         public Canvas Canvas => _canvas;
-        public float Progress => Mathf.Clamp01(_z / End);
-        public int Available => _picks.Count;
+        public float Progress => _track == null ? 0f : Mathf.Clamp01(_s / _track.Length);
+        public int Available => _picks.FindAll(p => !p.IsStar).Count;
+        public float Elapsed { get; private set; }
+        public int MovesGot { get { int n = 0; foreach (var b in Collected) if (b != RunBonus.Rocket) n += (int)b; return n; } }
+        public int RocketsGot { get { int n = 0; foreach (var b in Collected) if (b == RunBonus.Rocket) n++; return n; } }
 
-        private Action<List<RunBonus>> _done;
+        /// <summary>Bitince: (ek hamle, roket, yıldız).</summary>
+        private Action<int, int, int> _done;
         private int _level;
+        private RunCourse _course;
+        private RunTrack _track;
         private Transform _world, _runner, _model, _hips;
+        private Renderer[] _runnerRenderers;
         private Camera _cam;
         private Light _light;
+        private AudioSource _audio;
         private AnimationClip _walk, _run, _victory, _wave;
-        private Material _base;
+        private Material _base, _starMat;
+        private Mesh _starMesh;
         private readonly Dictionary<Color, Material> _mats = new Dictionary<Color, Material>();
         private readonly List<UnityEngine.Object> _owned = new List<UnityEngine.Object>();
-        private float _z, _x, _y, _vy, _speed, _baseSpeed, _stumble, _animT, _stageT, _lean;
-        private int _lane;
+        private Pal _pal;
+
+        // Koşucu durumu (yolun yerel koordinatında).
+        private float _s, _x, _Y, _vy, _speed, _stumble, _animT, _stageT, _lean, _slideT, _inv, _fallT = -1f, _clock, _starComboT;
+        private int _lane, _starCombo;
+        private bool _air, _bigAir, _queuedSlide;
+        private RunItem? _onRamp;
         private enum Stage { Intro, Run, Finish, Card }
         private Stage _stage;
         private SpriteRenderer _shadow;
+        // Kamera.
+        private Vector3 _camPos; private Quaternion _camRot; private bool _camInit;
+        private float _camYs, _dip, _dipV, _pull;
 
-        private sealed class Obs { public Transform T; public int Lane; public float Z; public bool Log, Hit; public float HitT; public Vector3 P0; }
-        private sealed class Pick { public Transform T; public int Lane; public float Z, Y; public RunBonus Kind; public bool Taken; public float TakeT; public Vector3 P0; }
+        private sealed class Obs
+        {
+            public RunItem It; public Transform T, Door; public float X, Y0, Y1, Half = 0.45f;
+            public bool Hit, Low, High, Moving; public float HitT; public Vector3 P0; public Quaternion R0;
+        }
+        private sealed class Pick { public RunItem It; public Transform T; public Vector3 P0; public bool Taken, IsStar; public float TakeT; public RunBonus Kind; public float Spin; }
+        private sealed class Fx { public SpriteRenderer R; public Vector3 V; public float Life, T; public float Size; public Color C; }
+        private sealed class UiFly { public RectTransform R; public Vector2 A, B; public float T; public Action Arrive; }
         private readonly List<Obs> _obs = new List<Obs>();
         private readonly List<Pick> _picks = new List<Pick>();
+        private readonly List<RunItem> _ramps = new List<RunItem>();
+        private readonly List<RunItem> _holes = new List<RunItem>();
+        private readonly List<Fx> _fx = new List<Fx>();
+        private readonly List<UiFly> _fly = new List<UiFly>();
 
         private bool _fog0; private Color _fogC0, _amb0; private FogMode _fogM0; private float _fogS0, _fogE0; private UnityEngine.Rendering.AmbientMode _ambM0;
 
         private Canvas _canvas;
-        private RectTransform _ui;
-        private Text _title, _sub, _count;
+        private RectTransform _ui, _starIcon, _barFill;
+        private Text _title, _sub, _starText;
         private Image[] _slots;
+        private Text[] _slotText;
+        private Image[] _slotRocket;
         private Image _flash;
         private GameObject _card, _skip;
         private Vector2 _touch0; private bool _touching, _swiped;
+        private Sprite _starSprite;
 
         private struct Pal { public Color Sky, Land, Side, Path, Water, Wood, Wood2, Leaf, Leaf2, Trunk, Rock; public string Kind; }
 
         // ---- Başlat / bitir ------------------------------------------------------------------------
 
         /// <param name="levelNumber">Koşunun açtığı ilk bölüm (1 tabanlı); zorluk buna göre.</param>
-        /// <param name="themeId">coast / garden / desert: mekân rengi ve süsleri.</param>
-        public static LaneRun Begin(int levelNumber, string themeId, Action<List<RunBonus>> done)
+        /// <param name="themeId">coast / garden / desert: renk ve süsler.</param>
+        /// <param name="done">(ek hamle, roket, yıldız)</param>
+        public static LaneRun Begin(int levelNumber, string themeId, Action<int, int, int> done)
         {
             var go = new GameObject("LaneRun");
             go.transform.position = new Vector3(0f, -5000f, 0f);
@@ -88,13 +127,15 @@ namespace KatKat.UI
         private void Build(string themeId)
         {
             _world = transform;
-            var pal = Palette(themeId);
+            _pal = Palette(themeId);
+            _course = LaneRunCourses.GreenValley(_level);
+            _track = new RunTrack(_course.Segs);
             SaveRender();
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = pal.Sky;
-            RenderSettings.fogStartDistance = 28f;
-            RenderSettings.fogEndDistance = 95f;
+            RenderSettings.fogColor = _pal.Sky;
+            RenderSettings.fogStartDistance = 45f;
+            RenderSettings.fogEndDistance = 150f;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.5f, 0.52f, 0.58f);
 
@@ -102,29 +143,39 @@ namespace KatKat.UI
             camGo.transform.SetParent(_world, false);
             _cam = camGo.AddComponent<Camera>();
             _cam.clearFlags = CameraClearFlags.SolidColor;
-            _cam.backgroundColor = pal.Sky;
+            _cam.backgroundColor = _pal.Sky;
             _cam.cullingMask = 1 << Layer;
             _cam.depth = 50f;
             _cam.nearClipPlane = 0.2f;
-            _cam.farClipPlane = 260f;
+            _cam.farClipPlane = 320f;
             _cam.allowHDR = false;
             _cam.allowMSAA = true;
+            _audio = camGo.AddComponent<AudioSource>();
+            _audio.playOnAwake = false;
+            _audio.spatialBlend = 0f;
 
             var lightGo = new GameObject("RunSun");
             lightGo.transform.SetParent(_world, false);
             lightGo.transform.rotation = Quaternion.Euler(48f, -35f, 0f);
             _light = lightGo.AddComponent<Light>();
             _light.type = LightType.Directional;
-            _light.intensity = 0.9f;
+            _light.intensity = 0.92f;
             _light.color = new Color(1f, 0.96f, 0.88f);
             _light.shadows = LightShadows.None;
             _light.cullingMask = 1 << Layer;
 
+            _starSprite = Res.Load<Sprite>("PremiumV4/icons/star");
+            if (_starSprite == null) _starSprite = FxKit.Star;
+
             BuildRunner();
             if (_base == null) _base = new Material(Shader.Find("Standard")) { hideFlags = HideFlags.DontSave };
-            BuildWorld(pal);
-            BuildCourse(pal);
+            CollectHoles();
+            BuildWorld();
+            BuildItems();
             BuildUi();
+            _speed = _course.Speed;
+            _Y = _track.H(0f);
+            _lane = 1;
             _stage = Stage.Intro;
             _stageT = 0f;
             Step(0f);
@@ -150,12 +201,12 @@ namespace KatKat.UI
             if (Finished) return;
             Finished = true;
             RestoreRender();
-            var list = new List<RunBonus>(Collected);
+            int m = MovesGot, r = RocketsGot, st = Stars;
             var done = _done;
             _done = null;
             foreach (var o in _owned) if (o != null) Kill(o);
             Kill(gameObject);
-            done?.Invoke(list);
+            done?.Invoke(m, r, st);
         }
 
         private void OnDestroy() { if (!Finished) RestoreRender(); }
@@ -166,15 +217,15 @@ namespace KatKat.UI
             if (Application.isPlaying) Destroy(o); else DestroyImmediate(o);
         }
 
-        // ---- Mekân ---------------------------------------------------------------------------------
+        // ---- Renk ve ilkel nesneler ----------------------------------------------------------------
 
         private static Pal Palette(string id)
         {
             switch (id)
             {
                 case "coast":
-                    return new Pal { Kind = id, Sky = new Color(0.62f, 0.84f, 0.96f), Land = new Color(0.86f, 0.74f, 0.5f), Side = new Color(0.66f, 0.5f, 0.34f),
-                        Path = new Color(0.66f, 0.5f, 0.34f), Water = new Color(0.18f, 0.62f, 0.78f), Wood = new Color(0.62f, 0.44f, 0.27f), Wood2 = new Color(0.52f, 0.36f, 0.21f),
+                    return new Pal { Kind = id, Sky = new Color(0.62f, 0.84f, 0.96f), Land = new Color(0.5f, 0.74f, 0.4f), Side = new Color(0.66f, 0.5f, 0.34f),
+                        Path = new Color(0.72f, 0.6f, 0.44f), Water = new Color(0.18f, 0.62f, 0.78f), Wood = new Color(0.62f, 0.44f, 0.27f), Wood2 = new Color(0.52f, 0.36f, 0.21f),
                         Leaf = new Color(0.27f, 0.62f, 0.3f), Leaf2 = new Color(0.35f, 0.72f, 0.33f), Trunk = new Color(0.55f, 0.4f, 0.26f), Rock = new Color(0.66f, 0.64f, 0.6f) };
                 case "desert":
                     return new Pal { Kind = id, Sky = new Color(0.98f, 0.84f, 0.64f), Land = new Color(0.86f, 0.64f, 0.4f), Side = new Color(0.66f, 0.44f, 0.26f),
@@ -182,7 +233,7 @@ namespace KatKat.UI
                         Leaf = new Color(0.36f, 0.6f, 0.3f), Leaf2 = new Color(0.44f, 0.68f, 0.34f), Trunk = new Color(0.55f, 0.4f, 0.26f), Rock = new Color(0.74f, 0.46f, 0.32f) };
                 default:
                     return new Pal { Kind = "garden", Sky = new Color(0.7f, 0.88f, 0.98f), Land = new Color(0.45f, 0.72f, 0.33f), Side = new Color(0.52f, 0.36f, 0.22f),
-                        Path = new Color(0.66f, 0.52f, 0.36f), Water = new Color(0.25f, 0.56f, 0.82f), Wood = new Color(0.6f, 0.4f, 0.24f), Wood2 = new Color(0.5f, 0.33f, 0.19f),
+                        Path = new Color(0.68f, 0.56f, 0.4f), Water = new Color(0.25f, 0.56f, 0.82f), Wood = new Color(0.6f, 0.4f, 0.24f), Wood2 = new Color(0.5f, 0.33f, 0.19f),
                         Leaf = new Color(0.25f, 0.58f, 0.26f), Leaf2 = new Color(0.36f, 0.7f, 0.3f), Trunk = new Color(0.45f, 0.31f, 0.2f), Rock = new Color(0.62f, 0.62f, 0.6f) };
             }
         }
@@ -201,6 +252,9 @@ namespace KatKat.UI
         }
 
         private Transform Prim(PrimitiveType type, string n, Vector3 pos, Vector3 size, Color c, Transform parent = null, Vector3? euler = null)
+            => PrimQ(type, n, pos, size, c, parent, euler.HasValue ? Quaternion.Euler(euler.Value) : Quaternion.identity);
+
+        private Transform PrimQ(PrimitiveType type, string n, Vector3 pos, Vector3 size, Color c, Transform parent, Quaternion rot)
         {
             var g = GameObject.CreatePrimitive(type);
             g.name = n;
@@ -208,8 +262,8 @@ namespace KatKat.UI
             Kill(g.GetComponent<Collider>());
             g.transform.SetParent(parent != null ? parent : _world, false);
             g.transform.localPosition = pos;
+            g.transform.localRotation = rot;
             g.transform.localScale = size;
-            if (euler.HasValue) g.transform.localRotation = Quaternion.Euler(euler.Value);
             var mr = g.GetComponent<MeshRenderer>();
             mr.sharedMaterial = Mat(c);
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -219,115 +273,293 @@ namespace KatKat.UI
 
         private Transform Box(string n, Vector3 pos, Vector3 size, Color c, Transform parent = null) => Prim(PrimitiveType.Cube, n, pos, size, c, parent);
 
-        private void BuildWorld(Pal p)
+        /// <summary>Boş kök: yol çerçevesinde (s, x) noktasında, yolun yönüne dönük.</summary>
+        private Transform Root(string n, float s, float x, float y = 0f)
         {
+            var t = new GameObject(n).transform;
+            t.SetParent(_world, false);
+            t.gameObject.layer = Layer;
+            t.localPosition = _track.Point(s, x, y);
+            t.localRotation = Quaternion.Euler(0f, _track.Yaw(s), 0f);
+            return t;
+        }
+
+        // ---- Şerit (ribbon) ağları ----------------------------------------------------------------------
+
+        /// <summary>u0→u1 boyunca a(u)–b(u) kenarlı şerit ağ. Üst yüzde a sol, b sağ (ileri yönde) olmalı. bandLen &gt; 0: iki renkli bantlar.</summary>
+        private void Ribbon(string n, float u0, float u1, float du, Func<float, Vector3> a, Func<float, Vector3> b, Color c, bool twoSided = false, float bandLen = 0f, Color band = default)
+        {
+            int steps = Mathf.Max(1, Mathf.CeilToInt((u1 - u0) / du));
+            var verts = new List<Vector3>();
+            var tri0 = new List<int>();
+            var tri1 = new List<int>();
+            for (int i = 0; i <= steps; i++)
+            {
+                float u = Mathf.Lerp(u0, u1, i / (float)steps);
+                verts.Add(a(u)); verts.Add(b(u));
+            }
+            for (int i = 0; i < steps; i++)
+            {
+                int a0 = i * 2, b0 = a0 + 1, a1 = a0 + 2, b1 = a0 + 3;
+                float um = Mathf.Lerp(u0, u1, (i + 0.5f) / steps);
+                var list = bandLen > 0f && Mathf.FloorToInt(um / bandLen) % 2 == 1 ? tri1 : tri0;
+                list.Add(a0); list.Add(a1); list.Add(b0);
+                list.Add(b0); list.Add(a1); list.Add(b1);
+            }
+            if (twoSided)
+            {
+                int off = verts.Count;
+                for (int i = 0; i < off; i++) verts.Add(verts[i]);
+                var back = new List<int>();
+                for (int i = 0; i < tri0.Count; i += 3) { back.Add(tri0[i] + off); back.Add(tri0[i + 2] + off); back.Add(tri0[i + 1] + off); }
+                tri0.AddRange(back);
+            }
+            var mesh = new Mesh { name = n, hideFlags = HideFlags.DontSave };
+            if (verts.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            mesh.SetVertices(verts);
+            bool banded = tri1.Count > 0;
+            mesh.subMeshCount = banded ? 2 : 1;
+            mesh.SetTriangles(tri0, 0);
+            if (banded) mesh.SetTriangles(tri1, 1);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            _owned.Add(mesh);
+            var go = new GameObject(n);
+            go.layer = Layer;
+            go.transform.SetParent(_world, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterials = banded ? new[] { Mat(c), Mat(band) } : new[] { Mat(c) };
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+        }
+
+        private float TerrainY(float ax) => ax <= PathHalf + 0.35f ? 0f : -1.4f * Mathf.Clamp01((ax - PathHalf - 0.35f) / (TerrainW - PathHalf - 0.35f));
+
+        // ---- Dünya ---------------------------------------------------------------------------------
+
+        private void BuildWorld()
+        {
+            var p = _pal;
             var rng = new System.Random(_level * 31 + 7);
             float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
-            Box("Water", new Vector3(0f, -1.7f, 60f), new Vector3(420f, 0.2f, 420f), p.Water);
-            // Suda yumuşak açık şeritler (dalga izi).
-            for (int i = 0; i < 26; i++)
-                Box("Wave", new Vector3(R(-30f, 30f), -1.58f, R(LandA + 2f, BridgeEnd - 2f)), new Vector3(R(1.5f, 4f), 0.02f, 0.18f), Color.Lerp(p.Water, Color.white, 0.35f));
-            Land(-30f, LandA, p, true, rng);
-            Land(BridgeEnd, End + 60f, p, false, rng);
-            // Köprü: tahtalar, kirişler, direkler, korkuluk halatları, sudaki ayaklar.
-            float w = LaneW * 3f + 1f;
-            int k = 0;
-            for (float z = LandA - 0.6f; z < BridgeEnd + 0.6f; z += 0.72f, k++)
-                Box("Plank", new Vector3(R(-0.04f, 0.04f), -0.09f, z + 0.36f), new Vector3(w, 0.18f, 0.64f), k % 3 == 0 ? p.Wood2 : p.Wood);
-            float len = BridgeEnd - LandA + 1.6f, mid = (LandA + BridgeEnd) * 0.5f;
-            foreach (float s in new[] { -1f, 1f })
+            var tr = _track;
+            float L = tr.Length;
+            var cen = tr.Centroid;
+            float waterY = tr.MinY - 7f;
+            Box("Water", new Vector3(cen.x, waterY, cen.z), new Vector3(1400f, 0.2f, 1400f), p.Water);
+            Box("FarLand", new Vector3(cen.x, waterY + 0.15f, cen.z + 520f), new Vector3(1400f, 0.2f, 300f), Color.Lerp(p.Land, p.Sky, 0.3f));
+
+            // Yüzey koşuları: aynı türden ardışık bölgeler.
+            var runs = new List<(float a, float b, RunSurf k)>();
             {
-                Box("Beam", new Vector3(s * (w * 0.5f - 0.1f), -0.32f, mid), new Vector3(0.28f, 0.32f, len), p.Wood2);
-                Box("RailTop", new Vector3(s * (w * 0.5f + 0.05f), 1.05f, mid), new Vector3(0.09f, 0.09f, len - 1f), p.Trunk);
-                Box("RailMid", new Vector3(s * (w * 0.5f + 0.05f), 0.55f, mid), new Vector3(0.06f, 0.06f, len - 1f), p.Trunk);
-                for (float z = LandA; z <= BridgeEnd + 0.01f; z += 4f)
-                    Prim(PrimitiveType.Cylinder, "Post", new Vector3(s * (w * 0.5f + 0.05f), 0.55f, z), new Vector3(0.22f, 0.68f, 0.22f), p.Wood2);
-                for (float z = LandA + 6f; z < BridgeEnd - 2f; z += 10f)
-                    Prim(PrimitiveType.Cylinder, "Pile", new Vector3(s * (w * 0.5f - 0.3f), -1.1f, z), new Vector3(0.36f, 1f, 0.36f), p.Wood2);
+                float a = -30f; RunSurf k = RunSurf.Ground;
+                for (float s = 0f; s <= L + 0.01f; s += RunTrack.Ds)
+                {
+                    var ks = tr.Surf(s);
+                    if (ks != k) { runs.Add((a, s, k)); a = s; k = ks; }
+                }
+                runs.Add((a, L + 40f, k));
             }
-            // Uzakta tepeler (sisle yumuşar).
-            for (int i = 0; i < 14; i++)
+            foreach (var r in runs)
             {
-                float hx = R(-90f, 90f), hz = R(End + 50f, End + 120f), hs = R(18f, 40f);
-                Prim(PrimitiveType.Sphere, "Hill", new Vector3(hx, -hs * 0.45f, hz), new Vector3(hs * 1.6f, hs, hs * 1.2f), Color.Lerp(p.Land, p.Sky, 0.25f));
+                if (r.k == RunSurf.Ground) GroundRun(r.a, r.b, r.a > -29f, r.b < L + 39f);
+                else if (r.k == RunSurf.Bridge) BridgeRun(r.a, r.b);
+            }
+
+            // Uzak dağlar ve tepeler (yolun çevresine).
+            for (int i = 0; i < 26; i++)
+            {
+                float ang = R(0f, Mathf.PI * 2f), dist = R(150f, 230f), hs = R(26f, 60f);
+                var at = new Vector3(cen.x + Mathf.Cos(ang) * dist, waterY - hs * 0.2f, cen.z + Mathf.Sin(ang) * dist);
+                var col = Color.Lerp(i % 3 == 0 ? p.Rock : p.Land, p.Sky, 0.35f);
+                Prim(PrimitiveType.Sphere, "Mountain", at, new Vector3(hs * 1.7f, hs * 1.5f, hs * 1.4f), col);
             }
             // Bulutlar.
-            for (int i = 0; i < 18; i++)
+            for (int i = 0; i < 24; i++)
             {
-                var c = new Vector3(R(-60f, 60f), R(16f, 30f), R(60f, End + 60f));
+                float s = R(0f, L + 60f);
+                var c = tr.Point(s, R(-60f, 60f), R(18f, 34f));
                 float cs = R(4f, 9f);
                 for (int j = 0; j < 3; j++)
                     Prim(PrimitiveType.Sphere, "Cloud", c + new Vector3((j - 1) * cs * 0.7f, j == 1 ? cs * 0.25f : 0f, 0f), new Vector3(cs * 1.3f, cs * 0.75f, cs), Color.Lerp(Color.white, p.Sky, 0.12f));
             }
-            // Bölüm kapısı: iki sütun, üst kemer, ışıklı iç.
-            float gz = End - 1f;
+            // Yol kenarı süsleri (yolun başka bir kısmına yakın olanlar atlanır).
+            for (float s = -20f; s < L + 30f; s += R(2.6f, 4.2f))
+            {
+                if (tr.Surf(s) != RunSurf.Ground) continue;
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    float x = side * R(PathHalf + 2.2f, TerrainW - 4f);
+                    var at = tr.Point(s, x, TerrainY(Mathf.Abs(x)));
+                    if (NearRoad(at, s, PathHalf + 1.6f)) continue;
+                    double roll = rng.NextDouble();
+                    if (roll < 0.5) Decor(at, R(0.85f, 1.35f), rng);
+                    else if (roll < 0.72) Prim(PrimitiveType.Sphere, "Rock", at + Vector3.up * 0.15f, new Vector3(R(0.6f, 1.4f), R(0.4f, 0.9f), R(0.6f, 1.3f)), p.Rock);
+                    else Prim(PrimitiveType.Sphere, "Bush", at + Vector3.up * 0.25f, new Vector3(R(0.8f, 1.5f), R(0.6f, 0.9f), R(0.8f, 1.4f)), p.Leaf2);
+                }
+            }
+            // Bitiş kapısı.
+            float gz = L - 6f;
+            var gate = Root("FinishGate", gz, 0f);
             foreach (float s in new[] { -1f, 1f })
-                Box("GatePillar", new Vector3(s * (LaneW * 1.5f + 0.7f), 1.5f, gz), new Vector3(0.6f, 3f, 0.6f), p.Rock);
-            Box("GateTop", new Vector3(0f, 3.15f, gz), new Vector3(LaneW * 3f + 2f, 0.5f, 0.7f), p.Rock);
-            Box("GateGlow", new Vector3(0f, 1.45f, gz + 0.1f), new Vector3(LaneW * 3f + 0.8f, 2.9f, 0.05f), new Color(0.55f, 0.95f, 0.92f));
+                Box("Pillar", new Vector3(s * (PathHalf + 0.4f), 1.7f, 0f), new Vector3(0.7f, 3.4f, 0.7f), p.Rock, gate);
+            Box("Top", new Vector3(0f, 3.55f, 0f), new Vector3(PathHalf * 2f + 1.6f, 0.55f, 0.8f), p.Rock, gate);
+            Box("Glow", new Vector3(0f, 1.6f, 0.05f), new Vector3(PathHalf * 2f + 0.2f, 3.2f, 0.05f), new Color(0.55f, 0.95f, 0.92f), gate);
         }
 
-        private void Land(float z0, float z1, Pal p, bool before, System.Random rng)
+        private bool NearRoad(Vector3 at, float sNear, float min)
         {
-            float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
-            float len = z1 - z0, mid = (z0 + z1) * 0.5f;
-            Box("Ground", new Vector3(0f, -0.9f, mid), new Vector3(60f, 1.8f, len), p.Land);
-            Box("Path", new Vector3(0f, 0.004f, mid), new Vector3(LaneW * 3f + 0.7f, 0.02f, len), p.Path);
-            // Yol okunur olsun: kenar bordürü, şerit çizgileri, 2 birimde bir koyu taş bant (hız hissi).
-            foreach (float s in new[] { -1f, 1f })
+            var tr = _track;
+            for (float s = Mathf.Max(0f, sNear - 60f); s < Mathf.Min(tr.Length, sNear + 60f); s += 2f)
             {
-                Box("Curb", new Vector3(s * (LaneW * 1.5f + 0.45f), 0.06f, mid), new Vector3(0.22f, 0.12f, len), p.Side);
-                Box("LaneLine", new Vector3(s * LaneW * 0.5f, 0.012f, mid), new Vector3(0.07f, 0.01f, len), Color.Lerp(p.Path, p.Land, 0.6f));
+                if (Mathf.Abs(s - sNear) < 1.5f) continue;
+                var c = tr.Center(s);
+                float dx = at.x - c.x, dz = at.z - c.z;
+                if (dx * dx + dz * dz < min * min) return true;
             }
-            for (float z = z0 + 0.5f; z < z1 - 0.5f; z += 2f)
-                Box("PathBand", new Vector3(0f, 0.01f, z), new Vector3(LaneW * 3f + 0.7f, 0.01f, 0.9f), Color.Lerp(p.Path, Color.black, 0.1f));
-            // Köprüye bakan yar (toprak yüz) ve kıyı çimeni.
-            float edge = before ? z1 : z0;
-            Box("Cliff", new Vector3(0f, -0.95f, edge + (before ? -0.25f : 0.25f)), new Vector3(60.2f, 1.7f, 0.6f), p.Side);
-            // Süsler: yolun iki yanında.
-            for (float z = z0 + 2f; z < z1 - 1.5f; z += R(2.2f, 3.6f))
+            return false;
+        }
+
+        private void GroundRun(float a, float b, bool capStart, bool capEnd)
+        {
+            var p = _pal; var tr = _track;
+            float h = PathHalf, ds = RunTrack.Ds;
+            Ribbon("Path", a, b, ds, s => tr.Point(s, -h, 0.012f), s => tr.Point(s, h, 0.012f), p.Path, false, 2f, Color.Lerp(p.Path, Color.black, 0.1f));
+            foreach (float side in new[] { -1f, 1f })
             {
-                foreach (float s in new[] { -1f, 1f })
+                float x0 = side * h, x1 = side * (h + 0.35f);
+                // Bordür: üst ve iki yan yüz.
+                if (side < 0) Ribbon("Curb", a, b, ds, s => tr.Point(s, x1, 0.09f), s => tr.Point(s, x0, 0.09f), p.Side);
+                else Ribbon("Curb", a, b, ds, s => tr.Point(s, x0, 0.09f), s => tr.Point(s, x1, 0.09f), p.Side);
+                Ribbon("CurbIn", a, b, ds, s => tr.Point(s, x0, 0.09f), s => tr.Point(s, x0, 0f), p.Side, true);
+                // Çimen yamaç ve dış etek.
+                float xa = side * (h + 0.35f), xb = side * TerrainW;
+                if (side < 0) Ribbon("Terrain", a, b, ds * 2f, s => tr.Point(s, xb, TerrainY(TerrainW)), s => tr.Point(s, xa, 0.09f), p.Land);
+                else Ribbon("Terrain", a, b, ds * 2f, s => tr.Point(s, xa, 0.09f), s => tr.Point(s, xb, TerrainY(TerrainW)), p.Land);
+                Ribbon("Skirt", a, b, ds * 2f, s => tr.Point(s, xb, TerrainY(TerrainW)), s => tr.Point(s, xb, Deep), p.Side, true);
+                // Şerit çizgisi.
+                float lx = side * LaneW * 0.5f;
+                Ribbon("LaneLine", a, b, ds, s => tr.Point(s, lx - 0.035f, 0.02f), s => tr.Point(s, lx + 0.035f, 0.02f), Color.Lerp(p.Path, Color.white, 0.28f));
+            }
+            // Uçurum yüzleri (köprü, hendek ve vadi kenarı).
+            if (capStart) Cap(a + 0.01f, false);
+            if (capEnd) Cap(b - 0.01f, true);
+        }
+
+        /// <param name="forward">true: yüz ileri bakar (boşluğun başı); false: geriye, gelen koşucuya (boşluğun sonu).</param>
+        private void Cap(float s, bool forward)
+        {
+            var tr = _track;
+            Func<float, Vector3> top = x => tr.Point(s, x, Mathf.Abs(x) <= PathHalf ? 0.012f : TerrainY(Mathf.Abs(x)) + (Mathf.Abs(x) <= PathHalf + 0.35f ? 0.09f : 0f));
+            Func<float, Vector3> bottom = x => tr.Point(s, x, Deep);
+            if (forward) Ribbon("Cliff", -TerrainW, TerrainW, 1f, bottom, top, _pal.Side);
+            else Ribbon("Cliff", -TerrainW, TerrainW, 1f, top, bottom, _pal.Side);
+        }
+
+        private bool HoleAt(int lane, float s)
+        {
+            foreach (var h in _holes) if (h.Lane == lane && s >= h.S && s <= h.S + h.Len) return true;
+            return false;
+        }
+
+        private void BridgeRun(float a, float b)
+        {
+            var p = _pal; var tr = _track;
+            float edge = LaneW * 1.5f;
+            int k = 0;
+            for (float z = a - 0.3f; z < b + 0.3f; z += 0.72f, k++)
+            {
+                float zc = z + 0.32f;
+                var rot = Quaternion.Euler(0f, tr.Yaw(zc), 0f);
+                for (int l = 0; l < 3; l++)
                 {
-                    float x = s * R(LaneW * 1.5f + 1.6f, 13f);
-                    float dz = z + R(-0.8f, 0.8f);
-                    double roll = rng.NextDouble();
-                    if (roll < 0.55) Decor(p, new Vector3(x, 0f, dz), R(0.8f, 1.3f), rng);
-                    else if (roll < 0.8) Prim(PrimitiveType.Sphere, "Rock", new Vector3(x, 0.15f, dz), new Vector3(R(0.6f, 1.3f), R(0.4f, 0.8f), R(0.6f, 1.2f)), p.Rock);
-                    else Prim(PrimitiveType.Sphere, "Bush", new Vector3(x, 0.25f, dz), new Vector3(R(0.8f, 1.4f), R(0.6f, 0.9f), R(0.8f, 1.3f)), p.Leaf2);
+                    if (HoleAt(l, zc)) continue;
+                    var col = (k + l) % 3 == 0 ? p.Wood2 : p.Wood;
+                    PrimQ(PrimitiveType.Cube, "Plank", tr.Point(zc, (l - 1) * LaneW, -0.09f), new Vector3(LaneW + 0.02f, 0.18f, 0.64f), col, null, rot);
+                }
+                foreach (float side in new[] { -1f, 1f })
+                    PrimQ(PrimitiveType.Cube, "Edge", tr.Point(zc, side * (edge + 0.3f), -0.08f), new Vector3(0.6f, 0.2f, 0.7f), p.Wood2, null, rot);
+            }
+            // Kırık tahta uçları: eksik bölgenin iki ucunda sivri kırıklar.
+            foreach (var hl in _holes)
+            {
+                if (hl.S < a || hl.S > b) continue;
+                foreach (float e in new[] { hl.S, hl.S + hl.Len })
+                    PrimQ(PrimitiveType.Cube, "Splinter", tr.Point(e, (hl.Lane - 1) * LaneW, -0.05f), new Vector3(LaneW * 0.9f, 0.12f, 0.25f), p.Wood2, null, Quaternion.Euler(12f, tr.Yaw(e), 4f));
+            }
+            // Direkler, korkuluk, kirişler, sudaki ayaklar.
+            float px = edge + 0.62f;
+            foreach (float side in new[] { -1f, 1f })
+            {
+                Vector3? prevTop = null, prevMid = null, prevBeam = null;
+                for (float z = a; z <= b + 0.01f; z += 4f)
+                {
+                    var top = tr.Point(z, side * px, 1.05f);
+                    var mid = tr.Point(z, side * px, 0.55f);
+                    var beam = tr.Point(z, side * (edge + 0.2f), -0.34f);
+                    PrimQ(PrimitiveType.Cylinder, "Post", tr.Point(z, side * px, 0.5f), new Vector3(0.22f, 0.66f, 0.22f), p.Wood2, null, Quaternion.identity);
+                    if (prevTop.HasValue)
+                    {
+                        Bar("Rail", prevTop.Value, top, 0.09f, p.Trunk);
+                        Bar("Rail", prevMid.Value, mid, 0.06f, p.Trunk);
+                        Bar("Beam", prevBeam.Value, beam, 0.3f, p.Wood2);
+                    }
+                    prevTop = top; prevMid = mid; prevBeam = beam;
+                }
+                for (float z = a + 5f; z < b - 2f; z += 10f)
+                {
+                    var top = tr.Point(z, side * (edge - 0.1f), -0.3f);
+                    float depth = top.y - (tr.MinY - 7f);
+                    PrimQ(PrimitiveType.Cylinder, "Pile", top - Vector3.up * depth * 0.5f, new Vector3(0.4f, depth * 0.5f, 0.4f), p.Wood2, null, Quaternion.identity);
                 }
             }
         }
 
-        private void Decor(Pal p, Vector3 at, float s, System.Random rng)
+        private void Bar(string n, Vector3 a, Vector3 b, float thick, Color c)
         {
+            var d = b - a;
+            if (d.sqrMagnitude < 0.0001f) return;
+            PrimQ(PrimitiveType.Cube, n, (a + b) * 0.5f, new Vector3(thick, thick, d.magnitude + thick), c, null, Quaternion.LookRotation(d));
+        }
+
+        private void Decor(Vector3 at, float s, System.Random rng)
+        {
+            var p = _pal;
             var root = new GameObject("Decor").transform;
             root.SetParent(_world, false);
             root.localPosition = at;
             root.localScale = Vector3.one * s;
+            root.localRotation = Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f);
             root.gameObject.layer = Layer;
             switch (p.Kind)
             {
-                case "coast": // palmiye
+                case "coast":
                 {
                     float tilt = (float)rng.NextDouble() * 14f - 7f;
-                    var trunk = Prim(PrimitiveType.Cylinder, "Palm", new Vector3(0f, 1.6f, 0f), new Vector3(0.22f, 1.6f, 0.22f), p.Trunk, root, new Vector3(0f, 0f, tilt));
+                    Prim(PrimitiveType.Cylinder, "Palm", new Vector3(0f, 1.6f, 0f), new Vector3(0.22f, 1.6f, 0.22f), p.Trunk, root, new Vector3(0f, 0f, tilt));
                     var top = new Vector3(-Mathf.Sin(tilt * Mathf.Deg2Rad) * 3.2f, 3.2f, 0f);
                     for (int i = 0; i < 6; i++)
                         Prim(PrimitiveType.Cube, "Frond", top + Quaternion.Euler(0f, i * 60f, 0f) * new Vector3(0f, -0.15f, 0.75f), new Vector3(0.5f, 0.06f, 1.6f), i % 2 == 0 ? p.Leaf : p.Leaf2, root, new Vector3(18f, i * 60f, 0f));
                     break;
                 }
-                case "desert": // kaktüs
+                case "desert":
                     Prim(PrimitiveType.Capsule, "Cactus", new Vector3(0f, 1f, 0f), new Vector3(0.5f, 1f, 0.5f), p.Leaf, root);
                     Prim(PrimitiveType.Capsule, "Arm", new Vector3(0.42f, 1.2f, 0f), new Vector3(0.3f, 0.45f, 0.3f), p.Leaf2, root);
                     Prim(PrimitiveType.Capsule, "Arm", new Vector3(-0.4f, 0.9f, 0f), new Vector3(0.28f, 0.38f, 0.28f), p.Leaf2, root);
                     break;
-                default: // ağaç
-                    Prim(PrimitiveType.Cylinder, "Trunk", new Vector3(0f, 0.7f, 0f), new Vector3(0.28f, 0.7f, 0.28f), p.Trunk, root);
-                    Prim(PrimitiveType.Sphere, "Crown", new Vector3(0f, 2f, 0f), new Vector3(1.7f, 1.5f, 1.7f), p.Leaf, root);
-                    Prim(PrimitiveType.Sphere, "Crown2", new Vector3(0.35f, 2.5f, 0.2f), new Vector3(1.1f, 1f, 1.1f), p.Leaf2, root);
+                default:
+                    Tree(root, Vector3.zero, 1f);
                     break;
             }
+        }
+
+        private void Tree(Transform root, Vector3 at, float k)
+        {
+            var p = _pal;
+            Prim(PrimitiveType.Cylinder, "Trunk", at + new Vector3(0f, 0.7f, 0f) * k, new Vector3(0.28f, 0.7f, 0.28f) * k, p.Trunk, root);
+            Prim(PrimitiveType.Sphere, "Crown", at + new Vector3(0f, 2f, 0f) * k, new Vector3(1.7f, 1.5f, 1.7f) * k, p.Leaf, root);
+            Prim(PrimitiveType.Sphere, "Crown2", at + new Vector3(0.35f, 2.5f, 0.2f) * k, new Vector3(1.1f, 1f, 1.1f) * k, p.Leaf2, root);
         }
 
         // ---- Koşucu --------------------------------------------------------------------------------
@@ -367,7 +599,6 @@ namespace KatKat.UI
                     r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                     if (r is SkinnedMeshRenderer smr) smr.updateWhenOffscreen = true;
                 }
-                // Poz verilmiş boy ≈ 0,99 → 1,7 birim.
                 _model.localScale = Vector3.one * 1.72f;
                 _walk = Clip("Walk");
                 _run = Clip("Run");
@@ -376,7 +607,6 @@ namespace KatKat.UI
             }
             else
             {
-                // Model yoksa (yükleme hatası): kapsül yer tutucu.
                 var cap = GameObject.CreatePrimitive(PrimitiveType.Capsule);
                 Kill(cap.GetComponent<Collider>());
                 cap.layer = Layer;
@@ -385,13 +615,12 @@ namespace KatKat.UI
                 cap.transform.localScale = new Vector3(0.6f, 0.85f, 0.6f);
                 _model = cap.transform;
             }
-            // Gölge lekesi.
+            _runnerRenderers = _runner.GetComponentsInChildren<Renderer>(true);
             var sh = new GameObject("Shadow").AddComponent<SpriteRenderer>();
             sh.gameObject.layer = Layer;
             sh.transform.SetParent(_world, false);
             sh.sprite = FxKit.Glow;
             sh.color = new Color(0f, 0f, 0f, 0.45f);
-            sh.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
             float k = 1.1f / Mathf.Max(0.001f, FxKit.Glow.bounds.size.x);
             sh.transform.localScale = new Vector3(k, k * 0.8f, 1f);
             _shadow = sh;
@@ -409,176 +638,323 @@ namespace KatKat.UI
             if (clip == null || _model == null || _hips == null) return;
             clip.SampleAnimation(_model.gameObject, Mathf.Repeat(t, clip.length));
             var lp = _hips.localPosition;
-            _hips.localPosition = new Vector3(lp.x * 0.4f, lp.y, 0f); // kök hareketi sabitlenir (yerinde koşu)
+            _hips.localPosition = new Vector3(lp.x * 0.4f, lp.y, 0f); // kök hareketi sabit (yerinde koşu)
         }
 
-        // ---- Parkur --------------------------------------------------------------------------------
+        // ---- Parkur öğeleri ------------------------------------------------------------------------
 
-        private sealed class Row { public float Z; public bool Log; public bool[] Blocked = new bool[3]; }
-
-        private void BuildCourse(Pal p)
+        private static readonly Color[] StoneCols =
         {
+            new Color(0.93f, 0.35f, 0.42f), new Color(0.3f, 0.66f, 0.95f), new Color(0.98f, 0.78f, 0.25f), new Color(0.55f, 0.82f, 0.36f), new Color(0.68f, 0.45f, 0.9f),
+        };
+
+        private static float LX(int lane) => (lane - 1) * LaneW;
+
+        private void BuildItems()
+        {
+            // Önce eksik tahtalar ve rampalar (köprü ve yüzey bunlara bakar).
+            foreach (var it in _course.Items)
+            {
+                if (it.Kind == K.Ramp || it.Kind == K.BigRamp) _ramps.Add(it);
+            }
             var rng = new System.Random(_level * 7919 + 17);
-            float d = Mathf.Clamp01((_level - 22) / 280f);
-            int bridgeNo = Mathf.Max(0, (_level - 22) / 7);
-            bool logs = bridgeNo >= 1 || _level < 22;
-            _baseSpeed = Mathf.Lerp(8.6f, 12.5f, d);
-            float gap = Mathf.Lerp(7.2f, 4.8f, d);
-            var rows = new List<Row>();
-            for (float z = 13f; z < End - 9f; z += gap * (0.85f + 0.3f * (float)rng.NextDouble()))
+            int ci = 0;
+            foreach (var it in _course.Items)
             {
-                var r = new Row { Z = z };
-                if (logs && rng.NextDouble() < Mathf.Lerp(0.25f, 0.42f, d))
+                switch (it.Kind)
                 {
-                    r.Log = true;
-                    bool all = rng.NextDouble() < Mathf.Lerp(0.45f, 0.85f, d);
-                    int one = rng.Next(3);
-                    for (int l = 0; l < 3; l++) r.Blocked[l] = all || l == one;
-                }
-                else
-                {
-                    int n = rng.NextDouble() < Mathf.Lerp(0.2f, 0.65f, d) ? 2 : 1;
-                    int a = rng.Next(3);
-                    r.Blocked[a] = true;
-                    if (n == 2) r.Blocked[(a + 1 + rng.Next(2)) % 3] = true;
-                }
-                rows.Add(r);
-            }
-            // Engeller: taş kasası (oyunun taş renklerinde) ya da yatık kütük (zıpla).
-            var stoneCols = new[] { new Color(0.93f, 0.35f, 0.42f), new Color(0.3f, 0.66f, 0.95f), new Color(0.98f, 0.78f, 0.25f), new Color(0.55f, 0.82f, 0.36f), new Color(0.68f, 0.45f, 0.9f) };
-            foreach (var r in rows)
-            {
-                if (r.Log)
-                {
-                    int first = -1, last = -1;
-                    for (int l = 0; l < 3; l++) if (r.Blocked[l]) { if (first < 0) first = l; last = l; }
-                    float cx = ((first + last) * 0.5f - 1f) * LaneW, w = (last - first + 1) * LaneW - 0.15f;
-                    var t = Prim(PrimitiveType.Cylinder, "Log", new Vector3(cx, 0.3f, r.Z), new Vector3(0.6f, w * 0.5f, 0.6f), p.Trunk, null, new Vector3(0f, 0f, 90f));
-                    for (int l = first; l <= last; l++) _obs.Add(new Obs { T = t, Lane = l, Z = r.Z, Log = true, P0 = t.localPosition });
-                }
-                else
-                {
-                    for (int l = 0; l < 3; l++)
+                    case K.Star: case K.Moves: case K.Rocket: AddPick(it); break;
+                    case K.Ramp: case K.BigRamp: BuildRamp(it); break;
+                    case K.Hole: break;
+                    case K.Tree:
                     {
-                        if (!r.Blocked[l]) continue;
-                        var col = stoneCols[rng.Next(stoneCols.Length)];
-                        var t = Box("Block", new Vector3((l - 1) * LaneW, 0.55f, r.Z), new Vector3(1.05f, 1.1f, 0.9f), col);
-                        Box("Cap", new Vector3(0f, 0.52f, 0f), new Vector3(0.86f, 0.08f, 0.86f), Color.Lerp(col, Color.white, 0.45f), t);
-                        _obs.Add(new Obs { T = t, Lane = l, Z = r.Z, P0 = t.localPosition });
+                        var r = Root("Tree", it.S, it.Param, TerrainY(Mathf.Abs(it.Param)));
+                        Tree(r, Vector3.zero, 1.35f);
+                        break;
                     }
+                    case K.BigRock:
+                    {
+                        var r = Root("BigRock", it.S, it.Param, TerrainY(Mathf.Abs(it.Param)));
+                        Prim(PrimitiveType.Sphere, "Rock", new Vector3(0f, 1.2f, 0f), new Vector3(6f, 4.6f, 7f), _pal.Rock, r);
+                        Prim(PrimitiveType.Sphere, "Rock2", new Vector3(1.6f, 0.6f, 2.4f), new Vector3(3.4f, 2.6f, 3.2f), Color.Lerp(_pal.Rock, Color.black, 0.12f), r);
+                        Prim(PrimitiveType.Sphere, "Moss", new Vector3(-0.6f, 3.1f, 0.2f), new Vector3(3f, 1.1f, 3.4f), _pal.Leaf2, r);
+                        break;
+                    }
+                    case K.Waterfall: BuildWaterfall(it); break;
+                    default: AddObstacle(it, StoneCols[(ci++ + rng.Next(5)) % StoneCols.Length]); break;
                 }
             }
-            PlacePicks(rows, rng, d);
+            foreach (var p in _picks) if (p.IsStar) StarsAvailable++;
         }
 
-        /// <summary>7 ek: kolaylar boş şeritte (+1), zorlar engelin hemen arkasında ya da kütüğün üstünde (+2), çok zor +3, bir roket.</summary>
-        private void PlacePicks(List<Row> rows, System.Random rng, float d)
+        /// <summary>Eksik tahtalar köprü kurulmadan önce bilinmeli: Build sırası BuildItems'tan önce delikleri toplar.</summary>
+        private void CollectHoles()
         {
-            int easy = d < 0.3f ? 3 : d < 0.6f ? 2 : 1;
-            bool three = d >= 0.25f;
-            var kinds = new List<RunBonus>();
-            for (int i = 0; i < easy; i++) kinds.Add(RunBonus.Moves1);
-            kinds.Add(RunBonus.Rocket);
-            if (three) kinds.Add(RunBonus.Moves3);
-            while (kinds.Count < MaxBonus) kinds.Add(RunBonus.Moves2);
-            // Dağıt: sırayı karıştır (kolaylar başa yakın kalsın).
-            var order = new List<int>();
-            for (int i = 0; i < rows.Count; i++) order.Add(i);
-            int ki = 0;
-            var used = new HashSet<int>();
-            // Kolaylar: ilk satırlar arasında, iki satırın da boş bıraktığı şeritte (ya da herhangi boş şeritte).
-            for (int i = 0; i < rows.Count - 1 && ki < kinds.Count && kinds[ki] == RunBonus.Moves1; i += 2)
-            {
-                var a = rows[i]; var b = rows[i + 1];
-                int lane = -1;
-                for (int l = 0; l < 3 && lane < 0; l++) if (!a.Blocked[l] && !b.Blocked[l]) lane = l;
-                if (lane < 0) lane = FreeLane(b, rng);
-                AddPick(kinds[ki++], lane, (a.Z + b.Z) * 0.5f, 0.85f);
-                used.Add(i);
-            }
-            // Zorlar: kalan satırlarda, karışık sırayla.
-            var rest = new List<int>();
-            for (int i = 1; i < rows.Count; i++) if (!used.Contains(i)) rest.Add(i);
-            for (int i = rest.Count - 1; i > 0; i--) { int j = rng.Next(i + 1); (rest[i], rest[j]) = (rest[j], rest[i]); }
-            foreach (int ri in rest)
-            {
-                if (ki >= kinds.Count) break;
-                var r = rows[ri];
-                var kind = kinds[ki];
-                if (r.Log)
+            _holes.Clear();
+            foreach (var it in _course.Items) if (it.Kind == K.Hole) _holes.Add(it);
+        }
+
+        private void BuildRamp(RunItem it)
+        {
+            var tr = _track;
+            float x0 = LX(it.Lane) - LaneW * 0.5f + 0.06f, x1 = LX(it.Lane2) + LaneW * 0.5f - 0.06f;
+            bool big = it.Kind == K.BigRamp;
+            var top = big ? new Color(0.96f, 0.7f, 0.3f) : _pal.Wood;
+            var side = big ? Color.Lerp(_pal.Rock, Color.black, 0.1f) : _pal.Wood2;
+            float s0 = it.S, s1 = it.S + it.Len;
+            Func<float, float> hh = s => it.Y * Mathf.Clamp01((s - s0) / it.Len);
+            Ribbon("RampTop", s0, s1, 0.25f, s => tr.Point(s, x0, hh(s) + 0.03f), s => tr.Point(s, x1, hh(s) + 0.03f), top, false, big ? 0.6f : 0.4f, Color.Lerp(top, Color.white, 0.3f));
+            Ribbon("RampSideL", s0, s1, 0.25f, s => tr.Point(s, x0, hh(s) + 0.03f), s => tr.Point(s, x0, 0f), side, true);
+            Ribbon("RampSideR", s0, s1, 0.25f, s => tr.Point(s, x1, hh(s) + 0.03f), s => tr.Point(s, x1, 0f), side, true);
+            Ribbon("RampFront", x0, x1, (x1 - x0) / 4f, x => tr.Point(s1, x, big ? -6f : 0f), x => tr.Point(s1, x, it.Y + 0.03f), side);
+            // Ok işaretleri (rampa olduğu uzaktan anlaşılsın).
+            for (int l = it.Lane; l <= it.Lane2; l++)
+                for (int a = 0; a < 2; a++)
                 {
-                    // Kütüğün üstünde: zıplarken alınır.
-                    int lane = Blocked(r, rng);
-                    AddPick(kind, lane, r.Z, 1.75f);
+                    float s = s0 + it.Len * (0.3f + a * 0.35f);
+                    var t = PrimQ(PrimitiveType.Cube, "Arrow", tr.Point(s, LX(l), hh(s) + 0.06f), new Vector3(0.5f, 0.03f, 0.18f), Color.white, null,
+                        Quaternion.Euler(-Mathf.Atan(it.Y / it.Len) * Mathf.Rad2Deg, tr.Yaw(s), 0f) * Quaternion.Euler(0f, 40f, 0f));
+                    PrimQ(PrimitiveType.Cube, "Arrow", t.localPosition, new Vector3(0.5f, 0.03f, 0.18f), Color.white, null,
+                        Quaternion.Euler(-Mathf.Atan(it.Y / it.Len) * Mathf.Rad2Deg, tr.Yaw(s), 0f) * Quaternion.Euler(0f, -40f, 0f));
                 }
-                else
-                {
-                    // Engelin hemen arkası: son anda şerit değiştir.
-                    int lane = Blocked(r, rng);
-                    AddPick(kind, lane, r.Z + (kind == RunBonus.Moves3 ? 1.05f : 1.35f), 0.85f);
-                }
-                ki++;
-            }
-            // Satır yetmezse kalanlar boş şeritlere.
-            for (int i = 0; ki < kinds.Count && i < rows.Count; i++) AddPick(kinds[ki++], FreeLane(rows[i], rng), rows[i].Z + 2.6f, 0.85f);
         }
 
-        private static int FreeLane(Row r, System.Random rng)
+        private void BuildWaterfall(RunItem it)
         {
-            int s = rng.Next(3);
-            for (int k = 0; k < 3; k++) { int l = (s + k) % 3; if (!r.Blocked[l]) return l; }
-            return 1;
+            var tr = _track;
+            var c = tr.Point(it.S, it.Param, 0f);
+            float bottom = tr.MinY - 7f, top = c.y + 9f;
+            var rot = Quaternion.Euler(0f, tr.Yaw(it.S) + 90f, 0f);
+            PrimQ(PrimitiveType.Cube, "FallCliff", new Vector3(c.x, (top + bottom) * 0.5f, c.z) + rot * new Vector3(0f, 0f, 2.2f), new Vector3(16f, top - bottom, 4f), Color.Lerp(_pal.Rock, Color.black, 0.08f), null, rot);
+            PrimQ(PrimitiveType.Cube, "Fall", new Vector3(c.x, (top + bottom) * 0.5f, c.z) + rot * new Vector3(0f, 0f, 0.1f), new Vector3(5f, top - bottom, 0.3f), new Color(0.78f, 0.93f, 1f), null, rot);
+            for (int i = 0; i < 5; i++)
+                Prim(PrimitiveType.Sphere, "Foam", new Vector3(c.x, bottom + 0.6f, c.z) + rot * new Vector3((i - 2) * 1.3f, 0f, -1.2f), new Vector3(2.2f, 1.2f, 2f), Color.white);
+            PrimQ(PrimitiveType.Cube, "FallTop", new Vector3(c.x, top, c.z) + rot * new Vector3(0f, 0f, 2.2f), new Vector3(16f, 0.6f, 4.4f), _pal.Land, null, rot);
         }
 
-        private static int Blocked(Row r, System.Random rng)
+        private void AddObstacle(RunItem it, Color col)
         {
-            int s = rng.Next(3);
-            for (int k = 0; k < 3; k++) { int l = (s + k) % 3; if (r.Blocked[l]) return l; }
-            return 1;
-        }
-
-        private void AddPick(RunBonus kind, int lane, float z, float y)
-        {
-            var root = new GameObject("Pick_" + kind).transform;
-            root.SetParent(_world, false);
-            root.gameObject.layer = Layer;
-            root.localPosition = new Vector3((lane - 1) * LaneW, y, z);
-            var glow = new GameObject("Glow").AddComponent<SpriteRenderer>();
-            glow.gameObject.layer = Layer;
-            glow.transform.SetParent(root, false);
-            glow.sprite = FxKit.Glow;
-            bool rocket = kind == RunBonus.Rocket;
-            glow.color = rocket ? new Color(1f, 0.75f, 0.3f, 0.85f) : new Color(0.45f, 1f, 0.92f, 0.8f);
-            float gk = 1.5f / Mathf.Max(0.001f, FxKit.Glow.bounds.size.x);
-            glow.transform.localScale = Vector3.one * gk;
-            FxKit.MakeAdditive(glow);
-            if (rocket)
+            var p = _pal;
+            int l0 = it.Lane, l1 = it.Lane2;
+            float cx = (LX(l0) + LX(l1)) * 0.5f, w = (l1 - l0 + 1) * LaneW - 0.12f;
+            var o = new Obs { It = it, X = cx, Y0 = 0f, Y1 = 2.2f };
+            var r = Root(it.Kind.ToString(), it.S, cx);
+            o.T = r;
+            switch (it.Kind)
             {
-                var sp = new GameObject("Rocket").AddComponent<SpriteRenderer>();
-                sp.gameObject.layer = Layer;
-                sp.transform.SetParent(root, false);
-                sp.sprite = SpecialArt.For(SpecialKind.RocketRow);
-                if (sp.sprite != null) sp.transform.localScale = Vector3.one * (0.95f / Mathf.Max(0.001f, sp.sprite.bounds.size.x));
-                sp.sortingOrder = 2;
+                case K.Block: // üst üste Stone Burst taşları
+                    for (int i = 0; i < 2; i++)
+                    {
+                        var c = StoneCols[(Array.IndexOf(StoneCols, col) + i * 2) % StoneCols.Length];
+                        var t = Box("Stone", new Vector3(0f, 0.46f + i * 0.92f, 0f), new Vector3(1.05f, 0.88f, 0.9f), c, r);
+                        Box("Cap", new Vector3(0f, 0.52f, 0f), new Vector3(0.86f, 0.08f, 0.86f), Color.Lerp(c, Color.white, 0.45f), t);
+                    }
+                    break;
+                case K.Crate:
+                    for (int i = 0; i < 2; i++)
+                    {
+                        var t = Box("Crate", new Vector3(i == 1 ? 0.06f : 0f, 0.55f + i * 1.06f, 0f), new Vector3(1.08f, 1.02f, 1f), p.Wood, r);
+                        t.localRotation = Quaternion.Euler(0f, i * 8f, 0f);
+                        Box("Band", new Vector3(0f, 0f, 0f), new Vector3(1.04f, 0.16f, 1.04f), p.Wood2, t);
+                        Box("BandV", new Vector3(0f, 0f, 0f), new Vector3(0.16f, 1.04f, 1.04f), p.Wood2, t);
+                    }
+                    break;
+                case K.Rock:
+                    Prim(PrimitiveType.Sphere, "Boulder", new Vector3(0f, 0.95f, 0f), new Vector3(1.35f, 1.9f, 1.2f), p.Rock, r);
+                    Prim(PrimitiveType.Sphere, "Boulder2", new Vector3(0.3f, 0.4f, 0.2f), new Vector3(0.9f, 0.8f, 0.9f), Color.Lerp(p.Rock, Color.black, 0.15f), r);
+                    break;
+                case K.Column:
+                    Prim(PrimitiveType.Cylinder, "Column", new Vector3(0f, 1.3f, 0f), new Vector3(0.85f, 1.3f, 0.85f), Color.Lerp(p.Rock, Color.white, 0.25f), r);
+                    Box("Base", new Vector3(0f, 0.12f, 0f), new Vector3(1.15f, 0.24f, 1.15f), p.Rock, r);
+                    Box("Capital", new Vector3(0f, 2.62f, 0f), new Vector3(1.15f, 0.26f, 1.15f), p.Rock, r);
+                    Prim(PrimitiveType.Sphere, "Vine", new Vector3(0.3f, 1.5f, -0.3f), new Vector3(0.5f, 1.6f, 0.4f), p.Leaf, r);
+                    break;
+                case K.Mushroom:
+                    Prim(PrimitiveType.Cylinder, "Stem", new Vector3(0f, 0.7f, 0f), new Vector3(0.55f, 0.7f, 0.55f), new Color(0.97f, 0.93f, 0.85f), r);
+                    Prim(PrimitiveType.Sphere, "Cap", new Vector3(0f, 1.6f, 0f), new Vector3(1.4f, 0.9f, 1.4f), new Color(0.92f, 0.3f, 0.32f), r);
+                    for (int i = 0; i < 5; i++)
+                        Prim(PrimitiveType.Sphere, "Dot", new Vector3(Mathf.Cos(i * 1.3f) * 0.45f, 1.92f, Mathf.Sin(i * 1.3f) * 0.45f - 0.1f), Vector3.one * 0.22f, Color.white, r);
+                    break;
+                case K.Ice:
+                    Box("Ice", new Vector3(0f, 0.95f, 0f), new Vector3(1.1f, 1.9f, 0.95f), new Color(0.7f, 0.92f, 1f), r);
+                    Box("IceCap", new Vector3(0f, 1.92f, 0f), new Vector3(0.9f, 0.1f, 0.8f), Color.white, r);
+                    Box("IceCrack", new Vector3(0.1f, 1f, -0.48f), new Vector3(0.06f, 1.2f, 0.02f), Color.white, r).localRotation = Quaternion.Euler(0f, 0f, 20f);
+                    break;
+                case K.LowWall:
+                    o.Y1 = 0.6f; o.Low = true;
+                    Box("Wall", new Vector3(0f, 0.27f, 0f), new Vector3(w, 0.55f, 0.5f), Color.Lerp(p.Rock, Color.white, 0.1f), r);
+                    for (int i = 0; i < Mathf.RoundToInt(w / 0.7f); i++)
+                        Box("Brick", new Vector3(-w * 0.5f + 0.35f + i * 0.7f, 0.57f, 0f), new Vector3(0.6f, 0.08f, 0.54f), Color.Lerp(p.Rock, Color.black, 0.08f), r);
+                    break;
+                case K.Log:
+                    o.Y1 = 0.6f; o.Low = true;
+                    Prim(PrimitiveType.Cylinder, "Log", new Vector3(0f, 0.3f, 0f), new Vector3(0.6f, w * 0.5f, 0.6f), p.Trunk, r, new Vector3(0f, 0f, 90f));
+                    break;
+                case K.Arch:
+                {
+                    o.Y0 = 1.0f; o.Y1 = 3.2f; o.High = true;
+                    var stone = Color.Lerp(p.Rock, Color.white, 0.15f);
+                    foreach (float s in new[] { -1f, 1f })
+                        Box("ArchPost", new Vector3(s * (w * 0.5f + 0.3f), 1.1f, 0f), new Vector3(0.5f, 2.2f, 0.6f), stone, r);
+                    Box("ArchBeam", new Vector3(0f, 1.45f, 0f), new Vector3(w + 1.1f, 0.85f, 0.6f), stone, r);
+                    Box("ArchStripe", new Vector3(0f, 1.1f, -0.31f), new Vector3(w + 0.2f, 0.12f, 0.02f), new Color(1f, 0.82f, 0.3f), r);
+                    break;
+                }
+                case K.Branch:
+                    o.Y0 = 1.0f; o.Y1 = 3.2f; o.High = true;
+                    Prim(PrimitiveType.Cylinder, "Branch", new Vector3(0.6f, 1.28f, 0f), new Vector3(0.28f, 1.3f, 0.28f), p.Trunk, r, new Vector3(0f, 0f, 84f));
+                    Prim(PrimitiveType.Sphere, "Leaves", new Vector3(-0.3f, 1.35f, 0f), new Vector3(1.3f, 0.55f, 0.9f), p.Leaf, r);
+                    Prim(PrimitiveType.Sphere, "Leaves2", new Vector3(0.5f, 1.45f, 0.1f), new Vector3(1f, 0.45f, 0.8f), p.Leaf2, r);
+                    Tree(Root("BranchTree", it.S, cx + 2.6f, TerrainY(Mathf.Abs(cx) + 2.6f)), Vector3.zero, 1.6f);
+                    break;
+                case K.Mover:
+                {
+                    o.Moving = true;
+                    var t = Box("MoverStone", new Vector3(0f, 0.9f, 0f), new Vector3(1.1f, 1.8f, 0.95f), new Color(1f, 0.55f, 0.2f), r);
+                    for (int i = 0; i < 3; i++) Box("Stripe", new Vector3(0f, -0.3f + i * 0.3f, -0.49f), new Vector3(1.0f, 0.1f, 0.02f), new Color(0.25f, 0.2f, 0.2f), t);
+                    // Zeminde gidiş yolu (davranışı önceden anlaşılsın).
+                    float xa = LX(l0), xb = LX(l1), s0 = it.S;
+                    Ribbon("MoverTrack", s0 - 0.55f, s0 + 0.55f, 0.55f, s => _track.Point(s, xa - 0.6f, 0.025f), s => _track.Point(s, xb + 0.6f, 0.025f), new Color(0.98f, 0.72f, 0.35f));
+                    r.localPosition = _track.Point(it.S, xa, 0f);
+                    break;
+                }
+                case K.Gate:
+                {
+                    o.Moving = true;
+                    var stone = Color.Lerp(p.Rock, Color.white, 0.1f);
+                    var frame = Root("GateFrame", it.S, cx);
+                    foreach (float s in new[] { -1f, 1f }) Box("GatePost", new Vector3(s * (LaneW * 0.5f + 0.15f), 1.6f, 0f), new Vector3(0.3f, 3.2f, 0.5f), stone, frame);
+                    Box("GateTop", new Vector3(0f, 3.3f, 0f), new Vector3(LaneW + 0.7f, 0.4f, 0.55f), stone, frame);
+                    o.Door = Box("Door", new Vector3(0f, 1.15f, 0f), new Vector3(LaneW - 0.1f, 2.3f, 0.3f), new Color(0.55f, 0.42f, 0.36f), r);
+                    Box("DoorBand", new Vector3(0f, 0.15f, -0.52f), new Vector3(1.02f, 0.06f, 0.1f), new Color(1f, 0.82f, 0.3f), o.Door);
+                    break;
+                }
+            }
+            o.P0 = r.localPosition;
+            o.R0 = r.localRotation;
+            _obs.Add(o);
+        }
+
+        private void AddPick(RunItem it)
+        {
+            var root = Root("Pick_" + it.Kind, it.S, LX(it.Lane), it.Y);
+            var pk = new Pick { It = it, T = root, P0 = root.localPosition, IsStar = it.Kind == K.Star, Spin = it.S * 37f };
+            if (it.Kind == K.Star)
+            {
+                var g = new GameObject("Star");
+                g.layer = Layer;
+                g.transform.SetParent(root, false);
+                g.AddComponent<MeshFilter>().sharedMesh = StarMesh();
+                var mr = g.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = StarMat();
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                g.transform.localScale = Vector3.one * 1.15f;
             }
             else
             {
-                var coin = Prim(PrimitiveType.Cylinder, "Coin", Vector3.zero, new Vector3(0.78f, 0.06f, 0.78f), new Color(0.2f, 0.78f, 0.74f), root, new Vector3(90f, 0f, 0f));
-                Prim(PrimitiveType.Cylinder, "Rim", new Vector3(0f, -0.2f, 0f), new Vector3(1.12f, 0.6f, 1.12f), new Color(0.98f, 0.86f, 0.4f), coin);
-                var label = new GameObject("Label").AddComponent<TMPro.TextMeshPro>();
-                label.gameObject.layer = Layer;
-                label.transform.SetParent(root, false);
-                label.transform.localPosition = new Vector3(0f, 0f, -0.08f);
-                label.text = "+" + (int)kind;
-                label.fontSize = 4.2f;
-                label.fontStyle = TMPro.FontStyles.Bold;
-                label.alignment = TMPro.TextAlignmentOptions.Center;
-                label.color = Color.white;
-                label.outlineWidth = 0.25f;
-                label.outlineColor = new Color32(20, 70, 80, 255);
-                label.rectTransform.sizeDelta = new Vector2(2f, 1f);
+                bool rocket = it.Kind == K.Rocket;
+                pk.Kind = rocket ? RunBonus.Rocket : RunBonus.Moves1;
+                var glow = new GameObject("Glow").AddComponent<SpriteRenderer>();
+                glow.gameObject.layer = Layer;
+                glow.transform.SetParent(root, false);
+                glow.sprite = FxKit.Glow;
+                glow.color = rocket ? new Color(1f, 0.75f, 0.3f, 0.9f) : new Color(0.45f, 1f, 0.92f, 0.85f);
+                float gk = 1.7f / Mathf.Max(0.001f, FxKit.Glow.bounds.size.x);
+                glow.transform.localScale = Vector3.one * gk;
+                FxKit.MakeAdditive(glow);
+                // Uzaktan görünen ışık sütunu.
+                var beam = new GameObject("Beam").AddComponent<SpriteRenderer>();
+                beam.gameObject.layer = Layer;
+                beam.transform.SetParent(root, false);
+                beam.sprite = FxKit.Glow;
+                beam.color = rocket ? new Color(1f, 0.7f, 0.25f, 0.35f) : new Color(0.4f, 1f, 0.9f, 0.3f);
+                beam.transform.localPosition = new Vector3(0f, 2.6f, 0.05f);
+                beam.transform.localScale = new Vector3(gk * 0.35f, gk * 4.2f, 1f);
+                FxKit.MakeAdditive(beam);
+                if (rocket)
+                {
+                    var sp = new GameObject("Rocket").AddComponent<SpriteRenderer>();
+                    sp.gameObject.layer = Layer;
+                    sp.transform.SetParent(root, false);
+                    sp.sprite = SpecialArt.For(SpecialKind.RocketRow);
+                    if (sp.sprite != null) sp.transform.localScale = Vector3.one * (1.05f / Mathf.Max(0.001f, sp.sprite.bounds.size.x));
+                    sp.sortingOrder = 2;
+                }
+                else
+                {
+                    var coin = Prim(PrimitiveType.Cylinder, "Coin", Vector3.zero, new Vector3(0.82f, 0.06f, 0.82f), new Color(0.2f, 0.78f, 0.74f), root, new Vector3(90f, 0f, 0f));
+                    Prim(PrimitiveType.Cylinder, "Rim", new Vector3(0f, -0.2f, 0f), new Vector3(1.12f, 0.6f, 1.12f), new Color(0.98f, 0.86f, 0.4f), coin);
+                    var label = new GameObject("Label").AddComponent<TMPro.TextMeshPro>();
+                    label.gameObject.layer = Layer;
+                    label.transform.SetParent(root, false);
+                    label.transform.localPosition = new Vector3(0f, 0f, -0.08f);
+                    label.text = "+1";
+                    label.fontSize = 4.4f;
+                    label.fontStyle = TMPro.FontStyles.Bold;
+                    label.alignment = TMPro.TextAlignmentOptions.Center;
+                    label.color = Color.white;
+                    label.outlineWidth = 0.25f;
+                    label.outlineColor = new Color32(20, 70, 80, 255);
+                    label.rectTransform.sizeDelta = new Vector2(2f, 1f);
+                }
             }
-            _picks.Add(new Pick { T = root, Lane = lane, Z = z, Y = y, Kind = kind, P0 = root.localPosition });
+            _picks.Add(pk);
+        }
+
+        private Material StarMat()
+        {
+            if (_starMat != null) return _starMat;
+            _starMat = new Material(_base) { hideFlags = HideFlags.DontSave };
+            _starMat.mainTexture = null;
+            _starMat.color = new Color(1f, 0.82f, 0.22f);
+            if (_starMat.HasProperty("_Glossiness")) _starMat.SetFloat("_Glossiness", 0.55f);
+            if (_starMat.HasProperty("_Metallic")) _starMat.SetFloat("_Metallic", 0.2f);
+            _starMat.EnableKeyword("_EMISSION");
+            if (_starMat.HasProperty("_EmissionColor")) _starMat.SetColor("_EmissionColor", new Color(0.45f, 0.32f, 0.05f));
+            _owned.Add(_starMat);
+            return _starMat;
+        }
+
+        /// <summary>Beş kollu kalın yıldız (ön, arka, yanlar).</summary>
+        private Mesh StarMesh()
+        {
+            if (_starMesh != null) return _starMesh;
+            const int pts = 5;
+            const float ro = 0.34f, ri = 0.15f, th = 0.07f;
+            var v = new List<Vector3>();
+            var t = new List<int>();
+            var ring = new Vector3[pts * 2];
+            for (int i = 0; i < pts * 2; i++)
+            {
+                float a = Mathf.PI * 0.5f + i * Mathf.PI / pts;
+                float r = i % 2 == 0 ? ro : ri;
+                ring[i] = new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r, 0f);
+            }
+            foreach (float side in new[] { -1f, 1f })
+            {
+                int c = v.Count;
+                v.Add(new Vector3(0f, 0f, side * th * 1.6f)); // ortası kabarık
+                for (int i = 0; i < ring.Length; i++) v.Add(ring[i] + new Vector3(0f, 0f, side * th * 0.4f));
+                for (int i = 0; i < ring.Length; i++)
+                {
+                    int a = c + 1 + i, b = c + 1 + (i + 1) % ring.Length;
+                    if (side < 0) { t.Add(c); t.Add(a); t.Add(b); } else { t.Add(c); t.Add(b); t.Add(a); }
+                }
+            }
+            for (int i = 0; i < ring.Length; i++)
+            {
+                int c = v.Count;
+                var a = ring[i]; var b = ring[(i + 1) % ring.Length];
+                v.Add(a + Vector3.forward * -th * 0.4f); v.Add(b + Vector3.forward * -th * 0.4f);
+                v.Add(a + Vector3.forward * th * 0.4f); v.Add(b + Vector3.forward * th * 0.4f);
+                t.Add(c); t.Add(c + 2); t.Add(c + 1); t.Add(c + 1); t.Add(c + 2); t.Add(c + 3);
+            }
+            _starMesh = new Mesh { name = "RunStar", hideFlags = HideFlags.DontSave };
+            _starMesh.SetVertices(v);
+            _starMesh.SetTriangles(t, 0);
+            _starMesh.RecalculateNormals();
+            _owned.Add(_starMesh);
+            return _starMesh;
         }
 
         // ---- Arayüz --------------------------------------------------------------------------------
@@ -600,7 +976,6 @@ namespace KatKat.UI
             go.AddComponent<GraphicRaycaster>();
             _cam.cullingMask |= 1 << 5;
             _ui = UiFactory.Stretch(UiFactory.Rect("Root", go.transform));
-            // Alttaki oyun arayüzüne dokunuş geçmesin.
             var block = UiFactory.Image("Block", _ui, null, new Color(0f, 0f, 0f, 0f));
             UiFactory.Stretch(block.rectTransform);
 
@@ -608,50 +983,73 @@ namespace KatKat.UI
             UiFactory.Stretch(_flash.rectTransform);
             _flash.raycastTarget = false;
 
-            // Üstte 7 ek yuvası ve sayaç.
+            // İlerleme çubuğu.
+            var bar = Ui1.Pill("Bar", _ui, "button-secondary", 34f);
+            bar.color = new Color(0.1f, 0.2f, 0.28f, 0.45f);
+            UiFactory.Place(bar.rectTransform, new Vector2(0.5f, 1f), new Vector2(110f, -118f), new Vector2(540f, 30f));
+            bar.raycastTarget = false;
+            var fill = UiFactory.Image("Fill", bar.transform, null, new Color(0.35f, 0.95f, 0.85f));
+            fill.raycastTarget = false;
+            _barFill = fill.rectTransform;
+            _barFill.anchorMin = new Vector2(0f, 0f); _barFill.anchorMax = new Vector2(0f, 1f); _barFill.pivot = new Vector2(0f, 0.5f);
+            _barFill.offsetMin = new Vector2(6f, 7f); _barFill.offsetMax = new Vector2(6f, -7f);
+
+            // Yıldız sayacı (solda).
+            var si = UiFactory.Image("StarIcon", _ui, _starSprite, Color.white);
+            si.preserveAspect = true;
+            si.raycastTarget = false;
+            UiFactory.Place(si.rectTransform, new Vector2(0f, 1f), new Vector2(90f, -118f), new Vector2(78f, 78f));
+            _starIcon = si.rectTransform;
+            _starText = Ui1.Label("Stars", _ui, "0", 52, Color.white);
+            _starText.alignment = TMPro.TextAlignmentOptions.MidlineLeft;
+            UiFactory.Place(_starText.rectTransform, new Vector2(0f, 1f), new Vector2(200f, -118f), new Vector2(130f, 70f));
+            _starText.outlineWidth = 0.22f; _starText.outlineColor = new Color32(20, 50, 70, 255);
+
+            // 7 nadir ödül yuvası.
             _slots = new Image[MaxBonus];
+            _slotText = new Text[MaxBonus];
+            _slotRocket = new Image[MaxBonus];
             for (int i = 0; i < MaxBonus; i++)
             {
-                var s = Ui1.Pill("Slot" + i, _ui, "button-secondary", 70f);
-                s.color = new Color(1f, 1f, 1f, 0.35f);
-                UiFactory.Place(s.rectTransform, new Vector2(0.5f, 1f), new Vector2((i - 3) * 96f, -150f), new Vector2(76f, 76f));
+                var s = Ui1.Pill("Slot" + i, _ui, "button-secondary", 60f);
+                s.color = new Color(1f, 1f, 1f, 0.3f);
+                UiFactory.Place(s.rectTransform, new Vector2(0.5f, 1f), new Vector2((i - 3) * 84f, -196f), new Vector2(66f, 66f));
                 s.raycastTarget = false;
                 _slots[i] = s;
+                var t = Ui1.Label("T", s.transform, "", 30, Color.white);
+                UiFactory.Stretch(t.rectTransform);
+                t.outlineWidth = 0.2f; t.outlineColor = new Color32(20, 50, 70, 255);
+                _slotText[i] = t;
+                var ri = UiFactory.Image("R", s.transform, SpecialArt.For(SpecialKind.RocketRow), Color.white);
+                ri.preserveAspect = true; ri.raycastTarget = false;
+                UiFactory.Place(ri.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(52f, 52f));
+                ri.gameObject.SetActive(false);
+                _slotRocket[i] = ri;
             }
-            _count = Ui1.Label("Count", _ui, "", 40, Color.white);
-            UiFactory.Place(_count.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -220f), new Vector2(900f, 60f));
-            _count.outlineWidth = 0.22f; _count.outlineColor = new Color32(20, 50, 70, 255);
 
             _title = Ui1.Label("Title", _ui, Loc.T("run.title"), 92, Color.white);
             UiFactory.Place(_title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 330f), new Vector2(1000f, 130f));
             _title.outlineWidth = 0.25f; _title.outlineColor = new Color32(20, 50, 70, 255);
-            _sub = Ui1.Label("Sub", _ui, Loc.T("run.help"), 44, Color.white);
-            UiFactory.Place(_sub.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 220f), new Vector2(960f, 140f));
+            _sub = Ui1.Label("Sub", _ui, Loc.T("run.help"), 42, Color.white);
+            UiFactory.Place(_sub.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 190f), new Vector2(960f, 200f));
             _sub.outlineWidth = 0.22f; _sub.outlineColor = new Color32(20, 50, 70, 255);
             _sub.textWrappingMode = TMPro.TextWrappingModes.Normal;
 
             _skip = Ui1.Button("Skip", _ui, Loc.T("run.skip"), false, new Vector2(1f, 0f), new Vector2(-170f, 150f), new Vector2(260f, 110f), Skip, null, 40).gameObject;
-            UpdateCount();
+            UpdateHud();
         }
 
-        private void UpdateCount()
+        private void UpdateHud()
         {
-            int moves = 0, rockets = 0;
-            foreach (var b in Collected) { if (b == RunBonus.Rocket) rockets++; else moves += (int)b; }
             for (int i = 0; i < _slots.Length; i++)
             {
                 bool on = i < Collected.Count;
-                _slots[i].color = on ? (Collected[i] == RunBonus.Rocket ? new Color(1f, 0.72f, 0.28f) : new Color(0.3f, 0.92f, 0.84f)) : new Color(1f, 1f, 1f, 0.35f);
+                bool rocket = on && Collected[i] == RunBonus.Rocket;
+                _slots[i].color = on ? (rocket ? new Color(1f, 0.72f, 0.28f) : new Color(0.3f, 0.92f, 0.84f)) : new Color(1f, 1f, 1f, 0.3f);
+                _slotText[i].text = on && !rocket ? "+1" : "";
+                _slotRocket[i].gameObject.SetActive(rocket);
             }
-            _count.text = Collected.Count == 0 ? Loc.F("run.count", 0, MaxBonus) : Loc.F("run.count", Collected.Count, MaxBonus) + "   " + BonusText(moves, rockets);
-        }
-
-        private static string BonusText(int moves, int rockets)
-        {
-            var parts = new List<string>();
-            if (moves > 0) parts.Add(Loc.F("run.bonus.moves", moves));
-            if (rockets > 0) parts.Add(Loc.T("run.bonus.rocket"));
-            return string.Join(" · ", parts);
+            _starText.text = Stars.ToString();
         }
 
         public static string Describe(RunBonus b) => b == RunBonus.Rocket ? Loc.T("run.bonus.rocket") : Loc.F("run.bonus.moves", (int)b);
@@ -664,22 +1062,57 @@ namespace KatKat.UI
             _card = new GameObject("Card", typeof(RectTransform));
             _card.transform.SetParent(_ui, false);
             UiFactory.Stretch((RectTransform)_card.transform);
-            var panel = Ui1.Card("Panel", _card.transform, new Vector2(0.5f, 0f), new Vector2(0f, 470f), new Vector2(900f, 760f));
-            var t = Ui1.Label("Head", panel.transform, Loc.T("run.done"), 64, Ui1.Navy);
-            UiFactory.Place(t.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -90f), new Vector2(820f, 90f));
-            var lines = new List<string>();
-            for (int i = 0; i < Collected.Count; i++) lines.Add(Loc.F("run.slot", i + 1, Describe(Collected[i])));
-            string body = Collected.Count == 0 ? Loc.T("run.none") : Loc.F("run.got", Collected.Count) + "\n" + string.Join("\n", lines);
-            var b = Ui1.Label("Body", panel.transform, body, 38, Ui1.Navy, false);
-            UiFactory.Place(b.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 10f), new Vector2(800f, 460f));
-            b.textWrappingMode = TMPro.TextWrappingModes.Normal;
+            var panel = Ui1.Card("Panel", _card.transform, new Vector2(0.5f, 0f), new Vector2(0f, 500f), new Vector2(960f, 820f));
+            var t = Ui1.Label("Head", panel.transform, Loc.T("run.done"), 62, Ui1.Navy);
+            UiFactory.Place(t.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -80f), new Vector2(880f, 90f));
+            // Özet: yıldız, ek hamle, roket.
+            int m = MovesGot, r = RocketsGot;
+            var sum = Ui1.Label("Sum", panel.transform, Loc.F("run.result.stars", Stars) + "    " + Loc.F("run.bonus.moves", m) + "    " + Loc.F("run.result.rockets", r), 40, Ui1.Navy);
+            UiFactory.Place(sum.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -170f), new Vector2(900f, 60f));
+            var note = Ui1.Label("Note", panel.transform, Loc.T("run.result.teststars"), 28, new Color(0.35f, 0.42f, 0.5f), false);
+            UiFactory.Place(note.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -222f), new Vector2(900f, 44f));
+            // Sonraki 7 bölüm: hangi bölümde ne var.
+            var plan = RunRewardPlan.Make(0, m, r);
+            var head = Ui1.Label("PlanHead", panel.transform, Loc.T("run.result.plan"), 34, Ui1.Navy);
+            UiFactory.Place(head.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -292f), new Vector2(900f, 50f));
+            for (int i = 0; i < RunRewardPlan.Levels; i++)
+            {
+                bool any = plan.moves[i] > 0 || plan.rockets[i] > 0;
+                var cell = Ui1.Pill("Lv" + i, panel.transform, any ? "button-primary" : "button-secondary", 120f);
+                if (!any) cell.color = new Color(1f, 1f, 1f, 0.55f);
+                UiFactory.Place(cell.rectTransform, new Vector2(0.5f, 1f), new Vector2((i - 3) * 124f, -400f), new Vector2(112f, 150f));
+                var num = Ui1.Label("N", cell.transform, (_level + i).ToString(), 34, any ? Color.white : Ui1.Navy);
+                UiFactory.Place(num.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -32f), new Vector2(110f, 44f));
+                var ic = Ui1.Label("I", cell.transform, plan.moves[i] > 0 ? "+" + plan.moves[i] : plan.rockets[i] > 0 ? "" : "–", 36, any ? Color.white : new Color(0.5f, 0.55f, 0.6f));
+                UiFactory.Place(ic.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, plan.rockets[i] > 0 ? 84f : 52f), new Vector2(110f, 50f));
+                if (plan.rockets[i] > 0)
+                {
+                    var ri = UiFactory.Image("R", cell.transform, SpecialArt.For(SpecialKind.RocketRow), Color.white);
+                    ri.preserveAspect = true; ri.raycastTarget = false;
+                    UiFactory.Place(ri.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, plan.moves[i] > 0 ? 38f : 56f), new Vector2(56f, 56f));
+                }
+            }
             Ui1.Button("Enter", panel.transform, Loc.T("run.enter"), true, new Vector2(0.5f, 0f), new Vector2(0f, 100f), new Vector2(560f, 120f), Close);
         }
 
         private void Skip()
         {
             Collected.Clear();
+            Stars = 0;
             Close();
+        }
+
+        // ---- Ses ve dokunuş --------------------------------------------------------------------------
+
+        private readonly Dictionary<string, AudioClip> _clips = new Dictionary<string, AudioClip>();
+
+        private void Sfx(string path, float vol = 0.7f, float pitch = 1f)
+        {
+            if (!SoundOn || _audio == null || !Application.isPlaying) return;
+            if (!_clips.TryGetValue(path, out var c)) { c = Resources.Load<AudioClip>(path); _clips[path] = c; }
+            if (c == null) return;
+            _audio.pitch = pitch;
+            _audio.PlayOneShot(c, vol);
         }
 
         // ---- Akış ----------------------------------------------------------------------------------
@@ -694,26 +1127,27 @@ namespace KatKat.UI
         {
             if (Finished) return;
             _stageT += dt;
+            _clock += dt;
             switch (_stage)
             {
                 case Stage.Intro:
                     _animT += dt;
                     Pose(_wave != null ? _wave : _walk, _animT);
-                    _title.gameObject.SetActive(true);
-                    _sub.gameObject.SetActive(true);
-                    if (_stageT > 1.6f) { _title.text = Loc.T("run.go"); }
-                    if (_stageT > 2.1f) { _stage = Stage.Run; _stageT = 0f; _title.gameObject.SetActive(false); _sub.gameObject.SetActive(false); _animT = 0f; }
+                    if (_stageT > 1.6f) _title.text = Loc.T("run.go");
+                    if (_stageT > 2.3f) { _stage = Stage.Run; _stageT = 0f; _title.gameObject.SetActive(false); _sub.gameObject.SetActive(false); _animT = 0f; }
                     break;
                 case Stage.Run:
+                    Elapsed += dt;
                     RunStep(dt);
                     break;
                 case Stage.Finish:
                 {
-                    float k = Mathf.Clamp01(1f - _stageT / 0.6f);
-                    _z += _baseSpeed * 0.5f * k * dt;
-                    if (_stageT < 0.6f) { _animT += dt * k * 2f; Pose(_walk, _animT); }
-                    else Pose(_victory != null ? _victory : _walk, _stageT - 0.6f);
-                    if (_stageT > (Auto ? 1.2f : 1.5f)) ShowCard();
+                    float k = Mathf.Clamp01(1f - _stageT / 0.9f);
+                    _s += _speed * k * dt;
+                    _Y = _track.H(_s);
+                    if (_stageT < 0.9f) { _animT += dt * k * 2f; Pose(_run != null ? _run : _walk, _animT); }
+                    else Pose(_victory != null ? _victory : _walk, _stageT - 0.9f);
+                    if (_stageT > (Auto ? 1.4f : 1.8f)) ShowCard();
                     break;
                 }
                 case Stage.Card:
@@ -722,157 +1156,432 @@ namespace KatKat.UI
                     break;
             }
             if (Finished) return;
-            Place();
+            Place(dt);
             TickPicks(dt);
             TickObs(dt);
+            TickFx(dt);
+            TickFly(dt);
             if (_flash != null) { var c = _flash.color; c.a = Mathf.Max(0f, c.a - dt * 1.6f); _flash.color = c; }
+            if (_barFill != null) _barFill.sizeDelta = new Vector2(Mathf.Lerp(0f, 528f, Progress), _barFill.sizeDelta.y);
+        }
+
+        /// <summary>Yüzey yüksekliği (rampa dahil) ve sağlam mı (boşluk, eksik tahta).</summary>
+        private float Surface(float s, float x, out bool solid, out RunItem? ramp)
+        {
+            ramp = null;
+            int lane = Mathf.Clamp(Mathf.RoundToInt(x / LaneW) + 1, 0, 2);
+            solid = s > _track.Length || _track.Surf(s) != RunSurf.Gap;
+            if (solid && HoleAt(lane, s)) solid = false;
+            float h = _track.H(s);
+            foreach (var r in _ramps)
+            {
+                if (lane < r.Lane || lane > r.Lane2 || s < r.S || s > r.S + r.Len) continue;
+                h += r.Y * (s - r.S) / r.Len;
+                solid = true;
+                ramp = r;
+            }
+            return h;
         }
 
         private void RunStep(float dt)
         {
+            if (_fallT >= 0f) { FallStep(dt); return; }
             if (Auto) AutoSteer(); else ReadInput();
-            _stumble = Mathf.Max(0f, _stumble - dt * 1.3f);
-            _speed = _baseSpeed * (1f - 0.6f * _stumble) * Mathf.Clamp01(0.4f + _stageT * 1.5f);
-            _z += _speed * dt;
-            float tx = (_lane - 1) * LaneW;
-            float prev = _x;
-            _x = Mathf.MoveTowards(_x, tx, dt * 10f);
-            _lean = Mathf.Lerp(_lean, (_x - prev) / Mathf.Max(0.0001f, dt) * -2.2f, 1f - Mathf.Exp(-dt * 12f));
-            if (_y > 0f || _vy > 0f)
+            _stumble = Mathf.Max(0f, _stumble - dt * 1.25f);
+            _inv = Mathf.Max(0f, _inv - dt);
+            _slideT = Mathf.Max(0f, _slideT - dt);
+            float start = Mathf.Clamp01(0.4f + _stageT * 1.2f);
+            if (!_air)
+            {
+                float slope = _track.Slope(_s);
+                float target = _course.Speed * (1f + Mathf.Clamp(-slope * 0.9f, -0.12f, 0.22f)) * (1f - 0.45f * _stumble) * start;
+                _speed = Mathf.MoveTowards(_speed, target, dt * 7f);
+            }
+            float prevS = _s;
+            _s += _speed * dt;
+            float tx = LX(_lane);
+            float prevX = _x;
+            _x = Mathf.MoveTowards(_x, tx, dt * 10.4f);
+            _lean = Mathf.Lerp(_lean, (_x - prevX) / Mathf.Max(0.0001f, dt) * -2.2f, 1f - Mathf.Exp(-dt * 12f));
+
+            float surf = Surface(_s, _x, out bool solid, out var ramp);
+            if (!_air)
+            {
+                if (_onRamp.HasValue && ramp == null && prevS <= _onRamp.Value.S + _onRamp.Value.Len + 0.01f && _s > _onRamp.Value.S + _onRamp.Value.Len - 0.01f)
+                {
+                    // Rampa ucu: fırlat.
+                    var r = _onRamp.Value;
+                    _air = true; _vy = r.Param; _bigAir = r.Kind == K.BigRamp;
+                    if (_bigAir) _speed = Mathf.Max(_speed, Mathf.Max(9.9f, _course.Speed * 1.05f));
+                    _Y = _track.H(r.S + r.Len) + r.Y;
+                    _slideT = 0f;
+                    Sfx("Audio/V17/booster-moves", 0.45f, _bigAir ? 0.8f : 1f);
+                }
+                else if (!solid) { _air = true; _vy = Mathf.Max(0f, _track.Slope(_s) * _speed); }
+                else _Y = surf;
+                _onRamp = ramp;
+            }
+            if (_air)
             {
                 _vy -= Gravity * dt;
-                _y += _vy * dt;
-                if (_y <= 0f) { _y = 0f; _vy = 0f; }
+                _Y += _vy * dt;
+                if (_vy <= 0f && solid && _Y <= surf && _Y >= surf - 0.7f)
+                {
+                    bool big = _bigAir || _vy < -11f;
+                    _Y = surf; _air = false; _bigAir = false; _onRamp = ramp;
+                    Dust(big ? 14 : 7, big ? 1.4f : 0.9f);
+                    _dipV = big ? -2.6f : -1.1f;
+                    if (big) KatKat.Game.Haptics.Light();
+                    if (_queuedSlide) { _queuedSlide = false; _slideT = SlideTime; }
+                }
+                else if (_Y < _track.H(_s) - 2.4f) BeginFall();
             }
-            var rc = _run != null ? _run : _walk;
-            if (_y > 0.01f) Pose(rc, rc != null ? rc.length * 0.12f : 0f);
-            else { _animT += dt * (_speed / (_run != null ? 7.5f : 4.4f)); Pose(rc, _animT); }
-            // Çarpışma.
+
+            // Görünüm.
+            var clip = _run != null ? _run : _walk;
+            if (_air) Pose(clip, clip != null ? clip.length * 0.12f : 0f);
+            else { _animT += dt * (_speed / (_run != null ? 7.5f : 4.4f)); Pose(clip, _animT); }
+
+            Collide();
+            CollectPicks();
+            if (_s >= _track.Length - 14f && !_air)
+            {
+                foreach (var o in _obs) if (o.T != null && o.It.S > _s) o.T.gameObject.SetActive(false);
+                foreach (var p in _picks) if (!p.Taken && p.T != null) p.T.gameObject.SetActive(false);
+                _stage = Stage.Finish; _stageT = 0f; _slideT = 0f;
+            }
+        }
+
+        private float Rel => _Y - _track.H(_s);
+        private bool Sliding => _slideT > 0f && !_air;
+
+        private void Collide()
+        {
+            if (_inv > 0f) return;
+            float rel = Rel, top = rel + (Sliding ? SlideTop : StandTop);
             foreach (var o in _obs)
             {
-                if (o.Hit || Mathf.Abs(o.Z - _z) > 0.55f || Mathf.Abs((o.Lane - 1) * LaneW - _x) > 0.75f) continue;
-                if (o.Log && _y > 0.55f) continue;
-                o.Hit = true;
-                foreach (var q in _obs) if (q.T == o.T) q.Hit = true; // kütük tek parça
-                _stumble = 1f;
-                if (_flash != null) _flash.color = new Color(1f, 0.3f, 0.3f, 0.35f);
-                KatKat.Game.Haptics.Light();
+                if (o.Hit || Mathf.Abs(o.It.S - _s) > o.Half + 0.25f) continue;
+                float ox = o.X, y0 = o.Y0, y1 = o.Y1;
+                if (o.It.Kind == K.Mover) ox = MoverX(o);
+                if (o.It.Kind == K.Gate) { y0 = GateLift(o) * 2.35f; y1 = y0 + 2.3f; }
+                float halfW = o.It.Lane2 > o.It.Lane && o.It.Kind != K.Mover ? (o.It.Lane2 - o.It.Lane + 1) * LaneW * 0.5f : 0.55f;
+                if (Mathf.Abs(ox - _x) > halfW + 0.22f) continue;
+                if (top <= y0 + 0.02f || rel >= y1 - 0.02f) continue;
+                Hit(o);
+                return;
             }
+        }
+
+        private void Hit(Obs o)
+        {
+            o.Hit = !o.Moving;
+            o.HitT = 0f;
+            Hits++;
+            _stumble = 1f;
+            _inv = 0.9f;
+            if (_flash != null) _flash.color = new Color(1f, 0.3f, 0.3f, 0.35f);
+            KatKat.Game.Haptics.Light();
+            Sfx("Audio/Vr1/ice-crack", 0.55f, 0.9f);
+            _starCombo = 0;
+        }
+
+        private void BeginFall()
+        {
+            _fallT = 0f;
+            Falls++;
+            Sfx("Audio/V17/water-splash", 0.7f);
+            KatKat.Game.Haptics.Light();
+        }
+
+        /// <summary>Düşüş: kısa an, sonra ileride ilk güvenli noktadan devam (toplananlar kalır).</summary>
+        private void FallStep(float dt)
+        {
+            _fallT += dt;
+            _vy -= Gravity * dt;
+            _Y += _vy * dt;
+            _s += _speed * 0.3f * dt;
+            if (_fallT < 0.55f) return;
+            float s = _s;
+            int lane = _lane;
+            for (int guard = 0; guard < 400; guard++, s += 0.5f)
+            {
+                if (_track.Surf(s) == RunSurf.Gap) continue;
+                if (!HoleAt(lane, s)) break;
+                if (!HoleAt(1, s)) { lane = 1; break; }
+            }
+            _s = s + 1.5f; _lane = lane; _x = LX(lane);
+            _Y = _track.H(_s); _vy = 0f; _air = false; _bigAir = false; _onRamp = null;
+            _speed = _course.Speed * 0.7f;
+            _inv = 1.4f;
+            _fallT = -1f;
+            if (_flash != null) _flash.color = new Color(1f, 1f, 1f, 0.6f);
+        }
+
+        private float MoverX(Obs o)
+        {
+            float ph = Mathf.Repeat(_clock / Mathf.Max(0.5f, o.It.Param) + o.It.Phase, 1f);
+            float w = 0.5f - 0.5f * Mathf.Cos(ph * Mathf.PI * 2f);
+            return Mathf.Lerp(LX(o.It.Lane), LX(o.It.Lane2), w);
+        }
+
+        private float GateLift(Obs o)
+        {
+            float ph = Mathf.Repeat(_clock / Mathf.Max(0.5f, o.It.Param) + o.It.Phase, 1f);
+            return Mathf.Clamp01(Mathf.Min((ph - 0.25f) / 0.12f, (0.95f - ph) / 0.12f));
+        }
+
+        private void CollectPicks()
+        {
+            float center = Rel + (Sliding ? 0.45f : 0.9f);
             foreach (var p in _picks)
             {
-                if (p.Taken || Mathf.Abs(p.Z - _z) > 0.7f || Mathf.Abs((p.Lane - 1) * LaneW - _x) > 0.8f) continue;
-                if (Mathf.Abs(_y + 0.9f - p.Y) > 0.95f) continue;
-                if (Collected.Count >= MaxBonus) continue;
-                if (p.Kind == RunBonus.Rocket && Collected.Contains(RunBonus.Rocket)) continue;
+                if (p.Taken) continue;
+                var it = p.It;
+                if (Mathf.Abs(it.S - _s) > 0.75f || Mathf.Abs(LX(it.Lane) - _x) > 0.75f) continue;
+                if (Mathf.Abs(center - it.Y) > (p.IsStar ? 0.8f : 0.7f)) continue;
+                if (!p.IsStar && Collected.Count >= MaxBonus) continue;
                 p.Taken = true;
                 p.TakeT = 0f;
-                Collected.Add(p.Kind);
-                UpdateCount();
-                KatKat.Game.Haptics.Light();
+                p.P0 = p.T.localPosition;
+                if (p.IsStar)
+                {
+                    _starCombo = _clock - _starComboT < 0.7f ? _starCombo + 1 : 0;
+                    _starComboT = _clock;
+                    Sfx("Audio/V17/star-gain", 0.42f, 1f + Mathf.Min(0.6f, _starCombo * 0.05f));
+                    FlyStar(p.T.position);
+                }
+                else
+                {
+                    Collected.Add(p.Kind);
+                    UpdateHud();
+                    KatKat.Game.Haptics.Light();
+                    Sfx(p.Kind == RunBonus.Rocket ? "Audio/V17/rocket-sweep" : "Audio/V17/booster-moves", 0.8f);
+                    Burst(p.T.localPosition, p.Kind == RunBonus.Rocket ? new Color(1f, 0.7f, 0.3f) : new Color(0.4f, 1f, 0.9f));
+                }
             }
-            if (_z >= End - 7f) { foreach (var o in _obs) if (o.T != null) o.T.gameObject.SetActive(false); foreach (var q in _picks) if (!q.Taken && q.T != null) q.T.gameObject.SetActive(false); _stage = Stage.Finish; _stageT = 0f; _y = 0f; _vy = 0f; }
         }
 
         private void ReadInput()
         {
-            int dir = 0; bool jump = false;
+            int dir = 0; bool jump = false, down = false;
             if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A)) dir = -1;
             if (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D)) dir = 1;
             if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.Space)) jump = true;
-            bool down = Input.touchCount > 0 || Input.GetMouseButton(0);
+            if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) down = true;
+            bool held = Input.touchCount > 0 || Input.GetMouseButton(0);
             Vector2 pos = Input.touchCount > 0 ? Input.GetTouch(0).position : (Vector2)Input.mousePosition;
-            if (down && !_touching) { _touching = true; _swiped = false; _touch0 = pos; }
-            else if (down && !_swiped)
+            if (held && !_touching) { _touching = true; _swiped = false; _touch0 = pos; }
+            else if (held && !_swiped)
             {
                 var d = pos - _touch0;
-                if (d.magnitude > Screen.height * 0.03f)
+                if (d.magnitude > Screen.height * 0.028f)
                 {
-                    // Kaydırma başına bir hareket (parmak kalkana dek yeni hareket yok).
                     _swiped = true;
-                    if (Mathf.Abs(d.x) > Mathf.Abs(d.y)) dir = d.x > 0 ? 1 : -1; else if (d.y > 0) jump = true;
+                    if (Mathf.Abs(d.x) > Mathf.Abs(d.y)) dir = d.x > 0 ? 1 : -1; else if (d.y > 0) jump = true; else down = true;
                 }
             }
-            else if (!down) _touching = false;
+            else if (!held) _touching = false;
+            Act(dir, jump, down);
+        }
+
+        private void Act(int dir, bool jump, bool down)
+        {
             if (dir != 0) _lane = Mathf.Clamp(_lane + dir, 0, 2);
-            if (jump && _y <= 0.01f) _vy = JumpV;
+            if (jump && !_air) { _air = true; _vy = JumpV; _slideT = 0f; _onRamp = null; Sfx("Audio/V17/ui-button", 0.35f, 1.3f); }
+            if (down)
+            {
+                if (_air) { _vy = Mathf.Min(_vy, -14f); _queuedSlide = true; }
+                else { _slideT = SlideTime; Sfx("Audio/V17/ui-button", 0.3f, 0.8f); }
+            }
         }
 
-        /// <summary>Otomatik oyuncu: önündeki engelden kaçar, ulaşılabilir eki alır (yakalama ve testler).</summary>
-        private void AutoSteer()
+        // ---- Otomatik oyuncu ------------------------------------------------------------------------
+
+        private enum Haz { None, Block, Low, High }
+
+        /// <summary>Şeritte s0'dan sonra ilk engel (eksik tahta ve boşluk dahil).</summary>
+        private Haz NextHazard(int lane, float from, float range, out float at)
         {
-            Obs ahead = null;
-            foreach (var o in _obs) if (o.Z > _z && o.Z - _z < 4.2f && o.Lane == _lane && !o.Hit) { ahead = o; break; }
-            if (ahead != null)
+            at = float.MaxValue; var kind = Haz.None;
+            foreach (var o in _obs)
             {
-                if (ahead.Log) { if (ahead.Z - _z < 2.2f && _y <= 0.01f) _vy = JumpV; }
-                else
-                {
-                    for (int k = 1; k <= 2; k++)
-                        foreach (int l in new[] { _lane - k, _lane + k })
-                            if (l >= 0 && l <= 2 && !LaneBlocked(l, _z, ahead.Z + 0.6f) && Mathf.Abs(l - _lane) == 1) { _lane = l; return; }
-                }
-                return;
+                if (o.Hit || o.It.S < from || o.It.S > from + range || o.It.S >= at) continue;
+                bool inLane = o.It.Kind == K.Mover ? lane >= o.It.Lane && lane <= o.It.Lane2 : lane >= o.It.Lane && lane <= o.It.Lane2;
+                if (!inLane) continue;
+                at = o.It.S;
+                kind = o.Low ? Haz.Low : o.High ? Haz.High : Haz.Block;
             }
-            Pick best = null;
-            foreach (var p in _picks) if (!p.Taken && p.Z > _z + 0.5f && p.Z - _z < 7f) { best = p; break; }
-            if (best != null && best.Lane != _lane)
-            {
-                int l = _lane + Math.Sign(best.Lane - _lane);
-                if (!LaneBlocked(l, _z - 0.5f, _z + 2f)) _lane = l;
-            }
-            if (best != null && best.Y > 1.3f && best.Lane == _lane && best.Z - _z < 2.3f && _y <= 0.01f) _vy = JumpV;
+            foreach (var h in _holes)
+                if (h.Lane == lane && h.S + h.Len > from && h.S < from + range && h.S < at) { at = Mathf.Max(from, h.S); kind = Haz.Block; }
+            for (float s = from; s < from + range && s < at; s += 0.5f)
+                if (_track.Surf(s) == RunSurf.Gap && !RampBefore(lane, s)) { at = s; kind = Haz.Low; break; }
+            return kind;
         }
 
-        private bool LaneBlocked(int lane, float z0, float z1)
+        private bool RampBefore(int lane, float s)
         {
-            foreach (var o in _obs) if (o.Lane == lane && !o.Log && o.Z > z0 - 0.6f && o.Z < z1) return true;
+            foreach (var r in _ramps) if (lane >= r.Lane && lane <= r.Lane2 && s >= r.S && s - (r.S + r.Len) < 3f) return true;
             return false;
         }
 
-        private void Place()
+        private bool LaneClear(int lane, float from, float to)
         {
-            _runner.localPosition = new Vector3(_x, _y, _z);
-            _runner.localRotation = Quaternion.Euler(0f, Mathf.Clamp(_lean, -24f, 24f), 0f);
+            var k = NextHazard(lane, from, to - from, out _);
+            return k != Haz.Block;
+        }
+
+        private void AutoSteer()
+        {
+            float v = Mathf.Max(5f, _speed);
+            if (_air)
+            {
+                // Havada: ulaşılabilir ödüle kay.
+                foreach (var p in _picks)
+                {
+                    if (p.Taken || p.It.S < _s || p.It.S - _s > v * 0.7f) continue;
+                    if (p.IsStar && p.It.Lane == _lane) break;
+                    if (p.It.Lane != _lane && Mathf.Abs(p.It.Lane - _lane) == 1 && p.It.Y > 1.6f) { _lane = p.It.Lane; break; }
+                }
+                return;
+            }
+            var hz = NextHazard(_lane, _s + 0.1f, 16f, out float at);
+            float dist = at - _s;
+            if (hz == Haz.Block && dist < v * 0.55f + 0.6f)
+            {
+                int best = -1; float bestFree = -1f;
+                foreach (int l in new[] { _lane - 1, _lane + 1 })
+                {
+                    if (l < 0 || l > 2) continue;
+                    if (!LaneClear(l, _s - 0.8f, _s + 1.2f)) continue;
+                    var k2 = NextHazard(l, _s - 0.8f, 18f, out float at2);
+                    float free = k2 == Haz.Block ? at2 - _s : 99f;
+                    if (WantPick(l, 14f)) free += 3f;
+                    if (free > bestFree) { bestFree = free; best = l; }
+                }
+                if (best >= 0) { Act(best - _lane, false, false); return; }
+            }
+            if (hz == Haz.Low && dist < v * 0.2f + 0.7f && dist > 0.2f) { Act(0, true, false); return; }
+            if (hz == Haz.High && dist < v * 0.18f + 0.6f && _slideT <= 0f) { Act(0, false, true); return; }
+            // Ödül: ilerideki nadir ödül ya da yıldız şeridine geç (yol açıksa).
+            Pick target = null;
+            foreach (var p in _picks)
+            {
+                if (p.Taken || p.It.S < _s + 0.5f || p.It.S - _s > (p.IsStar ? 9f : 26f)) continue;
+                if (target == null || (!p.IsStar && target.IsStar) || (p.IsStar == target.IsStar && p.It.S < target.It.S)) target = p;
+            }
+            if (target != null)
+            {
+                int l = target.It.Lane;
+                if (l != _lane)
+                {
+                    int step = _lane + Math.Sign(l - _lane);
+                    if (LaneClear(step, _s - 0.8f, Mathf.Min(target.It.S, _s + 6f)) && (hz != Haz.Block || dist > 4f)) Act(step - _lane, false, false);
+                }
+                else if (target.It.Y > 1.7f && !RampBefore(l, target.It.S) && _track.Surf(target.It.S) != RunSurf.Gap)
+                {
+                    float apex = JumpV / Gravity * v;
+                    if (Mathf.Abs(target.It.S - _s - apex) < v * dt0) Act(0, true, false);
+                }
+            }
+        }
+
+        private const float dt0 = 1f / 30f;
+
+        private bool WantPick(int lane, float range)
+        {
+            foreach (var p in _picks) if (!p.Taken && !p.IsStar && p.It.Lane == lane && p.It.S > _s && p.It.S - _s < range) return true;
+            return false;
+        }
+
+        // ---- Görüntü -------------------------------------------------------------------------------
+
+        private void Place(float dt)
+        {
+            var tr = _track;
+            float rel = Rel;
+            _runner.localPosition = tr.Point(_s, _x, 0f) + Vector3.up * (_Y - tr.H(_s));
+            float pitch = _air ? 0f : -Mathf.Atan(tr.Slope(_s)) * Mathf.Rad2Deg * 0.5f;
+            _runner.localRotation = Quaternion.Euler(pitch, tr.Yaw(_s) + Mathf.Clamp(_lean, -24f, 24f), 0f);
+            // Kayma: geriye yaslanarak alçalır.
+            if (_model != null)
+            {
+                float k = Sliding ? Mathf.Clamp01((SlideTime - _slideT) / 0.08f) * Mathf.Clamp01(_slideT / 0.1f) : 0f;
+                _model.localRotation = Quaternion.Euler(-62f * k, 0f, 0f);
+                _model.localPosition = new Vector3(0f, 0.18f * k, -0.25f * k);
+            }
+            // Dokunulmazlık: yanıp söner.
+            bool vis = _inv <= 0f || _fallT >= 0f || Mathf.Repeat(_inv * 10f, 1f) > 0.35f;
+            if (_runnerRenderers != null) foreach (var r in _runnerRenderers) if (r != null) r.enabled = vis;
             if (_shadow != null)
             {
-                _shadow.transform.localPosition = new Vector3(_x, 0.03f, _z);
-                float s = Mathf.Lerp(1f, 0.55f, Mathf.Clamp01(_y / 2f));
+                float sh = Surface(_s, _x, out bool solid, out _);
+                _shadow.enabled = solid && _fallT < 0f;
+                _shadow.transform.localPosition = tr.Point(_s, _x, 0f) + Vector3.up * (sh - tr.H(_s) + 0.04f);
+                _shadow.transform.localRotation = Quaternion.Euler(90f, tr.Yaw(_s), 0f);
+                float s = Mathf.Lerp(1f, 0.5f, Mathf.Clamp01((_Y - sh) / 3f));
                 _shadow.color = new Color(0f, 0f, 0f, 0.42f * s);
             }
-            // Kamera: arkadan ve yukarıdan, şeride yarı yarıya uyar; dar ekranda görüş açısı genişler.
-            float aspect = Mathf.Max(0.3f, _cam.aspect);
-            _cam.fieldOfView = Mathf.Clamp(2f * Mathf.Atan(0.38f / aspect) * Mathf.Rad2Deg, 48f, 80f);
-            var camPos = new Vector3(_x * 0.55f, 4.2f + _y * 0.25f, _z - 5.4f);
-            var look = new Vector3(_x * 0.55f, 0.5f, _z + 5f);
+
+            // Kamera: yolun yönünde arkadan; virajda yolu, yokuşta eğimi izler; büyük sıçramada uzaklaşır; inişte küçük çökme.
+            _pull = Mathf.MoveTowards(_pull, _bigAir ? 1f : 0f, dt * (_bigAir ? 2.2f : 1.2f));
+            _dipV += (-_dip * 60f - _dipV * 9f) * dt;
+            _dip += _dipV * dt;
+            float ySrc = _fallT >= 0f ? Mathf.Max(_Y, tr.H(_s) - 1.5f) : _Y;
+            _camYs = _camInit ? Mathf.Lerp(_camYs, ySrc, 1f - Mathf.Exp(-dt * (_air ? 3.5f : 9f))) : ySrc;
+            float back = 5.6f + _pull * 2.2f, up = 3.3f + _pull * 3.4f;
+            float sc = _s - back;
+            var camPos = tr.Point(sc, _x * 0.5f, 0f);
+            camPos.y = Mathf.Max(_camYs, tr.H(sc) + 0.5f) + up + _dip * 0.12f;
+            float sl = _s + 7f;
+            var look = tr.Point(sl, _x * 0.45f, 0f);
+            look.y = Mathf.Lerp(_camYs, tr.H(sl), 0.55f) + 0.9f + _pull * 0.6f;
             if (_stage == Stage.Finish || _stage == Stage.Card)
             {
-                // Bitiş: kamera yumuşakça öne döner, karakterin zafer pozu kartın üstünde görünür.
-                float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((_stage == Stage.Card ? 1f : _stageT / 1.2f)));
-                var front = new Vector3(_x + 0.35f, 1.25f, _z + 3.3f);
+                float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(_stage == Stage.Card ? 1f : _stageT / 1.4f));
+                var front = tr.Point(_s + 3.3f, _x + 0.35f, 0f) + Vector3.up * 1.25f;
+                var fl = tr.Point(_s - 1.2f, _x, 0f) + Vector3.up * 0.2f;
                 camPos = Vector3.Lerp(camPos, front, k);
-                look = Vector3.Lerp(look, new Vector3(_x, 0.2f, _z - 1.2f), k);
+                look = Vector3.Lerp(look, fl, k);
             }
-            _cam.transform.localPosition = camPos;
-            _cam.transform.localRotation = Quaternion.LookRotation(look - camPos);
+            var rot = Quaternion.LookRotation(look - camPos);
+            if (!_camInit || dt <= 0f) { _camPos = camPos; _camRot = rot; _camInit = true; }
+            else
+            {
+                float a = 1f - Mathf.Exp(-dt * 10f);
+                _camPos = Vector3.Lerp(_camPos, camPos, a);
+                _camRot = Quaternion.Slerp(_camRot, rot, 1f - Mathf.Exp(-dt * 7f));
+            }
+            _cam.transform.localPosition = _camPos;
+            _cam.transform.localRotation = _camRot;
+            float aspect = Mathf.Max(0.3f, _cam.aspect);
+            _cam.fieldOfView = Mathf.Clamp(2f * Mathf.Atan(0.4f / aspect) * Mathf.Rad2Deg, 50f, 82f) + _pull * 6f + (_speed - _course.Speed) * 0.6f;
         }
 
         private void TickPicks(float dt)
         {
+            var camLocal = _cam.transform.localPosition;
             foreach (var p in _picks)
             {
-                if (p.T == null) continue;
+                if (p.T == null || !p.T.gameObject.activeSelf) continue;
                 if (!p.Taken)
                 {
-                    float bob = Mathf.Sin((Time.realtimeSinceStartup + p.Z) * 3f) * 0.08f;
+                    if (p.It.S < _s - 4f) { p.T.gameObject.SetActive(false); continue; }
+                    if (p.It.S > _s + 110f) continue;
+                    float bob = Mathf.Sin((_clock + p.It.S) * 3f) * 0.08f;
                     p.T.localPosition = p.P0 + new Vector3(0f, bob, 0f);
-                    // Billboard: kameraya dön.
-                    p.T.localRotation = Quaternion.LookRotation(p.T.localPosition - _cam.transform.localPosition);
+                    if (p.IsStar) p.T.localRotation = Quaternion.Euler(0f, _track.Yaw(p.It.S) + p.Spin + _clock * 160f, 0f);
+                    else p.T.localRotation = Quaternion.LookRotation(p.T.localPosition - camLocal);
                     continue;
                 }
                 p.TakeT += dt;
-                float k = Mathf.Clamp01(p.TakeT / 0.35f);
-                p.T.localPosition = Vector3.Lerp(p.P0, new Vector3(_x, _y + 3.2f, _z + 1.5f), k);
-                p.T.localScale = Vector3.one * Mathf.Lerp(1.2f, 0.05f, k * k);
+                float k = Mathf.Clamp01(p.TakeT / (p.IsStar ? 0.12f : 0.35f));
+                if (p.IsStar) { p.T.localScale = Vector3.one * Mathf.Lerp(1f, 0f, k); }
+                else
+                {
+                    p.T.localPosition = Vector3.Lerp(p.P0, _runner.localPosition + Vector3.up * 3.2f, k);
+                    p.T.localScale = Vector3.one * Mathf.Lerp(1.2f, 0.05f, k * k);
+                }
                 if (k >= 1f) p.T.gameObject.SetActive(false);
             }
         }
@@ -881,16 +1590,120 @@ namespace KatKat.UI
         {
             foreach (var o in _obs)
             {
-                // Geçilen engel ön planı kapatmasın: koşucunun 0,9 birim gerisinde kaybolur.
-                if (o.T != null && o.Z < _z - 0.9f && _stage == Stage.Run && o.T.gameObject.activeSelf) { o.T.gameObject.SetActive(false); continue; }
-                if (!o.Hit || o.T == null || o.Log && o.HitT > 0.6f) continue;
+                if (o.T == null || !o.T.gameObject.activeSelf) continue;
+                // Geçilen engel ön planı kapatmasın.
+                if (o.It.S < _s - 1.2f && _stage == Stage.Run) { o.T.gameObject.SetActive(false); continue; }
+                if (o.It.Kind == K.Mover) o.T.localPosition = _track.Point(o.It.S, MoverX(o), 0f);
+                if (o.It.Kind == K.Gate && o.Door != null) o.Door.localPosition = new Vector3(0f, 1.15f + GateLift(o) * 2.35f, 0f);
+                if (!o.Hit || o.HitT > 0.8f) continue;
                 o.HitT += dt;
-                if (o.Log) { o.T.localPosition = o.P0 + new Vector3(0f, -o.HitT * 0.9f, 0f); continue; }
-                float side = o.Lane == 0 ? -1f : o.Lane == 2 ? 1f : (o.P0.x >= _x ? 1f : -1f);
-                o.T.localPosition = o.P0 + new Vector3(side * o.HitT * 6f, Mathf.Sin(Mathf.Min(1f, o.HitT * 2f) * Mathf.PI) * 0.8f, o.HitT * 2f);
-                o.T.localRotation = Quaternion.Euler(o.HitT * 300f, 0f, side * o.HitT * 200f);
+                if (o.Low) { o.T.localPosition = o.P0 + Vector3.down * o.HitT * 0.9f; continue; }
+                if (o.High) continue;
+                float side = o.It.Lane == 0 ? -1f : o.It.Lane == 2 ? 1f : (o.X >= _x ? 1f : -1f);
+                var right = _track.Right(o.It.S);
+                o.T.localPosition = o.P0 + right * side * o.HitT * 6f + Vector3.up * Mathf.Sin(Mathf.Min(1f, o.HitT * 2f) * Mathf.PI) * 0.8f + _track.Forward(o.It.S) * o.HitT * 2f;
+                o.T.localRotation = o.R0 * Quaternion.Euler(o.HitT * 300f, 0f, side * o.HitT * 200f);
             }
         }
+
+        // ---- Efektler ------------------------------------------------------------------------------
+
+        private SpriteRenderer FxSprite(Sprite s, Color c)
+        {
+            var r = new GameObject("Fx").AddComponent<SpriteRenderer>();
+            r.gameObject.layer = Layer;
+            r.transform.SetParent(_world, false);
+            r.sprite = s;
+            r.color = c;
+            return r;
+        }
+
+        private void Dust(int n, float size)
+        {
+            var at = _runner.localPosition + Vector3.up * 0.1f;
+            var c = Color.Lerp(_pal.Path, Color.white, 0.45f);
+            for (int i = 0; i < n; i++)
+            {
+                float a = i / (float)n * Mathf.PI * 2f;
+                var v = new Vector3(Mathf.Cos(a), 0.25f, Mathf.Sin(a)) * (1.6f + (i % 3) * 0.5f) * size;
+                var r = FxSprite(FxKit.Glow, c);
+                r.transform.localPosition = at;
+                _fx.Add(new Fx { R = r, V = v, Life = 0.45f + (i % 2) * 0.15f, Size = 0.55f * size, C = c });
+            }
+        }
+
+        private void Burst(Vector3 at, Color c)
+        {
+            for (int i = 0; i < 14; i++)
+            {
+                float a = i / 14f * Mathf.PI * 2f;
+                var v = new Vector3(Mathf.Cos(a), Mathf.Sin(a) * 0.8f + 0.6f, Mathf.Sin(a * 1.7f)) * 3.4f;
+                var r = FxSprite(FxKit.Star, c);
+                FxKit.MakeAdditive(r);
+                r.transform.localPosition = at;
+                _fx.Add(new Fx { R = r, V = v, Life = 0.6f, Size = 0.6f, C = c });
+            }
+        }
+
+        private void TickFx(float dt)
+        {
+            var camRot = _cam.transform.localRotation;
+            for (int i = _fx.Count - 1; i >= 0; i--)
+            {
+                var f = _fx[i];
+                f.T += dt;
+                if (f.R == null || f.T >= f.Life) { if (f.R != null) Kill(f.R.gameObject); _fx.RemoveAt(i); continue; }
+                float k = f.T / f.Life;
+                f.R.transform.localPosition += f.V * dt;
+                f.V *= Mathf.Exp(-dt * 3f);
+                f.R.transform.localRotation = camRot;
+                float s = f.Size * (1f + k * 1.4f) / Mathf.Max(0.001f, f.R.sprite.bounds.size.x);
+                f.R.transform.localScale = Vector3.one * s;
+                var c = f.C; c.a = (1f - k) * 0.8f; f.R.color = c;
+            }
+        }
+
+        /// <summary>Toplanan yıldız ekrandaki sayaca uçar.</summary>
+        private void FlyStar(Vector3 world)
+        {
+            if (_canvas == null || _starIcon == null) { Stars++; UpdateHud(); return; }
+            var sp = _cam.WorldToScreenPoint(world);
+            if (sp.z < 0f || !RectTransformUtility.ScreenPointToLocalPointInRectangle(_ui, sp, _cam, out var local)) { Stars++; UpdateHud(); return; }
+            var img = UiFactory.Image("FlyStar", _ui, _starSprite, Color.white);
+            img.raycastTarget = false;
+            img.preserveAspect = true;
+            img.rectTransform.anchorMin = img.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            img.rectTransform.sizeDelta = new Vector2(64f, 64f);
+            img.rectTransform.anchoredPosition = local;
+            Vector2 target = _ui.InverseTransformPoint(_starIcon.position);
+            _fly.Add(new UiFly { R = img.rectTransform, A = local, B = target, Arrive = () => { Stars++; UpdateHud(); } });
+        }
+
+        private void TickFly(float dt)
+        {
+            for (int i = _fly.Count - 1; i >= 0; i--)
+            {
+                var f = _fly[i];
+                f.T += dt / 0.42f;
+                if (f.R == null) { _fly.RemoveAt(i); continue; }
+                float k = Mathf.Clamp01(f.T);
+                float e = k * k * (3f - 2f * k);
+                var mid = (f.A + f.B) * 0.5f + new Vector2(-120f, 80f);
+                var p = Vector2.Lerp(Vector2.Lerp(f.A, mid, e), Vector2.Lerp(mid, f.B, e), e);
+                f.R.anchoredPosition = p;
+                f.R.localScale = Vector3.one * Mathf.Lerp(1.2f, 0.7f, e);
+                if (k >= 1f)
+                {
+                    f.Arrive?.Invoke();
+                    if (_starIcon != null) _starIcon.localScale = Vector3.one * 1.25f;
+                    Kill(f.R.gameObject);
+                    _fly.RemoveAt(i);
+                }
+            }
+            if (_starIcon != null) _starIcon.localScale = Vector3.Lerp(_starIcon.localScale, Vector3.one, 1f - Mathf.Exp(-dt * 10f));
+        }
+
+        // ---- Yakalama yardımcıları -----------------------------------------------------------------
 
         /// <summary>Yakalama: tuvali elle ölçekle (oynatma dışında CanvasScaler çalışmaz).</summary>
         public void ForceCanvas(int w, int h)
@@ -902,13 +1715,18 @@ namespace KatKat.UI
             rt.sizeDelta = new Vector2(w / s, h / s);
         }
 
-        /// <summary>Yakalama: belirli ilerlemeye kadar otomatik koş.</summary>
-        public void AdvanceTo(float progress, float dt = 1f / 30f)
+        /// <summary>Yakalama: belirli yol metresine kadar otomatik koş.</summary>
+        public void AdvanceToS(float s, float dt = 1f / 30f)
         {
             int guard = 0;
-            while (!Finished && (_stage == Stage.Intro || Progress < progress) && guard++ < 4000) Step(dt);
+            while (!Finished && (_stage == Stage.Intro || _s < s && _stage == Stage.Run) && guard++ < 6000) Step(dt);
         }
 
+        public void AdvanceTo(float progress, float dt = 1f / 30f) => AdvanceToS(progress * (_track != null ? _track.Length : 0f), dt);
+
         public bool InCard => _stage == Stage.Card;
+        public float S => _s;
+        public bool InAir => _air;
+        public float CourseLength => _track.Length;
     }
 }
