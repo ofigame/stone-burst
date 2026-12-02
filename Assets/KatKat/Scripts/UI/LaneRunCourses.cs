@@ -6,20 +6,21 @@ namespace KatKat.UI
     /// <summary>
     /// Tasarlanmış parkurlar. 2026-12-02 ilk örnek (kullanıcının koşu tanımı: "İlk aşamada … bir adet yüksek kaliteli, tamamen
     /// oynanabilir örnek parkur … düz yol, S virajı, yokuş, iniş, köprü, büyük rampa, sabit ve hareketli engeller, yıldızlar,
-    /// ekstra hamle ve roket ödülleri birlikte"). Şerit: 0 sol, 1 orta, 2 sağ. Hız ≈ 9,4 m/sn, zıplama tepesi ≈ 2,3 m, havası ≈ 0,85 sn
-    /// (≈8 m; kullanıcı: "zıplama az"), şerit değiştirme ≈ 0,15 sn. Zıplama yayları ve ödül yerleri bu sabitlerden hesaplanır.
+    /// ekstra hamle ve roket ödülleri birlikte"). Şerit: 0 sol, 1 orta, 2 sağ. Hız ≈ 9,4 m/sn, zıplama tepesi 1,2 m, havası ≈ 0,69 sn
+    /// (≈6,5 m; 2026-12-03 teknik belge §8: 0,9–1,2 m / 0,65–0,85 sn, kullanıcı: "belgeye göre yapalım sonra beğenmezsem düzeltiriz";
+    /// önceki 2,3 m), şerit değiştirme ≈ 0,15 sn. Zıplama yayları ve ödül yerleri bu sabitlerden hesaplanır.
     /// </summary>
     public static class LaneRunCourses
     {
-        public const float JumpV = 11f, Gravity = 26f;
+        public const float JumpV = 6.93f, Gravity = 20f;
         /// <summary>Zıplama tepesi (m) ve havada kalma (sn).</summary>
         public static float JumpApex => JumpV * JumpV / (2f * Gravity);
         public static float JumpAir => 2f * JumpV / Gravity;
-        /// <summary>2026-12-03: şerit kapatan (A tipi) engelin çarpışma tepesi; zıplama tepesinin (≈2,33 m) üstünde,
+        /// <summary>2026-12-03: şerit kapatan (A tipi) engelin çarpışma tepesi; zıplama tepesinin (1,2 m; önce 2,33 m) çok üstünde,
         /// böylece tam tepede zıplayan da geçemez (belge §10: A tipi engel zıplanmaz).</summary>
         public const float BlockTop = 3.0f;
-        /// <summary>Küçük ve büyük rampanın fırlatma hızı.</summary>
-        public const float RampVy = 10f, BigRampVy = 12f;
+        /// <summary>Küçük ve büyük rampanın fırlatma hızı (yerçekimi 26 → 20 iken uçuş tepesi aynı kalsın: ≈1,9 m ve ≈2,8 m).</summary>
+        public const float RampVy = 8.8f, BigRampVy = 10.5f;
 
         /// <summary>Yeşil Vadi: S virajı → yokuş ve manzara → uzun iniş → nehir köprüsü → geniş viraj ve hareketliler →
         /// hendek → büyük vadi sıçraması → üç güzergâh → bitiş kapısı. ≈354 m, ≈36 sn.</summary>
@@ -63,7 +64,8 @@ namespace KatKat.UI
             c.Add(K.Block, 76f, 1).Add(K.Block, 81.5f, 1).Add(K.Moves, 78.75f, 1, 0.9f).Stars(73f, 0, 5).Stars(73f, 2, 5);
 
             // ---- 84–110: yokuş. Üç şeridi kapatan alçak duvar (zıpla, yay yıldız), sonra iki sütun arası.
-            c.Add(K.LowWall, 92f, 0, lane2: 2); Jump(c, 92f, 1);
+            // Duvar yokuşun başında (eğim küçük): 1,2 m zıplamayla dik yokuşta 0,6 m duvar aşılamaz (doğrulayıcı, 2026-12-03).
+            c.Add(K.LowWall, 87f, 0, lane2: 2); Jump(c, 87f, 1);
             c.Add(K.Column, 100f, 0).Add(K.Column, 100f, 2).Stars(97.5f, 1, 4).Add(K.Block, 106f, 1).Stars(104f, 0, 3);
 
             // ---- 110–118: zirve: engel yok (tepe arkasında görülmeyen engel olmasın), manzara.
@@ -80,7 +82,7 @@ namespace KatKat.UI
              .Add(K.Moves, 147.4f, 1, 0.9f);
             c.Stars(149.5f, 1, 3);
 
-            // ---- 154–194: nehir köprüsü. Sol şeritte 6 m eksik tahta; üstünde zıplayarak alınan +1 (zıplama ≈7,3 m; 163'te zıpla)
+            // ---- 154–194: nehir köprüsü. Sol şeritte 6 m eksik tahta; üstünde zıplayarak alınan +1 (zıplama ≈6,5 m; deliğin hemen önünde zıpla)
             //      (ekstra hamle 4). Kütük (zıpla). Sağ şeritte küçük rampa; havada yalnız rampayla ulaşılan +1 (ekstra hamle 3).
             c.Add(K.Hole, 164f, 0, len: 6f).Add(K.Moves, 167f, 0, JumpApex + 0.75f); Jump(c, 167f, 0, skipMiddle: true);
             c.Stars(158f, 1, 4);

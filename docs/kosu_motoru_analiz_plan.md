@@ -40,7 +40,7 @@ Tarih: 2026-12-03. Kaynak: "STONE BURST – 3D ŞERİT KOŞUSU Teknik Mimari ve 
 
 | Konu | Belge | Şu an | Neden |
 |---|---|---|---|
-| Zıplama yüksekliği | 0,9–1,2 m, hava 0,65–0,85 sn | ≈2,3 m, hava 0,85 sn | 2026-12-02 kullanıcı: "zıplama az" → yükseltildi. Engel ölçüleri (alçak engel 0,6 m) iki değerle de geçilebilir. |
+| Zıplama yüksekliği | 0,9–1,2 m, hava 0,65–0,85 sn | **Karar verildi (2026-12-03): belgeye göre** 1,2 m, hava ≈0,69 sn | Kullanıcı: "belgeye göre yapalım sonra beğenmezsem düzeltiriz". Önceki 2,3 m. Yerçekimi 26 → 20; rampa fırlatma hızları uçuş tepesi aynı kalacak şekilde düşürüldü. |
 | Yıldızlar | Toplam oyun yıldızına eklenir | Testte eklenmiyor | Test özellikleri ana oyunu etkilemesin kuralı. Bölümlere geçişte açılır. |
 | Render Pipeline | SRP Batcher, URP post-processing | Built-in | URP'ye geçiş bütün oyunu etkiler; koşu için gerekmez. Built-in karşılıkları kullanılıyor. |
 | Unity Splines paketi | Önerilen | Özel eğri | Mevcut eğri belgenin şartlarını karşılıyor; paket eklemek gerekmiyor. |
@@ -65,4 +65,5 @@ Sınıf adları belgedeki sorumluluklara göre, mevcut `LaneRun*` dosya düzenin
 - Karar aralığı 0,1 sn, katmanlı ileri arama (her parkur ≈6–10 sn).
 - Sonuç: Yeşil Vadi 22/100/300, aynalı ve hareketli engel fazlarıyla **çözülebilir**; tek güzergâhta ~150/180 yıldız; 7 nadir ödülün hepsi erişilebilir.
 - **Bulgu ve düzeltme:** zıplama tepesi ≈2,33 m, şerit kapatan (A tipi) engellerin çarpışma tepesi 2,2 m idi → tam zamanlamayla üç şeridi kapatan engelin üstünden atlanabiliyordu. A tipi engel çarpışma tepesi 3,0 m yapıldı (`LaneRunCourses.BlockTop`), oyun ve doğrulayıcı aynı değeri kullanır.
+- **Zıplama belgeye göre** (tepe 1,2 m): doğrulayıcı yokuştaki alçak duvarın aşılamadığını buldu (dik yokuşta zemin zıplayandan hızlı yükseliyor); duvar yokuşun başına (87 m) alındı. Sonuç: yıldız 154/180, nadir 7/7.
 - Testler: Yeşil Vadi 6 varyant; nadir ödül erişimi; üç şeritlik boşluk, üç şeridi kapatan blok ve duvar+kemer örtüşmesi reddedilir; zıplama ve kayma gerektiren parkur çözülür.
