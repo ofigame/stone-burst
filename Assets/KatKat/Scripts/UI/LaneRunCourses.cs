@@ -15,6 +15,9 @@ namespace KatKat.UI
         /// <summary>Zıplama tepesi (m) ve havada kalma (sn).</summary>
         public static float JumpApex => JumpV * JumpV / (2f * Gravity);
         public static float JumpAir => 2f * JumpV / Gravity;
+        /// <summary>2026-12-03: şerit kapatan (A tipi) engelin çarpışma tepesi; zıplama tepesinin (≈2,33 m) üstünde,
+        /// böylece tam tepede zıplayan da geçemez (belge §10: A tipi engel zıplanmaz).</summary>
+        public const float BlockTop = 3.0f;
         /// <summary>Küçük ve büyük rampanın fırlatma hızı.</summary>
         public const float RampVy = 10f, BigRampVy = 12f;
 

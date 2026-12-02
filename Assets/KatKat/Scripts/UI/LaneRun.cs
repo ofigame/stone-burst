@@ -716,7 +716,7 @@ namespace KatKat.UI
             var p = _pal;
             int l0 = it.Lane, l1 = it.Lane2;
             float cx = (LX(l0) + LX(l1)) * 0.5f, w = (l1 - l0 + 1) * LaneW - 0.12f;
-            var o = new Obs { It = it, X = cx, Y0 = 0f, Y1 = 2.2f };
+            var o = new Obs { It = it, X = cx, Y0 = 0f, Y1 = LaneRunCourses.BlockTop };
             var r = Root(it.Kind.ToString(), it.S, cx);
             o.T = r;
             switch (it.Kind)
