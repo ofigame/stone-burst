@@ -54,6 +54,7 @@ namespace KatKat.Game
         public void SendWaterBucket()
         {
             if (!WaterLevel || WaterCap <= 0 || CurrentPhase != Phase.Idle || _hud.PanelOpen) return;
+            if (!TourAllowsSend()) return; // 2026-12-01 öğretici: yalnız sıradaki adım gönderimse
             var r = _session.Submit(Command.SendBucket());
             if (!r.Accepted) { _sound.Play(Sfx.Invalid); Haptics.Light(); return; }
             if (!_sound.PlayV17("water-splash", 2f, 1f)) _sound.Play(Sfx.CoinFinal, 0, 0.85f);
@@ -66,6 +67,7 @@ namespace KatKat.Game
             Vector3 target = cam != null ? cam.ScreenToWorldPoint(new Vector3(sp.x, sp.y, Mathf.Abs(cam.transform.position.z - _board.transform.position.z))) : _board.transform.position;
             // 2026-11-26: dik izdüşümlü kamerada kartın dünya noktası doğrudan (ekran dönüşümü tuval ve tahta kamerası farklıyken kayıyordu).
             if (cam != null && cam.orthographic) { var bw = _hud.WaterBarWorld(); target = new Vector3(bw.x, bw.y, _board.transform.position.z); }
+            TourOnAccepted(r);
             _board.SendWater(target, () =>
             {
                 _hud.SetWaterBar(fill, false);

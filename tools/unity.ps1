@@ -80,6 +80,10 @@ switch ($Command) {
     'capture-game-after' { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureV10Game.After') 'capture-game-after' }
     'capture-update'  { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureUpdate.Run') 'capture-update' }
     'capture-early'   { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureEarlyHelp.RunBatch') 'capture-early' } # 2026-11-30 bedava hamle, sandık, otomatik ipucu
+    'capture-tank'    { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureTank.RunWithProfiles') 'capture-tank' } # 2026-12-01 tank prototipi
+    'capture-shapes'  { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureShapes.RunBatch') 'capture-shapes' } # 2026-12-02 iki katlı şekil testi
+    'capture-v1'      { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureV1Test.RunBatch') 'capture-v1' } # 2026-12-02 ilk sürüm paketi testi
+    'capture-tear'    { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureTear.RunBatch') 'capture-tear' } # 2026-12-02 yırtık hücre testi
     'capture-v11'     { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureV11.Run') 'capture-v11' }
     'capture-v12'     { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureV12.Run') 'capture-v12' }
     'capture-v13-pages' { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureV13Pages.Run') 'capture-v13-pages' }

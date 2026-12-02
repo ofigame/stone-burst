@@ -300,9 +300,9 @@ namespace KatKat.EditorTools
         /// <summary>
         /// 2026-12-01 (kullanıcı: "2 su, 5 torba olsun"): reklam videoları su bölümünü gösterdiği için yeni oyuncu su kipini 2. bölümde,
         /// torbayı 5. bölümde görür. İkisi de kolay: 2 kat, 3 renk (mercan, turkuaz, mor), iri gruplar, bol süre, örtü/bomba yok.
-        /// Yalnız level_002 ve level_005 yazılır; katalogdaki 15+8k torba ve 19+8k su bölümleri değişmez.
+        /// Yalnız level_002 ve level_003 yazılır (2026-12-01: torba 5 → 3, kullanıcı: "3. bölüm torba bölümü olsun"); katalogdaki 15+8k torba ve 19+8k su bölümleri değişmez.
         /// </summary>
-        [MenuItem("KatKat/İlk su (2) ve torba (5) bölümlerini üret")]
+        [MenuItem("KatKat/İlk su (2) ve torba (3) bölümlerini üret")]
         public static void BuildEarlyTrials()
         {
             const string Dir = "Assets/KatKat/Resources/Levels";
@@ -334,12 +334,12 @@ namespace KatKat.EditorTools
                     Timed = 300, Orders = 4, BucketColors = 2, TargetMin = 20, TargetMax = 25, Copy = 0.34, Pace = 4.5f,
                     Refill = 16, Catalog = true, Palette = palette,
                 };
-                try { bag = BucketLevel(sp, "level_005", out var d, out var v, out var orders); btext = $"{orders}, süre {d.TimeLimit} sn"; }
+                try { bag = BucketLevel(sp, "level_003", out var d, out var v, out var orders); btext = $"{orders}, süre {d.TimeLimit} sn"; }
                 catch (Exception e) { Debug.LogWarning($"[İlk torba] deneme {k}: {e.Message}"); }
             }
-            if (bag == null) throw new Exception("[İlk torba] level_005 üretilemedi");
-            File.WriteAllText(Path.Combine(Dir, "level_005.json"), bag, new UTF8Encoding(false));
-            report.Append($"- 5 (torba): {btext}\n");
+            if (bag == null) throw new Exception("[İlk torba] level_003 üretilemedi");
+            File.WriteAllText(Path.Combine(Dir, "level_003.json"), bag, new UTF8Encoding(false));
+            report.Append($"- 3 (torba): {btext}\n");
             File.WriteAllText("Logs/early_trials.md", report.ToString());
             AssetDatabase.Refresh();
             Debug.Log("[İlk su/torba] " + report.ToString().Replace("\n", " "));

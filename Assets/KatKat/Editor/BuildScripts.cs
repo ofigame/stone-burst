@@ -205,7 +205,10 @@ namespace KatKat.EditorTools
         [MenuItem("Kat Kat/Build/Windows (önizleme)")]
         public static void BuildWindows()
         {
-            Build(BuildTarget.StandaloneWindows64, "Builds/Windows/StoneBurst.exe");
+            // 2026-12-02 (kullanıcı: "test butonu görünmüyor"): Windows exe yalnız yerel deneme; Test Bölümleri görünsün.
+            _extraDefines = new[] { "KATKAT_VR1PROTO" };
+            try { Build(BuildTarget.StandaloneWindows64, "Builds/Windows/StoneBurst.exe"); }
+            finally { _extraDefines = null; }
         }
 
         /// <summary>

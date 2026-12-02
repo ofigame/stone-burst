@@ -238,6 +238,96 @@ namespace KatKat.Tests
             finally { GameController.ToursOverride = null; }
         }
 
+        // ---- 2026-12-01: 2 su ve 3 torba öğretici; 4–10 koçluk ------------------------------------------------------
+
+        /// <summary>2. bölüm su, 3. bölüm torba: yönlendirmeli tur açık, kural kartı yok, tur sürerken süre işlemez.</summary>
+        [UnityTest]
+        public IEnumerator Tutorial_Level2Water_Level3Bag_Guided_TimerHeld()
+        {
+            GameController.ToursOverride = true;
+            try
+            {
+                foreach (int idx in new[] { 1, 2 })
+                {
+                    PlayerPrefs.DeleteKey("katkat.tour." + LevelCatalog.Load().IdAt(idx));
+                    yield return Load(idx);
+                    yield return WaitStable();
+                    if (idx == 1) Assert.IsTrue(_gc.WaterLevel, "2. bölüm su"); else Assert.IsTrue(_gc.BucketLevel, "3. bölüm torba");
+                    Assert.IsTrue(_gc.TourActive, "yönlendirmeli tur");
+                    Assert.IsFalse(_gc.Hud.RuleCardOpen, "yazı kartı yerine adım adım tur");
+                    float t0 = _gc.TimeLeft;
+                    yield return new WaitForSeconds(1.2f);
+                    Assert.AreEqual(t0, _gc.TimeLeft, 0.001f, "tur sürerken süre durur");
+                    // Turdaki ilk adım dışındaki gönderim reddedilir (yönlendirme dokunuşla başlar).
+                    var first = _gc.Catalog.Levels[idx].Solution[0];
+                    Assert.AreEqual("tap", first.Type);
+                    _gc.OnCellPressed(first.X, first.Y);
+                    yield return WaitStable();
+                    Assert.IsTrue(_gc.TourActive, "ilk gönderime kadar tur sürer");
+                }
+            }
+            finally { GameController.ToursOverride = null; }
+        }
+
+        /// <summary>5. bölüm (normal): ilk hamlede hatırlatma 7 sn boşta kalınca çıkar (2026-12-02: 1 → 7 sn, önce oyuncu kendisi arasın).</summary>
+        [UnityTest]
+        public IEnumerator Coach_Level5_LeadHintImmediate()
+        {
+            GameController.ToursOverride = true;
+            try
+            {
+                yield return Load(4);
+                yield return WaitStable();
+                Assert.IsFalse(_gc.BucketLevel || _gc.WaterLevel, "5. bölüm artık normal");
+                Assert.IsFalse(_gc.TourActive);
+                _gc.SimulateTouchForTest();
+                _gc.AdvanceAutoHintForTest(EarlyHelp.CoachLeadDelay - 1f);
+                Assert.IsFalse(_gc.AutoHintVisible, "7 sn dolmadan hatırlatma yok");
+                _gc.AdvanceAutoHintForTest(1.5f);
+                Assert.IsTrue(_gc.AutoHintVisible, "ilk hamle hatırlatması 7 sn sonra");
+            }
+            finally { GameController.ToursOverride = null; }
+        }
+
+        /// <summary>4–10: roket/Prizma doğunca hemen kullandırılır (yalnız gösterilen yuva ve hedef).</summary>
+        [UnityTest]
+        public IEnumerator Coach_Level4_SpecialForcedUse()
+        {
+            GameController.ToursOverride = true;
+            try
+            {
+                yield return Load(3);
+                yield return WaitStable();
+                // Kayıtlı çözümü ilk "use" adımına kadar oyna: o adımdan önce tepsiye güç gelmiş olmalı.
+                var sol = _gc.Catalog.Levels[3].Solution;
+                int i = 0;
+                while (i < sol.Count && sol[i].Type == "tap")
+                {
+                    _gc.OnCellPressed(sol[i].X, sol[i].Y);
+                    yield return WaitStable();
+                    i++;
+                    if (_gc.CoachUsePending) break;
+                }
+                Assert.IsTrue(_gc.CoachUsePending, "özel taş doğunca zorunlu kullanım");
+                Assert.IsTrue(_gc.TourActive);
+                var target = _gc.CoachTarget.Value;
+                int moves = _gc.Session.State.MovesLeft;
+                // Başka bir hücreye dokunuş reddedilir.
+                var b = _gc.Session.State.Board;
+                for (int y = 0; y < b.Height; y++)
+                for (int x = 0; x < b.Width; x++)
+                    if (b[x, y].Active && (x != target.X || y != target.Y)) { _gc.OnCellPressed(x, y); y = b.Height; break; }
+                Assert.AreEqual(moves, _gc.Session.State.MovesLeft, "başka dokunuş kabul edilmez");
+                int slot = _gc.Session.State.Tray.Count - 1;
+                _gc.PressTraySlot(slot);
+                _gc.OnCellPressed(target.X, target.Y);
+                yield return WaitStable();
+                Assert.IsFalse(_gc.CoachUsePending, $"kullanıldı (tepsi {_gc.Session.State.Tray.Count}, hamle {_gc.Session.State.MovesLeft}->{moves}, hedef {target.X},{target.Y}, yeni hedef {_gc.CoachTarget})");
+                Assert.IsFalse(_gc.TourActive, "tur kapandı");
+            }
+            finally { GameController.ToursOverride = null; }
+        }
+
         // ---- 4) Yeni oyuncu doğrudan 1. bölüme ----------------------------------------------------------------------
 
         /// <summary>2026-12-01 (kullanıcı: "ilk bölümde öğretici yok"): açılışta doğrudan 1. bölüme girince yönlendirme halkası görünür.</summary>

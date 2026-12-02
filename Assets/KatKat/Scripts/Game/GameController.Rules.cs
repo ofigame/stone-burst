@@ -42,7 +42,9 @@ namespace KatKat.Game
             string bossKey = "boss@" + _level.Id;
             bool bossFirst = type == "boss" && !seen.Contains(bossKey);
             if (bossFirst) { seen.Add(bossKey); _save.Save(); }
-            if (first || bossFirst || _mainHint)
+            // 2026-12-01: yönlendirmeli öğretici (2 su, 3 torba) kuralı adım adım gösterir; yazı kartı açılmaz.
+            bool guided = _tourOn && _guideUntil > 0;
+            if ((first || bossFirst || _mainHint) && !guided)
                 _hud.ShowRuleCard(MainTypeTitle(_level), Loc.T("trial.intro." + type), rules, () => { if (_mainHint) ShowMainHint(); });
         }
 

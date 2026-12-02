@@ -1366,6 +1366,10 @@ namespace KatKat.UI
         /// <summary>Tepsi görünür mü (testler).</summary>
         public bool TrayVisible => _trayRoot != null && _trayRoot.gameObject.activeSelf;
         public Rect? TrayRect() => RectOf(_trayBg);
+        /// <summary>Öğretici: su kovasının "Gönder" düğmesi (görünmüyorsa kovanın dokunma alanı).</summary>
+        public Rect? WaterSendRect() => _wSend != null && _wSend.gameObject.activeInHierarchy ? RectOf(_wSend) : _wTap != null ? RectOf(_wTap) : null;
+        /// <summary>Öğretici: torba (dokununca gönderilir).</summary>
+        public Rect? BucketRect() => _bucketBody != null ? RectOf(_bucketBody) : null;
         public Rect? PaintRect() => _paint != null ? RectOf((RectTransform)_paint.transform) : null;
         public Rect? TraySlotRect(int slot) => RectOf((RectTransform)_traySlots[Mathf.Clamp(slot, 0, LevelState.TrayCapacity - 1)].transform);
 
@@ -1482,6 +1486,9 @@ namespace KatKat.UI
         /// <summary>Son tahta alanı hesabında 1 referans px'in dünya ölçüsü (ui3 tahta kenarı px cinsinden çizilir).</summary>
         public static float WorldPerRef { get; private set; } = 0.01f;
 
+        /// <summary>2026-12-01 tank prototipi: tahtanın üstünde ek yer (tuval birimi; tepsi bandı ile tahta arası).</summary>
+        public float ExtraTopReserve;
+
         public Rect BoardWorldRect(Camera cam)
         {
             // Geniş ekranda (iPad) tuval yüksekliğe eşlenir; referans boyut UiAspect'ten.
@@ -1490,7 +1497,7 @@ namespace KatKat.UI
             var n = UiAspect.Column(SafeAreaFitter.CurrentNormalizedRaw(), cam.aspect);
             float left = n.xMin * refW + 16f, right = n.xMax * refW - 16f;
             // Hedef kartı ile tahta arasında güç bandı (2026-11-20; bilgi metinleri artık açılır pencere, yer ayırmaz).
-            float bottom = n.yMin * refH + _boardBottom, top = n.yMax * refH - TopReserve;
+            float bottom = n.yMin * refH + _boardBottom, top = n.yMax * refH - TopReserve - ExtraTopReserve;
             float k = cam.orthographicSize * 2f / refH;
             WorldPerRef = k;
             var c = cam.transform.position;

@@ -539,6 +539,7 @@ namespace KatKat.Game
                 new HudView.PanelButton(Loc.T("btn.levels"), UiIcon.Play, true, ShowLevels),
                 new HudView.PanelButton(Loc.T("daily.title"), UiIcon.Menu, false, ShowDaily));
             _hud.PanelStars(rewarded ? stars : 0);
+            _hud.ShowToast(Loc.T("daily.tomorrow"), 3.2f); // 2026-12-02 danışman belgesi: yarının bulmacası önizlemesi (zaman baskısı yok)
             if (rewarded)
             {
                 // 2026-11-29 (kullanıcı: "ödüller ödül ekranında gerçek görselleriyle sunulsun. can kalple sb gold külçe iconuyla"):

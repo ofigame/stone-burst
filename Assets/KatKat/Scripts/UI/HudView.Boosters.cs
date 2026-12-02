@@ -27,6 +27,20 @@ namespace KatKat.UI
         private readonly float[] _boosterPop = { 9f, 9f, 9f };
         private RectTransform _boosterRoot;
         private Image _boosterPlate;
+
+        /// <summary>2026-12-01 tank prototipi: güçlendirici plakasının oyun dünyasındaki dikdörtgeni (görünmüyorsa false).</summary>
+        public bool BoosterBarWorld(Camera cam, out Rect r)
+        {
+            r = default;
+            if (cam == null || _boosterPlate == null || !_boosterPlate.gameObject.activeInHierarchy) return false;
+            var c = new Vector3[4];
+            _boosterPlate.rectTransform.GetWorldCorners(c);
+            var ui = _canvas != null && _canvas.renderMode != RenderMode.ScreenSpaceOverlay ? _canvas.worldCamera : null;
+            Vector2 a = RectTransformUtility.WorldToScreenPoint(ui, c[0]), b = RectTransformUtility.WorldToScreenPoint(ui, c[2]);
+            Vector3 wa = cam.ScreenToWorldPoint(new Vector3(a.x, a.y, 10f)), wb = cam.ScreenToWorldPoint(new Vector3(b.x, b.y, 10f));
+            r = Rect.MinMaxRect(Mathf.Min(wa.x, wb.x), Mathf.Min(wa.y, wb.y), Mathf.Max(wa.x, wb.x), Mathf.Max(wa.y, wb.y));
+            return r.width > 0f && r.height > 0f;
+        }
         private int _boosterSelected = -1;
         private float _bottomScale = 1f, _boosterScale = 1f, _extraScale = 1f;
         // 2026-11-20: 118 → 140 (kullanıcı: "iconlar küçük"), sonra 172 denendi, "çok büyük olmuşlar" → 150, "makul ölçülerde büyük" → 132 (eski görünen boy ~118).

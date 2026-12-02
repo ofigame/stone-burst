@@ -14,5 +14,7 @@
         CollectBalloons = 5,
         /// <summary>2026-11-25 su kipi: kovayı su ile doldur (birim). Veride fillWater; su, hücre dibine kadar boşalınca akar.</summary>
         FillWater = 6,
+        // 2026-12-01 tank boşaltma prototipi: ilerleme oyun denetleyicisinde (akış), yüzde.
+        DrainTank = 7,
     }
 }

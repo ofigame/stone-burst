@@ -34,7 +34,13 @@ namespace KatKat.Game
         private readonly List<TourInfo> _tourQueue = new List<TourInfo>();
         private readonly Dictionary<int, string> _guideText = new Dictionary<int, string>();
         private int _tourCursor, _guideUntil;
+        private int _tourStepLogged = -1; // 2026-12-02 tutorial_step_start bir kez
         private bool _tourOn, _tourInfoShowing, _tourRetry;
+        /// <summary>Süreli (su/torba) bölümde yönlendirme: bitince "sıra sende" uyarısı bir kez.</summary>
+        private bool _guideTimed, _guideEndShown;
+
+        /// <summary>Süreli bölümde sayaç durur: yönlendirme, bilgi adımı ya da zorunlu özel taş kullanımı sürerken.</summary>
+        private bool TourHoldsTimer => _tourOn && (Guiding || _tourInfoShowing || _coachUse != null);
 
         /// <summary>Her kare: tur gösterilemediyse (pencere/menü açıktı) engel kalkınca yeniden dener.</summary>
         private void TourRetryTick()
@@ -82,9 +88,13 @@ namespace KatKat.Game
             _tourQueue.Clear();
             _guideText.Clear();
             _tourCursor = 0;
+            _tourStepLogged = -1;
             _guideUntil = 0;
             _tourSpecialSeen = 0;
             _tourInfoShowing = false;
+            _guideTimed = false;
+            _guideEndShown = false;
+            CoachReset();
             bool enabled = ToursOverride ?? !Application.isBatchMode;
             _tourOn = enabled && _level != null && (TourIgnoreSaved || PlayerPrefs.GetInt(TourPrefPrefix + _level.Id, 0) == 0) && Configure(index);
             if (!_tourOn) { HideTour(); return; }
@@ -98,7 +108,6 @@ namespace KatKat.Game
         /// <summary>Bölüme göre tur içeriği; tur yoksa false.</summary>
         private bool Configure(int index)
         {
-            int all = int.MaxValue;
             bool tour = true;
             switch (index)
             {
@@ -108,9 +117,25 @@ namespace KatKat.Game
                 // 2026-11-20 (kullanıcı: "Öğretici ilk 3 bölüm fazla geliyor sanki. İlk bölümde öğretsin sonra … 2 katmanlı
                 // sınırlı renkte taşlarla başlayalım" → "uygulayalım"): yalnız 1. bölüm yönlendirmeli. Roket ve Altın Rulo
                 // ayrı bölümde anlatılmaz; ilk oluştukları anda kısa bilgi (TourOnAccepted, oyuncu başına bir kez).
-                case 0: _guideUntil = all; _guideText[0] = "tut.l1.tap"; break;
+                // 2026-12-02 (danışman belgesi; Test listesinde denendi, kullanıcı: "gerçek oyuna uygula"): yalnız ilk hamle
+                // yönlendirmeli; morlar soyulunca alttaki turkuazlar 6'lı grup olur, oyuncu bulup roketi kendisi kazanır.
+                case 0: _guideUntil = 1; _guideText[0] = "tut.l1.tap"; break;
                 case 7: _tourQueue.Add(new TourInfo { Key = "tut.save", Hole = () => _hud.TrayRect() }); break; // biriktirme (ilk iki katlı gerçek bölüm)
                 default: tour = false; break;
+            }
+            // 2026-12-01 (kullanıcı: "2inci bölümde takılanlar var ve anlamadıkları için bölümü geçemiyorlar. ilk 3 bölümü öğretici
+            // yapalım. 1 ve ikinci bölüm şimdikiler olsun. 3. bölüm torba bölümü olsun"): 2 (su) ve 3 (torba) yönlendirmeli. Kayıtlı
+            // çözüm ilk gönderime kadar (gönderim dahil) adım adım gösterilir; bu sırada süre durur, sonra oyun oyuncuya kalır.
+            if ((index == 1 || index == 2) && _level != null && (WaterLevel || BucketLevel))
+            {
+                int send = _level.Solution.FindIndex(s => s.Type == "send");
+                if (send > 0)
+                {
+                    _guideUntil = send + 1;
+                    _guideText[0] = WaterLevel ? "tut.water.tap" : "tut.bag.tap";
+                    _guideTimed = true;
+                    tour = true;
+                }
             }
             // Yeni mekanikler: katalogda ilk kez bu bölümde görünenlerin hepsi (v14 vitrini 3–5. bölümlerde birden çok
             // mekanik gösterir). Yönlendirmeli turda bilgi adımları yönlendirmeden önce gelir.
@@ -199,11 +224,18 @@ namespace KatKat.Game
             if (_tourOverlay != null) _tourOverlay.Root.GetComponent<CanvasGroup>().blocksRaycasts = false;
             if (!Guiding)
             {
+                if (_coachUse != null) { CoachShowUse(); return; } // 4–10: kazanılan roket/Prizma hemen kullandırılır
                 HideTour();
-                if (_tourQueue.Count == 0 && _tourCursor >= Math.Min(_guideUntil, _level.Solution.Count)) _tourOn = _tourSpecialPending;
+                if ((_guideTimed || _guideUntil == 1) && !_guideEndShown && _guideUntil > 0 && _tourCursor >= _guideUntil)
+                {
+                    _guideEndShown = true;
+                    _hud.ShowToast(Loc.T(_guideTimed ? "tut.yourturn" : "tut.v1.yourturn"), 3f);
+                }
+                if (_tourQueue.Count == 0 && _tourCursor >= Math.Min(_guideUntil, _level.Solution.Count)) _tourOn = _tourSpecialPending || _coachUse != null;
                 return;
             }
             var step = _level.Solution[_tourCursor];
+            if (_tourStepLogged != _tourCursor) { _tourStepLogged = _tourCursor; AnalyticsTutorialStart(_tourCursor); } // 2026-12-02
             string text = _guideText.TryGetValue(_tourCursor, out var k) ? Loc.T(k) : Loc.T("tut.next");
             switch (step.Type)
             {
@@ -235,6 +267,10 @@ namespace KatKat.Game
                     break;
                 case "rotate":
                     TourOverlay.Show(CellsRect(new[] { new Coord(step.X, step.Y) }), Loc.T("tut.mech.rotor"), true, null);
+                    break;
+                case "send":
+                    // Su kovasının "Gönder" düğmesi ya da torba (arayüz düğmesi; katman dokunuşu geçirir).
+                    TourOverlay.Show(WaterLevel ? _hud.WaterSendRect() : _hud.BucketRect(), Loc.T(WaterLevel ? "tut.water.send" : "tut.bag.send"), true, null);
                     break;
                 default:
                     // Rulo / boya adımları yönlendirilmez: tur burada serbest oyuna bırakır.
@@ -277,10 +313,21 @@ namespace KatKat.Game
             return true;
         }
 
+        /// <summary>Su kovası / torba gönderimi: yönlendirmede yalnız sıradaki adım "send" ise.</summary>
+        private bool TourAllowsSend()
+        {
+            if (!_tourOn) return true;
+            if (_tourInfoShowing) return false;
+            bool ok = Guiding ? _level.Solution[_tourCursor].Type == "send" : _coachUse == null;
+            if (!ok) NudgeTour();
+            return ok;
+        }
+
         private bool TourAllowsCell(int x, int y)
         {
             if (!_tourOn) return true;
             if (_tourInfoShowing) return false;
+            if (!Guiding && _coachUse != null) return CoachAllowsCell(x, y);
             if (!Guiding) return true;
             var step = _level.Solution[_tourCursor];
             bool ok;
@@ -299,6 +346,12 @@ namespace KatKat.Game
         {
             if (!_tourOn) return true;
             if (_tourInfoShowing) return false;
+            if (!Guiding && _coachUse != null)
+            {
+                bool cok = slot == _coachUse.Value.slot && _traySlot != slot;
+                if (!cok) NudgeTour();
+                return cok;
+            }
             if (!Guiding) return true;
             var step = _level.Solution[_tourCursor];
             bool ok = step.Type == "use" && slot == step.Row && _traySlot != slot;
@@ -317,7 +370,7 @@ namespace KatKat.Game
             return ok;
         }
 
-        private bool TourBlocksUndo => _tourOn && (Guiding || _tourInfoShowing);
+        private bool TourBlocksUndo => _tourOn && (Guiding || _tourInfoShowing || _coachUse != null);
 
         private void NudgeTour()
         {
@@ -329,7 +382,11 @@ namespace KatKat.Game
         /// <summary>Komut kabul edildi (oynatma başlamadan): yönlendirme bir adım ilerler, katman gizlenir.</summary>
         private void TourOnAccepted(MoveResult r)
         {
+            AnalyticsMove(r, Guiding); // 2026-12-02 tutma olayları (yönlendirme sayacından önce)
+            LayerComboOnAccepted(r); // 2026-12-02 katman kombosu
             SpecialJustInTime(r);
+            CoachOnAccepted(r);
+            TankOnAccepted(r);
             if (!_tourOn) return;
             if (Guiding) _tourCursor++;
             HideTour();

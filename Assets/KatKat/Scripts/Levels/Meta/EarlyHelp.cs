@@ -32,6 +32,29 @@ namespace KatKat.Meta
 
         public static bool AutoHintOn(bool mainLevel, int levelNumber) => mainLevel && InEarlyRange(levelNumber);
 
+        // ---- Koçluk (2026-12-01, kullanıcı: "3. bölümden sonra doğru hamle hatırlatmaları yapalım … 10uncu bölümden sonra bunları
+        // daha çok oyuncunun kontrolünde yaptıralım"; 1–3 öğretici turlu) --------------------------------------------------------
+
+        public const int CoachFirst = 4;
+        /// <summary>İlk hamle hatırlatmasının boşta gecikmesi (sn). 2026-12-02 (danışman belgesi, Test listesinde denendi): 1 → 7 sn; oyuncu önce kendisi arasın.</summary>
+        public const float CoachLeadDelay = 7f;
+        /// <summary>"Parlayan gruba dokun" yazısı bu bölüme kadar (denemede bir kez).</summary>
+        public const int CoachLeadToastUntil = 6;
+        /// <summary>Hamle bu kadara inince tepside güç kaldıysa hatırlatma (11–20; 4–10'da güç zaten hemen kullanılır).</summary>
+        public const int CoachLowMoves = 3;
+
+        public static bool InCoachRange(int levelNumber) => levelNumber >= CoachFirst && levelNumber <= LastLevel;
+
+        /// <summary>Hatırlatmanın hemen (planlayıcının grubu) gösterildiği ilk hamle sayısı: 4–10 üç, 11–15 bir, sonra yok.</summary>
+        public static int CoachLeadMoves(int levelNumber) => levelNumber < CoachFirst ? 0 : levelNumber <= 10 ? 3 : levelNumber <= 15 ? 1 : 0;
+
+        /// <summary>2026-12-02 (kullanıcı: "4. bölüm şimdiki gibi olsun, diğer bölümlerde zorunluluğu kaldıralım, kazanılınca hatırlatalım"):
+        /// yalnız 4. bölümde kazanılan roket/Prizma hemen kullandırılır (yuva ve hedef gösterilir, başka girdi yok).</summary>
+        public static bool CoachForceSpecial(int levelNumber) => levelNumber == CoachFirst;
+
+        /// <summary>5–20: kazanınca yalnız uyarı ve tepsi nabzı; tepsideki taşa dokununca hedef taş gösterilir (oyuncunun kontrolünde).</summary>
+        public static bool CoachNudgeSpecial(int levelNumber) => levelNumber > CoachFirst && levelNumber <= LastLevel;
+
         // ---- Ödül sandığı -------------------------------------------------------------------------------------------
 
         private static readonly Dictionary<int, Booster[]> Chests = new Dictionary<int, Booster[]>

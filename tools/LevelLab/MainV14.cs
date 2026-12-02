@@ -76,7 +76,7 @@ static partial class Program
     {
         // 2026-11-21 (kullanıcı: "hamle payını biraz arttırabiliriz zor bölümlerde ama bu sefer hamle sayısı artsın ki oyun eğlenceli olsun"):
         // 101–300 ve 301+ birer hamle daha bol.
-        var b = n <= 10 ? (4, 5) : n <= 30 ? (3, 5) : n <= 100 ? (2, 3) : n <= 300 ? (2, 3) : (1, 2);
+        var b = n >= 4 && n <= 10 ? (7, 9) : n <= 10 ? (4, 5) : n <= 30 ? (3, 5) : n <= 100 ? (2, 3) : n <= 300 ? (2, 3) : (1, 2);
         if (V14Breath(n)) b = (b.Item1 + 4, b.Item2 + 4);
         return b;
     }
@@ -120,7 +120,7 @@ static partial class Program
     /// <summary>2026-11-26 (kullanıcı: "tüm bölümlerde taşlar hücrede bitince yukarıdan aşağıya taşlar konumlansın. Oyuna belli
     /// sayıda taş girsin"): hücre sayısına oranla yeni yığın (ilk 10 ve nefes bol, geç bölümler biraz az).</summary>
     // 2026-11-27: ilk on 0,7 → 0,55 (bol dolma tahtayı kendiliğinden çözüyordu).
-    static double V14RefillFrac(int n) => V14Breath(n) ? 0.7 : n <= 100 ? 0.55 : n <= 300 ? 0.5 : 0.45;
+    static double V14RefillFrac(int n) => n >= 4 && n <= 10 ? 0.9 : V14Breath(n) ? 0.7 : n <= 100 ? 0.55 : n <= 300 ? 0.5 : 0.45;
 
     sealed class V14Spec
     {
@@ -202,6 +202,18 @@ static partial class Program
             // alt katmanlardaki görev taşlarına erişeceğiz. Bu haliyle çok basit ve anlamsız"): tek görev rengi; üst katta görev rengi
             // yok (diğer iki renk), görev rengi alt katta yoğun.
             sp.ColorGoals = 1; sp.HideGoal = true; sp.Frac = 0.7;
+            // 2026-12-01 (kullanıcı: "üst katmanda görev taşı koymamıştık ve üst katmanı soymayı başaramayan insanlar oldu … ilk 10 bölümü
+            // kolay ama zevkli yapalım. bol hamleli olsun … oyuna yeni giren taş sayısı artacak … 2 kat ile başlar 3 kat olarak devam eder
+            // 4 kata çıkar … çok büyük gruplar olmasın"): görev rengi üstte de var, 4–5 iki kat, 6–8 üç, 9–10 dört kat; grup en çok 5,
+            // lekeler küçük; bol hamle (pay 7–9) ve bol dolma (V14RefillFrac); 7–10 iki görev rengi.
+            if (n >= 4)
+            {
+                sp.HideGoal = false;
+                sp.LMin = sp.LMax = n <= 5 ? 2 : n <= 8 ? 3 : 4;
+                sp.ColorGoals = n <= 6 ? 1 : 2;
+                sp.BlobMin = 2; sp.BlobMax = 4; sp.MaxGroup = 5;
+                sp.Frac = 0.55; sp.LenLo = 5; sp.LenHi = 14;
+            }
         }
         else if (n <= 14)
         {
@@ -338,6 +350,8 @@ static partial class Program
     static void V14Uniform(V14Spec sp, Random rng)
     {
         int n = sp.N;
+        // 2026-12-01: 4–10 kat rampası (4–5 iki, 6–8 üç, 9–10 dört; V14SpecFor).
+        if (n >= 4 && n <= 10) { sp.Colors = Math.Min(sp.Colors, 5); return; }
         int l = n <= 30 ? 2 : sp.Master ? 3 : rng.NextDouble() < 0.30 + 0.35 * Math.Min(1.0, (n - 30) / 500.0) ? 3 : 2;
         sp.LMin = sp.LMax = l;
         sp.Colors = Math.Min(sp.Colors, 5);
@@ -449,8 +463,9 @@ static partial class Program
     /// yuvarlak tahta, üstten basamaklı çanak (ve ters çevrilmiş kemer).</summary>
     static readonly (string kind, int w, int h)[] V14EarlyShapes =
     {
-        ("artı", 7, 7), ("yuvarlak", 7, 7), ("çanak", 7, 7), ("artı", 8, 8), ("yuvarlak", 8, 8),
-        ("çanak", 8, 8), ("kemer", 8, 8), ("artı", 8, 8), ("yuvarlak", 8, 9),
+        ("artı", 7, 7), ("yuvarlak", 7, 7),
+        // 2026-12-01 (kullanıcı: "taşların sayısı çok olmasın çünkü taşlar küçülüyor"): 4–10 küçük tahta (iri taş).
+        ("çanak", 6, 7), ("yuvarlak", 7, 7), ("kemer", 6, 7), ("artı", 7, 7), ("çanak", 7, 7), ("yuvarlak", 7, 7), ("artı", 7, 7),
     };
 
     static (int w, int h) V14EarlySize(int n)

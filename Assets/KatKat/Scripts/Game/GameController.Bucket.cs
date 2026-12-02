@@ -174,6 +174,7 @@ namespace KatKat.Game
         public void SendBucket()
         {
             if (!BucketLevel || CurrentPhase != Phase.Idle || _hud.PanelOpen || _hud.BucketBusy) return;
+            if (!TourAllowsSend()) return; // 2026-12-01 öğretici
             var r = _session.Submit(Command.SendBucket());
             if (!r.Accepted)
             {
@@ -184,6 +185,7 @@ namespace KatKat.Game
             if (!_sound.PlayV17("goal-collect", 2f)) _sound.Play(Sfx.CoinFinal, 0, 0.85f);
             Haptics.Medium();
             HintAfterCommand();
+            TourOnAccepted(r);
             Play(r);
         }
     }

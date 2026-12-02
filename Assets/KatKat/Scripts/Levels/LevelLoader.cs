@@ -100,6 +100,7 @@ namespace KatKat.Levels
                 }
                 else if (g.Type == "collectStars") gs.Type = GoalType.CollectStars;
                 else if (g.Type == "fillWater") gs.Type = GoalType.FillWater;
+                else if (g.Type == "drainTank") gs.Type = GoalType.DrainTank; // 2026-12-01 tank prototipi
                 else if (g.Type == "collectToken" && g.Kind == "envelope") gs.Type = GoalType.CollectEnvelopes;
                 else if (g.Type == "collectToken" && g.Kind == "sponge") gs.Type = GoalType.CollectSponges;
                 else if (g.Type == "collectToken" && g.Kind == "balloon") gs.Type = GoalType.CollectBalloons;
@@ -109,6 +110,7 @@ namespace KatKat.Levels
             foreach (var k in startTray) if (s.Tray.Count < LevelState.TrayCapacity) s.Tray.Add(k);
             if (d.Hazard != null) s.Hazard = d.Hazard.ToState(board, d.Id); // konsept pilotu
             s.WaterCap = d.WaterCap; // 2026-11-26 su kovası
+            s.TankMode = d.TankX >= 0; // 2026-12-01 tank prototipi
             if (d.Buckets.Count > 0) // 2026-11-23 kova kipi
             {
                 var orders = new List<BucketOrder>();

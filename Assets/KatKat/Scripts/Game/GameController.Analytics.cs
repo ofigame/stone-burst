@@ -31,6 +31,7 @@ namespace KatKat.Game
                 ("level_number", AnalyticsLevelNumber), ("level_id", o.LevelId), ("kind", KindName(o.Kind)),
                 ("attempt", o.AttemptNumber), ("first_attempt", o.FirstAttempt ? 1 : 0), ("success", success ? 1 : 0),
                 ("moves_used", o.MovesUsed), ("move_limit", o.MoveLimit), ("stars", stars), ("assists", (int)o.Assists));
+            AnalyticsLevelResult(success, stars); // 2026-12-02 level_complete / level_fail
             if (success && o.Kind == SessionKind.Normal)
                 GameAnalytics.Property("highest_level", (_save.Data.highestUnlocked + 1).ToString());
         }

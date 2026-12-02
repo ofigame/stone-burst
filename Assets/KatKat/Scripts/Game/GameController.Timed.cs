@@ -50,6 +50,7 @@ namespace KatKat.Game
             }
             if (CurrentPhase != Phase.Idle && CurrentPhase != Phase.Animating) return;
             if (_hud.PanelOpen || _menu.IsOpen || _hud.RuleCardOpen || _celebrating) return;
+            if (TourHoldsTimer) return; // 2026-12-01: öğretici adımı ve zorunlu özel taş kullanımı sürerken süre durur
             _timeLeft = Mathf.Max(0f, _timeLeft - dt);
             _hud.SetTimer(_timeLeft);
             _board.SetHeartbeat(_timeLeft <= TimedUrgentSeconds ? 1f - _timeLeft / TimedUrgentSeconds : 0f);

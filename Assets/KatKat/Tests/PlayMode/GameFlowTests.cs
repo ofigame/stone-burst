@@ -390,7 +390,7 @@ namespace KatKat.Tests
         public IEnumerator V11_Special_CreatedToTray_DraggedFromTray_Undone_WithNewIcons()
         {
             Assert.IsTrue(KatKat.View.SpecialArt.HasV11, "v11 simgeleri yüklü");
-            _gc.StartCustom(Lab("lab_01"), 0);
+            _gc.StartCustom(Lab("lab_02"), 0); // 2026-12-02: lab_01 artık ilk sürüm testinin yeni 1. bölümü (büyük grup yok)
             _gc.Board.Director.TimeScale = Speed;
             yield return null;
             var st = _gc.Session.State;

@@ -24,7 +24,7 @@ namespace KatKat.Game
         // 2026-11-21 (kullanıcı: "10 test bölümde son istediğim özelliklerin tamamını test edebileceğim 10 bölüm olsun ve başka bir şey
         // olmasın. Eski testler kalmasın yani en son hali olacak hep"): Test Bölümleri = yalnız Resources/Lab (LabLevels üretir).
         public const int LabCount = 10, OldPilotCount = 12;
-        public const int PilotCount = LabCount;
+        public const int PilotCount = LabCount + 1; // 2026-12-02: 11. yırtık hücre testi
         private readonly LevelData[] _pilots = new LevelData[PilotCount];
         private bool _pilot;
         public bool InPilot => _pilot;
@@ -41,6 +41,8 @@ namespace KatKat.Game
             var set = _concept ? _concepts : _pilot ? _pilots : _trials;
             if (i < 0 || i >= set.Length) return null;
             if (set[i] != null) return set[i];
+            // 2026-12-02: Test listesi = "İlk sürüm paketi" seti (GameController.V1Test).
+            if (_pilot && !_concept) return set[i] = V1Level(i);
             var asset = KatKat.View.Res.Load<TextAsset>(_concept ? $"Concept/concept_{i + 1:00}" : _pilot ? PilotPath(i) : $"Trial/trial_{i + 1:00}");
             if (asset == null) return null;
             try { set[i] = LevelParser.Parse(asset.text, asset.name); }
@@ -80,6 +82,7 @@ namespace KatKat.Game
 
         public void StartTrial(int i)
         {
+            if (_pilot && !_concept) { StartV1(i); return; } // 2026-12-02 ilk sürüm paketi testi
             var d = Trial(i);
             if (d == null) { ShowContentError(Loc.T("err.notfound")); return; }
             if (_trialIndex != i) { _trialLosses = 0; _trialHint = false; }

@@ -521,6 +521,7 @@ namespace KatKat.Core
             if (TrayUsable(state, state.MovesLeft <= 0)) return true; // 2026-11-27: hamle bitse de roket/rulo kullanılabilir
             if (state.Bucket != null && state.Bucket.Active) return true; // torba (boş da) gönderilebilir
             if (state.WaterCap > 0 && state.WaterHave > 0) return true; // su kovası gönderilebilir
+            if (state.TankMode) return true; // 2026-12-01 tank: akış ve kapanma sürer
             if (state.MovesLeft <= 0) return false;
             if (GroupFinder.HasValidGroup(state.Board)) return true;
             for (int i = 0; i < state.Board.Count; i++)

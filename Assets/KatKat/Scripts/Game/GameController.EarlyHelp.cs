@@ -32,7 +32,7 @@ namespace KatKat.Game
         private bool _freeMovesUsed;
 
         /// <summary>Normal ana bölüm (katalogdan; torba ve su bölümü değil).</summary>
-        private bool MainLevel => _sessionKind == SessionKind.Normal && _session != null && !BucketLevel && !WaterLevel;
+        private bool MainLevel => (_sessionKind == SessionKind.Normal || _v1Test) && _session != null && !BucketLevel && !WaterLevel;
 
         public bool FreeMovesOfferShown => _hud.FreeMovesOfferShown;
         public bool FreeMovesUsedThisAttempt => _freeMovesUsed;
@@ -174,15 +174,23 @@ namespace KatKat.Game
         {
             if (_idleShown) return; // dokunulana kadar sürer (dokunuş ResetIdleHint ile söndürür)
             _idleSec += dt;
-            if (_idleSec >= AutoHintPlanAt) EnsureAutoPlan();
-            if (_idleSec < EarlyHelp.AutoHintDelay) return;
-            var cells = AutoHintCells(_idleSec >= EarlyHelp.AutoHintDelay + AutoHintPlanWait);
+            // 2026-12-01 koçluk: 4–15'in ilk hamlelerinde hatırlatma hemen (plan da hemen başlar).
+            bool lead = CoachLeadDue;
+            float delay = lead ? EarlyHelp.CoachLeadDelay : EarlyHelp.AutoHintDelay;
+            if (lead || _idleSec >= AutoHintPlanAt) EnsureAutoPlan();
+            if (_idleSec < delay) return;
+            var cells = AutoHintCells(_idleSec >= delay + AutoHintPlanWait);
             if (cells == null || cells.Count == 0) return;
             _idleShown = true;
             _autoShown = true;
             _idleShownSec = 0f;
             AutoHintsShown++;
             _board.ShowIdleHint(cells, glow: true);
+            if (lead && !_coachLeadToast && CoachLevel <= EarlyHelp.CoachLeadToastUntil)
+            {
+                _coachLeadToast = true;
+                _hud.ShowToast(Loc.T("coach.lead"), 2f);
+            }
             GameAnalytics.Log("auto_hint", ("level_number", AnalyticsLevelNumber));
         }
 
@@ -223,6 +231,13 @@ namespace KatKat.Game
             {
                 var g = GroupCells(s, plan.Command.X, plan.Command.Y);
                 if (g.Count > 0) { AutoHintFromPlan = true; return g; }
+            }
+            // 2026-12-01: plan tepsideki gücü kullanmaksa hedef taş parlar, tepsi nabız atar (roket/Prizma unutulmasın).
+            if (plan != null && plan.IsVerified && plan.StateHash == key && plan.Command.Type == CommandType.UseSpecial && s.Board.InBounds(plan.Command.X, plan.Command.Y))
+            {
+                AutoHintFromPlan = true;
+                _hud.PulseTray();
+                return new List<Coord> { new Coord(plan.Command.X, plan.Command.Y) };
             }
             AutoHintFromPlan = false;
             return IdleHintCells();

@@ -49,6 +49,9 @@ namespace KatKat.Levels
         public string RefillSeed;
         /// <summary>2026-11-26 su kovası kapasitesi ("waterCap"; 0 → kovasız).</summary>
         public int WaterCap;
+        /// <summary>2026-12-01 tank boşaltma prototipi ("tank": {"x", "amount", "kind"}): gider sütunu (üst satır), birim, içerik (water/gravel/sand). -1 → tank yok.</summary>
+        public int TankX = -1, TankAmount;
+        public string TankKind = "water";
         public bool HasRefill;
     }
 }

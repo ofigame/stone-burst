@@ -197,6 +197,7 @@ namespace KatKat.Levels
                     if (!d.Capabilities.Contains("water")) e.Add($"{id}: su hedefi için water yeteneği gerekli");
                     if (g.Amount > water) e.Add($"{id}: su hedefi {g.Amount}, tahtada {water} birim su var");
                 }
+                else if (g.Type == "drainTank") { if (d.TankX < 0 || d.TankX >= d.Width || d.TankAmount <= 0) e.Add($"{id}: tank hedefi için geçerli tank (x, amount) gerekli"); }
                 else if (g.Type == "collectChain") e.Add($"{id}: zincir hedefi (collectChain) v14'te kaldırıldı, desteklenmiyor");
                 else if (g.Type == "collectStars")
                 {
