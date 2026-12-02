@@ -722,3 +722,4 @@ run.result.stars	{0} yıldız	{0} stars	{0} estrellas	{0} نجمة	{0} Sterne	{0
 run.result.rockets	{0} roket	{0} rockets	{0} cohetes	{0} صاروخ	{0} Raketen	{0} razzi	{0} fusées	ロケット{0}個	로켓 {0}개
 run.result.teststars	Test: koşu yıldızları toplam yıldıza eklenmez	Test: run stars are not added to your total	Prueba: las estrellas de la carrera no se suman al total	اختبار: نجوم الجري لا تُضاف إلى المجموع	Test: Lauf-Sterne zählen nicht zur Gesamtzahl	Test: le stelle della corsa non si aggiungono al totale	Test : les étoiles de la course ne s'ajoutent pas au total	テスト:ランのスターは合計に加算されません	테스트: 달리기 별은 총합에 더해지지 않습니다
 run.result.plan	Sonraki 7 bölüm	Next 7 levels	Próximos 7 niveles	المستويات السبعة التالية	Nächste 7 Level	Prossimi 7 livelli	7 prochains niveaux	次の7レベル	다음 7개 레벨
+run.pickworld	Koşu dünyasını seç	Choose a run world	Elige un mundo para correr	اختر عالم الجري	Wähle eine Laufwelt	Scegli un mondo per la corsa	Choisis un monde de course	ランのワールドを選ぼう	달릴 세계를 고르세요

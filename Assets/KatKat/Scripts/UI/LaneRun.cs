@@ -112,24 +112,25 @@ namespace KatKat.UI
         // ---- Başlat / bitir ------------------------------------------------------------------------
 
         /// <param name="levelNumber">Koşunun açtığı ilk bölüm (1 tabanlı); zorluk buna göre.</param>
-        /// <param name="themeId">coast / garden / desert: renk ve süsler.</param>
+        /// <param name="world">Gezegen 0–8 (<see cref="WorldCount"/>): zemin, gök, süs, köprü ve engel görünümü.</param>
         /// <param name="done">(ek hamle, roket, yıldız)</param>
-        public static LaneRun Begin(int levelNumber, string themeId, Action<int, int, int> done)
+        public static LaneRun Begin(int levelNumber, int world, Action<int, int, int> done)
         {
             var go = new GameObject("LaneRun");
             go.transform.position = new Vector3(0f, -5000f, 0f);
             var r = go.AddComponent<LaneRun>();
             r._done = done;
             r._level = Mathf.Max(1, levelNumber);
-            r.Build(themeId);
+            r.Build(world);
             return r;
         }
 
-        private void Build(string themeId)
+        private void Build(int world)
         {
             _world = transform;
-            _pal = Palette(themeId);
-            _course = LaneRunCourses.GreenValley(_level);
+            _w = MakeWorld(world);
+            _pal = PalFor(_w);
+            _course = LaneRunCourses.GreenValley(_level, _w.Mirror);
             _track = new RunTrack(_course.Segs);
             SaveRender();
             RenderSettings.fog = true;
@@ -361,7 +362,7 @@ namespace KatKat.UI
             float L = tr.Length;
             var cen = tr.Centroid;
             float waterY = tr.MinY - 7f;
-            Box("Water", new Vector3(cen.x, waterY, cen.z), new Vector3(1400f, 0.2f, 1400f), p.Water);
+            BuildBelow(cen, waterY, rng);
 
             // Yüzey koşuları: aynı türden ardışık bölgeler.
             var runs = new List<(float a, float b, RunSurf k)>();
@@ -382,8 +383,8 @@ namespace KatKat.UI
 
             // Uzak tepeler ve dağlar (yolun çevresinde halka).
             BuildHills(waterY);
-            // Bulutlar: yüksekte, seyrek, yumuşak kümeler.
-            for (int i = 0; i < 14; i++)
+            // Bulutlar: yüksekte, seyrek, yumuşak kümeler (uzayda yok).
+            for (int i = 0; i < (_w.Sky == SkyKind.Space ? 0 : 14); i++)
             {
                 float s = R(0f, L + 60f);
                 var c = tr.Point(s, R(-90f, 90f), R(38f, 60f));
@@ -401,12 +402,10 @@ namespace KatKat.UI
                     float x = side * R(PathHalf + 2.2f, TerrainW - 4f);
                     var at = tr.Point(s, x, TerrainY(Mathf.Abs(x)));
                     if (NearRoad(at, s, PathHalf + 1.6f)) continue;
-                    double roll = rng.NextDouble();
-                    if (roll < 0.5) Decor(at, R(0.85f, 1.35f), rng);
-                    else if (roll < 0.72) Prim(PrimitiveType.Sphere, "Rock", at + Vector3.up * 0.15f, new Vector3(R(0.6f, 1.4f), R(0.4f, 0.9f), R(0.6f, 1.3f)), p.Rock);
-                    else Prim(PrimitiveType.Sphere, "Bush", at + Vector3.up * 0.25f, new Vector3(R(0.8f, 1.5f), R(0.6f, 0.9f), R(0.8f, 1.4f)), p.Leaf2);
+                    PlaceDec(PickDec(rng), at, R(0.85f, 1.35f), rng);
                 }
             }
+            Roadside();
             // Bitiş kapısı.
             float gz = L - 6f;
             var gate = Root("FinishGate", gz, 0f);
@@ -433,23 +432,24 @@ namespace KatKat.UI
         {
             var p = _pal; var tr = _track;
             float h = PathHalf, ds = RunTrack.Ds;
-            Ribbon("Path", a, b, ds, s => tr.Point(s, -h, 0.012f), s => tr.Point(s, h, 0.012f), p.Path, tex: Tx.Dirt, uvs: 0.42f);
-            var curb = Color.Lerp(p.Rock, p.Path, 0.35f);
+            Ribbon("Path", a, b, ds, s => tr.Point(s, -h, 0.012f), s => tr.Point(s, h, 0.012f), p.Path, tex: Tx.Brick, uvs: 0.42f, gloss: 0.12f);
+            var curb = _w.Curb;
+            var sideTx = _w.Ground == Tx.Cloud ? Tx.Cloud : _w.Style == Style.Space ? Tx.Rock : _w.Style == Style.City ? Tx.Stone : Tx.Soil;
             foreach (float side in new[] { -1f, 1f })
             {
                 float x0 = side * h, x1 = side * (h + 0.35f);
                 // Bordür: üst ve iki yan yüz.
-                if (side < 0) Ribbon("Curb", a, b, ds, s => tr.Point(s, x1, 0.09f), s => tr.Point(s, x0, 0.09f), curb, tex: Tx.Stone, uvs: 0.8f);
-                else Ribbon("Curb", a, b, ds, s => tr.Point(s, x0, 0.09f), s => tr.Point(s, x1, 0.09f), curb, tex: Tx.Stone, uvs: 0.8f);
-                Ribbon("CurbIn", a, b, ds, s => tr.Point(s, x0, 0.09f), s => tr.Point(s, x0, 0f), Color.Lerp(curb, Color.black, 0.15f), true, tex: Tx.Stone, uvs: 0.8f);
+                if (side < 0) Ribbon("Curb", a, b, ds, s => tr.Point(s, x1, 0.09f), s => tr.Point(s, x0, 0.09f), curb, tex: Tx.Stone, uvs: 0.8f, gloss: 0.45f);
+                else Ribbon("Curb", a, b, ds, s => tr.Point(s, x0, 0.09f), s => tr.Point(s, x1, 0.09f), curb, tex: Tx.Stone, uvs: 0.8f, gloss: 0.45f);
+                Ribbon("CurbIn", a, b, ds, s => tr.Point(s, x0, 0.09f), s => tr.Point(s, x0, 0f), Color.Lerp(curb, Color.black, 0.15f), true, tex: Tx.Stone, uvs: 0.8f, gloss: 0.45f);
                 // Çimen yamaç ve dış etek.
                 float xa = side * (h + 0.35f), xb = side * TerrainW;
-                if (side < 0) Ribbon("Terrain", a, b, ds * 2f, s => tr.Point(s, xb, TerrainY(TerrainW)), s => tr.Point(s, xa, 0.09f), p.Land, tex: Tx.Grass, uvs: 0.24f);
-                else Ribbon("Terrain", a, b, ds * 2f, s => tr.Point(s, xa, 0.09f), s => tr.Point(s, xb, TerrainY(TerrainW)), p.Land, tex: Tx.Grass, uvs: 0.24f);
-                Ribbon("Skirt", a, b, ds * 2f, s => tr.Point(s, xb, TerrainY(TerrainW)), s => tr.Point(s, xb, Deep), p.Side, true, tex: Tx.Soil, uvs: 0.16f);
+                if (side < 0) Ribbon("Terrain", a, b, ds * 2f, s => tr.Point(s, xb, TerrainY(TerrainW)), s => tr.Point(s, xa, 0.09f), p.Land, tex: _w.Ground, uvs: 0.24f);
+                else Ribbon("Terrain", a, b, ds * 2f, s => tr.Point(s, xa, 0.09f), s => tr.Point(s, xb, TerrainY(TerrainW)), p.Land, tex: _w.Ground, uvs: 0.24f);
+                Ribbon("Skirt", a, b, ds * 2f, s => tr.Point(s, xb, TerrainY(TerrainW)), s => tr.Point(s, xb, Deep), p.Side, true, tex: sideTx, uvs: 0.16f);
                 // Şerit çizgisi.
                 float lx = side * LaneW * 0.5f;
-                Ribbon("LaneLine", a, b, ds, s => tr.Point(s, lx - 0.03f, 0.02f), s => tr.Point(s, lx + 0.03f, 0.02f), Color.Lerp(p.Path, Color.white, 0.2f), tex: Tx.Dirt, uvs: 0.34f);
+                Ribbon("LaneLine", a, b, ds, s => tr.Point(s, lx - 0.03f, 0.02f), s => tr.Point(s, lx + 0.03f, 0.02f), Color.Lerp(p.Path, Color.white, 0.25f), tex: Tx.Stone, uvs: 0.34f);
             }
             // Uçurum yüzleri (köprü, hendek ve vadi kenarı).
             if (capStart) Cap(a + 0.01f, false);
@@ -462,8 +462,9 @@ namespace KatKat.UI
             var tr = _track;
             Func<float, Vector3> top = x => tr.Point(s, x, Mathf.Abs(x) <= PathHalf ? 0.012f : TerrainY(Mathf.Abs(x)) + (Mathf.Abs(x) <= PathHalf + 0.35f ? 0.09f : 0f));
             Func<float, Vector3> bottom = x => tr.Point(s, x, Deep);
-            if (forward) Ribbon("Cliff", -TerrainW, TerrainW, 1f, bottom, top, _pal.Side, tex: Tx.Soil, uvs: 0.16f);
-            else Ribbon("Cliff", -TerrainW, TerrainW, 1f, top, bottom, _pal.Side, tex: Tx.Soil, uvs: 0.16f);
+            var cliffTx = _w.Ground == Tx.Cloud ? Tx.Cloud : _w.Style == Style.Space ? Tx.Rock : _w.Style == Style.City ? Tx.Stone : Tx.Soil;
+            if (forward) Ribbon("Cliff", -TerrainW, TerrainW, 1f, bottom, top, _pal.Side, tex: cliffTx, uvs: 0.16f);
+            else Ribbon("Cliff", -TerrainW, TerrainW, 1f, top, bottom, _pal.Side, tex: cliffTx, uvs: 0.16f);
         }
 
         private bool HoleAt(int lane, float s)
@@ -671,8 +672,7 @@ namespace KatKat.UI
                     case K.Hole: break;
                     case K.Tree:
                     {
-                        var r = Root("Tree", it.S, it.Param, TerrainY(Mathf.Abs(it.Param)));
-                        Tree(r, Vector3.zero, 1.35f);
+                        PlaceDec(_w.Landmark, _track.Point(it.S, it.Param, TerrainY(Mathf.Abs(it.Param))), 1.35f, rng);
                         break;
                     }
                     case K.BigRock:
@@ -680,10 +680,11 @@ namespace KatKat.UI
                         var r = Root("BigRock", it.S, it.Param, TerrainY(Mathf.Abs(it.Param)));
                         Prim(PrimitiveType.Sphere, "Rock", new Vector3(0f, 1.2f, 0f), new Vector3(6f, 4.6f, 7f), _pal.Rock, r);
                         Prim(PrimitiveType.Sphere, "Rock2", new Vector3(1.6f, 0.6f, 2.4f), new Vector3(3.4f, 2.6f, 3.2f), Color.Lerp(_pal.Rock, Color.black, 0.12f), r);
-                        Prim(PrimitiveType.Sphere, "Moss", new Vector3(-0.6f, 3.1f, 0.2f), new Vector3(3f, 1.1f, 3.4f), _pal.Leaf2, r);
+                        if (_w.Style == Style.Nature) Prim(PrimitiveType.Sphere, "Moss", new Vector3(-0.6f, 3.1f, 0.2f), new Vector3(3f, 1.1f, 3.4f), _pal.Leaf2, r);
+                        else Crystals(r, new Vector3(-0.4f, 2.9f, 0.2f), 1.6f, rng, false);
                         break;
                     }
-                    case K.Waterfall: BuildWaterfall(it); break;
+                    case K.Waterfall: if (_w.Below == Below.Water) BuildWaterfall(it); break;
                     default: AddObstacle(it, StoneCols[(ci++ + rng.Next(5)) % StoneCols.Length]); break;
                 }
             }
@@ -728,6 +729,13 @@ namespace KatKat.UI
                         Box("Cap", new Vector3(0f, 0.52f, 0f), new Vector3(0.86f, 0.08f, 0.86f), Color.Lerp(c, Color.white, 0.45f), t);
                     }
                     break;
+                case K.Crate when _w.Style == Style.Space:
+                    for (int i = 0; i < 2; i++)
+                    {
+                        var t = Box("Container", new Vector3(0f, 0.55f + i * 1.06f, 0f), new Vector3(1.1f, 1.02f, 1f), i == 0 ? _w.Wood : Color.Lerp(_w.Wood, _w.Accent, 0.35f), r);
+                        Box("Neon", new Vector3(0f, 0.3f, -0.51f), new Vector3(0.9f, 0.06f, 0.02f), _w.Accent, t);
+                    }
+                    break;
                 case K.Crate:
                     for (int i = 0; i < 2; i++)
                     {
@@ -747,6 +755,12 @@ namespace KatKat.UI
                     Box("Capital", new Vector3(0f, 2.62f, 0f), new Vector3(1.15f, 0.26f, 1.15f), p.Rock, r);
                     Prim(PrimitiveType.Sphere, "Vine", new Vector3(0.3f, 1.5f, -0.3f), new Vector3(0.5f, 1.6f, 0.4f), p.Leaf, r);
                     break;
+                case K.Mushroom when _w.Style != Style.Nature || _w.Ground != Tx.Grass:
+                    if (_w.Style == Style.Space || _w.Style == Style.Cloud) Crystals(r, Vector3.zero, 1.35f, new System.Random(Mathf.RoundToInt(it.S * 10f)), true);
+                    else if (_w.Style == Style.City) PlaceDecAt(Dec.Hedge, r, 0.9f, it);
+                    else if (_w.Ground == Tx.Sand && _w.Index == 5) PlaceDecAt(Dec.Cactus, r, 1.15f, it);
+                    else PlaceDecAt(Dec.Rock, r, 1.4f, it);
+                    break;
                 case K.Mushroom:
                     Prim(PrimitiveType.Cylinder, "Stem", new Vector3(0f, 0.7f, 0f), new Vector3(0.55f, 0.7f, 0.55f), new Color(0.97f, 0.93f, 0.85f), r);
                     Prim(PrimitiveType.Sphere, "Cap", new Vector3(0f, 1.6f, 0f), new Vector3(1.4f, 0.9f, 1.4f), new Color(0.92f, 0.3f, 0.32f), r);
@@ -754,7 +768,7 @@ namespace KatKat.UI
                         Prim(PrimitiveType.Sphere, "Dot", new Vector3(Mathf.Cos(i * 1.3f) * 0.45f, 1.92f, Mathf.Sin(i * 1.3f) * 0.45f - 0.1f), Vector3.one * 0.22f, Color.white, r);
                     break;
                 case K.Ice:
-                    Box("Ice", new Vector3(0f, 0.95f, 0f), new Vector3(1.1f, 1.9f, 0.95f), new Color(0.7f, 0.92f, 1f), r);
+                    Box("Ice", new Vector3(0f, 0.95f, 0f), new Vector3(1.1f, 1.9f, 0.95f), _w.Index == 0 ? new Color(0.7f, 0.92f, 1f) : Color.Lerp(_w.Accent, Color.white, 0.45f), r);
                     Box("IceCap", new Vector3(0f, 1.92f, 0f), new Vector3(0.9f, 0.1f, 0.8f), Color.white, r);
                     Box("IceCrack", new Vector3(0.1f, 1f, -0.48f), new Vector3(0.06f, 1.2f, 0.02f), Color.white, r).localRotation = Quaternion.Euler(0f, 0f, 20f);
                     break;
@@ -763,6 +777,16 @@ namespace KatKat.UI
                     Box("Wall", new Vector3(0f, 0.27f, 0f), new Vector3(w, 0.55f, 0.5f), Color.Lerp(p.Rock, Color.white, 0.1f), r);
                     for (int i = 0; i < Mathf.RoundToInt(w / 0.7f); i++)
                         Box("Brick", new Vector3(-w * 0.5f + 0.35f + i * 0.7f, 0.57f, 0f), new Vector3(0.6f, 0.08f, 0.54f), Color.Lerp(p.Rock, Color.black, 0.08f), r);
+                    break;
+                case K.Log when _w.Style != Style.Nature:
+                    o.Y1 = 0.6f; o.Low = true;
+                    if (_w.Style == Style.Space)
+                    {
+                        Prim(PrimitiveType.Cylinder, "Pipe", new Vector3(0f, 0.3f, 0f), new Vector3(0.58f, w * 0.5f, 0.58f), _w.Wood, r, new Vector3(0f, 0f, 90f));
+                        for (int i = -1; i <= 1; i++) Prim(PrimitiveType.Cylinder, "Neon", new Vector3(i * w * 0.32f, 0.3f, 0f), new Vector3(0.62f, 0.06f, 0.62f), _w.Accent, r, new Vector3(0f, 0f, 90f));
+                    }
+                    else if (_w.Style == Style.City) Box("Wall", new Vector3(0f, 0.3f, 0f), new Vector3(w, 0.6f, 0.55f), Color.Lerp(_w.Rock, Color.white, 0.2f), r);
+                    else Prim(PrimitiveType.Sphere, "Puff", new Vector3(0f, 0.32f, 0f), new Vector3(w, 0.65f, 0.75f), _w.Leaf, r);
                     break;
                 case K.Log:
                     o.Y1 = 0.6f; o.Low = true;
@@ -776,6 +800,18 @@ namespace KatKat.UI
                         Box("ArchPost", new Vector3(s * (w * 0.5f + 0.3f), 1.1f, 0f), new Vector3(0.5f, 2.2f, 0.6f), stone, r);
                     Box("ArchBeam", new Vector3(0f, 1.45f, 0f), new Vector3(w + 1.1f, 0.85f, 0.6f), stone, r);
                     Box("ArchStripe", new Vector3(0f, 1.1f, -0.31f), new Vector3(w + 0.2f, 0.12f, 0.02f), new Color(1f, 0.82f, 0.3f), r);
+                    break;
+                }
+                case K.Branch when _w.Style != Style.Nature:
+                {
+                    o.Y0 = 1.0f; o.Y1 = 3.2f; o.High = true;
+                    float side = cx >= 0f ? 1f : -1f;
+                    var c0 = _w.Style == Style.Space ? _w.Wood : _w.Style == Style.City ? Color.Lerp(_w.Rock, Color.white, 0.2f) : _w.Leaf;
+                    string nm = _w.Style == Style.Space ? "Pipe" : _w.Style == Style.City ? "GatePost" : "Puff";
+                    Box(nm, new Vector3(side * 1.05f, 1.0f, 0f), new Vector3(0.4f, 2.0f, 0.4f), c0, r);
+                    if (_w.Style == Style.Cloud) Prim(PrimitiveType.Sphere, "Puff", new Vector3(0f, 1.45f, 0f), new Vector3(2.4f, 0.7f, 1f), c0, r);
+                    else Box(nm, new Vector3(side * 0.2f, 1.45f, 0f), new Vector3(1.9f, 0.32f, 0.45f), c0, r);
+                    if (_w.Style == Style.Space) Box("Neon", new Vector3(side * 0.2f, 1.28f, -0.23f), new Vector3(1.7f, 0.05f, 0.02f), _w.Accent, r);
                     break;
                 }
                 case K.Branch:

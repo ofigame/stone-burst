@@ -19,7 +19,7 @@ namespace KatKat.Game
         public const int RunFirstIndex = 21;
 
         private bool _runTest, _runPending;
-        private int _runBase = RunFirstIndex, _runStep;
+        private int _runBase = RunFirstIndex, _runStep, _runWorld;
         private RunRewardPlan _runPlan;
         private LaneRun _laneRun;
 
@@ -28,9 +28,14 @@ namespace KatKat.Game
         public int RunStep => _runStep;
         public RunRewardPlan RunPlan => _runPlan;
 
-        /// <summary>Koşuyu başlatır; bitince ödüller planlanır, kaydedilir ve köprünün açtığı ilk bölüm başlar.</summary>
-        public void RunStart(int firstIndex)
+        /// <summary>
+        /// Koşuyu başlatır; bitince ödüller planlanır, kaydedilir ve köprünün açtığı ilk bölüm başlar. world &lt; 0: önce gezegen
+        /// seçici (2026-12-02 kullanıcı: "kaç çeşit dünyamız varsa hepsi için örnekler yap test edeyim"). Sonraki köprü sıradaki gezegende.
+        /// </summary>
+        public void RunStart(int firstIndex, int world = -1)
         {
+            if (world < 0) { LaneRun.ShowWorldPicker(w => RunStart(firstIndex, w), null); return; }
+            _runWorld = world;
             if (_laneRun != null) _laneRun.Close();
             _menu.Hide();
             _music.Leave();
@@ -38,8 +43,7 @@ namespace KatKat.Game
             _runBase = firstIndex;
             _runStep = 0;
             LaneRun.SoundOn = _save.Data.sound;
-            var theme = ThemeDefinition.ForLevel(firstIndex);
-            _laneRun = LaneRun.Begin(firstIndex + 1, theme.Id, (moves, rockets, stars) =>
+            _laneRun = LaneRun.Begin(firstIndex + 1, world, (moves, rockets, stars) =>
             {
                 _laneRun = null;
                 _runPlan = RunRewardPlan.Make(firstIndex, moves, rockets, stars);
@@ -105,7 +109,7 @@ namespace KatKat.Game
             _hud.ShowVictory(Loc.T("win.title"), _session.State.Goals, preview, EarnedStars,
                 new HudView.PanelButton(bridge ? Loc.T("run.nextbridge") : Loc.T("btn.continue"), UiIcon.Play, true, () =>
                 {
-                    if (bridge) RunStart(_runBase + RunRewardPlan.Levels); else RunPlay(next);
+                    if (bridge) RunStart(_runBase + RunRewardPlan.Levels, (_runWorld + 1) % LaneRun.WorldCount); else RunPlay(next);
                 }),
                 new HudView.PanelButton(Loc.T("btn.replay"), UiIcon.Restart, false, () => RunPlay(step)));
         }

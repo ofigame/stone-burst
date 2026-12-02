@@ -19,14 +19,14 @@ namespace KatKat.UI
         /// <summary>Koşucunun katmanı: dolgu ışığı yalnız onu aydınlatır.</summary>
         public const int CharLayer = 29;
 
-        private enum Tx { None, Grass, Dirt, Wood, Rock, Soil, Leaf, Water, Metal, Stone }
+        private enum Tx { None, Grass, Dirt, Wood, Rock, Soil, Leaf, Water, Metal, Stone, Brick, Sand, Moon, Paving, Cloud }
 
         private const int TexSize = 128;
         private static readonly Dictionary<Tx, Texture2D> s_alb = new Dictionary<Tx, Texture2D>();
         private static readonly Dictionary<Tx, Texture2D> s_nrm = new Dictionary<Tx, Texture2D>();
         private static Mesh s_rock, s_blob, s_cone;
         private readonly Dictionary<string, Material> _tmats = new Dictionary<string, Material>();
-        private Material _nrmBase, _sky, _water;
+        private Material _nrmBase, _emitBase, _sky, _water;
         private RenderTexture _refl;
         private Light _fill;
         private Color _haze;
@@ -47,28 +47,35 @@ namespace KatKat.UI
             _reflM0 = RenderSettings.defaultReflectionMode; _reflT0 = RenderSettings.customReflectionTexture;
             _shQ0 = QualitySettings.shadows; _shD0 = QualitySettings.shadowDistance; _shR0 = QualitySettings.shadowResolution; _shC0 = QualitySettings.shadowCascades;
 
-            var p = _pal;
-            _haze = Color.Lerp(p.Sky, new Color(0.93f, 0.95f, 0.97f), 0.45f);
+            var p = _pal; var w = _w;
+            _haze = w.Haze;
 
-            // Gök: sahnenin varsayılan yordamsal göğü kopyalanır (aynı gölgelendirici varyantı derlemede zaten var).
-            var src = RenderSettings.skybox;
             Material sky = null;
-            if (src != null && src.shader != null && src.shader.name == "Skybox/Procedural") sky = new Material(src);
+            if (w.Sky == SkyKind.Space) sky = SpaceSky(w);
             else
             {
-                var sh = Shader.Find("Skybox/Procedural");
-                if (sh != null) sky = new Material(sh);
+                // Gök: sahnenin varsayılan yordamsal göğü kopyalanır (aynı gölgelendirici varyantı derlemede zaten var).
+                var src = RenderSettings.skybox;
+                if (src != null && src.shader != null && src.shader.name == "Skybox/Procedural") sky = new Material(src);
+                else
+                {
+                    var sh = Shader.Find("Skybox/Procedural");
+                    if (sh != null) sky = new Material(sh);
+                }
+                if (sky != null)
+                {
+                    sky.hideFlags = HideFlags.DontSave;
+                    if (sky.HasProperty("_SkyTint")) sky.SetColor("_SkyTint", w.SkyTint);
+                    if (sky.HasProperty("_GroundColor")) sky.SetColor("_GroundColor", w.SkyGround);
+                    if (sky.HasProperty("_AtmosphereThickness")) sky.SetFloat("_AtmosphereThickness", w.Atmos);
+                    if (sky.HasProperty("_Exposure")) sky.SetFloat("_Exposure", w.Exposure);
+                    if (sky.HasProperty("_SunSize")) sky.SetFloat("_SunSize", 0.035f);
+                    if (sky.HasProperty("_SunSizeConvergence")) sky.SetFloat("_SunSizeConvergence", 6f);
+                    _owned.Add(sky);
+                }
             }
             if (sky != null)
             {
-                sky.hideFlags = HideFlags.DontSave;
-                if (sky.HasProperty("_SkyTint")) sky.SetColor("_SkyTint", Color.Lerp(new Color(0.5f, 0.5f, 0.5f), new Color(0.45f, 0.62f, 0.95f), 0.45f));
-                if (sky.HasProperty("_GroundColor")) sky.SetColor("_GroundColor", Color.Lerp(_haze, new Color(0.45f, 0.5f, 0.55f), 0.5f));
-                if (sky.HasProperty("_AtmosphereThickness")) sky.SetFloat("_AtmosphereThickness", 0.8f);
-                if (sky.HasProperty("_Exposure")) sky.SetFloat("_Exposure", 1.3f);
-                if (sky.HasProperty("_SunSize")) sky.SetFloat("_SunSize", 0.035f);
-                if (sky.HasProperty("_SunSizeConvergence")) sky.SetFloat("_SunSizeConvergence", 6f);
-                _owned.Add(sky);
                 _sky = sky;
                 RenderSettings.skybox = sky;
                 _cam.clearFlags = CameraClearFlags.Skybox;
@@ -77,12 +84,12 @@ namespace KatKat.UI
             _cam.cullingMask = (1 << Layer) | (1 << CharLayer);
 
             RenderSettings.fogColor = _haze;
-            RenderSettings.fogStartDistance = 40f;
-            RenderSettings.fogEndDistance = 290f;
+            RenderSettings.fogStartDistance = w.Sky == SkyKind.Space ? 70f : 40f;
+            RenderSettings.fogEndDistance = w.Sky == SkyKind.Space ? 340f : 290f;
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = Color.Lerp(p.Sky, Color.white, 0.2f) * 0.92f;
-            RenderSettings.ambientEquatorColor = Color.Lerp(_haze, p.Land, 0.25f) * 0.78f;
-            RenderSettings.ambientGroundColor = Color.Lerp(p.Land, p.Side, 0.5f) * 0.55f;
+            RenderSettings.ambientSkyColor = w.AmbSky;
+            RenderSettings.ambientEquatorColor = w.AmbEq;
+            RenderSettings.ambientGroundColor = w.AmbGr;
             RenderSettings.ambientIntensity = 1f;
             RenderSettings.sun = _light;
 
@@ -91,10 +98,10 @@ namespace KatKat.UI
             QualitySettings.shadowResolution = ShadowResolution.High;
             QualitySettings.shadowCascades = 2;
 
-            _light.intensity = 1.1f;
-            _light.color = new Color(1f, 0.94f, 0.83f);
+            _light.intensity = w.SunI;
+            _light.color = w.Sun;
             _light.shadows = LightShadows.Soft;
-            _light.shadowStrength = 0.62f;
+            _light.shadowStrength = w.ShadowStr;
             _light.shadowBias = 0.05f;
             _light.shadowNormalBias = 0.35f;
             _light.cullingMask = (1 << Layer) | (1 << CharLayer);
@@ -183,6 +190,29 @@ namespace KatKat.UI
             return m;
         }
 
+        /// <summary>Işıldayan malzeme (kristal, fener, neon kenar). Varyant Resources/LaneRun/run_emit ile derlemede.</summary>
+        private Material MatE(Color c, Color emit, float gloss)
+        {
+            string key = "e" + ColorUtility.ToHtmlStringRGB(c) + ColorUtility.ToHtmlStringRGB(emit) + gloss.ToString("0.00");
+            if (_tmats.TryGetValue(key, out var m)) return m;
+            if (_emitBase == null)
+            {
+                var r = Res.Load<Material>("LaneRun/run_emit");
+                _emitBase = r != null ? r : _base;
+            }
+            m = new Material(_emitBase) { hideFlags = HideFlags.DontSave };
+            m.mainTexture = null;
+            m.color = c;
+            m.EnableKeyword("_EMISSION");
+            m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            if (m.HasProperty("_EmissionColor")) m.SetColor("_EmissionColor", emit);
+            if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", gloss);
+            if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0.1f);
+            _tmats[key] = m;
+            _owned.Add(m);
+            return m;
+        }
+
         /// <summary>Dokusuz, ayarlı parlaklıkta malzeme.</summary>
         private Material MatG(Color c, float gloss, float metal = 0f)
         {
@@ -203,9 +233,19 @@ namespace KatKat.UI
         {
             switch (n)
             {
-                case "Plank": case "Edge": case "Beam": case "Post": case "Pile": case "Rail": case "Crate": case "Band": case "BandV":
-                case "Splinter": case "Log": case "Trunk": case "Branch": case "Palm": case "Door":
+                case "Plank": case "Edge": case "Beam": case "Pile": case "Splinter":
+                    return MatT(c, _w.Bridge, _w.Bridge == Tx.Metal ? 0.55f : 0.16f, _w.Bridge == Tx.Metal ? 0.45f : 0f);
+                case "Post": case "Rail":
+                    return MatT(c, _w.Bridge == Tx.Metal ? Tx.Metal : Tx.Wood, _w.Bridge == Tx.Metal ? 0.55f : 0.16f, _w.Bridge == Tx.Metal ? 0.45f : 0f);
+                case "Crate": case "Band": case "BandV": case "Log": case "Trunk": case "Branch": case "Palm": case "Door":
                     return MatT(c, Tx.Wood, 0.16f);
+                case "Container": case "Pipe": return MatT(c, Tx.Metal, 0.6f, 0.5f);
+                case "Puff": return MatT(c, Tx.Cloud, 0.02f, 0f, 1f);
+                case "CloudSea": return MatT(c, Tx.Cloud, 0.02f, 0f, 160f);
+                case "Flower": return MatG(c, 0.3f);
+                case "LampPole": return MatG(c, 0.5f, 0.6f);
+                case "LampGlow": return MatE(c, new Color(1f, 0.78f, 0.4f), 0.6f);
+                case "Neon": return MatE(c, c * 0.9f, 0.6f);
                 case "Rock": case "Rock2": case "Boulder": case "Boulder2": case "FallCliff": case "Wall": case "Brick":
                     return MatT(c, Tx.Rock, 0.2f);
                 case "Pillar": case "Top": case "Column": case "Base": case "Capital": case "ArchPost": case "ArchBeam": case "GatePost": case "GateTop":
@@ -395,6 +435,80 @@ namespace KatKat.UI
                             strength = 2.6f;
                             break;
                         }
+                        case Tx.Brick:
+                        {
+                            const int rows = 8, per = 3;
+                            float rv = v * rows; int ri = Mathf.FloorToInt(rv);
+                            float ru = u * per + (ri % 2) * 0.5f; int ci = Mathf.FloorToInt(ru);
+                            float fu = ru - ci, fv = rv - ri;
+                            float edge = Mathf.Min(Mathf.Min(fu, 1f - fu) * 2.6f, Mathf.Min(fv, 1f - fv));
+                            float brick = Smooth(0.03f, 0.09f, edge);
+                            float var0 = H01(Mod(ci, per), Mod(ri, rows), 101);
+                            float grit = Fbm(u, v, 16, 16, 3, 102);
+                            hh = brick * (0.75f + 0.15f * grit) + Smooth(0.09f, 0.2f, edge) * 0.1f;
+                            float l = brick > 0.5f ? 0.82f + 0.16f * var0 + 0.08f * (grit - 0.5f) : 0.62f;
+                            c = new Color(l, l * (0.97f + 0.03f * var0), l * (0.93f + 0.05f * var0));
+                            strength = 3f;
+                            break;
+                        }
+                        case Tx.Sand:
+                        {
+                            float wv = Fbm(u, v, 2, 2, 3, 111);
+                            float rip = 0.5f + 0.5f * Mathf.Sin((v * 10f + wv * 2.5f) * Mathf.PI * 2f);
+                            float gr = H01(x, y, 112);
+                            float fine = Fbm(u, v, 16, 16, 2, 113);
+                            hh = rip * 0.45f + fine * 0.3f + gr * 0.08f;
+                            float l = 0.86f + 0.08f * rip + 0.06f * (fine - 0.5f) + (gr - 0.5f) * 0.05f;
+                            c = new Color(l, l, l * 0.97f);
+                            strength = 1.4f;
+                            break;
+                        }
+                        case Tx.Moon:
+                        {
+                            float base0 = Fbm(u, v, 4, 4, 5, 121);
+                            float cr = 0f;
+                            float x0 = u * 7f, y0 = v * 7f; int cx = Mathf.FloorToInt(x0), cy = Mathf.FloorToInt(y0);
+                            for (int j = -1; j <= 1; j++)
+                                for (int i = -1; i <= 1; i++)
+                                {
+                                    int gx = Mod(cx + i, 7), gy = Mod(cy + j, 7);
+                                    if (H01(gx, gy, 125) > 0.6f) continue;
+                                    float px = cx + i + H01(gx, gy, 122), py = cy + j + H01(gx, gy, 123);
+                                    float rr = Mathf.Lerp(0.15f, 0.42f, H01(gx, gy, 124));
+                                    float d = Mathf.Sqrt((x0 - px) * (x0 - px) + (y0 - py) * (y0 - py)) / rr;
+                                    if (d < 1.35f) cr += (d < 1f ? -(1f - d * d) * 0.6f : 0f) + 0.35f * Mathf.Exp(-((d - 1f) / 0.15f) * ((d - 1f) / 0.15f));
+                                }
+                            float gr = H01(x, y, 126);
+                            hh = base0 * 0.5f + cr * 0.6f + gr * 0.05f;
+                            float l = 0.78f + 0.18f * (base0 - 0.5f) * 2f + cr * 0.12f + (gr - 0.5f) * 0.06f;
+                            c = new Color(l, l, l);
+                            strength = 2.4f;
+                            break;
+                        }
+                        case Tx.Paving:
+                        {
+                            const int tiles = 4;
+                            float tu = u * tiles, tv = v * tiles; int ti = Mathf.FloorToInt(tu), tj = Mathf.FloorToInt(tv);
+                            float fu = tu - ti, fv = tv - tj;
+                            float edge = Mathf.Min(Mathf.Min(fu, 1f - fu), Mathf.Min(fv, 1f - fv));
+                            float tile = Smooth(0.02f, 0.05f, edge);
+                            float var0 = H01(ti, tj, 131);
+                            float grit = Fbm(u, v, 8, 8, 3, 132);
+                            hh = tile * (0.8f + 0.1f * grit);
+                            float l = tile > 0.5f ? 0.86f + 0.1f * var0 + 0.06f * (grit - 0.5f) : 0.68f;
+                            c = new Color(l, l, l);
+                            strength = 2.2f;
+                            break;
+                        }
+                        case Tx.Cloud:
+                        {
+                            float b1 = Fbm(u, v, 3, 3, 4, 141), b2 = Pebbles(u, v, 6, 142, 0.35f, 0.6f, out _);
+                            hh = b1 * 0.5f + b2 * 0.5f;
+                            float l = 0.9f + 0.1f * hh;
+                            c = new Color(l, l, l);
+                            strength = 1.2f;
+                            break;
+                        }
                         case Tx.Water:
                         {
                             float w1 = Fbm(u, v, 4, 2, 4, 71), w2 = Fbm(u, v, 2, 5, 4, 72);
@@ -491,7 +605,7 @@ namespace KatKat.UI
             {
                 case "Rock": case "Rock2": case "Boulder": case "Boulder2":
                     return s_rock != null ? s_rock : s_rock = Lumpy(true);
-                case "Crown": case "Crown2": case "Leaves": case "Leaves2": case "Bush": case "Moss": case "Cloud": case "Foam":
+                case "Crown": case "Crown2": case "Leaves": case "Leaves2": case "Bush": case "Moss": case "Cloud": case "Foam": case "Puff":
                     return s_blob != null ? s_blob : s_blob = Lumpy(false);
                 case "Pine":
                     return s_cone != null ? s_cone : s_cone = Cone();
@@ -500,16 +614,16 @@ namespace KatKat.UI
         }
 
         private static bool CastsShadow(string n)
-            => n != "Cloud" && n != "Water" && n != "Glow" && n != "Arrow" && n != "Foam" && n != "Fall" && n != "FallCliff" && n != "Pile";
+            => n != "Cloud" && n != "Water" && n != "CloudSea" && n != "LampGlow" && n != "Glow" && n != "Arrow" && n != "Foam" && n != "Fall" && n != "FallCliff" && n != "Pile";
 
         /// <summary>Ağaç: yapraklı (4–6 düzensiz küme) ya da çam (üç katlı koni); boy ve ton değişken.</summary>
-        private void Tree(Transform root, Vector3 at, float k)
+        private void Tree(Transform root, Vector3 at, float k, int kind = -1)
         {
             var p = _pal;
             var wp = root.localPosition + at;
             var rng = new System.Random(Mathf.Abs(Mathf.RoundToInt(wp.x * 13.7f) * 92821 + Mathf.RoundToInt(wp.z * 7.3f) * 68917));
             float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
-            bool pine = rng.NextDouble() < 0.32;
+            bool pine = kind < 0 ? rng.NextDouble() < 0.32 : kind == 1;
             float th = R(0.85f, 1.25f);
             var shade = new[] { p.Leaf, Color.Lerp(p.Leaf, p.Leaf2, 0.5f), p.Leaf2, Color.Lerp(p.Leaf, Color.black, 0.15f) };
             Prim(PrimitiveType.Cylinder, "Trunk", at + new Vector3(0f, 0.75f * th, 0f) * k, new Vector3(0.24f, 0.75f * th, 0.24f) * k, p.Trunk, root);
@@ -547,11 +661,32 @@ namespace KatKat.UI
                 maxR = Mathf.Max(maxR, new Vector2(q.x - c.x, q.z - c.z).magnitude);
             }
             maxR += TerrainW + 30f;
-            Ring("Hills", c, maxR + 20f, maxR + 120f, waterY, 3f, 14f, MatT(Color.Lerp(p.Land, p.Leaf, 0.35f), Tx.Grass, 0.06f, 0f, 1f), 3);
-            Ring("Mountains", c, maxR + 170f, maxR + 380f, waterY, 18f, 62f, MatT(Color.Lerp(p.Rock, new Color(0.5f, 0.6f, 0.74f), 0.5f), Tx.Stone, 0.08f, 0f, 1f), 7);
+            var w = _w;
+            switch (w.Far)
+            {
+                case Far.Hills:
+                    Ring("Hills", c, maxR + 20f, maxR + 120f, waterY, 3f, 14f, MatT(Color.Lerp(w.FarCol, p.Leaf, 0.35f), w.Index == 1 ? Tx.Rock : Tx.Grass, 0.06f, 0f, 1f), 3, false);
+                    Ring("Mountains", c, maxR + 170f, maxR + 380f, waterY, 18f, 62f, MatT(Color.Lerp(p.Rock, new Color(0.5f, 0.6f, 0.74f), 0.5f), Tx.Stone, 0.08f, 0f, 1f), 7, false);
+                    break;
+                case Far.Dunes:
+                    Ring("Dunes", c, maxR + 10f, maxR + 150f, waterY, 4f, 22f, MatT(w.FarCol, Tx.Sand, 0.05f, 0f, 1f), 5, false);
+                    Ring("Mountains", c, maxR + 170f, maxR + 380f, waterY, 14f, 48f, MatT(Color.Lerp(w.Rock, w.Haze, 0.35f), Tx.Rock, 0.06f, 0f, 1f), 8, true);
+                    break;
+                case Far.Mesas:
+                    Ring("Plain", c, maxR, maxR + 90f, waterY, 1f, 6f, MatT(w.FarCol, w.Ground, 0.05f, 0f, 1f), 4, false);
+                    Ring("Mesas", c, maxR + 100f, maxR + 330f, waterY, 20f, 70f, MatT(Color.Lerp(w.Rock, w.FarCol, 0.4f), Tx.Rock, 0.06f, 0f, 1f), 9, true);
+                    break;
+                case Far.Craters:
+                    Ring("Plain", c, maxR, maxR + 120f, waterY, 1f, 8f, MatT(w.FarCol, w.Ground, 0.05f, 0f, 1f), 4, false);
+                    Ring("Rim", c, maxR + 130f, maxR + 330f, waterY, 12f, 45f, MatT(Color.Lerp(w.FarCol, w.Rock, 0.5f), Tx.Moon, 0.06f, 0f, 1f), 6, false);
+                    break;
+                case Far.CloudMounds:
+                    Ring("CloudMounds", c, maxR + 10f, maxR + 200f, waterY, 6f, 26f, MatT(w.FarCol, Tx.Cloud, 0.02f, 0f, 1f), 2, false);
+                    break;
+            }
         }
 
-        private void Ring(string name, Vector3 c, float r0, float r1, float y0, float hMin, float hMax, Material mat, int seed)
+        private void Ring(string name, Vector3 c, float r0, float r1, float y0, float hMin, float hMax, Material mat, int seed, bool flatTop)
         {
             const int A = 144, Rn = 16;
             var v = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
@@ -568,6 +703,7 @@ namespace KatKat.UI
                     float det = Mathf.PerlinNoise(cx * 9f + seed * 3f + f * 2f, cz * 9f - seed + f * 2f);
                     float ridge = 1f - Mathf.Abs(2f * Mathf.PerlinNoise(cx * 5f + seed * 5f, cz * 5f + f * 3f) - 1f);
                     float hgt = prof * Mathf.Lerp(hMin, hMax, big) * (0.75f + 0.25f * det + 0.2f * ridge);
+                    if (flatTop) hgt = Mathf.Lerp(hMin * 0.2f, hMax, Smooth(0.42f, 0.5f, big * 0.8f + det * 0.2f)) * Smooth(0f, 0.2f, f) * (1f - Smooth(0.85f, 1f, f)) * (0.95f + 0.05f * det);
                     var pt = new Vector3(c.x + cx * rr, y0 - 1f + hgt, c.z + cz * rr);
                     v.Add(pt);
                     uv.Add(new Vector2(pt.x, pt.z) / 28f);

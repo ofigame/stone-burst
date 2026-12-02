@@ -20,7 +20,8 @@ namespace KatKat.UI
 
         /// <summary>Yeşil Vadi: S virajı → yokuş ve manzara → uzun iniş → nehir köprüsü → geniş viraj ve hareketliler →
         /// hendek → büyük vadi sıçraması → üç güzergâh → bitiş kapısı. ≈354 m, ≈36 sn.</summary>
-        public static RunCourse GreenValley(int levelNumber)
+        /// <param name="mirror">Virajlar ve şeritler aynalanır (tek sıralı gezegenlerde farklı yön).</param>
+        public static RunCourse GreenValley(int levelNumber, bool mirror = false)
         {
             float d = Mathf.Clamp01((levelNumber - 22) / 280f);
             var c = new RunCourse { Name = "Yeşil Vadi", Speed = Mathf.Lerp(9.4f, 10.6f, d) };
@@ -65,14 +66,14 @@ namespace KatKat.UI
             // ---- 110–118: zirve: engel yok (tepe arkasında görülmeyen engel olmasın), manzara.
             c.Stars(111f, 1, 4);
 
-            // ---- 118–148: uzun iniş, zikzak engeller ve yıldız zinciri. Sonunda orta şeritte, son engelin 3,4 m arkasında +1
-            //      (son engeli geçer geçmez sağdan/soldan ortaya dön: ≈0,3 sn) (ekstra hamle 2).
-            c.ZigZag(120f, 2, 0, 11, 2.4f);
-            c.Add(K.Block, 124.8f, 1).Add(K.Crate, 124.8f, 2)
-             .Add(K.Rock, 129.6f, 0).Add(K.Block, 129.6f, 1)
-             .Add(K.Crate, 134.4f, 1).Add(K.Block, 134.4f, 2)
-             .Add(K.Block, 139.2f, 0).Add(K.Mushroom, 139.2f, 1)
-             .Add(K.Ice, 144f, 1).Add(K.Rock, 144f, 2)
+            // ---- 118–148: uzun iniş, sıra sıra engeller. Her sırada iki şerit kapalı, açık şerit her sırada yalnız bir şerit kayar
+            //      (sol → orta → sağ → orta), sıralar arası 6,5 m (≈0,55 sn; iki şerit birden geçmek gerekmez). Kullanıcı:
+            //      "art arda ve bütün yolu kapatan engeller var … geçebilmek imkansız" → eski dizide açık şerit soldan sağa atlıyordu.
+            //      Son sıranın açık şeridi ortada; düz devam edince +1 (ekstra hamle 2).
+            c.Add(K.Block, 123f, 1).Add(K.Crate, 123f, 2).Stars(119.5f, 0, 3, 1.5f)
+             .Add(K.Rock, 129.5f, 0).Add(K.Block, 129.5f, 2).Stars(125.8f, 1, 3, 1.5f)
+             .Add(K.Crate, 136f, 0).Add(K.Block, 136f, 1).Stars(132.3f, 2, 3, 1.5f)
+             .Add(K.Block, 142.5f, 0).Add(K.Mushroom, 142.5f, 2).Stars(138.8f, 1, 3, 1.5f)
              .Add(K.Moves, 147.4f, 1, 0.9f);
             c.Stars(149.5f, 1, 3);
 
@@ -80,7 +81,7 @@ namespace KatKat.UI
             //      (ekstra hamle 4). Kütük (zıpla). Sağ şeritte küçük rampa; havada yalnız rampayla ulaşılan +1 (ekstra hamle 3).
             c.Add(K.Hole, 164f, 0, len: 6f).Add(K.Moves, 167f, 0, JumpApex + 0.75f); Jump(c, 167f, 0, skipMiddle: true);
             c.Stars(158f, 1, 4);
-            c.Add(K.Log, 175.5f, 0, lane2: 2); Jump(c, 175.5f, 1);
+            c.Add(K.Log, 178f, 0, lane2: 2); Jump(c, 178f, 1);
             c.Add(K.Ramp, 180f, 2, 0.7f, 3f, RampVy).Stars(177.2f, 2, 2);
             Flight(c, 183f, 2, c.Speed, RampVy, 0.7f, 5, 0.15f, 0.75f); // rampa uçuşu boyunca yıldız
             c.Add(K.Moves, 183f + c.Speed * (RampVy / Gravity), 2, 0.7f + RampVy * RampVy / (2f * Gravity) + 0.9f);
@@ -122,6 +123,7 @@ namespace KatKat.UI
 
             // ---- 336–354: bitiş.
             c.Stars(338f, 1, 6, 1.4f);
+            if (mirror) c.Mirror();
             return c;
         }
 

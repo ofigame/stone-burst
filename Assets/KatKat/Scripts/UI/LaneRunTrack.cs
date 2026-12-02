@@ -69,6 +69,21 @@ namespace KatKat.UI
             return this;
         }
 
+        /// <summary>Aynalama: virajlar ters yöne, şeritler sağ-sol, yan süsler karşı tarafa.</summary>
+        public RunCourse Mirror()
+        {
+            for (int i = 0; i < Segs.Count; i++) { var s = Segs[i]; s.Turn = -s.Turn; Segs[i] = s; }
+            for (int i = 0; i < Items.Count; i++)
+            {
+                var it = Items[i];
+                int a = 2 - it.Lane2, b = 2 - it.Lane;
+                it.Lane = a; it.Lane2 = b;
+                if (it.Kind == RunItemKind.Tree || it.Kind == RunItemKind.BigRock || it.Kind == RunItemKind.Waterfall) it.Param = -it.Param;
+                Items[i] = it;
+            }
+            return this;
+        }
+
         /// <summary>Düz yıldız dizisi.</summary>
         public RunCourse Stars(float s, int lane, int n, float gap = 1.6f, float y = 0.9f)
         {

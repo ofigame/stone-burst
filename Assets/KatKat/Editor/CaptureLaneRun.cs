@@ -28,11 +28,27 @@ namespace KatKat.EditorTools
             string dir = Path.Combine(PeelCapture.OutDir, "kosu");
             Directory.CreateDirectory(dir);
             foreach (var f in Directory.GetFiles(dir, "*.png")) File.Delete(f);
+            EnsureAssets();
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            RenderSettings.skybox = AssetDatabase.GetBuiltinExtraResource<Material>("Default-Skybox.mat");
             LaneRun.ManualTime = true;
             try
             {
-                var r = LaneRun.Begin(22, "garden", null);
+                // Her gezegen: başlangıç, zirve, köprü, büyük rampa.
+                for (int wi = 0; wi < LaneRun.WorldCount; wi++)
+                {
+                    var q = LaneRun.Begin(22, wi, null);
+                    q.Auto = true;
+                    q.ForceCanvas(W, H);
+                    foreach (var (s, n) in new[] { (22f, "a_baslangic"), (113f, "b_zirve"), (166f, "c_kopru"), (272f, "d_buyuk_rampa") })
+                    {
+                        q.AdvanceToS(s);
+                        Save(q, Path.Combine(dir, $"w{wi}_{n}.png"));
+                    }
+                    q.Close();
+                }
+
+                var r = LaneRun.Begin(22, 0, null);
                 r.Auto = true;
                 r.ForceCanvas(W, H);
                 for (int i = 0; i < 20; i++) r.Step(1f / 30f);
@@ -52,7 +68,7 @@ namespace KatKat.EditorTools
 
                 foreach (int lv in new[] { 22, 100, 300 })
                 {
-                    var q = LaneRun.Begin(lv, "garden", null);
+                    var q = LaneRun.Begin(lv, lv == 100 ? 6 : lv == 300 ? 8 : 0, null);
                     q.Auto = true;
                     int g = 0;
                     while (!q.Finished && !q.InCard && g++ < 9000) q.Step(1f / 60f);
@@ -64,6 +80,17 @@ namespace KatKat.EditorTools
             }
             finally { LaneRun.ManualTime = false; }
             Debug.Log("[KatKat] koşu yakalamaları tamam → " + dir);
+        }
+
+        /// <summary>Uzay göğü için Skybox/Panoramic malzemesi (Resources: gölgelendirici derlemeye girsin).</summary>
+        private static void EnsureAssets()
+        {
+            const string p = "Assets/KatKat/Resources/LaneRun/run_sky_pano.mat";
+            if (File.Exists(p)) return;
+            var sh = Shader.Find("Skybox/Panoramic");
+            if (sh == null) { Debug.LogWarning("[KatKat] Skybox/Panoramic yok"); return; }
+            AssetDatabase.CreateAsset(new Material(sh), p);
+            AssetDatabase.SaveAssets();
         }
 
         private static void Save(LaneRun r, string path)
