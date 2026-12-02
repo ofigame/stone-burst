@@ -364,6 +364,7 @@ namespace KatKat.Game
             // v9 B: günlük ödül +1 hamle yalnız oturum açılırken eklenir (açık oturumda limit değişmez; kaynak veri değişmez).
             int moveBonus = SessionMoveBonus(_level, _sessionKind);
             startState.MovesLeft += moveBonus;
+            RunApply(startState); // 2026-12-02 köprü koşusu eki (yalnız test)
             _session = new GameSession(startState);
             GoalBaseReset();
             _extraMovesUsed = 0;
@@ -448,6 +449,7 @@ namespace KatKat.Game
             SetPhase(Phase.Idle);
             Vr1LevelStart();
             AfterBegin();
+            RunAfterBegin();
             AnalyticsBoardReady(beginAt);
             HardLevelBegin(); // 2026-12-02 zor bölüm duyurusu
         }
