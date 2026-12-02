@@ -7,11 +7,11 @@
   "moveLimit": 10,
   "rollEnabled": false,
   "startingRoll": false,
-  "stars": [908, 1210],
+  "stars": [675, 900],
   "refill": { "count": 30, "minLayers": 2, "maxLayers": 2 },
   "goals": [
-    { "type": "collectColor", "color": "blue", "amount": 14 },
-    { "type": "collectColor", "color": "coral", "amount": 12 }
+    { "type": "collectColor", "color": "blue", "amount": 13 },
+    { "type": "collectColor", "color": "coral", "amount": 11 }
   ],
   "cells": [
     { "x": 3, "y": 0, "active": true, "layers": ["purple", "purple"], "overlay": { "kind": "none" }, "hasBottomStar": false },
@@ -56,8 +56,7 @@
     { "type": "tap", "x": 4, "y": 2 },
     { "type": "tap", "x": 3, "y": 0 },
     { "type": "use", "slot": 0, "x": 2, "y": 3 },
-    { "type": "tap", "x": 4, "y": 0 },
-    { "type": "tap", "x": 2, "y": 1 },
-    { "type": "tap", "x": 5, "y": 0 }
+    { "type": "tap", "x": 2, "y": 2 },
+    { "type": "use", "slot": 0, "x": 4, "y": 0 }
   ]
 }

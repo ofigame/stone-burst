@@ -34,7 +34,7 @@ namespace KatKat.View
         private static Material _lineMat, _lineAdd;
         private Material _spriteMat;
 
-        public bool Busy => _plan.Count > 0 || _beams.Count > 0 || _rockets.Count > 0 || _tokens.Count > 0 || _shovel != null || _flyers.Count > 0;
+        public bool Busy => _plan.Count > 0 || _beams.Count > 0 || _rockets.Count > 0 || _tokens.Count > 0 || _shovel != null || _flyers.Count > 0 || _prisms.Count > 0;
 
         public static BoosterFx Attach(BoardView board)
         {
@@ -75,6 +75,7 @@ namespace KatKat.View
                 else i++;
             }
             TickTokens(ms);
+            TickPrisms(ms);
             TickBeams(ms);
             TickRockets(ms);
             TickWobbles(ms);
@@ -95,6 +96,8 @@ namespace KatKat.View
             _wobbles.Clear();
             foreach (var t in _tokens) Release(t.Sr);
             _tokens.Clear();
+            foreach (var p in _prisms) { Release(p.Sr); Release(p.Halo); }
+            _prisms.Clear();
             foreach (var t in _laneGlows) Release(t.Sr);
             _laneGlows.Clear();
             if (_shovel != null) { Release(_shovel); _shovel = null; }
@@ -276,6 +279,59 @@ namespace KatKat.View
             }
         }
 
+        // ---- Prizma şovu ----------------------------------------------------------------------------
+
+        // 2026-12-02 (kullanıcı: "prizmadan çıkan ışınlar prizmayı kapatıyor. Prizma önplanda olacak ışınlar prizmadan fırlayacak ve
+        // prizma şov olacak"): eski simge ışınlar başlarken sönüyordu (ışınlar boş noktadan çıkıyor, tahtadaki taşın üstünü örtüyordu).
+        // Şimdi prizma bütün ışınlar ve patlamalar boyunca ışınların, parlamaların ve parçacıkların ÜSTÜNDE durur: yüklenip büyür,
+        // arkasında rengiyle nabız atan hale, her ışın fırladığında tekme gibi şişer ve döner; son taştan sonra büyüyüp söner.
+        private sealed class PrismShow { public SpriteRenderer Sr, Halo; public Vector3 Pos, Base, HaloBase; public Color Col; public float Age, ChargeMs, HoldEnd, EndMs, Kick, Spin; }
+        private readonly List<PrismShow> _prisms = new List<PrismShow>();
+
+        private PrismShow ShowPrism(Sprite s, Vector3 pos, float sizeWorld, float chargeMs, float holdEnd, float outMs, Color col)
+        {
+            if (s == null) return null;
+            var halo = Sprite(FxKit.Glow, Order + 9);
+            var sr = Sprite(s, Order + 12);
+            float k = sizeWorld / Lossy / Mathf.Max(0.0001f, Mathf.Max(s.bounds.size.x, s.bounds.size.y));
+            float hk = sizeWorld * 2.4f / Lossy / Mathf.Max(0.0001f, Mathf.Max(FxKit.Glow.bounds.size.x, FxKit.Glow.bounds.size.y));
+            sr.transform.position = pos; halo.transform.position = pos;
+            sr.transform.localScale = Vector3.one * k * 0.9f;
+            halo.transform.localScale = Vector3.zero;
+            var p = new PrismShow { Sr = sr, Halo = halo, Pos = pos, Base = Vector3.one * k, HaloBase = Vector3.one * hk, Col = col, ChargeMs = chargeMs, HoldEnd = Mathf.Max(chargeMs + 1f, holdEnd), EndMs = Mathf.Max(chargeMs + 2f, holdEnd) + outMs };
+            _prisms.Add(p);
+            return p;
+        }
+
+        private void TickPrisms(float ms)
+        {
+            for (int i = _prisms.Count - 1; i >= 0; i--)
+            {
+                var p = _prisms[i];
+                p.Age += ms;
+                p.Kick *= Mathf.Exp(-ms / 110f);
+                float s, a = 1f, spinVel;
+                const float Peak = 1.4f;
+                if (p.Age < p.ChargeMs) { s = Mathf.LerpUnclamped(0.9f, Peak, EaseOutBack(p.Age / p.ChargeMs)); spinVel = 0.25f; }
+                else if (p.Age < p.HoldEnd) { s = Peak + 0.05f * Mathf.Sin(p.Age * 0.022f) + p.Kick; spinVel = 0.45f + p.Kick * 3f; }
+                else
+                {
+                    float f = Mathf.Clamp01((p.Age - p.HoldEnd) / Mathf.Max(1f, p.EndMs - p.HoldEnd));
+                    s = Mathf.Lerp(Peak, 1.95f, EaseOutCubic(f)); a = 1f - f * f; spinVel = 0.9f;
+                }
+                p.Spin += ms * spinVel;
+                p.Sr.transform.position = p.Pos;
+                p.Sr.transform.rotation = Quaternion.Euler(0f, 0f, -p.Spin);
+                p.Sr.transform.localScale = p.Base * s;
+                p.Sr.color = new Color(1f, 1f, 1f, a);
+                float pulse = 1f + 0.12f * Mathf.Sin(p.Age * 0.03f) + p.Kick * 2f;
+                p.Halo.transform.localScale = p.HaloBase * (s / Peak) * pulse;
+                var hc = Color.Lerp(p.Col, Color.white, 0.35f); hc.a = 0.6f * a * Mathf.Clamp01(p.Age / Mathf.Max(1f, p.ChargeMs));
+                p.Halo.color = hc;
+                if (p.Age >= p.EndMs) { Release(p.Sr); Release(p.Halo); _prisms.RemoveAt(i); }
+            }
+        }
+
         // ---- Altın Rulo (Rainbow Blast) ---------------------------------------------------------
 
         private sealed class Beam
@@ -303,8 +359,9 @@ namespace KatKat.View
             Color main = n > 0 ? targets[0].Color : new Color(1f, 0.86f, 0.38f, 1f);
             Color gold = SpecialArt.Light(main, 0.25f);
 
-            // Aşama 1 – aktivasyon (dokunuşla aynı kare).
-            PunchToken(token, src, Cell * 0.95f, 0f, c.ActivateMs + c.TargetMs, c.ActivateScale, Vector2.right, true);
+            // Aşama 1 – aktivasyon (dokunuşla aynı kare). Prizma şovu son patlamaya dek önde kalır.
+            float lastPop = n > 0 ? Cfg.RainbowPopMs(n - 1, n) : c.ActivateMs + c.TargetMs;
+            var show = ShowPrism(token, src, Cell * 0.95f, c.ActivateMs + c.TargetMs, lastPop + 60f, c.FinalMs + 120f, main);
             // 2026-11-26 (kullanıcı: "Efektler çok pasif"): daha büyük halka ve parlama, ardından ikinci beyaz halka.
             RingFx(src, gold, 0.3f, c.ActivateRing, 0.38f, 1f);
             RingFx(src, Color.white, 0.2f, c.ActivateRing * 0.7f, 0.3f, 0.8f);
@@ -342,7 +399,14 @@ namespace KatKat.View
             {
                 int rank = i;
                 var t = targets[i];
-                At(Cfg.RainbowBeamStartMs(rank, n), () => LaunchBeam(src, t.Pos, t.Color, c, rank));
+                At(Cfg.RainbowBeamStartMs(rank, n), () =>
+                {
+                    LaunchBeam(src, t.Pos, t.Color, c, rank);
+                    if (show != null) show.Kick = Mathf.Min(0.22f, show.Kick + 0.1f); // ışın fırlarken prizma tekmelenir
+                    var dir = (t.Pos - src).normalized; // ışının çıktığı kenarda küçük parıltı
+                    Emit(FxKit.Star, true, Order + 10, src + dir * Cell * 0.5f, dir * Cell * 2.2f, 0.26f, Cell * 0.34f, Cell * 0.05f,
+                        SpecialArt.Light(t.Color, 0.6f), new Color(t.Color.r, t.Color.g, t.Color.b, 0f), drag: 3f, rot: R(0f, 45f), rotVel: R(-200f, 200f));
+                });
             }
 
             // Aşama 4 – jöle patlamaları (taş soyulma anıyla aynı: RainbowPopMs).

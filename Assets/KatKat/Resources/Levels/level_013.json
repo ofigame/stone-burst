@@ -4,10 +4,10 @@
   "capabilities": ["refill", "specials"],
   "width": 6,
   "height": 7,
-  "moveLimit": 10,
+  "moveLimit": 11,
   "rollEnabled": false,
   "startingRoll": false,
-  "stars": [728, 970],
+  "stars": [765, 1020],
   "refill": { "count": 35, "minLayers": 2, "maxLayers": 2 },
   "goals": [
     { "type": "collectColor", "color": "purple", "amount": 13 },

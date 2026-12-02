@@ -2151,8 +2151,10 @@ namespace KatKat.View
             if (KatKat.UI.Motion.Reduced) return; // azaltılmış hareket: sarsıntı yok
             if (!_shaking) _shakeBase = transform.localPosition;
             _shaking = true;
-            _shakeAmp = Mathf.Max(_shakeAmp * (1f - Mathf.Clamp01(_shakeTime / Mathf.Max(1f, _shakeDur))), amplitude * _pitch * 4f);
-            _shakeDur = ms;
+            _shakeAmp = Mathf.Max(_shakeAmp * SuspensionEnv(Mathf.Clamp01(_shakeTime / Mathf.Max(1f, _shakeDur))), amplitude * _pitch * 4f);
+            // 2026-12-02 (kullanıcı: "Şiddetli sarsıntı biraz yorucu … şiddetli olsun ama yumuşak, sanki süspansiyon varmış gibi"):
+            // sert titreme (≈14 Hz) yerine yaylı yük: düşük frekansta (≈5 Hz) güçlü ilk itiş, sönümlü birkaç geri yaylanma.
+            _shakeDur = Mathf.Clamp(ms * 1.6f, 380f, 900f);
             _shakeTime = 0f;
         }
 
@@ -2330,6 +2332,12 @@ namespace KatKat.View
             return _spark = Sprite.Create(t, new Rect(0, 0, N, N), new Vector2(0.5f, 0.5f), N);
         }
 
+        /// <summary>Süspansiyon zarfı: sinüs sıfırdan başlar, üstel sönüm, sona doğru sıfıra yumuşak iniş (kopma yok).</summary>
+        private static float SuspensionEnv(float x)
+        {
+            return Mathf.Exp(-3.2f * x) * (1f - x * x);
+        }
+
         private void TickBoardShake(float ms)
         {
             if (!_shaking) return;
@@ -2342,8 +2350,14 @@ namespace KatKat.View
                 _shakeAmp = 0f;
                 return;
             }
-            float a = _shakeAmp * (1f - x);
-            transform.localPosition = _shakeBase + new Vector3(Mathf.Sin(_shakeTime * 0.09f) * a * _shakeAxis.x, Mathf.Cos(_shakeTime * 0.11f) * a * _shakeAxis.y, 0f);
+            float a = _shakeAmp * SuspensionEnv(x);
+            float t = _shakeTime / 1000f;
+            // Ana yaylanma ≈5,2 Hz (aşağı itiş ile başlar), yanda yarı genlikte ≈3,6 Hz salınım: tek hatta değil yumuşak bir yay izi.
+            float main = Mathf.Sin(t * 2f * Mathf.PI * 5.2f), side = Mathf.Sin(t * 2f * Mathf.PI * 3.6f);
+            var ax = _shakeAxis;
+            bool horiz = ax.x > ax.y * 1.4f; // yönlü (roket) sarsıntıda ana eksen yatay
+            float dx = horiz ? main * ax.x : side * 0.5f * ax.x, dy = horiz ? side * 0.5f * ax.y : -main * Mathf.Max(ax.y, 0.85f);
+            transform.localPosition = _shakeBase + new Vector3(dx * a, dy * a, 0f);
         }
 
         // ---- Ataş ve yıldız efektleri ---------------------------------------------------------------

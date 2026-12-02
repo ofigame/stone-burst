@@ -76,7 +76,7 @@ static partial class Program
     {
         // 2026-11-21 (kullanıcı: "hamle payını biraz arttırabiliriz zor bölümlerde ama bu sefer hamle sayısı artsın ki oyun eğlenceli olsun"):
         // 101–300 ve 301+ birer hamle daha bol.
-        var b = n <= 5 ? (8, 10) : n <= 10 ? (7, 9) : n <= 30 ? (3, 5) : n <= 100 ? (2, 3) : n <= 300 ? (2, 3) : (1, 2);
+        var b = n <= 5 ? (8, 10) : n <= 10 ? (9, 11) : n <= 20 ? (5, 7) : n <= 30 ? (3, 5) : n <= 100 ? (2, 3) : n <= 300 ? (2, 3) : (1, 2);
         if (V14Breath(n)) b = (b.Item1 + 4, b.Item2 + 4);
         return b;
     }
@@ -93,15 +93,16 @@ static partial class Program
     /// <summary>2026-11-30 yumuşak rampa (kullanıcı reklam sonrası verisiyle onayladı: "Yumuşak rampa"): 5. bölümde rastgele bot
     /// %19'a, 14'te %2'ye düşüyordu; yeni oyuncu 5–6'da duvara çarpıp siliyordu. Rastgele bot kazanma tabanı: 2–10 %50 (2026-12-01: %30, tavan %75),
     /// 11–20 %40 → %22, 21–30 %20 → %8 (31+ eski eğri). Açgözlü oyuncu 2–20'de kazanmalı.</summary>
-    static double V14RandomMin(int n) => n <= 5 ? 0.65 : n <= 10 ? 0.45 : n <= 20 ? 0.40 - (n - 11) * 0.02 : n <= 30 ? 0.20 - (n - 21) * (0.12 / 9) : 0;
-    static double V14RampCap(int n) => n <= 5 ? 1.0 : n <= 10 ? 0.92 : V14RandomMin(n) + 0.25;
+    // 2026-12-02 (kullanıcı: "Hala biraz zorluk var. Biraz daha kolay yapalım"): 6–10 0,45→0,70, 11–20 0,40→0,55 başlangıç, daha çok yedek hamle.
+    static double V14RandomMin(int n) => n <= 5 ? 0.65 : n <= 10 ? 0.70 : n <= 20 ? 0.55 - (n - 11) * 0.02 : n <= 30 ? 0.20 - (n - 21) * (0.12 / 9) : 0;
+    static double V14RampCap(int n) => n <= 5 ? 1.0 : n <= 10 ? 1.0 : V14RandomMin(n) + 0.25;
     static bool V14GreedyMustWin(int n) => n >= 1 && n <= 20;
 
     /// <summary>2026-11-26: plan yapmayan iyi oyuncu yaklaşığı (yumuşak açgözlü bot) için taban: bölüm "imkânsız" hissettirmesin,
     /// kaybeden oyuncu yakın kaybetsin ve yeniden denesin. 100'den sonra insan planı bottan çok güçlü; taban yok.</summary>
     // 2026-11-27 taban gevşedi (tavan geldi): 2–10 %40, nefes %40, 11–30 %25.
     // 2026-11-30 yumuşak rampa: 2–10 %75, 11–20 %55, 21–30 %35; 2026-12-01 2–10 %60 (görev alt katta, "çok basit ve anlamsız").
-    static double V14SoftMin(int n) => n <= 5 ? 0.85 : n <= 10 ? 0.70 : n <= 20 ? 0.55 : n <= 30 ? 0.35 : n <= 100 ? (V14Master(n) ? 0.06 : 0.10) : 0;
+    static double V14SoftMin(int n) => n <= 5 ? 0.85 : n <= 10 ? 0.85 : n <= 20 ? 0.70 : n <= 30 ? 0.35 : n <= 100 ? (V14Master(n) ? 0.06 : 0.10) : 0;
 
     /// <summary>2026-11-27 (kullanıcı: "bölümler çok kolay rasgele geçebiliyorum 200 ün üstündeki bölümleri bile … kolay bölümde bile
     /// bir mantık olsun"): plan yapmadan büyük grubu seçen oyuncu yaklaşığı (yumuşak açgözlü bot, 48 oyun) için tavan. Düzgün rastgele
