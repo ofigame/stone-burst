@@ -122,6 +122,31 @@ static partial class Program
     // 2026-11-27: ilk on 0,7 → 0,55 (bol dolma tahtayı kendiliğinden çözüyordu).
     static double V14RefillFrac(int n) => n >= 4 && n <= 10 ? 0.9 : V14Breath(n) ? 0.7 : n <= 100 ? 0.55 : n <= 300 ? 0.5 : 0.45;
 
+    /// <summary>
+    /// 2026-12-02 (kullanıcı: "satır ve sütun az olsun … oyun tahtası hep yanlardan belirttiğim ölçüde … oyuna üstten giren yeni taş
+    /// sayısını arttırırız"; "üst katmanda büyük gruplar olmasın alt katmana saklayalım"; "üst katmanda görev taşı olsun ama az";
+    /// "ilk 100 bölümü bu doğrultuda yeniden üret"): 4–100 en çok 6 sütun, 7 (1–30) / 8 (31–100) satır; yeni taş 1,5 kat (V14Make);
+    /// üst katta grup en çok 4 (açılışta hazır roket yok), alt katlarda lekeler 2 büyük ve grup 7'ye kadar (soyunca büyük grup açılır);
+    /// üst katta görev rengi payı %15. Rastgele/açgözlü bot ölçütleri değişmedi (rastgele geçilmesin).
+    /// </summary>
+    static void V14Small(V14Spec sp)
+    {
+        if (sp.N > 100 || sp.Showcase) return;
+        sp.W = Math.Min(sp.W, 6);
+        sp.H = Math.Min(sp.H, sp.N <= 30 ? 7 : 8);
+        sp.TopMaxGroup = 4;
+        sp.LowerBlobBoost = 2;
+        sp.GoalTopShare = 0.15;
+        if (sp.MaxGroup > 0 && sp.MaxGroup < 7) sp.MaxGroup = 7;
+        // Üst katın çoğu görev dışı renk olabilsin: en az iki görev dışı renk (açılmış renk yetmezse görev rengi bire iner).
+        if (sp.ColorGoals > Math.Max(1, sp.Colors - 2))
+        {
+            int unlocked = V14UnlockedColors(sp.N).Count;
+            if (sp.Colors < unlocked) sp.Colors = Math.Min(unlocked, sp.ColorGoals + 2);
+            if (sp.ColorGoals > Math.Max(1, sp.Colors - 2)) sp.ColorGoals = Math.Max(1, sp.Colors - 2);
+        }
+    }
+
     sealed class V14Spec
     {
         public int N, W, H, LMin, LMax, Colors, ColorGoals, BlobMin, BlobMax, LenLo, LenHi, SlackLo, SlackHi, Slack, MaxGoals;
@@ -137,6 +162,11 @@ static partial class Program
         public bool Breath, Master, Showcase, GreedyMustLose, NoSpecialsInSolution;
         /// <summary>2026-12-01: görev rengi üst katta yok, alt katlarda yoğun (2–10).</summary>
         public bool HideGoal;
+        /// <summary>2026-12-02 küçük tahta (1–100): üst katta en büyük grup (0 = MaxGroup); alt katlarda leke büyütme; üst kattaki
+        /// görev rengi payı (1 = sınırsız).</summary>
+        public int TopMaxGroup;
+        public int LowerBlobBoost;
+        public double GoalTopShare = 1;
         /// <summary>Vitrin 2/3: çözümün ilk iki adımı zorunlu (roket ya da Altın Rulo doğar → tepsiden kullanılır).</summary>
         public SpecialKind ForcedSpecial;
         /// <summary>Vitrin 5: çözüm döner tabanla başlar (döndürme hedef renginden 3+ grup kurar).</summary>
@@ -247,6 +277,7 @@ static partial class Program
             // 4–9 yerine 2–5, grup en çok 7 (roket var, açılışta Altın Rulo yok); rahatlık bol hamle ve dolmadan gelir.
             sp.BlobMin = 2; sp.BlobMax = 5; sp.MaxGroup = 7; sp.LenLo = 6; sp.LenHi = 13; sp.Frac = 0.5;
             sp.Slack = sp.SlackHi;
+            V14Small(sp);
             return sp;
         }
 
@@ -339,6 +370,7 @@ static partial class Program
         }
         foreach (var x in chosen) V14MechAmount(sp, x, rng);
         V14Uniform(sp, rng);
+        V14Small(sp);
         return sp;
     }
 
@@ -465,7 +497,8 @@ static partial class Program
     {
         ("artı", 7, 7), ("yuvarlak", 7, 7),
         // 2026-12-01 (kullanıcı: "taşların sayısı çok olmasın çünkü taşlar küçülüyor"): 4–10 küçük tahta (iri taş).
-        ("çanak", 6, 7), ("yuvarlak", 7, 7), ("kemer", 6, 7), ("artı", 7, 7), ("çanak", 7, 7), ("yuvarlak", 7, 7), ("artı", 7, 7),
+        // 2026-12-02 (kullanıcı: "satır ve sütun az olsun … taşlar küçülüyor ve görsel zevk vermiyor"): en çok 6 sütun.
+        ("çanak", 6, 7), ("yuvarlak", 6, 7), ("kemer", 6, 7), ("artı", 6, 7), ("çanak", 6, 7), ("yuvarlak", 6, 7), ("artı", 6, 7),
     };
 
     static (int w, int h) V14EarlySize(int n)
@@ -566,7 +599,7 @@ static partial class Program
         return V14HasInteriorHole(set, d.Width, d.Height) || d.Cells.Any(c => c.Active && c.Layers.Count == 0);
     }
 
-    static LevelData V14Board(V14Spec sp, Random rng, List<string> palette, out string shape, string hidden = null)
+    static LevelData V14Board(V14Spec sp, Random rng, List<string> palette, out string shape, string hidden = null, List<string> goals = null)
     {
         // hidden: görev rengi; üst katta kullanılmaz, alt katlarda %65 olasılıkla seçilir (2026-12-01, 2–10).
         var topColors = hidden == null ? palette : palette.Where(p => p != hidden).ToList();
@@ -592,7 +625,14 @@ static partial class Program
             {
                 if (done.Contains(seed)) continue;
                 string col = hidden == null ? palette[rng.Next(palette.Count)] : IsTop(seed, level, depth) ? topColors[rng.Next(topColors.Count)] : rng.NextDouble() < 0.65 ? hidden : topColors[rng.Next(topColors.Count)];
-                int size = sp.BlobMin + rng.Next(sp.BlobMax - sp.BlobMin + 1);
+                // 2026-12-02 küçük tahta: üst katta görev rengi az (GoalTopShare); alt katlarda lekeler büyük (saklı büyük gruplar).
+                bool topCell = level == depth[seed] - 1;
+                if (topCell && goals != null && sp.GoalTopShare < 1 && goals.Contains(col) && rng.NextDouble() > sp.GoalTopShare)
+                {
+                    var other = palette.Where(p => !goals.Contains(p)).ToList();
+                    if (other.Count > 0) col = other[rng.Next(other.Count)];
+                }
+                int size = sp.BlobMin + rng.Next(sp.BlobMax - sp.BlobMin + 1) + (topCell ? 0 : sp.LowerBlobBoost);
                 var frontier = new List<int> { seed };
                 while (frontier.Count > 0 && size > 0)
                 {
@@ -624,7 +664,8 @@ static partial class Program
                         for (int q = 0; q < comp.Count; q++)
                             foreach (var nb in Neighbours5(comp[q], w, h))
                                 if (byIndex.ContainsKey(nb) && depth[nb] > level && !seen.Contains(nb) && colorAt[(nb, level)] == colorAt[(i, level)]) { seen.Add(nb); comp.Add(nb); }
-                        if (comp.Count > sp.MaxGroup) { big = comp; break; }
+                        int lim = sp.TopMaxGroup > 0 && comp.All(c => depth[c] == level + 1) ? sp.TopMaxGroup : sp.MaxGroup;
+                        if (comp.Count > lim) { big = comp; break; }
                     }
                     if (big == null) break;
                     int pick = big[rng.Next(big.Count)];
@@ -637,7 +678,7 @@ static partial class Program
         {
             // 2026-11-27 (kullanıcı: "aynı bölümle birçok tane büyük gruplar var ve rasgele basıyorum patlatıyorum bölüm geçiyorum"):
             // tüm katlarda 5+ taşlık grup sayısı tavanı; fazlası ortasından komşusunda olmayan renge boyanarak bölünür.
-            int cap = V14BigGroupCap(sp.N);
+            int cap = sp.TopMaxGroup > 0 ? 3 : V14BigGroupCap(sp.N); // 2026-12-02 küçük tahta: üstte büyük grup yok, altta en çok 3 saklı
             for (int guard = 0; guard < 400; guard++)
             {
                 var bigs = new List<(int level, List<int> comp)>();
@@ -662,6 +703,34 @@ static partial class Program
                 var near = Neighbours5(pick, w, h).Where(nb => byIndex.ContainsKey(nb) && depth[nb] > lv).Select(nb => colorAt[(nb, lv)]).ToHashSet();
                 var free = palette.Where(p => !near.Contains(p) && !(IsTop(pick, lv, depth) && p == hidden)).ToList();
                 colorAt[(pick, lv)] = free.Count > 0 ? free[rng.Next(free.Count)] : palette.Where(p => p != colorAt[(pick, lv)] && !(IsTop(pick, lv, depth) && p == hidden)).OrderBy(_ => rng.Next()).First();
+            }
+        }
+        if (sp.TopMaxGroup > 0 && goals != null && goals.Count > 0 && sp.GoalTopShare < 1)
+        {
+            // 2026-12-02 (kullanıcı: "üst katmanda görev taşı olsun ama az olsun"): üst kattaki görev renkli taşlar, üst katta
+            // TopMaxGroup'u aşan grup oluşturmayacak bir görev dışı renge çevrilir; pay GoalTopShare + 0,1'e inene dek.
+            var nonGoal = palette.Where(p => !goals.Contains(p)).ToList();
+            var topIdx = byIndex.Keys.Where(i => depth[i] > 0).ToList();
+            string TopAt(int i) => colorAt[(i, depth[i] - 1)];
+            int TopGroupIf(int i, string col)
+            {
+                var seen = new HashSet<int> { i };
+                var q = new List<int> { i };
+                for (int k = 0; k < q.Count; k++)
+                    foreach (var nb in Neighbours5(q[k], w, h))
+                        if (byIndex.ContainsKey(nb) && depth[nb] > 0 && !seen.Contains(nb) && TopAt(nb) == col) { seen.Add(nb); q.Add(nb); }
+                return q.Count;
+            }
+            double target = sp.GoalTopShare + 0.1;
+            foreach (var i in topIdx.Where(i => goals.Contains(TopAt(i))).OrderBy(_ => rng.Next()).ToList())
+            {
+                if (topIdx.Count(t => goals.Contains(TopAt(t))) <= target * topIdx.Count) break;
+                foreach (var col in nonGoal.OrderBy(_ => rng.Next()))
+                {
+                    if (TopGroupIf(i, col) > sp.TopMaxGroup) continue;
+                    colorAt[(i, depth[i] - 1)] = col;
+                    break;
+                }
             }
         }
         foreach (var kv in byIndex)
@@ -1158,7 +1227,7 @@ static partial class Program
     static V14Result V14Make(int n)
     {
         var sp = V14SpecFor(n);
-        sp.RefillFrac = V14RefillFrac(n);
+        sp.RefillFrac = V14RefillFrac(n) * (sp.TopMaxGroup > 0 ? 1.5 : 1.0); // 2026-12-02 küçük tahta (1–100): yeni taş 1,5 kat
         // 2026-11-26: dolma her hamleyi güçlendirir (yeni yığın kayar, grup büyür); çözüm alt sınırı 2 hamle aşağı. Önce "kısa" sayılan
         // tahtalar rastgele/açgözlü ölçüme hiç girmeden yedek oluyordu.
         if (n > 10) sp.LenLo = Math.Max(3, sp.LenLo - 2);
@@ -1193,7 +1262,7 @@ static partial class Program
             var palette = unlocked.OrderBy(_ => rng.Next()).Take(Math.Min(sp.Colors, unlocked.Count)).ToList();
             var goalColors = palette.OrderBy(_ => rng.Next()).ToList();
             var mult = Enumerable.Range(0, 4).Select(_ => 0.9 + rng.NextDouble() * 0.2).ToArray();
-            var board = V14Board(sp, rng, palette, out var shape, sp.HideGoal ? goalColors[0] : null);
+            var board = V14Board(sp, rng, palette, out var shape, sp.HideGoal ? goalColors[0] : null, goalColors.Take(sp.ColorGoals).ToList());
             // Bölüm 1 iki renkle (beyaz, turkuaz): soyulan katın altı üstle aynı renk; gruplar birleşip roket doğurmaz (roket 2. bölümde).
             if (sp.NoSpecialsInSolution) foreach (var c in board.Cells) for (int i = 0; i < c.Layers.Count; i++) c.Layers[i] = c.Layers[^1];
             if (sp.ForcedSpecial != SpecialKind.None)

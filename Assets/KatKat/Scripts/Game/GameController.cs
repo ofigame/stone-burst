@@ -186,6 +186,7 @@ namespace KatKat.Game
             _menu.Hide();
             _menu.UnlockAll = TestUnlockAll;
             _menu.CapsOf = i => i >= 0 && i < _catalog.Count ? (IList<string>)_catalog.Levels[i].Capabilities : null;
+            _menu.HardOf = i => i >= 0 && i < _catalog.Count && IsHard(_catalog.Levels[i]); // 2026-12-02 haritada "ZOR" şeridi
             _menu.StarsOf = i => i >= 0 && i < _catalog.Count ? _save.Data.StarsFor(_catalog.IdAt(i)) : 0;
             _menu.LevelCount = () => _catalog.Count; // ui1 üst çubuğu (03/09) yıldız toplamı
             _menu.ExtraStars = () => _save.Data.meta.dailyStars;
@@ -448,6 +449,7 @@ namespace KatKat.Game
             Vr1LevelStart();
             AfterBegin();
             AnalyticsBoardReady(beginAt);
+            HardLevelBegin(); // 2026-12-02 zor bölüm duyurusu
         }
 
         private void ShowContentError(string message)
@@ -1253,6 +1255,7 @@ namespace KatKat.Game
             EndPlaceOffer();
             CloudOnWon();
             GrantRewardChest(completedBefore, _levelIndex >= 0 && _levelIndex < _catalog.Count && _catalog.Levels[_levelIndex] == _level);
+            HardLevelOnWon(completedBefore); // 2026-12-02 zor bölüm ödülü
             if (_silentWin) return; // bölümden çıkılırken: kayıt tamam, kart ve ses yok
             // v10: normal bölüm ödül kartı ilk gösterilirken bir kez (yıldızlar ve kart yeniden çizimi tekrar çalmaz).
             _sound.PlayReward();

@@ -1449,6 +1449,17 @@ namespace KatKat.UI
                     UiFactory.Place(st.rectTransform, new Vector2(0.5f, 0.5f), new Vector2((k - 1) * 32f, k == 1 ? -66f : -60f), new Vector2(34f, 34f));
                 }
             }
+            // 2026-12-02 (kullanıcı: "zor bölümlerde bölümün zor olduğunu belirtelim"): bitmemiş zor bölümün altında kırmızı "ZOR" şeridi.
+            if (!done && HardOf != null && HardOf(index))
+            {
+                var red = new Color32(0xD2, 0x46, 0x3A, 0xFF);
+                var pill = Ui3.Surface("Hard", node.transform, 22f, red, new Color32(0x9E, 0x2E, 0x25, 0xFF), 0f, 3f, Color.white);
+                pill.raycastTarget = false;
+                UiFactory.Place(pill.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -size * 0.5f - 28f), new Vector2(120f, 44f));
+                var ht = UiFactory.Title("Text", pill.transform, Loc.Upper(Loc.T("hard.short")), 26, Color.white, new Color32(0x6E, 0x1E, 0x18, 0xFF));
+                UiFactory.Stretch(ht.rectTransform, 8f, 8f, 2f, 4f);
+                ht.enableAutoSizing = true; ht.fontSizeMax = 26; ht.fontSizeMin = 14;
+            }
             // Mekanik karakteri (kilitli düğümde de görünür).
             var mech = MechanicIcon(index);
             if (mech.sprite != null)
@@ -1525,6 +1536,8 @@ namespace KatKat.UI
 
         /// <summary>v5: bölüm başına yetenek listesi (mekanik simgesi için).</summary>
         public Func<int, IList<string>> CapsOf;
+        /// <summary>2026-12-02: bölüm dizini zor bölüm mü (haritada "ZOR" şeridi).</summary>
+        public Func<int, bool> HardOf;
         private float _heroBase = HeroY;
         private RectTransform _heroShadow, _pinHolder;
         private RectTransform _startCard;

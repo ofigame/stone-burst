@@ -173,6 +173,7 @@ namespace KatKat.EditorTools
             int idx = (n - 15) / 8;
             int notch = n < 40 ? 0 : (idx * 5 + 1) % 6;
             int w = idx % 4 == 3 ? 7 : 8, h = idx % 3 == 1 ? 8 : 9;
+            if (n <= 100) { w = 6; h = 8; } // 2026-12-02 küçük tahta (1–100): iri taşlar
             int pat = n < 40 ? 0 : (idx * 7 + 2) % 7;
             float cx = (w - 1) * 0.5f;
             Func<int, int, bool> hole = (x, y) => false;
@@ -194,13 +195,24 @@ namespace KatKat.EditorTools
             };
         }
 
+        /// <summary>Katalog torba/su üretiminin üst sınırı (2026-12-02: yalnız ilk 100 yeniden üretilir).</summary>
+        public static int CatalogMax = 1000;
+
+        /// <summary>2026-12-02: ilk 100 bölümdeki torba ve su bölümleri küçük tahtayla (batch).</summary>
+        public static void BuildCatalogFirst100()
+        {
+            CatalogMax = 100;
+            try { BuildCatalogBags(); BuildCatalogWater(); }
+            finally { CatalogMax = 1000; }
+        }
+
         [MenuItem("KatKat/Katalog torba bölümlerini üret")]
         public static void BuildCatalogBags()
         {
             const string Dir = "Assets/KatKat/Resources/Levels";
             var report = new StringBuilder("# Katalog torba bölümleri\n\n| Bölüm | Görev | Süre |\n|---|---|---|\n");
             int made = 0;
-            for (int n = 15; n <= 1000; n += 8)
+            for (int n = 15; n <= CatalogMax; n += 8)
             {
                 var sp = CatalogSpec(n);
                 string id = $"level_{n:000}";
@@ -212,7 +224,7 @@ namespace KatKat.EditorTools
             }
             // Eski süreli bölümler (41'den 15'te bir) torba dizisinde değilse süresiz olur (kendi hamle sınırıyla).
             int untimed = 0;
-            for (int n = 1; n <= 1000; n++)
+            for (int n = 4; n <= CatalogMax; n++) // 2026-12-02: yalnız üretilen aralık; 1–3 elle tasarlanmış (2 su, 3 torba süreli kalır)
             {
                 if (IsCatalogBag(n)) continue;
                 string path = Path.Combine(Dir, $"level_{n:000}.json");
@@ -245,6 +257,7 @@ namespace KatKat.EditorTools
             int[] kinds = { 1, 3, 4, 6 };
             int colors = Math.Min(open.Count, n < 150 || idx % 2 == 1 ? 3 : 4); // 4 renk iki bölümde bir
             int w = 8, h = idx % 3 == 1 ? 8 : 9;
+            if (n <= 100) { w = 6; h = 8; } // 2026-12-02 küçük tahta (1–100): iri taşlar
             // Yan boşluklar kova oyuğuna değmez (alt satırlara inmez).
             Func<int, int, bool> hole = (x, y) => false;
             switch (n < 60 ? 0 : (idx * 5 + 2) % 4)
@@ -273,7 +286,7 @@ namespace KatKat.EditorTools
             const string Dir = "Assets/KatKat/Resources/Levels";
             var report = new StringBuilder("# Katalog su bölümleri\n\n| Bölüm | Ayrıntı |\n|---|---|\n");
             int made = 0;
-            for (int n = 19; n <= 1000; n += 8)
+            for (int n = 19; n <= CatalogMax; n += 8)
             {
                 string id = $"level_{n:000}";
                 string json = null, text = null;
@@ -281,6 +294,7 @@ namespace KatKat.EditorTools
                 for (int k = 0; k < 4 && json == null; k++)
                 {
                     var sp = CatalogWaterSpec(n);
+                    if (n <= 100 && k >= 1) sp.W = k == 1 ? 7 : 8; // 2026-12-02: 6 sütunda kova oyuğu sığmazsa 7, o da olmazsa eski 8
                     sp.Seed += 1009 * k;
                     if (k >= 2) { sp.Ice = 0; sp.Clips = 0; }
                     if (k >= 3) { sp.Colors = 3; sp.Copy = 0.42; sp.Protect = Math.Min(sp.Protect, 2); }
