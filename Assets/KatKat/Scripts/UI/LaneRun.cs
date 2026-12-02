@@ -19,7 +19,7 @@ namespace KatKat.UI
     /// Çarpınca kısa sendeleme ve yavaşlama; suya düşünce ileriden güvenli noktadan devam; toplananlar silinmez; koşu atlanabilir.
     /// Ana oyundan bağımsız: dünyadan uzakta (y −5000) kendi kamerası, ışığı, sesi ve tuvali; bitince her şeyi siler.
     /// </summary>
-    public sealed class LaneRun : MonoBehaviour
+    public sealed partial class LaneRun : MonoBehaviour
     {
         public const int Layer = 30;
         public const float LaneW = 1.45f;
@@ -70,6 +70,7 @@ namespace KatKat.UI
         private float _s, _x, _Y, _vy, _speed, _stumble, _animT, _stageT, _lean, _slideT, _inv, _fallT = -1f, _clock, _starComboT;
         private int _lane, _starCombo;
         private bool _air, _bigAir, _queuedSlide;
+        private float _xv, _jumpBuf, _coyote, _sq, _sqV;
         private RunItem? _onRamp;
         private enum Stage { Intro, Run, Finish, Card }
         private Stage _stage;
@@ -169,8 +170,10 @@ namespace KatKat.UI
 
             BuildRunner();
             if (_base == null) _base = new Material(Shader.Find("Standard")) { hideFlags = HideFlags.DontSave };
+            SetupLook();
             CollectHoles();
             BuildWorld();
+            BakeReflection();
             BuildItems();
             BuildUi();
             _speed = _course.Speed;
@@ -193,6 +196,7 @@ namespace KatKat.UI
             RenderSettings.fog = _fog0; RenderSettings.fogColor = _fogC0; RenderSettings.fogMode = _fogM0;
             RenderSettings.fogStartDistance = _fogS0; RenderSettings.fogEndDistance = _fogE0;
             RenderSettings.ambientLight = _amb0; RenderSettings.ambientMode = _ambM0;
+            RestoreLook();
         }
 
         /// <summary>Koşuyu bitirir: sonuç bildirilir, sahne silinir.</summary>
@@ -224,7 +228,7 @@ namespace KatKat.UI
             switch (id)
             {
                 case "coast":
-                    return new Pal { Kind = id, Sky = new Color(0.62f, 0.84f, 0.96f), Land = new Color(0.5f, 0.74f, 0.4f), Side = new Color(0.66f, 0.5f, 0.34f),
+                    return new Pal { Kind = id, Sky = new Color(0.62f, 0.84f, 0.96f), Land = new Color(0.45f, 0.65f, 0.36f), Side = new Color(0.66f, 0.5f, 0.34f),
                         Path = new Color(0.72f, 0.6f, 0.44f), Water = new Color(0.18f, 0.62f, 0.78f), Wood = new Color(0.62f, 0.44f, 0.27f), Wood2 = new Color(0.52f, 0.36f, 0.21f),
                         Leaf = new Color(0.27f, 0.62f, 0.3f), Leaf2 = new Color(0.35f, 0.72f, 0.33f), Trunk = new Color(0.55f, 0.4f, 0.26f), Rock = new Color(0.66f, 0.64f, 0.6f) };
                 case "desert":
@@ -232,7 +236,7 @@ namespace KatKat.UI
                         Path = new Color(0.62f, 0.42f, 0.26f), Water = new Color(0.2f, 0.55f, 0.66f), Wood = new Color(0.8f, 0.68f, 0.52f), Wood2 = new Color(0.7f, 0.58f, 0.44f),
                         Leaf = new Color(0.36f, 0.6f, 0.3f), Leaf2 = new Color(0.44f, 0.68f, 0.34f), Trunk = new Color(0.55f, 0.4f, 0.26f), Rock = new Color(0.74f, 0.46f, 0.32f) };
                 default:
-                    return new Pal { Kind = "garden", Sky = new Color(0.7f, 0.88f, 0.98f), Land = new Color(0.45f, 0.72f, 0.33f), Side = new Color(0.52f, 0.36f, 0.22f),
+                    return new Pal { Kind = "garden", Sky = new Color(0.7f, 0.88f, 0.98f), Land = new Color(0.4f, 0.62f, 0.29f), Side = new Color(0.52f, 0.36f, 0.22f),
                         Path = new Color(0.68f, 0.56f, 0.4f), Water = new Color(0.25f, 0.56f, 0.82f), Wood = new Color(0.6f, 0.4f, 0.24f), Wood2 = new Color(0.5f, 0.33f, 0.19f),
                         Leaf = new Color(0.25f, 0.58f, 0.26f), Leaf2 = new Color(0.36f, 0.7f, 0.3f), Trunk = new Color(0.45f, 0.31f, 0.2f), Rock = new Color(0.62f, 0.62f, 0.6f) };
             }
@@ -264,10 +268,12 @@ namespace KatKat.UI
             g.transform.localPosition = pos;
             g.transform.localRotation = rot;
             g.transform.localScale = size;
+            var mesh = type == PrimitiveType.Sphere ? MeshFor(n) : null;
+            if (mesh != null) g.GetComponent<MeshFilter>().sharedMesh = mesh;
             var mr = g.GetComponent<MeshRenderer>();
-            mr.sharedMaterial = Mat(c);
-            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            mr.receiveShadows = false;
+            mr.sharedMaterial = SurfMat(n, c);
+            mr.shadowCastingMode = CastsShadow(n) ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = n != "Cloud" && n != "Glow";
             return g.transform;
         }
 
@@ -287,16 +293,20 @@ namespace KatKat.UI
         // ---- Şerit (ribbon) ağları ----------------------------------------------------------------------
 
         /// <summary>u0→u1 boyunca a(u)–b(u) kenarlı şerit ağ. Üst yüzde a sol, b sağ (ileri yönde) olmalı. bandLen &gt; 0: iki renkli bantlar.</summary>
-        private void Ribbon(string n, float u0, float u1, float du, Func<float, Vector3> a, Func<float, Vector3> b, Color c, bool twoSided = false, float bandLen = 0f, Color band = default)
+        private void Ribbon(string n, float u0, float u1, float du, Func<float, Vector3> a, Func<float, Vector3> b, Color c, bool twoSided = false, float bandLen = 0f, Color band = default,
+            Tx tex = Tx.None, float uvs = 0.3f, float gloss = -1f)
         {
             int steps = Mathf.Max(1, Mathf.CeilToInt((u1 - u0) / du));
             var verts = new List<Vector3>();
+            var uvl = new List<Vector2>();
             var tri0 = new List<int>();
             var tri1 = new List<int>();
             for (int i = 0; i <= steps; i++)
             {
                 float u = Mathf.Lerp(u0, u1, i / (float)steps);
-                verts.Add(a(u)); verts.Add(b(u));
+                var pa = a(u); var pb = b(u);
+                verts.Add(pa); verts.Add(pb);
+                uvl.Add(new Vector2(0f, u * uvs)); uvl.Add(new Vector2(Vector3.Distance(pa, pb) * uvs, u * uvs));
             }
             for (int i = 0; i < steps; i++)
             {
@@ -309,7 +319,7 @@ namespace KatKat.UI
             if (twoSided)
             {
                 int off = verts.Count;
-                for (int i = 0; i < off; i++) verts.Add(verts[i]);
+                for (int i = 0; i < off; i++) { verts.Add(verts[i]); uvl.Add(uvl[i]); }
                 var back = new List<int>();
                 for (int i = 0; i < tri0.Count; i += 3) { back.Add(tri0[i] + off); back.Add(tri0[i + 2] + off); back.Add(tri0[i + 1] + off); }
                 tri0.AddRange(back);
@@ -317,6 +327,7 @@ namespace KatKat.UI
             var mesh = new Mesh { name = n, hideFlags = HideFlags.DontSave };
             if (verts.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
             mesh.SetVertices(verts);
+            mesh.SetUVs(0, uvl);
             bool banded = tri1.Count > 0;
             mesh.subMeshCount = banded ? 2 : 1;
             mesh.SetTriangles(tri0, 0);
@@ -329,10 +340,13 @@ namespace KatKat.UI
             go.transform.SetParent(_world, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var mr = go.AddComponent<MeshRenderer>();
-            mr.sharedMaterials = banded ? new[] { Mat(c), Mat(band) } : new[] { Mat(c) };
-            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            mr.receiveShadows = false;
+            Material M(Color col) => tex == Tx.None ? (gloss >= 0f ? MatG(col, gloss) : Mat(col)) : MatT(col, tex, gloss >= 0f ? gloss : DefaultGloss(tex));
+            mr.sharedMaterials = banded ? new[] { M(c), M(band) } : new[] { M(c) };
+            mr.shadowCastingMode = n.StartsWith("Ramp") ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = true;
         }
+
+        private static float DefaultGloss(Tx t) => t == Tx.Water ? 0.9f : t == Tx.Metal ? 0.7f : t == Tx.Stone ? 0.24f : t == Tx.Wood ? 0.16f : 0.08f;
 
         private float TerrainY(float ax) => ax <= PathHalf + 0.35f ? 0f : -1.4f * Mathf.Clamp01((ax - PathHalf - 0.35f) / (TerrainW - PathHalf - 0.35f));
 
@@ -348,7 +362,6 @@ namespace KatKat.UI
             var cen = tr.Centroid;
             float waterY = tr.MinY - 7f;
             Box("Water", new Vector3(cen.x, waterY, cen.z), new Vector3(1400f, 0.2f, 1400f), p.Water);
-            Box("FarLand", new Vector3(cen.x, waterY + 0.15f, cen.z + 520f), new Vector3(1400f, 0.2f, 300f), Color.Lerp(p.Land, p.Sky, 0.3f));
 
             // Yüzey koşuları: aynı türden ardışık bölgeler.
             var runs = new List<(float a, float b, RunSurf k)>();
@@ -367,22 +380,17 @@ namespace KatKat.UI
                 else if (r.k == RunSurf.Bridge) BridgeRun(r.a, r.b);
             }
 
-            // Uzak dağlar ve tepeler (yolun çevresine).
-            for (int i = 0; i < 26; i++)
-            {
-                float ang = R(0f, Mathf.PI * 2f), dist = R(150f, 230f), hs = R(26f, 60f);
-                var at = new Vector3(cen.x + Mathf.Cos(ang) * dist, waterY - hs * 0.2f, cen.z + Mathf.Sin(ang) * dist);
-                var col = Color.Lerp(i % 3 == 0 ? p.Rock : p.Land, p.Sky, 0.35f);
-                Prim(PrimitiveType.Sphere, "Mountain", at, new Vector3(hs * 1.7f, hs * 1.5f, hs * 1.4f), col);
-            }
-            // Bulutlar.
-            for (int i = 0; i < 24; i++)
+            // Uzak tepeler ve dağlar (yolun çevresinde halka).
+            BuildHills(waterY);
+            // Bulutlar: yüksekte, seyrek, yumuşak kümeler.
+            for (int i = 0; i < 14; i++)
             {
                 float s = R(0f, L + 60f);
-                var c = tr.Point(s, R(-60f, 60f), R(18f, 34f));
-                float cs = R(4f, 9f);
-                for (int j = 0; j < 3; j++)
-                    Prim(PrimitiveType.Sphere, "Cloud", c + new Vector3((j - 1) * cs * 0.7f, j == 1 ? cs * 0.25f : 0f, 0f), new Vector3(cs * 1.3f, cs * 0.75f, cs), Color.Lerp(Color.white, p.Sky, 0.12f));
+                var c = tr.Point(s, R(-90f, 90f), R(38f, 60f));
+                float cs = R(7f, 13f);
+                for (int j = 0; j < 4; j++)
+                    Prim(PrimitiveType.Sphere, "Cloud", c + new Vector3((j - 1.5f) * cs * 0.6f, (j == 1 || j == 2) ? cs * 0.22f : 0f, R(-1f, 1f) * cs * 0.3f),
+                        new Vector3(cs * 1.3f, cs * 0.6f, cs), new Color(0.97f, 0.98f, 1f));
             }
             // Yol kenarı süsleri (yolun başka bir kısmına yakın olanlar atlanır).
             for (float s = -20f; s < L + 30f; s += R(2.6f, 4.2f))
@@ -425,22 +433,23 @@ namespace KatKat.UI
         {
             var p = _pal; var tr = _track;
             float h = PathHalf, ds = RunTrack.Ds;
-            Ribbon("Path", a, b, ds, s => tr.Point(s, -h, 0.012f), s => tr.Point(s, h, 0.012f), p.Path, false, 2f, Color.Lerp(p.Path, Color.black, 0.1f));
+            Ribbon("Path", a, b, ds, s => tr.Point(s, -h, 0.012f), s => tr.Point(s, h, 0.012f), p.Path, tex: Tx.Dirt, uvs: 0.42f);
+            var curb = Color.Lerp(p.Rock, p.Path, 0.35f);
             foreach (float side in new[] { -1f, 1f })
             {
                 float x0 = side * h, x1 = side * (h + 0.35f);
                 // Bordür: üst ve iki yan yüz.
-                if (side < 0) Ribbon("Curb", a, b, ds, s => tr.Point(s, x1, 0.09f), s => tr.Point(s, x0, 0.09f), p.Side);
-                else Ribbon("Curb", a, b, ds, s => tr.Point(s, x0, 0.09f), s => tr.Point(s, x1, 0.09f), p.Side);
-                Ribbon("CurbIn", a, b, ds, s => tr.Point(s, x0, 0.09f), s => tr.Point(s, x0, 0f), p.Side, true);
+                if (side < 0) Ribbon("Curb", a, b, ds, s => tr.Point(s, x1, 0.09f), s => tr.Point(s, x0, 0.09f), curb, tex: Tx.Stone, uvs: 0.8f);
+                else Ribbon("Curb", a, b, ds, s => tr.Point(s, x0, 0.09f), s => tr.Point(s, x1, 0.09f), curb, tex: Tx.Stone, uvs: 0.8f);
+                Ribbon("CurbIn", a, b, ds, s => tr.Point(s, x0, 0.09f), s => tr.Point(s, x0, 0f), Color.Lerp(curb, Color.black, 0.15f), true, tex: Tx.Stone, uvs: 0.8f);
                 // Çimen yamaç ve dış etek.
                 float xa = side * (h + 0.35f), xb = side * TerrainW;
-                if (side < 0) Ribbon("Terrain", a, b, ds * 2f, s => tr.Point(s, xb, TerrainY(TerrainW)), s => tr.Point(s, xa, 0.09f), p.Land);
-                else Ribbon("Terrain", a, b, ds * 2f, s => tr.Point(s, xa, 0.09f), s => tr.Point(s, xb, TerrainY(TerrainW)), p.Land);
-                Ribbon("Skirt", a, b, ds * 2f, s => tr.Point(s, xb, TerrainY(TerrainW)), s => tr.Point(s, xb, Deep), p.Side, true);
+                if (side < 0) Ribbon("Terrain", a, b, ds * 2f, s => tr.Point(s, xb, TerrainY(TerrainW)), s => tr.Point(s, xa, 0.09f), p.Land, tex: Tx.Grass, uvs: 0.24f);
+                else Ribbon("Terrain", a, b, ds * 2f, s => tr.Point(s, xa, 0.09f), s => tr.Point(s, xb, TerrainY(TerrainW)), p.Land, tex: Tx.Grass, uvs: 0.24f);
+                Ribbon("Skirt", a, b, ds * 2f, s => tr.Point(s, xb, TerrainY(TerrainW)), s => tr.Point(s, xb, Deep), p.Side, true, tex: Tx.Soil, uvs: 0.16f);
                 // Şerit çizgisi.
                 float lx = side * LaneW * 0.5f;
-                Ribbon("LaneLine", a, b, ds, s => tr.Point(s, lx - 0.035f, 0.02f), s => tr.Point(s, lx + 0.035f, 0.02f), Color.Lerp(p.Path, Color.white, 0.28f));
+                Ribbon("LaneLine", a, b, ds, s => tr.Point(s, lx - 0.03f, 0.02f), s => tr.Point(s, lx + 0.03f, 0.02f), Color.Lerp(p.Path, Color.white, 0.2f), tex: Tx.Dirt, uvs: 0.34f);
             }
             // Uçurum yüzleri (köprü, hendek ve vadi kenarı).
             if (capStart) Cap(a + 0.01f, false);
@@ -453,8 +462,8 @@ namespace KatKat.UI
             var tr = _track;
             Func<float, Vector3> top = x => tr.Point(s, x, Mathf.Abs(x) <= PathHalf ? 0.012f : TerrainY(Mathf.Abs(x)) + (Mathf.Abs(x) <= PathHalf + 0.35f ? 0.09f : 0f));
             Func<float, Vector3> bottom = x => tr.Point(s, x, Deep);
-            if (forward) Ribbon("Cliff", -TerrainW, TerrainW, 1f, bottom, top, _pal.Side);
-            else Ribbon("Cliff", -TerrainW, TerrainW, 1f, top, bottom, _pal.Side);
+            if (forward) Ribbon("Cliff", -TerrainW, TerrainW, 1f, bottom, top, _pal.Side, tex: Tx.Soil, uvs: 0.16f);
+            else Ribbon("Cliff", -TerrainW, TerrainW, 1f, top, bottom, _pal.Side, tex: Tx.Soil, uvs: 0.16f);
         }
 
         private bool HoleAt(int lane, float s)
@@ -554,21 +563,13 @@ namespace KatKat.UI
             }
         }
 
-        private void Tree(Transform root, Vector3 at, float k)
-        {
-            var p = _pal;
-            Prim(PrimitiveType.Cylinder, "Trunk", at + new Vector3(0f, 0.7f, 0f) * k, new Vector3(0.28f, 0.7f, 0.28f) * k, p.Trunk, root);
-            Prim(PrimitiveType.Sphere, "Crown", at + new Vector3(0f, 2f, 0f) * k, new Vector3(1.7f, 1.5f, 1.7f) * k, p.Leaf, root);
-            Prim(PrimitiveType.Sphere, "Crown2", at + new Vector3(0.35f, 2.5f, 0.2f) * k, new Vector3(1.1f, 1f, 1.1f) * k, p.Leaf2, root);
-        }
-
         // ---- Koşucu --------------------------------------------------------------------------------
 
         private void BuildRunner()
         {
             _runner = new GameObject("Runner").transform;
             _runner.SetParent(_world, false);
-            _runner.gameObject.layer = Layer;
+            _runner.gameObject.layer = CharLayer;
             var prefab = Res.Load<GameObject>("LaneRun/karakter");
             if (prefab != null)
             {
@@ -579,7 +580,7 @@ namespace KatKat.UI
                 if (anim != null) anim.enabled = false; // klipler elle örneklenir
                 foreach (var t in inst.GetComponentsInChildren<Transform>(true))
                 {
-                    t.gameObject.layer = Layer;
+                    t.gameObject.layer = CharLayer;
                     if (_hips == null && t.name.EndsWith("Hips")) _hips = t;
                 }
                 var tex = Res.Load<Texture2D>("LaneRun/karakter_basecolor");
@@ -592,11 +593,13 @@ namespace KatKat.UI
                     {
                         if (tex != null) m.mainTexture = tex;
                         m.color = Color.white;
-                        if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", 0.2f);
+                        if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", 0.4f);
+                        if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0f);
                         r.sharedMaterial = m;
                         _owned.Add(m);
                     }
-                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                    r.receiveShadows = false;
                     if (r is SkinnedMeshRenderer smr) smr.updateWhenOffscreen = true;
                 }
                 _model.localScale = Vector3.one * 1.72f;
@@ -609,7 +612,7 @@ namespace KatKat.UI
             {
                 var cap = GameObject.CreatePrimitive(PrimitiveType.Capsule);
                 Kill(cap.GetComponent<Collider>());
-                cap.layer = Layer;
+                cap.layer = CharLayer;
                 cap.transform.SetParent(_runner, false);
                 cap.transform.localPosition = new Vector3(0f, 0.85f, 0f);
                 cap.transform.localScale = new Vector3(0.6f, 0.85f, 0.6f);
@@ -620,7 +623,7 @@ namespace KatKat.UI
             sh.gameObject.layer = Layer;
             sh.transform.SetParent(_world, false);
             sh.sprite = FxKit.Glow;
-            sh.color = new Color(0f, 0f, 0f, 0.45f);
+            sh.color = new Color(0f, 0f, 0f, 0.3f);
             float k = 1.1f / Mathf.Max(0.001f, FxKit.Glow.bounds.size.x);
             sh.transform.localScale = new Vector3(k, k * 0.8f, 1f);
             _shadow = sh;
@@ -692,31 +695,6 @@ namespace KatKat.UI
         {
             _holes.Clear();
             foreach (var it in _course.Items) if (it.Kind == K.Hole) _holes.Add(it);
-        }
-
-        private void BuildRamp(RunItem it)
-        {
-            var tr = _track;
-            float x0 = LX(it.Lane) - LaneW * 0.5f + 0.06f, x1 = LX(it.Lane2) + LaneW * 0.5f - 0.06f;
-            bool big = it.Kind == K.BigRamp;
-            var top = big ? new Color(0.96f, 0.7f, 0.3f) : _pal.Wood;
-            var side = big ? Color.Lerp(_pal.Rock, Color.black, 0.1f) : _pal.Wood2;
-            float s0 = it.S, s1 = it.S + it.Len;
-            Func<float, float> hh = s => it.Y * Mathf.Clamp01((s - s0) / it.Len);
-            Ribbon("RampTop", s0, s1, 0.25f, s => tr.Point(s, x0, hh(s) + 0.03f), s => tr.Point(s, x1, hh(s) + 0.03f), top, false, big ? 0.6f : 0.4f, Color.Lerp(top, Color.white, 0.3f));
-            Ribbon("RampSideL", s0, s1, 0.25f, s => tr.Point(s, x0, hh(s) + 0.03f), s => tr.Point(s, x0, 0f), side, true);
-            Ribbon("RampSideR", s0, s1, 0.25f, s => tr.Point(s, x1, hh(s) + 0.03f), s => tr.Point(s, x1, 0f), side, true);
-            Ribbon("RampFront", x0, x1, (x1 - x0) / 4f, x => tr.Point(s1, x, big ? -6f : 0f), x => tr.Point(s1, x, it.Y + 0.03f), side);
-            // Ok işaretleri (rampa olduğu uzaktan anlaşılsın).
-            for (int l = it.Lane; l <= it.Lane2; l++)
-                for (int a = 0; a < 2; a++)
-                {
-                    float s = s0 + it.Len * (0.3f + a * 0.35f);
-                    var t = PrimQ(PrimitiveType.Cube, "Arrow", tr.Point(s, LX(l), hh(s) + 0.06f), new Vector3(0.5f, 0.03f, 0.18f), Color.white, null,
-                        Quaternion.Euler(-Mathf.Atan(it.Y / it.Len) * Mathf.Rad2Deg, tr.Yaw(s), 0f) * Quaternion.Euler(0f, 40f, 0f));
-                    PrimQ(PrimitiveType.Cube, "Arrow", t.localPosition, new Vector3(0.5f, 0.03f, 0.18f), Color.white, null,
-                        Quaternion.Euler(-Mathf.Atan(it.Y / it.Len) * Mathf.Rad2Deg, tr.Yaw(s), 0f) * Quaternion.Euler(0f, -40f, 0f));
-                }
         }
 
         private void BuildWaterfall(RunItem it)
@@ -1161,6 +1139,7 @@ namespace KatKat.UI
             TickObs(dt);
             TickFx(dt);
             TickFly(dt);
+            TickLook();
             if (_flash != null) { var c = _flash.color; c.a = Mathf.Max(0f, c.a - dt * 1.6f); _flash.color = c; }
             if (_barFill != null) _barFill.sizeDelta = new Vector2(Mathf.Lerp(0f, 528f, Progress), _barFill.sizeDelta.y);
         }
@@ -1187,21 +1166,24 @@ namespace KatKat.UI
         {
             if (_fallT >= 0f) { FallStep(dt); return; }
             if (Auto) AutoSteer(); else ReadInput();
-            _stumble = Mathf.Max(0f, _stumble - dt * 1.25f);
+            _stumble = Mathf.Max(0f, _stumble - dt * 1.7f);
+            _jumpBuf = Mathf.Max(0f, _jumpBuf - dt);
+            _coyote = _air ? Mathf.Max(0f, _coyote - dt) : 0.12f;
             _inv = Mathf.Max(0f, _inv - dt);
             _slideT = Mathf.Max(0f, _slideT - dt);
             float start = Mathf.Clamp01(0.4f + _stageT * 1.2f);
             if (!_air)
             {
                 float slope = _track.Slope(_s);
-                float target = _course.Speed * (1f + Mathf.Clamp(-slope * 0.9f, -0.12f, 0.22f)) * (1f - 0.45f * _stumble) * start;
+                float target = _course.Speed * Mathf.Lerp(0.95f, 1.07f, Progress) * (1f + Mathf.Clamp(-slope * 0.9f, -0.12f, 0.22f)) * (1f - 0.3f * _stumble) * start;
                 _speed = Mathf.MoveTowards(_speed, target, dt * 7f);
             }
             float prevS = _s;
             _s += _speed * dt;
             float tx = LX(_lane);
             float prevX = _x;
-            _x = Mathf.MoveTowards(_x, tx, dt * 10.4f);
+            if (dt > 0f) _x = Mathf.SmoothDamp(_x, tx, ref _xv, 0.075f, 24f, dt);
+            if (Mathf.Abs(_x - tx) < 0.004f) { _x = tx; _xv = 0f; }
             _lean = Mathf.Lerp(_lean, (_x - prevX) / Mathf.Max(0.0001f, dt) * -2.2f, 1f - Mathf.Exp(-dt * 12f));
 
             float surf = Surface(_s, _x, out bool solid, out var ramp);
@@ -1211,7 +1193,7 @@ namespace KatKat.UI
                 {
                     // Rampa ucu: fırlat.
                     var r = _onRamp.Value;
-                    _air = true; _vy = r.Param; _bigAir = r.Kind == K.BigRamp;
+                    _air = true; _vy = r.Param; _bigAir = r.Kind == K.BigRamp; _coyote = 0f; _sqV = 3.5f;
                     if (_bigAir) _speed = Mathf.Max(_speed, Mathf.Max(9.9f, _course.Speed * 1.05f));
                     _Y = _track.H(r.S + r.Len) + r.Y;
                     _slideT = 0f;
@@ -1232,14 +1214,16 @@ namespace KatKat.UI
                     Dust(big ? 14 : 7, big ? 1.4f : 0.9f);
                     _dipV = big ? -2.6f : -1.1f;
                     if (big) KatKat.Game.Haptics.Light();
+                    _sqV = big ? -6f : -4f;
                     if (_queuedSlide) { _queuedSlide = false; _slideT = SlideTime; }
+                    else if (_jumpBuf > 0f) { _jumpBuf = 0f; Act(0, true, false); }
                 }
                 else if (_Y < _track.H(_s) - 2.4f) BeginFall();
             }
 
             // Görünüm.
             var clip = _run != null ? _run : _walk;
-            if (_air) Pose(clip, clip != null ? clip.length * 0.12f : 0f);
+            if (_air) Pose(clip, clip != null ? clip.length * (_vy > 0f ? 0.12f : 0.62f) : 0f);
             else { _animT += dt * (_speed / (_run != null ? 7.5f : 4.4f)); Pose(clip, _animT); }
 
             Collide();
@@ -1388,7 +1372,12 @@ namespace KatKat.UI
         private void Act(int dir, bool jump, bool down)
         {
             if (dir != 0) _lane = Mathf.Clamp(_lane + dir, 0, 2);
-            if (jump && !_air) { _air = true; _vy = JumpV; _slideT = 0f; _onRamp = null; Sfx("Audio/V17/ui-button", 0.35f, 1.3f); }
+            if (jump && (!_air || (_coyote > 0f && _vy <= 0.5f)))
+            {
+                _air = true; _vy = JumpV; _slideT = 0f; _onRamp = null; _coyote = 0f; _jumpBuf = 0f; _sqV = 4f;
+                Sfx("Audio/V17/ui-button", 0.35f, 1.3f);
+            }
+            else if (jump) _jumpBuf = 0.16f;
             if (down)
             {
                 if (_air) { _vy = Mathf.Min(_vy, -14f); _queuedSlide = true; }
@@ -1507,8 +1496,13 @@ namespace KatKat.UI
             if (_model != null)
             {
                 float k = Sliding ? Mathf.Clamp01((SlideTime - _slideT) / 0.08f) * Mathf.Clamp01(_slideT / 0.1f) : 0f;
-                _model.localRotation = Quaternion.Euler(-62f * k, 0f, 0f);
+                float tilt = _air ? Mathf.Clamp(_vy * 1.1f, -9f, 11f) : 0f;
+                _sqV += (-_sq * 140f - _sqV * 11f) * dt;
+                _sq += _sqV * dt;
+                float sq = Mathf.Clamp(_sq * 0.06f, -0.14f, 0.14f);
+                _model.localRotation = Quaternion.Euler(-62f * k + tilt, 0f, 0f);
                 _model.localPosition = new Vector3(0f, 0.18f * k, -0.25f * k);
+                if (_hips != null) _model.localScale = Vector3.one * 1.72f + new Vector3(-sq * 0.6f, sq, -sq * 0.6f) * 1.72f;
             }
             // Dokunulmazlık: yanıp söner.
             bool vis = _inv <= 0f || _fallT >= 0f || Mathf.Repeat(_inv * 10f, 1f) > 0.35f;
@@ -1520,7 +1514,7 @@ namespace KatKat.UI
                 _shadow.transform.localPosition = tr.Point(_s, _x, 0f) + Vector3.up * (sh - tr.H(_s) + 0.04f);
                 _shadow.transform.localRotation = Quaternion.Euler(90f, tr.Yaw(_s), 0f);
                 float s = Mathf.Lerp(1f, 0.5f, Mathf.Clamp01((_Y - sh) / 3f));
-                _shadow.color = new Color(0f, 0f, 0f, 0.42f * s);
+                _shadow.color = new Color(0f, 0f, 0f, 0.26f * s);
             }
 
             // Kamera: yolun yönünde arkadan; virajda yolu, yokuşta eğimi izler; büyük sıçramada uzaklaşır; inişte küçük çökme.
@@ -1544,7 +1538,7 @@ namespace KatKat.UI
                 camPos = Vector3.Lerp(camPos, front, k);
                 look = Vector3.Lerp(look, fl, k);
             }
-            var rot = Quaternion.LookRotation(look - camPos);
+            var rot = Quaternion.LookRotation(look - camPos) * Quaternion.Euler(0f, 0f, Mathf.Clamp(-_xv * 0.35f, -2.5f, 2.5f));
             if (!_camInit || dt <= 0f) { _camPos = camPos; _camRot = rot; _camInit = true; }
             else
             {
