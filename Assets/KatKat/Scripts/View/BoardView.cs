@@ -2151,10 +2151,14 @@ namespace KatKat.View
             if (KatKat.UI.Motion.Reduced) return; // azaltılmış hareket: sarsıntı yok
             if (!_shaking) _shakeBase = transform.localPosition;
             _shaking = true;
-            _shakeAmp = Mathf.Max(_shakeAmp * SuspensionEnv(Mathf.Clamp01(_shakeTime / Mathf.Max(1f, _shakeDur))), amplitude * _pitch * 4f);
+            // 2026-12-02 ikinci tur (kullanıcı: "tahtanın şiddetli oynaması yorucu … tahta olduğu yerde titresin sadece"): tahta artık
+            // yer değiştirmez; küçük genlikli (en çok ≈%3,5 hücre), hızlı ve kısa bir titreme. Grubun büyüklüğü tahta kenarından
+            // saçılan alev ve ışıltılarla anlatılır (TrayBurst).
+            float want = _pitch * Mathf.Lerp(0.012f, 0.035f, Mathf.Clamp01(amplitude / 0.06f));
+            _shakeAmp = Mathf.Max(_shakeAmp * TrembleEnv(Mathf.Clamp01(_shakeTime / Mathf.Max(1f, _shakeDur))), want);
             // 2026-12-02 (kullanıcı: "Şiddetli sarsıntı biraz yorucu … şiddetli olsun ama yumuşak, sanki süspansiyon varmış gibi"):
             // sert titreme (≈14 Hz) yerine yaylı yük: düşük frekansta (≈5 Hz) güçlü ilk itiş, sönümlü birkaç geri yaylanma.
-            _shakeDur = Mathf.Clamp(ms * 1.6f, 380f, 900f);
+            _shakeDur = Mathf.Clamp(ms, 160f, 340f);
             _shakeTime = 0f;
         }
 
@@ -2168,16 +2172,21 @@ namespace KatKat.View
         /// 5 üzerinde grup patlamasında ise taş rengi ve alevler çıksın." → 1: 3–4'lü grup (az, küçük, kısa), 2: 5'li (daha çok +
         /// küçük ateş kıvılcımları), 3: 6+ grup ya da büyük özel taş hamlesi (en çok + tepsinin arkasından yükselen alevler).
         /// </param>
-        public void TrayBurst(PeelWave wave, int tier = 3)
+        public void TrayBurst(PeelWave wave, int tier = 3, int size = 0)
         {
+            // 2026-12-02 (kullanıcı: "Grubun büyüklüğüne göre şiddeti artan tahta kenarlarından çıkan alev ışıltı parçacık saçılması
+            // olsun"): tahta sarsıntısı küçüldü, büyüklük duygusu burada. 6'dan sonra her taş sayıyı, hızı ve alevi artırır (12'de ≈2 kat);
+            // 5'li grupta da hafif alev, 3–4'lüde birkaç kor.
+            float power = size > 6 ? Mathf.Min(2f, 1f + (size - 6) * 0.17f) : 1f;
             if (wave == null || wave.Cells.Count == 0 || _inShape.Length == 0 || tier <= 0) return;
             if (KatKat.UI.Motion.Reduced) return;
             var edges = OuterEdges();
             if (edges.Count == 0) return;
             // 2026-11-20 (kullanıcı: "oyun tahtasının çevresinden çıkan efektler daha fazla olsun"): sayılar ~1,7 katı.
             int count = tier == 1 ? Mathf.Clamp(edges.Count * 2, 24, 44) : tier == 2 ? Mathf.Clamp(edges.Count * 3, 48, 96) : Mathf.Clamp(edges.Count * 5, 72, 160);
+            count = Mathf.RoundToInt(count * power);
             float sizeK = tier == 1 ? 0.75f : tier == 2 ? 0.9f : 1.05f;
-            float travelK = tier == 1 ? 0.65f : tier == 2 ? 0.85f : 1f;
+            float travelK = (tier == 1 ? 0.65f : tier == 2 ? 0.85f : 1f) * Mathf.Lerp(1f, 1.35f, power - 1f);
             float reach = TrayArt.Ready ? TrayArt.Reach * _pitch : 0.2f * _pitch;
             float wp = WorldPitch;
             // Parçacıklar eklemeli (parlak), tepsinin arkasında (sıra 0); dünya uzayında.
@@ -2191,14 +2200,14 @@ namespace KatKat.View
                 Color col = LayerPalette.FrontColor(wave.Cells[UnityEngine.Random.Range(0, wave.Cells.Count)].Removed);
                 col = Color.Lerp(col, Color.white, 0.2f); col.a = 1f;
                 // 5'li: aralarda küçük ateş kıvılcımları (közler, yukarı süzülür).
-                if (tier == 2 && i % 3 == 0) { EmitEmber(from, e.n, 0, UnityEngine.Random.Range(0f, 0.15f)); continue; }
+                if ((tier == 2 && i % 3 == 0) || (tier == 1 && i % 6 == 0) || (tier >= 3 && i % 5 == 0)) { EmitEmber(from, e.n, 0, UnityEngine.Random.Range(0f, 0.15f)); continue; }
                 float sizeR = UnityEngine.Random.Range(0.9f, 1.5f) * sizeK;
                 EmitTraySpark(from, vel, col, wp * sizeR * 0.8f, UnityEngine.Random.Range(0.65f, 0.95f) * (tier == 1 ? 0.8f : 1f));
             }
-            if (tier >= 3)
+            if (tier >= 2)
             {
-                // 6+: tepsinin kenarlarından saydam, yaygın ateş (yükselen puflar + közler).
-                int fires = Mathf.Clamp(edges.Count, 16, 36);
+                // 6+: tepsinin kenarlarından saydam, yaygın ateş (yükselen puflar + közler); 5'li grupta azı; büyüdükçe daha çok.
+                int fires = Mathf.RoundToInt(Mathf.Clamp(edges.Count, 16, 36) * (tier == 2 ? 0.35f : power));
                 for (int i = 0; i < fires; i++)
                 {
                     var e = edges[(i * 11 + UnityEngine.Random.Range(0, 5)) % edges.Count];
@@ -2332,10 +2341,10 @@ namespace KatKat.View
             return _spark = Sprite.Create(t, new Rect(0, 0, N, N), new Vector2(0.5f, 0.5f), N);
         }
 
-        /// <summary>Süspansiyon zarfı: sinüs sıfırdan başlar, üstel sönüm, sona doğru sıfıra yumuşak iniş (kopma yok).</summary>
-        private static float SuspensionEnv(float x)
+        /// <summary>Titreme zarfı: hızlı sönüm, sona doğru sıfıra yumuşak iniş (kopma yok).</summary>
+        private static float TrembleEnv(float x)
         {
-            return Mathf.Exp(-3.2f * x) * (1f - x * x);
+            return Mathf.Exp(-2.6f * x) * (1f - x * x);
         }
 
         private void TickBoardShake(float ms)
@@ -2350,13 +2359,11 @@ namespace KatKat.View
                 _shakeAmp = 0f;
                 return;
             }
-            float a = _shakeAmp * SuspensionEnv(x);
+            float a = _shakeAmp * TrembleEnv(x);
             float t = _shakeTime / 1000f;
-            // Ana yaylanma ≈5,2 Hz (aşağı itiş ile başlar), yanda yarı genlikte ≈3,6 Hz salınım: tek hatta değil yumuşak bir yay izi.
-            float main = Mathf.Sin(t * 2f * Mathf.PI * 5.2f), side = Mathf.Sin(t * 2f * Mathf.PI * 3.6f);
+            // Yerinde titreme: ≈24 Hz ve ≈19 Hz iki eksende (yönlü sarsıntıda ekseni ağırlıklı), genlik küçük.
             var ax = _shakeAxis;
-            bool horiz = ax.x > ax.y * 1.4f; // yönlü (roket) sarsıntıda ana eksen yatay
-            float dx = horiz ? main * ax.x : side * 0.5f * ax.x, dy = horiz ? side * 0.5f * ax.y : -main * Mathf.Max(ax.y, 0.85f);
+            float dx = Mathf.Sin(t * 2f * Mathf.PI * 24f) * ax.x, dy = Mathf.Sin(t * 2f * Mathf.PI * 19f + 1.3f) * ax.y;
             transform.localPosition = _shakeBase + new Vector3(dx * a, dy * a, 0f);
         }
 

@@ -88,7 +88,7 @@ namespace KatKat.View
         public void Cancel()
         {
             _plan.Clear();
-            foreach (var b in _beams) { Release(b.Core); Release(b.Glow); }
+            foreach (var b in _beams) { Release(b.Core); Release(b.Glow); Release(b.Fork); }
             _beams.Clear();
             foreach (var r in _rockets) { Release(r.Core); Release(r.Glow); Release(r.Sr); }
             _rockets.Clear();
@@ -334,13 +334,21 @@ namespace KatKat.View
 
         // ---- Altın Rulo (Rainbow Blast) ---------------------------------------------------------
 
+        // 2026-12-02 (kullanıcı: "Prizmanın saçtığı şey eskiden yıldırımdı. Yine yıldırım yapalım. Ve prizma üzerinden saçılsınlar
+        // prizmada parlasın. Yıldırıma uygun şekilde davransın"): kıvrımlı ışın yerine kırık çizgili yıldırım. Prizmanın içinden çıkar
+        // (prizma üstte), hızla hedefe uzanır, her ~45 ms'de yeniden kırılır ve parlaklığı titrer, ara ara yan çatal atar, hedef
+        // taş patlayana dek yanar, sonra hızla söner. Her yıldırım çıkışında prizma parlar.
+        private const int BoltSeg = 12, ForkSeg = 4;
         private sealed class Beam
         {
-            public LineRenderer Core, Glow;
-            public Vector3 From, To, Ctrl;
-            public float Age, Travel, Width, Wobble, Seed;
+            public LineRenderer Core, Glow, Fork;
+            public Vector3 From, To;
+            public float Age, Travel, Hold, Width, Flick = 1f;
             public Color Color;
-            public bool Arrived;
+            public bool Arrived, ForkOn;
+            public int Jit = -1, ForkAt;
+            public readonly Vector3[] Pts = new Vector3[BoltSeg + 1];
+            public readonly Vector3[] ForkPts = new Vector3[ForkSeg + 1];
         }
 
         /// <summary>
@@ -401,8 +409,12 @@ namespace KatKat.View
                 var t = targets[i];
                 At(Cfg.RainbowBeamStartMs(rank, n), () =>
                 {
-                    LaunchBeam(src, t.Pos, t.Color, c, rank);
-                    if (show != null) show.Kick = Mathf.Min(0.22f, show.Kick + 0.1f); // ışın fırlarken prizma tekmelenir
+                    float hold = Mathf.Max(60f, Cfg.RainbowPopMs(rank, n) - Cfg.RainbowBeamStartMs(rank, n) - c.BeamTravelMs);
+                    LaunchBeam(src, t.Pos, t.Color, c, rank, hold);
+                    if (show != null) show.Kick = Mathf.Min(0.22f, show.Kick + 0.1f); // yıldırım çıkarken prizma tekmelenir
+                    // Prizmanın üstünde kısa beyaz parlama (prizma "parlar"), arkasında taş renginde ışık.
+                    Emit(FxKit.Glow, true, Order + 13, src, Vector3.zero, 0.14f, Cell * 0.5f, Cell * 1.1f, new Color(1f, 1f, 1f, 0.55f), new Color(t.Color.r, t.Color.g, t.Color.b, 0f));
+                    Flash(src, t.Color, 1.6f, 0.18f, 0.8f);
                     var dir = (t.Pos - src).normalized; // ışının çıktığı kenarda küçük parıltı
                     Emit(FxKit.Star, true, Order + 10, src + dir * Cell * 0.5f, dir * Cell * 2.2f, 0.26f, Cell * 0.34f, Cell * 0.05f,
                         SpecialArt.Light(t.Color, 0.6f), new Color(t.Color.r, t.Color.g, t.Color.b, 0f), drag: 3f, rot: R(0f, 45f), rotVel: R(-200f, 200f));
@@ -448,41 +460,59 @@ namespace KatKat.View
             });
         }
 
-        private void LaunchBeam(Vector3 from, Vector3 to, Color col, BoosterFxConfig.RainbowSettings c, int rank)
+        private void LaunchBeam(Vector3 from, Vector3 to, Color col, BoosterFxConfig.RainbowSettings c, int rank, float hold)
         {
-            var d = to - from;
-            var perp = new Vector3(-d.y, d.x, 0f).normalized;
-            float side = rank % 2 == 0 ? 1f : -1f;
-            var ctrl = (from + to) * 0.5f + perp * side * d.magnitude * c.BeamCurve * R(0.6f, 1.1f);
             var b = new Beam
             {
-                Core = Line(false, Order + 1), Glow = Line(true, Order),
-                From = from, To = to, Ctrl = ctrl, Travel = c.BeamTravelMs, Width = Cell * c.BeamWidth, Wobble = Cell * c.BeamWobble,
-                Seed = R(0f, 10f), Color = col,
+                Core = Line(true, Order + 1), Glow = Line(true, Order), Fork = Line(true, Order + 1),
+                From = from, To = to, Travel = c.BeamTravelMs * 0.7f, Hold = hold, Width = Cell * c.BeamWidth, Color = col,
             };
             _beams.Add(b);
             if (rank % 3 == 0) PlaySound("roll-lightning", 3f + rank * 0.1f, c.Volume * 0.35f, c.MinSoundGapMs, 99);
         }
 
-        private Vector3 BeamPoint(Beam b, float u, float time)
+        /// <summary>Yıldırımı yeniden kırar: uçlar sabit, ara noktalar dik yönde rastgele (ortada en çok); yan çatal.</summary>
+        private void Rebolt(Beam b)
         {
-            float m = 1f - u;
-            var p = m * m * b.From + 2f * m * u * b.Ctrl + u * u * b.To;
             var d = b.To - b.From;
-            var perp = new Vector3(-d.y, d.x, 0f).normalized;
-            return p + perp * Mathf.Sin(u * 9f + time * 0.02f + b.Seed) * b.Wobble * Mathf.Sin(u * Mathf.PI);
+            float len = d.magnitude;
+            var n = len > 1e-5f ? new Vector3(-d.y, d.x, 0f) / len : Vector3.up;
+            float amp = Mathf.Min(Cell * 0.42f, len * 0.13f);
+            for (int i = 0; i <= BoltSeg; i++)
+            {
+                float t = i / (float)BoltSeg;
+                float off = i == 0 || i == BoltSeg ? 0f : R(-1f, 1f) * amp * Mathf.Sin(t * Mathf.PI);
+                b.Pts[i] = b.From + d * (t + (i == 0 || i == BoltSeg ? 0f : R(-0.02f, 0.02f))) + n * off;
+            }
+            b.Flick = R(0.55f, 1f);
+            b.ForkOn = len > Cell * 1.5f && UnityEngine.Random.value < 0.6f;
+            if (b.ForkOn)
+            {
+                b.ForkAt = UnityEngine.Random.Range(3, BoltSeg - 3);
+                float ang = R(25f, 45f) * (UnityEngine.Random.value < 0.5f ? 1f : -1f) * Mathf.Deg2Rad;
+                var dir = d / Mathf.Max(1e-5f, len);
+                dir = new Vector3(dir.x * Mathf.Cos(ang) - dir.y * Mathf.Sin(ang), dir.x * Mathf.Sin(ang) + dir.y * Mathf.Cos(ang), 0f);
+                float fl = len * R(0.18f, 0.3f);
+                var fn = new Vector3(-dir.y, dir.x, 0f);
+                var start = b.Pts[b.ForkAt];
+                for (int i = 0; i <= ForkSeg; i++)
+                {
+                    float t = i / (float)ForkSeg;
+                    b.ForkPts[i] = start + dir * fl * t + fn * (i == 0 ? 0f : R(-1f, 1f) * Cell * 0.16f);
+                }
+            }
         }
 
         private void TickBeams(float ms)
         {
-            const int S = 18;
             for (int i = _beams.Count - 1; i >= 0; i--)
             {
                 var b = _beams[i];
                 b.Age += ms;
-                float head = Mathf.Clamp01(b.Age / b.Travel);
-                head = EaseOutCubic(head);
-                float tail = Mathf.Clamp01((b.Age - b.Travel - 90f) / 140f);
+                float head = EaseOutCubic(Mathf.Clamp01(b.Age / b.Travel));
+                float tail = Mathf.Clamp01((b.Age - b.Travel - b.Hold) / 110f);
+                int j = Mathf.FloorToInt(b.Age / 45f);
+                if (j != b.Jit) { b.Jit = j; Rebolt(b); }
                 if (!b.Arrived && b.Age >= b.Travel)
                 {
                     b.Arrived = true;
@@ -490,30 +520,41 @@ namespace KatKat.View
                     Flash(b.To, b.Color, rc.BeamArriveFlash, 0.22f, 1f);
                     RingFx(b.To, b.Color, 0.2f, rc.BeamArriveFlash * 0.9f, 0.22f, 0.7f);
                 }
-                if (tail >= 1f) { Release(b.Core); Release(b.Glow); _beams.RemoveAt(i); continue; }
-                b.Core.positionCount = S + 1;
-                b.Glow.positionCount = S + 1;
-                for (int k = 0; k <= S; k++)
+                if (tail >= 1f) { Release(b.Core); Release(b.Glow); Release(b.Fork); _beams.RemoveAt(i); continue; }
+                // Görünen kısım: kaynaktan başın ulaştığı yere kadar (son nokta aradan).
+                float fh = head * BoltSeg;
+                int full = Mathf.Min(BoltSeg, Mathf.FloorToInt(fh));
+                int cnt = full + (full < BoltSeg ? 2 : 1);
+                b.Core.positionCount = cnt;
+                b.Glow.positionCount = cnt;
+                for (int k = 0; k <= full; k++) { b.Core.SetPosition(k, b.Pts[k]); b.Glow.SetPosition(k, b.Pts[k]); }
+                Vector3 tipPos = full < BoltSeg ? Vector3.Lerp(b.Pts[full], b.Pts[full + 1], fh - full) : b.Pts[BoltSeg];
+                if (full < BoltSeg) { b.Core.SetPosition(full + 1, tipPos); b.Glow.SetPosition(full + 1, tipPos); }
+                float fade = (1f - tail) * b.Flick;
+                var core = Color.Lerp(b.Color, Color.white, 0.7f);
+                b.Core.startColor = b.Core.endColor = new Color(core.r, core.g, core.b, fade);
+                var glow = Color.Lerp(b.Color, Color.white, 0.15f);
+                b.Glow.startColor = new Color(glow.r, glow.g, glow.b, 0.75f * fade);
+                b.Glow.endColor = new Color(glow.r, glow.g, glow.b, 0.55f * fade);
+                b.Core.widthMultiplier = b.Width * 0.45f;
+                b.Glow.widthMultiplier = b.Width * 2.2f * (0.8f + 0.4f * b.Flick);
+                // Yan çatal (titrer, ana yıldırım oraya ulaşmışsa).
+                bool fork = b.ForkOn && full > b.ForkAt;
+                b.Fork.positionCount = fork ? ForkSeg + 1 : 0;
+                if (fork)
                 {
-                    float u = Mathf.Lerp(tail, head, k / (float)S);
-                    var p = BeamPoint(b, u, b.Age);
-                    b.Core.SetPosition(k, p);
-                    b.Glow.SetPosition(k, p);
+                    for (int k = 0; k <= ForkSeg; k++) b.Fork.SetPosition(k, b.ForkPts[k]);
+                    b.Fork.startColor = new Color(core.r, core.g, core.b, 0.85f * fade);
+                    b.Fork.endColor = new Color(glow.r, glow.g, glow.b, 0f);
+                    b.Fork.widthMultiplier = b.Width * 0.5f;
                 }
-                float fade = 1f - tail;
-                // 2026-11-29: ışın seçilen rengin kendisi (eskiden %65 beyaza karışıp soluk görünüyordu); uçta hafif açık.
-                var inner = Color.Lerp(b.Color, Color.white, 0.2f);
-                var tip = Color.Lerp(b.Color, Color.white, 0.45f);
-                b.Core.startColor = new Color(inner.r, inner.g, inner.b, 0.95f * fade);
-                b.Core.endColor = new Color(tip.r, tip.g, tip.b, fade);
-                b.Glow.startColor = new Color(b.Color.r, b.Color.g, b.Color.b, 0.45f * fade);
-                b.Glow.endColor = new Color(b.Color.r, b.Color.g, b.Color.b, 0.8f * fade);
-                b.Core.widthMultiplier = b.Width;
-                b.Glow.widthMultiplier = b.Width * (BoosterFxConfig.Current.Rainbow.BeamGlowWidth / Mathf.Max(0.01f, BoosterFxConfig.Current.Rainbow.BeamWidth));
-                // Işın üzerinde ilerleyen enerji parçacığı.
-                if (!b.Arrived && UnityEngine.Random.value < ms * BoosterFxConfig.Current.Rainbow.BeamSparkRate * Cfg.ParticleK)
-                    Emit(FxKit.Dot, true, Order + 3, BeamPoint(b, head, b.Age), Vector3.zero, 0.18f, Cell * 0.14f, Cell * 0.03f,
-                        SpecialArt.Light(b.Color, 0.5f), new Color(b.Color.r, b.Color.g, b.Color.b, 0f));
+                // Baştaki kıvılcım (uzanırken) ve hedefte yanarken ara ara çıtırtı.
+                if (UnityEngine.Random.value < ms * BoosterFxConfig.Current.Rainbow.BeamSparkRate * Cfg.ParticleK * (b.Arrived ? 0.5f : 1f))
+                {
+                    float a = R(0f, Mathf.PI * 2f);
+                    Emit(FxKit.Dot, true, Order + 3, tipPos, new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f) * Cell * R(1.5f, 3f), 0.2f, Cell * 0.12f, Cell * 0.03f,
+                        SpecialArt.Light(b.Color, 0.6f), new Color(b.Color.r, b.Color.g, b.Color.b, 0f), drag: 3f, stretch: 0.15f / Mathf.Max(0.01f, Cell));
+                }
             }
         }
 

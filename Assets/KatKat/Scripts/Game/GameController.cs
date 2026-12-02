@@ -771,9 +771,9 @@ namespace KatKat.Game
                     if (wave.Kind == WaveKind.Tap && wave.Index == 0)
                     {
                         int n = r.TappedGroup.Count;
-                        _board.TrayBurst(wave, n >= 6 ? 3 : n >= 5 ? 2 : n >= 2 ? 1 : 0); // 2026-11-20: ikili grupta da ("daha fazla olsun")
+                        _board.TrayBurst(wave, n >= 6 ? 3 : n >= 5 ? 2 : n >= 2 ? 1 : 0, n); // 2026-11-20: ikili grupta da ("daha fazla olsun")
                     }
-                    else if (moment) _board.TrayBurst(wave, 3);
+                    else if (moment) _board.TrayBurst(wave, 3, Mathf.Min(12, wave.Cells.Count));
                     // 2026-11-22: dalga başında ayrıca patlama/övgü sesi yok (eski "combo-blast" kalktı); taş sesi dokunuşta bir kez,
                     // varışta taş sayısınca. V17 yoksa eski davranış.
                     if (moment) _chainSounded = true;
