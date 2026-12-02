@@ -24,7 +24,7 @@ namespace KatKat.UI
         public const int Layer = 30;
         public const float LaneW = 1.45f;
         public const int MaxBonus = 7;
-        private const float LandA = 26f, BridgeEnd = 64f, End = 90f;
+        private const float LandA = 34f, BridgeEnd = 100f, End = 140f; // 2026-12-02: yol ≈1,55 kat uzadı
         private const float JumpV = 8.6f, Gravity = 22f;
 
         /// <summary>Yakalama: zamanı dışarıdan ilerlet (<see cref="Step"/>).</summary>
@@ -43,7 +43,7 @@ namespace KatKat.UI
         private Transform _world, _runner, _model, _hips;
         private Camera _cam;
         private Light _light;
-        private AnimationClip _walk, _victory, _wave;
+        private AnimationClip _walk, _run, _victory, _wave;
         private Material _base;
         private readonly Dictionary<Color, Material> _mats = new Dictionary<Color, Material>();
         private readonly List<UnityEngine.Object> _owned = new List<UnityEngine.Object>();
@@ -96,7 +96,7 @@ namespace KatKat.UI
             RenderSettings.fogStartDistance = 28f;
             RenderSettings.fogEndDistance = 95f;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.62f, 0.64f, 0.7f);
+            RenderSettings.ambientLight = new Color(0.5f, 0.52f, 0.58f);
 
             var camGo = new GameObject("RunCam");
             camGo.transform.SetParent(_world, false);
@@ -115,7 +115,7 @@ namespace KatKat.UI
             lightGo.transform.rotation = Quaternion.Euler(48f, -35f, 0f);
             _light = lightGo.AddComponent<Light>();
             _light.type = LightType.Directional;
-            _light.intensity = 1.05f;
+            _light.intensity = 0.9f;
             _light.color = new Color(1f, 0.96f, 0.88f);
             _light.shadows = LightShadows.None;
             _light.cullingMask = 1 << Layer;
@@ -173,16 +173,16 @@ namespace KatKat.UI
             switch (id)
             {
                 case "coast":
-                    return new Pal { Kind = id, Sky = new Color(0.62f, 0.84f, 0.96f), Land = new Color(0.93f, 0.84f, 0.62f), Side = new Color(0.74f, 0.6f, 0.42f),
-                        Path = new Color(0.86f, 0.82f, 0.74f), Water = new Color(0.18f, 0.62f, 0.78f), Wood = new Color(0.62f, 0.44f, 0.27f), Wood2 = new Color(0.52f, 0.36f, 0.21f),
+                    return new Pal { Kind = id, Sky = new Color(0.62f, 0.84f, 0.96f), Land = new Color(0.86f, 0.74f, 0.5f), Side = new Color(0.66f, 0.5f, 0.34f),
+                        Path = new Color(0.66f, 0.5f, 0.34f), Water = new Color(0.18f, 0.62f, 0.78f), Wood = new Color(0.62f, 0.44f, 0.27f), Wood2 = new Color(0.52f, 0.36f, 0.21f),
                         Leaf = new Color(0.27f, 0.62f, 0.3f), Leaf2 = new Color(0.35f, 0.72f, 0.33f), Trunk = new Color(0.55f, 0.4f, 0.26f), Rock = new Color(0.66f, 0.64f, 0.6f) };
                 case "desert":
-                    return new Pal { Kind = id, Sky = new Color(0.98f, 0.84f, 0.64f), Land = new Color(0.92f, 0.72f, 0.45f), Side = new Color(0.72f, 0.5f, 0.3f),
-                        Path = new Color(0.85f, 0.64f, 0.42f), Water = new Color(0.2f, 0.55f, 0.66f), Wood = new Color(0.8f, 0.68f, 0.52f), Wood2 = new Color(0.7f, 0.58f, 0.44f),
+                    return new Pal { Kind = id, Sky = new Color(0.98f, 0.84f, 0.64f), Land = new Color(0.86f, 0.64f, 0.4f), Side = new Color(0.66f, 0.44f, 0.26f),
+                        Path = new Color(0.62f, 0.42f, 0.26f), Water = new Color(0.2f, 0.55f, 0.66f), Wood = new Color(0.8f, 0.68f, 0.52f), Wood2 = new Color(0.7f, 0.58f, 0.44f),
                         Leaf = new Color(0.36f, 0.6f, 0.3f), Leaf2 = new Color(0.44f, 0.68f, 0.34f), Trunk = new Color(0.55f, 0.4f, 0.26f), Rock = new Color(0.74f, 0.46f, 0.32f) };
                 default:
                     return new Pal { Kind = "garden", Sky = new Color(0.7f, 0.88f, 0.98f), Land = new Color(0.45f, 0.72f, 0.33f), Side = new Color(0.52f, 0.36f, 0.22f),
-                        Path = new Color(0.86f, 0.75f, 0.55f), Water = new Color(0.25f, 0.56f, 0.82f), Wood = new Color(0.6f, 0.4f, 0.24f), Wood2 = new Color(0.5f, 0.33f, 0.19f),
+                        Path = new Color(0.66f, 0.52f, 0.36f), Water = new Color(0.25f, 0.56f, 0.82f), Wood = new Color(0.6f, 0.4f, 0.24f), Wood2 = new Color(0.5f, 0.33f, 0.19f),
                         Leaf = new Color(0.25f, 0.58f, 0.26f), Leaf2 = new Color(0.36f, 0.7f, 0.3f), Trunk = new Color(0.45f, 0.31f, 0.2f), Rock = new Color(0.62f, 0.62f, 0.6f) };
             }
         }
@@ -248,13 +248,13 @@ namespace KatKat.UI
             // Uzakta tepeler (sisle yumuşar).
             for (int i = 0; i < 14; i++)
             {
-                float hx = R(-90f, 90f), hz = R(140f, 210f), hs = R(18f, 40f);
+                float hx = R(-90f, 90f), hz = R(End + 50f, End + 120f), hs = R(18f, 40f);
                 Prim(PrimitiveType.Sphere, "Hill", new Vector3(hx, -hs * 0.45f, hz), new Vector3(hs * 1.6f, hs, hs * 1.2f), Color.Lerp(p.Land, p.Sky, 0.25f));
             }
             // Bulutlar.
-            for (int i = 0; i < 12; i++)
+            for (int i = 0; i < 18; i++)
             {
-                var c = new Vector3(R(-60f, 60f), R(16f, 30f), R(70f, 180f));
+                var c = new Vector3(R(-60f, 60f), R(16f, 30f), R(60f, End + 60f));
                 float cs = R(4f, 9f);
                 for (int j = 0; j < 3; j++)
                     Prim(PrimitiveType.Sphere, "Cloud", c + new Vector3((j - 1) * cs * 0.7f, j == 1 ? cs * 0.25f : 0f, 0f), new Vector3(cs * 1.3f, cs * 0.75f, cs), Color.Lerp(Color.white, p.Sky, 0.12f));
@@ -273,6 +273,14 @@ namespace KatKat.UI
             float len = z1 - z0, mid = (z0 + z1) * 0.5f;
             Box("Ground", new Vector3(0f, -0.9f, mid), new Vector3(60f, 1.8f, len), p.Land);
             Box("Path", new Vector3(0f, 0.004f, mid), new Vector3(LaneW * 3f + 0.7f, 0.02f, len), p.Path);
+            // Yol okunur olsun: kenar bordürü, şerit çizgileri, 2 birimde bir koyu taş bant (hız hissi).
+            foreach (float s in new[] { -1f, 1f })
+            {
+                Box("Curb", new Vector3(s * (LaneW * 1.5f + 0.45f), 0.06f, mid), new Vector3(0.22f, 0.12f, len), p.Side);
+                Box("LaneLine", new Vector3(s * LaneW * 0.5f, 0.012f, mid), new Vector3(0.07f, 0.01f, len), Color.Lerp(p.Path, p.Land, 0.6f));
+            }
+            for (float z = z0 + 0.5f; z < z1 - 0.5f; z += 2f)
+                Box("PathBand", new Vector3(0f, 0.01f, z), new Vector3(LaneW * 3f + 0.7f, 0.01f, 0.9f), Color.Lerp(p.Path, Color.black, 0.1f));
             // Köprüye bakan yar (toprak yüz) ve kıyı çimeni.
             float edge = before ? z1 : z0;
             Box("Cliff", new Vector3(0f, -0.95f, edge + (before ? -0.25f : 0.25f)), new Vector3(60.2f, 1.7f, 0.6f), p.Side);
@@ -362,6 +370,7 @@ namespace KatKat.UI
                 // Poz verilmiş boy ≈ 0,99 → 1,7 birim.
                 _model.localScale = Vector3.one * 1.72f;
                 _walk = Clip("Walk");
+                _run = Clip("Run");
                 _victory = Clip("Victory");
                 _wave = Clip("Wave");
             }
@@ -735,8 +744,9 @@ namespace KatKat.UI
                 _y += _vy * dt;
                 if (_y <= 0f) { _y = 0f; _vy = 0f; }
             }
-            if (_y > 0.01f) Pose(_walk, _walk != null ? _walk.length * 0.12f : 0f);
-            else { _animT += dt * (_speed / 4.4f); Pose(_walk, _animT); }
+            var rc = _run != null ? _run : _walk;
+            if (_y > 0.01f) Pose(rc, rc != null ? rc.length * 0.12f : 0f);
+            else { _animT += dt * (_speed / (_run != null ? 7.5f : 4.4f)); Pose(rc, _animT); }
             // Çarpışma.
             foreach (var o in _obs)
             {
