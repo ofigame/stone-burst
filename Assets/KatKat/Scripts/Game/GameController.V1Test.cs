@@ -26,7 +26,7 @@ namespace KatKat.Game
         public bool InV1Test => _v1Test;
 
         /// <summary>Test setinin i. bölümü: 0 → Lab/lab_01, diğerleri ana bölüm verisi (kimlik aynı: torba dizisi kimliğe bağlı).</summary>
-        private static string V1Path(int i) => i == 0 ? "Lab/lab_01" : i == TearSlot ? "Lab/tear_test" : i == RunSlot ? $"Levels/level_{RunFirstIndex + 1:000}" : $"Levels/level_{i + 1:000}";
+        private static string V1Path(int i) => i == 0 ? "Lab/lab_01" : i == TearSlot ? "Lab/tear_test" : i == RunSlot ? $"Levels/level_{RunFirstIndex + 1:000}" : i == RivalSlot ? $"Levels/level_{RivalFirstIndex + 1:000}" : $"Levels/level_{i + 1:000}";
 
         private LevelData V1Level(int i)
         {
@@ -36,6 +36,7 @@ namespace KatKat.Game
             try { d = LevelParser.Parse(asset.text, asset.name); }
             catch (System.FormatException e) { Debug.LogError("[KatKat] Test bölümü okunamadı: " + e.Message); return null; }
             if (i == RunSlot) { d.TrialType = "run"; d.Title = Loc.T("run.title"); } // 2026-12-02 köprü koşusu
+            else if (i == RivalSlot) { d.TrialType = "rival"; d.Title = Loc.T("rival.title"); } // 2026-12-03 rakip yarışı
             else if (i == TearSlot) { d.TrialType = "tear"; d.Title = Loc.T("tear.title"); } // 2026-12-02 yırtık hücre testi (5×6 tahta: büyük taşlar)
             else if (i > 0) { d.TrialType = "v1"; d.Title = Loc.F("v1.slot", i + 1); }
             return d;
@@ -45,6 +46,7 @@ namespace KatKat.Game
         public void StartV1(int i)
         {
             if (i == RunSlot) { _trialIndex = i; RunStart(RunFirstIndex); return; } // 2026-12-02 köprü koşusu
+            if (i == RivalSlot) { RivalPlay(RivalFirstIndex); return; } // 2026-12-03 rakip yarışı
             var d = _pilots[i] ?? (_pilots[i] = V1Level(i));
             if (d == null) { ShowContentError(Loc.T("err.notfound")); return; }
             _trialIndex = i;
@@ -64,6 +66,7 @@ namespace KatKat.Game
             _v1Test = _v1Pending;
             _v1Pending = false;
             RunPrepare();
+            RivalPrepare();
             if (_v1Test) { TourIgnoreSaved = true; _v1TourIgnore = true; }
             else if (_v1TourIgnore) { TourIgnoreSaved = false; _v1TourIgnore = false; }
         }
@@ -76,6 +79,7 @@ namespace KatKat.Game
             if (_silentWin) return;
             _sound.PlayReward();
             Haptics.Medium();
+            if (_rivalOn) { RivalWon(); return; } // 2026-12-03 rakip yarışı
             if (_runTest) { RunWon(); return; } // köprü koşusu: sıradaki bölüm ya da yeni köprü
             int slot = _v1Slot;
             bool hasNext = slot + 1 < PilotCount;

@@ -430,10 +430,12 @@ namespace KatKat.Game
             ShapesPrepare(); // 2026-12-02 iki katlı şekil testi: kare yuva, sarmaşık yerine şekil
             TearPrepare(); // 2026-12-02 yırtık hücre testi (Test listesi 11)
             TankPrepare(); // 2026-12-01 tank prototipi: tahtanın üstünde yer
+            RivalReserve(); // 2026-12-03 rakip yarışı şeridi (Test listesi 13)
             _board.Build(_session.State, _hud.BoardWorldRect(_cam));
             TankBegin();
             ShapesBegin(); // 2026-12-02 iki katlı şekil testi (yalnız -shapetest)
             TearBegin();
+            RivalBegin(); // 2026-12-03 rakip yarışı
             _board.WarmBlast(WarmColors()); // 2026-11-27 açılıştaki ilk hamle takılmasın
             if (_session.State.Bucket != null) _hud.AdvanceBucket(0f); // 2026-11-26: torba yeni tahtaya ilk karede oturur
             ConceptHud(); // konsept pilotu (tehditsiz bölümde gizler)
@@ -1346,6 +1348,7 @@ namespace KatKat.Game
             if (_tank) TankBegin(); // 2026-12-01 tank prototipi
             if (_shapeOn) ShapesBegin(); // 2026-12-02 iki katlı şekil testi
             if (_tearOn) TearBegin(); // 2026-12-02 yırtık hücre testi
+            RivalRestart(); // 2026-12-03 rakip yarışı
             ResyncAll();
         }
 

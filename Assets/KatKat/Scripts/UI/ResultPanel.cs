@@ -744,7 +744,8 @@ namespace KatKat.UI
             {
                 // ui3 footer ZPE: kartın 24 altında, 64 yükseklik; petrol yeşili, pirinç kenar.
                 var f3 = Ui3.Surface("ZpeBadge", _card, 32f, Ui3.TealTop, Ui3.TealBottom, 64f, 3f, Ui3.Brass);
-                UiFactory.Place(f3.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, -56f), new Vector2(300f, 64f));
+                // Uzun metin (2026-12-03 rakip yarışı: sıra + ödül) kapsülü genişletir; kısa ZPE metni 300 kalır.
+                UiFactory.Place(f3.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, -56f), new Vector2(Mathf.Clamp(text.Length * 15f + 40f, 300f, 640f), 64f));
                 var ft = UiFactory.Text("Text", f3.transform, text, 30, Ui3.OnTeal);
                 ft.raycastTarget = false;
                 UiFactory.Stretch(ft.rectTransform, 16, 16, 2, 4);

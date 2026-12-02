@@ -24,7 +24,7 @@ namespace KatKat.Game
         // 2026-11-21 (kullanıcı: "10 test bölümde son istediğim özelliklerin tamamını test edebileceğim 10 bölüm olsun ve başka bir şey
         // olmasın. Eski testler kalmasın yani en son hali olacak hep"): Test Bölümleri = yalnız Resources/Lab (LabLevels üretir).
         public const int LabCount = 10, OldPilotCount = 12;
-        public const int PilotCount = LabCount + 2; // 2026-12-02: 11. yırtık hücre testi, 12. köprü koşusu
+        public const int PilotCount = LabCount + 3; // 2026-12-02: 11. yırtık hücre testi, 12. köprü koşusu; 2026-12-03: 13. rakip yarışı
         private readonly LevelData[] _pilots = new LevelData[PilotCount];
         private bool _pilot;
         public bool InPilot => _pilot;

@@ -84,6 +84,7 @@ switch ($Command) {
     'capture-shapes'  { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureShapes.RunBatch') 'capture-shapes' } # 2026-12-02 iki katlı şekil testi
     'capture-v1'      { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureV1Test.RunBatch') 'capture-v1' } # 2026-12-02 ilk sürüm paketi testi
     'capture-tear'    { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureTear.RunBatch') 'capture-tear' } # 2026-12-02 yırtık hücre testi
+    'capture-rival'   { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureRival.RunBatch') 'capture-rival' } # 2026-12-03 rakip yarışı testi
     'capture-v11'     { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureV11.Run') 'capture-v11' }
     'capture-v12'     { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureV12.Run') 'capture-v12' }
     'capture-v13-pages' { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureV13Pages.Run') 'capture-v13-pages' }

@@ -1640,6 +1640,7 @@ namespace KatKat.UI
             TickSkills(Time.unscaledDeltaTime);
             TickVeil(Time.unscaledDeltaTime);
             TickScore(Time.unscaledDeltaTime);
+            TickScoreMarker(Time.unscaledDeltaTime); // 2026-12-03 rakip yarışı testi
             TickPraise(Time.unscaledDeltaTime);
             TickHintMark();
             TickVr2PanelWidth();
