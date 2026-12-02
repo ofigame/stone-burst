@@ -18,30 +18,17 @@ namespace KatKat.Tests
             Assert.AreEqual(5, EarlyHelp.FreeMoves);
         }
 
+        /// <summary>2026-12-02 (kullanıcı: "Son yaptığımız hatırlatıcıları kaldıralım"): otomatik ipucu ve koçluk kapalı.</summary>
         [Test]
-        public void AutoHint_OnlyMainLevels1To20_After8Seconds()
+        public void AutoHint_And_Coach_Off()
         {
-            Assert.IsTrue(EarlyHelp.AutoHintOn(true, 1));
-            Assert.IsTrue(EarlyHelp.AutoHintOn(true, 20));
-            Assert.IsFalse(EarlyHelp.AutoHintOn(true, 21));
-            Assert.IsFalse(EarlyHelp.AutoHintOn(false, 3));
-            Assert.AreEqual(8f, EarlyHelp.AutoHintDelay);
-        }
-
-        /// <summary>2026-12-01 koçluk: 4–10 ilk 3 hamle hemen + özel taş zorunlu, 11–15 ilk hamle, 11–20 yalnız uyarı.</summary>
-        [Test]
-        public void Coach_Ranges()
-        {
-            for (int n = 1; n <= 3; n++) { Assert.AreEqual(0, EarlyHelp.CoachLeadMoves(n)); Assert.IsFalse(EarlyHelp.CoachForceSpecial(n)); Assert.IsFalse(EarlyHelp.InCoachRange(n)); }
-            for (int n = 4; n <= 10; n++) Assert.AreEqual(3, EarlyHelp.CoachLeadMoves(n));
-            // 2026-12-02: zorunlu kullanım yalnız 4. bölüm; 5–20 hatırlatma.
-            Assert.IsTrue(EarlyHelp.CoachForceSpecial(4)); Assert.IsFalse(EarlyHelp.CoachNudgeSpecial(4));
-            for (int n = 5; n <= 10; n++) { Assert.IsFalse(EarlyHelp.CoachForceSpecial(n)); Assert.IsTrue(EarlyHelp.CoachNudgeSpecial(n)); }
-            for (int n = 11; n <= 15; n++) Assert.AreEqual(1, EarlyHelp.CoachLeadMoves(n));
-            for (int n = 16; n <= 25; n++) Assert.AreEqual(0, EarlyHelp.CoachLeadMoves(n));
-            for (int n = 11; n <= 20; n++) { Assert.IsFalse(EarlyHelp.CoachForceSpecial(n)); Assert.IsTrue(EarlyHelp.CoachNudgeSpecial(n)); }
-            Assert.IsFalse(EarlyHelp.CoachNudgeSpecial(21));
-            Assert.IsFalse(EarlyHelp.InCoachRange(21));
+            for (int n = 1; n <= 30; n++)
+            {
+                Assert.IsFalse(EarlyHelp.AutoHintOn(true, n));
+                Assert.AreEqual(0, EarlyHelp.CoachLeadMoves(n));
+                Assert.IsFalse(EarlyHelp.CoachForceSpecial(n));
+                Assert.IsFalse(EarlyHelp.CoachNudgeSpecial(n));
+            }
         }
 
         [Test]

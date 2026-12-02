@@ -99,7 +99,7 @@ namespace KatKat.Tests
 
             // 2026-11-21: Test Bölümleri yalnız en son 10 yeni bölüm (Resources/Lab).
             _gc.ShowPilots();
-            _gc.StartTrial(1); // 2026-12-02: Test listesi = ilk sürüm seti; 2. test ana 2. bölüm (su)
+            _gc.StartTrial(1); // 2026-12-02: Test listesi = ilk sürüm seti; 2. test ana 2. bölüm
             yield return null;
             Assert.IsTrue(_gc.InPilot);
             Assert.AreEqual("level_002", _gc.CurrentLevel.Id);
@@ -179,10 +179,10 @@ namespace KatKat.Tests
         {
             Vr1Proto.Override = true;
             _gc.ShowPilots();
-            _gc.StartTrial(1); // 2026-12-02: Test listesi = ilk sürüm seti; 2. test ana 2. bölüm (su)
+            _gc.StartLevel(18); // 2026-12-02: ilk 10da su yok; ilk su bölümü 19
             yield return null;
             _gc.Hud.HideRuleCard(false);
-            Assert.AreEqual("level_002", _gc.CurrentLevel.Id);
+            Assert.AreEqual("level_019", _gc.CurrentLevel.Id);
             Assert.IsTrue(_gc.WaterLevel, "test bölümü sulu");
             Assert.AreEqual(0, _gc.Board.WaterShown, "tepsi boş başlar");
             Assert.IsTrue(_gc.TimedActive, "su bölümü süreli (2026-11-25)");

@@ -174,6 +174,7 @@ namespace KatKat.EditorTools
             int notch = n < 40 ? 0 : (idx * 5 + 1) % 6;
             int w = idx % 4 == 3 ? 7 : 8, h = idx % 3 == 1 ? 8 : 9;
             if (n <= 100) { w = 6; h = 8; } // 2026-12-02 küçük tahta (1–100): iri taşlar
+            if (n == 15) h = 7; // 2026-12-02 (kullanıcı: "ilk seviye su ve torba bölümlerinde de tahta küçük taşlar büyük olsun")
             int pat = n < 40 ? 0 : (idx * 7 + 2) % 7;
             float cx = (w - 1) * 0.5f;
             Func<int, int, bool> hole = (x, y) => false;
@@ -188,7 +189,7 @@ namespace KatKat.EditorTools
             }
             return new Spec
             {
-                Title = "level_" + n, Seed = n * 7919, W = w, H = h, NotchKind = notch, MinL = n < 100 ? 3 : 4, MaxL = 4, Colors = colors,
+                Title = "level_" + n, Seed = n * 7919, W = w, H = h, NotchKind = notch, MinL = n == 15 ? 2 : n < 100 ? 3 : 4, MaxL = n == 15 ? 3 : 4, Colors = colors,
                 Timed = 300, Orders = bagColors * 2 + (n > 300 ? 1 : 0), BucketColors = bagColors,
                 TargetMin = tmin, TargetMax = Math.Max(tmin, tmax), Copy = Mathf.Lerp(0.3f, 0.2f, t), Pace = Mathf.Lerp(3.0f, 2.1f, t),
                 Refill = (int)Mathf.Lerp(16f, 32f, t), Catalog = true, Palette = open.ToArray(), Hole = hole,
@@ -197,6 +198,16 @@ namespace KatKat.EditorTools
 
         /// <summary>Katalog torba/su üretiminin üst sınırı (2026-12-02: yalnız ilk 100 yeniden üretilir).</summary>
         public static int CatalogMax = 1000;
+        /// <summary>Alt sınır (2026-12-02: yalnız ilk torba 15 ve ilk su 19 yeniden üretilir).</summary>
+        public static int CatalogMin = 0;
+
+        /// <summary>2026-12-02: ilk torba (15) ve ilk su (19) bölümü küçük tahtayla (batch).</summary>
+        public static void BuildFirstFeatureLevels()
+        {
+            CatalogMin = 15; CatalogMax = 19;
+            try { BuildCatalogBags(); BuildCatalogWater(); }
+            finally { CatalogMin = 0; CatalogMax = 1000; }
+        }
 
         /// <summary>2026-12-02: ilk 100 bölümdeki torba ve su bölümleri küçük tahtayla (batch).</summary>
         public static void BuildCatalogFirst100()
@@ -214,6 +225,7 @@ namespace KatKat.EditorTools
             int made = 0;
             for (int n = 15; n <= CatalogMax; n += 8)
             {
+                if (n < CatalogMin) continue;
                 var sp = CatalogSpec(n);
                 string id = $"level_{n:000}";
                 string json = BucketLevel(sp, id, out var d, out var v, out var orders);
@@ -224,7 +236,7 @@ namespace KatKat.EditorTools
             }
             // Eski süreli bölümler (41'den 15'te bir) torba dizisinde değilse süresiz olur (kendi hamle sınırıyla).
             int untimed = 0;
-            for (int n = 4; n <= CatalogMax; n++) // 2026-12-02: yalnız üretilen aralık; 1–3 elle tasarlanmış (2 su, 3 torba süreli kalır)
+            for (int n = Math.Max(4, CatalogMin); n <= CatalogMax; n++) // 2026-12-02: yalnız üretilen aralık; 1–3 elle tasarlanmış (2 su, 3 torba süreli kalır)
             {
                 if (IsCatalogBag(n)) continue;
                 string path = Path.Combine(Dir, $"level_{n:000}.json");
@@ -258,6 +270,7 @@ namespace KatKat.EditorTools
             int colors = Math.Min(open.Count, n < 150 || idx % 2 == 1 ? 3 : 4); // 4 renk iki bölümde bir
             int w = 8, h = idx % 3 == 1 ? 8 : 9;
             if (n <= 100) { w = 6; h = 8; } // 2026-12-02 küçük tahta (1–100): iri taşlar
+            if (n == 19) h = 7; // 2026-12-02: ilk su bölümü daha az taş
             // Yan boşluklar kova oyuğuna değmez (alt satırlara inmez).
             Func<int, int, bool> hole = (x, y) => false;
             switch (n < 60 ? 0 : (idx * 5 + 2) % 4)
@@ -288,6 +301,7 @@ namespace KatKat.EditorTools
             int made = 0;
             for (int n = 19; n <= CatalogMax; n += 8)
             {
+                if (n < CatalogMin) continue;
                 string id = $"level_{n:000}";
                 string json = null, text = null;
                 // Kazanılabilir tahta bulunamazsa yeni tohum; sonra örtüsüz, en son bir renk eksik (zorluk hafifçe düşer).

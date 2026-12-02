@@ -16,6 +16,8 @@ namespace KatKat.Game
     {
         /// <summary>Boşta ipucunun belirmesi için hareketsiz süre (sn).</summary>
         public const float IdleHintDelay = 5f;
+        /// <summary>2026-12-02: boşta kendiliğinden ipucu kapalı; testler açabilir.</summary>
+        public static bool IdleHintEnabled = false;
 
         private bool _swapPending;
         private int _swapX, _swapY;
@@ -130,6 +132,9 @@ namespace KatKat.Game
         private void IdleHintStep(float dt, bool input)
         {
             if (_session != null && CoachSlotHintStep(dt)) return; // 2026-12-01: seçili tepsi yuvasının en iyi hedefi
+            // 2026-12-02 (kullanıcı: "hatırlatıcıları kaldıralım hem mantıksız öneriler veriyor hemde zevksiz oluyor"): boşta
+            // kendiliğinden grup gösterimi yok (ücretli ipucu düğmesi aynı). Yeniden açmak için IdleHintEnabled = true.
+            if (!IdleHintEnabled) { ResetIdleHint(); return; }
             bool auto = AutoHintMode; // 2026-11-30: 1–20. bölümde 8 sn, planlayıcının grubu, ışıltılı (GameController.EarlyHelp)
             bool calm = !input && CurrentPhase == Phase.Idle && _session != null && _session.State.Status == GameStatus.Idle
                 && !_hud.PanelOpen && !_menu.IsOpen && !_tourOn && _boosterMode == null && !_paintMode && _traySlot < 0

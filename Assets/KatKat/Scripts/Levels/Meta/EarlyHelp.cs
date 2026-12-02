@@ -30,7 +30,9 @@ namespace KatKat.Meta
         public static bool CanOfferFreeMoves(bool mainLevel, int levelNumber, bool outOfMoves, bool usedThisAttempt) =>
             mainLevel && outOfMoves && !usedThisAttempt && InEarlyRange(levelNumber);
 
-        public static bool AutoHintOn(bool mainLevel, int levelNumber) => mainLevel && InEarlyRange(levelNumber);
+        // 2026-12-02 (kullanıcı: "Son yaptığımız hatırlatıcıları kaldıralım hem mantıksız öneriler veriyor hemde zevksiz oluyor"):
+        // otomatik ipucu, ilk hamle hatırlatması, zorunlu/hatırlatmalı özel taş kullanımı kapalı. Ücretli ipucu düğmesi aynı.
+        public static bool AutoHintOn(bool mainLevel, int levelNumber) => false;
 
         // ---- Koçluk (2026-12-01, kullanıcı: "3. bölümden sonra doğru hamle hatırlatmaları yapalım … 10uncu bölümden sonra bunları
         // daha çok oyuncunun kontrolünde yaptıralım"; 1–3 öğretici turlu) --------------------------------------------------------
@@ -46,14 +48,14 @@ namespace KatKat.Meta
         public static bool InCoachRange(int levelNumber) => levelNumber >= CoachFirst && levelNumber <= LastLevel;
 
         /// <summary>Hatırlatmanın hemen (planlayıcının grubu) gösterildiği ilk hamle sayısı: 4–10 üç, 11–15 bir, sonra yok.</summary>
-        public static int CoachLeadMoves(int levelNumber) => levelNumber < CoachFirst ? 0 : levelNumber <= 10 ? 3 : levelNumber <= 15 ? 1 : 0;
+        public static int CoachLeadMoves(int levelNumber) => 0; // 2026-12-02 kaldırıldı (eski: 4–10 üç, 11–15 bir)
 
         /// <summary>2026-12-02 (kullanıcı: "4. bölüm şimdiki gibi olsun, diğer bölümlerde zorunluluğu kaldıralım, kazanılınca hatırlatalım"):
         /// yalnız 4. bölümde kazanılan roket/Prizma hemen kullandırılır (yuva ve hedef gösterilir, başka girdi yok).</summary>
-        public static bool CoachForceSpecial(int levelNumber) => levelNumber == CoachFirst;
+        public static bool CoachForceSpecial(int levelNumber) => false; // 2026-12-02 kaldırıldı (eski: 4. bölüm)
 
         /// <summary>5–20: kazanınca yalnız uyarı ve tepsi nabzı; tepsideki taşa dokununca hedef taş gösterilir (oyuncunun kontrolünde).</summary>
-        public static bool CoachNudgeSpecial(int levelNumber) => levelNumber > CoachFirst && levelNumber <= LastLevel;
+        public static bool CoachNudgeSpecial(int levelNumber) => false; // 2026-12-02 kaldırıldı (eski: 5–20)
 
         // ---- Ödül sandığı -------------------------------------------------------------------------------------------
 

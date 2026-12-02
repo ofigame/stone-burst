@@ -128,12 +128,12 @@ namespace KatKat.Tests
             // 2026-11-26 (kullanıcı: "Test bölümlerde 10 adet tüm özellikleri içeren ve bu son istediğimide içeren testler yap"):
             // 10 test bölümünün hepsi geçerli ve açılışta tahtada özel taş taşır; 1. bölüm su bölümü (kova oyuğu altta).
             // 2026-12-02: Test listesi artık ilk sürüm seti (lab_01 yeni 1. bölüm, V1TestLevelTests sınar); eski lab_02–10 dosyaları
-            // diskte kalır ve geçerli olmalı. Su denetimi ana 2. bölümde (testin 2. slotu).
+            // diskte kalır ve geçerli olmalı. Su denetimi ilk su bölümünde (2026-12-02: 2. bölüm normal; ilk su 19).
             var dir = Path.Combine(Path.GetDirectoryName(ProductionLevelTests.LevelsDir()), "Lab");
             for (int i = 1; i <= 10; i++)
             {
                 var d = i == 1
-                    ? LevelParser.Parse(File.ReadAllText(Path.Combine(ProductionLevelTests.LevelsDir(), "level_002.json")), "level_002")
+                    ? LevelParser.Parse(File.ReadAllText(Path.Combine(ProductionLevelTests.LevelsDir(), "level_019.json")), "level_019")
                     : LevelParser.Parse(File.ReadAllText(Path.Combine(dir, $"lab_{i:00}.json")), "lab");
                 Assert.IsEmpty(LevelValidator.ValidateStatic(d, LevelValidator.ScopeFor(d)), d.Id);
                 var s0 = LevelLoader.ToState(d);

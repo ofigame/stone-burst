@@ -40,7 +40,46 @@ namespace KatKat.Game
         private bool _guideTimed, _guideEndShown;
 
         /// <summary>Süreli bölümde sayaç durur: yönlendirme, bilgi adımı ya da zorunlu özel taş kullanımı sürerken.</summary>
-        private bool TourHoldsTimer => _tourOn && (Guiding || _tourInfoShowing || _coachUse != null);
+        private bool TourHoldsTimer => _tourOn && (Guiding || _tourInfoShowing || _coachUse != null || _featureSendShowing);
+
+        /// <summary>2026-12-02 (kullanıcı: "sonradan gelen yenilikler öğreticiyle tek seferlik öğretsin tüm bölümü oynatmasın. örneğin
+        /// su bölümünde direkt sulu taşı öğretsin kovayı göndermeyi öğretsin. torba bölümündede aynı şekilde"): ilk su/torba bölümünde
+        /// başta bilgi adımı, kova/torba ilk dolunca yalnız gönderim yönlendirilir; sonra oyun oyuncuda.</summary>
+        private bool _featureSendPending, _featureSendShowing;
+
+        private bool FeatureSendDue
+        {
+            get
+            {
+                if (!_featureSendPending || _session == null) return false;
+                var s = _session.State;
+                if (WaterLevel) return s.WaterCap > 0 && s.WaterHave >= s.WaterCap;
+                if (BucketLevel) return s.Bucket != null && s.Bucket.Active && s.Bucket.Need > 0 && s.Bucket.Have >= s.Bucket.Need;
+                return false;
+            }
+        }
+
+        /// <summary>Bu bölüm katalogdaki ilk su (water) / ilk torba (bag) bölümü mü.</summary>
+        private bool FirstFeatureLevel(int index, bool water)
+        {
+            if (_catalog == null || index < 0 || index >= _catalog.Count) return false;
+            for (int i = 0; i < index; i++)
+            {
+                var d = _catalog.Levels[i];
+                bool has = water ? d.Goals.Exists(g => g.Type == "fillWater") : d.Buckets.Count > 0;
+                if (has) return false;
+            }
+            return true;
+        }
+
+        private Coord? FirstWaterCell()
+        {
+            var b = _session.State.Board;
+            for (int y = b.Height - 1; y >= 0; y--)
+            for (int x = 0; x < b.Width; x++)
+                if (b[x, y].Active && b[x, y].Water > 0) return new Coord(x, y);
+            return null;
+        }
 
         /// <summary>Her kare: tur gösterilemediyse (pencere/menü açıktı) engel kalkınca yeniden dener.</summary>
         private void TourRetryTick()
@@ -94,6 +133,7 @@ namespace KatKat.Game
             _tourInfoShowing = false;
             _guideTimed = false;
             _guideEndShown = false;
+            _featureSendPending = _featureSendShowing = false;
             CoachReset();
             bool enabled = ToursOverride ?? !Application.isBatchMode;
             _tourOn = enabled && _level != null && (TourIgnoreSaved || PlayerPrefs.GetInt(TourPrefPrefix + _level.Id, 0) == 0) && Configure(index);
@@ -119,23 +159,25 @@ namespace KatKat.Game
                 // ayrı bölümde anlatılmaz; ilk oluştukları anda kısa bilgi (TourOnAccepted, oyuncu başına bir kez).
                 // 2026-12-02 (danışman belgesi; Test listesinde denendi, kullanıcı: "gerçek oyuna uygula"): yalnız ilk hamle
                 // yönlendirmeli; morlar soyulunca alttaki turkuazlar 6'lı grup olur, oyuncu bulup roketi kendisi kazanır.
-                case 0: _guideUntil = 1; _guideText[0] = "tut.l1.tap"; break;
+                // 2026-12-02 (kullanıcı: "öğretici ilk bölümde 2 hamle göstersin"): ilk iki hamle yönlendirmeli.
+                case 0: _guideUntil = 2; _guideText[0] = "tut.l1.tap"; _guideText[1] = "tut.next"; break;
                 case 7: _tourQueue.Add(new TourInfo { Key = "tut.save", Hole = () => _hud.TrayRect() }); break; // biriktirme (ilk iki katlı gerçek bölüm)
                 default: tour = false; break;
             }
             // 2026-12-01 (kullanıcı: "2inci bölümde takılanlar var ve anlamadıkları için bölümü geçemiyorlar. ilk 3 bölümü öğretici
             // yapalım. 1 ve ikinci bölüm şimdikiler olsun. 3. bölüm torba bölümü olsun"): 2 (su) ve 3 (torba) yönlendirmeli. Kayıtlı
             // çözüm ilk gönderime kadar (gönderim dahil) adım adım gösterilir; bu sırada süre durur, sonra oyun oyuncuya kalır.
-            if ((index == 1 || index == 2) && _level != null && (WaterLevel || BucketLevel))
+            // 2026-12-02: yerine ilk su / ilk torba bölümünde tek seferlik özellik öğretimi (bölüm oynatılmaz; _featureSendPending).
+            if (_level != null && _session != null && (WaterLevel || BucketLevel) && FirstFeatureLevel(index, WaterLevel))
             {
-                int send = _level.Solution.FindIndex(s => s.Type == "send");
-                if (send > 0)
+                if (WaterLevel)
                 {
-                    _guideUntil = send + 1;
-                    _guideText[0] = WaterLevel ? "tut.water.tap" : "tut.bag.tap";
-                    _guideTimed = true;
-                    tour = true;
+                    var at = FirstWaterCell();
+                    _tourQueue.Add(new TourInfo { Key = "tut.water.tap", Hole = at.HasValue ? () => CellsRect(new[] { at.Value }) : (Func<Rect?>)null });
                 }
+                else _tourQueue.Add(new TourInfo { Key = "tut.bag.tap", Hole = () => _hud.BucketRect() });
+                _featureSendPending = true;
+                tour = true;
             }
             // Yeni mekanikler: katalogda ilk kez bu bölümde görünenlerin hepsi (v14 vitrini 3–5. bölümlerde birden çok
             // mekanik gösterir). Yönlendirmeli turda bilgi adımları yönlendirmeden önce gelir.
@@ -225,13 +267,20 @@ namespace KatKat.Game
             if (!Guiding)
             {
                 if (_coachUse != null) { CoachShowUse(); return; } // 4–10: kazanılan roket/Prizma hemen kullandırılır
+                if (FeatureSendDue)
+                {
+                    // Kova/torba ilk kez doldu: yalnız gönderim (süre durur, tahta kapalı).
+                    _featureSendShowing = true;
+                    TourOverlay.Show(WaterLevel ? _hud.WaterSendRect() : _hud.BucketRect(), Loc.T(WaterLevel ? "tut.water.send" : "tut.bag.send"), true, null);
+                    return;
+                }
                 HideTour();
-                if ((_guideTimed || _guideUntil == 1) && !_guideEndShown && _guideUntil > 0 && _tourCursor >= _guideUntil)
+                if ((_guideTimed || _guideUntil <= 2) && !_guideEndShown && _guideUntil > 0 && _tourCursor >= _guideUntil)
                 {
                     _guideEndShown = true;
                     _hud.ShowToast(Loc.T(_guideTimed ? "tut.yourturn" : "tut.v1.yourturn"), 3f);
                 }
-                if (_tourQueue.Count == 0 && _tourCursor >= Math.Min(_guideUntil, _level.Solution.Count)) _tourOn = _tourSpecialPending || _coachUse != null;
+                if (_tourQueue.Count == 0 && _tourCursor >= Math.Min(_guideUntil, _level.Solution.Count)) _tourOn = _tourSpecialPending || _coachUse != null || _featureSendPending;
                 return;
             }
             var step = _level.Solution[_tourCursor];
@@ -318,7 +367,7 @@ namespace KatKat.Game
         {
             if (!_tourOn) return true;
             if (_tourInfoShowing) return false;
-            bool ok = Guiding ? _level.Solution[_tourCursor].Type == "send" : _coachUse == null;
+            bool ok = Guiding ? _level.Solution[_tourCursor].Type == "send" : _coachUse == null; // özellik öğretiminde gönderim hep serbest
             if (!ok) NudgeTour();
             return ok;
         }
@@ -328,6 +377,7 @@ namespace KatKat.Game
             if (!_tourOn) return true;
             if (_tourInfoShowing) return false;
             if (!Guiding && _coachUse != null) return CoachAllowsCell(x, y);
+            if (_featureSendShowing) { NudgeTour(); return false; } // önce gönder
             if (!Guiding) return true;
             var step = _level.Solution[_tourCursor];
             bool ok;
@@ -352,6 +402,7 @@ namespace KatKat.Game
                 if (!cok) NudgeTour();
                 return cok;
             }
+            if (_featureSendShowing) { NudgeTour(); return false; }
             if (!Guiding) return true;
             var step = _level.Solution[_tourCursor];
             bool ok = step.Type == "use" && slot == step.Row && _traySlot != slot;
@@ -370,7 +421,7 @@ namespace KatKat.Game
             return ok;
         }
 
-        private bool TourBlocksUndo => _tourOn && (Guiding || _tourInfoShowing || _coachUse != null);
+        private bool TourBlocksUndo => _tourOn && (Guiding || _tourInfoShowing || _coachUse != null || _featureSendShowing);
 
         private void NudgeTour()
         {
@@ -389,12 +440,12 @@ namespace KatKat.Game
             TankOnAccepted(r);
             if (!_tourOn) return;
             if (Guiding) _tourCursor++;
-            HideTour();
-            if (_levelIndex == 0 && _tourCursor == 1 && _guideUntil > 1)
+            if (_featureSendPending && r != null && r.Command.Type == CommandType.SendBucket)
             {
-                _tourQueue.Add(new TourInfo { Key = "tut.goals", Hole = () => _hud.GoalsRect() });
-                _tourQueue.Add(new TourInfo { Key = "tut.moves", Hole = () => _hud.MovesRect() });
+                _featureSendPending = _featureSendShowing = false;
+                _hud.ShowToast(Loc.T("tut.v1.yourturn.feature"), 2.6f);
             }
+            HideTour();
         }
 
         private const string JitPrefix = "katkat.jit.";

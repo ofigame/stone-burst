@@ -69,10 +69,8 @@ namespace KatKat.Game
         private void LayerComboOnIdle()
         {
             if (_comboPending == null || !LayerComboOn || _session.State.IsTerminal || Guiding) return;
-            _board.ShowIdleHint(_comboPending, glow: true);
-            ComboReadyFx(_comboPending);
-            _hud.ShowToast(Loc.T("combo.ready"), 1.8f);
-            Haptics.Light();
+            // 2026-12-02 (kullanıcı: "hatırlatıcıları kaldıralım … zevksiz oluyor"): grup ışıldamaz, yazı çıkmaz; oyuncu bulursa
+            // patlatınca kombo kutlaması yine oynar (LayerComboOnAccepted).
             ComboReadyCount++;
             GameAnalytics.Log("layer_combo_ready", ("level_id", AnalyticsLevelId), ("group_size", _comboPending.Count));
             _comboPending = null;

@@ -176,49 +176,22 @@ namespace KatKat.Tests
 
         // ---- 3) Otomatik ipucu --------------------------------------------------------------------------------------
 
+        /// <summary>2026-12-02 (kullanıcı: "Son yaptığımız hatırlatıcıları kaldıralım"): boşta kalınca kendiliğinden ipucu yok.</summary>
         [UnityTest]
-        public IEnumerator AutoHint_After8sIdle_PlannerGroup_FreeOfCharge_HidesOnTouch_Repeats()
+        public IEnumerator NoAutomaticHints_WhenIdle()
         {
-            yield return Load(5);
-            yield return WaitStable();
-            Assert.IsFalse(_gc.TourActive);
-            _gc.SimulateTouchForTest(); // yükleme karelerinde gerçek Update boşta süreyi saymış olabilir
-            _gc.AdvanceAutoHintForTest(7.5f);
-            Assert.IsFalse(_gc.AutoHintVisible, "8 sn dolmadan yok (eski 5 sn hatırlatması da yok)");
-            Assert.IsFalse(_gc.IdleHintShown);
-            _gc.AdvanceAutoHintForTest(1f);
-            Assert.IsTrue(_gc.AutoHintVisible, "8 sn sonra görünür");
-            Assert.IsTrue(_gc.Board.IdleHintVisible && _gc.Board.IdleGlowOn, "ışıltılı nabız");
-            if (_gc.Catalog.Levels[5].Solution.Count > 0 && _gc.Catalog.Levels[5].Solution[0].Type == "tap")
-                Assert.IsTrue(_gc.AutoHintFromPlan, "ipucu planlayıcısının grubu");
-            Assert.AreEqual(1, _sink.Count("auto_hint"));
-            Assert.AreEqual(6, _sink.Last("auto_hint")["level_number"]);
-            Assert.IsFalse(_gc.PaidHintUsed || _gc.HintCreditOpen || _gc.HintConsumed, "ipucu hakkı harcanmaz");
-
-            // Nabız dokunulana kadar sürer.
-            _gc.AdvanceAutoHintForTest(5f);
-            Assert.IsTrue(_gc.AutoHintVisible);
-            _gc.SimulateTouchForTest();
-            Assert.IsFalse(_gc.AutoHintVisible, "dokununca söner");
-            Assert.IsFalse(_gc.Board.IdleHintVisible);
-            _gc.AdvanceAutoHintForTest(8.5f);
-            Assert.IsTrue(_gc.AutoHintVisible, "yeniden 8 sn boşta: tekrar");
-            Assert.AreEqual(2, _sink.Count("auto_hint"));
-
-            // Kart açıkken çalışmaz.
-            _gc.SimulateTouchForTest();
-            _gc.OpenPauseForCapture();
-            _gc.AdvanceAutoHintForTest(9f);
-            Assert.IsFalse(_gc.AutoHintVisible, "duraklatma kartı açıkken yok");
-            _gc.Hud.HidePanel();
-
-            // 21+ bölümde otomatik ipucu yok (eski hatırlatma kalır).
-            _gc.StartLevel(29);
-            _gc.Hud.HideRuleCard(false);
-            yield return WaitStable();
-            _gc.AdvanceAutoHintForTest(9f);
-            Assert.IsFalse(_gc.AutoHintVisible, "30. bölümde otomatik ipucu yok");
-            Assert.AreEqual(2, _sink.Count("auto_hint"));
+            foreach (int idx in new[] { 4, 14, 29 })
+            {
+                yield return Load(idx);
+                yield return WaitStable();
+                _gc.Hud.HideRuleCard(false);
+                _gc.SimulateTouchForTest();
+                _gc.AdvanceAutoHintForTest(30f);
+                Assert.IsFalse(_gc.AutoHintVisible, $"{idx + 1}. bölüm: otomatik ipucu yok");
+                Assert.IsFalse(_gc.IdleHintShown, $"{idx + 1}. bölüm: boşta grup gösterimi yok");
+                Assert.IsFalse(_gc.Board.IdleHintVisible);
+            }
+            Assert.AreEqual(0, _sink.Count("auto_hint"));
         }
 
         [UnityTest]
@@ -238,92 +211,78 @@ namespace KatKat.Tests
             finally { GameController.ToursOverride = null; }
         }
 
-        // ---- 2026-12-01: 2 su ve 3 torba öğretici; 4–10 koçluk ------------------------------------------------------
+        // ---- 2026-12-02: ilk 10 bölümde su/torba yok; ilk su (19) ve ilk torba (15) tek seferlik öğretim -----------------
 
-        /// <summary>2. bölüm su, 3. bölüm torba: yönlendirmeli tur açık, kural kartı yok, tur sürerken süre işlemez.</summary>
         [UnityTest]
-        public IEnumerator Tutorial_Level2Water_Level3Bag_Guided_TimerHeld()
+        public IEnumerator First10_NoWaterOrBag_TwoColorsThenThree_SmallBoards()
+        {
+            var cat = LevelCatalog.Load();
+            for (int i = 0; i < 10; i++)
+            {
+                var d = cat.Levels[i];
+                Assert.IsFalse(d.Goals.Exists(g => g.Type == "fillWater") || d.Buckets.Count > 0, $"{i + 1}. bölüm su/torba değil");
+                Assert.AreEqual(0, d.TimeLimit, $"{i + 1}. bölüm süresiz");
+                var colors = new System.Collections.Generic.HashSet<string>();
+                foreach (var c in d.Cells) foreach (var l in c.Layers) colors.Add(l);
+                Assert.AreEqual(i < 3 ? 2 : 3, colors.Count, $"{i + 1}. bölüm renk sayısı");
+                Assert.LessOrEqual(d.Width * d.Height, i < 5 ? 30 : 42, $"{i + 1}. bölüm tahta");
+            }
+            yield break;
+        }
+
+        /// <summary>İlk torba (15) ve ilk su (19): başta tek bilgi adımı (süre durur), sonra oyun serbest; tüm bölüm oynatılmaz.</summary>
+        [UnityTest]
+        public IEnumerator FeatureTutorial_FirstBagAndWater_InfoThenFreePlay()
         {
             GameController.ToursOverride = true;
             try
             {
-                foreach (int idx in new[] { 1, 2 })
+                foreach (int idx in new[] { 14, 18 })
                 {
                     PlayerPrefs.DeleteKey("katkat.tour." + LevelCatalog.Load().IdAt(idx));
                     yield return Load(idx);
                     yield return WaitStable();
-                    if (idx == 1) Assert.IsTrue(_gc.WaterLevel, "2. bölüm su"); else Assert.IsTrue(_gc.BucketLevel, "3. bölüm torba");
-                    Assert.IsTrue(_gc.TourActive, "yönlendirmeli tur");
-                    Assert.IsFalse(_gc.Hud.RuleCardOpen, "yazı kartı yerine adım adım tur");
+                    _gc.Hud.HideRuleCard(false);
+                    if (idx == 14) Assert.IsTrue(_gc.BucketLevel, "15. bölüm torba"); else Assert.IsTrue(_gc.WaterLevel, "19. bölüm su");
+                    Assert.IsTrue(_gc.TourActive, "özellik öğretimi");
+                    Assert.IsTrue(_gc.TourInfoShowing, "önce bilgi adımı");
                     float t0 = _gc.TimeLeft;
                     yield return new WaitForSeconds(1.2f);
-                    Assert.AreEqual(t0, _gc.TimeLeft, 0.001f, "tur sürerken süre durur");
-                    // Turdaki ilk adım dışındaki gönderim reddedilir (yönlendirme dokunuşla başlar).
-                    var first = _gc.Catalog.Levels[idx].Solution[0];
-                    Assert.AreEqual("tap", first.Type);
-                    _gc.OnCellPressed(first.X, first.Y);
+                    Assert.AreEqual(t0, _gc.TimeLeft, 0.001f, "bilgi adımında süre durur");
+                    _gc.TourTapForCapture();
+                    Assert.IsFalse(_gc.TourInfoShowing);
+                    Assert.IsFalse(_gc.TourOverlayVisible, "bölüm adım adım oynatılmaz");
+                    // Serbest oyun: kayıtlı çözümün ilk dokunuşu dışındaki geçerli bir grup da kabul edilir.
+                    var b = _gc.Session.State.Board;
+                    var groups = KatKat.Core.GroupFinder.AllComponents(b);
+                    var pick = groups.FindLast(g => g.Count >= KatKat.Core.GroupFinder.MinGroup);
+                    Assert.IsNotNull(pick);
+                    int moves = _gc.Session.State.MovesLeft;
+                    _gc.OnCellPressed(b.X(pick[0]), b.Y(pick[0]));
                     yield return WaitStable();
-                    Assert.IsTrue(_gc.TourActive, "ilk gönderime kadar tur sürer");
+                    Assert.Less(_gc.Session.State.MovesLeft, moves, "oyuncunun seçtiği hamle kabul edildi");
                 }
             }
             finally { GameController.ToursOverride = null; }
         }
 
-        /// <summary>5. bölüm (normal): ilk hamlede hatırlatma 7 sn boşta kalınca çıkar (2026-12-02: 1 → 7 sn, önce oyuncu kendisi arasın).</summary>
+        /// <summary>2026-12-02: özel taş kazanılınca zorunlu kullanım ve hatırlatma yok.</summary>
         [UnityTest]
-        public IEnumerator Coach_Level5_LeadHintImmediate()
-        {
-            GameController.ToursOverride = true;
-            try
-            {
-                yield return Load(4);
-                yield return WaitStable();
-                Assert.IsFalse(_gc.BucketLevel || _gc.WaterLevel, "5. bölüm artık normal");
-                Assert.IsFalse(_gc.TourActive);
-                _gc.SimulateTouchForTest();
-                _gc.AdvanceAutoHintForTest(EarlyHelp.CoachLeadDelay - 1f);
-                Assert.IsFalse(_gc.AutoHintVisible, "7 sn dolmadan hatırlatma yok");
-                _gc.AdvanceAutoHintForTest(1.5f);
-                Assert.IsTrue(_gc.AutoHintVisible, "ilk hamle hatırlatması 7 sn sonra");
-            }
-            finally { GameController.ToursOverride = null; }
-        }
-
-        /// <summary>4–10: roket/Prizma doğunca hemen kullandırılır (yalnız gösterilen yuva ve hedef).</summary>
-        [UnityTest]
-        public IEnumerator Coach_Level4_SpecialForcedUse()
+        public IEnumerator Coach_Removed_NoForcedSpecialUse()
         {
             GameController.ToursOverride = true;
             try
             {
                 yield return Load(3);
                 yield return WaitStable();
-                // Kayıtlı çözümü ilk "use" adımına kadar oyna: o adımdan önce tepsiye güç gelmiş olmalı.
                 var sol = _gc.Catalog.Levels[3].Solution;
-                int i = 0;
-                while (i < sol.Count && sol[i].Type == "tap")
+                for (int i = 0; i < sol.Count && sol[i].Type == "tap"; i++)
                 {
                     _gc.OnCellPressed(sol[i].X, sol[i].Y);
                     yield return WaitStable();
-                    i++;
-                    if (_gc.CoachUsePending) break;
+                    Assert.IsFalse(_gc.CoachUsePending, "zorunlu kullanım yok");
                 }
-                Assert.IsTrue(_gc.CoachUsePending, "özel taş doğunca zorunlu kullanım");
-                Assert.IsTrue(_gc.TourActive);
-                var target = _gc.CoachTarget.Value;
-                int moves = _gc.Session.State.MovesLeft;
-                // Başka bir hücreye dokunuş reddedilir.
-                var b = _gc.Session.State.Board;
-                for (int y = 0; y < b.Height; y++)
-                for (int x = 0; x < b.Width; x++)
-                    if (b[x, y].Active && (x != target.X || y != target.Y)) { _gc.OnCellPressed(x, y); y = b.Height; break; }
-                Assert.AreEqual(moves, _gc.Session.State.MovesLeft, "başka dokunuş kabul edilmez");
-                int slot = _gc.Session.State.Tray.Count - 1;
-                _gc.PressTraySlot(slot);
-                _gc.OnCellPressed(target.X, target.Y);
-                yield return WaitStable();
-                Assert.IsFalse(_gc.CoachUsePending, $"kullanıldı (tepsi {_gc.Session.State.Tray.Count}, hamle {_gc.Session.State.MovesLeft}->{moves}, hedef {target.X},{target.Y}, yeni hedef {_gc.CoachTarget})");
-                Assert.IsFalse(_gc.TourActive, "tur kapandı");
+                Assert.IsFalse(_gc.TourActive || _gc.TourOverlayVisible);
             }
             finally { GameController.ToursOverride = null; }
         }

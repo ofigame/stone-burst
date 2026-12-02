@@ -76,7 +76,7 @@ static partial class Program
     {
         // 2026-11-21 (kullanıcı: "hamle payını biraz arttırabiliriz zor bölümlerde ama bu sefer hamle sayısı artsın ki oyun eğlenceli olsun"):
         // 101–300 ve 301+ birer hamle daha bol.
-        var b = n >= 4 && n <= 10 ? (7, 9) : n <= 10 ? (4, 5) : n <= 30 ? (3, 5) : n <= 100 ? (2, 3) : n <= 300 ? (2, 3) : (1, 2);
+        var b = n <= 5 ? (8, 10) : n <= 10 ? (7, 9) : n <= 30 ? (3, 5) : n <= 100 ? (2, 3) : n <= 300 ? (2, 3) : (1, 2);
         if (V14Breath(n)) b = (b.Item1 + 4, b.Item2 + 4);
         return b;
     }
@@ -93,15 +93,15 @@ static partial class Program
     /// <summary>2026-11-30 yumuşak rampa (kullanıcı reklam sonrası verisiyle onayladı: "Yumuşak rampa"): 5. bölümde rastgele bot
     /// %19'a, 14'te %2'ye düşüyordu; yeni oyuncu 5–6'da duvara çarpıp siliyordu. Rastgele bot kazanma tabanı: 2–10 %50 (2026-12-01: %30, tavan %75),
     /// 11–20 %40 → %22, 21–30 %20 → %8 (31+ eski eğri). Açgözlü oyuncu 2–20'de kazanmalı.</summary>
-    static double V14RandomMin(int n) => n <= 1 ? 0 : n <= 10 ? 0.30 : n <= 20 ? 0.40 - (n - 11) * 0.02 : n <= 30 ? 0.20 - (n - 21) * (0.12 / 9) : 0;
-    static double V14RampCap(int n) => n <= 10 ? 0.75 : V14RandomMin(n) + 0.25;
-    static bool V14GreedyMustWin(int n) => n >= 2 && n <= 20;
+    static double V14RandomMin(int n) => n <= 5 ? 0.65 : n <= 10 ? 0.45 : n <= 20 ? 0.40 - (n - 11) * 0.02 : n <= 30 ? 0.20 - (n - 21) * (0.12 / 9) : 0;
+    static double V14RampCap(int n) => n <= 5 ? 1.0 : n <= 10 ? 0.92 : V14RandomMin(n) + 0.25;
+    static bool V14GreedyMustWin(int n) => n >= 1 && n <= 20;
 
     /// <summary>2026-11-26: plan yapmayan iyi oyuncu yaklaşığı (yumuşak açgözlü bot) için taban: bölüm "imkânsız" hissettirmesin,
     /// kaybeden oyuncu yakın kaybetsin ve yeniden denesin. 100'den sonra insan planı bottan çok güçlü; taban yok.</summary>
     // 2026-11-27 taban gevşedi (tavan geldi): 2–10 %40, nefes %40, 11–30 %25.
     // 2026-11-30 yumuşak rampa: 2–10 %75, 11–20 %55, 21–30 %35; 2026-12-01 2–10 %60 (görev alt katta, "çok basit ve anlamsız").
-    static double V14SoftMin(int n) => n <= 1 ? 0 : n <= 10 ? 0.60 : n <= 20 ? 0.55 : n <= 30 ? 0.35 : n <= 100 ? (V14Master(n) ? 0.06 : 0.10) : 0;
+    static double V14SoftMin(int n) => n <= 5 ? 0.85 : n <= 10 ? 0.70 : n <= 20 ? 0.55 : n <= 30 ? 0.35 : n <= 100 ? (V14Master(n) ? 0.06 : 0.10) : 0;
 
     /// <summary>2026-11-27 (kullanıcı: "bölümler çok kolay rasgele geçebiliyorum 200 ün üstündeki bölümleri bile … kolay bölümde bile
     /// bir mantık olsun"): plan yapmadan büyük grubu seçen oyuncu yaklaşığı (yumuşak açgözlü bot, 48 oyun) için tavan. Düzgün rastgele
@@ -120,7 +120,7 @@ static partial class Program
     /// <summary>2026-11-26 (kullanıcı: "tüm bölümlerde taşlar hücrede bitince yukarıdan aşağıya taşlar konumlansın. Oyuna belli
     /// sayıda taş girsin"): hücre sayısına oranla yeni yığın (ilk 10 ve nefes bol, geç bölümler biraz az).</summary>
     // 2026-11-27: ilk on 0,7 → 0,55 (bol dolma tahtayı kendiliğinden çözüyordu).
-    static double V14RefillFrac(int n) => n >= 4 && n <= 10 ? 0.9 : V14Breath(n) ? 0.7 : n <= 100 ? 0.55 : n <= 300 ? 0.5 : 0.45;
+    static double V14RefillFrac(int n) => n <= 10 ? 0.9 : V14Breath(n) ? 0.7 : n <= 100 ? 0.55 : n <= 300 ? 0.5 : 0.45;
 
     /// <summary>
     /// 2026-12-02 (kullanıcı: "satır ve sütun az olsun … oyun tahtası hep yanlardan belirttiğim ölçüde … oyuna üstten giren yeni taş
@@ -138,6 +138,8 @@ static partial class Program
         sp.LowerBlobBoost = 2;
         sp.GoalTopShare = 0.15;
         if (sp.MaxGroup > 0 && sp.MaxGroup < 7) sp.MaxGroup = 7;
+        if (sp.N <= 10) sp.MaxGroup = 6; // 2026-12-02: ilk 10'da alt katta da çok büyük grup yok
+        if (sp.Colors <= 2) sp.GoalTopShare = 0.45; // iki renkte üst kat yarı yarıya olmadan gruplar küçük kalamaz
         // Üst katın çoğu görev dışı renk olabilsin: en az iki görev dışı renk (açılmış renk yetmezse görev rengi bire iner).
         if (sp.ColorGoals > Math.Max(1, sp.Colors - 2))
         {
@@ -185,7 +187,7 @@ static partial class Program
     /// <summary>Bölüm numarasından tarif (eğri: PLAN "Eğri" tablosu).</summary>
     static V14Spec V14SpecFor(int n)
     {
-        var sp = new V14Spec { N = n, Breath = V14Breath(n), Master = V14Master(n), Showcase = n <= 1 }; // 2026-11-17 "ilk 5 bölüm öğreticisini 3 e düşürelim"; 2026-11-20 "İlk bölümde öğretsin sonra … 2 katmanlı sınırlı renkte" → yalnız 1. bölüm
+        var sp = new V14Spec { N = n, Breath = V14Breath(n), Master = V14Master(n), Showcase = false }; // 2026-12-02 (kullanıcı: "ilk 3 bölüm 2 çeşit taşla"): 1. bölüm de üretici kurallarıyla (vitrin yok) // 2026-11-17 "ilk 5 bölüm öğreticisini 3 e düşürelim"; 2026-11-20 "İlk bölümde öğretsin sonra … 2 katmanlı sınırlı renkte" → yalnız 1. bölüm
         var rng = new Random(n * 104729 + 14);
         var band = V14SlackBand(n);
         sp.SlackLo = band.lo; sp.SlackHi = band.hi;
@@ -244,6 +246,13 @@ static partial class Program
                 sp.BlobMin = 2; sp.BlobMax = 4; sp.MaxGroup = 5;
                 sp.Frac = 0.55; sp.LenLo = 5; sp.LenHi = 14;
             }
+            // 2026-12-02 (kullanıcı: "ilk 5 bölüm çok kolay olsun. Küçük tahta büyük taşlar. su ve torba bölümleri olmasın ilk 10 da …
+            // ilk 3 bölüm 2 çeşit taşla sonraki 10. bölüme kadar 3 taşla … Kolay olsun ama büyük büyük gruplar olmasın"): 1–3 iki renk
+            // iki kat, 4–10 üç renk; 1–5 5×6 dikdörtgen (30 taş), 6–10 6×7 şekiller; tek görev rengi (7–10 iki), üstte az görev taşı.
+            sp.HideGoal = false;
+            sp.Colors = n <= 3 ? 2 : 3;
+            if (n <= 3) { sp.LMin = sp.LMax = 2; sp.ColorGoals = 1; sp.BlobMin = 2; sp.BlobMax = 4; sp.MaxGroup = 5; sp.Frac = 0.55; sp.LenLo = 5; sp.LenHi = 12; }
+            if (n == 1) sp.LenLo = 4;
         }
         else if (n <= 14)
         {
@@ -495,24 +504,25 @@ static partial class Program
     /// yuvarlak tahta, üstten basamaklı çanak (ve ters çevrilmiş kemer).</summary>
     static readonly (string kind, int w, int h)[] V14EarlyShapes =
     {
-        ("artı", 7, 7), ("yuvarlak", 7, 7),
+        // 2026-12-02 (kullanıcı: "ilk 5 bölüm çok kolay … küçük tahta büyük taşlar"; tahta = içine aldığı taş sayısı): 1–5 5×6 dikdörtgen.
+        ("dikdörtgen", 5, 6), ("dikdörtgen", 5, 6), ("dikdörtgen", 5, 6), ("dikdörtgen", 5, 6), ("dikdörtgen", 5, 6),
         // 2026-12-01 (kullanıcı: "taşların sayısı çok olmasın çünkü taşlar küçülüyor"): 4–10 küçük tahta (iri taş).
         // 2026-12-02 (kullanıcı: "satır ve sütun az olsun … taşlar küçülüyor ve görsel zevk vermiyor"): en çok 6 sütun.
-        ("çanak", 6, 7), ("yuvarlak", 6, 7), ("kemer", 6, 7), ("artı", 6, 7), ("çanak", 6, 7), ("yuvarlak", 6, 7), ("artı", 6, 7),
+        ("kemer", 6, 7), ("artı", 6, 7), ("çanak", 6, 7), ("yuvarlak", 6, 7), ("artı", 6, 7),
     };
 
     static (int w, int h) V14EarlySize(int n)
     {
-        if (n < 2 || n > 10) return (6, 7);
-        var s = V14EarlyShapes[n - 2];
+        if (n < 1 || n > 10) return (6, 7);
+        var s = V14EarlyShapes[n - 1];
         return (s.w, s.h);
     }
 
     static HashSet<(int, int)> V14EarlyShape(int n, out string name)
     {
         name = null;
-        if (n < 2 || n > 10) return null;
-        var (kind, w, h) = V14EarlyShapes[n - 2];
+        if (n < 1 || n > 10) return null;
+        var (kind, w, h) = V14EarlyShapes[n - 1];
         var cells = new HashSet<(int, int)>();
         for (int y = 0; y < h; y++)
         for (int x = 0; x < w; x++)
@@ -527,6 +537,7 @@ static partial class Program
                     keep = !((x < cut || x >= w - cut) && (y < cut || y >= h - cut));
                     break;
                 }
+                case "dikdörtgen": keep = true; break;
                 case "yuvarlak":
                 {
                     // Piksel daire/elips: hücre merkezi elipsin içindeyse (7×7: 3-5-7-7-7-5-3; 8×8: 4-6-8-8-8-8-6-4).
