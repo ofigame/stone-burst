@@ -183,7 +183,7 @@ namespace KatKat.Game
                     }
                 }
                 var basePos = st.transform.position;
-                var center = basePos + new Vector3(0f, -cell * 0.09f, -0.01f);
+                var center = basePos + new Vector3(0f, 0f, -0.01f); // 2026-12-03 (kullanıcı: "üstteki taşları ortala"): yırtık kalkınca taş hücre ortasında
                 TearFit(c.Ground, basePos + new Vector3(0f, 0f, 0.02f), pitch.x * 0.995f, 1f, 1f, pitch.y / pitch.x);
                 if (c.GroundT < 1f)
                 {
