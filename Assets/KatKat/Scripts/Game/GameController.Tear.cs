@@ -11,6 +11,9 @@ namespace KatKat.Game
     /// taş balon gibi "cluk" diye fırlayıp ortaya oturur, yırtıkta bir alttaki görünür. Son katta yırtık yok; boş hücre düz zemin.
     /// Kurallar ve tahta animasyonları aynen; yalnız yığın gövdesi gizli (<see cref="StackView.HideBody"/>), bu katman her karede
     /// yığının görsel katmanlarını izler (soyulma anı = yığından üst katın ayrıldığı an).
+    /// 2026-12-03 (kullanıcı: "Yırtık olmasın. O zemin bir sonraki taşın renginde olsun"): yırtık ve içindeki taş kaldırıldı;
+    /// hücrenin kâğıt zemini sıradaki taşın renginde. Üst taş patlayınca yeni üst taş zeminden kabarıp ortaya oturur, zemin
+    /// rengi bir alttaki taşın rengine yumuşakça geçer; son katta zemin krem.
     /// </summary>
     public sealed partial class GameController
     {
@@ -28,6 +31,19 @@ namespace KatKat.Game
             /// <summary>Soyulmadan sonra cluk'a kadar bekleme (patlayan taşın göreve uçan kopyası hücreden ayrılsın); &lt;0 yok.</summary>
             public float Wait = -1f;
             public float Phase;
+            /// <summary>Zemin rengi geçişi (sıradaki taşın rengi).</summary>
+            public Color GroundFrom = Color.white, GroundTo = Color.white;
+            public float GroundT = 1f;
+        }
+
+        /// <summary>Zemin rengi: sıradaki taşın ön rengi, kâğıt dokusu görünsün diye hafif açık; sıradaki yoksa krem (beyaz çarpan).</summary>
+        private static Color TearGround(bool has, LayerColor next) =>
+            has ? Color.Lerp(LayerPalette.FrontColor(next), Color.white, 0.12f) : Color.white;
+
+        private static void TearGroundTo(TearCell c, Color to, bool snap)
+        {
+            if (snap) { c.GroundFrom = c.GroundTo = to; c.GroundT = 1f; c.Ground.color = to; return; }
+            c.GroundFrom = c.Ground.color; c.GroundTo = to; c.GroundT = 0f;
         }
 
         private readonly List<TearCell> _tearCells = new List<TearCell>();
@@ -89,6 +105,7 @@ namespace KatKat.Game
                     c.Cavity = TearSprite("Cavity", TearArt.Cavity, 3);
                     c.Peek = TearSprite("Peek", null, 4);
                     c.Ground = TearSprite("Ground", TearArt.Ground(false), 5);
+                    c.Cavity.enabled = false;
                     c.Top = TearSprite("Top", null, 10 + y * 4 + 1);
                     _tearCells.Add(c);
                 }
@@ -138,61 +155,48 @@ namespace KatKat.Game
                     if (peel && n > 0)
                     {
                         // Patlayan taş gider; yırtıktaki taş (yeni üst) önce yerinde bekler, sonra fırlar.
+                        // Patlayan taş gider; zemin hâlâ yeni üst taşın renginde bekler, sonra taş zeminden kabarır.
                         c.Wait = 0f;
                         c.Top.sprite = null;
-                        c.Peek.sprite = PremiumArt.Chip(topC);
-                        c.Ground.sprite = TearArt.Ground(true);
-                        c.Cavity.enabled = true;
                     }
                     else
                     {
                         c.Wait = -1f;
                         c.Top.sprite = n > 0 ? PremiumArt.Chip(topC) : null;
-                        c.Peek.sprite = n > 1 ? PremiumArt.Chip(nextC) : null;
-                        c.Ground.sprite = TearArt.Ground(n > 1);
-                        c.Cavity.enabled = n > 1;
+                        TearGroundTo(c, TearGround(n > 1, nextC), snap);
                     }
+                    c.Peek.sprite = null;
+                    c.Cavity.enabled = false;
                 }
                 if (c.Wait >= 0f)
                 {
                     c.Wait += dt;
                     if (c.Wait >= ClukDelay)
                     {
-                        // Cluk başlar: yeni üst taş delikten çıkar; delikte bir alttaki belirir (yoksa yırtık kapanır).
+                        // Cluk başlar: yeni üst taş zeminden kabarır; zemin bir alttaki taşın rengine geçer (yoksa krem).
                         c.Wait = -1f;
                         c.Cluk = 0f;
-                        c.PeekIn = c.Count > 1 ? 0f : -1f;
                         c.Top.sprite = PremiumArt.Chip(c.TopColor);
-                        c.Peek.sprite = c.Count > 1 ? PremiumArt.Chip(c.NextColor) : null;
-                        c.Ground.sprite = TearArt.Ground(c.Count > 1);
-                        c.Cavity.enabled = c.Count > 1;
+                        TearGroundTo(c, TearGround(c.Count > 1, c.NextColor), false);
                         TearClukCount++;
                         ClukSound();
                     }
                 }
                 var basePos = st.transform.position;
                 var center = basePos + new Vector3(0f, -cell * 0.09f, -0.01f);
-                var hole = basePos + new Vector3(0f, pitch.y * TearArt.HoleY, 0f);
                 TearFit(c.Ground, basePos + new Vector3(0f, 0f, 0.02f), pitch.x * 0.995f, 1f, 1f, pitch.y / pitch.x);
-                TearFit(c.Cavity, hole + new Vector3(0f, 0f, 0.015f), pitch.x * TearArt.HoleRx * 2.05f, 1f, 1f, pitch.y * TearArt.HoleRy / (pitch.x * TearArt.HoleRx) * 1.1f);
-                // sıradaki taş: deliğin içinde, üst yarısı görünür
-                var peekPos = hole + new Vector3(0f, -cell * 0.05f, 0.012f);
-                float peekScale = 1f;
-                if (c.PeekIn >= 0f)
+                if (c.GroundT < 1f)
                 {
-                    c.PeekIn += dt;
-                    float u = Mathf.Clamp01((c.PeekIn - ClukTime * 0.45f) / 0.25f);
-                    peekScale = Ease.OutBack(u);
-                    peekPos += new Vector3(0f, -cell * 0.12f * (1f - u), 0f);
-                    if (u >= 1f) c.PeekIn = -1f;
+                    // Zemin rengi taşın kabarmasıyla birlikte (ilk yarıda) yeni renge geçer.
+                    c.GroundT = Mathf.Min(1f, c.GroundT + dt / (ClukTime * 0.5f));
+                    c.Ground.color = Color.Lerp(c.GroundFrom, c.GroundTo, Ease.InOutSine(c.GroundT));
                 }
-                TearFit(c.Peek, peekPos, peekSize, peekScale);
-                // üst taş: cluk — delikten fırlar, yay çizer, büyüyüp hafif ezilerek oturur
+                // üst taş: cluk — zeminden kabarır, hafif zıplayıp büyüyerek ve ezilerek oturur
                 if (c.Cluk >= 0f)
                 {
                     c.Cluk += dt;
                     float t = Mathf.Clamp01(c.Cluk / ClukTime);
-                    var from = hole + new Vector3(0f, -cell * 0.04f, 0f);
+                    var from = center + new Vector3(0f, -cell * 0.02f, 0f);
                     // 0–0,3: delikten yukarı uzayarak çıkar (balon); 0,3–0,75: yay çizip büyüyerek iner; 0,75–1: basılıp toparlanır.
                     float e = Ease.InOutSine(Mathf.Clamp01(t / 0.75f));
                     var p = Vector3.Lerp(from, center, e) + new Vector3(0f, Mathf.Sin(Mathf.Clamp01(t / 0.75f) * Mathf.PI) * cell * 0.14f, -0.02f);
