@@ -9,9 +9,8 @@ namespace KatKat.Meta
     /// gösterelim"; "en doğru kararları ver"). Ölçü: bölüm puanı (yıldız çubuğunun puanı). Tablo = o bölümü KAZANANLARIN en iyi
     /// puanları (büyükten küçüğe). Ortalama: uçlardaki %10'lar atılmış ortalama (birkaç uç oyuncu hedefi kaydırmasın).
     /// Anlık sıra = 1 + oyuncunun şu anki puanından yüksek puanlı kazanan sayısı.
-    /// Şimdilik yalnız Test listesi (13. madde) ve <see cref="Sample"/> verisi: sunucuda bölüm başına kayıt yok (Firestore'da
-    /// yalnız genel <c>scores</c>); örnek veri ekranda açıkça "örnek" diye etiketlenir. Sunucu bağlanınca aynı sınıf
-    /// <see cref="FromScores"/> ile dolar.
+    /// Ana oyunda gerçek veri (<see cref="LevelScoreList"/>, Firestore <c>levels/{id}/scores</c>) ya da yeterli oyuncu yoksa
+    /// <see cref="Target"/>; Test listesi 13 <see cref="Sample"/> verisiyle (ekranda "örnek" etiketli).
     /// </summary>
     public sealed class RivalBoard
     {
@@ -23,13 +22,16 @@ namespace KatKat.Meta
         public string LevelId = "";
         /// <summary>Örnek (gerçek oyuncu değil) veri mi; ekranda etiketlenir.</summary>
         public bool IsSample;
+        /// <summary>2026-12-03 ana oyun: bölümde henüz yeterli gerçek oyuncu yok → oyuncu adı ve sıra yok, yalnız bölüm tasarımından
+        /// "Hedef" puanı (<see cref="Target"/>). Kullanıcı kararı: "Gerçek veri + geçiş".</summary>
+        public bool IsTarget;
         /// <summary>Büyükten küçüğe kazanan puanları.</summary>
         public int[] Scores = Array.Empty<int>();
         public int Average;
         private Func<int, string> _name = _ => "?";
 
         public int Players => Scores.Length;
-        public bool Usable => Scores.Length >= MinPlayers;
+        public bool Usable => IsTarget ? Average > 0 : Scores.Length >= MinPlayers;
 
         /// <summary>i. sıradaki (0 tabanlı) oyuncunun adı.</summary>
         public string NameAt(int i) => _name(i);
@@ -82,6 +84,38 @@ namespace KatKat.Meta
             Array.Sort(a);
             Array.Reverse(a);
             return new RivalBoard { LevelId = levelId, Scores = a, Average = TrimmedMean(a), _name = name ?? (_ => "?") };
+        }
+
+        /// <summary>
+        /// Gerçek oyuncu yokken hedef: 2★ ile 3★ eşiği arasında (örnek tablonun ortalamasına yakın), 10'a yuvarlı. Oyuncu adı
+        /// ve sıra gösterilmez; ekranda "Hedef".
+        /// </summary>
+        public static RivalBoard Target(string levelId, int[] thresholds)
+        {
+            int t2 = thresholds != null && thresholds.Length >= 1 && thresholds[0] > 0 ? thresholds[0] : 2000;
+            int t3 = thresholds != null && thresholds.Length >= 2 && thresholds[1] > t2 ? thresholds[1] : t2 + t2 / 2;
+            int avg = (int)(Math.Round((t2 + (t3 - t2) * 0.42) / 10.0) * 10);
+            return new RivalBoard { LevelId = levelId ?? "", IsTarget = true, Average = avg };
+        }
+
+        /// <summary>Kayıtlı en iyi puan listesinden ("bölüm|puan") okur; yoksa 0.</summary>
+        public static int BestOf(List<string> best, string levelId)
+        {
+            if (best == null || string.IsNullOrEmpty(levelId)) return 0;
+            string key = levelId + "|";
+            foreach (var s in best)
+                if (s != null && s.StartsWith(key, StringComparison.Ordinal) && int.TryParse(s.Substring(key.Length), out int v)) return v;
+            return 0;
+        }
+
+        /// <summary>En iyi puanı yazar (yalnız büyükse); değiştiyse true.</summary>
+        public static bool SetBest(List<string> best, string levelId, int score)
+        {
+            if (best == null || string.IsNullOrEmpty(levelId) || score <= BestOf(best, levelId)) return false;
+            string key = levelId + "|";
+            best.RemoveAll(s => s != null && s.StartsWith(key, StringComparison.Ordinal));
+            best.Add(key + score);
+            return true;
         }
 
         // ---- Örnek veri (test) ----------------------------------------------------------------------------------------

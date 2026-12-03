@@ -111,6 +111,32 @@ namespace KatKat.Game.Online
             return list;
         }
 
+        /// <summary>2026-12-03 rakip yarışı: levels/{id}/scores/{uid} yazımı (name, score, sunucu zamanı).</summary>
+        public static string LevelScoreCommit(string projectId, string levelId, string uid, string name, int score)
+        {
+            var sb = new StringBuilder(320);
+            sb.Append("{\"writes\":[{\"update\":{\"name\":").Append(Q(DocPath(projectId, "levels/" + levelId + "/scores", uid))).Append(",\"fields\":{");
+            sb.Append("\"name\":{\"stringValue\":").Append(Q(name)).Append("},");
+            Int(sb, "score", score);
+            sb.Append("}},\"updateTransforms\":[{\"fieldPath\":\"updated\",\"setToServerValue\":\"REQUEST_TIME\"}]}]}");
+            return sb.ToString();
+        }
+
+        /// <summary>Bölüm tablosu sorgusu (levels/{id} belgesinin altındaki scores; puana göre azalan).</summary>
+        public static string LevelTopQuery(int limit) =>
+            "{\"structuredQuery\":{\"from\":[{\"collectionId\":\"scores\"}],\"orderBy\":[{\"field\":{\"fieldPath\":\"score\"},\"direction\":\"DESCENDING\"}],\"limit\":"
+            + limit.ToString(CultureInfo.InvariantCulture) + "}}";
+
+        /// <summary>Bölüm tablosu yanıtı; oyuncunun kendi kaydı çıkarılır.</summary>
+        public static LevelScoreList ParseLevelTop(string json, string uid)
+        {
+            if (!(FirebaseRestConfig.SafeParse(json) is List<object> arr)) return null;
+            var list = new LevelScoreList();
+            foreach (var e in ParseTop(json, uid))
+                if (!e.IsSelf) list.Add(e.Score, e.Name);
+            return list;
+        }
+
         /// <summary>runAggregationQuery yanıtı → sayı (çözülemezse -1).</summary>
         public static int ParseCount(string json)
         {
@@ -400,9 +426,13 @@ namespace KatKat.Game.Online
         public void DeleteAccount(Action<bool> done)
         {
             if (!_client.HasStoredAccount) { State = AccountState.SignedOut; done?.Invoke(true); return; }
-            _client.Firestore("DELETE", "/scores/" + (_client.Uid ?? PlayerPrefs.GetString("katkat.rest.uid", "")), null, (ok, _) =>
+            string uid = _client.Uid ?? PlayerPrefs.GetString("katkat.rest.uid", "");
+            _client.Firestore("DELETE", "/scores/" + uid, null, (ok, _) =>
             {
                 if (!ok) { done?.Invoke(false); return; }
+                DeleteLevelScores(uid, new List<string>(GameController.RivalAccountLevels), 0, lok =>
+                {
+                if (!lok) { done?.Invoke(false); return; }
                 _client.DeleteUser(del =>
                 {
                     if (!del) { done?.Invoke(false); return; }
@@ -413,6 +443,18 @@ namespace KatKat.Game.Online
                     State = AccountState.SignedOut;
                     done?.Invoke(true);
                 });
+                });
+            });
+        }
+
+        /// <summary>2026-12-03 rakip yarışı: oyuncunun bölüm puanlarını sırayla siler.</summary>
+        private void DeleteLevelScores(string uid, List<string> ids, int i, Action<bool> done)
+        {
+            if (i >= ids.Count) { done(true); return; }
+            _client.Firestore("DELETE", "/levels/" + ids[i] + "/scores/" + uid, null, (ok, _) =>
+            {
+                if (!ok) { done(false); return; }
+                DeleteLevelScores(uid, ids, i + 1, done);
             });
         }
     }
@@ -467,6 +509,33 @@ namespace KatKat.Game.Online
         private static string Trim(string s) => string.IsNullOrEmpty(s) ? "?" : s.Length > 40 ? s.Substring(0, 40) : s;
     }
 
+    /// <summary>AppGallery rakip yarışı: Android/iOS ile aynı levels/{id}/scores tablosu (REST).</summary>
+    public sealed class RestLevelScores : ILevelScoreService
+    {
+        private readonly RestAccountService _account;
+
+        public RestLevelScores(RestAccountService account) { _account = account; }
+
+        private FirebaseRestClient C => _account.Client;
+
+        public void Fetch(string levelId, Action<LevelScoreList> done)
+        {
+            if (_account.State != AccountState.SignedIn || string.IsNullOrEmpty(levelId)) { done?.Invoke(null); return; }
+            C.Firestore("POST", "/levels/" + levelId + ":runQuery", FirestoreRestCodec.LevelTopQuery(LevelScores.Limit),
+                (ok, body) => done?.Invoke(ok ? FirestoreRestCodec.ParseLevelTop(body, C.Uid) : null));
+        }
+
+        public void Submit(string levelId, int score, Action<bool> done)
+        {
+            if (_account.State != AccountState.SignedIn || string.IsNullOrEmpty(levelId) || score <= 0) { done?.Invoke(false); return; }
+            string name = _account.PlayerName;
+            if (string.IsNullOrEmpty(name)) name = "?";
+            if (name.Length > 40) name = name.Substring(0, 40);
+            string body = FirestoreRestCodec.LevelScoreCommit(C.ProjectId, levelId, C.Uid, name, System.Math.Min(score, LevelScores.MaxScore));
+            C.Firestore("POST", ":commit", body, (ok, _) => done?.Invoke(ok));
+        }
+    }
+
 #if KATKAT_APPGALLERY && UNITY_ANDROID && !UNITY_EDITOR
     /// <summary>AppGallery derlemesinde REST hesabını ve sıralamayı bağlar (yapılandırma yoksa hesap kapalı kalır).</summary>
     internal static class RestSetup
@@ -479,6 +548,7 @@ namespace KatKat.Game.Online
             var account = new RestAccountService(new FirebaseRestClient(cfg));
             GameController.AccountProvider = account;
             GameController.LeaderboardProvider = new RestLeaderboard(account);
+            GameController.LevelScoreService = new RestLevelScores(account); // 2026-12-03 rakip yarışı
         }
     }
 #endif

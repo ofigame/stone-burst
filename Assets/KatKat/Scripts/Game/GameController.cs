@@ -269,6 +269,7 @@ namespace KatKat.Game
         public void ShowLevels()
         {
             LeaveBoardFx();
+            RivalHide(); // 2026-12-03 rakip şeridi haritada kalmasın
             HeartForfeit();
             ApplyCloudRestore(); // bölüm sırasında gelen bulut kaydı haritaya dönünce uygulanır
             _bgPick = -1; // menüye dönüş: sonraki girişte zemin yeniden seçilir
@@ -1260,6 +1261,7 @@ namespace KatKat.Game
             CloudOnWon();
             GrantRewardChest(completedBefore, _levelIndex >= 0 && _levelIndex < _catalog.Count && _catalog.Levels[_levelIndex] == _level);
             HardLevelOnWon(completedBefore); // 2026-12-02 zor bölüm ödülü
+            RivalMainOnWon(); // 2026-12-03 rakip yarışı ana oyunda: ödül, en iyi puan
             if (_silentWin) return; // bölümden çıkılırken: kayıt tamam, kart ve ses yok
             // v10: normal bölüm ödül kartı ilk gösterilirken bir kez (yıldızlar ve kart yeniden çizimi tekrar çalmaz).
             _sound.PlayReward();

@@ -69,6 +69,10 @@ namespace KatKat.Meta
         /// <summary>2026-11-30 ilk bölüm ödül sandığı (<see cref="EarlyHelp"/>): sandığı verilmiş bölüm numaraları ("3", "5"…); tekrar oynayınca
         /// yeniden verilmez.</summary>
         public List<string> rewardChests = new List<string>();
+        /// <summary>2026-12-03 rakip yarışı: ortalamayı/hedefi geçme ödülü verilmiş bölümler (kimlik; bir kez) ve bölüm başı en iyi
+        /// kazanma puanı ("bölüm|puan"; sunucuya yalnız artınca yazılır).</summary>
+        public List<string> rivalBeat = new List<string>();
+        public List<string> rivalBest = new List<string>();
 
         public void Sanitize()
         {
@@ -87,6 +91,8 @@ namespace KatKat.Meta
             boostTrials ??= new List<string>();
             stoneGifts ??= new List<string>();
             rewardChests ??= new List<string>();
+            rivalBeat ??= new List<string>();
+            rivalBest ??= new List<string>();
             if (ingots < 0) ingots = 0;
             if (boostMoves < 0) boostMoves = 0;
             if (boostRecolor < 0) boostRecolor = 0;

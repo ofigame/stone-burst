@@ -16,6 +16,29 @@ service cloud.firestore {
         && request.resource.data.data is string && request.resource.data.data.size() <= 524288
         && request.resource.data.updated == request.time;
     }
+    // 2026-12-03 rakip yarışı: bölüm başına kazananların en iyi puanı. Girişli herkes okur; yalnız kendi kaydını yazar.
+    match /levels/{levelId}/scores/{uid} {
+      allow read: if request.auth != null;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && levelId.matches('^level_[0-9]{3,4}
+      return d.keys().hasOnly(['name', 'country', 'score', 'zpe', 'level', 'stars', 'updated'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 40
+        && d.country is string && (d.country.size() == 0 || d.country.matches('^[A-Z]{2}$'))
+        && d.score is int && d.score > 0 && d.score <= d.stars + 100
+        && d.zpe is int && d.zpe >= 0 && d.zpe <= 100
+        && d.level is int && d.level >= 10 && d.level <= 10000
+        && d.stars is int && d.stars >= 0 && d.stars <= 3 * d.level
+        && d.updated == request.time;
+    }
+  }
+}
+)
+        && request.resource.data.keys().hasOnly(['name', 'score', 'updated'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
+        && request.resource.data.score is int && request.resource.data.score > 0 && request.resource.data.score <= 1000000
+        && request.resource.data.updated == request.time;
+    }
     function valid(d) {
       return d.keys().hasOnly(['name', 'country', 'score', 'zpe', 'level', 'stars', 'updated'])
         && d.name is string && d.name.size() > 0 && d.name.size() <= 40

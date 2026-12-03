@@ -114,9 +114,11 @@ namespace KatKat.Game
         /// <summary>Ayarlar → Hesabı sil → onay: sunucudaki kayıtlar ve hesap silinir; cihazdaki ilerleme kalır.</summary>
         private void DeleteAccount()
         {
+            RivalBeforeAccountDelete(); // 2026-12-03 rakip yarışı bölüm kayıtları da silinir
             Account.DeleteAccount(ok =>
             {
                 if (!ok) { _menu.ShowToast(Loc.T("acct.delete.fail")); return; }
+                RivalAfterAccountDelete();
                 AccountDeletedByPlayer = true;
                 _cloudChecked = _cloudChecking = _cloudDirty = false;
                 _cloudPending = null;

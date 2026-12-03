@@ -85,5 +85,45 @@ namespace KatKat.Game.Online
         private static T Get<T>(DocumentSnapshot d, string field) => d.TryGetValue(field, out T v) ? v : default;
         private static string Trim(string s) => string.IsNullOrEmpty(s) ? "?" : s.Length > 40 ? s.Substring(0, 40) : s;
     }
+
+    /// <summary>
+    /// 2026-12-03 rakip yarışı: <c>levels/{bölümKimliği}/scores/{uid}</c> (name, score, updated). Okuma en iyi
+    /// <see cref="LevelScores.Limit"/> kayıt; oyuncunun kendi kaydı tablodan çıkarılır (şeritte "Sen" ayrı).
+    /// </summary>
+    public sealed class FirestoreLevelScores : ILevelScoreService
+    {
+        private readonly Func<string> _playerName;
+
+        public FirestoreLevelScores(Func<string> playerName) => _playerName = playerName;
+
+        private static CollectionReference Col(string levelId) =>
+            FirebaseFirestore.DefaultInstance.Collection("levels").Document(levelId).Collection("scores");
+
+        public void Fetch(string levelId, Action<LevelScoreList> done)
+        {
+            var user = FirebaseAuth.DefaultInstance.CurrentUser;
+            if (user == null || string.IsNullOrEmpty(levelId)) { done?.Invoke(null); return; }
+            string uid = user.UserId;
+            Col(levelId).OrderByDescending("score").Limit(LevelScores.Limit).GetSnapshotAsync().ContinueWithOnMainThread(t =>
+            {
+                if (t.IsFaulted || t.IsCanceled) { done?.Invoke(null); return; }
+                var list = new LevelScoreList();
+                foreach (var d in t.Result.Documents)
+                    if (d.Id != uid) list.Add(d.TryGetValue("score", out int s) ? s : 0, d.TryGetValue("name", out string n) ? n : "?");
+                done?.Invoke(list);
+            });
+        }
+
+        public void Submit(string levelId, int score, Action<bool> done)
+        {
+            var user = FirebaseAuth.DefaultInstance.CurrentUser;
+            if (user == null || string.IsNullOrEmpty(levelId) || score <= 0) { done?.Invoke(false); return; }
+            string name = _playerName?.Invoke();
+            if (string.IsNullOrEmpty(name)) name = "?";
+            if (name.Length > 40) name = name.Substring(0, 40);
+            var doc = new Dictionary<string, object> { { "name", name }, { "score", Math.Min(score, LevelScores.MaxScore) }, { "updated", FieldValue.ServerTimestamp } };
+            Col(levelId).Document(user.UserId).SetAsync(doc).ContinueWithOnMainThread(t => done?.Invoke(!t.IsFaulted && !t.IsCanceled));
+        }
+    }
 }
 #endif

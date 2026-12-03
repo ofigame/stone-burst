@@ -58,7 +58,8 @@ namespace KatKat.UI
             rt.anchorMin = new Vector2(0.5f, 1f);
             rt.anchorMax = new Vector2(0.5f, 1f);
             rt.pivot = new Vector2(0.5f, 1f);
-            rt.sizeDelta = new Vector2(AvgW + 3f * CardW + 3f * Gap, Height);
+            // Hedef kipinde (gerçek oyuncu yok) yalnız hedef kapsülü ve oyuncu kartı.
+            rt.sizeDelta = new Vector2(board.IsTarget ? AvgW + CardW + Gap : AvgW + 3f * CardW + 3f * Gap, Height);
             var s = rt.gameObject.AddComponent<RivalStrip>();
             s._rt = rt;
             s._board = board;
@@ -76,7 +77,7 @@ namespace KatKat.UI
             _avgBack = Ui3.Surface("Avg", _rt, 36f, Ui3.PurpleDark, 3f, Ui3.Brass);
             _avgBack.raycastTarget = false;
             UiFactory.Place(_avgBack.rectTransform, new Vector2(0f, 0.5f), new Vector2(AvgW * 0.5f, 0f), new Vector2(AvgW, CardH));
-            _avgLabel = UiFactory.Text("Label", _avgBack.transform, Loc.T("rival.avg"), 22, new Color(1f, 0.93f, 0.75f));
+            _avgLabel = UiFactory.Text("Label", _avgBack.transform, Loc.T(_board.IsTarget ? "rival.target" : "rival.avg"), 22, new Color(1f, 0.93f, 0.75f));
             _avgLabel.raycastTarget = false;
             UiFactory.Place(_avgLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -22f), new Vector2(AvgW - 20f, 28f));
             _avgLabel.enableAutoSizing = true; _avgLabel.fontSizeMax = 22; _avgLabel.fontSizeMin = 14;
@@ -202,9 +203,10 @@ namespace KatKat.UI
                 c.TargetAlpha = 1f;
                 c.Rank.text = Num(i < above ? i + 1 : i + 2);
             }
-            _me.Rank.text = Num(rank);
+            // Hedef kipinde sıra yok: rozet hedefe yüzde kaç yaklaşıldığını gösterir.
+            _me.Rank.text = _board.IsTarget ? Loc.F("rival.pct", Mathf.Min(999, _board.Average > 0 ? score * 100 / _board.Average : 0)) : Num(rank);
             _me.Score.text = Num(score);
-            if (_lastRank > 0 && rank < _lastRank)
+            if (!_board.IsTarget && _lastRank > 0 && rank < _lastRank)
             {
                 int n = _lastRank - rank;
                 _me.Pop = 0f;

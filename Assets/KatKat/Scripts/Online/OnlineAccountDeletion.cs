@@ -37,7 +37,11 @@ namespace KatKat.Game.Online
             string uid = user.UserId;
             var scores = db.Collection(FirestoreLeaderboard.Collection).Document(uid).DeleteAsync();
             var saves = db.Collection(SaveCollection).Document(uid).DeleteAsync();
-            Task.WhenAll(scores, saves).ContinueWithOnMainThread(t =>
+            var tasks = new System.Collections.Generic.List<Task> { scores, saves };
+            // 2026-12-03 rakip yarışı: oyuncunun yazdığı bölüm puanları (levels/{id}/scores/{uid}).
+            foreach (var id in GameController.RivalAccountLevels)
+                tasks.Add(db.Collection("levels").Document(id).Collection("scores").Document(uid).DeleteAsync());
+            Task.WhenAll(tasks).ContinueWithOnMainThread(t =>
             {
                 if (t.IsFaulted || t.IsCanceled) { done?.Invoke(false); return; }
                 user.DeleteAsync().ContinueWithOnMainThread(d =>

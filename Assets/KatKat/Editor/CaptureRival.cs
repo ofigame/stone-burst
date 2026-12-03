@@ -20,6 +20,27 @@ namespace KatKat.EditorTools
                 act?.Invoke(gc);
             });
 
+        private static void Main(string name, System.Action<GameController> act) =>
+            GameCapture.ShotPublic($"rival/{name}.png", 1080, 1920, null, gc =>
+            {
+                GameController.RivalCacheClearForTest();
+                gc.StartLevel(10);
+                gc.Hud.HideRuleCard(false);
+                Settle(gc, 0.6f);
+                act?.Invoke(gc);
+            });
+
+        /// <summary>Sunucudan 140 kazanan gelmiş gibi (adlar örnek).</summary>
+        private static void Real(GameController gc)
+        {
+            var id = gc.Catalog.Levels[10].Id;
+            var sample = KatKat.Meta.RivalBoard.Sample(id, 11, gc.Session.State.StarThresholds);
+            var l = new KatKat.Meta.LevelScoreList();
+            for (int i = 0; i < 140 && i < sample.Players; i++) l.Add(sample.Scores[i * sample.Players / 140], sample.NameAt(i));
+            gc.RivalReceiveForTest(id, l);
+            Settle(gc, 0.6f);
+        }
+
         private static void Settle(GameController gc, float sec)
         {
             // Yakalamada uçuş geri çağrıları atlanır: çubuk mantık puanına yumuşakça gider.
@@ -73,6 +94,26 @@ namespace KatKat.EditorTools
                 gc.RivalWonForTest();
                 gc.Hud.AdvanceEffects(3000f);
                 gc.Hud.AdvancePanel(4000f);
+            });
+            // 2026-12-03 ana oyun: 11. bölüm hedef kipi, gerçek tablo (sunucudan gelmiş gibi), zafer kartı.
+            Main("10_ana_hedef", null);
+            Main("10b_ana_hedef_bildirimsiz", gc => { PlayUntil(gc, () => false, 2); Settle(gc, 4f); });
+            Main("11_ana_hedef_gecildi", gc => PlayUntil(gc, () => gc.RivalStripForTest == null || gc.RivalStripForTest.AverageReached, 40));
+            Main("12_ana_gercek_tablo", gc => { Real(gc); PlayUntil(gc, () => false, 3); });
+            Main("13_ana_zafer", gc =>
+            {
+                Real(gc);
+                gc.Board.Director.TimeScale = 50f;
+                foreach (var step in gc.Catalog.Levels[10].Solution)
+                {
+                    gc.PlayStep(step);
+                    gc.Board.CompleteImmediately();
+                    Settle(gc, 0.3f);
+                }
+                for (int i = 0; i < 200 && gc.IsCelebrating; i++) { gc.Board.CompleteImmediately(); gc.Hud.AdvanceEffects(100f); }
+                gc.Hud.AdvanceEffects(3000f);
+                gc.Hud.AdvancePanel(4000f);
+                UnityEngine.Debug.Log("[KatKat] ana zafer: durum=" + gc.Session.State.Status + " külçe=" + gc.SaveService.Data.meta.ingots);
             });
             var b = RivalBoardSummary();
             UnityEngine.Debug.Log(b);
