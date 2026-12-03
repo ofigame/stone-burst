@@ -177,6 +177,7 @@ namespace KatKat.UI
             CollectHoles();
             PrepareTerrain();
             BuildWorld();
+            BuildBranches();
             BakeReflection();
             BuildItems();
             BuildUi();
@@ -441,6 +442,7 @@ namespace KatKat.UI
         private bool NearRoad(Vector3 at, float sNear, float min)
         {
             var tr = _track;
+            if (_course.Branches.Count > 0 && NearBranch(at, min)) return true;
             for (float s = Mathf.Max(0f, sNear - 60f); s < Mathf.Min(tr.Length, sNear + 60f); s += 2f)
             {
                 if (Mathf.Abs(s - sNear) < 1.5f) continue;
@@ -719,9 +721,9 @@ namespace KatKat.UI
         {
             var p = _pal;
             int l0 = it.Lane, l1 = it.Lane2;
-            float cx = (LX(l0) + LX(l1)) * 0.5f, w = (l1 - l0 + 1) * LaneW - 0.12f;
+            float cx = _course.ItemX(it, LaneW), w = (l1 - l0 + 1) * LaneW - 0.12f;
             var o = new Obs { It = it, X = cx, Y0 = 0f, Y1 = LaneRunCourses.BlockTop };
-            var r = Root(it.Kind.ToString(), it.S, cx);
+            var r = Root(it.Kind.ToString(), it.S, cx, _course.ItemBase(it));
             o.T = r;
             switch (it.Kind)
             {
@@ -861,11 +863,26 @@ namespace KatKat.UI
             o.P0 = r.localPosition;
             o.R0 = r.localRotation;
             _obs.Add(o);
+            // Zamanlama engellerinde (kapı, hareketli) zeminde uyarı şeridi (belge §12, §15): engelden önce sarı-koyu bantlar.
+            if (it.Kind == K.Gate || it.Kind == K.Mover) WarnStripes(it);
+        }
+
+        private void WarnStripes(RunItem it)
+        {
+            float sw = 2.6f;
+            var warn = Root("Warn", it.S - sw, _course.ItemX(it, LaneW), _course.ItemBase(it) + 0.012f);
+            float w = (it.Lane2 - it.Lane + 1) * LaneW - 0.2f;
+            for (int i = 0; i < 6; i++)
+            {
+                var c = i % 2 == 0 ? new Color(1f, 0.82f, 0.22f) : new Color(0.18f, 0.17f, 0.2f);
+                var t = Box("Stripe", new Vector3(0f, 0f, -0.75f + i * 0.3f), new Vector3(w, 0.02f, 0.3f), c, warn);
+                t.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
         }
 
         private void AddPick(RunItem it)
         {
-            var root = Root("Pick_" + it.Kind, it.S, LX(it.Lane), it.Y);
+            var root = Root("Pick_" + it.Kind, it.S, _course.ItemX(it, LaneW), it.Y + _course.ItemBase(it));
             var pk = new Pick { It = it, T = root, P0 = root.localPosition, IsStar = it.Kind == K.Star, Spin = it.S * 37f };
             if (it.Kind == K.Star)
             {
@@ -881,7 +898,9 @@ namespace KatKat.UI
             else
             {
                 bool rocket = it.Kind == K.Rocket;
-                pk.Kind = rocket ? RunBonus.Rocket : RunBonus.Moves1;
+                // Hamle ödülü: Param = hamle sayısı (0/1 → +1; belge §16: +2 ve +3 nadir, riskli yerlerde).
+                int mv = Mathf.Clamp(Mathf.RoundToInt(it.Param), 1, 3);
+                pk.Kind = rocket ? RunBonus.Rocket : (RunBonus)mv;
                 var glow = new GameObject("Glow").AddComponent<SpriteRenderer>();
                 glow.gameObject.layer = Layer;
                 glow.transform.SetParent(root, false);
@@ -910,14 +929,16 @@ namespace KatKat.UI
                 }
                 else
                 {
-                    var coin = Prim(PrimitiveType.Cylinder, "Coin", Vector3.zero, new Vector3(0.82f, 0.06f, 0.82f), new Color(0.2f, 0.78f, 0.74f), root, new Vector3(90f, 0f, 0f));
+                    var coinC = mv == 3 ? new Color(0.62f, 0.36f, 0.86f) : mv == 2 ? new Color(0.95f, 0.55f, 0.2f) : new Color(0.2f, 0.78f, 0.74f);
+                    float cs = mv == 3 ? 1.12f : mv == 2 ? 1f : 0.82f;
+                    var coin = Prim(PrimitiveType.Cylinder, "Coin", Vector3.zero, new Vector3(cs, 0.06f, cs), coinC, root, new Vector3(90f, 0f, 0f));
                     Prim(PrimitiveType.Cylinder, "Rim", new Vector3(0f, -0.2f, 0f), new Vector3(1.12f, 0.6f, 1.12f), new Color(0.98f, 0.86f, 0.4f), coin);
                     var label = new GameObject("Label").AddComponent<TMPro.TextMeshPro>();
                     label.gameObject.layer = Layer;
                     label.transform.SetParent(root, false);
                     label.transform.localPosition = new Vector3(0f, 0f, -0.08f);
-                    label.text = "+1";
-                    label.fontSize = 4.4f;
+                    label.text = "+" + mv;
+                    label.fontSize = 4.4f * cs / 0.82f;
                     label.fontStyle = TMPro.FontStyles.Bold;
                     label.alignment = TMPro.TextAlignmentOptions.Center;
                     label.color = Color.white;
@@ -1199,6 +1220,8 @@ namespace KatKat.UI
         private float Surface(float s, float x, out bool solid, out RunItem? ramp)
         {
             ramp = null;
+            // Alternatif güzergâhta: kendi yüzeyi (boşluk, eksik tahta, rampa yok).
+            if (_br != null && s >= _br.S0 && s < _br.S1) { solid = true; return _track.H(s) + _br.Rise(s); }
             int lane = Mathf.Clamp(Mathf.RoundToInt(x / LaneW) + 1, 0, 2);
             solid = s > _track.Length || _track.Surf(s) != RunSurf.Gap;
             if (solid && HoleAt(lane, s)) solid = false;
@@ -1236,7 +1259,11 @@ namespace KatKat.UI
             float prevS = _s;
             // Belge §3: hız yüzey boyunca m/sn; yerde eğim (rampa dahil) yatay ilerlemeyi kısaltır, havada yatay hız korunur.
             _s += _speed * dt * (_air ? 1f : RunTrack.HorizK(_track.Slope(_s) + (_onRamp.HasValue ? _onRamp.Value.Y / _onRamp.Value.Len : 0f)));
-            float tx = LX(_lane);
+            // Alternatif güzergâh (belge §21): çatalda o şeritteyse girer, birleşmede ana yola döner.
+            if (_br == null) { foreach (var b in _course.Branches) if (prevS < b.S0 && _s >= b.S0 && _lane == b.Lane && !_air) { _br = b; break; } }
+            else if (_s >= _br.S1) _br = null;
+            if (_br != null && _br.Split(_s)) _lane = _br.Lane;
+            float tx = LX(_lane) + (_br != null ? _br.Off(_s) : 0f);
             float prevX = _x;
             // Havada kontrol çarpanı (büyük rampa uçuşunda şerit geçişi biraz daha yavaş).
             if (dt > 0f) _x = Mathf.SmoothDamp(_x, tx, ref _xv, LaneTime / (_air ? _airControl : 1f), 24f, dt);
@@ -1277,7 +1304,7 @@ namespace KatKat.UI
                     if (_queuedSlide) { _queuedSlide = false; _slideT = SlideTime; }
                     else if (_jumpBuf > 0f) { _jumpBuf = 0f; Act(0, true, false); }
                 }
-                else if (_Y < _track.H(_s) - 2.4f) BeginFall();
+                else if (_Y < BaseH(_s) - 2.4f) BeginFall();
             }
 
             // Görünüm.
@@ -1295,7 +1322,12 @@ namespace KatKat.UI
             }
         }
 
-        private float Rel => _Y - _track.H(_s);
+        private float Rel => _Y - BaseH(_s);
+        /// <summary>Koşucunun bulunduğu yolun yüksekliği (alternatif güzergâh yükselmesi dahil).</summary>
+        private float BaseH(float s) => _track.H(s) + (_br != null ? _br.Rise(s) : 0f);
+        /// <summary>Koşucunun bulunduğu yol: 0 ana yol, yoksa güzergâh kimliği.</summary>
+        private int CurTrack => _br != null ? _br.Id : 0;
+        private RunBranch _br;
         private bool Sliding => _slideT > 0f && !_air;
 
         /// <summary>Kayma süresi bitince üst engelin altında kalınırsa kaymanın uzatıldığı süre (doğrulayıcı da kullanır).</summary>
@@ -1309,7 +1341,7 @@ namespace KatKat.UI
             float rel = Rel;
             foreach (var o in _obs)
             {
-                if (!o.High || o.Hit || Mathf.Abs(o.It.S - s) > o.Half + 0.25f) continue;
+                if (!o.High || o.Hit || o.It.Track != CurTrack || Mathf.Abs(o.It.S - s) > o.Half + 0.25f) continue;
                 float halfW = o.It.Lane2 > o.It.Lane ? (o.It.Lane2 - o.It.Lane + 1) * LaneW * 0.5f : 0.55f;
                 if (Mathf.Abs(o.X - x) > halfW + 0.22f) continue;
                 if (rel + StandTop > o.Y0 + 0.02f && rel < o.Y1 - 0.02f) return true;
@@ -1339,7 +1371,7 @@ namespace KatKat.UI
             float rel = Rel, top = rel + (Sliding ? SlideTop : StandTop);
             foreach (var o in _obs)
             {
-                if (o.Hit || Mathf.Abs(o.It.S - _s) > o.Half + 0.25f) continue;
+                if (o.Hit || o.It.Track != CurTrack || Mathf.Abs(o.It.S - _s) > o.Half + 0.25f) continue;
                 float ox = o.X, y0 = o.Y0, y1 = o.Y1;
                 if (o.It.Kind == K.Mover) ox = MoverX(o);
                 if (o.It.Kind == K.Gate) { y0 = GateLift(o) * 2.35f; y1 = y0 + 2.3f; }
@@ -1388,7 +1420,7 @@ namespace KatKat.UI
                 if (!HoleAt(lane, s)) break;
                 if (!HoleAt(1, s)) { lane = 1; break; }
             }
-            _s = s + 1.5f; _lane = lane; _x = LX(lane);
+            _s = s + 1.5f; _lane = lane; _x = LX(lane); _br = null;
             _Y = _track.H(_s); _vy = 0f; _air = false; _bigAir = false; _onRamp = null;
             _launch = false; _gravK = 1f; _airControl = 1f; _slideT = 0f;
             _speed = _course.Speed * 0.7f;
@@ -1417,7 +1449,7 @@ namespace KatKat.UI
             {
                 if (p.Taken) continue;
                 var it = p.It;
-                if (Mathf.Abs(it.S - _s) > 0.75f || Mathf.Abs(LX(it.Lane) - _x) > 0.75f) continue;
+                if (it.Track != CurTrack || Mathf.Abs(it.S - _s) > 0.75f || Mathf.Abs(_course.ItemX(it, LaneW) - _x) > 0.75f) continue;
                 if (Mathf.Abs(center - it.Y) > (p.IsStar ? 0.8f : 0.7f)) continue;
                 if (!p.IsStar && Collected.Count >= MaxBonus) continue;
                 p.Taken = true;
@@ -1466,7 +1498,8 @@ namespace KatKat.UI
 
         private void Act(int dir, bool jump, bool down)
         {
-            if (dir != 0) _lane = Mathf.Clamp(_lane + dir, 0, 2);
+            // Ayrılmış alternatif güzergâhta şerit değiştirilemez (iki yol arasında geçiş yok).
+            if (dir != 0 && !(_br != null && _br.Split(_s))) _lane = Mathf.Clamp(_lane + dir, 0, 2);
             if (jump && (!_air || (_coyote > 0f && _vy <= 0.5f)))
             {
                 _air = true; _vy = JumpV; _slideT = 0f; _onRamp = null; _coyote = 0f; _jumpBuf = 0f; _sqV = 4f;
@@ -1491,12 +1524,13 @@ namespace KatKat.UI
             at = float.MaxValue; var kind = Haz.None;
             foreach (var o in _obs)
             {
-                if (o.Hit || o.It.S < from || o.It.S > from + range || o.It.S >= at) continue;
+                if (o.Hit || o.It.Track != CurTrack || o.It.S < from || o.It.S > from + range || o.It.S >= at) continue;
                 bool inLane = o.It.Kind == K.Mover ? lane >= o.It.Lane && lane <= o.It.Lane2 : lane >= o.It.Lane && lane <= o.It.Lane2;
                 if (!inLane) continue;
                 at = o.It.S;
                 kind = o.Low ? Haz.Low : o.High ? Haz.High : Haz.Block;
             }
+            if (_br != null) return kind;
             foreach (var h in _holes)
                 if (h.Lane == lane && h.S + h.Len > from && h.S < from + range && h.S < at) { at = Mathf.Max(from, h.S); kind = Haz.Block; }
             for (float s = from; s < from + range && s < at; s += 0.5f)

@@ -156,7 +156,8 @@ namespace KatKat.UI
             if (d <= e0) return baseH;
             float t = Smooth(e0, e0 + 5.5f, d);
             float drop = -_tp.Drop * Smooth(e0, TerrainW, d);
-            return baseH + t * TerrNoise(p) + drop;
+            float h = baseH + t * TerrNoise(p) + drop;
+            return _course.Branches.Count > 0 ? BranchCut(p, s, h) : h;
         }
 
         /// <summary>Yol çerçevesinde (s, x) noktasında zeminin yola göre yüksekliği.</summary>

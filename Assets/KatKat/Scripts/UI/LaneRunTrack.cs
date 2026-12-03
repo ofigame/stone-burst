@@ -48,8 +48,84 @@ namespace KatKat.UI
         public RunItemKind Kind;
         public float S, Y, Len, Param, Phase;
         public int Lane, Lane2;
+        /// <summary>Hangi yolda: 0 ana yol, &gt;0 alternatif güzergâh kimliği (<see cref="RunBranch.Id"/>).</summary>
+        public int Track;
         /// <summary>Rampa yerçekimi çarpanı (0 = 1; belge §8: Kristal Ay için uzun havada kalma rampası). Normal zıplama her gezegende aynı.</summary>
         public float Grav;
+    }
+
+    /// <summary>Yıldız desenleri (belge §17).</summary>
+    public enum RunStarPattern { StraightLine, ZigZag, JumpArc, RampArc, LaneTransition, BridgeLine, DownhillChain, SlideLine, RiskPath, FinalStarCluster }
+
+    /// <summary>
+    /// Alternatif güzergâh (belge §21): ana yolun bir şeridinden (Lane) ayrılan, kendi kimliği olan ayrı yol. Yanal kayma ve
+    /// yükselme yumuşak adımla başlar ve biter (konum, yön ve hız sürekliliği; ayrıldığı ve birleştiği yerde ana şeritle aynı
+    /// nokta). Çatalda o şeritte olan güzergâha girer; ayrıldıktan sonra iki yol arasında şerit değiştirerek geçilemez.
+    /// </summary>
+    public sealed class RunBranch
+    {
+        public int Id = 1, Lane = 2;
+        public float S0, S1, Offset = 4.2f, Height = 1.6f, Blend = 11f;
+        public float Len => S1 - S0;
+        private float W(float s)
+        {
+            if (s <= S0 || s >= S1) return 0f;
+            float a = Mathf.Clamp01((s - S0) / Blend), b = Mathf.Clamp01((S1 - s) / Blend);
+            float k = Mathf.Min(a, b);
+            return k * k * (3f - 2f * k);
+        }
+        /// <summary>Ana şeride göre yanal kayma (m).</summary>
+        public float Off(float s) => Offset * W(s);
+        /// <summary>Ana yola göre yükseklik (m).</summary>
+        public float Rise(float s) => Height * W(s);
+        /// <summary>Bu noktada güzergâh ana şeritten ayrılmış mı (şerit değiştirme kilitli).</summary>
+        public bool Split(float s) => Mathf.Abs(Off(s)) > 0.35f;
+        public RunBranch Clone() => (RunBranch)MemberwiseClone();
+    }
+
+    /// <summary>Engelin geçilmesi için gereken hareket.</summary>
+    public enum RunAction { None, ChangeLane, Jump, Slide, Timing, Geometry }
+    /// <summary>Hareket deseni (belirlenimli).</summary>
+    public enum RunMove { None, LaneShuttle, VerticalGate }
+
+    /// <summary>Engel tanımı (belge §12): şerit maskesi (bit 0 sol, 1 orta, 2 sağ), ölçüler, gereken hareket, uyarı mesafesi.</summary>
+    public struct RunObstacleDef
+    {
+        public RunItemKind Type; public int TrackId; public float Distance; public int LaneMask;
+        public float Width, Height, Depth, Y0; public RunAction Required; public RunMove Pattern; public float Period, Phase, WarningDistance;
+        public override string ToString() => $"{Type} {Distance:0.#} m şerit {System.Convert.ToString(LaneMask, 2).PadLeft(3, '0')} {Required}";
+    }
+
+    public static class RunObstacles
+    {
+        /// <summary>Belge §15: tepki 0,8 sn, güvenlik payı 0,3 sn.</summary>
+        public const float Reaction = 0.8f, Margin = 0.3f;
+
+        public static bool IsObstacle(RunItemKind k) =>
+            k != RunItemKind.Star && k != RunItemKind.Moves && k != RunItemKind.Rocket && k != RunItemKind.Ramp && k != RunItemKind.BigRamp &&
+            k != RunItemKind.Tree && k != RunItemKind.BigRock && k != RunItemKind.Waterfall;
+
+        public static float ActionTime(RunAction a) => a == RunAction.ChangeLane ? 0.2f : a == RunAction.Jump ? 0.15f : a == RunAction.Slide ? 0.15f : a == RunAction.Timing ? 0.5f : 0.2f;
+
+        public static RunObstacleDef Def(RunItem it, float speed)
+        {
+            var d = new RunObstacleDef { Type = it.Kind, TrackId = it.Track, Distance = it.S, Period = it.Param, Phase = it.Phase, Depth = 0.9f };
+            for (int l = it.Lane; l <= it.Lane2; l++) d.LaneMask |= 1 << l;
+            int lanes = it.Lane2 - it.Lane + 1;
+            d.Width = lanes > 1 ? lanes * LaneRun.LaneW - 0.12f : 1.1f;
+            d.Height = LaneRunCourses.BlockTop;
+            switch (it.Kind)
+            {
+                case RunItemKind.LowWall: case RunItemKind.Log: d.Height = 0.6f; d.Depth = 0.5f; d.Required = RunAction.Jump; break;
+                case RunItemKind.Arch: case RunItemKind.Branch: d.Y0 = 1f; d.Height = 3.2f; d.Required = RunAction.Slide; break;
+                case RunItemKind.Mover: d.Required = RunAction.Timing; d.Pattern = RunMove.LaneShuttle; d.Width = 1.1f; for (int l = it.Lane; l <= it.Lane2; l++) d.LaneMask |= 1 << l; break;
+                case RunItemKind.Gate: d.Required = RunAction.Timing; d.Pattern = RunMove.VerticalGate; d.Height = 2.3f; break;
+                case RunItemKind.Hole: d.Required = RunAction.Jump; d.Height = 0f; d.Depth = it.Len; break;
+                default: d.Required = RunAction.ChangeLane; break;
+            }
+            d.WarningDistance = speed * (Reaction + ActionTime(d.Required) + Margin);
+            return d;
+        }
     }
 
     /// <summary>Rampa teknik bilgisi (belge §8).</summary>
@@ -113,6 +189,27 @@ namespace KatKat.UI
         public float Speed = 9.4f;
         public readonly List<RunSeg> Segs = new List<RunSeg>();
         public readonly List<RunItem> Items = new List<RunItem>();
+        /// <summary>Alternatif güzergâhlar (belge §21).</summary>
+        public readonly List<RunBranch> Branches = new List<RunBranch>();
+        /// <summary>Senaryo üretiminde kullanılan tohum ve tanım sürümü (belge §26: aynı tohum aynı parkur, sürümlü).</summary>
+        public int Seed, Version = 1;
+
+        public RunBranch BranchById(int id) { foreach (var b in Branches) if (b.Id == id) return b; return null; }
+
+        /// <summary>Öğenin yol çerçevesindeki yanal konumu (alternatif güzergâh kayması dahil).</summary>
+        public float ItemX(RunItem it, float laneW)
+        {
+            float x = ((it.Lane - 1) + (it.Lane2 - 1)) * 0.5f * laneW;
+            var b = it.Track > 0 ? BranchById(it.Track) : null;
+            return b != null ? x + b.Off(it.S) : x;
+        }
+
+        /// <summary>Öğenin bulunduğu yüzeyin ana yola göre yüksekliği.</summary>
+        public float ItemBase(RunItem it)
+        {
+            var b = it.Track > 0 ? BranchById(it.Track) : null;
+            return b != null ? b.Rise(it.S) : 0f;
+        }
 
         public float Length { get { float l = 0f; foreach (var s in Segs) l += s.Len; return l; } }
 
@@ -128,6 +225,7 @@ namespace KatKat.UI
         public RunCourse Mirror()
         {
             for (int i = 0; i < Segs.Count; i++) { var s = Segs[i]; s.Turn = -s.Turn; Segs[i] = s; }
+            foreach (var br in Branches) { br.Lane = 2 - br.Lane; br.Offset = -br.Offset; }
             for (int i = 0; i < Items.Count; i++)
             {
                 var it = Items[i];
@@ -136,6 +234,41 @@ namespace KatKat.UI
                 if (it.Kind == RunItemKind.Tree || it.Kind == RunItemKind.BigRock || it.Kind == RunItemKind.Waterfall) it.Param = -it.Param;
                 Items[i] = it;
             }
+            return this;
+        }
+
+        /// <summary>
+        /// Yıldız deseni (belge §17). Zıplama ve rampa yayı gerçek fizikten (<see cref="LaneRunCourses.JumpV"/>, yerçekimi) hesaplanır.
+        /// lane2: geçiş desenlerinde hedef şerit. track: alternatif güzergâh.
+        /// </summary>
+        public RunCourse Pattern(RunStarPattern p, float s, int lane, int n = 5, int lane2 = -1, int track = 0)
+        {
+            int first = Items.Count;
+            switch (p)
+            {
+                case RunStarPattern.StraightLine: Stars(s, lane, n); break;
+                case RunStarPattern.BridgeLine: Stars(s, lane, n, 1.3f); break;
+                case RunStarPattern.SlideLine: Stars(s, lane, n, 1.4f, 0.45f); break;
+                case RunStarPattern.ZigZag: ZigZag(s, lane, lane2 < 0 ? 2 - lane : lane2, n, 2.4f); break;
+                case RunStarPattern.DownhillChain: for (int i = 0; i < n; i++) Add(RunItemKind.Star, s + i * Speed * 0.17f, lane, 0.9f); break;
+                case RunStarPattern.LaneTransition:
+                {
+                    // Şerit değiştirme anı: önce mevcut şeritte, sonra hedef şeritte (geçiş ≈0,2 sn = ≈2 m).
+                    int to = lane2 < 0 ? 1 : lane2;
+                    for (int i = 0; i < n; i++) Add(RunItemKind.Star, s + i * 1.6f, i < n / 2 ? lane : to, 0.9f);
+                    break;
+                }
+                case RunStarPattern.JumpArc:
+                {
+                    float len = Speed * LaneRunCourses.JumpAir;
+                    for (int i = 0; i < n; i++) { float t = 0.1f + 0.8f * i / Mathf.Max(1, n - 1); Add(RunItemKind.Star, s - len * 0.5f + t * len, lane, 0.9f + 4f * LaneRunCourses.JumpApex * t * (1f - t)); }
+                    break;
+                }
+                case RunStarPattern.RiskPath: Stars(s, lane, n, 1.5f); break;
+                case RunStarPattern.FinalStarCluster: for (int l = 0; l < 3; l++) Stars(s, l, n, 1.4f); break;
+                case RunStarPattern.RampArc: break; // LaneRunCourses.Flight (rampa hızına bağlı)
+            }
+            if (track != 0) for (int i = first; i < Items.Count; i++) { var it = Items[i]; it.Track = track; Items[i] = it; }
             return this;
         }
 

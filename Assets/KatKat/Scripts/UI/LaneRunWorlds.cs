@@ -509,6 +509,7 @@ namespace KatKat.UI
                     float side = k % 2 == 0 ? -1f : 1f;
                     if (!SolidAround(s)) continue;
                     float lx = side * (PathHalf + 0.95f);
+                    if (NearBranch(tr.Point(s, lx, 0f), 1.8f)) continue;
                     var r = Root("Lamp", s, lx, GroundY(s, lx));
                     Lantern(r, new Color(0.2f, 0.2f, 0.24f), new Color(1f, 0.86f, 0.5f));
                     var gl = new GameObject("Glow").AddComponent<SpriteRenderer>();
@@ -531,6 +532,7 @@ namespace KatKat.UI
                     {
                         if (!SolidAround(s) || tr.Surf(s) != RunSurf.Ground) { prevT = null; continue; }
                         float x = side * (PathHalf + 2.1f);
+                        if (NearBranch(tr.Point(s, x, 0f), BranchHalf + 0.9f)) { prevT = null; continue; }
                         float gy = GroundY(s, x);
                         var top = tr.Point(s, x, gy + 0.85f);
                         var mid = tr.Point(s, x, gy + 0.45f);

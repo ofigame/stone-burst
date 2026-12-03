@@ -44,8 +44,8 @@ namespace KatKat.UI
         private struct St
         {
             public float S, X, Xv, Y, Vy, Speed, Slide, T, Buf, Ground, Gk, Ac;
-            public int Lane;
-            public bool Air, Queued, Big;
+            public int Lane, Br; // Br: alternatif güzergâh dizini, -1 ana yol
+            public bool Air, Queued, Big, BrSplit;
             public int RampIdx; // -1 yok
         }
 
@@ -72,13 +72,13 @@ namespace KatKat.UI
                     case K.Hole: x.Holes.Add(it); break;
                     case K.Ramp: case K.BigRamp: x.Ramps.Add(it); break;
                     case K.Tree: case K.BigRock: case K.Waterfall: break;
-                    default: x.Obs.Add(Geo(it)); break;
+                    default: x.Obs.Add(Geo(c, it)); break;
                 }
             }
             x.Obs.Sort((a, b) => a.It.S.CompareTo(b.It.S));
             x.Stars.Sort((a, b) => a.S.CompareTo(b.S));
             x.Rare.Sort((a, b) => a.S.CompareTo(b.S));
-            var s0 = new St { S = 0f, X = LX(1), Lane = 1, Y = x.Tr.H(0f), Speed = 0f, RampIdx = -1, Gk = 1f, Ac = 1f };
+            var s0 = new St { S = 0f, X = LX(1), Lane = 1, Y = x.Tr.H(0f), Speed = 0f, RampIdx = -1, Gk = 1f, Ac = 1f, Br = -1 };
             var r = Search(x, s0);
             var v = new RunValidation { Solvable = r.Ok, FurthestS = x.Furthest, BestStars = r.Stars, TotalStars = x.Stars.Count, States = x.States };
             for (int i = 0; i < x.Rare.Count; i++)
@@ -90,9 +90,9 @@ namespace KatKat.UI
         }
 
         /// <summary>Engel çarpışma kutusu: <see cref="LaneRun"/> AddObstacle/Collide ile aynı ölçüler.</summary>
-        private static Ob Geo(RunItem it)
+        private static Ob Geo(RunCourse c, RunItem it)
         {
-            var o = new Ob { It = it, X = (LX(it.Lane) + LX(it.Lane2)) * 0.5f, Y0 = 0f, Y1 = LaneRunCourses.BlockTop };
+            var o = new Ob { It = it, X = c.ItemX(it, LaneW), Y0 = 0f, Y1 = LaneRunCourses.BlockTop };
             switch (it.Kind)
             {
                 case K.LowWall: case K.Log: o.Y1 = 0.6f; break;
@@ -127,9 +127,15 @@ namespace KatKat.UI
             return false;
         }
 
-        private static float Surface(Ctx x, float s, float px, out bool solid, out int ramp)
+        private static RunBranch Br(Ctx x, in St st) => st.Br >= 0 ? x.C.Branches[st.Br] : null;
+        private static int TrackId(Ctx x, in St st) => st.Br >= 0 ? x.C.Branches[st.Br].Id : 0;
+        private static float BaseH(Ctx x, in St st, float s) => x.Tr.H(s) + (st.Br >= 0 ? x.C.Branches[st.Br].Rise(s) : 0f);
+
+        private static float Surface(Ctx x, in St st, float s, float px, out bool solid, out int ramp)
         {
             ramp = -1;
+            var br = Br(x, st);
+            if (br != null && s >= br.S0 && s < br.S1) { solid = true; return x.Tr.H(s) + br.Rise(s); }
             int lane = Mathf.Clamp(Mathf.RoundToInt(px / LaneW) + 1, 0, 2);
             solid = s > x.Tr.Length || x.Tr.Surf(s) != RunSurf.Gap;
             if (solid && HoleAt(x, lane, s)) solid = false;
@@ -150,6 +156,7 @@ namespace KatKat.UI
         {
             int lane = Mathf.Clamp(st.Lane + dir, 0, 2);
             if (dir != 0 && lane == st.Lane) return false; // anlamsız dal
+            if (dir != 0 && st.BrSplit) return false; // ayrılmış güzergâhta şerit değişmez
             st.Lane = lane;
             if (jump)
             {
@@ -185,11 +192,16 @@ namespace KatKat.UI
             }
             float prevS = st.S;
             st.S += st.Speed * Dt * (st.Air ? 1f : RunTrack.HorizK(tr.Slope(st.S) + (st.RampIdx >= 0 ? x.Ramps[st.RampIdx].Y / x.Ramps[st.RampIdx].Len : 0f)));
-            float tx = LX(st.Lane);
+            if (st.Br < 0) { for (int bi = 0; bi < x.C.Branches.Count; bi++) { var b = x.C.Branches[bi]; if (prevS < b.S0 && st.S >= b.S0 && st.Lane == b.Lane && !st.Air) { st.Br = bi; break; } } }
+            else if (st.S >= x.C.Branches[st.Br].S1) st.Br = -1;
+            var brn = Br(x, st);
+            st.BrSplit = brn != null && brn.Split(st.S);
+            if (st.BrSplit) st.Lane = brn.Lane;
+            float tx = LX(st.Lane) + (brn != null ? brn.Off(st.S) : 0f);
             st.X = Mathf.SmoothDamp(st.X, tx, ref st.Xv, LaneRun.LaneTime / (st.Air ? st.Ac : 1f), 24f, Dt);
             if (Mathf.Abs(st.X - tx) < 0.004f) { st.X = tx; st.Xv = 0f; }
-            float surf = Surface(x, st.S, st.X, out bool solid, out int ramp);
-            st.Ground = tr.H(st.S);
+            float surf = Surface(x, st, st.S, st.X, out bool solid, out int ramp);
+            st.Ground = BaseH(x, st, st.S);
             if (!st.Air)
             {
                 if (st.RampIdx >= 0 && ramp < 0)
@@ -218,15 +230,17 @@ namespace KatKat.UI
                     st.Y = surf; st.Air = false; st.Big = false; st.RampIdx = ramp; st.Gk = 1f; st.Ac = 1f;
                     if (st.Queued) { st.Queued = false; st.Slide = SlideTime; }
                 }
-                else if (st.Y < tr.H(st.S) - 2.4f) return false; // düştü
+                else if (st.Y < BaseH(x, st, st.S) - 2.4f) return false; // düştü
             }
             // Çarpışma.
-            float rel = st.Y - tr.H(st.S);
+            float rel = st.Y - st.Ground;
+            int trk = TrackId(x, st);
             bool sliding = st.Slide > 0f && !st.Air;
             float top = rel + (sliding ? SlideTop : StandTop);
             for (int oi = Lower(x.Obs, st.S - 0.7f); oi < x.Obs.Count && x.Obs[oi].It.S <= st.S + 0.7f; oi++)
             {
                 var o = x.Obs[oi];
+                if (o.It.Track != trk) continue;
                 float ox = o.Mover ? MoverX(x, o, st.T) : o.X, y0 = o.Y0, y1 = o.Y1;
                 if (o.Gate) { y0 = GateLift(x, o, st.T) * 2.35f; y1 = y0 + 2.3f; }
                 if (Mathf.Abs(ox - st.X) > o.HalfW + 0.22f) continue;
@@ -238,13 +252,13 @@ namespace KatKat.UI
             for (int i = Lower(x.Stars, prevS); i < x.Stars.Count && x.Stars[i].S < st.S; i++)
             {
                 var it = x.Stars[i];
-                if (Mathf.Abs(LX(it.Lane) - st.X) > 0.75f || Mathf.Abs(center - it.Y) > 0.8f) continue;
+                if (it.Track != trk || Mathf.Abs(x.C.ItemX(it, LaneW) - st.X) > 0.75f || Mathf.Abs(center - it.Y) > 0.8f) continue;
                 stars++;
             }
             for (int i = Lower(x.Rare, prevS); i < x.Rare.Count && x.Rare[i].S < st.S && i < 31; i++)
             {
                 var it = x.Rare[i];
-                if (Mathf.Abs(LX(it.Lane) - st.X) > 0.75f || Mathf.Abs(center - it.Y) > 0.7f) continue;
+                if (it.Track != trk || Mathf.Abs(x.C.ItemX(it, LaneW) - st.X) > 0.75f || Mathf.Abs(center - it.Y) > 0.7f) continue;
                 rare |= 1 << i;
             }
             return true;
@@ -253,11 +267,12 @@ namespace KatKat.UI
         /// <summary>Ayakta durulursa çarpılacak üst engelin altında mı (<see cref="LaneRun"/> UnderOverhead ile aynı).</summary>
         private static bool Overhead(Ctx x, in St st)
         {
-            float rel = st.Y - x.Tr.H(st.S);
+            float rel = st.Y - BaseH(x, st, st.S);
+            int trk = TrackId(x, st);
             for (int oi = Lower(x.Obs, st.S - 0.7f); oi < x.Obs.Count && x.Obs[oi].It.S <= st.S + 0.7f; oi++)
             {
                 var o = x.Obs[oi];
-                if (!o.High || Mathf.Abs(o.X - st.X) > o.HalfW + 0.22f) continue;
+                if (!o.High || o.It.Track != trk || Mathf.Abs(o.X - st.X) > o.HalfW + 0.22f) continue;
                 if (rel + StandTop > o.Y0 + 0.02f && rel < o.Y1 - 0.02f) return true;
             }
             return false;
@@ -268,7 +283,7 @@ namespace KatKat.UI
             unchecked
             {
                 long k = s.Lane;
-                k = k * 32 + Mathf.Clamp(Mathf.RoundToInt((s.X + 2.2f) * 4f), 0, 31);
+                k = k * 64 + Mathf.Clamp(Mathf.RoundToInt((s.X + 8f) * 4f), 0, 63);
                 k = k * 2 + (s.Air ? 1 : 0);
                 k = k * 64 + Mathf.Clamp(Mathf.RoundToInt(s.Vy) + 32, 0, 63);
                 k = k * 64 + Mathf.Clamp(Mathf.RoundToInt((s.Y - s.Ground) * 4f) + 8, 0, 63);
@@ -276,6 +291,7 @@ namespace KatKat.UI
                 k = k * 2 + (s.Queued ? 1 : 0);
                 k = k * 64 + Mathf.Clamp(Mathf.RoundToInt(s.Speed * 2f), 0, 63);
                 k = k * 4 + Mathf.Clamp(s.RampIdx + 1, 0, 3);
+                k = k * 4 + Mathf.Clamp(s.Br + 1, 0, 3);
                 return k;
             }
         }
