@@ -121,29 +121,5 @@ namespace KatKat.Tests
             var tooMuch = LevelParser.Parse(body.Replace("WATERCAP", "\"water\"").Replace("NEED", "3"), "w");
             Assert.IsTrue(LevelValidator.ValidateStatic(tooMuch, LevelValidator.ScopeFor(tooMuch)).Any(e => e.Contains("su hedefi")));
         }
-
-        [Test]
-        public void LabLevels_FirstIsWater_AllHaveBoardSpecials_ValidAndLoad()
-        {
-            // 2026-11-26 (kullanıcı: "Test bölümlerde 10 adet tüm özellikleri içeren ve bu son istediğimide içeren testler yap"):
-            // 10 test bölümünün hepsi geçerli ve açılışta tahtada özel taş taşır; 1. bölüm su bölümü (kova oyuğu altta).
-            // 2026-12-02: Test listesi artık ilk sürüm seti (lab_01 yeni 1. bölüm, V1TestLevelTests sınar); eski lab_02–10 dosyaları
-            // diskte kalır ve geçerli olmalı. Su denetimi ilk su bölümünde (2026-12-02: 2. bölüm normal; ilk su 19).
-            var dir = Path.Combine(Path.GetDirectoryName(ProductionLevelTests.LevelsDir()), "Lab");
-            for (int i = 1; i <= 10; i++)
-            {
-                var d = i == 1
-                    ? LevelParser.Parse(File.ReadAllText(Path.Combine(ProductionLevelTests.LevelsDir(), "level_019.json")), "level_019")
-                    : LevelParser.Parse(File.ReadAllText(Path.Combine(dir, $"lab_{i:00}.json")), "lab");
-                Assert.IsEmpty(LevelValidator.ValidateStatic(d, LevelValidator.ScopeFor(d)), d.Id);
-                var s0 = LevelLoader.ToState(d);
-                // 2026-11-26 (kullanıcı: "Roket ve rulo yine tahtanın üst kısmında olsun"): hazır özel taşlar açılışta tepside.
-                if (i > 1) Assert.Greater(s0.Tray.Count, 0, d.Id + " tepside hazır özel taş");
-                if (i > 1) continue;
-                Assert.IsTrue(d.Goals.Any(g => g.Type == "fillWater"), d.Id + " su görevi");
-                Assert.Greater(d.TimeLimit, 0, d.Id + " süreli (2026-11-25)");
-                // (Kova oyuğu yerleşim denetimi eski lab_01'e özeldi; ana 2. bölümün yerleşimi farklı.)
-            }
-        }
     }
 }

@@ -159,13 +159,6 @@ namespace KatKat.View
         /// <param name="rimTone">Kenarın tema tonu (null: özgün bal rengi ahşap). Bkz. <see cref="ToneRim"/>.</param>
         /// <param name="unit">2026-11-21: kenar kalınlığı, köşe yarıçapı ve yuva boyunun piksel birimi (taş adımı başına); hücre en/boyu
         /// (resX/resY) taştan büyük olabilir, kenar ve yuva taş boyunda kalır.</param>
-        /// <summary>2026-12-01 tank prototipi: bu satırlarda yuva çizilmez (çerçevesiz kenar için şekle eklenen sanal satırlar).</summary>
-        public static int NoSocketTop = -1, NoSocketBottom = -1;
-        /// <summary>2026-12-01 tank prototipi: hiç yuva çizilmez (boş hücreler düz zemin; su yuva ızgarası üstünde "boyanmış hücre" gibi görünmesin).</summary>
-        public static bool NoSockets;
-        /// <summary>2026-12-02 iki katlı şekil testi (kullanıcı: "hücre çukurumuz yerine kare taşımızın kare yuvası olacak"): her hücre
-        /// zemine yuva çizilmez; kare taş + kare yuva GameController.Shapes hücre başına çizer. Yalnız test bölümünde açık.</summary>
-        public static bool SquareSockets;
 
         public static Color32[] Bake(bool[] inShape, int w, int h, int resX, int resY, int pad, float socketDy, float socketSize, Color? rimTone, int unit, out int tw, out int th)
         {
@@ -259,7 +252,7 @@ namespace KatKat.View
             for (int cy = 0; cy < h; cy++)
             for (int cx = 0; cx < w; cx++)
             {
-                if (NoSockets || SquareSockets || !inShape[cy * w + cx] || cy == NoSocketTop || cy == NoSocketBottom) continue;
+                if (!inShape[cy * w + cx]) continue;
                 float mx = pad + (cx + 0.5f) * resX, my = pad + (cy + 0.5f + socketDy) * resY;
                 int x0 = Mathf.RoundToInt(mx - ss * 0.5f), y0 = Mathf.RoundToInt(my - ss * 0.5f);
                 for (int sy = 0; sy < ss; sy++)

@@ -53,19 +53,6 @@ namespace KatKat.EditorTools
                 Shot("v12/siralama/sunucu_yok.png", n, gc => { Progress(gc, 40); gc.ShowRanking(); });
                 Shot("v12/siralama/harita_dugmesi.png", n, gc => { Progress(gc, 4); gc.ShowLevels(); });
 
-                // v12 deneme seti: harita düğmesi, liste, kural kartları, tahta (kristal, zincir), katman görünümü.
-                Directory.CreateDirectory(Path.Combine(PeelCapture.OutDir, "v12", "deneme"));
-                Shot("v12/deneme/harita_dugmesi.png", n, gc => { Progress(gc, 4); gc.ShowLevels(); });
-                Shot("v12/deneme/liste.png", n, gc => { Progress(gc, 4); gc.SaveService.Data.meta.trialDone.Add("trial_01"); gc.ShowLevels(); gc.ShowTrials(); });
-                for (int t = 0; t < GameController.TrialCount; t++)
-                {
-                    int ti = t;
-                    Shot($"v12/deneme/kart_{ti + 1:00}.png", n, gc => gc.StartTrial(ti));
-                    Shot($"v12/deneme/tahta_{ti + 1:00}.png", n, gc => { gc.StartTrial(ti); gc.Hud.HideRuleCard(false); });
-                }
-                Shot("v12/deneme/katman_gorunumu.png", n, gc => { gc.StartTrial(5); gc.Hud.HideRuleCard(false); gc.PeekForTest(2, 2, true); });
-                Shot("v12/deneme/tahta_centik_10.png", Sizes[2], gc => { gc.StartTrial(9); gc.Hud.HideRuleCard(false); });
-
                 // Test reklam ekranları (oyunda gerçek ağ bağlanana kadar görünen).
                 GameController.AdScreenOverride = true;
                 Shot("v12/reklam/gunluk_araniyor.png", n, gc => { Own(gc); gc.ShowDaily(); TestAdScreen.FillSeconds = 99f; gc.PressDailyEnterForTest(); gc.AdScreen.Advance(1600f); });

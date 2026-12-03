@@ -142,12 +142,10 @@ namespace KatKat.Game
         private int LevelNumberNow => _levelIndex + 1;
 
         /// <summary>Normal bölümde ve en az bir güçlendirici açıldıysa şerit görünür.</summary>
-        // 2026-11-21: Test Bölümlerinde (pilot listesi) güçlendiriciler açık; renk değiştirme, bomba ve +süre orada denenir.
-        private bool InTestSet => _sessionKind == SessionKind.Trial && _pilot;
-        private bool BoostersVisible => (_sessionKind == SessionKind.Normal || InTestSet) && BoosterOpen(Booster.Moves);
+        private bool BoostersVisible => _sessionKind == SessionKind.Normal && BoosterOpen(Booster.Moves);
 
         /// <summary>Açık mı (deneme APK'sında hep açık).</summary>
-        private bool BoosterOpen(Booster b) => TestUnlockAll || InTestSet || Wallet.Unlocked(b, LevelNumberNow);
+        private bool BoosterOpen(Booster b) => TestUnlockAll || Wallet.Unlocked(b, LevelNumberNow);
 
         /// <summary>Bölüm başı: yeni açılan güçlendiricinin deneme adedi verilir, şerit kurulur.</summary>
         private void BoostersAtLevelStart()

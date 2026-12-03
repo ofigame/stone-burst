@@ -20,8 +20,6 @@ namespace KatKat.Meta
         public const int MinPlayers = 20;
 
         public string LevelId = "";
-        /// <summary>Örnek (gerçek oyuncu değil) veri mi; ekranda etiketlenir.</summary>
-        public bool IsSample;
         /// <summary>2026-12-03 ana oyun: bölümde henüz yeterli gerçek oyuncu yok → oyuncu adı ve sıra yok, yalnız bölüm tasarımından
         /// "Hedef" puanı (<see cref="Target"/>). Kullanıcı kararı: "Gerçek veri + geçiş".</summary>
         public bool IsTarget;
@@ -116,67 +114,6 @@ namespace KatKat.Meta
             best.RemoveAll(s => s != null && s.StartsWith(key, StringComparison.Ordinal));
             best.Add(key + score);
             return true;
-        }
-
-        // ---- Örnek veri (test) ----------------------------------------------------------------------------------------
-
-        private static readonly string[] Names =
-        {
-            "Deniz", "Elif", "Can", "Zeynep", "Emre", "Selin", "Kerem", "Ece", "Mert", "Defne", "Arda", "İpek", "Baran", "Ada",
-            "Kaan", "Nehir", "Eren", "Duru", "Lucas", "Mia", "Noah", "Emma", "Liam", "Sofia", "Yuki", "Hana", "Minho", "Jisoo",
-            "Lena", "Jonas", "Chloé", "Hugo", "Giulia", "Marco", "Lucía", "Mateo", "Lina", "Sara", "Leo", "Nora", "Omar", "Rania",
-            "Ayla", "Tuna", "Sena", "Berk", "Irmak", "Umut", "Luna", "Felix", "Clara", "Paul", "Alba", "Diego", "Aiko", "Ren",
-        };
-
-        /// <summary>
-        /// Örnek tablo: bölüm kimliğinden belirlenimli (her açılışta aynı). Kazanan sayısı ileri bölümlerde azalır; puanlar
-        /// 2★ eşiği ile 3★ eşiği arasında yoğun (ortalama 2★ ile 3★ arasına düşer, ulaşılabilir hedef).
-        /// </summary>
-        public static RivalBoard Sample(string levelId, int levelNumber, int[] thresholds)
-        {
-            int seed = Hash(levelId ?? "");
-            var rng = new Random(seed);
-            int t2 = thresholds != null && thresholds.Length >= 1 && thresholds[0] > 0 ? thresholds[0] : 2000;
-            int t3 = thresholds != null && thresholds.Length >= 2 && thresholds[1] > t2 ? thresholds[1] : t2 + t2 / 2;
-            int players = (int)Math.Round(2200.0 * Math.Exp(-Math.Max(0, levelNumber - 11) / 90.0)) + 250 + rng.Next(0, 160);
-            double mean = t2 + (t3 - t2) * 0.38, sd = (t3 - t2) * 0.55 + t2 * 0.06;
-            var a = new int[players];
-            for (int i = 0; i < players; i++)
-            {
-                // Box–Muller; sağa hafif kuyruk (usta oyuncular).
-                double u1 = 1.0 - rng.NextDouble(), u2 = rng.NextDouble();
-                double z = Math.Sqrt(-2.0 * Math.Log(u1)) * Math.Cos(2.0 * Math.PI * u2);
-                if (z > 0) z *= 1.15;
-                double s = mean + z * sd;
-                s = Math.Max(t2 * 0.42, Math.Min(t3 * 1.55, s));
-                a[i] = (int)(Math.Round(s / 10.0) * 10);
-            }
-            Array.Sort(a);
-            Array.Reverse(a);
-            return new RivalBoard
-            {
-                LevelId = levelId ?? "", IsSample = true, Scores = a, Average = (int)(Math.Round(TrimmedMean(a) / 10.0) * 10),
-                _name = i => SampleName(seed, i),
-            };
-        }
-
-        private static string SampleName(int seed, int i)
-        {
-            uint h = (uint)(seed * 31 + i * 7919) ^ 0x9E3779B9u;
-            h ^= h >> 15; h *= 0x2C1B3C6Du; h ^= h >> 12; h *= 0x297A2D39u; h ^= h >> 15;
-            string n = Names[(int)(h % (uint)Names.Length)];
-            uint tag = (h >> 8) % 10u;
-            return tag < 3 ? n + (10 + (h >> 4) % 89) : n; // bazıları oyun adı gibi sayılı
-        }
-
-        private static int Hash(string s)
-        {
-            unchecked
-            {
-                int h = (int)2166136261;
-                foreach (char c in s) h = (h ^ c) * 16777619;
-                return h & 0x7FFFFFFF;
-            }
         }
     }
 }

@@ -18,12 +18,10 @@ namespace KatKat.Game
     /// ad ve sıra yok). Sunucu verisi bölüm başlarken arka planda okunur; gelince şerit gerçek tabloya geçer.</item>
     /// <item>Açılışta "ortalama/hedef X, geçersen +2 SB Gold"; yıldız çubuğunda işaret; tahtanın üstünde canlı şerit. Kazanınca
     /// ortalama/hedef geçildiyse bölüm başına bir kez +2 SB Gold; en iyi puan artınca sunucuya yazılır.</item>
-    /// <item>Test listesi 13 örnek veriyle kalır (ödül verilmez, "örnek veri" etiketli).</item>
     /// </list>
     /// </summary>
     public sealed partial class GameController
     {
-        public const int RivalSlot = 12;
         public const int RivalFirstIndex = 10; // 11. bölüm
 
         /// <summary>Gerçek hizmet (Firestore SDK ya da REST) bağlanınca atanır; null: yalnız hedef.</summary>
@@ -31,7 +29,7 @@ namespace KatKat.Game
         /// <summary>Bu açılışta okunmuş gerçek tablolar (bölüm kimliği).</summary>
         private static readonly Dictionary<string, RivalBoard> RivalCache = new Dictionary<string, RivalBoard>();
 
-        private bool _rivalOn, _rivalPending, _rivalTest;
+        private bool _rivalOn;
         private int _rivalSerial;
         private RivalBoard _rival;
         private RivalStrip _rivalStrip;
@@ -40,33 +38,13 @@ namespace KatKat.Game
         public RivalStrip RivalStripForTest => _rivalStrip;
         public RivalBoard RivalBoardForTest => _rival;
         public bool RivalOnForTest => _rivalOn;
-        /// <summary>Yakalama: zafer kartını doğrudan açar.</summary>
-        public void RivalWonForTest() => RivalWon();
         /// <summary>Test: sunucudan gelmiş gibi tablo verir (oynanan bölüm ise şerit gerçek tabloya geçer).</summary>
         public void RivalReceiveForTest(string levelId, LevelScoreList list) => RivalReceive(levelId, list, _rivalSerial);
         public static void RivalCacheClearForTest() => RivalCache.Clear();
 
-        /// <summary>Test listesinden ya da Devam ile: ana <paramref name="idx"/>. bölüm rakip yarışıyla (örnek veri).</summary>
-        public void RivalPlay(int idx)
-        {
-            if (idx < 0 || idx >= _catalog.Count || _catalog.Levels[idx] == null) { ShowLevels(); ShowSet(); return; }
-            _trialIndex = RivalSlot;
-            _v1Slot = RivalSlot;
-            _menu.Hide();
-            _music.Leave();
-            _hud.HidePanel();
-            _levelIndex = idx;
-            _nextKind = SessionKind.Custom;
-            _v1Pending = true;
-            _rivalPending = true;
-            Begin(_catalog.Levels[idx], idx);
-        }
-
         /// <summary>Begin başında (V1Prepare içinden).</summary>
         private void RivalPrepare()
         {
-            _rivalTest = _rivalPending;
-            _rivalPending = false;
             _rivalOn = false;
             RivalClear();
         }
@@ -76,10 +54,10 @@ namespace KatKat.Game
             !_v1Test && _sessionKind == SessionKind.Normal && _level != null && _levelIndex >= RivalFirstIndex
             && _levelIndex < _catalog.Count && _catalog.Levels[_levelIndex] == _level;
 
-        /// <summary>Tahta kurulmadan: şeride yer (TankPrepare'den sonra).</summary>
+        /// <summary>Tahta kurulmadan: şeride yer.</summary>
         private void RivalReserve()
         {
-            _rivalOn = _rivalTest || RivalMainHere;
+            _rivalOn = RivalMainHere;
             if (_rivalOn) _hud.ExtraTopReserve += RivalStrip.Height + 14f;
         }
 
@@ -101,8 +79,8 @@ namespace KatKat.Game
             _hud.ClearScoreMarker();
         }
 
-        /// <summary>Ödül bu bölümde hâlâ alınabilir mi (testte hep gösterilir).</summary>
-        private bool RivalRewardOpen => _rivalTest || (_level != null && !_save.Data.meta.rivalBeat.Contains(_level.Id));
+        /// <summary>Ödül bu bölümde hâlâ alınabilir mi.</summary>
+        private bool RivalRewardOpen => (_level != null && !_save.Data.meta.rivalBeat.Contains(_level.Id));
 
         /// <summary>Tahta kurulduktan sonra: tablo, çubuk işareti, şerit ve açılış bilgisi.</summary>
         private void RivalBegin()
@@ -110,15 +88,13 @@ namespace KatKat.Game
             if (!_rivalOn || _session == null) return;
             RivalClear();
             var th = _session.State.StarThresholds;
-            RivalBoard board;
-            if (_rivalTest) board = RivalBoard.Sample(_level.Id, _levelIndex + 1, th);
-            else board = RivalCache.TryGetValue(_level.Id, out var cached) ? cached : RivalBoard.Target(_level.Id, th);
+            var board = RivalCache.TryGetValue(_level.Id, out var cached) ? cached : RivalBoard.Target(_level.Id, th);
             if (!board.Usable) return;
             RivalShow(board);
             // Zor bölümün ilk açılışında kendi duyurusu var; iki bilgi üst üste binmesin.
-            bool hardToast = !_rivalTest && IsHard(_level) && !_save.Data.IsCompleted(_level.Id);
+            bool hardToast = IsHard(_level) && !_save.Data.IsCompleted(_level.Id);
             if (!hardToast) _hud.ShowToast(RivalIntroText(), 3.2f);
-            if (!_rivalTest && !RivalCache.ContainsKey(_level.Id)) RivalFetch();
+            if (!RivalCache.ContainsKey(_level.Id)) RivalFetch();
         }
 
         private string RivalIntroText()
@@ -165,7 +141,7 @@ namespace KatKat.Game
             var board = list.ToBoard(levelId);
             if (!board.Usable) return; // 20 kazanan yok: hedef kalır
             RivalCache[levelId] = board;
-            if (serial != _rivalSerial || !_rivalOn || _rivalTest || _level == null || _level.Id != levelId || _session == null) return;
+            if (serial != _rivalSerial || !_rivalOn || _level == null || _level.Id != levelId || _session == null) return;
             if (CurrentPhase == Phase.Ended) return;
             RivalShow(board);
         }
@@ -183,7 +159,7 @@ namespace KatKat.Game
         private void RivalMainOnWon()
         {
             _rivalBadge = null;
-            if (!_rivalOn || _rivalTest || _rival == null || _session == null || _level == null) return;
+            if (!_rivalOn || _rival == null || _session == null || _level == null) return;
             string id = _level.Id;
             int score = Mathf.Min(_session.State.Score, LevelScores.MaxScore);
             var m = _save.Data.meta;
@@ -238,36 +214,6 @@ namespace KatKat.Game
             _save.Save();
             RivalCache.Clear();
             RivalAccountLevels = new List<string>();
-        }
-
-        /// <summary>Test listesi: sıra rozeti, ödül satırı (verilmez, gösterilir); Devam sıradaki ana bölüm.</summary>
-        private void RivalWon()
-        {
-            int idx = _levelIndex;
-            int score = _session.State.Score;
-            int nextIdx = idx + 1;
-            NextLevelPreviewView.Data? preview = null;
-            if (nextIdx < _catalog.Count && _catalog.Levels[nextIdx] != null)
-                preview = new NextLevelPreviewView.Data(_catalog.Levels[nextIdx], ThemeDefinition.ForLevel(nextIdx), nextIdx + 1, false);
-            _hud.ShowVictory(Loc.T("win.title"), _session.State.Goals, preview, EarnedStars,
-                new HudView.PanelButton(Loc.T("btn.continue"), UiIcon.Play, true, () => RivalPlay(nextIdx)),
-                new HudView.PanelButton(Loc.T("btn.replay"), UiIcon.Restart, false, () => RivalPlay(idx)));
-            if (_rival == null) return;
-            int rank = _rival.RankFor(score);
-            bool beat = score >= _rival.Average;
-            // Sıra: kazananlar arasında (kendisi dahil) kaçıncı.
-            string badge = Loc.F("rival.result.rank", Num(rank), Num(_rival.Players + 1));
-            if (beat) badge += " · +" + RivalBoard.BeatGold + " SB Gold"; // ui3 zafer kartında ödül satırı yok: rozette de
-            _hud.SetResultBadge(badge);
-            var items = new List<ResultPanel.Reward>();
-            var star = PremiumArt.Get("icon_star") ?? ProceduralArt.StarSprite;
-            if (star != null) items.Add(new ResultPanel.Reward(star, Num(score)));
-            if (beat)
-            {
-                var ingot = MenuView.ShopArt("ingot");
-                if (ingot != null) items.Add(new ResultPanel.Reward(ingot, "+" + RivalBoard.BeatGold));
-            }
-            _hud.PanelRewards(items);
         }
     }
 }

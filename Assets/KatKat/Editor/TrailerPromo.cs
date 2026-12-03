@@ -145,7 +145,7 @@ namespace KatKat.EditorTools
                             rec(); _promoFrame++;
                         };
                         // Mağaza derlemesinde olmayan girişler haritada görünmesin.
-                        gc.Menu.LivePressed = null; gc.Menu.PilotPressed = null; gc.Menu.ConceptPressed = null;
+                        gc.Menu.LivePressed = null; gc.Menu.PilotPressed = null;
                         b(gc, rec2);
                         if (_marks.Count > 0) File.WriteAllLines(Path.Combine(_root, n, "marks.txt"), _marks);
                     });

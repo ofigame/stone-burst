@@ -51,7 +51,7 @@ namespace KatKat.EditorTools
         {
             // Mağaza derlemesinde olmayan girişler (Test Bölümleri, konsept) görünmesin. Canlı maç kalır (kullanıcı 2026-11-29:
             // "alt menüde ortada günlük bulmaca iconu var o eskisiydi" / "yenisinde canlı maç var").
-            gc.Menu.PilotPressed = null; gc.Menu.ConceptPressed = null;
+            gc.Menu.PilotPressed = null;
             for (int i = 0; i < completed; i++) gc.SaveService.MarkCompleted(gc.Catalog.IdAt(i), i, gc.Catalog.Count);
             for (int lv = 1; lv <= completed + 1; lv++) KatKat.Meta.Wallet.GrantTrials(gc.SaveService.Data.meta, lv);
         }

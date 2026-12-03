@@ -82,7 +82,6 @@ namespace KatKat.Tests
             _gc.RivalReceiveForTest(id, Low(25, 10));
             Assert.IsFalse(_gc.RivalBoardForTest.IsTarget);
             Assert.AreEqual(25, _gc.RivalBoardForTest.Players);
-            Assert.IsFalse(_gc.RivalBoardForTest.IsSample);
 
             int before = meta.ingots;
             yield return PlayToWin(10);

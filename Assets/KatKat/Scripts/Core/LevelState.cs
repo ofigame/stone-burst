@@ -48,8 +48,6 @@ namespace KatKat.Core
         /// <summary>Aşama sayısı (hedeflerin en büyük aşaması + 1).</summary>
         public int StageCount { get { int m = 0; foreach (var g in Goals) if (g.Stage > m) m = g.Stage; return m + 1; } }
 
-        /// <summary>2026-12-01 tank boşaltma prototipi: kazanç denetleyicide (akış); tahtada grup kalmasa da oyun sürer.</summary>
-        public bool TankMode;
         public bool IsTerminal => Status != GameStatus.Idle;
         public bool AllGoalsComplete
         {
@@ -82,7 +80,6 @@ namespace KatKat.Core
                 Refill = Refill?.Clone(),
                 WaterCap = WaterCap,
                 WaterHave = WaterHave,
-                TankMode = TankMode,
             };
             foreach (var g in Goals) s.Goals.Add(g.Clone());
             s.Tray.AddRange(Tray);

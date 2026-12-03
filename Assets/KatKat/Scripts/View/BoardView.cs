@@ -522,12 +522,6 @@ namespace KatKat.View
         private const int ResTray = 112; // hücre başına piksel (kenar ≈ 13 px)
         private Texture2D _floorTexTray;
 
-        /// <summary>2026-12-01 tank prototipi: gider sütununun üstünde ve tahtanın altında çerçeve yok (şekil o yönlerde sürüyor gibi pişirilip
-        /// taşan kısım kesilir). -1 / false → kapalı.</summary>
-        public int OpenTopColumn = -1;
-        public bool OpenBottom;
-        /// <summary>Tepsi zemininin ızgara dışındaki payı (yerel birim; tank tahtanın üst payının üstüne oturur).</summary>
-        public float FloorPadWorld { get; private set; }
 
         private void BakeFloorTray()
         {
@@ -543,22 +537,7 @@ namespace KatKat.View
             var sw = System.Diagnostics.Stopwatch.StartNew();
             // Kenar tonu: bölgenin arka plan teması (VR2 paleti, ana ton); VR2 yoksa özgün ahşap.
             Color? tone = KatKat.UI.Vr2.Ready ? (Color)KatKat.UI.Vr2.Skins[Mathf.Clamp(_vr2Skin, 0, KatKat.UI.Vr2.Skins.Length - 1)].Base : (Color?)null;
-            bool open = OpenTopColumn >= 0 || OpenBottom;
-            var shape = _inShape;
-            int bh = _height;
-            if (open)
-            {
-                // Üstte ve altta birer sanal satır: gider sütunu yukarı, alt satır aşağı sürer; o kenarlarda çerçeve oluşmaz.
-                bh = _height + 2;
-                shape = new bool[_width * bh];
-                for (int y = 0; y < _height; y++) for (int x = 0; x < _width; x++) shape[(y + 1) * _width + x] = _inShape[y * _width + x];
-                if (OpenTopColumn >= 0 && OpenTopColumn < _width) shape[OpenTopColumn] = true;
-                if (OpenBottom) for (int x = 0; x < _width; x++) shape[(bh - 1) * _width + x] = _inShape[(_height - 1) * _width + x];
-            }
-            if (open) { TrayArt.NoSocketTop = 0; TrayArt.NoSocketBottom = bh - 1; TrayArt.NoSockets = true; } // tank: düz zemin
-                        var px = TrayArt.Bake(shape, _width, bh, resX, resY, pad, socketDy, FaceRatio * TrayArt.SocketOverFace, tone, ResTray, out int tw, out int th);
-            TrayArt.NoSocketTop = TrayArt.NoSocketBottom = -1;
-            TrayArt.NoSockets = false;
+            var px = TrayArt.Bake(_inShape, _width, _height, resX, resY, pad, socketDy, FaceRatio * TrayArt.SocketOverFace, tone, ResTray, out int tw, out int th);
             if (_floorTexTray == null || _floorTexTray.width != tw || _floorTexTray.height != th)
             {
                 if (_floorTexTray != null) DestroyImmediate(_floorTexTray);
@@ -568,16 +547,13 @@ namespace KatKat.View
             _floorTexTray.Apply(false, false);
             LastTrayBakeMs = sw.ElapsedMilliseconds;
             if (_floorSr.sprite != null) DestroyImmediate(_floorSr.sprite);
-            // Açık kenarlı pişirmede: sanal alt satır ve alt pay kesilir (alt kenar düz biter), üstte sanal satırın yalnız payı kalır.
-            float cropBottom = open ? resY : 0f, cropTop = open ? resY : 0f; // 2026-12-01: açık kenarda pay (boşluk) kalır, yalnız çerçeve yok
-            var sp = Sprite.Create(_floorTexTray, new Rect(0, cropBottom, tw, th - cropBottom - cropTop), new Vector2(0f, 0f), ResTray);
+            var sp = Sprite.Create(_floorTexTray, new Rect(0, 0, tw, th), new Vector2(0f, 0f), ResTray);
             sp.hideFlags = HideFlags.DontSave;
             _floorSr.sprite = sp;
             _floorSr.color = Color.white;
             float gridLeft = _floorWorld.xMin + 0.25f * _colPitch, gridTop = _floorWorld.yMax - 0.25f * _rowPitch;
             float padW = pad / (float)ResTray * _pitch;
             float baseY = gridTop - _height * _rowPitch - padW;
-            FloorPadWorld = padW;
             _floorSr.transform.localPosition = new Vector3(gridLeft - padW, baseY, 0f);
             _floorSr.transform.localScale = new Vector3(_pitch, _pitch, 1f);
             // Hafif dış gölge: aynı şekil, koyu, biraz aşağıda (tepsi arka plandan ayrılsın).
@@ -2369,16 +2345,7 @@ namespace KatKat.View
 
         // ---- Ataş ve yıldız efektleri ---------------------------------------------------------------
 
-        /// <summary>2026-12-02 şekil testi: sarmaşık çizilmiyorsa (kalan üst kat şekli) çözülme oyuna bildirilir, oyun şekli patlatır.</summary>
-        public Action<int, int, int> ClipCleared;
-
-        private void ClipHitOrShape(int x, int y, int remaining)
-        {
-            var stack = StackAt(x, y);
-            if (!StackView.HideClipArt) { HitClip(stack, remaining); return; }
-            if (stack != null) stack.SetClipHits(remaining);
-            ClipCleared?.Invoke(x, y, remaining);
-        }
+        private void ClipHitOrShape(int x, int y, int remaining) => HitClip(StackAt(x, y), remaining);
 
         private void HitClip(StackView stack, int remaining)
         {

@@ -58,13 +58,6 @@ namespace KatKat.Levels
             }
 
             if (o.ContainsKey("waterCap")) d.WaterCap = Int(o, "waterCap", where);
-            if (o.TryGetValue("tank", out var tk) && tk != null)
-            {
-                var to = AsObj(tk, where, "tank");
-                d.TankX = Int(to, "x", where);
-                d.TankAmount = Int(to, "amount", where);
-                d.TankKind = OptStr(to, "kind") ?? "water";
-            }
             foreach (var g in List(o, "goals", where))
             {
                 var go = AsObj(g, where, "goals");

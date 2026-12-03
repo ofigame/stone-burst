@@ -72,8 +72,6 @@ namespace KatKat.Game
             }
 #endif
             if (_reopenSettings) { _reopenSettings = false; ShowSettings(); }
-            else if (TryTankTestStart()) { } // 2026-12-01 exe: -tanktest
-            else if (TryShapeTestStart()) { } // 2026-12-02 exe: -shapetest
             else if (requested >= 0) StartLevel(Mathf.Clamp(requested, 0, Mathf.Max(0, _catalog.Count - 1)));
             else if (!TryFtueDirectStart()) ShowHome(); // 2026-12-01: yeni oyuncu doğrudan 1. bölüme
 
@@ -195,7 +193,7 @@ namespace KatKat.Game
             _menu.DailyPressed = ShowDaily;
             // 2026-11-29 (kullanıcı: "günlük bulmaca çözülmediyse menü butonunda bir bildirim olsun"): rozette kırmızı nokta.
             _menu.DailyPending = () => _daily != null && _daily.Available && !_daily.WonToday;
-            _menu.PilotPressed = ShowPilots; // vr1 pilot katalog (yalnız prototip anahtarı açıkken görünür)
+            if (PilotCount > 0) _menu.PilotPressed = ShowPilots; // test listesi (boşken düğme yok)
             _menu.CollectionPressed = ShowCollection;
             // v10 taş vitrini: koleksiyonda kazanılmış karta dokununca ve taş kazanılınca (3D model ya da büyük PNG).
             _showcase = KatKat.UI.StoneShowcase.Create(cam, transform);
@@ -210,7 +208,6 @@ namespace KatKat.Game
             _menu.ZpePressed = ShowZpeStats;
             _menu.RankPressed = ShowRanking;
             if (LiveMatchEnabled) _menu.LivePressed = () => _menu.ShowLiveIntro(ShowLive); // 2026-11-22: önce bilgi kartı, "Hazırım" ile maç // canlı maç (Sıralama altındaki giriş); kapalıysa düğme kurulmaz
-            _menu.TrialPressed = ShowTrials;
             _menu.RankTabPressed = scope => ShowRanking(scope);
             _menu.RankRetryPressed = () => ShowRanking(_rankScope);
             FitCamera();
@@ -365,7 +362,6 @@ namespace KatKat.Game
             // v9 B: günlük ödül +1 hamle yalnız oturum açılırken eklenir (açık oturumda limit değişmez; kaynak veri değişmez).
             int moveBonus = SessionMoveBonus(_level, _sessionKind);
             startState.MovesLeft += moveBonus;
-            RunApply(startState); // 2026-12-02 köprü koşusu eki (yalnız test)
             _session = new GameSession(startState);
             GoalBaseReset();
             _extraMovesUsed = 0;
@@ -428,20 +424,14 @@ namespace KatKat.Game
             // 2026-11-20: güç bandı ve alt şerit tahtadan yer alır yalnız gerekirse (görev şeridi, güçlendirici/boya/günlük taş).
             _hud.ReserveHazard = _session.State.Hazard != null;
             _hud.ReserveBottom = BoostersVisible || _session.State.PaintLeft > 0 || _sessionKind != KatKat.Meta.SessionKind.Normal;
-            ShapesPrepare(); // 2026-12-02 iki katlı şekil testi: kare yuva, sarmaşık yerine şekil
-            TearPrepare(); // 2026-12-02 yırtık hücre testi (Test listesi 11)
-            TankPrepare(); // 2026-12-01 tank prototipi: tahtanın üstünde yer
-            RivalReserve(); // 2026-12-03 rakip yarışı şeridi (Test listesi 13)
+            _hud.ExtraTopReserve = 0f;
+            RivalReserve(); // 2026-12-03 rakip yarışı şeridi
             _board.Build(_session.State, _hud.BoardWorldRect(_cam));
-            TankBegin();
-            ShapesBegin(); // 2026-12-02 iki katlı şekil testi (yalnız -shapetest)
-            TearBegin();
             RivalBegin(); // 2026-12-03 rakip yarışı
             _board.WarmBlast(WarmColors()); // 2026-11-27 açılıştaki ilk hamle takılmasın
             if (_session.State.Bucket != null) _hud.AdvanceBucket(0f); // 2026-11-26: torba yeni tahtaya ilk karede oturur
-            ConceptHud(); // konsept pilotu (tehditsiz bölümde gizler)
             Vr1CenterIceBegin(); // vr1 P1 prototipi: ortası boş tahtada buzlu koleksiyon taşı
-            bool normal = _sessionKind != KatKat.Meta.SessionKind.Daily && _sessionKind != KatKat.Meta.SessionKind.Trial;
+            bool normal = _sessionKind != KatKat.Meta.SessionKind.Daily;
             _hud.SetRuleIcons(null);
             _hud.SetDailyHeader(null);
             _hintActive = normal && System.Array.IndexOf(HintLevels, index) >= 0 && _level.Solution.Count > 0 && (_level.Solution[0].Type == "tap" || _level.Solution[0].Type == "rotate");
@@ -452,7 +442,6 @@ namespace KatKat.Game
             SetPhase(Phase.Idle);
             Vr1LevelStart();
             AfterBegin();
-            RunAfterBegin();
             AnalyticsBoardReady(beginAt);
             HardLevelBegin(); // 2026-12-02 zor bölüm duyurusu
         }
@@ -511,8 +500,6 @@ namespace KatKat.Game
             TrialTickPress();
             IdleHintTick(Time.unscaledDeltaTime);
             CoachTick(); // 2026-12-01 4–20 koçluğu
-            TankTick(Time.deltaTime); // 2026-12-01 tank prototipi
-            TearTick(Time.deltaTime); // 2026-12-02 yırtık hücre testi
             ComboFxTick(Time.deltaTime); // 2026-12-02 kombo ve kutlama efektleri
             TourRetryTick();
             AnalyticsAccountTick();
@@ -533,7 +520,6 @@ namespace KatKat.Game
             // Öğretici bilgi adımı: ekranın herhangi bir yerine dokunuş (arayüz düğmeleri dahil) adımı geçer.
             if (_tourOn && _tourInfoShowing && !_hud.PanelOpen && !_menu.IsOpen) { TourConsumesPress(); return; }
             if (TrayAimTick()) return; // 2026-11-26 tepsi sürüklemesi / seçili yuvayla nişan
-            if (ShapeTick()) return; // 2026-12-02 iki katlı şekil testi: üst kat girdisi
             if (SpecialDragTick()) return;
             if (!TryGetPress(out var screenPos)) return;
             // Bitiş kutlaması dokununca atlanır (tekrar oynarken bekletmesin).
@@ -1186,7 +1172,6 @@ namespace KatKat.Game
             _hud.BucketSettle(s.Bucket);
             WaterAfterPlay();
             if (_lastResult != null && _lastResult.Falls.Count > 0) _board.PlayDrops(_lastResult.Falls); // 2026-11-24 yukarıdan dolma
-            ConceptAfterPlay(_lastResult); // konsept pilotu: tehdit olayı, durum satırı
             if (s.Status == GameStatus.Idle && s.MovesLeft <= 0 && s.Tray.Count > 0)
             {
                 _hud.ShowToast(Loc.T("toast.nomoves.tray2"), 2.6f);
@@ -1241,7 +1226,6 @@ namespace KatKat.Game
             if (_v1Test) { V1Won(); return; } // 2026-12-02 test: ana ilerlemeye yazılmaz
             // v9 B: günlük bulmaca ana ilerlemeye ve yıldızlara yazılmaz; ödül günlüğü ayrıdır.
             if (_sessionKind == KatKat.Meta.SessionKind.Daily) { OnDailyWon(); return; }
-            if (_sessionKind == KatKat.Meta.SessionKind.Trial) { OnTrialWon(); return; }
             bool completedBefore = _save.Data.IsCompleted(_level.Id); // 2026-11-30 ödül sandığı yalnız ilk kazanımda
             _save.MarkCompleted(_level.Id, _levelIndex, _catalog.Count);
             _save.RecordStars(_level.Id, EarnedStars); // reklamlı ipucu: −1 yıldız (en az 1)
@@ -1296,7 +1280,6 @@ namespace KatKat.Game
             OutcomeFinish(false);
             EndPlaceOffer();
             if (_sessionKind == KatKat.Meta.SessionKind.Daily) { ShowDailyLost(status); return; }
-            if (_sessionKind == KatKat.Meta.SessionKind.Trial) { ShowTrialLost(status); return; }
             if (status == GameStatus.LostOutOfTime) { ShowTimeLost(); return; }
             bool moves = status == GameStatus.LostOutOfMoves, crystal = status == GameStatus.LostProtected;
             // v12 (kullanıcı, 2026-11-08): hamle bitince "Reklam izle, +3 hamle", bölüm başına 1 kez.
@@ -1347,9 +1330,6 @@ namespace KatKat.Game
             TourOnRestart();
             OutcomeRestart();
             TimedBegin(); // süreli bölüm: süre baştan (2026-11-23 hata: süre bitince "yeniden dene" sonrası süre durmuş kalıyordu)
-            if (_tank) TankBegin(); // 2026-12-01 tank prototipi
-            if (_shapeOn) ShapesBegin(); // 2026-12-02 iki katlı şekil testi
-            if (_tearOn) TearBegin(); // 2026-12-02 yırtık hücre testi
             RivalRestart(); // 2026-12-03 rakip yarışı
             ResyncAll();
         }
@@ -1375,7 +1355,6 @@ namespace KatKat.Game
             _boosterMode = null;
             _recolorPicks.Clear();
             RefreshBoosters();
-            ConceptHud();
             SetPhase(Phase.Idle);
         }
 

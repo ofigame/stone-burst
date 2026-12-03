@@ -437,7 +437,6 @@ namespace KatKat.Game
             LayerComboOnAccepted(r); // 2026-12-02 katman kombosu
             SpecialJustInTime(r);
             CoachOnAccepted(r);
-            TankOnAccepted(r);
             if (!_tourOn) return;
             if (Guiding) _tourCursor++;
             if (_featureSendPending && r != null && r.Command.Type == CommandType.SendBucket)

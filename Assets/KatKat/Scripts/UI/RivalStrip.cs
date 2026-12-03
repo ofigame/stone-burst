@@ -98,16 +98,6 @@ namespace KatKat.UI
             _float.raycastTarget = false;
             UiFactory.Place(_float.rectTransform, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(140f, 44f));
             _float.gameObject.SetActive(false);
-
-            if (_board.IsSample)
-            {
-                var tag = UiFactory.Text("Sample", _rt, Loc.T("rival.sample"), 18, new Color(1f, 1f, 1f, 0.75f));
-                tag.raycastTarget = false;
-                tag.alignment = TMPro.TextAlignmentOptions.MidlineRight;
-                UiFactory.Place(tag.rectTransform, new Vector2(1f, 0f), new Vector2(-150f, -12f), new Vector2(300f, 24f));
-                var sh = tag.gameObject.AddComponent<Shadow>();
-                sh.effectColor = new Color(0f, 0f, 0f, 0.5f);
-            }
         }
 
         private Card MakeCard(bool me)

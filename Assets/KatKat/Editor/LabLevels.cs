@@ -11,17 +11,14 @@ using UnityEngine;
 namespace KatKat.EditorTools
 {
     /// <summary>
-    /// 10 yeni özellik test bölümü (kullanıcı, 2026-11-21: "10 tane test bölümü oluştur tüm özelliklerin olduğu"): çakıl,
-    /// Kürek (4'lü grup), çakıl yayılması, patlatılması yasak bomba yığınları, sürükle-değiştir, özel taşlar; bazılarında ataş,
-    /// buz, dip yıldızı ve şekilli tahta. Çıktı Resources/Lab/lab_NN.json; Test Bölümleri listesinin ilk 10'u.
+    /// Katalog torba ve su bölümü üreticisi (2026-12-03: eski 10 Lab test bölümü ve onların üreticisi silindi).
     /// <para>Her bölüm: önce doğrulayıcı; sonra kural motoruyla açgözlü oyuncu (Kürek → en çok taş toplayan güvenli dokunuş →
     /// güvenli sürükle-değiştir) hamle sınırı kadar oynar; hedefler onun topladığının altında, yıldız eşikleri puanından.
     /// Son olarak aynı oyuncu gerçek hedeflerle bölümü kazanmalı (kazanamazsa hedefler küçültülür).</para>
-    /// tools/unity.ps1 lab-levels
+    /// tools/unity.ps1 catalog-bags, catalog-water, early-trials
     /// </summary>
     public static class LabLevels
     {
-        private const string OutDir = "Assets/KatKat/Resources/Lab";
         private static readonly string[] Palette = { "coral", "blue", "yellow", "purple", "navy" }; // 2026-11-21: yeşil yok
 
         private sealed class Spec
@@ -103,34 +100,6 @@ namespace KatKat.EditorTools
         // 2026-11-25 (kullanıcı: "her hücrenin içinde su olacak ve hücredeki taşlar gittiğinde dipteki su … kovaya dolacak. O
         // bölümün görevi kovayı su doldurmak olacak"; "şimdi test alanımıza bölümleri oluştur test edeyim"): 10 su bölümü. Su yalnız
         // bazı hücrelerde, 1–3 birim; hücre dibine kadar boşalınca akar. 2026-11-25: süreli; bombalı yığın patlarsa tepsi yarılır ve
-        // su sızar (yarık onarılır); tahtadaki su görevin ~1,5 katı (sızıntıdan sonra yeniden doldurmaya yeter).
-        // 2026-11-26 (kullanıcı: "Roket ve altın rulolar tıkladığımız taşın olduğu yere konacak … çift rokette getirelim … Tuzaklı
-        // bombaları imha edecekler … Test bölümlerde 10 adet tüm özellikleri içeren ve bu son istediğimide içeren testler yap"): 10 test
-        // bölümü. Her birinde açılışta tahtada hazır özel taşlar (Pre: x, y, tür) ve yeni özel taş doğuracak gruplar; 1. bölüm su
-        // (oyun içi test), torba, çakıl/Kürek, tuzaklı bomba, buz, ataş, dip yıldızı ve yukarıdan dolma bölümlere dağılmış.
-        private static List<Spec> Specs() => new List<Spec>
-        {
-            new Spec { Title = "Su: İlk Damlalar", NotchBottom = true, NotchKind = 1, Timed = 300, Pace = 3.2f, Protect = 2, Seed = 2101, W = 8, H = 9, MinL = 2, MaxL = 3, Colors = 3, Copy = 0.4, Pre = new[] { (2, 2, "row"), (5, 3, "col"), (4, 1, "rainbow") }, WaterCells = 10, WaterShare = 0.66f, Slack = 1.4f },
-            new Spec { Title = "Roketler", Seed = 4101, W = 8, H = 9, MinL = 2, MaxL = 3, Colors = 3, Moves = 20, Protect = 2,
-                Pre = new[] { (1, 2, "row"), (6, 5, "col"), (3, 7, "row") } },
-            new Spec { Title = "Çift Roket", Seed = 4202, W = 8, H = 9, MinL = 2, MaxL = 3, Colors = 3, Moves = 20, Protect = 2,
-                Pre = new[] { (3, 4, "row"), (4, 4, "col"), (1, 1, "row2"), (6, 6, "col2") } },
-            new Spec { Title = "Altın Rulo", Seed = 4303, W = 8, H = 9, MinL = 2, MaxL = 3, Colors = 4, Moves = 20, Protect = 2,
-                Pre = new[] { (3, 3, "rainbow"), (5, 6, "rainbow"), (1, 7, "row") } },
-            new Spec { Title = "Tuzaklı Bombalar", Seed = 4404, W = 8, H = 9, MinL = 2, MaxL = 4, Colors = 3, Moves = 22, Protect = 6,
-                Pre = new[] { (0, 4, "row"), (4, 0, "col"), (6, 2, "rainbow"), (2, 7, "row2") } },
-            new Spec { Title = "Kürek ve Çakıl", Seed = 4505, W = 8, H = 9, MinL = 2, MaxL = 3, Colors = 3, Moves = 22, Protect = 2,
-                Gravel = (x, y) => y >= 5 && x >= 2 && x <= 5, Pre = new[] { (1, 3, "shovel"), (6, 2, "row") } },
-            new Spec { Title = "Buz ve Ataş", Seed = 4606, W = 8, H = 9, MinL = 2, MaxL = 4, Colors = 3, Moves = 22, Ice = 6, Clips = 5, Protect = 2,
-                Pre = new[] { (2, 2, "col"), (5, 4, "row2"), (3, 6, "rainbow") } },
-            new Spec { Title = "Torba ve Roketler", Seed = 4707, W = 8, H = 9, MinL = 3, MaxL = 4, Colors = 3, Timed = 240, Orders = 4, BucketColors = 2, TargetMin = 40, TargetMax = 40, Copy = 0.3, Pace = 2.6f,
-                Pre = new[] { (1, 5, "row"), (6, 6, "col"), (3, 7, "rainbow") } },
-            new Spec { Title = "Dip Yıldızı ve Birleşim", Seed = 4808, W = 8, H = 9, MinL = 2, MaxL = 4, Colors = 3, Moves = 22, Stars = 6, Protect = 2,
-                Pre = new[] { (3, 3, "row"), (3, 4, "col"), (5, 3, "rainbow"), (6, 3, "row") } },
-            new Spec { Title = "Özel Taş Patronu", Seed = 5010, W = 8, H = 9, MinL = 3, MaxL = 4, Colors = 4, Moves = 25, Protect = 5, Ice = 4, Clips = 3, Stars = 3,
-                Gravel = (x, y) => y >= 6 && (x <= 1 || x >= 6), Hole = (x, y) => y == 0 && (x == 0 || x == 7), Pre = new[] { (3, 4, "row"), (4, 4, "row"), (2, 1, "rainbow"), (6, 2, "col2"), (1, 4, "shovel") } },
-        };
-
         /// <summary>Eski torba deneme bölümleri (2026-11-23/24); test alanında artık su bölümleri var. Katalog torba bölümleri
         /// <see cref="CatalogSpec"/>'ten.</summary>
         private static List<Spec> BagSpecs() => new List<Spec>
@@ -371,75 +340,6 @@ namespace KatKat.EditorTools
             File.WriteAllText("Logs/early_trials.md", report.ToString());
             AssetDatabase.Refresh();
             Debug.Log("[İlk su/torba] " + report.ToString().Replace("\n", " "));
-        }
-
-        [MenuItem("KatKat/Test bölümlerini üret (Lab)")]
-        public static void Build()
-        {
-            Directory.CreateDirectory(OutDir);
-            var report = new StringBuilder("# Test bölümleri (Lab)\n\n| # | Başlık | Tahta | Hamle | Hedef | Açgözlü oyuncu |\n|---|---|---|---|---|---|\n");
-            var specs = Specs();
-            for (int n = 0; n < specs.Count; n++)
-            {
-                var sp = specs[n];
-                string id = $"lab_{n + 1:00}";
-                if (sp.IsWater)
-                {
-                    string wj = WaterLevel(sp, id, out var wText);
-                    File.WriteAllText(Path.Combine(OutDir, id + ".json"), PlaceSpecials(wj, sp), new UTF8Encoding(false));
-                    report.Append($"| {n + 1} | {sp.Title} | {sp.W}x{sp.H} | | {wText} | Won |\n");
-                    Debug.Log($"[Lab] {id} {sp.Title}: {wText}");
-                    continue;
-                }
-                if (sp.IsBucket)
-                {
-                    string bj = BucketLevel(sp, id, out var bd, out var bv, out var bOrders);
-                    File.WriteAllText(Path.Combine(OutDir, id + ".json"), PlaceSpecials(bj, sp), new UTF8Encoding(false));
-                    report.Append($"| {n + 1} | {sp.Title} | {sp.W}x{sp.H} | {sp.Timed} sn | {bOrders} | {bv} |\n");
-                    Debug.Log($"[Lab] {id} {sp.Title}: {bv} ({bOrders})");
-                    continue;
-                }
-                LevelData d = null;
-                string json = null;
-                Dictionary<string, int> got = null;
-                int score = 0;
-                for (int attempt = 0; attempt < 40; attempt++)
-                {
-                    var rng = new System.Random(sp.Seed * 131 + attempt);
-                    json = Compose(sp, id, rng, null, 0, 0);
-                    d = LevelParser.Parse(json, id);
-                    var errs = LevelValidator.ValidateStatic(d, LevelValidator.ScopeFor(d));
-                    if (errs.Count > 0) { Debug.LogWarning($"[Lab] {id} deneme {attempt}: {string.Join("; ", errs)}"); continue; }
-                    var probe = LevelLoader.ToState(d);
-                    foreach (var g in probe.Goals) g.Amount = 99999;
-                    got = Greedy(probe, sp.SimMoves, out score, out _);
-                    int total = 0; foreach (var v in got.Values) total += v;
-                    if (total >= sp.SimMoves * 3) { json = Compose(sp, id, new System.Random(sp.Seed * 131 + attempt), got, score, 0); break; }
-                    got = null;
-                }
-                if (got == null) throw new Exception($"[Lab] {id}: uygun tahta bulunamadı");
-                // Gerçek hedeflerle kazanılabilirlik; kazanamazsa hedefler %10 küçülür.
-                string verdict = "?";
-                for (int shrink = 0; shrink < 6; shrink++)
-                {
-                    d = LevelParser.Parse(json, id);
-                    var errs = LevelValidator.ValidateStatic(d, LevelValidator.ScopeFor(d));
-                    if (errs.Count > 0) throw new Exception($"[Lab] {id}: {string.Join("; ", errs)}");
-                    Greedy(LevelLoader.ToState(d), sp.SimMoves, out _, out var status);
-                    verdict = status.ToString();
-                    if (status == GameStatus.Won) break;
-                    json = Compose(sp, id, null, got, score, shrink + 1, json);
-                }
-                if (verdict != "Won") throw new Exception($"[Lab] {id}: açgözlü oyuncu kazanamadı ({verdict})");
-                File.WriteAllText(Path.Combine(OutDir, id + ".json"), PlaceSpecials(json, sp), new UTF8Encoding(false));
-                var goals = new StringBuilder();
-                foreach (var g in d.Goals) goals.Append(g.Color).Append(' ').Append(g.Amount).Append(", ");
-                report.Append($"| {n + 1} | {sp.Title} | {sp.W}x{sp.H} | {(sp.Timed > 0 ? sp.Timed + " sn" : sp.Moves + " hamle")} | {goals.ToString().TrimEnd(',', ' ')} | {verdict} |\n");
-                Debug.Log($"[Lab] {id} {sp.Title}: {verdict}");
-            }
-            File.WriteAllText("Logs/lab_levels.md", report.ToString());
-            AssetDatabase.Refresh();
-            Debug.Log("[Lab] 10 test bölümü yazıldı");
         }
 
         /// <summary>Bölüm JSON'u. <paramref name="got"/> null ise yer tutucu hedef (oyun bitmez); değilse en çok toplanan renklerden

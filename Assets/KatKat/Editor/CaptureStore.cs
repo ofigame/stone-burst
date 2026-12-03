@@ -105,7 +105,7 @@ namespace KatKat.EditorTools
                                     gc.SaveService.Data.meta.heartsStamp = 0;
                                     // Mağaza derlemesinde pilot girişi yok (Vr1Proto.PilotAllowed yalnız editörde/denemede);
                                     // editörde çekilen mağaza görselinde de görünmesin.
-                                    gc.Menu.PilotPressed = null; gc.Menu.ConceptPressed = null; // mağaza derlemesinde ikisi de yok
+                                    gc.Menu.PilotPressed = null; // mağaza derlemesinde ikisi de yok
                                     act(gc);
                                 });
                             }

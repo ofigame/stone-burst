@@ -380,7 +380,8 @@ namespace KatKat.Tests
             }
         }
 
-        private static LevelData Lab(string id) => LevelParser.Parse(Resources.Load<TextAsset>("Lab/" + id).text, id);
+        /// <summary>2026-12-03: eski Lab test bölümlerinden testlerin kullandığı ikisi test verisinde (oyun derlemesine girmez).</summary>
+        private static LevelData Lab(string id) => LevelParser.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(Application.dataPath, "KatKat/Tests/PlayMode/Data", id + ".json")), id);
 
         /// <summary>
         /// 2026-11-26 (kullanıcı: "Roket ve rulo yine tahtanın üst kısmında olsun"): büyük grup özel taşı tepsiye verir (yeni simge

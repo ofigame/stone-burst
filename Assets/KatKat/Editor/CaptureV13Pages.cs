@@ -106,14 +106,6 @@ namespace KatKat.EditorTools
                 Shot("p1_14_ipucu_grup_cercevesi", gc => { Progress(gc, 40); gc.StartLevel(40); gc.PressHintForTest(); gc.CompleteHintJobForTest(); gc.ConfirmHintAdForTest(); });
                 Shot("p1_15_ayarlar_azaltilmis_hareket", gc => { Progress(gc, 12); Call(gc, "ShowSettings"); });
                 Vr1Proto.Override = true;
-                Shot("p2_01_harita_pilot_dugmesi", gc => { Progress(gc, 12); gc.ShowLevels(); });
-                Shot("p2_02_pilot_listesi", gc => { Progress(gc, 12); gc.ShowLevels(); gc.ShowPilots(); });
-                for (int pi = 0; pi < GameController.PilotCount; pi++)
-                {
-                    int k = pi;
-                    Shot($"p2_p{k + 1:00}_pilot", gc => { Progress(gc, 12); gc.ShowLevels(); gc.ShowPilots(); gc.StartTrial(k); gc.Hud.HideRuleCard(false); });
-                }
-                Shot("p2_kural_karti_asama", gc => { Progress(gc, 12); gc.ShowLevels(); gc.ShowPilots(); gc.StartTrial(4); Panels(gc); });
                 GameController.DevLeaderboardSample = false;
             }
             finally
@@ -224,7 +216,6 @@ namespace KatKat.EditorTools
                 Shot("29_gunluk_kazanma", gc => { Progress(gc, 12); Own(gc); gc.ShowDaily(); gc.PressDailyEnterForTest(); gc.StartDaily(); gc.Hud.HideRuleCard(false); PlayToWin(gc); Panels(gc); });
                 Shot("30_gunluk_kayip", gc => { Progress(gc, 12); Own(gc); gc.ShowDaily(); gc.PressDailyEnterForTest(); gc.StartDaily(); gc.Hud.HideRuleCard(false); gc.ShowLostForCapture(GameStatus.LostOutOfMoves); Panels(gc); });
                 Shot("31_gunluk_bulmaca_tamamlandi", gc => { Progress(gc, 12); Own(gc); gc.ShowDaily(); gc.PressDailyEnterForTest(); gc.StartDaily(); gc.Hud.HideRuleCard(false); PlayToWin(gc); gc.Hud.HidePanel(); gc.ShowDaily(); });
-                Shot("32_deneme_kayip_karti", gc => { gc.StartTrial(5); gc.Hud.HideRuleCard(false); gc.ShowLostForCapture(GameStatus.LostOutOfMoves); Panels(gc); });
                 Shot("33_boya_paleti", gc => { gc.StartLevel(37); gc.Hud.HideRuleCard(false); gc.Hud.ShowPalette(LayerColor.Coral, new[] { LayerColor.Blue, LayerColor.Yellow, LayerColor.Purple }); });
                 Shot("34_katman_gorunumu", gc => { gc.StartLevel(37); gc.Hud.HideRuleCard(false); Peek(gc); });
                 GameController.ToursOverride = true; GameController.TourIgnoreSaved = true;
@@ -308,9 +299,6 @@ namespace KatKat.EditorTools
                 Shot("07b_siralama_liste", gc => { GameController.DevLeaderboardSample = true; GameController.CountryOverride = "TR"; Progress(gc, 25); gc.Menu.NeedsSignIn = () => false; gc.ShowRanking(); GameController.DevLeaderboardSample = false; });
                 Shot("08_siralama_bilgi", gc => { Progress(gc, 25); gc.ShowRanking(); gc.Menu.ShowRankInfo(); });
                 GameController.DevLeaderboardSample = false;
-                Shot("09_deneme_listesi", gc => { Progress(gc, 12); gc.ShowLevels(); gc.ShowTrials(); });
-                Shot("10_deneme_kural_karti", gc => gc.StartTrial(9));
-                Shot("11_deneme_tahtasi", gc => { gc.StartTrial(5); gc.Hud.HideRuleCard(false); });
                 Shot("12_oyun_ekrani", gc => gc.StartLevel(37));
                 Shot("13_oyun_ozel_taslar", gc =>
                 {

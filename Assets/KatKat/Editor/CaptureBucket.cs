@@ -29,38 +29,9 @@ namespace KatKat.EditorTools
         {
             Directory.CreateDirectory(Path.Combine(PeelCapture.OutDir, "kova"));
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            Shot("01_baslangic", 0, gc => { });
-            Shot("02_taslar_kovaya_ucuyor", 0, gc => { TapBucketGroup(gc); Run(gc, 700f); });
-            Shot("02a_torba_az", 0, gc => { for (int i = 0; i < 2; i++) gc.Hud.BucketStoneIn(); gc.Hud.AdvanceBucket(2f); });
-            Shot("02b_torbada_parcalar", 0, gc => { for (int i = 0; i < 6; i++) gc.Hud.BucketStoneIn(); gc.Hud.AdvanceBucket(2f); });
-            Shot("02c_torba_dolu", 9, gc => { for (int i = 0; i < 12; i++) gc.Hud.BucketStoneIn(); gc.Hud.AdvanceBucket(3f); });
-            Shot("03_kova_yarim_gonder", 1, gc => { TapBucketGroup(gc); Run(gc, 4000f); });
-            Shot("04_gonderim_ani", 1, gc => { TapBucketGroup(gc); Run(gc, 4000f); gc.SendBucket(); Run(gc, 250f); });
-            Shot("05_yeni_kova", 1, gc => { TapBucketGroup(gc); Run(gc, 4000f); gc.SendBucket(); Run(gc, 1500f); });
-            Shot("06_rulo_roket_yuvasi", 6, gc =>
-            {
-                var s = gc.Session.State;
-                s.Tray.Add(SpecialKind.Rainbow);
-                s.Tray.Add(SpecialKind.RocketColumn);
-                gc.Hud.SetTray(s.Tray, -1);
-            });
-            Shot("07_patron", 9, gc => { });
             // 2026-11-24 katalog torba bölümleri: farklı oyuk ve tahta biçimleri.
             foreach (int n in new[] { 15, 47, 55, 63, 71, 79, 87, 103, 111 }) CatalogShot($"katalog_{n:000}", n - 1);
             Debug.Log("[KatKat] kova yakalamaları tamam → " + Path.Combine(PeelCapture.OutDir, "kova"));
-        }
-
-        private static void Shot(string name, int lab, Action<GameController> act)
-        {
-            GameCapture.ShotPublic($"kova/{name}.png", W, H, gc =>
-            {
-                gc.ShowPilots();
-                gc.StartTrial(lab);
-                gc.Hud.HideRuleCard(false);
-                act(gc);
-                UnityEngine.Canvas.ForceUpdateCanvases(); // torba yerleşimi son kanvas ölçeğiyle
-                gc.Hud.AdvanceBucket(0f);
-            });
         }
 
         private static void CatalogShot(string name, int index)

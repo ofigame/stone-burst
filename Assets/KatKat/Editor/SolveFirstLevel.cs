@@ -9,14 +9,14 @@ namespace KatKat.EditorTools
 {
     /// <summary>
     /// 2026-12-02 yeni 1. bölüm (level_001, danışman belgesi): kayıtlı çözüm ilk iki hamleyle başlar (yönlendirmeli mor 3'lü, oyuncunun
-    /// bulduğu 6'lı turkuaz) ve bölümü kazanana kadar çözücüyle tamamlanır; JSON'daki "solution" yeniden yazılır (level_001 ve lab_01).
+    /// bulduğu 6'lı turkuaz) ve bölümü kazanana kadar çözücüyle tamamlanır; JSON'daki "solution" yeniden yazılır (level_001).
     /// Komut: Unity -executeMethod KatKat.EditorTools.SolveFirstLevel.RunBatch.
     /// </summary>
     public static class SolveFirstLevel
     {
         public static void RunBatch()
         {
-            foreach (var (path, id) in new[] { ("Assets/KatKat/Resources/Levels/level_001.json", "level_001"), ("Assets/KatKat/Resources/Lab/lab_01.json", "lab_01") })
+            foreach (var (path, id) in new[] { ("Assets/KatKat/Resources/Levels/level_001.json", "level_001") })
             {
                 string text = File.ReadAllText(path);
                 var d = LevelParser.Parse(text, id);

@@ -60,11 +60,6 @@ namespace KatKat.View
 
         public float Size { get; private set; }
         public int ClipHits => _clipHits;
-        /// <summary>2026-12-02 iki katlı şekil testi: kalan üst kat şekilleri çekirdekte sarmaşık (bitişik patlamayla çözülür); sarmaşık
-        /// çizilmez, yerine şekil görünür (GameController.Shapes).</summary>
-        public static bool HideClipArt;
-        /// <summary>2026-12-02 yırtık hücre testi: yığın gövdesi gizli (taş, zemin ve yırtık ayrı katmanda).</summary>
-        public static bool HideBody;
         public bool HasStar => _hasStar;
         public SpriteRenderer ClipRenderer => _clip;
         public SpriteRenderer StarRenderer => _star;
@@ -231,7 +226,7 @@ namespace KatKat.View
             // çakıl kalktığında taşlar görünsün"): çakıl varken yığın gövdesi ve gölgesi çizilmez; çakıl tek katlı yığın
             // yüksekliğinde, hücreye oturur. Kalkınca gövde geri gelir.
             if (_body != null) _body.gameObject.SetActive(!_gravelOn);
-            if (_shadow != null) _shadow.enabled = !HideBody && !_gravelOn && (_layers.Count > 0 || _detachedRim.HasValue);
+            if (_shadow != null) _shadow.enabled = !_gravelOn && (_layers.Count > 0 || _detachedRim.HasValue);
             if (_gravel == null) return;
             _gravel.gameObject.SetActive(_gravelOn);
             if (!_gravelOn) return;
@@ -649,7 +644,7 @@ namespace KatKat.View
             var face = TopFaceLocal;
             if (_clip != null)
             {
-                _clip.gameObject.SetActive(_clipHits > 0 && !HideClipArt);
+                _clip.gameObject.SetActive(_clipHits > 0);
                 _clip.sortingOrder = _renderer.sortingOrder + 1;
                 // Sarmaşık (2026-11-18): 2 vuruşta kalın, 1 vuruşta ince.
                 if (_clipHits > 0) { var v = SpecialArt.Vine(_clipHits); if (v != null) _clip.sprite = v; }
@@ -659,7 +654,7 @@ namespace KatKat.View
                 for (int i = 0; i < _dots.Length; i++)
                 {
                     var d = _dots[i];
-                    d.gameObject.SetActive(i < _clipHits && !HideClipArt);
+                    d.gameObject.SetActive(i < _clipHits);
                     d.sortingOrder = _renderer.sortingOrder + 2;
                     float off = _clipHits == 2 ? (i == 0 ? -0.11f : 0.11f) : 0f;
                     d.transform.localPosition = face + new Vector3(Size * off, -Size * 0.44f, 0f);
@@ -827,9 +822,6 @@ namespace KatKat.View
         private void Rebuild()
         {
             if (_mesh == null) return;
-            // 2026-12-02 yırtık hücre testi: gövde ve gölge çizilmez (GameController.Tear çizer); işaretler (özel taş vb.) kalır.
-            if (_renderer != null) _renderer.enabled = !HideBody;
-            if (_shadow != null) _shadow.enabled = !HideBody;
             _builder.Clear();
             float t = Thickness;
             var faceSize = new Vector2(Size, Size);
@@ -844,7 +836,7 @@ namespace KatKat.View
             _builder.ApplyTo(_mesh);
             _shadow.transform.localPosition = new Vector3(0f, -t * 1.6f, 0f);
             _shadow.transform.localScale = new Vector3(Size * 1.12f, Size * 1.08f, 1f);
-            _shadow.enabled = !HideBody && (n > 0 || _detachedRim.HasValue);
+            _shadow.enabled = (n > 0 || _detachedRim.HasValue);
             UpdateMarks();
         }
 

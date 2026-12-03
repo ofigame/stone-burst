@@ -1,5 +1,7 @@
 # Şerit Koşusu Motoru — Teknik Analiz ve Aşamalı Plan
 
+> **2026-12-03: Şerit koşusu oyundan tamamen silindi** (kullanıcı: "test menümüzdeki tüm testleri ve oyunda olmayan yeniliklerin testlerini oyundan tamamen kaldırıyorsun"). Bu belge arşiv içindir; kod son hâliyle 1a8f33a9 işlemesinde.
+
 Tarih: 2026-12-03. Kaynak: "STONE BURST – 3D ŞERİT KOŞUSU Teknik Mimari ve Uygulama Talimatları" belgesi ve [kosu_dunyalari_tasarim.md](kosu_dunyalari_tasarim.md).
 
 ## 1. Mevcut durum analizi

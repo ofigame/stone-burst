@@ -9,9 +9,8 @@ using Text = TMPro.TextMeshProUGUI;
 namespace KatKat.UI
 {
     /// <summary>
-    /// v12 deneme seti girişi (kullanıcı, 2026-11-08: "haritada deneme düğmesi olsun"). Haritanın sol sütununda
-    /// Sıralama'nın altında "Deneme" düğmesi; dokununca harita üstünde liste: 10 bölüm, tür adı, kural simgeleri,
-    /// bitirilenlerde onay. Ana harita, yıldız ve ilerleme etkilenmez.
+    /// Test listesi (harita üstünde modal): bölüm adı, tanıtım, kural simgeleri, bitirilenlerde onay. Ana harita, yıldız ve
+    /// ilerleme etkilenmez. 2026-12-03: eski Deneme düğmesi silindi; liste haritadaki Test düğmesinden açılır.
     /// </summary>
     public sealed partial class MenuView
     {
@@ -23,19 +22,8 @@ namespace KatKat.UI
             public bool Done, Boss;
         }
 
-        public Action TrialPressed;
         private RectTransform _trialModal;
         public bool IsTrialListShown => _trialModal != null;
-
-        private void BuildTrialButton(RectTransform shell)
-        {
-            var b = ShellRoundButton("TrialButton", shell, RuleIcons.For("exact"), 120f, () => TrialPressed?.Invoke());
-            UiFactory.Place((RectTransform)b.transform, new Vector2(0.5f, 1f), new Vector2(-432f, -V11ColumnZpeTop - V11LeftShift - 250f), new Vector2(120f, 120f));
-            var t = UiFactory.Title("TrialLabel", shell, Loc.T("trial.button"), 30, Color.white, V11Navy);
-            t.raycastTarget = false;
-            UiFactory.Place(t.rectTransform, new Vector2(0.5f, 1f), new Vector2(-432f, -V11ColumnZpeTop - V11LeftShift - 330f), new Vector2(200f, 40f));
-            FitText(t, 20);
-        }
 
         public void CloseTrials()
         {

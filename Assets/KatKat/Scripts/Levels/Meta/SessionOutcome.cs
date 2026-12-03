@@ -4,8 +4,7 @@ using System.Collections.Generic;
 namespace KatKat.Meta
 {
     /// <summary>Oturum türü: ana bölüm kataloğu, günlük bulmaca ya da katalog dışı (yakalama/deneme).</summary>
-    /// <summary>Trial: v12 deneme seti (ana ilerlemeye, yıldızlara, ZPE'ye yazılmaz).</summary>
-    public enum SessionKind { Normal, Daily, Custom, Trial }
+    public enum SessionKind { Normal, Daily, Custom }
 
     /// <summary>
     /// Oturumda kullanılan yardımlar. Rekabetçi ölçüm (ileride ZPE) bunları ayrı değerlendirir; bu pakette puan hesaplanmaz.

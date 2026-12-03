@@ -9,10 +9,21 @@ namespace KatKat.Tests
     public class RivalMainTests
     {
         [Test]
+        public void RivalBoard_RankAndNeighbours()
+        {
+            var b = RivalBoard.FromScores("x", new[] { 100, 500, 300, 900, 700 }, i => "p" + i);
+            Assert.AreEqual(new[] { 900, 700, 500, 300, 100 }, b.Scores);
+            Assert.AreEqual(1, b.RankFor(1000));
+            Assert.AreEqual(3, b.RankFor(600));
+            Assert.AreEqual(new[] { 0, 1 }, System.Linq.Enumerable.ToArray(b.Neighbours(600))); // öndeki iki kişi
+            Assert.AreEqual(new[] { 0, 1 }, System.Linq.Enumerable.ToArray(b.Neighbours(950))); // zirvede: arkadaki iki kişi
+        }
+
+        [Test]
         public void Target_BetweenStarThresholds_NoPlayers()
         {
             var t = RivalBoard.Target("level_011", new[] { 1000, 2000 });
-            Assert.IsTrue(t.IsTarget && t.Usable && !t.IsSample);
+            Assert.IsTrue(t.IsTarget && t.Usable);
             Assert.AreEqual(0, t.Players);
             Assert.AreEqual(1420, t.Average);
             Assert.AreEqual(0, t.Average % 10);

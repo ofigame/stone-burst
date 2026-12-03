@@ -98,8 +98,6 @@ namespace KatKat.Game
             {
                 new HudView.PanelButton(Loc.T("btn.retry"), UiIcon.Restart, true, Restart),
             };
-            if (_sessionKind == KatKat.Meta.SessionKind.Trial)
-                buttons.Add(new HudView.PanelButton(Loc.T("trial.list"), UiIcon.Menu, false, () => { ShowLevels(); ShowSet(); }));
             _hud.ShowPanel(Loc.T("lose.time.title"), Loc.T("lose.time.body"), buttons.ToArray());
         }
 

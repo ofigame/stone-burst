@@ -156,7 +156,6 @@ namespace KatKat.UI
                 case GoalType.CollectEnvelopes: return TileSkin.Sprite("mechanics/envelope-closed") ?? PremiumArt.Get("ov_envelope") ?? ProceduralArt.StarSprite;
                 case GoalType.CollectSponges: return SpecialArt.SpongeGoal;
                 case GoalType.FillWater: return WaterArt.Puddle; // 2026-11-25 su kipi
-                case GoalType.DrainTank: return WaterArt.Puddle; // 2026-12-01 tank prototipi
                 case GoalType.CollectBalloons: return HazardPaint.Balloon; // konsept pilotu
                 default: return PremiumArt.Chip(goal.Color) ?? UiArt.Chip(goal.Color);
             }

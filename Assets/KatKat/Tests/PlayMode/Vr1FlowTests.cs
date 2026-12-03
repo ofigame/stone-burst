@@ -81,41 +81,15 @@ namespace KatKat.Tests
             while ((_gc.CurrentPhase == GameController.Phase.Animating || _gc.IsCelebrating) && Time.realtimeSinceStartup < limit) yield return null;
         }
 
-        /// <summary>
-        /// vr1 P2/P3 pilot: haritada Pilot düğmesi (yalnız prototip); aşamalı pilot bölüm kayıtlı çözümle kazanılır,
-        /// etkin olmayan aşamanın hedefi soluk görünür, ana ilerleme/yıldız değişmez.
-        /// </summary>
+        /// <summary>2026-12-03: test listesi boş (eski testler silindi); prototip anahtarı açıkken de haritada Test düğmesi yok.</summary>
         [UnityTest]
-        public IEnumerator Pilot_StagedLevel_SavedSolutionWins_MainProgressUntouched()
+        public IEnumerator TestList_Empty_NoPilotButton()
         {
-            Vr1Proto.Override = false;
-            _gc.ShowLevels();
-            yield return null;
-            Assert.IsNull(Find("PilotButton"), "anahtar kapalıyken pilot yok");
+            Assert.AreEqual(0, GameController.PilotCount);
             Vr1Proto.Override = true;
             _gc.ShowLevels();
             yield return null;
-            Assert.IsNotNull(Find("PilotButton"));
-
-            // 2026-11-21: Test Bölümleri yalnız en son 10 yeni bölüm (Resources/Lab).
-            _gc.ShowPilots();
-            _gc.StartTrial(1); // 2026-12-02: Test listesi = ilk sürüm seti; 2. test ana 2. bölüm
-            yield return null;
-            Assert.IsTrue(_gc.InPilot);
-            Assert.AreEqual("level_002", _gc.CurrentLevel.Id);
-            // Eski aşamalı pilot bölümü listede yok; kayıtlı çözümü doğrudan dosyadan oynatılır.
-            var asset = Resources.Load<TextAsset>("Pilot/pilot_05");
-            Assert.IsNotNull(asset);
-            _gc.StartCustom(KatKat.Levels.LevelParser.Parse(asset.text, asset.name), 0);
-            yield return null;
-            Assert.AreEqual("pilot_stages", _gc.CurrentLevel.TrialType);
-            _gc.Board.Director.TimeScale = 10f;
-            foreach (var step in _gc.CurrentLevel.Solution)
-            {
-                _gc.PlayStep(step);
-                yield return WaitStable();
-            }
-            Assert.AreEqual(KatKat.Core.GameStatus.Won, _gc.Session.State.Status);
+            Assert.IsNull(Find("PilotButton"), "liste boşken düğme yok");
         }
 
         /// <summary>
@@ -178,7 +152,6 @@ namespace KatKat.Tests
         public IEnumerator Lab_WaterLevel_DrainsIntoBucket()
         {
             Vr1Proto.Override = true;
-            _gc.ShowPilots();
             _gc.StartLevel(18); // 2026-12-02: ilk 10da su yok; ilk su bölümü 19
             yield return null;
             _gc.Hud.HideRuleCard(false);
