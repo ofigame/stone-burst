@@ -133,7 +133,7 @@ namespace KatKat.UI
         }
 
         /// <summary>Zıplama yayı: engelin (center) üstünde ortalanmış, gerçek zıplama eğrisini izleyen 5 yıldız.</summary>
-        private static void Jump(RunCourse c, float center, int lane, bool skipMiddle = false)
+        internal static void Jump(RunCourse c, float center, int lane, bool skipMiddle = false)
         {
             float len = c.Speed * JumpAir;
             for (int i = 0; i < 5; i++)
@@ -145,7 +145,7 @@ namespace KatKat.UI
         }
 
         /// <summary>Sıçrama yayı boyunca yıldızlar (s0'dan v hızla, vy ile; y0 sıçrama yüksekliği). t0–t1: uçuş oranı.</summary>
-        private static void Flight(RunCourse c, float s0, int lane, float v, float vy, float y0, int n, float t0, float t1)
+        internal static void Flight(RunCourse c, float s0, int lane, float v, float vy, float y0, int n, float t0, float t1)
         {
             float tLand = (vy + Mathf.Sqrt(vy * vy + 2f * Gravity * y0)) / Gravity;
             for (int i = 0; i < n; i++)

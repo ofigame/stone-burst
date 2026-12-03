@@ -41,12 +41,25 @@ namespace KatKat.EditorTools
                     var r = LaneRun.Begin(22, 0, null);
                     r.Auto = true;
                     r.ForceCanvas(W, H);
-                    float[] at = QuickPoints ?? new[] { 20f, 44f, 96f, 113f, 128f, 162f, 184.5f, 200f, 220f, 272f, 284.5f, 312f };
+                    // Yeşil Tepe: parkurun işaretli anları; güzergâh bölümünde koşucu alternatif yola sokulur.
+                    var marks = new System.Collections.Generic.List<RunMark>(r.Course.Marks);
+                    if (QuickPoints != null) { marks.Clear(); foreach (float q in QuickPoints) marks.Add(new RunMark { Name = "", S = q }); }
+                    var br = r.Course.Branches.Count > 0 ? r.Course.Branches[0] : null;
                     int i = 0;
-                    foreach (float s in at)
+                    foreach (var m in marks)
                     {
-                        r.AdvanceToS(s);
-                        Save(r, Path.Combine(dir, $"{++i:00}_{s:0}.png"));
+                        if (br != null && m.S > br.S0 && r.S < br.S0)
+                        {
+                            r.AdvanceToS(br.S0 - 4f);
+                            r.Auto = false;
+                            r.DebugLane(br.Lane);
+                            r.AdvanceToS(br.S0 + 1f);
+                            r.Auto = true;
+                            Debug.Log($"[KatKat] güzergâha girildi: yol {r.OnTrack}");
+                        }
+                        r.AdvanceToS(m.S);
+                        Debug.Log($"[KatKat] an {m.Name}: {r.DebugState}");
+                        Save(r, Path.Combine(dir, $"{++i:00}_{m.S:0}_{m.Name}.png"));
                     }
                     Debug.Log($"[KatKat] hızlı koşu: yol {r.CourseLength:0} m, yıldız {r.Stars}/{r.StarsAvailable}, çarpma {r.Hits}, düşme {r.Falls}");
                     r.Close();

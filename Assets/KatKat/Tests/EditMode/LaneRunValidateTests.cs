@@ -146,6 +146,93 @@ namespace KatKat.Tests
             Assert.AreEqual(5, LaneRunValidate.Check(t).BestStars);
         }
 
+        private static bool Has(System.Collections.Generic.List<RunIssue> l, string code)
+        {
+            foreach (var i in l) if (i.Code == code && i.Level == RunIssueLevel.Error) return true;
+            return false;
+        }
+
+        [Test]
+        public void GreenHill_ScenarioIsValidCompleteAndDeterministic()
+        {
+            var c = LaneRunScenario.GreenHill(LaneRunScenario.GreenHillSeed);
+            var issues = RunCourseCheck.Run(c);
+            foreach (var i in issues) Debug.Log("[KatKat] Yeşil Tepe denetim: " + i);
+            Assert.AreEqual(0, RunCourseCheck.Errors(issues), "doğrulanmış yedek tohum hatasız olmalı");
+            float secs = c.Length / c.Speed;
+            Debug.Log($"[KatKat] Yeşil Tepe {c.Length:0} m ≈{secs:0.0} sn");
+            Assert.That(secs, Is.InRange(35f, 45f), "belge §28: 35–45 sn");
+            // Belge §28 içerik listesi.
+            var tr = new RunTrack(c.Segs);
+            bool bridge = false, gap = false, up = false, down = false, curve = false;
+            for (float s = 0f; s < c.Length; s += 1f)
+            {
+                bridge |= tr.Surf(s) == RunSurf.Bridge; gap |= tr.Surf(s) == RunSurf.Gap;
+                up |= tr.SlopeDeg(s) > 8f; down |= tr.SlopeDeg(s) < -8f; curve |= Mathf.Abs(tr.Curvature(s)) > 0.01f;
+            }
+            Assert.IsTrue(bridge && gap && up && down && curve);
+            bool ramp = false, big = false, mover = false, gate = false, m2 = false, m3 = false, fixedOb = false;
+            foreach (var it in c.Items)
+            {
+                ramp |= it.Kind == RunItemKind.Ramp; big |= it.Kind == RunItemKind.BigRamp; mover |= it.Kind == RunItemKind.Mover; gate |= it.Kind == RunItemKind.Gate;
+                m2 |= it.Kind == RunItemKind.Moves && Mathf.RoundToInt(it.Param) == 2; m3 |= it.Kind == RunItemKind.Moves && Mathf.RoundToInt(it.Param) == 3;
+                fixedOb |= it.Kind == RunItemKind.Block;
+            }
+            Assert.IsTrue(ramp && big && mover && gate && m2 && m3 && fixedOb);
+            Assert.AreEqual(1, c.Branches.Count);
+            // Aynı tohum aynı parkur; farklı tohum farklı.
+            var c2 = LaneRunScenario.GreenHill(LaneRunScenario.GreenHillSeed);
+            Assert.AreEqual(c.Items.Count, c2.Items.Count);
+            for (int i = 0; i < c.Items.Count; i++) Assert.AreEqual(c.Items[i].S, c2.Items[i].S);
+            var c3 = LaneRunScenario.GreenHill(LaneRunScenario.GreenHillSeed + 1);
+            bool differs = c3.Items.Count != c.Items.Count;
+            for (int i = 0; !differs && i < c.Items.Count; i++) differs = c.Items[i].Kind != c3.Items[i].Kind || c.Items[i].Lane != c3.Items[i].Lane || c.Items[i].S != c3.Items[i].S;
+            Assert.IsTrue(differs);
+            // Ayna da hatasız.
+            Assert.AreEqual(0, RunCourseCheck.Errors(RunCourseCheck.Run(LaneRunScenario.GreenHill(LaneRunScenario.GreenHillSeed, 1, true))));
+        }
+
+        [Test]
+        public void Check_FindsDesignErrors()
+        {
+            // Dik yokuş (eğim), dar viraj, boşlukta engel, engelin içinde yıldız, güvensiz rampa inişi.
+            var c = new RunCourse { Speed = 9.4f };
+            c.Seg(30).Seg(12, 0f, 6f).Seg(20).Seg(10, 60f).Seg(20).Seg(4, 0f, 0f, RunSurf.Gap).Seg(30).Seg(30, 0f, 0f, RunSurf.Gap).Seg(30);
+            c.Add(RunItemKind.Block, 94f, 1).Add(RunItemKind.Star, 20f, 1, 0.9f).Add(RunItemKind.Block, 20f, 1);
+            c.Add(RunItemKind.Ramp, 120f, 1, 0.7f, 3f, LaneRunCourses.RampVy);
+            var l = RunCourseCheck.Run(c, false);
+            foreach (var i in l) Debug.Log("[KatKat] denetim: " + i);
+            Assert.IsTrue(Has(l, "eğim"), "eğim");
+            Assert.IsTrue(Has(l, "viraj"), "viraj");
+            Assert.IsTrue(Has(l, "boşluk"), "boşluk");
+            Assert.IsTrue(Has(l, "yıldız"), "yıldız");
+            Assert.IsTrue(Has(l, "rampa"), "rampa");
+        }
+
+        [Test]
+        public void Check_HiddenBehindCrest()
+        {
+            // Keskin tepe ve hemen arkasında alçak duvar: uyarı mesafesinden kamera görmez.
+            var c = new RunCourse { Speed = 9.4f };
+            c.Seg(30).Seg(14, 0f, 7f).Seg(14, 0f, -7f).Seg(40);
+            c.Add(RunItemKind.LowWall, 50f, 0, lane2: 2);
+            var tr = new RunTrack(c.Segs);
+            Assert.IsFalse(RunCourseCheck.Visible(c, tr, c.Items[0], c.Speed, out string why));
+            Debug.Log("[KatKat] görünmüyor: " + why);
+            // Düzlükte görünür.
+            var f = new RunCourse { Speed = 9.4f };
+            f.Seg(100).Add(RunItemKind.LowWall, 50f, 0, lane2: 2);
+            Assert.IsTrue(RunCourseCheck.Visible(f, new RunTrack(f.Segs), f.Items[0], f.Speed, out _));
+        }
+
+        [Test]
+        public void GreenValley_CheckReport()
+        {
+            var l = RunCourseCheck.Run(LaneRunCourses.GreenValley(22), false);
+            foreach (var i in l) Debug.Log("[KatKat] Yeşil Vadi denetim: " + i);
+            Assert.Pass($"{l.Count} bulgu, {RunCourseCheck.Errors(l)} hata");
+        }
+
         [Test]
         public void RivalBoard_RankAndNeighbours()
         {

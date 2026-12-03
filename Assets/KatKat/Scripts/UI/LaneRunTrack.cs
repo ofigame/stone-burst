@@ -10,6 +10,7 @@ namespace KatKat.UI
     /// Yol parçası: uzunluk (m), toplam dönüş (derece, + sağa), toplam yükseklik değişimi (m). Dönüş ve yükselme parça boyunca
     /// yumuşak adımla (smoothstep) dağılır: parça uçlarında eğrilik ve eğim sıfır, birleşimler keskin köşe yapmaz.
     /// </summary>
+    [System.Serializable]
     public struct RunSeg
     {
         public float Len, Turn, Rise;
@@ -43,6 +44,7 @@ namespace KatKat.UI
     /// son şerit. Y: yüzeyden yükseklik (toplananlar), rampa yüksekliği. Len: rampa ve eksik tahta uzunluğu. Param: rampa fırlatma
     /// hızı, hareketlinin periyodu, süsün yan uzaklığı. Phase: hareketlinin faz kayması (0–1).
     /// </summary>
+    [System.Serializable]
     public struct RunItem
     {
         public RunItemKind Kind;
@@ -54,6 +56,9 @@ namespace KatKat.UI
         public float Grav;
     }
 
+    [System.Serializable]
+    public struct RunMark { public string Name; public float S; }
+
     /// <summary>Yıldız desenleri (belge §17).</summary>
     public enum RunStarPattern { StraightLine, ZigZag, JumpArc, RampArc, LaneTransition, BridgeLine, DownhillChain, SlideLine, RiskPath, FinalStarCluster }
 
@@ -62,6 +67,7 @@ namespace KatKat.UI
     /// yükselme yumuşak adımla başlar ve biter (konum, yön ve hız sürekliliği; ayrıldığı ve birleştiği yerde ana şeritle aynı
     /// nokta). Çatalda o şeritte olan güzergâha girer; ayrıldıktan sonra iki yol arasında şerit değiştirerek geçilemez.
     /// </summary>
+    [System.Serializable]
     public sealed class RunBranch
     {
         public int Id = 1, Lane = 2;
@@ -193,6 +199,9 @@ namespace KatKat.UI
         public readonly List<RunBranch> Branches = new List<RunBranch>();
         /// <summary>Senaryo üretiminde kullanılan tohum ve tanım sürümü (belge §26: aynı tohum aynı parkur, sürümlü).</summary>
         public int Seed, Version = 1;
+        /// <summary>Önemli anlar (bölüm adı ve S): editör, ekran yakalama.</summary>
+        public readonly List<RunMark> Marks = new List<RunMark>();
+        public RunCourse Mark(string name, float s) { Marks.Add(new RunMark { Name = name, S = s }); return this; }
 
         public RunBranch BranchById(int id) { foreach (var b in Branches) if (b.Id == id) return b; return null; }
 

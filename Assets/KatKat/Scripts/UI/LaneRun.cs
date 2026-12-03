@@ -132,7 +132,7 @@ namespace KatKat.UI
             _world = transform;
             _w = MakeWorld(world);
             _pal = PalFor(_w);
-            _course = LaneRunCourses.GreenValley(_level, _w.Mirror);
+            _course = CourseFor(world);
             _track = new RunTrack(_course.Segs);
             SaveRender();
             RenderSettings.fog = true;
@@ -1322,6 +1322,26 @@ namespace KatKat.UI
             }
         }
 
+        /// <summary>
+        /// 2026-12-03 gezegen parkuru: Yeşil Tepe (1. gezegen) editörde doğrulanıp kaydedilen tohumlu senaryo (varlık yoksa
+        /// doğrulanmış yedek tohum); diğer gezegenler, Yeşil Tepe onaylanana kadar (belge §28) eski Yeşil Vadi parkuru.
+        /// </summary>
+        private RunCourse CourseFor(int world)
+        {
+            if (world == 0)
+            {
+                var a = RunCourseAsset.Load("yesil_tepe");
+                return a != null ? a.ToCourse(_w.Mirror) : LaneRunScenario.GreenHill(LaneRunScenario.GreenHillSeed, 1, _w.Mirror);
+            }
+            return LaneRunCourses.GreenValley(_level, _w.Mirror);
+        }
+
+        public RunCourse Course => _course;
+        /// <summary>Ekran yakalama için: şeridi doğrudan ayarlar (alternatif güzergâha girmek).</summary>
+        public void DebugLane(int lane) { _lane = Mathf.Clamp(lane, 0, 2); }
+        public int OnTrack => CurTrack;
+        public string DebugState => $"s={_s:0.0} x={_x:0.00} şerit={_lane} yol={CurTrack} Y-H={_Y - _track.H(_s):0.00} hava={_air}";
+
         private float Rel => _Y - BaseH(_s);
         /// <summary>Koşucunun bulunduğu yolun yüksekliği (alternatif güzergâh yükselmesi dahil).</summary>
         private float BaseH(float s) => _track.H(s) + (_br != null ? _br.Rise(s) : 0f);
@@ -1654,7 +1674,9 @@ namespace KatKat.UI
             _prep = Mathf.MoveTowards(_prep, RampPrep(), dt * 1.6f);
             _dipV += (-_dip * 60f - _dipV * 9f) * dt;
             _dip += _dipV * dt;
-            _camX = _camInit && dt > 0f ? Mathf.Lerp(_camX, _x, 1f - Mathf.Exp(-dt * 5f)) : _x;
+            // Alternatif güzergâhta kamera kaymayı tam izler (Pose yanal konumun yarısını alır: x + kayma → şerit/2 + kayma).
+            float camSrc = _x + (_br != null ? _br.Off(_s) : 0f);
+            _camX = _camInit && dt > 0f ? Mathf.Lerp(_camX, camSrc, 1f - Mathf.Exp(-dt * 5f)) : camSrc;
             float ySrc = _fallT >= 0f ? Mathf.Max(_Y, tr.H(_s) - 1.5f) : _Y;
             _camYs = _camInit ? Mathf.Lerp(_camYs, ySrc, 1f - Mathf.Exp(-dt * (_air ? 3.5f : 9f))) : ySrc;
             var cp = RunCamera.Pose(tr, _s, _camX, _camYs, _speed, _pull, _prep);
