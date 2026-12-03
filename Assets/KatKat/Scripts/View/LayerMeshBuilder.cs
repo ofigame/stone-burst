@@ -22,7 +22,8 @@ namespace KatKat.View
         public const float Face = 0f, Side = 1f, Flat = 2f;
 
         /// <param name="iconCell">Atlas hücresi; iconStrength 0 ise işaret çizilmez.</param>
-        public void AddQuad(Vector2 center, Vector2 size, Color32 color, Vector2 iconCell, float iconStrength, float shade = 1f, float kind = Face)
+        /// <param name="faceX">TEXCOORD1.x: üst yüzde ön/alt yüz oranı; yan bantta 1'den küçükse kalın bant (görünen bant yüksekliği, taş boyu oranı).</param>
+        public void AddQuad(Vector2 center, Vector2 size, Color32 color, Vector2 iconCell, float iconStrength, float shade = 1f, float kind = Face, float faceX = 1f)
         {
             int b = _pos.Count;
             float hx = size.x * 0.5f, hy = size.y * 0.5f;
@@ -31,9 +32,24 @@ namespace KatKat.View
             _pos.Add(new Vector3(center.x + hx, center.y + hy, 0f));
             _pos.Add(new Vector3(center.x + hx, center.y - hy, 0f));
             _uv.Add(new Vector2(0f, 0f)); _uv.Add(new Vector2(0f, 1f)); _uv.Add(new Vector2(1f, 1f)); _uv.Add(new Vector2(1f, 0f));
-            var face = new Vector2(1f, shade);
+            var face = new Vector2(faceX, shade);
             var icon = new Vector4(iconCell.x, iconCell.y, iconStrength, kind);
             for (int i = 0; i < 4; i++) { _col.Add(color); _face.Add(face); _icon.Add(icon); }
+            _tri.Add(b); _tri.Add(b + 1); _tri.Add(b + 2);
+            _tri.Add(b); _tri.Add(b + 2); _tri.Add(b + 3);
+        }
+
+        /// <summary>Doku dikdörtgenli düz dörtgen (kalın 3D taş atlası, Sprites/Default): uv0 = atlas hücresi.</summary>
+        public void AddUvQuad(Vector2 center, Vector2 size, Color32 color, Rect uv)
+        {
+            int b = _pos.Count;
+            float hx = size.x * 0.5f, hy = size.y * 0.5f;
+            _pos.Add(new Vector3(center.x - hx, center.y - hy, 0f));
+            _pos.Add(new Vector3(center.x - hx, center.y + hy, 0f));
+            _pos.Add(new Vector3(center.x + hx, center.y + hy, 0f));
+            _pos.Add(new Vector3(center.x + hx, center.y - hy, 0f));
+            _uv.Add(new Vector2(uv.xMin, uv.yMin)); _uv.Add(new Vector2(uv.xMin, uv.yMax)); _uv.Add(new Vector2(uv.xMax, uv.yMax)); _uv.Add(new Vector2(uv.xMax, uv.yMin));
+            for (int i = 0; i < 4; i++) { _col.Add(color); _face.Add(Vector2.one); _icon.Add(new Vector4(0f, 0f, 0f, Flat)); }
             _tri.Add(b); _tri.Add(b + 1); _tri.Add(b + 2);
             _tri.Add(b); _tri.Add(b + 2); _tri.Add(b + 3);
         }

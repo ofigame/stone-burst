@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa3f5677db3f3da46a758a6a6e0e2af8, type: 3}
+  m_Name: BoardVisualSettings
+  m_EditorClassIdentifier: KatKat.Runtime::KatKat.Board3D.BoardVisualSettings
+  StoneWidth: 1
+  StoneDepth: 1
+  StoneHeight: 0.32
+  CellGap: 0.025
+  LayerGap: 0.005
+  BoardFloorOffset: 0
+  TrayPadding: 0.22
+  TrayRimWidth: 0.42
+  TrayRimHeight: 0.12
+  TrayBaseHeight: 0.34
+  TrayShade: 0.78
+  CameraElevation: 55
+  CameraPadding: 0.15
+  BoardViewport:
+    serializedVersion: 2
+    x: 0.03
+    y: 0.16
+    width: 0.94
+    height: 0.58
+  ShadowQuality: 2
+  KeyLightIntensity: 1.15
+  FillLightIntensity: 0.3
+  KeyLightAngles: {x: 42, y: 145}
+  ShadowStrength: 0.9
+  AmbientSky: {r: 0.74, g: 0.76, b: 0.8, a: 1}
+  AmbientEquator: {r: 0.56, g: 0.57, b: 0.6, a: 1}
+  AmbientGround: {r: 0.3, g: 0.3, b: 0.32, a: 1}
+  ReflectionIntensity: 0.7
+  DepthShadeBottom: 0.66
+  DepthShadeLayers: 4
+  StoneMetallic: 0.06
+  StoneSmoothness: 0.82
+  StoneLayer: 30

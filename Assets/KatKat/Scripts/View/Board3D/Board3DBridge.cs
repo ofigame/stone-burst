@@ -1,0 +1,276 @@
+using System.Collections.Generic;
+using KatKat.Core;
+using KatKat.View;
+using UnityEngine;
+
+namespace KatKat.Board3D
+{
+    /// <summary>
+    /// 2026-12-04 gerçek 3D tahtanın oyuna bağlanması (kullanıcı: "oyuna bağla. Ama 10 test bölümü oluştur. ana bölümlere dokunma"):
+    /// yalnız Test listesindeki 3D bölümlerde (TrialType "board3d") açık; ana bölümler 2B tahtada kalır.
+    /// <para>Oyun mantığı, hamle akışı, soyulma zaman çizelgesi ve efektler <see cref="BoardView"/>'da değişmeden çalışır. Taşları ve
+    /// tepsiyi <see cref="BoardRenderer3D"/> çizer: sahnenin uzağında, kendi katmanında (30), kendi dik izdüşümlü kamerası ve ışıklarıyla;
+    /// kamera bir dokuya çizer, doku 2B tahtanın alanına (2B tahta zemininin üstü, taş efektlerinin altı) basılır. Böylece efektler,
+    /// uçan taşlar ve ipuçları 3D tahtanın üstünde kalır.</para>
+    /// <para>2B taş gövdeleri ve tahta zemini çizilmez (<see cref="StackView.Hidden3D"/>, zemin çizicileri forceRenderingOff). Hücre merkezi
+    /// 3D hücrenin 1. katman üst yüzünün izdüşümü, katman adımı 3D katman adımının izdüşümü (efektler gerçek üst yüzden çıkar). Dokunma
+    /// 3D ışınla, yalnız üst taşa. Her karede 2B yığın katmanları 3D'ye aynalanır: üstten eksilen katman 3D'de patlar (alttaki yerinde
+    /// kalır), başka değişiklikte hücre yeniden kurulur.</para>
+    /// </summary>
+    public sealed class Board3DBridge : MonoBehaviour
+    {
+        private static Board3DBridge _instance;
+        public static bool IsOn => _instance != null && _instance._on;
+        public static Board3DBridge Instance => _instance;
+
+        private const int SortingOrder = 9; // 2B zemin (≤ 9) üstü, yığınlar (≥ 10) ve efektler altı
+        private BoardRenderer3D _renderer;
+        private BoardView _board;
+        private Camera _mainCam;
+        private LevelState _state;
+        private bool _on;
+        private Rect _rect;
+        private RenderTexture _rt;
+        private MeshRenderer _quad;
+        private MeshFilter _quadFilter;
+        private Material _quadMat;
+        private readonly List<Renderer> _hidden = new List<Renderer>();
+        private readonly List<LayerColor> _tmp = new List<LayerColor>();
+
+        public BoardRenderer3D Renderer => _renderer;
+        public RenderTexture Texture => _rt;
+        public Rect QuadRect => _rect;
+
+        /// <summary>3D tahtayı açar; ardından <see cref="BoardView.Build"/> çağrılır (düzen 3D izdüşümünü kullanır).</summary>
+        public static void Enter(BoardView board, Camera mainCam, LevelState state)
+        {
+            if (_instance == null)
+            {
+                var go = new GameObject("Board3D");
+                go.transform.position = new Vector3(0f, -5000f, 0f); // oyun kamerasının çok uzağında
+                _instance = go.AddComponent<Board3DBridge>();
+            }
+            _instance.Begin(board, mainCam, state);
+        }
+
+        /// <summary>3D tahtayı kapatır (2B bölüm açılırken).</summary>
+        public static void Exit()
+        {
+            if (_instance != null) _instance.End();
+        }
+
+        private void Begin(BoardView board, Camera mainCam, LevelState state)
+        {
+            if (_board != null && _board != board) Unhook();
+            _board = board;
+            _mainCam = mainCam;
+            _state = state;
+            _on = true;
+            gameObject.SetActive(true);
+            if (_renderer == null)
+            {
+                var root = new GameObject("BoardRoot");
+                root.transform.SetParent(transform, false);
+                _renderer = root.AddComponent<BoardRenderer3D>();
+            }
+            var b = state.Board;
+            _renderer.Build(b.Height, b.Width, (r, c) => b[c, r].Active, (r, c) => b[c, r].Layers);
+            var cam = _renderer.BoardCamera;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0f, 0f, 0f, 0f);
+            cam.cullingMask = 1 << _renderer.Settings.StoneLayer;
+            cam.allowMSAA = true;
+            cam.enabled = true;
+            _renderer.ViewportOverride = new Rect(0f, 0f, 1f, 1f);
+            StackView.Thick = false;
+            StackView.Hidden3D = true;
+            board.CellCenterOverride = CellCenter;
+            board.PickOverride = Pick;
+            board.BeforeLayout -= OnBeforeLayout; board.BeforeLayout += OnBeforeLayout;
+            board.LaidOut -= OnLaidOut; board.LaidOut += OnLaidOut;
+            _rect = default;
+        }
+
+        private void End()
+        {
+            if (!_on) return;
+            _on = false;
+            Unhook();
+            if (_renderer != null && _renderer.BoardCamera != null) _renderer.BoardCamera.enabled = false;
+            if (_quad != null) _quad.gameObject.SetActive(false);
+            gameObject.SetActive(false);
+        }
+
+        private void Unhook()
+        {
+            StackView.Hidden3D = false;
+            StackView.LayerStepOverride = 0f;
+            foreach (var r in _hidden) if (r != null) r.forceRenderingOff = false;
+            _hidden.Clear();
+            if (_board == null) return;
+            _board.CellCenterOverride = null;
+            _board.PickOverride = null;
+            _board.BeforeLayout -= OnBeforeLayout;
+            _board.LaidOut -= OnLaidOut;
+            // Yığın gövdeleri yeniden çizilsin (Hidden3D kalktı).
+            for (int y = 0; y < _board.Height; y++)
+                for (int x = 0; x < _board.Width; x++)
+                {
+                    var st = _board.StackAt(x, y);
+                    if (st != null) st.SetLayers(new List<LayerColor>(st.Layers));
+                }
+        }
+
+        // ---- Düzen ---------------------------------------------------------------------------------------------------
+
+        /// <summary>Tahta alanı (tahta yerel) → dokunun basıldığı dörtgen; 3D kamera dokunun tamamına sığar.</summary>
+        private void OnBeforeLayout(Rect area)
+        {
+            var rect = new Rect(area.x + area.width * BoardView.SideGap, area.y, area.width * (1f - 2f * BoardView.SideGap), area.height * (1f - BoardView.TopGap));
+            if (rect == _rect && _rt != null) return;
+            _rect = rect;
+            // Doku çözünürlüğü: dörtgenin ekrandaki piksel boyu.
+            var t = _board.transform;
+            var p0 = _mainCam.WorldToScreenPoint(t.TransformPoint(new Vector3(rect.xMin, rect.yMin, 0f)));
+            var p1 = _mainCam.WorldToScreenPoint(t.TransformPoint(new Vector3(rect.xMax, rect.yMax, 0f)));
+            int w = Mathf.Clamp(Mathf.RoundToInt(Mathf.Abs(p1.x - p0.x)), 16, 2048);
+            int h = Mathf.Clamp(Mathf.RoundToInt(Mathf.Abs(p1.y - p0.y)), 16, 2048);
+            if (_rt == null || _rt.width != w || _rt.height != h)
+            {
+                if (_rt != null) { _renderer.BoardCamera.targetTexture = null; _rt.Release(); Kill(_rt); }
+                _rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { name = "Board3D", antiAliasing = 4 };
+                _rt.Create();
+            }
+            _renderer.BoardCamera.targetTexture = _rt;
+            _renderer.BoardCamera.aspect = w / (float)h;
+            _renderer.FitCamera();
+            EnsureQuad();
+            // Katman adımının izdüşümü (tahta yerel).
+            var s = _renderer.Settings;
+            var a = ToLocal(_renderer.Viewport(0, 0, s.StoneHeight));
+            var bTop = ToLocal(_renderer.Viewport(0, 0, s.StoneHeight + s.LayerStep));
+            StackView.LayerStepOverride = Mathf.Max(1e-4f, bTop.y - a.y);
+        }
+
+        private void OnLaidOut()
+        {
+            // 2B tahta zemini (tepsi, çerçeve, zemin karoları, gölge; sıralama 0–9) çizilmez; 3D tepsi yerini alır.
+            foreach (var r in _board.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r == _quad || r.forceRenderingOff) continue;
+                if (r.sortingOrder < 0 || r.sortingOrder > SortingOrder) continue;
+                if (r.GetComponentInParent<StackView>() != null) continue;
+                r.forceRenderingOff = true;
+                _hidden.Add(r);
+            }
+        }
+
+        private void EnsureQuad()
+        {
+            if (_quad == null)
+            {
+                var go = new GameObject("Board3DQuad");
+                _quadFilter = go.AddComponent<MeshFilter>();
+                _quad = go.AddComponent<MeshRenderer>();
+                var sh = Res.Load<Shader>("Shaders/KatKatBoard3D");
+                _quadMat = new Material(sh != null ? sh : Shader.Find("Sprites/Default")) { name = "Board3DQuad", hideFlags = HideFlags.DontSave };
+                _quad.sharedMaterial = _quadMat;
+                _quad.sortingOrder = SortingOrder;
+                _quadFilter.sharedMesh = new Mesh { name = "Board3DQuad", hideFlags = HideFlags.DontSave };
+            }
+            _quad.transform.SetParent(_board.transform, false);
+            _quad.transform.localPosition = Vector3.zero;
+            _quad.transform.localRotation = Quaternion.identity;
+            _quad.transform.localScale = Vector3.one;
+            _quad.gameObject.layer = _board.gameObject.layer;
+            _quad.gameObject.SetActive(true);
+            _quadMat.mainTexture = _rt;
+            var m = _quadFilter.sharedMesh;
+            m.Clear();
+            m.vertices = new[] { new Vector3(_rect.xMin, _rect.yMin, 0f), new Vector3(_rect.xMax, _rect.yMin, 0f), new Vector3(_rect.xMax, _rect.yMax, 0f), new Vector3(_rect.xMin, _rect.yMax, 0f) };
+            m.uv = new[] { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(0f, 1f) };
+            m.triangles = new[] { 0, 2, 1, 0, 3, 2 };
+            m.RecalculateBounds();
+        }
+
+        private Vector3 ToLocal(Vector2 viewport) => new Vector3(_rect.xMin + viewport.x * _rect.width, _rect.yMin + viewport.y * _rect.height, 0f);
+
+        /// <summary>Hücre (x sütun, y satır) → 3D 1. katman üst yüz merkezinin izdüşümü (tahta yerel).</summary>
+        private Vector3 CellCenter(int x, int y)
+        {
+            if (_renderer == null || _rt == null) return Vector3.zero;
+            return ToLocal(_renderer.Viewport(y, x, _renderer.Settings.StoneHeight));
+        }
+
+        private bool Pick(Vector2 world, out int x, out int y)
+        {
+            x = y = -1;
+            if (_rt == null) return false;
+            var local = _board.transform.InverseTransformPoint(world);
+            var vp = new Vector2((local.x - _rect.xMin) / _rect.width, (local.y - _rect.yMin) / _rect.height);
+            if (vp.x < 0f || vp.y < 0f || vp.x > 1f || vp.y > 1f) return false;
+            if (!_renderer.TryPickViewport(vp, out int r, out int c)) return false;
+            x = c; y = r;
+            return true;
+        }
+
+        // ---- Aynalama ------------------------------------------------------------------------------------------------
+
+        private void LateUpdate()
+        {
+            if (!_on || _board == null || _renderer == null) return;
+            bool visible = _board.isActiveAndEnabled;
+            _renderer.BoardCamera.enabled = visible;
+            if (!visible) return;
+            int w = _board.Width, h = _board.Height;
+            if (w != _renderer.Columns || h != _renderer.Rows) return;
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    var sv = _board.StackAt(x, y);
+                    if (sv == null) continue;
+                    Mirror(y, x, sv.Layers);
+                }
+        }
+
+        private void Mirror(int row, int col, IReadOnlyList<LayerColor> want)
+        {
+            var have = _renderer.StonesAt(row, col);
+            int n = have.Count, m = want.Count;
+            bool prefix = m <= n;
+            for (int k = 0; k < Mathf.Min(n, m) && prefix; k++) if (have[k].Color != want[k]) prefix = false;
+            if (prefix && n == m) return;
+            if (prefix)
+            {
+                for (int k = n; k > m; k--) _renderer.RemoveTop(row, col);
+                return;
+            }
+            _tmp.Clear();
+            for (int k = 0; k < m; k++) _tmp.Add(want[k]);
+            _renderer.SetCell(row, col, _tmp);
+        }
+
+        /// <summary>Test: animasyonları bitir ve aynala.</summary>
+        public void SettleForTest()
+        {
+            LateUpdate();
+            _renderer.CompleteAnimations();
+        }
+
+        private void OnDestroy()
+        {
+            if (_rt != null) { _rt.Release(); Kill(_rt); }
+            if (_instance == this) _instance = null;
+        }
+
+        private static void Kill(Object o) { if (Application.isPlaying) Destroy(o); else DestroyImmediate(o); }
+
+        /// <summary>Yakalama (düzenleyici, oynatma dışı): aynala, animasyonları bitir, tahta kamerasını hemen çiz.</summary>
+        public static void RenderForCapture()
+        {
+            if (!IsOn) return;
+            _instance.SettleForTest();
+            if (_instance._rt != null) _instance._renderer.BoardCamera.Render();
+        }
+    }
+}

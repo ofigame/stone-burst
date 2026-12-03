@@ -426,12 +426,14 @@ namespace KatKat.Game
             _hud.ReserveBottom = BoostersVisible || _session.State.PaintLeft > 0 || _sessionKind != KatKat.Meta.SessionKind.Normal;
             _hud.ExtraTopReserve = 0f;
             RivalReserve(); // 2026-12-03 rakip yarışı şeridi
+            // 2026-12-04 gerçek 3D tahta: yalnız Test listesindeki 3D bölümler (düzen 3D izdüşümünü kullanır; ana bölümler 2B).
+            if (Board3DActive) KatKat.Board3D.Board3DBridge.Enter(_board, _cam, _session.State); else KatKat.Board3D.Board3DBridge.Exit();
             _board.Build(_session.State, _hud.BoardWorldRect(_cam));
             RivalBegin(); // 2026-12-03 rakip yarışı
             _board.WarmBlast(WarmColors()); // 2026-11-27 açılıştaki ilk hamle takılmasın
             if (_session.State.Bucket != null) _hud.AdvanceBucket(0f); // 2026-11-26: torba yeni tahtaya ilk karede oturur
             Vr1CenterIceBegin(); // vr1 P1 prototipi: ortası boş tahtada buzlu koleksiyon taşı
-            bool normal = _sessionKind != KatKat.Meta.SessionKind.Daily;
+            bool normal = _sessionKind != KatKat.Meta.SessionKind.Daily && !_v1Test; // test listesi: öğretici, ipucu ve tür kartı yok
             _hud.SetRuleIcons(null);
             _hud.SetDailyHeader(null);
             _hintActive = normal && System.Array.IndexOf(HintLevels, index) >= 0 && _level.Solution.Count > 0 && (_level.Solution[0].Type == "tap" || _level.Solution[0].Type == "rotate");

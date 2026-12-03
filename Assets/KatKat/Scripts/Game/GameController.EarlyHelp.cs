@@ -32,7 +32,7 @@ namespace KatKat.Game
         private bool _freeMovesUsed;
 
         /// <summary>Normal ana bölüm (katalogdan; torba ve su bölümü değil).</summary>
-        private bool MainLevel => (_sessionKind == SessionKind.Normal || _v1Test) && _session != null && !BucketLevel && !WaterLevel;
+        private bool MainLevel => _sessionKind == SessionKind.Normal && _session != null && !BucketLevel && !WaterLevel;
 
         public bool FreeMovesOfferShown => _hud.FreeMovesOfferShown;
         public bool FreeMovesUsedThisAttempt => _freeMovesUsed;

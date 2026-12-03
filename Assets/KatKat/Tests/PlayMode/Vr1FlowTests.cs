@@ -81,15 +81,68 @@ namespace KatKat.Tests
             while ((_gc.CurrentPhase == GameController.Phase.Animating || _gc.IsCelebrating) && Time.realtimeSinceStartup < limit) yield return null;
         }
 
-        /// <summary>2026-12-03: test listesi boş (eski testler silindi); prototip anahtarı açıkken de haritada Test düğmesi yok.</summary>
+        /// <summary>2026-12-03: Test listesi; düğme yalnız prototip anahtarı açıkken. 2026-12-04: ilk 10 bölüm gerçek 3D tahtada
+        /// (Board3DBridge açık, 3D yükseklikler mantıkla eşit, patlatınca 3D'de de iner), 11.–20. katmanlı yapı kalın taş görünümüyle;
+        /// ana bölümde 3D tahta ve kalın görünüm kapalı.</summary>
         [UnityTest]
-        public IEnumerator TestList_Empty_NoPilotButton()
+        public IEnumerator TestList_StackLevels_ThickView_MainUntouched()
         {
-            Assert.AreEqual(0, GameController.PilotCount);
+            Assert.AreEqual(20, GameController.PilotCount);
+            Vr1Proto.Override = false;
+            _gc.ShowLevels();
+            yield return null;
+            Assert.IsNull(Find("PilotButton"), "anahtar kapalıyken düğme yok");
             Vr1Proto.Override = true;
             _gc.ShowLevels();
             yield return null;
-            Assert.IsNull(Find("PilotButton"), "liste boşken düğme yok");
+            Assert.IsNotNull(Find("PilotButton"));
+            _gc.ShowPilots();
+            _gc.StartV1(0);
+            yield return null;
+            Assert.IsTrue(_gc.InV1Test);
+            Assert.AreEqual("test3d_01", _gc.CurrentLevel.Id);
+            Assert.IsTrue(KatKat.Board3D.Board3DBridge.IsOn, "3D bölümde gerçek 3D tahta");
+            Assert.IsFalse(KatKat.View.StackView.Thick, "3D bölümde kalın sprite yok");
+            Assert.IsTrue(KatKat.View.StackView.Hidden3D, "2B taş gövdesi çizilmez");
+            _gc.Hud.HideRuleCard(false);
+            var br = KatKat.Board3D.Board3DBridge.Instance;
+            var b3 = _gc.Session.State.Board;
+            for (int y = 0; y < b3.Height; y++)
+                for (int x = 0; x < b3.Width; x++)
+                    Assert.AreEqual(b3[x, y].Layers.Count, br.Renderer.Height(y, x), $"3D yükseklik ({x},{y})");
+            // Dokunma 3D ışınla: hücrenin izdüşümüne basınca aynı hücre seçilir.
+            // Önündeki (alt satır) yığın daha yüksek olmayan bir grup hücresi (üst yüzü örtülmez).
+            int gx = -1, gy = -1;
+            foreach (var g in KatKat.Core.GroupFinder.AllComponents(b3).Where(g => g.Count >= KatKat.Core.GroupFinder.MinGroup))
+                foreach (var i in g)
+                {
+                    int x = b3.X(i), y = b3.Y(i);
+                    if (gx < 0 && (y + 1 >= b3.Height || b3[x, y + 1].Layers.Count <= b3[x, y].Layers.Count)) { gx = x; gy = y; }
+                }
+            Assert.GreaterOrEqual(gx, 0, "açık grup hücresi");
+            var cc = _gc.Board.CellCenter(gx, gy) + new Vector3(0f, (b3[gx, gy].Layers.Count - 1) * KatKat.View.StackView.LayerStepOverride, 0f);
+            Assert.IsTrue(_gc.Board.TryCellAt(_gc.Board.transform.TransformPoint(cc), out int px, out int py), "3D ışın taşa değer");
+            Assert.AreEqual((gx, gy), (px, py), "ışın doğru hücre");
+            int before = br.Renderer.Height(gy, gx);
+            _gc.Board.Director.TimeScale = 10f;
+            _gc.OnCellPressed(gx, gy);
+            yield return WaitStable();
+            br.SettleForTest();
+            b3 = _gc.Session.State.Board;
+            Assert.Less(br.Renderer.Height(gy, gx), before, "patlayan taş 3D'de de kalkar");
+            for (int y = 0; y < b3.Height; y++)
+                for (int x = 0; x < b3.Width; x++)
+                    Assert.AreEqual(b3[x, y].Layers.Count, br.Renderer.Height(y, x), $"hamle sonrası 3D yükseklik ({x},{y})");
+            _gc.StartV1(10);
+            yield return null;
+            Assert.AreEqual("test_01", _gc.CurrentLevel.Id);
+            Assert.IsFalse(KatKat.Board3D.Board3DBridge.IsOn, "katmanlı yapı bölümü 2B");
+            Assert.IsTrue(KatKat.View.StackView.Thick, "katmanlı yapı bölümünde kalın taş");
+            _gc.StartLevel(0);
+            yield return null;
+            Assert.IsFalse(KatKat.View.StackView.Thick, "ana bölümde ince taş");
+            Assert.IsFalse(KatKat.Board3D.Board3DBridge.IsOn, "ana bölümde 3D tahta yok");
+            Assert.IsFalse(KatKat.View.StackView.Hidden3D, "ana bölümde 2B taşlar çizilir");
         }
 
         /// <summary>

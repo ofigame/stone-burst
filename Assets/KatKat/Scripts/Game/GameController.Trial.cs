@@ -8,13 +8,13 @@ namespace KatKat.Game
     /// <summary>
     /// Test listesi ve ana oyunun kural satırları, uzun basışla yığın görünümü.
     /// 2026-12-03 (kullanıcı: "test menümüzdeki tüm testleri ve oyunda olmayan yeniliklerin testlerini oyundan tamamen
-    /// kaldırıyorsun"): eski Deneme seti, Konsept seti, Lab bölümleri ve 13 test silindi. Liste boş; yeni taş dizilimi
-    /// (3D taşlar) 10 bölüm olarak <see cref="V1Level"/> üzerinden eklenecek. Liste boşken haritada Test düğmesi görünmez.
+    /// kaldırıyorsun"): eski Deneme seti, Konsept seti, Lab bölümleri ve 13 test silindi. Liste: yeni katmanlı taş dizilimi
+    /// (10 bölüm, <see cref="V1Level"/>). Liste boşken haritada Test düğmesi görünmez.
     /// </summary>
     public sealed partial class GameController
     {
         /// <summary>Test listesindeki bölüm sayısı (0: düğme gizli).</summary>
-        public const int PilotCount = 0;
+        public const int PilotCount = 20; // 2026-12-04: 10 gerçek 3D tahta + 10 katmanlı yapı
         private readonly LevelData[] _pilots = new LevelData[PilotCount];
         private int _trialIndex = -1;
 

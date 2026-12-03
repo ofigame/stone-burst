@@ -155,6 +155,22 @@ namespace KatKat.View
         /// <summary>Soyulan yüzey: rulo sarımlarının kendini doğru örtmesi için derinlik yazar.</summary>
         public static Material PeelMaterial => _peelMaterial ? _peelMaterial : (_peelMaterial = CreateMaterial(ShapeMask, true, "KatKatPeel"));
 
+        /// <summary>
+        /// 2026-12-04 kalın 3D taş atlası (Editor/StoneRender3D, 3D modellerden): Resources/Stones3D/atlas, yalnız kalın görünümde.
+        /// Sprites/Default: köşe rengiyle çarpılır, derinlik yazmaz; yığın içi sıra üçgen sırası.
+        /// </summary>
+        public static Material ThickStoneMaterial
+        {
+            get
+            {
+                if (_thickMaterial) return _thickMaterial;
+                var tex = KatKat.View.Res.Load<Texture2D>("Stones3D/atlas");
+                _thickMaterial = new Material(Shader.Find("Sprites/Default")) { name = "KatKatThickStone", hideFlags = HideFlags.DontSave, mainTexture = tex };
+                return _thickMaterial;
+            }
+        }
+        private static Material _thickMaterial;
+
         public static Material ShadowMaterial => _shadowMaterial ? _shadowMaterial : (_shadowMaterial = CreateMaterial(ShadowMask, false, "KatKatShadow"));
 
         private static Material CreateMaterial(Texture2D mask, bool zWrite, string name)

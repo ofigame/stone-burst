@@ -1,0 +1,62 @@
+using KatKat.Core;
+using UnityEngine;
+
+namespace KatKat.Board3D
+{
+    /// <summary>
+    /// Gerçek 3D taş (prefab Resources/Board3D/Stone_&lt;renk&gt;): kök dönüşsüz ve ölçeksiz, pivot alt yüz merkezi; "Visual" çocuğu
+    /// standart ağı (genişlik 1, yükseklik 1, derinlik 1; Editor/Board3DBuild) ayar ölçüsüne getirir. Çarpıştırıcı yalnız hücrenin
+    /// en üstteki taşında açık (alt katmana dokunulamaz). Taş başına Update yok; animasyonu tahta yürütür.
+    /// </summary>
+    public sealed class StoneView3D : MonoBehaviour
+    {
+        public int Row { get; private set; }
+        public int Column { get; private set; }
+        public int Layer { get; private set; }
+        public LayerColor Color { get; private set; }
+        public bool IsTopLayer { get; private set; }
+
+        [SerializeField] private Transform _visual;
+        [SerializeField] private BoxCollider _collider;
+
+        public Transform Visual => _visual;
+        private MeshRenderer _renderer;
+        private MaterialPropertyBlock _mpb;
+        private static readonly int ColorId = Shader.PropertyToID("_Color");
+
+        /// <summary>Yüksekliğe göre derinlik tonu (1: tam parlak). Ortak malzeme korunur (özellik bloğu).</summary>
+        public void SetShade(float v)
+        {
+            if (_renderer == null) _renderer = _visual.GetComponent<MeshRenderer>();
+            if (_mpb == null) _mpb = new MaterialPropertyBlock();
+            _renderer.GetPropertyBlock(_mpb);
+            _mpb.SetColor(ColorId, new UnityEngine.Color(v, v, v, 1f));
+            _renderer.SetPropertyBlock(_mpb);
+        }
+
+        public void Place(int row, int column, int layer, LayerColor color)
+        {
+            Row = row; Column = column; Layer = layer; Color = color;
+            name = $"Stone_Layer_{layer}";
+        }
+
+        public void ApplySize(BoardVisualSettings s)
+        {
+            _visual.localScale = new Vector3(s.StoneWidth, s.StoneHeight, s.StoneDepth);
+            _visual.localPosition = Vector3.zero;
+            _visual.localRotation = Quaternion.identity;
+            _collider.center = new Vector3(0f, s.StoneHeight * 0.5f, 0f);
+            _collider.size = new Vector3(s.StoneWidth, s.StoneHeight, s.StoneDepth);
+        }
+
+        public void SetTop(bool top, int physicsLayer)
+        {
+            IsTopLayer = top;
+            _collider.enabled = top;
+            gameObject.layer = physicsLayer;
+        }
+
+        /// <summary>Editor/Board3DBuild prefab kurulumunda.</summary>
+        public void Bind(Transform visual, BoxCollider col) { _visual = visual; _collider = col; }
+    }
+}

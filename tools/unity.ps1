@@ -100,6 +100,13 @@ switch ($Command) {
     'export-art'      { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.ArtExport.ExportAll') 'export-art' }
     'capture-game'    { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.GameCapture.CaptureAll') 'capture-game' }
     'capture-pop'     { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.GameCapture.CapturePop') 'capture-pop' } # taş akışı ara kareleri (2026-11-19)
+    'stack-levels'    { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.StackShapeLevels.RunBatch') 'stack-levels' } # 2026-12-03 katmanlı yapı test bölümleri → Resources/Test
+    'stone-render'    { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.StoneRender3D.RunBatch') 'stone-render' } # 2026-12-04 3D taş modellerinden katman görselleri → Resources/Stones3D
+    'board3d-measure' { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.Board3DBuild.MeasureBatch') 'board3d-measure' } # 2026-12-04 3D taş/tepsi model ölçümü → Logs/board3d_models.md
+    'board3d-build'   { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.Board3DBuild.BuildBatch') 'board3d-build' } # 2026-12-04 3D taş/tepsi prefabları → Resources/Board3D
+    'board3d-levels'  { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.StackShapeLevels.RunBatch3D') 'board3d-levels' } # 2026-12-04 3D tahta test bölümleri → Resources/Test3D
+    'board3d-proto'   { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.Board3DCapture.RunBatch') 'board3d-proto' } # 2026-12-04 3D tahta prototipi: sahne + doğrulama + yakalama → Logs/captures/board3d
+    'capture-stack'   { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureStack.RunBatch') 'capture-stack' } # 2026-12-03 katmanlı yapı yakalamaları
     'catalog-bags'    { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.LabLevels.BuildCatalogBags') 'catalog-bags' } # 2026-11-24 15'ten 8'de bir torba bölümü → Resources/Levels
     'catalog-water'   { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.LabLevels.BuildCatalogWater') 'catalog-water' } # 2026-11-26 19'dan 8'de bir su (kova) bölümü
     'early-trials'    { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.LabLevels.BuildEarlyTrials') 'early-trials' } # 2026-12-01 2. bölüm su, 5. bölüm torba (kolay)

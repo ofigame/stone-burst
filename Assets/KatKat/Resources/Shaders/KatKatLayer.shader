@@ -97,6 +97,19 @@ Shader "KatKat/Layer"
                 if (kind > 1.5)
                     return fixed4(baseCol * i.face.y, mask.a * i.color.a);
 
+                if (kind > 0.5 && i.face.x < 0.98)
+                {
+                    // 2026-12-03 kalın taş bandı: face.x = görünen bant yüksekliği (UV). Alt kenar koyu, ortada parlak çizgi,
+                    // üstteki taşın hemen altı temas gölgesi; yanlara doğru yastık tonu.
+                    float v = saturate(i.uv.y / max(i.face.x, 0.001));
+                    fixed3 band = baseCol * lerp(0.66, 1.06, smoothstep(0.0, 0.6, v));
+                    band *= lerp(1.0, 0.78, smoothstep(0.84, 1.0, v));
+                    band *= lerp(0.86, 1.0, mask.r);
+                    float ridge = exp(-((v - 0.6) * (v - 0.6)) / 0.012);
+                    band += (1 - band) * (0.42 * ridge + 0.12 * mask.b);
+                    return fixed4(band * i.face.y, mask.a * i.color.a);
+                }
+
                 if (kind > 0.5)
                 {
                     // Katman yanı: görünen alt hilal. Alta doğru koyulaşır, üst yüzün hemen altı temas gölgesi.

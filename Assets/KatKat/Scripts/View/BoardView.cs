@@ -177,15 +177,26 @@ namespace KatKat.View
         {
             float s = FaceRatio, t = s * StackView.ThicknessRatio * StackView.ThicknessScale(_maxLayers);
             int n = Mathf.Max(1, _maxLayers);
+            if (StackView.Thick)
+            {
+                // 3D taş: üst yüz yarısı sin50·S/2, en alttaki taşın yan bandı yüzün altında bir katman daha.
+                top = (n - 2) * t + s * (StackView.ThickFaceY * 0.5f + 0.03f);
+                bottom = -(t + s * (StackView.ThickFaceY * 0.5f + StackView.ThickRatio + 0.03f));
+                return;
+            }
             top = (n - 2) * t + s * 0.5f;
             bottom = -(s * 0.5f + 1.35f * t);
         }
 
         public void Layout(Rect area)
         {
+            BeforeLayout?.Invoke(area);
             // Satır adımı = yığın yüksekliği + küçük boşluk (en az sütun adımı); tepsi ve çerçeve payı dahil.
             StackExtent(out float top, out float bottom);
             float rowK = Mathf.Max(1f, top - bottom + RowGap);
+            // 2026-12-04 3D taşlar: tahta yataydan 50° görülür; satır adımı sütun adımının sin50 katı (referans tahtalar: Kalp, Kale, Elmas);
+            // öndeki yüksek yığın arkadaki hücrenin alt bantlarını örter (gerçek derinlik).
+            if (StackView.Thick) rowK = StackView.ThickFaceY;
             float margin = 2f * (TrayPad + FrameTube);
             // VR2: iç alan hücre kenarından Vr2.Inset taşar; tahta alanına bu pay da sığsın (hedef yuvasına/kenara değmesin).
             if (KatKat.UI.Vr2.Ready) margin = Mathf.Max(margin, 2f * KatKat.UI.Vr2.Inset + 0.06f);
@@ -215,6 +226,8 @@ namespace KatKat.View
             _colPitch = Mathf.Min(Mathf.Max(_pitch, area.width / (cols + margin)), _pitch * MaxSpread);
             _rowPitch = rows > 1 ? Mathf.Max(rowK * _pitch, (area.height - (top - bottom) * _pitch - margin * _colPitch) / (rows - 1)) : rowK * _pitch;
             _rowPitch = Mathf.Min(_rowPitch, rowK * _pitch * MaxSpread);
+            // 3D taşlar sık dizilir (referans: taşlar arası ince aralık); kalan yer tahtanın çevresinde kalır.
+            if (StackView.Thick) { _colPitch = _pitch; _rowPitch = rowK * _pitch; }
             float w = _colPitch * cols, h = (rows - 1) * _rowPitch + (top - bottom) * _pitch;
             // Şekil kutusu alanın ortasına; kutunun ilk satırının merkezi kutunun üstünden "top" kadar aşağıda.
             _origin = new Vector2(area.center.x - w * 0.5f + _colPitch * 0.5f - x0 * _colPitch, area.center.y + h * 0.5f - top * _pitch + y0 * _rowPitch);
@@ -229,6 +242,7 @@ namespace KatKat.View
             }
             // 2026-11-26: su kovası tahta yerleşimiyle birlikte oturur (kurulum tahtadan önce çalışınca önceki bölümün ölçüsü kalıyordu).
             if (_waterOn && _waterBoard != null && _waterBoard.Width == _width && _waterBoard.Height == _height) PlaceBucket(_waterBoard);
+            LaidOut?.Invoke();
         }
 
         /// <summary>
@@ -356,8 +370,8 @@ namespace KatKat.View
                 _decor = new GameObject("Decor").AddComponent<BoardDecor>();
                 _decor.transform.SetParent(transform, false);
             }
-            // VR2: pasif hücreler ve iç boşluklar arka planı gösterir (belge) → boşluk süsü kurulmaz.
-            if (KatKat.UI.Vr2.Ready) { _decor.Rebuild(new bool[_inShape.Length], _width, _height, (x, y) => default, _levelIndex, _theme != null ? _theme.Id : "coast", 10); return; }
+            // VR2: pasif hücreler ve iç boşluklar arka planı gösterir (belge) → boşluk süsü kurulmaz. 3D taşlı tahta düz tepsi.
+            if (KatKat.UI.Vr2.Ready || StackView.Thick) { _decor.Rebuild(new bool[_inShape.Length], _width, _height, (x, y) => default, _levelIndex, _theme != null ? _theme.Id : "coast", 10); return; }
             _decor.Rebuild(_inShape, _width, _height, (x, y) =>
             {
                 var c = CellCenter(x, y) + new Vector3(0f, mid, 0f);
@@ -533,7 +547,7 @@ namespace KatKat.View
             StackExtent(out float top, out float bottom);
             float t = FaceRatio * StackView.ThicknessRatio * StackView.ThicknessScale(_maxLayers) * _pitch;
             float mid = (top + bottom) * 0.5f * _pitch;
-            float socketDy = (1.1f * t + mid) / _rowPitch;
+            float socketDy = ((StackView.Thick ? 2f : 1.1f) * t + mid) / _rowPitch;
             var sw = System.Diagnostics.Stopwatch.StartNew();
             // Kenar tonu: bölgenin arka plan teması (VR2 paleti, ana ton); VR2 yoksa özgün ahşap.
             Color? tone = KatKat.UI.Vr2.Ready ? (Color)KatKat.UI.Vr2.Skins[Mathf.Clamp(_vr2Skin, 0, KatKat.UI.Vr2.Skins.Length - 1)].Base : (Color?)null;
@@ -570,11 +584,116 @@ namespace KatKat.View
             _floorShadow.transform.localScale = _floorSr.transform.localScale;
         }
 
+        // ---- 3D taşlı tahta (2026-12-04, kullanıcı: "alttaki tahtayı böyle yap. 3 boyut görünüm olması lazım") ----------------
+        private const int ResThick = 64; // sütun adımı başına piksel
+        private Texture2D _floorTexThick;
+
+        /// <summary>
+        /// Kalın 3D taş görünümünde tahta: taşların tamamını saran tek parça yuvarlak köşeli turkuaz tepsi (kalın açık kenar, iç
+        /// gölge), etkin hücrelerin zemininde soluk yuva kareleri (en alttaki taşın tabanı hizasında). Referans: Kalp, Kale, Elmas.
+        /// </summary>
+        private void BakeFloorThick()
+        {
+            StackExtent(out float top, out float bottom);
+            float t = FaceRatio * StackView.ThickRatio * _pitch;
+            float xmin = float.MaxValue, xmax = float.MinValue, ymin = float.MaxValue, ymax = float.MinValue;
+            for (int y = 0; y < _height; y++)
+            for (int x = 0; x < _width; x++)
+            {
+                if (!_inShape[y * _width + x]) continue;
+                var c = CellCenter(x, y);
+                xmin = Mathf.Min(xmin, c.x - _colPitch * 0.5f); xmax = Mathf.Max(xmax, c.x + _colPitch * 0.5f);
+                ymin = Mathf.Min(ymin, c.y + bottom * _pitch); ymax = Mathf.Max(ymax, c.y + top * _pitch);
+            }
+            if (xmin > xmax) return;
+            float pad = 0.30f * _pitch, rim = 0.16f * _pitch, radius = 0.42f * _pitch;
+            var box = new Rect(xmin - pad, ymin - pad, xmax - xmin + 2f * pad, ymax - ymin + 2f * pad);
+            float res = ResThick / _pitch; // px / dünya birimi
+            int tw = Mathf.CeilToInt(box.width * res), th = Mathf.CeilToInt(box.height * res);
+            if (_floorTexThick == null || _floorTexThick.width != tw || _floorTexThick.height != th)
+            {
+                if (_floorTexThick != null) DestroyImmediate(_floorTexThick);
+                _floorTexThick = new Texture2D(tw, th, TextureFormat.RGBA32, false) { hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, name = "tray_thick" };
+            }
+            Color floor = new Color32(74, 160, 172, 255), floorDeep = new Color32(56, 132, 146, 255);
+            Color rimHi = new Color32(150, 232, 236, 255), rimMid = new Color32(70, 190, 200, 255), rimLo = new Color32(36, 128, 142, 255);
+            Color socket = new Color32(104, 186, 196, 255);
+            float sockW = FaceRatio * _pitch * 0.92f, sockH = sockW * StackView.ThickFaceY, sockR = 0.16f * _pitch;
+            float pxw = 1f / res;
+            var px = new Color32[tw * th];
+            for (int py = 0; py < th; py++)
+            for (int pxx = 0; pxx < tw; pxx++)
+            {
+                float wx = box.xMin + (pxx + 0.5f) * pxw, wy = box.yMin + (py + 0.5f) * pxw;
+                // Yuvarlak dikdörtgen işaretli uzaklık (içeride negatif).
+                float d = RoundRectSdf(wx - box.center.x, wy - box.center.y, box.width * 0.5f, box.height * 0.5f, radius);
+                if (d > pxw) { px[py * tw + pxx] = new Color32(0, 0, 0, 0); continue; }
+                Color col;
+                float inner = -d; // kenardan içe uzaklık
+                if (inner < rim)
+                {
+                    // Kenar borusu: dışta koyu, ortada parlak, içe doğru orta ton (üstten ışık: üst kenar daha parlak).
+                    float u = inner / rim;
+                    float lit = Mathf.Clamp01(0.55f + 0.45f * (wy - box.center.y) / (box.height * 0.5f));
+                    col = u < 0.5f ? Color.Lerp(rimLo, Color.Lerp(rimMid, rimHi, lit), u / 0.5f) : Color.Lerp(Color.Lerp(rimMid, rimHi, lit), rimMid, (u - 0.5f) / 0.5f);
+                    if (u > 0.85f) col = Color.Lerp(col, rimLo, (u - 0.85f) / 0.15f * 0.6f);
+                }
+                else
+                {
+                    // Zemin: kenar dibinde iç gölge, ortaya doğru açık.
+                    float sh = Mathf.Clamp01((inner - rim) / (0.35f * _pitch));
+                    col = Color.Lerp(floorDeep, floor, sh);
+                    // Etkin hücre yuvası (en alttaki taşın tabanı: hücre merkezinden 2t aşağı).
+                    float fx = (wx - CellCenter(0, 0).x) / _colPitch;
+                    int cx = Mathf.RoundToInt(fx);
+                    for (int dy = -1; dy <= 1; dy++)
+                    {
+                        float fy = (CellCenter(0, 0).y - 2f * t - wy) / _rowPitch;
+                        int cy = Mathf.RoundToInt(fy) + dy;
+                        if (cx < 0 || cy < 0 || cx >= _width || cy >= _height || !_inShape[cy * _width + cx]) continue;
+                        var cc = CellCenter(cx, cy);
+                        float sd = RoundRectSdf(wx - cc.x, wy - (cc.y - 2f * t), sockW * 0.5f, sockH * 0.5f, sockR);
+                        if (sd < 0f) { col = Color.Lerp(col, socket, Mathf.Clamp01(-sd / pxw) * (sd > -0.03f * _pitch ? 0.9f : 0.55f)); break; }
+                    }
+                }
+                col.a = Mathf.Clamp01(0.5f - d / pxw);
+                px[py * tw + pxx] = col;
+            }
+            _floorTexThick.SetPixels32(px);
+            _floorTexThick.Apply(false, false);
+            if (_floorSr.sprite != null) DestroyImmediate(_floorSr.sprite);
+            var sp = Sprite.Create(_floorTexThick, new Rect(0, 0, tw, th), Vector2.zero, ResThick);
+            sp.hideFlags = HideFlags.DontSave;
+            _floorSr.sprite = sp;
+            _floorSr.color = Color.white;
+            _floorSr.transform.localPosition = new Vector3(box.xMin, box.yMin, 0f);
+            _floorSr.transform.localScale = new Vector3(_pitch, _pitch, 1f);
+            if (_floorShadow == null)
+            {
+                _floorShadow = new GameObject("FloorShadow").AddComponent<SpriteRenderer>();
+                _floorShadow.transform.SetParent(transform, false);
+                _floorShadow.sortingOrder = 1;
+            }
+            _floorShadow.enabled = true;
+            _floorShadow.sprite = sp;
+            _floorShadow.color = new Color(0.02f, 0.06f, 0.08f, 0.45f);
+            _floorShadow.transform.localPosition = _floorSr.transform.localPosition + new Vector3(0f, -0.10f * _pitch, 0f);
+            _floorShadow.transform.localScale = _floorSr.transform.localScale;
+        }
+
+        private static float RoundRectSdf(float x, float y, float hx, float hy, float r)
+        {
+            float qx = Mathf.Abs(x) - (hx - r), qy = Mathf.Abs(y) - (hy - r);
+            float ox = Mathf.Max(qx, 0f), oy = Mathf.Max(qy, 0f);
+            return Mathf.Sqrt(ox * ox + oy * oy) + Mathf.Min(Mathf.Max(qx, qy), 0f) - r;
+        }
+
         /// <summary>Test/ölçüm: son tepsi pişirme süresi (ms).</summary>
         public static long LastTrayBakeMs;
 
         private void BakeFloor()
         {
+            if (StackView.Thick) { BakeFloorThick(); return; }
             if (TrayArt.Ready) { BakeFloorTray(); return; }
             if (KatKat.UI.Vr2.Ready) { BakeFloorVr2(); return; }
             if (KatKat.UI.Ui3.Ready) { BakeFloorUi3(); return; }
@@ -660,7 +779,18 @@ namespace KatKat.View
             return cx < _width && cy < _height && _inShape[cy * _width + cx];
         }
 
-        public Vector3 CellCenter(int x, int y) => new Vector3(_origin.x + x * _colPitch, _origin.y - y * _rowPitch, 0f);
+        public Vector3 CellCenter(int x, int y) => CellCenterOverride != null ? CellCenterOverride(x, y) : new Vector3(_origin.x + x * _colPitch, _origin.y - y * _rowPitch, 0f);
+
+        /// <summary>
+        /// 2026-12-04 gerçek 3D tahta (Board3D/Board3DBridge; yalnız Test listesindeki 3D bölümler): hücre merkezi 3D hücrenin 1. katman
+        /// üst yüzünün izdüşümü (tahta yerel), dokunulan hücre 3D ışınla. Null iken 2B düzen.
+        /// </summary>
+        public Func<int, int, Vector3> CellCenterOverride { get; set; }
+        public PickFn PickOverride { get; set; }
+        public delegate bool PickFn(Vector2 world, out int x, out int y);
+        /// <summary>Layout başında (alan, tahta yerel) ve sonunda.</summary>
+        public event Action<Rect> BeforeLayout;
+        public event Action LaidOut;
         /// <summary>Sütun adımı (yatay hücre aralığı; taş boyundan büyük olabilir).</summary>
         public float ColPitch => _colPitch;
 
@@ -746,11 +876,34 @@ namespace KatKat.View
         /// <summary>Dünya noktasındaki hücre. Hücrenin tamamı hedeflenebilir (yalnızca görünen yüzey değil).</summary>
         public bool TryCellAt(Vector2 world, out int x, out int y)
         {
+            if (PickOverride != null) return PickOverride(world, out x, out y);
+            if (StackView.Thick && TryThickCellAt(world, out x, out y)) return true;
             float fx = (world.x - (_origin.x - _colPitch * 0.5f)) / _colPitch;
             float fy = ((_origin.y + _rowPitch * 0.5f) - world.y) / _rowPitch;
             x = Mathf.FloorToInt(fx);
             y = Mathf.FloorToInt(fy);
             return x >= 0 && y >= 0 && x < _width && y < _height;
+        }
+
+        /// <summary>
+        /// Kalın görünümde dokunulan yığın: yüzü yükselmiş yığınlar arkadaki hücreye taşar; öndeki satırdan geriye, görünen
+        /// gövdesi (alt bant → üst yüz) noktayı içeren ilk yığın seçilir. Boş noktada ızgara hesabına düşülür.
+        /// </summary>
+        private bool TryThickCellAt(Vector2 world, out int x, out int y)
+        {
+            for (int cy = _height - 1; cy >= 0; cy--)
+            for (int cx = 0; cx < _width; cx++)
+            {
+                var st = StackAt(cx, cy);
+                if (st == null || st.Layers.Count == 0) continue;
+                var c = CellCenter(cx, cy);
+                if (Mathf.Abs(world.x - c.x) > _colPitch * 0.5f) continue;
+                float half = st.Size * StackView.ThickFaceY * 0.5f, t = st.Thickness;
+                float top = c.y + (st.Layers.Count - 2) * t + half, bottom = c.y - half - t - st.Size * StackView.ThickRatio;
+                if (world.y <= top && world.y >= bottom) { x = cx; y = cy; return true; }
+            }
+            x = y = -1;
+            return false;
         }
 
         /// <summary>Komşu soyulma kalkarken ataş hasarı görünür (köşe kalkışının sonu).</summary>

@@ -12,7 +12,41 @@ namespace KatKat.View
     public sealed class StackView : MonoBehaviour
     {
         // v10: 0.084 → 0.10 (alt katman şeritleri daha geniş görünsün; tahta düzeni yığın yüksekliğinden hesaplanır).
-        public const float ThicknessRatio = 0.10f;
+        public static float ThicknessRatio => Thick ? ThickRatio : 0.10f;
+
+        /// <summary>
+        /// 2026-12-03 kalın taş görünümü (kullanıcı: "taşlarımızı bu şekilde kalınlaştırıp 3d görünümü"; "sen bunları kalınlaştırarak
+        /// 3d görünüm vereceksin"): her katman ayrı, kalın, yuvarlak kenarlı bir taş; yan bant parlak çizgili ve alta doğru koyulaşır.
+        /// Yalnız Test listesindeki katmanlı yapı bölümlerinde açık (GameController.V1Prepare); ana oyun değişmez.
+        /// </summary>
+        public static bool Thick;
+        /// <summary>
+        /// Kalın görünümde katman adımı (taş boyu oranı): 3D taş kalınlığı 0,28 × cos(50°) (Editor/StoneRender3D; kamera yataydan 50°).
+        /// 2026-12-04 (kullanıcı: "taşlar böyle görünecek. bu şekilde üst üste konacak … 3 boyut görünüm"): her katman 3D modelden
+        /// render edilmiş taş görseli; alttan üste çizilir, üstteki alttakinin yüzünü örter, alttakinin yan bandı görünür kalır.
+        /// </summary>
+        public const float ThickRatio = 0.18f;
+        /// <summary>Kalın görünümde üst yüzün ekrandaki yüksekliği / genişlik (sin 50°); satır adımı da sütun adımının bu oranı.</summary>
+        public const float ThickFaceY = 0.766f;
+        /// <summary>Atlas hücresinin taş boyuna oranı (render payı dahil) ve hücre merkezinin üst yüz merkezinden aşağı kayması.</summary>
+        private const float ThickSpriteW = 1.04f, ThickSpriteH = 1.04f * 486f / 512f, ThickFaceDy = 0.09f;
+
+        private static Rect ThickUv(LayerColor c)
+        {
+            int i;
+            switch (c)
+            {
+                case LayerColor.Coral: i = 0; break;
+                case LayerColor.Blue: i = 1; break;
+                case LayerColor.Purple: i = 2; break;
+                case LayerColor.Yellow: i = 3; break;
+                case LayerColor.Navy: i = 4; break;
+                default: i = 1; break; // yeşilin modeli yok: turkuaz, yeşile boyanır
+            }
+            return new Rect((i % 3) / 3f, 0.5f - (i / 3) * 0.5f, 1f / 3f, 0.5f);
+        }
+
+        private static Color32 ThickTint(LayerColor c) => c == LayerColor.Green ? new Color32(120, 255, 130, 255) : new Color32(255, 255, 255, 255);
         /// <summary>Tahta tepsisindeki boş hücre yuvası ve yığın altı temas gölgesi: temadan (BoardView.SetTheme).</summary>
         private Color32 _slot = ThemeDefinition.Coast.Slot, _contact = ThemeDefinition.Coast.ContactShadow;
         private Mesh _shadowMesh;
@@ -31,7 +65,7 @@ namespace KatKat.View
             b.AddQuad(Vector2.zero, Vector2.one, _contact, Vector2.zero, 0f, 1f, LayerMeshBuilder.Flat);
             b.ApplyTo(_shadowMesh);
         }
-        private const float RimDrop = 0.8f;
+        private static float RimDrop => Thick ? 1f : 0.8f;
 
         private readonly List<LayerColor> _layers = new List<LayerColor>(4);
         private readonly LayerMeshBuilder _builder = new LayerMeshBuilder();
@@ -64,12 +98,20 @@ namespace KatKat.View
         public SpriteRenderer ClipRenderer => _clip;
         public SpriteRenderer StarRenderer => _star;
         /// <summary>Dört katmanlı tahtada toplam yükseklik üç katmanı geçmesin diye katman inceltilir.</summary>
-        public float Thickness => Size * ThicknessRatio * _thicknessScale;
+        public float Thickness => LayerStepOverride > 0f ? LayerStepOverride : Size * ThicknessRatio * _thicknessScale;
+
+        /// <summary>
+        /// 2026-12-04 gerçek 3D tahta (Board3D/Board3DBridge, yalnız Test listesindeki 3D bölümler): taş gövdesi ve gölgesi çizilmez
+        /// (taşları 3D tahta çizer); yığın kökü 3D hücrenin 1. katman üst yüzünün ekran izdüşümünde, katman adımı 3D katman adımının
+        /// izdüşümü (<see cref="LayerStepOverride"/>, tahta yerel birimi). Efektler ve işaretler 3D taşın üst yüzünden çıkar.
+        /// </summary>
+        public static bool Hidden3D;
+        public static float LayerStepOverride;
         private float _thicknessScale = 1f;
 
         /// <param name="maxLayers">Tahtadaki en yüksek yığın; 4 ise katmanlar 2/3 kalınlıkta.</param>
         /// <summary>Katman kalınlığı çarpanı: dört katmanlı tahtada 2/3.</summary>
-        public static float ThicknessScale(int maxLayers) => maxLayers > 3 ? 2f / (maxLayers - 1) : 1f;
+        public static float ThicknessScale(int maxLayers) => Thick ? 1f : maxLayers > 3 ? 2f / (maxLayers - 1) : 1f;
 
         public void SetMaxLayers(int maxLayers)
         {
@@ -822,9 +864,30 @@ namespace KatKat.View
         private void Rebuild()
         {
             if (_mesh == null) return;
+            _renderer.forceRenderingOff = Hidden3D;
+            _shadow.forceRenderingOff = Hidden3D;
             _builder.Clear();
             float t = Thickness;
             var faceSize = new Vector2(Size, Size);
+            _renderer.sharedMaterial = Thick ? ProceduralArt.ThickStoneMaterial : ProceduralArt.LayerMaterial;
+            if (Thick)
+            {
+                // Taban yuvası tahta tepsisinde; soyulan katman kendi ağında uçar, yerinde kenar şeridi kalmaz.
+                int m = _layers.Count;
+                var sz = new Vector2(Size * ThickSpriteW, Size * ThickSpriteH);
+                for (int k = 0; k < m; k++)
+                {
+                    float fy = Size * 0.5f + (k - 1) * t; // gövde uzayında k. katmanın üst yüz merkezi
+                    _builder.AddUvQuad(new Vector2(0f, fy - Size * ThickFaceDy), sz, ThickTint(_layers[k]), ThickUv(_layers[k]));
+                }
+                _builder.ApplyTo(_mesh);
+                // Temas gölgesi en alttaki taşın tabanında (üst yüzden bir katman aşağıda).
+                _shadow.transform.localPosition = new Vector3(0f, -2f * t - Size * 0.04f, 0f);
+                _shadow.transform.localScale = new Vector3(Size * 1.1f, Size * ThickFaceY * 1.1f, 1f);
+                _shadow.enabled = m > 0;
+                UpdateMarks();
+                return;
+            }
             if (_showBase)
             {
                 // Aktif hücrenin silik taban yuvası.
@@ -843,7 +906,7 @@ namespace KatKat.View
         private void AddLayer(int k, LayerColor c, Vector2 faceSize, float t, bool withFace)
         {
             float y = Size * 0.5f + (k - 1) * t;
-            _builder.AddQuad(new Vector2(0f, y - t * RimDrop), faceSize, LayerPalette.RimColor(c), Vector2.zero, 0f, 1f, LayerMeshBuilder.Side);
+            _builder.AddQuad(new Vector2(0f, y - t * RimDrop), faceSize, LayerPalette.RimColor(c), Vector2.zero, 0f, 1f, LayerMeshBuilder.Side, Thick ? t / Size : 1f);
             if (withFace) _builder.AddQuad(new Vector2(0f, y), faceSize, LayerPalette.FrontColor(c), LayerPalette.IconCell(c), 1f);
         }
     }
