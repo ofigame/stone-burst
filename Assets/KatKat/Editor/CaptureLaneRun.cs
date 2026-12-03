@@ -23,6 +23,43 @@ namespace KatKat.EditorTools
             EditorApplication.Exit(code);
         }
 
+        /// <summary>Hızlı denetim: yalnız Yeşil Tepe'nin önemli anları (Logs/captures/kosu_hizli/).</summary>
+        public static void RunQuickBatch()
+        {
+            int code = 0;
+            try
+            {
+                string dir = Path.Combine(PeelCapture.OutDir, "kosu_hizli");
+                Directory.CreateDirectory(dir);
+                foreach (var f in Directory.GetFiles(dir, "*.png")) File.Delete(f);
+                EnsureAssets();
+                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                RenderSettings.skybox = AssetDatabase.GetBuiltinExtraResource<Material>("Default-Skybox.mat");
+                LaneRun.ManualTime = true;
+                try
+                {
+                    var r = LaneRun.Begin(22, 0, null);
+                    r.Auto = true;
+                    r.ForceCanvas(W, H);
+                    float[] at = QuickPoints ?? new[] { 20f, 44f, 96f, 113f, 128f, 162f, 184.5f, 200f, 220f, 272f, 284.5f, 312f };
+                    int i = 0;
+                    foreach (float s in at)
+                    {
+                        r.AdvanceToS(s);
+                        Save(r, Path.Combine(dir, $"{++i:00}_{s:0}.png"));
+                    }
+                    Debug.Log($"[KatKat] hızlı koşu: yol {r.CourseLength:0} m, yıldız {r.Stars}/{r.StarsAvailable}, çarpma {r.Hits}, düşme {r.Falls}");
+                    r.Close();
+                }
+                finally { LaneRun.ManualTime = false; }
+            }
+            catch (Exception e) { Debug.LogError("[KatKat] hızlı koşu yakalama hata: " + e); code = 1; }
+            EditorApplication.Exit(code);
+        }
+
+        /// <summary>Hızlı yakalamanın noktaları (null: varsayılan).</summary>
+        public static float[] QuickPoints;
+
         public static void Run()
         {
             string dir = Path.Combine(PeelCapture.OutDir, "kosu");

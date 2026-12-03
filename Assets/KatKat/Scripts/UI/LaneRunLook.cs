@@ -276,11 +276,6 @@ namespace KatKat.UI
 
         private void TickLook()
         {
-            if (_water != null)
-            {
-                var o = new Vector2(_clock * 0.011f, _clock * 0.007f);
-                _water.mainTextureOffset = o;
-            }
             // Güneş kameranın arkasından-yandan: karakter ve rampaların yanları gölgeli, yüzleri aydınlık; gölge ileri düşer.
             if (_light != null && _cam != null)
                 _light.transform.rotation = Quaternion.Euler(43f, _cam.transform.eulerAngles.y + 38f, 0f);
@@ -636,14 +631,13 @@ namespace KatKat.UI
             }
             else
             {
-                int cnt = rng.Next(4, 7);
-                for (int i = 0; i < cnt; i++)
-                {
-                    float a = R(0f, Mathf.PI * 2f), r = i == 0 ? 0f : R(0.35f, 0.75f);
-                    var off = new Vector3(Mathf.Cos(a) * r, 2.05f * th + R(-0.25f, 0.55f) + (i == 0 ? 0.2f : 0f), Mathf.Sin(a) * r);
-                    float s = i == 0 ? R(1.6f, 1.9f) : R(0.9f, 1.4f);
-                    Prim(PrimitiveType.Sphere, "Crown", at + off * k, new Vector3(s, s * R(0.8f, 0.95f), s) * k, shade[rng.Next(shade.Length)], root, new Vector3(0f, R(0f, 360f), 0f));
-                }
+                // Birleşik yaprak hacmi (tek kabuk): üst yüz açık, alt yüz gölgeli ton (belge §10).
+                int vi = rng.Next(6);
+                var dark = shade[rng.Next(shade.Length)];
+                var light = Color.Lerp(dark, p.Leaf2, 0.55f);
+                float s = R(1.25f, 1.45f);
+                MeshObj("Canopy", RunMeshKit.Canopy(vi), new[] { MatT(Color.Lerp(dark, Color.black, 0.12f), Tx.Leaf, 0.1f), MatT(light, Tx.Leaf, 0.12f) }, root,
+                    at + new Vector3(0f, 2.3f * th + 0.25f, 0f) * k, Quaternion.Euler(0f, R(0f, 360f), 0f), new Vector3(s, s * R(0.82f, 0.95f), s) * k);
             }
         }
 

@@ -17,6 +17,9 @@ namespace KatKat.UI
         public RunSeg(float len, float turn = 0f, float rise = 0f, RunSurf surf = RunSurf.Ground) { Len = len; Turn = turn; Rise = rise; Surf = surf; }
     }
 
+    /// <summary>Koşucu hareket durumu (teknik belge §7). Tek bir değer: çelişkili durumlar (zıplarken kayma vb.) oluşamaz.</summary>
+    public enum RunState { Running, Jumping, Sliding, RampLaunch, Airborne, Landing, Stumbling, Recovering, Falling, Finished }
+
     public enum RunItemKind
     {
         // Toplananlar
@@ -45,6 +48,58 @@ namespace KatKat.UI
         public RunItemKind Kind;
         public float S, Y, Len, Param, Phase;
         public int Lane, Lane2;
+        /// <summary>Rampa yerçekimi çarpanı (0 = 1; belge §8: Kristal Ay için uzun havada kalma rampası). Normal zıplama her gezegende aynı.</summary>
+        public float Grav;
+    }
+
+    /// <summary>Rampa teknik bilgisi (belge §8).</summary>
+    public struct RunRampInfo
+    {
+        public float EntryDistance, LaunchDistance, RampLength, LaunchAngle, LaunchSpeed, GravityScale, LandingDistance, AirControlMultiplier, FlightTime, Apex;
+        public int LandingLane0, LandingLane1;
+        /// <summary>İniş sağlam yüzeyde mi (boşluk, eksik tahta değil).</summary>
+        public bool SafeLanding;
+        public override string ToString() =>
+            $"rampa {EntryDistance:0.#}–{LaunchDistance:0.#} m açı {LaunchAngle:0}° hız {LaunchSpeed:0.0} m/sn → iniş {LandingDistance:0.#} m (uçuş {FlightTime:0.00} sn, tepe {Apex:0.0} m) {(SafeLanding ? "güvenli" : "GÜVENSİZ")}";
+    }
+
+    /// <summary>Rampa fizik parametreleri ve önceden örneklenen sıçrama eğrisi (oyun, doğrulayıcı ve editör aynı değerleri kullanır).</summary>
+    public static class RunRamp
+    {
+        public static float GravityScale(RunItem r) => r.Grav > 0f ? r.Grav : 1f;
+        /// <summary>Havada şerit kontrol çarpanı: büyük rampada biraz azalır (uçuş daha ağır hissedilsin, kontrol korunur).</summary>
+        public static float AirControl(RunItem r) => r.Kind == RunItemKind.BigRamp ? 0.85f : 1f;
+        /// <summary>Fırlatma yatay hızı: büyük rampada en az 9,9 m/sn (vadi sıçraması tutarlı olsun).</summary>
+        public static float LaunchVx(RunItem r, float speed, float courseSpeed) => r.Kind == RunItemKind.BigRamp ? Mathf.Max(speed, Mathf.Max(9.9f, courseSpeed * 1.05f)) : speed;
+
+        /// <summary>Sıçrama eğrisini gerçek yüzey yüksekliğiyle örnekler (0,02 sn adım). İniş noktası, uçuş süresi ve tepe.</summary>
+        public static RunRampInfo Info(RunCourse c, RunTrack tr, RunItem r, float speed)
+        {
+            float vx = LaunchVx(r, speed, c.Speed), vy = r.Param, g = LaneRunCourses.Gravity * GravityScale(r);
+            float s0 = r.S + r.Len;
+            var info = new RunRampInfo
+            {
+                EntryDistance = r.S, LaunchDistance = s0, RampLength = r.Len, GravityScale = GravityScale(r), AirControlMultiplier = AirControl(r),
+                LaunchAngle = Mathf.Atan2(vy, vx) * Mathf.Rad2Deg, LaunchSpeed = Mathf.Sqrt(vx * vx + vy * vy), LandingLane0 = r.Lane, LandingLane1 = r.Lane2,
+            };
+            float y = tr.H(s0) + r.Y, s = s0, t = 0f, top = y;
+            for (int i = 0; i < 1000; i++)
+            {
+                t += 0.02f; vy -= g * 0.02f; s += vx * 0.02f; y += vy * 0.02f;
+                top = Mathf.Max(top, y);
+                bool solid = s > tr.Length || tr.Surf(s) != RunSurf.Gap;
+                if (vy <= 0f && y <= tr.H(s))
+                {
+                    if (solid)
+                        foreach (var h in c.Items)
+                            if (h.Kind == RunItemKind.Hole && s >= h.S && s <= h.S + h.Len && h.Lane >= r.Lane && h.Lane <= r.Lane2) solid = false;
+                    info.LandingDistance = s; info.FlightTime = t; info.SafeLanding = solid;
+                    break;
+                }
+            }
+            info.Apex = top - (tr.H(s0) + r.Y) + r.Y;
+            return info;
+        }
     }
 
     /// <summary>
@@ -125,7 +180,13 @@ namespace KatKat.UI
         private readonly List<Vector3> _p = new List<Vector3>();
         private readonly List<float> _yaw = new List<float>();
         private readonly List<RunSurf> _surf = new List<RunSurf>();
+        /// <summary>Yay uzunluğu tablosu (belge §3 "Arc Length Lookup Table"): başlangıçtan itibaren gerçek 3B yol mesafesi (m).</summary>
+        private readonly List<float> _arc = new List<float>();
+        /// <summary>Üç şerit toplam genişliği (belge §4: 3 × 1,45 m).</summary>
+        public const float Width = 4.35f;
         public float Length { get; }
+        /// <summary>Gerçek (eğimli) yol uzunluğu, m.</summary>
+        public float ArcLength => _arc.Count > 0 ? _arc[_arc.Count - 1] : 0f;
         public float MinY { get; private set; } = float.MaxValue;
         public float MaxY { get; private set; } = float.MinValue;
         public Vector3 Centroid { get; }
@@ -158,6 +219,7 @@ namespace KatKat.UI
                     pos += new Vector3(Mathf.Sin(mid), 0f, Mathf.Cos(mid)) * Ds;
                 }
                 var p = new Vector3(pos.x, h, pos.z);
+                _arc.Add(i == 0 ? 0f : _arc[i - 1] + Vector3.Distance(_p[i - 1], p));
                 _p.Add(p);
                 _yaw.Add(yaw);
                 _surf.Add(seg.Surf);
@@ -206,6 +268,41 @@ namespace KatKat.UI
         }
 
         public Vector3 Point(float s, float x, float y) => Center(s) + Right(s) * x + Vector3.up * y;
+
+        /// <summary>Yatay mesafe s'ye kadar gerçek 3B yol mesafesi (UV ve ölçümler bu değeri kullanır).</summary>
+        public float Arc(float s)
+        {
+            if (s <= 0f) return s;
+            if (s >= Length) return ArcLength + (s - Length);
+            Idx(s, out int i, out float f);
+            return Mathf.Lerp(_arc[i], _arc[i + 1], f);
+        }
+
+        /// <summary>Gerçek yol mesafesinden (Arc) yatay mesafeye (S) dönüşüm (ikili arama).</summary>
+        public float SAtArc(float a)
+        {
+            if (a <= 0f) return a;
+            if (a >= ArcLength) return Length + (a - ArcLength);
+            int lo = 0, hi = _arc.Count - 1;
+            while (hi - lo > 1) { int m = (lo + hi) >> 1; if (_arc[m] <= a) lo = m; else hi = m; }
+            float d = _arc[hi] - _arc[lo];
+            return Mathf.Min(Length, (lo + (d > 1e-5f ? (a - _arc[lo]) / d : 0f)) * Ds);
+        }
+
+        /// <summary>Yatay ilerleme katsayısı: yüzey boyunca v hızla koşan, eğimde yatayda v/√(1+eğim²) ilerler (belge §3: hareket metre cinsinden).</summary>
+        public static float HorizK(float slope) => 1f / Mathf.Sqrt(1f + slope * slope);
+
+        /// <summary>Yerel eğrilik (1/m, + sağa). Yarıçap = 1/|eğrilik|.</summary>
+        public float Curvature(float s) => (Yaw(s + 0.5f) - Yaw(s - 0.5f)) * Mathf.Deg2Rad;
+
+        /// <summary>Eğim açısı (derece).</summary>
+        public float SlopeDeg(float s) => Mathf.Atan(Slope(s)) * Mathf.Rad2Deg;
+
+        /// <summary>3B teğet (eğimi içeren ileri yön).</summary>
+        public Vector3 Tangent(float s) => (Forward(s) + Vector3.up * Slope(s)).normalized;
+
+        /// <summary>Yol yüzeyinin yukarı yönü. Sağ vektör yatay kalır → yol kendi ekseni etrafında burulmaz (paralel taşıma ile aynı).</summary>
+        public Vector3 Up(float s) => Vector3.Cross(Tangent(s), Right(s)).normalized;
 
         public Quaternion Rot(float s, float pitchK = 0f)
         {

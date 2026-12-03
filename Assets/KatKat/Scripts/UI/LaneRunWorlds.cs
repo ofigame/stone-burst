@@ -355,9 +355,10 @@ namespace KatKat.UI
                 case Dec.Arch:
                 {
                     var rc = Color.Lerp(w.Rock, w.Land, 0.3f);
-                    foreach (float sx in new[] { -1.4f, 1.4f })
-                        Prim(PrimitiveType.Sphere, "Rock", new Vector3(sx, 1.2f, 0f), new Vector3(1.1f, 2.8f, 1f), rc, root);
-                    Prim(PrimitiveType.Sphere, "Rock", new Vector3(0f, 2.5f, 0f), new Vector3(4f, 1.1f, 1.1f), rc, root);
+                    // Süs kemeri: yarım daire taş bloklar (engel kemerinden ayrı: düz alt kiriş yok, yol dışında).
+                    StoneArch(root, 3.4f, 2.4f, 0.25f, 0.6f, rc, false, 9);
+                    foreach (float sx in new[] { -1.7f, 1.7f })
+                        Box("Base", new Vector3(sx, 0.15f, 0f), new Vector3(0.9f, 0.3f, 0.9f), Color.Lerp(rc, Color.black, 0.1f), root);
                     break;
                 }
             }
@@ -390,7 +391,7 @@ namespace KatKat.UI
                 g.transform.localPosition = at + new Vector3(i == 0 ? 0f : R(-0.45f, 0.45f), 0.15f, i == 0 ? 0f : R(-0.4f, 0.4f)) * k;
                 g.transform.localRotation = Quaternion.Euler(i == 0 ? R(-6f, 6f) : R(-35f, 35f), R(0f, 360f), i == 0 ? R(-6f, 6f) : R(-35f, 35f));
                 g.transform.localScale = new Vector3(0.36f, h, 0.36f) * k;
-                g.AddComponent<MeshFilter>().sharedMesh = CrystalMesh();
+                g.AddComponent<MeshFilter>().sharedMesh = RunMeshKit.Crystal(5 + rng.Next(3), rng.Next(3));
                 var mr = g.AddComponent<MeshRenderer>();
                 mr.sharedMaterial = MatE(col, col * 0.32f, 0.92f);
                 mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
@@ -507,13 +508,9 @@ namespace KatKat.UI
                 {
                     float side = k % 2 == 0 ? -1f : 1f;
                     if (!SolidAround(s)) continue;
-                    var r = Root("Lamp", s, side * (PathHalf + 0.95f), 0f);
-                    var pole = new Color(0.2f, 0.2f, 0.24f);
-                    Prim(PrimitiveType.Cylinder, "LampPole", new Vector3(0f, 1.35f, 0f), new Vector3(0.12f, 1.35f, 0.12f), pole, r);
-                    Prim(PrimitiveType.Cylinder, "LampPole", new Vector3(0f, 0.1f, 0f), new Vector3(0.3f, 0.1f, 0.3f), pole, r);
-                    Prim(PrimitiveType.Cube, "LampPole", new Vector3(0f, 2.78f, 0f), new Vector3(0.34f, 0.08f, 0.34f), pole, r);
-                    Prim(PrimitiveType.Sphere, "LampGlow", new Vector3(0f, 2.98f, 0f), new Vector3(0.3f, 0.36f, 0.3f), new Color(1f, 0.86f, 0.5f), r);
-                    Prim(PrimitiveType.Cube, "LampPole", new Vector3(0f, 3.2f, 0f), new Vector3(0.38f, 0.07f, 0.38f), pole, r);
+                    float lx = side * (PathHalf + 0.95f);
+                    var r = Root("Lamp", s, lx, GroundY(s, lx));
+                    Lantern(r, new Color(0.2f, 0.2f, 0.24f), new Color(1f, 0.86f, 0.5f));
                     var gl = new GameObject("Glow").AddComponent<SpriteRenderer>();
                     gl.gameObject.layer = Layer;
                     gl.transform.SetParent(r, false);
@@ -534,9 +531,10 @@ namespace KatKat.UI
                     {
                         if (!SolidAround(s) || tr.Surf(s) != RunSurf.Ground) { prevT = null; continue; }
                         float x = side * (PathHalf + 2.1f);
-                        var top = tr.Point(s, x, TerrainY(Mathf.Abs(x)) + 0.85f);
-                        var mid = tr.Point(s, x, TerrainY(Mathf.Abs(x)) + 0.45f);
-                        PrimQ(PrimitiveType.Cube, "Post", tr.Point(s, x, TerrainY(Mathf.Abs(x)) + 0.45f), new Vector3(0.14f, 0.95f, 0.14f), w.Wood, null, Quaternion.Euler(0f, tr.Yaw(s), 0f));
+                        float gy = GroundY(s, x);
+                        var top = tr.Point(s, x, gy + 0.85f);
+                        var mid = tr.Point(s, x, gy + 0.45f);
+                        PrimQ(PrimitiveType.Cube, "Post", tr.Point(s, x, gy + 0.45f), new Vector3(0.14f, 0.95f, 0.14f), w.Wood, null, Quaternion.Euler(0f, tr.Yaw(s), 0f));
                         if (prevT.HasValue && s - prevS < 2.5f) { Bar("Rail", prevT.Value, top, 0.08f, w.Wood); Bar("Rail", prevM.Value, mid, 0.07f, w.Wood); }
                         prevT = top; prevM = mid; prevS = s;
                     }
@@ -558,7 +556,7 @@ namespace KatKat.UI
             var w = _w;
             if (w.Below == Below.Water)
             {
-                Box("Water", new Vector3(cen.x, waterY, cen.z), new Vector3(1400f, 0.2f, 1400f), w.Water);
+                Sea(cen, waterY);
                 if (w.WaterRocks)
                     for (int i = 0; i < 40; i++)
                     {

@@ -39,11 +39,11 @@ namespace KatKat.UI
         private const float SlideTime = 0.75f, StandTop = 1.65f, SlideTop = 0.85f;
         private const float LaneW = LaneRun.LaneW;
 
-        private struct Ob { public RunItem It; public float X, Y0, Y1, HalfW; public bool Mover, Gate; }
+        private struct Ob { public RunItem It; public float X, Y0, Y1, HalfW; public bool Mover, Gate, High; }
 
         private struct St
         {
-            public float S, X, Xv, Y, Vy, Speed, Slide, T, Buf, Ground;
+            public float S, X, Xv, Y, Vy, Speed, Slide, T, Buf, Ground, Gk, Ac;
             public int Lane;
             public bool Air, Queued, Big;
             public int RampIdx; // -1 yok
@@ -78,7 +78,7 @@ namespace KatKat.UI
             x.Obs.Sort((a, b) => a.It.S.CompareTo(b.It.S));
             x.Stars.Sort((a, b) => a.S.CompareTo(b.S));
             x.Rare.Sort((a, b) => a.S.CompareTo(b.S));
-            var s0 = new St { S = 0f, X = LX(1), Lane = 1, Y = x.Tr.H(0f), Speed = 0f, RampIdx = -1 };
+            var s0 = new St { S = 0f, X = LX(1), Lane = 1, Y = x.Tr.H(0f), Speed = 0f, RampIdx = -1, Gk = 1f, Ac = 1f };
             var r = Search(x, s0);
             var v = new RunValidation { Solvable = r.Ok, FurthestS = x.Furthest, BestStars = r.Stars, TotalStars = x.Stars.Count, States = x.States };
             for (int i = 0; i < x.Rare.Count; i++)
@@ -96,7 +96,7 @@ namespace KatKat.UI
             switch (it.Kind)
             {
                 case K.LowWall: case K.Log: o.Y1 = 0.6f; break;
-                case K.Arch: case K.Branch: o.Y0 = 1.0f; o.Y1 = 3.2f; break;
+                case K.Arch: case K.Branch: o.Y0 = 1.0f; o.Y1 = 3.2f; o.High = true; break;
                 case K.Mover: o.Mover = true; break;
                 case K.Gate: o.Gate = true; break;
             }
@@ -154,7 +154,7 @@ namespace KatKat.UI
             if (jump)
             {
                 if (st.Air) return false;
-                st.Air = true; st.Vy = LaneRunCourses.JumpV; st.Slide = 0f; st.RampIdx = -1;
+                st.Air = true; st.Vy = LaneRunCourses.JumpV; st.Slide = 0f; st.RampIdx = -1; st.Gk = 1f; st.Ac = 1f;
             }
             if (down)
             {
@@ -172,7 +172,9 @@ namespace KatKat.UI
         {
             var tr = x.Tr;
             st.T += Dt;
+            bool wasSliding = st.Slide > 0f;
             st.Slide = Mathf.Max(0f, st.Slide - Dt);
+            if (wasSliding && st.Slide <= 0f && !st.Air && Overhead(x, st)) st.Slide = LaneRun.OverheadHold;
             float start = Mathf.Clamp01(0.4f + st.T * 1.2f);
             float progress = Mathf.Clamp01(st.S / tr.Length);
             if (!st.Air)
@@ -182,9 +184,9 @@ namespace KatKat.UI
                 st.Speed = Mathf.MoveTowards(st.Speed, target, Dt * 7f);
             }
             float prevS = st.S;
-            st.S += st.Speed * Dt;
+            st.S += st.Speed * Dt * (st.Air ? 1f : RunTrack.HorizK(tr.Slope(st.S) + (st.RampIdx >= 0 ? x.Ramps[st.RampIdx].Y / x.Ramps[st.RampIdx].Len : 0f)));
             float tx = LX(st.Lane);
-            st.X = Mathf.SmoothDamp(st.X, tx, ref st.Xv, 0.075f, 24f, Dt);
+            st.X = Mathf.SmoothDamp(st.X, tx, ref st.Xv, LaneRun.LaneTime / (st.Air ? st.Ac : 1f), 24f, Dt);
             if (Mathf.Abs(st.X - tx) < 0.004f) { st.X = tx; st.Xv = 0f; }
             float surf = Surface(x, st.S, st.X, out bool solid, out int ramp);
             st.Ground = tr.H(st.S);
@@ -195,25 +197,25 @@ namespace KatKat.UI
                     var r = x.Ramps[st.RampIdx];
                     if (prevS <= r.S + r.Len + 0.01f && st.S > r.S + r.Len - 0.01f)
                     {
-                        st.Air = true; st.Vy = r.Param; st.Big = r.Kind == K.BigRamp;
+                        st.Air = true; st.Vy = r.Param; st.Big = r.Kind == K.BigRamp; st.Gk = RunRamp.GravityScale(r); st.Ac = RunRamp.AirControl(r);
                         if (st.Big) st.Speed = Mathf.Max(st.Speed, Mathf.Max(9.9f, x.C.Speed * 1.05f));
                         st.Y = tr.H(r.S + r.Len) + r.Y;
                         st.Slide = 0f;
                     }
-                    else if (!solid) { st.Air = true; st.Vy = Mathf.Max(0f, tr.Slope(st.S) * st.Speed); }
+                    else if (!solid) { st.Air = true; st.Vy = Mathf.Max(0f, tr.Slope(st.S) * st.Speed); st.Gk = 1f; st.Ac = 1f; }
                     else st.Y = surf;
                 }
-                else if (!solid) { st.Air = true; st.Vy = Mathf.Max(0f, tr.Slope(st.S) * st.Speed); }
+                else if (!solid) { st.Air = true; st.Vy = Mathf.Max(0f, tr.Slope(st.S) * st.Speed); st.Gk = 1f; st.Ac = 1f; }
                 else st.Y = surf;
                 st.RampIdx = ramp;
             }
             if (st.Air)
             {
-                st.Vy -= LaneRunCourses.Gravity * Dt;
+                st.Vy -= LaneRunCourses.Gravity * st.Gk * Dt;
                 st.Y += st.Vy * Dt;
                 if (st.Vy <= 0f && solid && st.Y <= surf && st.Y >= surf - 0.7f)
                 {
-                    st.Y = surf; st.Air = false; st.Big = false; st.RampIdx = ramp;
+                    st.Y = surf; st.Air = false; st.Big = false; st.RampIdx = ramp; st.Gk = 1f; st.Ac = 1f;
                     if (st.Queued) { st.Queued = false; st.Slide = SlideTime; }
                 }
                 else if (st.Y < tr.H(st.S) - 2.4f) return false; // düştü
@@ -246,6 +248,19 @@ namespace KatKat.UI
                 rare |= 1 << i;
             }
             return true;
+        }
+
+        /// <summary>Ayakta durulursa çarpılacak üst engelin altında mı (<see cref="LaneRun"/> UnderOverhead ile aynı).</summary>
+        private static bool Overhead(Ctx x, in St st)
+        {
+            float rel = st.Y - x.Tr.H(st.S);
+            for (int oi = Lower(x.Obs, st.S - 0.7f); oi < x.Obs.Count && x.Obs[oi].It.S <= st.S + 0.7f; oi++)
+            {
+                var o = x.Obs[oi];
+                if (!o.High || Mathf.Abs(o.X - st.X) > o.HalfW + 0.22f) continue;
+                if (rel + StandTop > o.Y0 + 0.02f && rel < o.Y1 - 0.02f) return true;
+            }
+            return false;
         }
 
         private static long Key(in St s)
