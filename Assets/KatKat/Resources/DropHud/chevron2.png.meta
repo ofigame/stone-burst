@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 6b5e6947df151214ca57d6645f600636
+guid: 6521994938875db4c90091fc88ad5754
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 7196301112750503298
-    second: head_l_0
+      213: 72009338670050018
+    second: chevron2_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -102,12 +102,12 @@ TextureImporter:
     buildTarget: Android
     maxTextureSize: 2048
     resizeAlgorithm: 0
-    textureFormat: -1
+    textureFormat: 48
     textureCompression: 1
-    compressionQuality: 50
+    compressionQuality: 100
     crunchedCompression: 0
     allowsAlphaSplitting: 0
-    overridden: 0
+    overridden: 1
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
@@ -141,13 +141,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: head_l_0
+      name: chevron2_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 530
-        height: 314
+        width: 116
+        height: 54
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -156,8 +156,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 285fd320cb56ed360800000000000000
-      internalID: 7196301112750503298
+      spriteID: 2ea60fbac14dff000800000000000000
+      internalID: 72009338670050018
       vertices: []
       indices: 
       edges: []

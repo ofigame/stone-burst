@@ -1263,6 +1263,7 @@ namespace KatKat.UI
 
         public void SetMoves(int moves)
         {
+            SetDropCounter(moves);
             if (TimerMode) return;
             _moves.text = moves.ToString();
             _mascot?.SetWorried(moves > 0 && moves <= 3);

@@ -208,7 +208,8 @@ namespace KatKat.Board3D
                 _renderer.BottomBorder = 0f;
                 float a0 = Mathf.Max(0.05f, _renderer.FitAspect), va = (1f - 2f * mx) * w / Mathf.Max(1f, (1f - my) * h);
                 float depth0 = _renderer.FitDepth;
-                _renderer.BottomBorder = Mathf.Max(BorderMinCells * rs.CellSizeZ, depth0 * a0 / va - depth0);
+                float minB = Mathf.Max(BorderMinCells * rs.CellSizeZ, LedgeMinFrac * a0 * depth0), maxB = Mathf.Max(minB, LedgeMaxFrac * a0 * depth0);
+                _renderer.BottomBorder = Mathf.Clamp(depth0 * a0 / va - depth0, minB, maxB);
                 float vh = 1f - my - top, need = (1f - 2f * mx) * w / Mathf.Max(0.05f, _renderer.FitAspect) / h;
                 if (need < vh) top = 1f - my - need;
             }
@@ -275,8 +276,24 @@ namespace KatKat.Board3D
         /// <summary>Hücrenin 1. kat üst yüz merkezi (ana kamera dünya noktası; testler ve dokunuş sondası).</summary>
         public Vector3 CellWorld(int x, int y) => _board.transform.TransformPoint(CellCenter(x, y));
 
-        /// <summary>Blok indirme alt kalın kenarının en az kalınlığı (hücre).</summary>
+        /// <summary>Blok indirme alt kenarının en az kalınlığı (hücre).</summary>
         public const float BorderMinCells = 0.3f;
+
+        /// <summary>
+        /// 2026-12-04 (kullanıcı: "alttaki borderı kaldır. referanstaki taş zemini koy"; "alt boş kısım max bir yükseklikte olsun ve o
+        /// yükseklik az olsun"): kuyunun altında taş zemine (HUD) ayrılan yer ekran genişliğinin en az/en çok bu oranı kadar. Ekran daha
+        /// uzunsa artan yer tahtanın üstünde kalır (kapsül tahtaya iner).
+        /// </summary>
+        public const float LedgeMinFrac = 0.07f, LedgeMaxFrac = 0.11f;
+
+        /// <summary>Dik kamerada kuyu var mı (blok indirme).</summary>
+        public bool HasWell => _board != null && _renderer != null && _renderer.TopDown && _rt != null;
+
+        /// <summary>Kuyunun alt kenarının ortası (ana kamera dünya noktası; HUD taş zemini buraya oturur).</summary>
+        public Vector3 WellBottomWorld => _board.transform.TransformPoint(ToLocal(_renderer.WellEdgeViewport(false)));
+
+        /// <summary>Kuyunun üst kenarının ortası (HUD kapsülü buraya iner).</summary>
+        public Vector3 WellTopWorld => _board.transform.TransformPoint(ToLocal(_renderer.WellEdgeViewport(true)));
 
         private bool Pick(Vector2 world, out int x, out int y)
         {

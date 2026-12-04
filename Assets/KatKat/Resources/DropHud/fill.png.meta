@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 6c8b5cd5eef11c643b0efc709085ae04
+guid: e2be6e9ba7d851841b2ad473f1596cc1
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 4006551286565287207
-    second: beam_0
+      213: 4719582235430759037
+    second: fill_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -52,7 +52,7 @@ TextureImporter:
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
   spritePixelsToUnits: 100
-  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteBorder: {x: 22, y: 0, z: 22, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
   alphaIsTransparency: 1
@@ -102,12 +102,12 @@ TextureImporter:
     buildTarget: Android
     maxTextureSize: 2048
     resizeAlgorithm: 0
-    textureFormat: -1
+    textureFormat: 48
     textureCompression: 1
-    compressionQuality: 50
+    compressionQuality: 100
     crunchedCompression: 0
     allowsAlphaSplitting: 0
-    overridden: 0
+    overridden: 1
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
@@ -141,13 +141,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: beam_0
+      name: fill_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 230
-        height: 151
+        width: 192
+        height: 46
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -156,8 +156,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 725bb12ea212a9730800000000000000
-      internalID: 4006551286565287207
+      spriteID: d7a2817a9035f7140800000000000000
+      internalID: 4719582235430759037
       vertices: []
       indices: 
       edges: []

@@ -46,7 +46,7 @@ namespace KatKat.Core
                 // 2026-11-26 tepsi üstte; 2026-11-27 (kullanıcı: "roket ve rulo kullanımında hamleden gitmesin"): roket ve Altın Rulo hamle harcamaz, Kürek bir hamle.
                 // Özel taş hedef hücrede ateşlenir (Altın Rulo hedefin üst rengini toplar).
                 var kind = state.Tray[cmd.Slot];
-                if (kind.CostsMove() && !state.DropMode) state.MovesLeft--;
+                if (kind.CostsMove() && (!state.DropMode || state.DropFilled)) state.MovesLeft--;
                 state.Tray.RemoveAt(cmd.Slot);
                 result.UsedSpecial = kind;
                 result.UsedAt = new Coord(cmd.X, cmd.Y);
@@ -90,8 +90,8 @@ namespace KatKat.Core
                 return result;
             }
 
-            // 2026-12-04 blok indirme: sayaç kalan bloğu sayar (GameController.Drop), dokunuş harcamaz.
-            if (!state.DropMode) state.MovesLeft--;
+            // 2026-12-04 blok indirme: dizme aşamasında patlatma yok; patlatma aşamasında her dokunuş bir hamle.
+            if (!state.DropMode || state.DropFilled) state.MovesLeft--;
 
             if (cmd.Type == CommandType.Rotate)
             {
@@ -557,9 +557,8 @@ namespace KatKat.Core
         public static GameStatus Evaluate(LevelState state)
         {
             if (state.ProtectedBroken) return GameStatus.LostProtected; // kristal kuralı kazanmadan önce
-            // 2026-12-04 blok indirme (kullanıcı: "artık toplama hedef taşımız yok"): kalan blok sayısı bitince kazanılır; dolunca kayıp
-            // GameController.Drop'ta.
-            if (state.DropMode) return state.MovesLeft <= 0 ? GameStatus.Won : GameStatus.Idle;
+            // 2026-12-04 blok indirme: sonuç taşlar oturduktan sonra GameController.Drop'ta (temizlenen orana göre yıldız/kayıp).
+            if (state.DropMode) return GameStatus.Idle;
             if (state.AllGoalsComplete) return GameStatus.Won;
             if (state.Hazard != null && state.Hazard.Lost) return GameStatus.LostHazard;
             // 2026-11-27 (kullanıcı: "roket ve rulo kullanımında hamleden gitmesin"): hamle bitse de tepside etkili roket / Altın Rulo varsa oyun sürer.

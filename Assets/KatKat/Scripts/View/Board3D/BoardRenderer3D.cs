@@ -138,7 +138,8 @@ namespace KatKat.Board3D
         /// </summary>
         public const float SingleLayerShade = 0.62f;
 
-        private float CellShade(int layer, int count) => TopDown && layer == 0 && count == 1 ? Shade(0) * SingleLayerShade : Shade(layer);
+        /// <remarks>Blok indirme tek katlıyken (kullanıcı: "tek kat olunca taşın karanlık hali olmuş") koyulaşma yok.</remarks>
+        private float CellShade(int layer, int count) => TopDown && KatKat.Core.DropBlocks.Layers > 1 && layer == 0 && count == 1 ? Shade(0) * SingleLayerShade : Shade(layer);
 
         public float Shade(int layer)
         {
@@ -299,77 +300,56 @@ namespace KatKat.Board3D
         }
 
         // ---- Kuyu (blok indirme testi) -----------------------------------------------------------------------------
-        // Dik kamerada tahta sınırı görünmeli: taşların altında hafif koyu zemin, ince hücre çizgileri, çerçeve, üst kenarda kırmızı
-        // kesik taşma çizgisi (tarayıcı demosundaki gibi). Yalnız TopDown.
+        // 2026-12-04 yeni tasarım (kullanıcı ham görseli): koyu mor opak zemin, ince mor hücre çizgileri, yuvarlak köşeli parlak turuncu-
+        // pembe çerçeve (ham görselden ölçülen renk kesiti). Kırmızı taşma çizgisi yok. Yalnız TopDown.
         private MeshRenderer _well;
         private Texture2D _wellTex;
+        /// <summary>Kuyu payı (ızgara dışı; çerçeve bu payın içine çizilir).</summary>
+        private const float WellPad = 0.15f;
 
-        // 2026-12-04 (kullanıcı: "tahtanın en altını kalın border yapalım taşlar biraz yukarı çıksın. çok alt dibe inmiş"): kuyunun
-        // altında ekranın dibine kadar kalın kenar; kalınlığı Bridge ekran oranından verir (ızgara üstte güç bandına dayanır).
+        // Alt kenar (kullanıcı: "alttaki borderı kaldır. referanstaki taş zemini koy"): çizilmez; yalnız sığdırmada yer ayrılır, taş
+        // zemini HUD kuyunun alt kenarına koyar.
         private float _bottomBorder;
-        private MeshRenderer _border;
-        private Texture2D _borderTex;
 
-        /// <summary>Alt kalın kenar kalınlığı (ızgara yerel birimi; yalnız TopDown). Sığdırma kapsamına alttan eklenir.</summary>
+        /// <summary>Alt kenar kalınlığı (ızgara yerel birimi; yalnız TopDown). Sığdırma kapsamına alttan eklenir, çizilmez.</summary>
         public float BottomBorder
         {
             get => _bottomBorder;
-            set { _bottomBorder = Mathf.Max(0f, value); LayoutBorder(); }
+            set => _bottomBorder = Mathf.Max(0f, value);
         }
 
-        private void LayoutBorder()
+        private void LayoutBorder() { }
+
+        /// <summary>Kuyunun üst ya da alt kenarının ortası → kamera görüş alanı (0–1).</summary>
+        public Vector2 WellEdgeViewport(bool top)
         {
-            if (!TopDown || _rows <= 0 || _bottomBorder <= 0f || GridRoot == null) { if (_border != null) _border.gameObject.SetActive(false); return; }
             var s = S;
-            const float pad = 0.14f;
-            if (_border == null)
-            {
-                var sh = Resources.Load<Shader>("Shaders/KatKatBoard3D");
-                if (sh == null) return;
-                var go = new GameObject("WellBorder");
-                go.layer = FloorLayer;
-                go.AddComponent<MeshFilter>().sharedMesh = QuadMesh();
-                _border = go.AddComponent<MeshRenderer>();
-                _border.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                _border.receiveShadows = false;
-                var mat = new Material(sh) { name = "WellBorder", hideFlags = HideFlags.DontSave };
-                mat.SetFloat("_ZTest", (float)UnityEngine.Rendering.CompareFunction.LessEqual);
-                mat.renderQueue = 2481;
-                _border.sharedMaterial = mat;
-                const int tw = 8, th = 64;
-                _borderTex = new Texture2D(tw, th, TextureFormat.RGBA32, false) { name = "WellBorder", hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp };
-                var px = new Color32[tw * th];
-                for (int y = 0; y < th; y++)
-                {
-                    // y = th-1 üst (ızgaraya bakan kenar): açık ışık çizgisi, altında koyu gövde aşağı doğru hafif koyulaşır.
-                    float u = y / (float)(th - 1);
-                    Color c; float a;
-                    if (u > 0.955f) { c = new Color(0.93f, 0.98f, 0.97f); a = 0.95f; }
-                    else if (u > 0.92f) { c = new Color(0.30f, 0.55f, 0.56f); a = 0.95f; }
-                    else { float k = Mathf.Lerp(0.62f, 1f, u / 0.92f); c = new Color(0.16f * k + 0.03f, 0.36f * k + 0.04f, 0.38f * k + 0.05f); a = 0.95f; }
-                    for (int x = 0; x < tw; x++) px[y * tw + x] = new Color32((byte)(c.r * a * 255f), (byte)(c.g * a * 255f), (byte)(c.b * a * 255f), (byte)(a * 255f));
-                }
-                _borderTex.SetPixels32(px);
-                _borderTex.Apply(false, false);
-                mat.mainTexture = _borderTex;
-            }
-            _border.transform.SetParent(GridRoot, false);
-            _border.gameObject.SetActive(true);
-            // Izgaranın alt kenarından (kuyu payı dahil) ekranın altına (ve bir hücre ötesine) kadar; yanlarda bir hücre taşar.
             float gridHalf = 0.5f * (_rows * s.CellSizeZ - s.CellGap);
-            float z0 = -(gridHalf + pad), z1 = -(gridHalf + 0.5f * FitPadTopDown * s.CellSizeZ + _bottomBorder + s.CellSizeZ);
-            float w = _cols * s.CellSizeX + 2f * s.CellSizeX;
-            _border.transform.localPosition = new Vector3(0f, -0.001f, 0.5f * (z0 + z1));
-            _border.transform.localRotation = Quaternion.identity;
-            _border.transform.localScale = new Vector3(w, 1f, z0 - z1);
+            var w = GridRoot.TransformPoint(new Vector3(0f, 0f, (top ? 1f : -1f) * (gridHalf + WellPad)));
+            var v = BoardCamera.WorldToViewportPoint(w);
+            return new Vector2(v.x, v.y);
+        }
+
+        // Çerçeve kesiti (dıştan içe; ham görsel x 129–146): mor ışıma, pembe, şeftali, parlak öz, pembe, koyu mor, zemin.
+        private static readonly float[] FrameT = { 0f, 0.22f, 0.42f, 0.52f, 0.62f, 0.78f, 0.9f, 1f };
+        private static readonly Color[] FrameC =
+        {
+            new Color32(150, 70, 140, 255), new Color32(189, 91, 130, 255), new Color32(243, 180, 144, 255), new Color32(255, 229, 170, 255),
+            new Color32(244, 150, 119, 255), new Color32(201, 90, 113, 255), new Color32(106, 54, 95, 255), new Color32(28, 15, 56, 255),
+        };
+
+        private static Color FrameColor(float t)
+        {
+            for (int i = 1; i < FrameT.Length; i++)
+                if (t <= FrameT[i]) return Color.Lerp(FrameC[i - 1], FrameC[i], (t - FrameT[i - 1]) / (FrameT[i] - FrameT[i - 1]));
+            return FrameC[FrameC.Length - 1];
         }
 
         private void LayoutWell()
         {
             if (!TopDown || _rows <= 0) { if (_well != null) _well.gameObject.SetActive(false); return; }
             var s = S;
-            const float pad = 0.14f;
-            const int px = 24;
+            const int px = 48;
             if (_well == null)
             {
                 var sh = Resources.Load<Shader>("Shaders/KatKatBoard3D");
@@ -387,7 +367,7 @@ namespace KatKat.Board3D
             }
             _well.transform.SetParent(GridRoot, false);
             _well.gameObject.SetActive(true);
-            float w = _cols * s.CellSizeX - s.CellGap + 2f * pad, d = _rows * s.CellSizeZ - s.CellGap + 2f * pad;
+            float w = _cols * s.CellSizeX - s.CellGap + 2f * WellPad, d = _rows * s.CellSizeZ - s.CellGap + 2f * WellPad;
             _well.transform.localPosition = new Vector3(0f, -0.0015f, 0f);
             _well.transform.localRotation = Quaternion.identity;
             _well.transform.localScale = new Vector3(w, 1f, d);
@@ -397,26 +377,29 @@ namespace KatKat.Board3D
                 if (_wellTex != null) { if (Application.isPlaying) Destroy(_wellTex); else DestroyImmediate(_wellTex); }
                 _wellTex = new Texture2D(tw, th, TextureFormat.RGBA32, false) { name = "Well", hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp };
                 var p = new Color32[tw * th];
-                float padPx = pad / s.CellSizeX * px;
+                float padPx = WellPad / s.CellSizeX * px, band = padPx * 1.15f, radius = px * 0.42f;
+                var bg = FrameC[FrameC.Length - 1];
+                var line = new Color32(70, 41, 109, 255);
                 for (int y = 0; y < th; y++)
                 for (int x = 0; x < tw; x++)
                 {
-                    // Doku: y = 0 alt (ön), y = th-1 üst (arka, satır 0 tarafı).
-                    float ex = Mathf.Min(x, tw - 1 - x), ey = Mathf.Min(y, th - 1 - y);
-                    float edge = Mathf.Min(ex, ey);
-                    float a; Color c;
-                    // Bölüm arka planları koyu: zemin koyu yarı saydam, çerçeve ve ızgara açık.
-                    if (edge < 2.5f) { a = 0.34f; c = new Color(0.85f, 0.95f, 0.95f); }
+                    // Yuvarlak köşeli dikdörtgene içten uzaklık (piksel).
+                    float fx = x + 0.5f, fy = y + 0.5f;
+                    float ex = Mathf.Min(fx, tw - fx), ey = Mathf.Min(fy, th - fy);
+                    float inner = ex < radius && ey < radius
+                        ? radius - Mathf.Sqrt((radius - ex) * (radius - ex) + (radius - ey) * (radius - ey))
+                        : Mathf.Min(ex, ey); // 0 = dış kenar
+                    Color c; float a = 1f;
+                    if (inner <= 0f) { p[y * tw + x] = default; continue; }
+                    if (inner < band) { c = FrameColor(inner / band); a = Mathf.Clamp01(inner / 1.2f); }
                     else
                     {
-                        a = 0.40f; c = new Color(0.02f, 0.07f, 0.08f);
+                        c = bg;
                         float gx = (x - padPx) / px, gy = (y - padPx) / px;
-                        bool line = gx > 0.02f && gy > 0.02f && gx < _cols - 0.02f && gy < _rows - 0.02f
-                                    && (Mathf.Abs(gx - Mathf.Round(gx)) * px < 0.6f || Mathf.Abs(gy - Mathf.Round(gy)) * px < 0.6f);
-                        if (line) { a = 0.46f; c = new Color(0.20f, 0.30f, 0.32f); }
+                        bool ln = gx > 0.02f && gy > 0.02f && gx < _cols - 0.02f && gy < _rows - 0.02f
+                                  && (Mathf.Abs(gx - Mathf.Round(gx)) * px < 0.75f || Mathf.Abs(gy - Mathf.Round(gy)) * px < 0.75f);
+                        if (ln) c = line;
                     }
-                    // Üst kenar (arka): kırmızı kesik taşma çizgisi.
-                    if (y >= th - 4 && ((x / 10) & 1) == 0) { a = 0.75f; c = new Color(0.89f, 0.29f, 0.29f); }
                     p[y * tw + x] = new Color32((byte)(c.r * a * 255f), (byte)(c.g * a * 255f), (byte)(c.b * a * 255f), (byte)(a * 255f));
                 }
                 _wellTex.SetPixels32(p);

@@ -89,6 +89,15 @@ namespace KatKat.View
             _dim.enabled = false;
         }
 
+        /// <summary>2026-12-04 blok indirme yeni tasarımı: mor mağara (ham görselin alt parçası), filtresiz, oran korunarak kaplar.</summary>
+        public void SetCave()
+        {
+            var cave = Resources.Load<Sprite>("DropHud/cave");
+            if (cave == null) return;
+            SetSprite(cave);
+            _dim.enabled = false;
+        }
+
         public void SetSprite(Sprite sprite)
         {
             _sr.sprite = sprite;

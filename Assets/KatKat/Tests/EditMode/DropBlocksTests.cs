@@ -3,7 +3,7 @@ using NUnit.Framework;
 
 namespace KatKat.Tests
 {
-    /// <summary>2026-12-04 blok indirme testi kuralları (DropBlocks): katlar ayrı iner, taşlar aşağı oturur.</summary>
+    /// <summary>2026-12-04 blok indirme testi kuralları (DropBlocks): tek kat, taşlar aşağı oturur.</summary>
     public class DropBlocksTests
     {
         private static BoardState Board(int w, int h)
@@ -13,34 +13,34 @@ namespace KatKat.Tests
             return b;
         }
 
-        private static DropBlocks.Piece Single(int col, LayerColor k1, LayerColor k2)
+        private static DropBlocks.Piece Single(int col, LayerColor c)
         {
             var p = new DropBlocks.Piece { Cells = new[,] { { 0, 0 } }, Column = col };
-            p.Colors[0] = new[] { k1 };
-            p.Colors[1] = new[] { k2 };
+            p.Colors[0] = new[] { c };
             return p;
         }
 
+        /// <summary>2026-12-04 (kullanıcı: "tek kat olsun blok indirme"): blok tek kat; taş engelin önünde durur.</summary>
         [Test]
-        public void LowerLayerStopsAtItsStone_UpperLayerContinues()
+        public void SingleLayer_StoneStopsOnStone()
         {
+            Assert.AreEqual(1, DropBlocks.Layers);
             var b = Board(3, 5);
-            b[1, 4].Layers.Add(LayerColor.Blue); // kat 1'de engel, kat 2 boş
-            var p = Single(1, LayerColor.Coral, LayerColor.Purple);
+            b[1, 4].Layers.Add(LayerColor.Blue);
+            var p = Single(1, LayerColor.Coral);
             int guard = 0;
             while (!DropBlocks.Step(b, p) && guard++ < 20) { }
-            CollectionAssert.AreEqual(new[] { LayerColor.Blue, LayerColor.Purple }, b[1, 4].Layers, "kat 2 taşı engelin üstüne iner");
-            CollectionAssert.AreEqual(new[] { LayerColor.Coral }, b[1, 3].Layers, "kat 1 taşı engelin önünde durur");
+            CollectionAssert.AreEqual(new[] { LayerColor.Blue }, b[1, 4].Layers, "alttaki taş yerinde");
+            CollectionAssert.AreEqual(new[] { LayerColor.Coral }, b[1, 3].Layers, "inen taş üstünde durur");
         }
 
         [Test]
-        public void Settle_UpperWithoutLowerDrops_AndStonesFall()
+        public void Settle_StonesFall()
         {
             var b = Board(2, 4);
             b[0, 0].Layers.Add(LayerColor.Coral);
-            b[0, 0].Layers.Add(LayerColor.Purple);
             Assert.IsTrue(DropBlocks.Settle(b));
-            CollectionAssert.AreEqual(new[] { LayerColor.Coral, LayerColor.Purple }, b[0, 3].Layers);
+            CollectionAssert.AreEqual(new[] { LayerColor.Coral }, b[0, 3].Layers);
             Assert.AreEqual(0, b[0, 0].Layers.Count);
             Assert.IsFalse(DropBlocks.Settle(b), "kararlı");
         }
@@ -50,7 +50,7 @@ namespace KatKat.Tests
         {
             var b = Board(4, 4);
             for (int x = 0; x < 4; x++)
-                for (int y = 0; y < 4; y++) { b[x, y].Layers.Add(LayerColor.Blue); b[x, y].Layers.Add(LayerColor.Coral); }
+                for (int y = 0; y < 4; y++) b[x, y].Layers.Add(LayerColor.Blue);
             Assert.IsNull(DropBlocks.Spawn(b, new System.Random(1), new[] { LayerColor.Coral }));
             var e = Board(4, 6);
             var p = DropBlocks.Spawn(e, new System.Random(1), new[] { LayerColor.Coral, LayerColor.Purple });
@@ -88,6 +88,16 @@ namespace KatKat.Tests
                 var s = KatKat.Levels.LevelLoader.ToState(d);
                 Assert.IsTrue(s.DropMode);
                 Assert.IsFalse(DropBlocks.Settle(s.Board), id + " açılışta havada taş yok");
+                for (int c = 0; c < s.Board.Count; c++) Assert.LessOrEqual(s.Board[c].Layers.Count, 1, id + " tek kat");
+                // Her renk 3D'de ayrı modelle çizilir (aynı görünen iki renk grup olmaz; yeşilin modeli yok).
+                var models = new System.Collections.Generic.Dictionary<string, LayerColor>();
+                for (int c = 0; c < s.Board.Count; c++)
+                    foreach (var col in s.Board[c].Layers)
+                    {
+                        string m = KatKat.Board3D.BoardRenderer3D.PrefabName(col);
+                        if (models.TryGetValue(m, out var other)) Assert.AreEqual(other, col, id + ": " + col + " ve " + other + " aynı görünür (" + m + ")");
+                        else models[m] = col;
+                    }
             }
         }
     }

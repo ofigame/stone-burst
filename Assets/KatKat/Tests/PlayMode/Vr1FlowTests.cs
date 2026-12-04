@@ -122,7 +122,7 @@ namespace KatKat.Tests
             for (int y = 0; y < b3.Height; y++)
                 for (int x = 0; x < b3.Width; x++)
                     Assert.AreEqual(b3[x, y].Layers.Count, br.Renderer.Height(y, x), $"3D yükseklik ({x},{y})");
-            Assert.Greater(_gc.Hud.DropProgressShown, 0f, "tamamlanma yüzdesi artar");
+            Assert.AreEqual(0f, _gc.Hud.DropProgressShown, 1e-4f, "dizme aşamasında yüzde 0");
             GameController.DropSeedOverride = null;
             _gc.StartLevel(0);
             yield return null;
@@ -171,6 +171,51 @@ namespace KatKat.Tests
                 _gc.DropSettleForTest();
                 Assert.IsFalse(KatKat.Core.DropBlocks.Settle(_gc.Session.State.Board.Clone()), $"patlamadan sonra havada taş yok (faz {_gc.CurrentPhase}, durum {_gc.Session.State.Status}, serbest {looseAfter}→{_gc.DropLooseCount}, tur {round})");
             }
+            GameController.DropSeedOverride = null;
+        }
+
+        /// <summary>
+        /// 2026-12-04 blok indirme iki aşama (kullanıcı: "Bloklar tamamen inene kadar patlatma olmayacak ... bir sıra en üste varırsa
+        /// diğer boşluklar rasgele dolacak hızlıca. Ardından hamle sayısı sınırlı olacak"): dizmede dokunuş patlatmaz ve hamle
+        /// harcamaz; tepeye varınca tahta tamamen dolar; patlatmada her dokunuş bir hamle, yüzde artar.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Drop_TwoPhases_FillThenPopWithMoves()
+        {
+            Vr1Proto.Override = true;
+            GameController.DropSeedOverride = 7;
+            _gc.StartV1(0);
+            yield return null;
+            _gc.Hud.HideRuleCard(false);
+            var s = _gc.Session.State;
+            int limit = _gc.CurrentLevel.MoveLimit;
+            Assert.AreEqual(limit, s.MovesLeft);
+            _gc.DropStepsForTest(4);
+            var b = s.Board;
+            var g0 = KatKat.Core.GroupFinder.AllComponents(b).Find(c => c.Count >= 3);
+            if (g0 != null)
+            {
+                _gc.OnCellPressed(b.X(g0[0]), b.Y(g0[0]));
+                Assert.AreEqual(GameController.Phase.Idle, _gc.CurrentPhase, "dizmede patlatma yok");
+            }
+            for (int i = 0; i < 400 && !s.DropFilled && s.Status == KatKat.Core.GameStatus.Idle; i++) _gc.DropStepsForTest(4);
+            Assert.IsTrue(s.DropFilled, "tepeye varınca dizme biter");
+            Assert.AreEqual(limit, s.MovesLeft, "dizme hamle harcamaz");
+            _gc.DropSettleForTest();
+            _gc.DropStepsForTest(2);
+            Assert.Greater(s.DropTotal, 0, "patlatma aşaması başladı");
+            for (int y = 0; y < b.Height; y++)
+                for (int x = 0; x < b.Width; x++)
+                    Assert.AreEqual(1, b[x, y].Layers.Count, $"boşluklar doldu ({x},{y})");
+            var g = KatKat.Core.GroupFinder.AllComponents(b).Find(c => c.Count >= 3);
+            Assert.IsNotNull(g, "dolu tahtada grup var");
+            _gc.OnCellPressed(b.X(g[0]), b.Y(g[0]));
+            Assert.AreEqual(limit - 1, s.MovesLeft, "patlatma bir hamle");
+            float t0 = Time.realtimeSinceStartup;
+            while (_gc.CurrentPhase != GameController.Phase.Idle && Time.realtimeSinceStartup - t0 < 8f) yield return null;
+            _gc.DropSettleForTest();
+            Assert.Greater(_gc.Hud.DropProgressShown, 0f, "temizlenen yüzde artar");
+            Assert.IsFalse(KatKat.Core.DropBlocks.Settle(b.Clone()), "patlamadan sonra havada taş yok");
             GameController.DropSeedOverride = null;
         }
 

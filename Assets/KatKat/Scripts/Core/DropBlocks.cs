@@ -16,13 +16,38 @@ namespace KatKat.Core
     /// </summary>
     public static class DropBlocks
     {
-        public const int Layers = 2;
+        /// <summary>2026-12-04 (kullanıcı: "tek kat olsun blok indirme"): bloklar ve tahta tek katlı. Kod çok katı destekler.</summary>
+        public const int Layers = 1;
 
         /// <summary>
         /// Açıkken kural motoru patlamadan sonra <see cref="Settle"/> çağırmaz; desteksiz taşları oyun serbest taş olarak akıcı düşürür
         /// (GameController.Drop). Oyun blok indirme bölümü açarken ayarlar.
         /// </summary>
         public static bool DeferSettle;
+
+        /// <summary>Patlatma aşamasında yıldız eşikleri: temizlenen taş oranı (1. yıldız kazanmak için gerekir).</summary>
+        public static readonly float[] StarAt = { 0.35f, 0.6f, 0.85f };
+
+        /// <summary>Tahtadaki taş sayısı.</summary>
+        public static int Stones(BoardState b)
+        {
+            int n = 0;
+            for (int i = 0; i < b.Count; i++) n += b[i].Layers.Count;
+            return n;
+        }
+
+        /// <summary>Patlatma aşamasında temizlenen oran (0–1); aşama başlamadıysa 0.</summary>
+        public static float Cleared(LevelState s) => Cleared(s.DropTotal, Stones(s.Board));
+
+        public static float Cleared(int total, int remaining) => total <= 0 ? 0f : Math.Max(0f, Math.Min(1f, 1f - remaining / (float)total));
+
+        /// <summary>Temizlenen orana göre yıldız (0–3).</summary>
+        public static int StarsFor(float cleared)
+        {
+            int n = 0;
+            foreach (var t in StarAt) if (cleared >= t - 1e-4f) n++;
+            return n;
+        }
 
         /// <summary>Şekiller (satır, sütun) hücre kaymalarıyla; döndürülmüş biçimleri ayrı girdi.</summary>
         public static readonly int[][,] Shapes =
@@ -49,7 +74,7 @@ namespace KatKat.Core
             public int Count => Cells.GetLength(0);
             public int Dy(int i) => Cells[i, 0];
             public int Dx(int i) => Cells[i, 1];
-            public bool Landed => Done[0] && Done[1];
+            public bool Landed { get { foreach (bool d in Done) if (!d) return false; return true; } }
         }
 
         /// <summary>Hücrede k. kat dolu mu (kat 2 yalnız kat 1 doluyken var olur).</summary>
@@ -177,6 +202,7 @@ namespace KatKat.Core
                                 g[k][y, x] = null;
                                 moved = true;
                             }
+                if (Layers > 1)
                 for (int y = 0; y < b.Height; y++)
                     for (int x = 0; x < b.Width; x++)
                         if (g[1][y, x] != null && g[0][y, x] == null)

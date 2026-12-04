@@ -15,6 +15,13 @@ namespace KatKat.Core
         public bool MatchTopLines;
         /// <summary>2026-12-04 blok indirme testi (TrialType "drop3d"): hamleden sonra taşlar aşağı oturur, hamlesizlik kaybettirmez.</summary>
         public bool DropMode;
+        /// <summary>
+        /// 2026-12-04 blok indirme iki aşama (kullanıcı: "Bloklar tamamen inene kadar patlatma olmayacak ... bir sıra en üste varırsa
+        /// diğer boşluklar rasgele dolacak hızlıca. Ardından hamle sayısı sınırlı olacak. oyuncu grupları patlatmaya başlayacak"):
+        /// true = tahta doldu, patlatma aşaması (dokunuş hamle harcar). DropTotal: patlatma başındaki taş sayısı (yüzde ve yıldız).
+        /// </summary>
+        public bool DropFilled;
+        public int DropTotal;
         public bool CrystalDig;
         /// <summary>v5 §5: toplam puan (bitiş kutlaması dahil).</summary>
         public int Score;
@@ -62,7 +69,9 @@ namespace KatKat.Core
             }
         }
 
-        public int Stars => Scoring.Stars(Status == GameStatus.Won, Score, StarThresholds);
+        public int Stars => DropMode && DropTotal > 0
+            ? (Status == GameStatus.Won ? DropBlocks.StarsFor(DropBlocks.Cleared(this)) : 0)
+            : Scoring.Stars(Status == GameStatus.Won, Score, StarThresholds);
 
         public LevelState Clone()
         {
@@ -75,6 +84,8 @@ namespace KatKat.Core
                 SpecialsEnabled = SpecialsEnabled,
                 MatchTopLines = MatchTopLines,
                 DropMode = DropMode,
+                DropFilled = DropFilled,
+                DropTotal = DropTotal,
                 CrystalDig = CrystalDig,
                 Score = Score,
                 StarThresholds = StarThresholds,
@@ -96,7 +107,7 @@ namespace KatKat.Core
         public bool ContentEquals(LevelState o)
         {
             if (MovesLeft != o.MovesLeft || RollEnabled != o.RollEnabled || RollSlotFull != o.RollSlotFull || Status != o.Status
-                || CrystalDig != o.CrystalDig || MatchTopLines != o.MatchTopLines || DropMode != o.DropMode || SpecialsEnabled != o.SpecialsEnabled || Score != o.Score || PaintLeft != o.PaintLeft || ProtectedBroken != o.ProtectedBroken
+                || CrystalDig != o.CrystalDig || MatchTopLines != o.MatchTopLines || DropMode != o.DropMode || DropFilled != o.DropFilled || DropTotal != o.DropTotal || SpecialsEnabled != o.SpecialsEnabled || Score != o.Score || PaintLeft != o.PaintLeft || ProtectedBroken != o.ProtectedBroken
                 || ActiveStage != o.ActiveStage || WaterCap != o.WaterCap || WaterHave != o.WaterHave) return false;
             if ((Hazard == null) != (o.Hazard == null) || (Hazard != null && !Hazard.ContentEquals(o.Hazard))) return false;
             if ((Bucket == null) != (o.Bucket == null) || (Bucket != null && !Bucket.ContentEquals(o.Bucket))) return false;
