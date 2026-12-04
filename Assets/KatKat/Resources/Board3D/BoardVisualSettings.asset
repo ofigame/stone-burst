@@ -18,7 +18,7 @@ MonoBehaviour:
   CellGap: 0.025
   LayerGap: 0.005
   BoardFloorOffset: 0
-  TrayPadding: 1.03
+  TrayPadding: 0.25
   TrayRimWidth: 0.16
   TrayRimHeight: 0.12
   TrayBaseHeight: 0.34
@@ -41,16 +41,16 @@ MonoBehaviour:
   ShadowBias: 0.02
   ShadowNormalBias: 0.12
   KeyLightIntensity: 1.2
-  FillLightIntensity: 0.22
+  FillLightIntensity: 0.45
   KeyLightAngles: {x: 66, y: 150}
-  ShadowStrength: 0.9
+  ShadowStrength: 0.6
   AmbientSky: {r: 0.52, g: 0.55, b: 0.6, a: 1}
   AmbientEquator: {r: 0.4, g: 0.42, b: 0.46, a: 1}
   AmbientGround: {r: 0.22, g: 0.22, b: 0.25, a: 1}
   ReflectionIntensity: 0.8
-  DepthShadeBottom: 0.84
+  DepthShadeBottom: 0.95
   DepthShadeLayers: 4
-  StoneMetallic: 0.5
+  StoneMetallic: 0.45
   StoneSmoothness: 0.86
-  StoneEmission: 0.12
+  StoneEmission: 0.18
   StoneLayer: 30

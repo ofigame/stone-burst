@@ -147,7 +147,8 @@ namespace KatKat.Board3D
             var t = _board.transform;
             var p0 = _mainCam.WorldToScreenPoint(t.TransformPoint(new Vector3(raw.xMin, raw.yMin, 0f)));
             var p1 = _mainCam.WorldToScreenPoint(t.TransformPoint(new Vector3(raw.xMax, raw.yMax, 0f)));
-            float x0 = 0f, y0 = Mathf.Round(Mathf.Min(p0.y, p1.y));
+            // 2026-12-04 (kullanıcı: "alt kısmı da ekranın en altına kadar fulle"): doku alttan ekranın güvenli alan sınırına kadar iner.
+            float x0 = 0f, y0 = Mathf.Round(Mathf.Clamp(Screen.safeArea.yMin, 0f, Mathf.Min(p0.y, p1.y)));
             float x1 = _mainCam.pixelWidth, y1 = Mathf.Round(Mathf.Max(p0.y, p1.y));
             int w = Mathf.Clamp((int)(x1 - x0), 16, 4096), h = Mathf.Clamp((int)(y1 - y0), 16, 4096);
             var px = new Vector2Int(w, h);

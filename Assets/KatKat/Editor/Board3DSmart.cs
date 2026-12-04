@@ -84,6 +84,58 @@ namespace KatKat.EditorTools
 
         private static Color C(int r, int g, int b) => new Color(r / 255f, g / 255f, b / 255f, 1f);
 
+        /// <summary>
+        /// 2026-12-04 (kullanıcı: "taşların üst yüzeyine kristal taş görünümü ver … orijinal 2d taşlarımızdaki gibi"): üstten düzlemsel
+        /// izdüşümlü (u = x + 0,5, v = z + 0,5) kristal doku. 2B taşlardaki gibi: kendi renginde bulutlu iç desen (açık ve koyu damarlar),
+        /// pahın iç çizgisinde ince parlak hat, dış kenarda kendi renginin açık tonunda ışıltı; parlaklık sol üst ve sağ alt köşelerde
+        /// yoğun. Yan yüzler dış kenar tonunu alır (açık, kendi renginde): alttaki taşların rengi okunur.
+        /// </summary>
+        public static Texture2D CrystalTexture(string n, int size = 256)
+        {
+            var (body, _) = Colors(n);
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, true) { name = "stone_" + n + "_kristal" };
+            var px = new Color[size * size];
+            float seed = (n.GetHashCode() & 0xff) * 3.17f;
+            Color Lighten(Color c, float k) => new Color(c.r + (1f - c.r) * k, c.g + (1f - c.g) * k, c.b + (1f - c.b) * k, 1f);
+            float Fbm(float x, float y)
+            {
+                float v = 0f, a = 0.5f, f = 1f;
+                for (int o = 0; o < 4; o++) { v += a * Mathf.PerlinNoise(x * f + seed, y * f + seed * 0.7f); a *= 0.5f; f *= 2.1f; }
+                return v / 0.9375f;
+            }
+            var hiDir = new Vector2(-0.7071f, 0.7071f);
+            for (int j = 0; j < size; j++)
+            for (int i = 0; i < size; i++)
+            {
+                float x = (i + 0.5f) / size - 0.5f, y = (j + 0.5f) / size - 0.5f;
+                // Yuvarlak kare (yarı kenar 0,5, köşe 0,2) kenarına uzaklık.
+                float qx = Mathf.Abs(x) - 0.3f, qy = Mathf.Abs(y) - 0.3f;
+                float sd = new Vector2(Mathf.Max(qx, 0f), Mathf.Max(qy, 0f)).magnitude + Mathf.Min(Mathf.Max(qx, qy), 0f) - 0.2f;
+                float e = Mathf.Max(0f, -sd);
+                // Bulutlu iç desen: alan bükülmeli gürültü.
+                float wx = Fbm(x * 3f + 5.2f, y * 3f + 1.3f), wy = Fbm(x * 3f + 9.7f, y * 3f + 4.1f);
+                float cn = Fbm(x * 4f + wx * 1.6f, y * 4f + wy * 1.6f);
+                var c = body;
+                c = Color.Lerp(c, Lighten(body, 0.3f), Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.52f, 0.8f, cn)) * 0.5f);
+                c = Color.Lerp(c, body * 0.82f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.45f, 0.2f, cn)) * 0.5f);
+                // Köşe vurgusu: sol üst ve sağ alt.
+                var dir = new Vector2(x, y);
+                float ang = dir.sqrMagnitude > 1e-6f ? Mathf.Abs(Vector2.Dot(dir.normalized, hiDir)) : 0f;
+                float hl = 0.35f + 0.65f * Mathf.Pow(ang, 3f);
+                // Dış kenar ışıltısı (kendi renginin açık tonu) ve pah iç çizgisi (beyaza yakın ince hat).
+                // Işıltı pahın üstünde (e ≈ 0,05); yan yüzler (e = 0) gövde renginde kalır.
+                float outer = Mathf.Exp(-Mathf.Pow((e - 0.05f) / 0.03f, 2f)) * (0.35f + 0.65f * hl);
+                float line = Mathf.Exp(-Mathf.Pow((e - 0.135f) / 0.012f, 2f)) * hl;
+                c = Color.Lerp(c, Lighten(body, 0.4f), outer * 0.8f);
+                c = Color.Lerp(c, Lighten(body, 0.8f), line * 0.75f);
+                c.a = 1f;
+                px[j * size + i] = c;
+            }
+            tex.SetPixels(px);
+            tex.Apply(true);
+            return tex;
+        }
+
         /// <summary>Tepsi rengi: oyunun turkuaz tepsisi (dokulu eski tepsinin ortalama tonu).</summary>
         public static readonly Color TrayColor = new Color(0.20f, 0.58f, 0.66f, 1f);
 
@@ -117,6 +169,8 @@ namespace KatKat.EditorTools
             var m = new Mesh { name = "stone_" + n + (crown ? "" : "_flat") };
             m.vertices = mb.V.Select(x => new Vector3(x.x, x.y / height, x.z)).ToArray();
             m.normals = mb.N.Select(x => new Vector3(x.x, x.y * height, x.z).normalized).ToArray();
+            // Kristal doku için üstten düzlemsel UV (yan yüzler kenar tonunu alır).
+            m.uv = mb.V.Select(x => new Vector2(x.x + 0.5f, x.z + 0.5f)).ToArray();
             m.subMeshCount = 2;
             m.SetTriangles(mb.T, 0);
             m.SetTriangles(mb.S, 1);

@@ -188,19 +188,35 @@ namespace KatKat.EditorTools
         private static Material[] SmartStoneMaterials(string n, KatKat.Board3D.BoardVisualSettings s)
         {
             // 2026-12-04 (kullanıcı: "Oyma simgelerin iç renkleri ile taşın rengi aynı olacak"): oyuk gövdeyle aynı renk.
-            var (body, _) = Board3DSmart.Colors(n);
-            Material Make(string name, Color col)
+            // 2026-12-04 (kullanıcı: "üst yüzeyine kristal taş görünümü"): renk dokuda (Board3DSmart.CrystalTexture), malzeme rengi beyaz;
+            // ışıma haritası aynı doku. Oyuk da aynı dokuyu alır (iç rengi gövdeyle aynı).
+            string texPath = ArtOut + "stone_" + n + "_kristal.png";
+            File.WriteAllBytes(texPath, Board3DSmart.CrystalTexture(n).EncodeToPNG());
+            AssetDatabase.ImportAsset(texPath, ImportAssetOptions.ForceUpdate);
+            if (AssetImporter.GetAtPath(texPath) is TextureImporter ti)
+            {
+                ti.sRGBTexture = true;
+                ti.wrapMode = TextureWrapMode.Clamp;
+                ti.mipmapEnabled = true;
+                ti.anisoLevel = 4;
+                ti.textureCompression = TextureImporterCompression.CompressedHQ;
+                ti.SaveAndReimport();
+            }
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
+            Material Make(string name)
             {
                 var m = new Material(Shader.Find("Standard")) { name = name, enableInstancing = true };
-                m.color = col;
+                m.color = Color.white;
+                m.SetTexture("_MainTex", tex);
                 m.SetFloat("_Glossiness", s.StoneSmoothness);
                 m.SetFloat("_Metallic", s.StoneMetallic);
                 m.EnableKeyword("_EMISSION");
-                m.SetColor("_EmissionColor", col * s.StoneEmission);
+                m.SetTexture("_EmissionMap", tex);
+                m.SetColor("_EmissionColor", Color.white * s.StoneEmission);
                 m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
                 return SaveAsset(m, ArtOut + name + ".mat");
             }
-            return new[] { Make("stone_" + n, body), Make("stone_" + n + "_simge", body) };
+            return new[] { Make("stone_" + n), Make("stone_" + n + "_simge") };
         }
 
         private static Material StoneMaterial(string n, KatKat.Board3D.BoardVisualSettings s)

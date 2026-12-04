@@ -21,7 +21,9 @@ namespace KatKat.Board3D
         public float BoardFloorOffset = 0f;
         /// <summary>Taşların dış kenarı ile tepsi iç duvarı arası.</summary>
         // 2026-12-04 (kullanıcı: "tepsinin köşelerine tam yanaşmasın en az 1 hücre boşluk olsun"): bir hücre adımından biraz fazla.
-        public float TrayPadding = 1.03f;
+        // 2026-12-04 ikinci tur (kullanıcı: "Ben taşları mutlaka büyük istiyorum. Kenar boşluk olmak zorunda değil, yada biraz boşluk
+        // vermen yeterli az"): çeyrek hücre.
+        public float TrayPadding = 0.25f;
         /// <summary>Tepsi kenarının (dudak) dünya genişliği; tepsi modeli bu kenarı verecek ölçekte büyütülür, iç taban esner.</summary>
         public float TrayRimWidth = 0.16f;
         /// <summary>
@@ -75,9 +77,11 @@ namespace KatKat.Board3D
         // (uzun gölge çukurlara düşer), güçlü gölge. 2026-12-04 ikinci tur: Gamma renk uzayında ortam + ana ışık toplamı açık renkleri beyaza
         // patlatıyordu (pastel, sönük); ortam kısıldı, ana ışık güçlü: doygun renk, keskin parlama (kullanıcı görseli).
         public float KeyLightIntensity = 1.2f;
-        public float FillLightIntensity = 0.22f;
+        // 2026-12-04 (kullanıcı: "taşların yan kısımlarında gölge var … alttaki taşların renkleri anlaşılmıyor"): kameradan gelen dolgu
+        // ışığı güçlü, gölge ve derinlik tonu hafif, metaliklik düşük (metalik yüzey yayınık ışığı yarıya indiriyordu).
+        public float FillLightIntensity = 0.45f;
         public Vector2 KeyLightAngles = new Vector2(66f, 150f); // sol arka üstten: gölge sağ öne kısa ve tok
-        [Range(0f, 1f)] public float ShadowStrength = 0.9f;
+        [Range(0f, 1f)] public float ShadowStrength = 0.6f;
         public Color AmbientSky = new Color(0.52f, 0.55f, 0.60f);
         public Color AmbientEquator = new Color(0.40f, 0.42f, 0.46f);
         public Color AmbientGround = new Color(0.22f, 0.22f, 0.25f);
@@ -89,7 +93,7 @@ namespace KatKat.Board3D
         /// varır. Az taşlı alanlar çukur gibi okunur (gerçek ortam örtmesine yakın, ucuz).
         /// </summary>
         // 2026-12-04 (kullanıcı: "renkleri sönük"): 0,66 → 0,84; derinliği artık gerçek gölge ve tepsi zemini taşır, renk soluklaşmaz.
-        [Range(0.4f, 1f)] public float DepthShadeBottom = 0.84f;
+        [Range(0.4f, 1f)] public float DepthShadeBottom = 0.95f;
         public int DepthShadeLayers = 4;
 
         [Header("Malzeme")]
@@ -97,9 +101,9 @@ namespace KatKat.Board3D
         // metalik (yansıma taşın renginde tonlanır), kendi renginde hafif ışıma (gölgede de doygun).
         // 2026-12-04 üçüncü tur (kullanıcı: "beyaz parlaklık olmasın. Her taş kendi renginde canlı ve parlak olacak"): yarı metalik; yansıma
         // ve parlama taşın kendi renginde tonlanır (metalik olmayan yüzeyde parlama beyazdır).
-        [Range(0f, 0.8f)] public float StoneMetallic = 0.5f;
+        [Range(0f, 0.8f)] public float StoneMetallic = 0.45f;
         [Range(0.7f, 0.98f)] public float StoneSmoothness = 0.86f;
-        [Range(0f, 0.6f)] public float StoneEmission = 0.12f;
+        [Range(0f, 0.6f)] public float StoneEmission = 0.18f;
 
         [Header("Fizik")]
         /// <summary>Üst taş çarpıştırıcılarının katmanı (dokunma ışını yalnız bu katmana).</summary>
