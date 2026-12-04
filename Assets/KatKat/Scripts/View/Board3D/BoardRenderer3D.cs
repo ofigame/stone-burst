@@ -184,6 +184,54 @@ namespace KatKat.Board3D
             return true;
         }
 
+        /// <summary>
+        /// 2026-12-04 uçan 3D taş katmanı: tahta kamerası dokuya çizer, uçan taşlar ise ekrana doğrudan çizen uçuş kamerasında
+        /// (Board3DBridge) bu katmanda; tahta alanının dışına, hedef simgesine kadar görünür.
+        /// </summary>
+        public const int FlyLayer = 29;
+        public Transform FlyRoot { get; private set; }
+
+        /// <summary>
+        /// Üst taşı hücreden ayırıp uçuşa verir (patlama animasyonu yok; taşı çağıran yürütür). Alttaki taş taç olur ve kısa seker.
+        /// Taş dünya konumunu korur, uçuş katmanına geçer, gölge almaz/vermez.
+        /// </summary>
+        public StoneView3D DetachForFlight(int row, int col)
+        {
+            int i = row * _cols + col;
+            if (i < 0 || i >= _cells.Length) return null;
+            var st = _cells[i];
+            if (st.Count == 0) return null;
+            var top = st[st.Count - 1];
+            st.RemoveAt(st.Count - 1);
+            top.SetTop(false, S.StoneLayer);
+            UpdateContact(i);
+            if (st.Count > 0)
+            {
+                var below = st[st.Count - 1];
+                below.SetTop(true, S.StoneLayer);
+                below.SetCrown(true);
+                _anims.Add(new Anim { Stone = below, T = 0f, Pop = false });
+            }
+            top.transform.SetParent(FlyRoot, true);
+            SetLayer(top.gameObject, FlyLayer);
+            var mr = top.Visual.GetComponent<MeshRenderer>();
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+            return top;
+        }
+
+        /// <summary>Uçuşu biten taşı havuza döndürür (katman, gölge ve ölçek geri).</summary>
+        public void ReleaseFlight(StoneView3D st)
+        {
+            if (st == null) return;
+            var mr = st.Visual.GetComponent<MeshRenderer>();
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            mr.receiveShadows = true;
+            SetLayer(st.gameObject, S.StoneLayer);
+            st.gameObject.SetActive(true);
+            Despawn(st);
+        }
+
         /// <summary>Hücreyi verilen katmanlarla yeniden kurar (animasyonsuz; oyunda katman eklenince ya da renk değişince).</summary>
         public void SetCell(int row, int col, IReadOnlyList<LayerColor> layers)
         {
@@ -407,6 +455,7 @@ namespace KatKat.Board3D
             EffectsRoot = Child("EffectsRoot");
             _poolRoot = Child("Pool");
             _poolRoot.gameObject.SetActive(false);
+            FlyRoot = Child("FlyRoot");
             var parent = transform.parent;
             var camGo = new GameObject("BoardCamera");
             camGo.transform.SetParent(parent, false);
@@ -709,7 +758,7 @@ namespace KatKat.Board3D
         private void ApplyLights()
         {
             var s = S;
-            _key.cullingMask = _fill.cullingMask = 1 << s.StoneLayer;
+            _key.cullingMask = _fill.cullingMask = (1 << s.StoneLayer) | (1 << FlyLayer);
             _key.intensity = s.KeyLightIntensity;
             _key.color = new Color(1f, 0.97f, 0.92f);
             _key.shadowResolution = s.ShadowQuality;

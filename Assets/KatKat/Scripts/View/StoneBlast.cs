@@ -52,6 +52,25 @@ namespace KatKat.View
         /// <summary>Kopya hedefe vardı: görev indeksi; dönüş true ise bu varış görevi tamamladı (güçlü efekt).</summary>
         public Func<int, bool> Arrived;
 
+        /// <summary>
+        /// 2026-12-04 (kullanıcı: "3d halinde 3d taşların meksika dalgası gibi oldukları yerden kalkıp 3d olarak hedefe gitmelerini
+        /// istiyorum"): gerçek 3D tahta açıkken patlayan taşın 3D modeli. Taş evresinde yerinden kalkar (dalga gecikmesi patlama
+        /// planından), uçuşta 2B yolun ekran konumunu 3D olarak izler. 2B taş yüzleri gizlenir; ışık, iz ve parçacıklar 3D taşın
+        /// ekran konumunda kalır. Null ise 2B sunum.
+        /// </summary>
+        public interface IStone3D
+        {
+            /// <summary>Yığının üst 3D taşını tahtadan ayırır; tutamak (null: 3D taş yok).</summary>
+            object Begin(StackView stack);
+            /// <summary>Kalkış: <paramref name="lift"/> 0 yerinde, 1 tepede; ölçek; görünürlük. Dönüş: taş üst yüz merkezinin 2B dünya konumu.</summary>
+            Vector3 Rise(object h, float lift, float scale, bool visible);
+            /// <summary>Uçuş: 2B dünya konumu (üst yüz merkezi), boy çarpanı (yerindeki taşa göre), ekran dönüşü, uçuş ilerlemesi 0–1.</summary>
+            void Fly(object h, Vector3 world2D, float scale, float rotZ, float u);
+            void End(object h);
+        }
+
+        public static IStone3D Stone3D;
+
         private BoardView _board;
         private readonly List<Burst> _bursts = new List<Burst>();
         private readonly List<Flight> _flights = new List<Flight>();
@@ -240,6 +259,7 @@ namespace KatKat.View
             public FlightPlan Plan;
             public Sprite FaceSprite;
             public SpriteRenderer Face, Bright, Glow, Rim;
+            public object H3;
         }
 
         /// <summary>
@@ -253,6 +273,7 @@ namespace KatKat.View
             b.Stack = stack;
             b.Pos = stack.transform.TransformPoint(stack.FaceCenterLocal(top));
             b.Color = stack.DetachTop(b);
+            b.H3 = Stone3D?.Begin(stack);
             Palette(b.Color, out b.Main, out b.Accent, out b.ExtraStars);
             b.Size = stack.Size * Mathf.Abs(stack.transform.lossyScale.x);
             b.Age = Mathf.Max(0f, a.LateMs);
@@ -349,8 +370,21 @@ namespace KatKat.View
             bright *= pale; glow *= pale;
             var p = b.Pos + off;
             p.z -= 0.01f;
-            Place(b.Face, p, b.Size, sx, sy, new Color(1f, 1f, 1f, alpha));
-            Place(b.Bright, p, b.Size, sx, sy, new Color(1f, 1f, 1f, Mathf.Clamp01(bright) * alpha));
+            if (b.H3 != null && Stone3D != null)
+            {
+                // 3D: taş yerinden kalkar (dalga), uçuşu olmayan taş tepede patlayıp küçülür; 2B yüz çizilmez.
+                float lift = BackOut(Mathf.Clamp01(a / Mathf.Max(1f, B)));
+                bool popped = a >= B;
+                var top = Stone3D.Rise(b.H3, Mathf.Max(lift, popped ? 1f : 0f), popped ? Mathf.Max(sx, sy) : 1f, alpha > 0.01f);
+                p = new Vector3(top.x, top.y, p.z);
+                Place(b.Face, p, b.Size, sx, sy, Color.clear);
+                Place(b.Bright, p, b.Size, sx, sy, Color.clear);
+            }
+            else
+            {
+                Place(b.Face, p, b.Size, sx, sy, new Color(1f, 1f, 1f, alpha));
+                Place(b.Bright, p, b.Size, sx, sy, new Color(1f, 1f, 1f, Mathf.Clamp01(bright) * alpha));
+            }
             var gc = Color.Lerp(b.Main, Color.white, 0.3f);
             float gs = Mathf.Max(sx, sy);
             Place(b.Glow, p, b.Size * 1.7f * gs, 1f, 1f, new Color(gc.r, gc.g, gc.b, glow * alpha));
@@ -373,6 +407,8 @@ namespace KatKat.View
             b.Popped = true;
             // Bomba: taş havada patlar; parçalar ve hedef uçuşu yükseldiği yerden başlar.
             if (b.Charge) b.Pos += new Vector3(0f, PeelSequence.LiftHeight * b.Size, 0f);
+            // 3D: parçalar ve uçuş kalkmış 3D taşın ekran konumundan.
+            if (b.H3 != null && Stone3D != null) { var t3 = Stone3D.Rise(b.H3, 1f, 1f, true); b.Pos = new Vector3(t3.x, t3.y, b.Pos.z); }
             if (b.Stack != null) b.Stack.ReleaseDetachedRim(b);
             var c = C;
             if (b.HasFlight) Launch(b);
@@ -457,6 +493,7 @@ namespace KatKat.View
             public Color Main, Accent;
             public int Goal;
             public bool Visible;
+            public object H3;
         }
 
         private void Launch(Burst b)
@@ -496,9 +533,12 @@ namespace KatKat.View
             f.Main = b.Main; f.Accent = b.Accent;
             f.Goal = plan.Goal;
             f.Visible = plan.Visible && _flights.Count < C.MaxConcurrent;
+            // 3D: taşın kendisi uçar (tutamak patlamadan uçuşa geçer); 2B kopya yok, hale kalır.
+            f.H3 = b.H3;
+            b.H3 = null;
             if (f.Visible)
             {
-                f.Sr = Take(b.FaceSprite, false, FlyOrder + 2);
+                if (f.H3 == null) f.Sr = Take(b.FaceSprite, false, FlyOrder + 2);
                 f.Halo = Take(FxKit.Glow, true, FlyOrder);
             }
             _flights.Add(f);
@@ -568,7 +608,20 @@ namespace KatKat.View
                 }
                 if (u >= 1f) return true;
             }
-            if (f.Sr != null)
+            if (f.H3 != null && Stone3D != null)
+            {
+                float fu = t < f.Hold ? 0f : Mathf.Clamp01((t - f.Hold) / f.Fly);
+                Stone3D.Fly(f.H3, pos, size / Mathf.Max(1e-4f, f.Size), rot, fu);
+                if (f.Halo != null)
+                {
+                    var hp = pos; hp.z -= 0.03f;
+                    var hc3 = Color.Lerp(f.Main, Color.white, 0.35f);
+                    f.Halo.transform.position = hp;
+                    Size(f.Halo, size * 2.4f);
+                    f.Halo.color = new Color(hc3.r, hc3.g, hc3.b, 0.7f * alpha);
+                }
+            }
+            else if (f.Sr != null)
             {
                 var p = pos; p.z -= 0.03f;
                 f.Sr.transform.position = p;
@@ -652,6 +705,7 @@ namespace KatKat.View
             if (!b.Popped) Pop(b);
             if (b.Stack != null) b.Stack.ReleaseDetachedRim(b);
             Give(ref b.Face, false); Give(ref b.Bright, true); Give(ref b.Glow, true); Give(ref b.Rim, true);
+            if (b.H3 != null) { Stone3D?.End(b.H3); b.H3 = null; }
             b.Stack = null;
             _burstPool.Push(b);
         }
@@ -660,6 +714,7 @@ namespace KatKat.View
         {
             Give(ref f.Sr, false);
             Give(ref f.Halo, true);
+            if (f.H3 != null) { Stone3D?.End(f.H3); f.H3 = null; }
             _flightPool.Push(f);
         }
 
@@ -675,6 +730,7 @@ namespace KatKat.View
                 if (b.Stack != null) b.Stack.ReleaseDetachedRim(b);
                 b.Popped = true; // iptalde parçacık yok
                 Give(ref b.Face, false); Give(ref b.Bright, true); Give(ref b.Glow, true); Give(ref b.Rim, true);
+                if (b.H3 != null) { Stone3D?.End(b.H3); b.H3 = null; }
                 b.Stack = null;
                 _burstPool.Push(b);
             }
@@ -692,5 +748,12 @@ namespace KatKat.View
         }
 
         private static float EaseOutCubic(float x) { x = 1f - Mathf.Clamp01(x); return 1f - x * x * x; }
+
+        private static float BackOut(float x)
+        {
+            const float c1 = 1.70158f, c3 = c1 + 1f;
+            float y = Mathf.Clamp01(x) - 1f;
+            return 1f + c3 * y * y * y + c1 * y * y;
+        }
     }
 }

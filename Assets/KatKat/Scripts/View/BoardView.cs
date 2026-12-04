@@ -974,7 +974,7 @@ namespace KatKat.View
                 bool blast = BlastOn;
                 var bcfg = BoosterFxConfig.Current.Blast;
                 // Bombada patlama yüklenmenin sonunda: launch + ChargeMs = start + BreakAt.
-                float burstAt = charged ? PeelSequence.BreakAt : special ? bcfg.SpecialBurstAtMs : bcfg.BurstAtMs;
+                float burstAt = charged ? PeelSequence.BreakAt : special ? bcfg.SpecialBurstAtMs : bcfg.BurstAtMs + Rise3DMs;
                 var bplan = blast ? PlanBlast(result, w, special, start, goalTarget) : null;
                 if (bplan != null && bcfg.OldStreamSound) _streamTotal += bplan.Flights.Count;
                 At(start, () => onWaveStart?.Invoke(w));
@@ -1528,7 +1528,7 @@ namespace KatKat.View
             {
                 var cp = w.Cells[i];
                 int dx = cp.X - ox, dy = cp.Y - oy;
-                p.Delay[i] = special ? SpecialDelay(w, cp.X, cp.Y) : (Mathf.Abs(dx) + Mathf.Abs(dy)) * step;
+                p.Delay[i] = special ? SpecialDelay(w, cp.X, cp.Y) : (Mathf.Abs(dx) + Mathf.Abs(dy)) * step * Wave3DK;
                 Vector3 dir = right * dx + down * dy;
                 if (rocket)
                 {
@@ -1549,7 +1549,7 @@ namespace KatKat.View
             int copies = 0;
             foreach (var q in left) copies += q.Count;
             float stagger = Mathf.Clamp(c.StaggerTotalMs / Mathf.Max(1, copies), c.StaggerMinMs, c.StaggerMaxMs);
-            float burstAt = special ? c.SpecialBurstAtMs : c.BurstAtMs;
+            float burstAt = special ? c.SpecialBurstAtMs : c.BurstAtMs + Rise3DMs;
             float prevLaunch = -1e6f;
             float far = Mathf.Max(1f, c.FlightFarCells) * WorldPitch;
             foreach (int i in order)
@@ -1576,6 +1576,14 @@ namespace KatKat.View
             }
             return p;
         }
+
+        /// <summary>
+        /// 2026-12-04 (kullanıcı: "3d taşların meksika dalgası gibi oldukları yerden kalkıp 3d olarak hedefe gitmelerini istiyorum"):
+        /// gerçek 3D tahtada dokunuş dalgası iki kat yavaş halkalarla yayılır ve taş patlamadan önce yerinden kalkacak süre kazanır.
+        /// Varış zamanları plandan hesaplandığı için HUD sayacı aynı çizelgede kalır.
+        /// </summary>
+        private static float Wave3DK => KatKat.Board3D.Board3DBridge.IsOn ? 2f : 1f;
+        private static float Rise3DMs => KatKat.Board3D.Board3DBridge.IsOn ? 110f : 0f;
 
         /// <summary>Yeni roket sunumu: tek, çift ya da birleşen roket (eski çapraz ikili ve gökkuşağı birleşimleri hariç).</summary>
         private static bool NewRocket(PeelWave w) => w.Fired.IsRocket() && w.ComboWith == SpecialKind.None;

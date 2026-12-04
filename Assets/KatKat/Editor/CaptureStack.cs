@@ -50,6 +50,20 @@ namespace KatKat.EditorTools
                     Shot($"{k + 1:00}_b_orta", gc => Play(gc, k, 0.45f));
                     Shot($"{k + 1:00}_c_sona_dogru", gc => Play(gc, k, 0.85f));
                 }
+                // 2026-12-04 uçan 3D taş kare dizisi: KATKAT_STACKFLY=bölüm no; çözümün ortasındaki hamle 70 ms aralıklarla.
+                string fly = System.Environment.GetEnvironmentVariable("KATKAT_STACKFLY");
+                if (!string.IsNullOrEmpty(fly) && int.TryParse(fly, out int fl))
+                {
+                    int k = fl - 1;
+                    GameCapture.FramesPublic($"stack/{fl:00}_ucus", 1080, 1920, gc =>
+                    {
+                        GameController.ToursOverride = false;
+                        Play(gc, k, 0.45f);
+                        var sol = gc.CurrentLevel.Solution;
+                        gc.PlayStep(sol[UnityEngine.Mathf.FloorToInt(sol.Count * 0.45f)]);
+                        GameController.ToursOverride = null;
+                    }, 22, (gc, f) => { if (f > 0) gc.Board.Advance(70f); });
+                }
                 Vr1Proto.Override = null;
                 EditorApplication.Exit(0);
             }

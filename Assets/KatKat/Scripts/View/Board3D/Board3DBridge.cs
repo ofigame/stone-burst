@@ -17,7 +17,7 @@ namespace KatKat.Board3D
     /// 3D ışınla, yalnız üst taşa. Her karede 2B yığın katmanları 3D'ye aynalanır: üstten eksilen katman 3D'de patlar (alttaki yerinde
     /// kalır), başka değişiklikte hücre yeniden kurulur.</para>
     /// </summary>
-    public sealed class Board3DBridge : MonoBehaviour
+    public sealed class Board3DBridge : MonoBehaviour, StoneBlast.IStone3D
     {
         private static Board3DBridge _instance;
         public static bool IsOn => _instance != null && _instance._on;
@@ -88,6 +88,7 @@ namespace KatKat.Board3D
             board.PickOverride = Pick;
             board.BeforeLayout -= OnBeforeLayout; board.BeforeLayout += OnBeforeLayout;
             board.LaidOut -= OnLaidOut; board.LaidOut += OnLaidOut;
+            StoneBlast.Stone3D = this;
             _rect = default;
         }
 
@@ -95,6 +96,9 @@ namespace KatKat.Board3D
         {
             if (!_on) return;
             _on = false;
+            if (ReferenceEquals(StoneBlast.Stone3D, this)) StoneBlast.Stone3D = null;
+            foreach (var f in new List<Fly3D>(_flying)) End(f);
+            if (_flyCam != null) _flyCam.enabled = false;
             Unhook();
             if (_renderer != null && _renderer.BoardCamera != null) _renderer.BoardCamera.enabled = false;
             if (_quad != null) _quad.gameObject.SetActive(false);
@@ -155,6 +159,8 @@ namespace KatKat.Board3D
             var q0 = t.InverseTransformPoint(_mainCam.ScreenToWorldPoint(new Vector3(x0, y0, p0.z)));
             var q1 = t.InverseTransformPoint(_mainCam.ScreenToWorldPoint(new Vector3(x0 + w, y0 + h, p0.z)));
             var rect = Rect.MinMaxRect(q0.x, q0.y, q1.x, q1.y);
+            _pix = new Rect(x0, y0, w, h);
+            _screenZ = p0.z;
             if (!force && rect == _rect && px == _px && _rt != null) return;
             _rect = rect;
             _px = px;
@@ -247,6 +253,11 @@ namespace KatKat.Board3D
             _renderer.BoardCamera.enabled = visible;
             if (!visible) return;
             if (_area.width > 0f) Refit(false); // ekran boyu değiştiyse doku yeni piksel boyunda
+            if (_flyCam != null)
+            {
+                _flyCam.enabled = _flying.Count > 0;
+                if (_flyCam.enabled) SyncFlyCam();
+            }
             int w = _board.Width, h = _board.Height;
             if (w != _renderer.Columns || h != _renderer.Rows) return;
             for (int y = 0; y < h; y++)
@@ -275,6 +286,147 @@ namespace KatKat.Board3D
             _renderer.SetCell(row, col, _tmp);
         }
 
+        // ---- Uçan 3D taşlar ------------------------------------------------------------------------------------------
+
+        /// <summary>Doku dörtgeninin ekran pikseli (sol alt köşe, boyut) ve tahta düzleminin ana kamera derinliği.</summary>
+        private Rect _pix;
+        private float _screenZ;
+        private Camera _flyCam;
+        private readonly List<Fly3D> _flying = new List<Fly3D>();
+
+        private sealed class Fly3D
+        {
+            public StoneView3D Stone;
+            public Vector3 Rest;
+            public float D0, TopH, Sign;
+        }
+
+        /// <summary>Kalkış yüksekliği (dünya; taş kalınlığının ~1,5 katı): komşuların üstüne çıkar.</summary>
+        private const float LiftH = 0.62f;
+
+        object StoneBlast.IStone3D.Begin(StackView stack) => Begin3D(stack);
+
+        private object Begin3D(StackView stack)
+        {
+            if (!_on || _renderer == null || _board == null || _rt == null) return null;
+            int w = _board.Width, h = _board.Height;
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    if (_board.StackAt(x, y) != stack) continue;
+                    var st = _renderer.DetachForFlight(y, x);
+                    if (st == null) return null;
+                    var cam = _renderer.BoardCamera.transform;
+                    var f = new Fly3D { Stone = st, Rest = st.transform.position, Sign = ((x + y) & 1) == 0 ? 1f : -1f };
+                    f.TopH = _renderer.Settings.StoneHeight * Mathf.Abs(st.transform.lossyScale.y);
+                    f.D0 = Mathf.Max(0.5f, Vector3.Dot(f.Rest + Vector3.up * f.TopH - cam.position, cam.forward));
+                    _flying.Add(f);
+                    EnsureFlyCam();
+                    return f;
+                }
+            return null;
+        }
+
+        /// <summary>
+        /// Kalkış: yerinden dikey yükselir (geri yaylanan yumuşama), yükselirken öne hafif eğilip doğrulur (dalga hissi). Uçuşu
+        /// olmayan taş tepede ölçekle büyüyüp küçülür.
+        /// </summary>
+        public Vector3 Rise(object h, float lift, float scale, bool visible)
+        {
+            if (!(h is Fly3D f) || f.Stone == null) return Vector3.zero;
+            var t = f.Stone.transform;
+            f.Stone.gameObject.SetActive(visible);
+            float k = Mathf.Max(0.01f, scale);
+            var rot = Quaternion.AngleAxis(-14f * Mathf.Sin(Mathf.Clamp01(lift) * Mathf.PI), Vector3.right);
+            var pos = f.Rest + Vector3.up * (LiftH * lift);
+            t.SetPositionAndRotation(pos, rot);
+            t.localScale = Vector3.one * k;
+            return To2D(pos + rot * (Vector3.up * f.TopH * k));
+        }
+
+        /// <summary>
+        /// Uçuş: 2B yolun ekran noktası 3D'de aynı ekran noktasına, kameraya biraz yaklaşan derinlikte; boy 2B yoldaki boya eşit
+        /// görünür (derinlikle düzeltilmiş ölçek). Yolda kendi ekseninde yarım tur döner ve öne eğilir (3D olduğu okunur).
+        /// </summary>
+        public void Fly(object h, Vector3 world2D, float scale, float rotZ, float u)
+        {
+            if (!(h is Fly3D f) || f.Stone == null || _renderer == null) return;
+            var cam = _renderer.BoardCamera;
+            var sp = _mainCam.WorldToScreenPoint(world2D);
+            var vp = new Vector3((sp.x - _pix.x) / Mathf.Max(1f, _pix.width), (sp.y - _pix.y) / Mathf.Max(1f, _pix.height), 0f);
+            var ray = cam.ViewportPointToRay(vp);
+            var fwd = cam.transform.forward;
+            float bump = Mathf.Sin(Mathf.Clamp01(u) * Mathf.PI);
+            float d = f.D0 * (1f - 0.22f * bump);
+            float along = d / Mathf.Max(0.05f, Vector3.Dot(ray.direction, fwd));
+            var top = ray.origin + ray.direction * along;
+            float k = Mathf.Max(0.01f, scale) * (d / f.D0);
+            var rot = Quaternion.AngleAxis(-rotZ, fwd)
+                      * Quaternion.AngleAxis(f.Sign * 180f * u * u, Vector3.up)
+                      * Quaternion.AngleAxis(-24f * bump, Vector3.right);
+            var t = f.Stone.transform;
+            f.Stone.gameObject.SetActive(true);
+            t.SetPositionAndRotation(top - rot * (Vector3.up * f.TopH * k), rot);
+            t.localScale = Vector3.one * k;
+        }
+
+        void StoneBlast.IStone3D.End(object h) => End(h as Fly3D);
+
+        private void End(Fly3D f)
+        {
+            if (f == null) return;
+            _flying.Remove(f);
+            if (f.Stone != null && _renderer != null) _renderer.ReleaseFlight(f.Stone);
+            f.Stone = null;
+        }
+
+        /// <summary>3D dünya noktası → ana kameranın 2B dünya noktası (tahta düzleminde).</summary>
+        private Vector3 To2D(Vector3 world)
+        {
+            var v = _renderer.BoardCamera.WorldToViewportPoint(world);
+            var s = new Vector3(_pix.x + v.x * _pix.width, _pix.y + v.y * _pix.height, _screenZ);
+            var p = _mainCam.ScreenToWorldPoint(s);
+            p.z = _board.transform.position.z;
+            return p;
+        }
+
+        /// <summary>
+        /// Uçuş kamerası: tahta kamerasıyla aynı konum ve izdüşüm, ama ekranın tamamına çizer (dokunun ekran dörtgeni, tam ekran
+        /// NDC'sine ölçeklenir); yalnız uçan taş katmanı, derinlik temizlenir, ana sahnenin üstünde.
+        /// </summary>
+        private void EnsureFlyCam()
+        {
+            if (_flyCam == null)
+            {
+                var go = new GameObject("Board3DFlyCamera");
+                go.transform.SetParent(transform, false);
+                _flyCam = go.AddComponent<Camera>();
+                _flyCam.clearFlags = CameraClearFlags.Depth;
+                _flyCam.cullingMask = 1 << BoardRenderer3D.FlyLayer;
+                _flyCam.allowMSAA = true;
+                _flyCam.allowHDR = false;
+            }
+            _flyCam.enabled = true;
+            SyncFlyCam();
+        }
+
+        private void SyncFlyCam()
+        {
+            if (_flyCam == null || _mainCam == null || _renderer == null) return;
+            var bc = _renderer.BoardCamera;
+            _flyCam.depth = _mainCam.depth + 1f;
+            _flyCam.targetTexture = _mainCam.targetTexture; // oyunda ekran; yakalamada ana kameranın dokusu
+            _flyCam.pixelRect = _mainCam.pixelRect;
+            _flyCam.nearClipPlane = bc.nearClipPlane;
+            _flyCam.farClipPlane = bc.farClipPlane;
+            _flyCam.transform.SetPositionAndRotation(bc.transform.position, bc.transform.rotation);
+            float W = Mathf.Max(1f, _mainCam.pixelWidth), H = Mathf.Max(1f, _mainCam.pixelHeight);
+            var sm = Matrix4x4.identity;
+            sm.m00 = _pix.width / W; sm.m03 = (2f * (_pix.x - _mainCam.pixelRect.x) + _pix.width) / W - 1f;
+            sm.m11 = _pix.height / H; sm.m13 = (2f * (_pix.y - _mainCam.pixelRect.y) + _pix.height) / H - 1f;
+            _flyCam.projectionMatrix = sm * bc.projectionMatrix;
+        }
+
         /// <summary>Test: animasyonları bitir ve aynala.</summary>
         public void SettleForTest()
         {
@@ -289,6 +441,22 @@ namespace KatKat.Board3D
         }
 
         private static void Kill(Object o) { if (Application.isPlaying) Destroy(o); else DestroyImmediate(o); }
+
+        /// <summary>Yakalama: ana kamera çizildikten sonra uçan taşlar (oynatma dışında kamera kendiliğinden çizmez).</summary>
+        public static void RenderFlyForCapture()
+        {
+            if (!IsOn || _instance._flyCam == null || _instance._flying.Count == 0) return;
+            _instance.SyncFlyCam();
+            _instance._flyCam.Render();
+        }
+
+        /// <summary>Kare yakalama: aynala ve tahta kamerasını çiz (animasyonlar bitirilmez).</summary>
+        public static void RenderLiveForCapture()
+        {
+            if (!IsOn) return;
+            _instance.LateUpdate();
+            if (_instance._rt != null) _instance._renderer.BoardCamera.Render();
+        }
 
         /// <summary>Yakalama (düzenleyici, oynatma dışı): aynala, animasyonları bitir, tahta kamerasını hemen çiz.</summary>
         public static void RenderForCapture()

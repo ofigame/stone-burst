@@ -848,8 +848,10 @@ namespace KatKat.EditorTools
             for (int f = 0; f < Math.Max(1, frames); f++)
             {
                 if (frames > 0) step?.Invoke(gc, f);
-                KatKat.Board3D.Board3DBridge.RenderForCapture(); // 2026-12-04 gerçek 3D tahta dokusu (oynatma dışında kendiliğinden çizilmez)
+                // 2026-12-04 gerçek 3D tahta dokusu (oynatma dışında kendiliğinden çizilmez); kare dizisinde animasyon sürer.
+                if (frames > 0) KatKat.Board3D.Board3DBridge.RenderLiveForCapture(); else KatKat.Board3D.Board3DBridge.RenderForCapture();
                 cam.Render();
+                KatKat.Board3D.Board3DBridge.RenderFlyForCapture(); // uçan 3D taşlar ana görüntünün üstüne
                 var prev = RenderTexture.active;
                 RenderTexture.active = rt;
                 tex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
