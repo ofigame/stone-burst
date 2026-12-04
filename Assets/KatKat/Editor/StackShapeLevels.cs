@@ -79,28 +79,31 @@ namespace KatKat.EditorTools
         /// 2026-12-04 gerçek 3D tahta test bölümleri (kullanıcı: "oyuna bağla. Ama 10 test bölümü oluştur. ana bölümlere dokunma"): en çok
         /// 4 katman (taş modeli), yükseklik farkı belirgin (çukur/tepe derinliği okunsun); yıldız ve su yok. Resources/Test3D/test3d_NN.
         /// </summary>
+        // 2026-12-04 (kullanıcı: "Tahta hep aynı şekilde kalsın. Taş dizilimlerini şöyle yap; kalp, artı, köprü, elmas. Diğerlerine de
+        // sen karar ver. ... piramit model, ortaya doğru yükselen. Kenarların katı daha az"): hepsi 7x7 tahta (tepsi her bölümde aynı),
+        // şekil içinde ortaya doğru 4 kata yükselen piramit, şeklin kenarları 1 kat.
         private static List<Spec> Specs3D() => new List<Spec>
         {
-            new Spec { Key = "plateau", Tier = 0, Seed = 1101, Rows = new[] {
-                "122221", "233332", "234432", "234432", "233332", "122221", "111111" } },
-            new Spec { Key = "ring", Tier = 0, Seed = 1202, Rows = new[] {
-                "1222221", "2333332", "23...32", "23...32", "23...32", "2333332", "1222221" } },
-            new Spec { Key = "terraces", Tier = 0, Seed = 1303, Rows = new[] {
-                "444444", "333333", "333333", "222222", "222222", "111111", "111111" } },
-            new Spec { Key = "twin_peaks", Tier = 1, Seed = 1404, Rows = new[] {
-                "1211121", "2321232", "3431343", "2321232", "1211121", "1111111", "1111111" } },
-            new Spec { Key = "bridge", Tier = 1, Seed = 1505, Rows = new[] {
-                "33...33", "34...43", "3422243", "3422243", "34...43", "33...33", "11...11" } },
-            new Spec { Key = "arrow", Tier = 1, Seed = 1606, Rows = new[] {
-                "...4...", "..343..", ".32423.", "3211123", "..212..", "..212..", "..212..", "..111.." } },
-            new Spec { Key = "wave", Tier = 1, Seed = 1707, Rows = new[] {
-                "1234432", "2344321", "3443211", "4432112", "4321123", "3211234", "2112344" } },
-            new Spec { Key = "towers", Tier = 1, Seed = 1808, Rows = new[] {
-                "441.144", "432.234", "1111111", "1.343.1", "1111111", "432.234", "441.144" } },
-            new Spec { Key = "canyon", Tier = 2, Seed = 1909, Colors = 4, Rows = new[] {
-                "4441444", "4431344", "4321234", "4321234", "4321234", "4431344", "4441444", "3333333" } },
+            new Spec { Key = "heart", Tier = 0, Seed = 1101, Rows = new[] {
+                ".11.11.", "1222221", "1233321", "1234321", ".12321.", "..121..", "...1..." } },
+            new Spec { Key = "plus", Tier = 0, Seed = 1202, Rows = new[] {
+                "..111..", "..121..", "1123211", "1234321", "1123211", "..121..", "..111.." } },
+            new Spec { Key = "bridge", Tier = 1, Seed = 1303, Rows = new[] {
+                "1122211", "1234321", "1223221", "12...21", "12...21", "12...21", "11...11" } },
+            new Spec { Key = "diamond", Tier = 0, Seed = 1404, Rows = new[] {
+                "...1...", "..121..", ".12321.", "1234321", ".12321.", "..121..", "...1..." } },
+            new Spec { Key = "star", Tier = 1, Seed = 1505, Rows = new[] {
+                "...1...", "..121..", "1123211", ".13431.", ".12321.", ".12.21.", "11...11" } },
+            new Spec { Key = "house", Tier = 1, Seed = 1606, Rows = new[] {
+                "...1...", "..121..", ".12321.", "1234321", "1234321", "1233321", "1122211" } },
+            new Spec { Key = "arrow", Tier = 1, Seed = 1707, Rows = new[] {
+                "...1...", "..121..", ".12321.", "1234321", "..131..", "..121..", "..111.." } },
+            new Spec { Key = "butterfly", Tier = 1, Seed = 1808, Rows = new[] {
+                "11...11", "121.121", "1233321", ".13431.", "1233321", "121.121", "11...11" } },
+            new Spec { Key = "flower", Tier = 2, Seed = 1909, Colors = 4, Rows = new[] {
+                ".11.11.", "1221221", ".12321.", "1234321", ".12321.", "1221221", ".11.11." } },
             new Spec { Key = "crown", Tier = 2, Seed = 2010, Colors = 4, Rows = new[] {
-                "4.4.4.4", "4343434", "3333333", "3222223", "3211123", "3222223", "3333333" } },
+                "1.1.1.1", "1121211", "1232321", "1234321", "1233321", "1222221", "1111111" } },
         };
 
         [MenuItem("KatKat/Katmanlı yapı test bölümlerini üret")]
