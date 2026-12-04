@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using KatKat.Core;
 using KatKat.Levels;
 using KatKat.Save;
@@ -390,7 +390,8 @@ namespace KatKat.Game
             // Kullanıcı 2026-11-15: "arkaplan blurlu olsun" → VR2 dokusu da bulanık (BlurredBackdrop: 1/4 boyut, iki geçiş;
             // tema başına bir kez üretilir). Bulanıklaştırma başarısızsa keskin doku kalır.
             if (Vr2.Ready) { var vbg = Vr2.Background(vr2); background = (Vr2.BlurBackground ? BlurredBackdrop.For(vbg) : null) ?? vbg ?? background; }
-            _backdrop.SetSprite(background ?? PremiumArt.Background(index));
+            if (Line3DActive) _backdrop.SetPlainRoom();
+            else _backdrop.SetSprite(background ?? PremiumArt.Background(index));
             _backdrop.Fit(_cam);
             // 2026-11-18: arka plan görselinin parlak noktalarında ara ara ışıltı, yavaş tozlar, şelalede akan su (keskin VR2
             // dokusunda; azaltılmış harekette yok).
@@ -522,6 +523,7 @@ namespace KatKat.Game
             // Öğretici bilgi adımı: ekranın herhangi bir yerine dokunuş (arayüz düğmeleri dahil) adımı geçer.
             if (_tourOn && _tourInfoShowing && !_hud.PanelOpen && !_menu.IsOpen) { TourConsumesPress(); return; }
             if (TrayAimTick()) return; // 2026-11-26 tepsi sürüklemesi / seçili yuvayla nişan
+            if (LineDragTick()) return;
             if (SpecialDragTick()) return;
             if (!TryGetPress(out var screenPos)) return;
             // Bitiş kutlaması dokununca atlanır (tekrar oynarken bekletmesin).
@@ -537,6 +539,7 @@ namespace KatKat.Game
             if (!_board.TryCellAt(world, out int x, out int y)) return;
             // 2026-11-26: seçili tepsi yuvasıyla basış önizler, bırakınca kullanır (TrayAimTick).
             if (_traySlot >= 0 && TourAllowsCell(x, y) && BeginTrayAim(x, y)) return;
+            if (BeginLineDrag(screenPos, x, y)) return;
             if (BeginSpecialDrag(screenPos, x, y)) return; // 2026-11-26: özel taş: bırakınca dokunuş, sürükleyince komşuya
             // v12 deneme: dokunuş bırakınca; basılı tutunca katman görünümü.
             if (TrialHandlePress(screenPos, x, y)) return;
@@ -656,7 +659,7 @@ namespace KatKat.Game
         {
             if (step.Type == "tap") { OnCellPressed(step.X, step.Y); return; }
             if (step.Type == "rotate") { OnRotorPressed(step.X, step.Y); return; }
-            if (step.Type == "swap") { var sc = LevelLoader.ToCommand(step); OnSpecialDrag(sc.X, sc.Y, sc.Row); return; } // 2026-11-26 özel taş sürüklemesi
+            if (step.Type == "swap") { var sc = LevelLoader.ToCommand(step); if (Line3DActive) OnSwap(sc.X, sc.Y, sc.Row); else OnSpecialDrag(sc.X, sc.Y, sc.Row); return; } // 2026-11-26 özel taş sürüklemesi
             if (step.Type == "paint") { var cmd = LevelLoader.ToCommand(step); _paintMode = true; _paintCell = new Coord(cmd.X, cmd.Y); OnPaintColor(cmd.Color); return; }
             if (step.Type == "use") { _traySlot = -1; OnTraySlot(step.Row); OnCellPressed(step.X, step.Y); return; }
             if (step.Type == "send") { if (WaterLevel && WaterCap > 0) { SendWaterBucket(); return; } _hud.BucketFinishForTest(); SendBucket(); return; } // torba ya da su kovası: gösterim beklenmeden gönder
@@ -761,12 +764,14 @@ namespace KatKat.Game
                     // 2026-11-18: tepsinin arkasından patlayan taş renginde ışıltılar — dokunulan grubun boyutuna göre
                     // (3–4 az, 5 daha çok + ateş kıvılcımı, 6+ en çok + alevler); büyük özel taş hamlesi de 6+ gibi.
                     bool moment = !_chainSounded && BigMove.IsMomentWave(r, wave);
-                    if (wave.Kind == WaveKind.Tap && wave.Index == 0)
+                    if (Line3DActive && wave.Kind == WaveKind.Tap && wave.Index > 0)
+                        _hud.ShowPraise(Loc.T("combo.fired"), Mathf.Min(wave.Index + 1, 3));
+                    if (!Line3DActive && wave.Kind == WaveKind.Tap && wave.Index == 0)
                     {
                         int n = r.TappedGroup.Count;
                         _board.TrayBurst(wave, n >= 6 ? 3 : n >= 5 ? 2 : n >= 2 ? 1 : 0, n); // 2026-11-20: ikili grupta da ("daha fazla olsun")
                     }
-                    else if (moment) _board.TrayBurst(wave, 3, Mathf.Min(12, wave.Cells.Count));
+                    else if (!Line3DActive && moment) _board.TrayBurst(wave, 3, Mathf.Min(12, wave.Cells.Count));
                     // 2026-11-22: dalga başında ayrıca patlama/övgü sesi yok (eski "combo-blast" kalktı); taş sesi dokunuşta bir kez,
                     // varışta taş sayısınca. V17 yoksa eski davranış.
                     if (moment) _chainSounded = true;

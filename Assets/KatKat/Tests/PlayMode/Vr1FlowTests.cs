@@ -87,7 +87,7 @@ namespace KatKat.Tests
         [UnityTest]
         public IEnumerator TestList_StackLevels_ThickView_MainUntouched()
         {
-            Assert.AreEqual(30, GameController.PilotCount);
+            Assert.AreEqual(31, GameController.PilotCount);
             Vr1Proto.Override = false;
             _gc.ShowLevels();
             yield return null;

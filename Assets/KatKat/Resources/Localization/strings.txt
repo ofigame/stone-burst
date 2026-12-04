@@ -602,6 +602,9 @@ board3d.title.saddle	Geçit	Pass	Paso	الممر	Pass	Valico	Col	峠	고개
 board3d.title.lantern	Fener	Lantern	Farol	الفانوس	Laterne	Lanterna	Lanterne	ランタン	등불
 board3d.title.terraces	Teraslar	Terraces	Terrazas	المصاطب	Terrassen	Terrazze	Terrasses	段々台	계단식 단
 board3d.title.hourglass	Kum Saati	Hourglass	Reloj de arena	الساعة الرملية	Sanduhr	Clessidra	Sablier	砂時計	모래시계
+trial.type.line3d	3D Eşleştirme	3D Match	Combina 3D	مطابقة ثلاثية الأبعاد	3D-Match	Abbinamento 3D	Match 3D	3Dマッチ	3D 매치
+trial.intro.line3d	Açık taşları komşu hücreye sürükle ve aynı renkten üç taşı sırala.	Drag exposed stones to line up three of the same color.	Arrastra piedras para alinear tres del mismo color.	اسحب الأحجار لصف ثلاثة من اللون نفسه.	Ziehe offene Steine in eine Reihe mit drei gleichen Farben.	Trascina le pietre per allinearne tre dello stesso colore.	Fais glisser les pierres pour en aligner trois de même couleur.	石を移動して同じ色を3つ並べよう。	돌을 끌어 같은 색 3개를 줄에 맞추세요.
+board3d.title.terrace_match	Kristal Teras	Crystal Terrace	Terraza de cristal	شرفة البلور	Kristallterrasse	Terrazza di cristallo	Terrasse de cristal	クリスタルテラス	수정 테라스
 board3d.title.heart	Kalp	Heart	Corazón	القلب	Herz	Cuore	Cœur	ハート	하트
 board3d.title.plus	Artı	Plus	Más	علامة الزائد	Plus	Più	Plus	プラス	플러스
 board3d.title.bridge	Köprü	Bridge	Puente	الجسر	Brücke	Ponte	Pont	はし	다리

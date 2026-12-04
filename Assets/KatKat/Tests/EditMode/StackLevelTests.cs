@@ -44,6 +44,74 @@ namespace KatKat.Tests
         }
 
         [Test]
+        public void TerraceMatch_RequiresDrag_AndSolutionCascades()
+        {
+            string path = Path.Combine(Application.dataPath, "KatKat/Resources/Test3D/top_line.json");
+            var level = LevelParser.Parse(File.ReadAllText(path), "top_line");
+            var state = LevelLoader.ToState(level);
+            Assert.IsTrue(state.MatchTopLines);
+            Assert.IsTrue(RulesEngine.HasLegalMove(state));
+            Assert.AreNotEqual(RejectReason.None, RulesEngine.Validate(state, Command.Tap(1, 8), out _));
+            for (int y = 0; y < state.Board.Height; y++)
+                for (int x = 0; x < state.Board.Width; x++)
+                {
+                    var color = state.Board[x, y].Top;
+                    if (x + 2 < state.Board.Width)
+                        Assert.IsFalse(state.Board[x + 1, y].Top == color && state.Board[x + 2, y].Top == color);
+                    if (y + 2 < state.Board.Height)
+                        Assert.IsFalse(state.Board[x, y + 1].Top == color && state.Board[x, y + 2].Top == color);
+                }
+            bool cascade = false;
+            foreach (var step in level.Solution)
+            {
+                var result = RulesEngine.TryApply(state, LevelLoader.ToCommand(step));
+                Assert.IsTrue(result.Accepted, result.Reason.ToString());
+                cascade |= result.Waves.Count > 1;
+            }
+            Assert.IsTrue(cascade);
+            Assert.AreEqual(GameStatus.Won, state.Status);
+        }
+
+        [TestCase(4, SpecialKind.RocketRow)]
+        [TestCase(5, SpecialKind.RocketRow2)]
+        [TestCase(6, SpecialKind.Rainbow)]
+        public void TerraceMatch_CreatesPowerAtDropCell(int length, SpecialKind power)
+        {
+            var board = new BoardState(6, 6);
+            void Add(int x, int y, LayerColor color)
+            {
+                board[x, y].Active = true;
+                board[x, y].Layers.Add(color);
+            }
+            for (int x = 0; x < (length == 6 ? 4 : length); x++)
+                Add(x, 2, x == 2 ? LayerColor.Blue : LayerColor.Coral);
+            Add(2, 1, LayerColor.Coral);
+            if (length == 6)
+            {
+                Add(2, 3, LayerColor.Coral);
+                Add(2, 4, LayerColor.Coral);
+            }
+            var state = new LevelState { Board = board, MovesLeft = 8, MatchTopLines = true, SpecialsEnabled = true };
+            state.Goals.Add(new GoalState { Type = GoalType.CollectColor, Color = LayerColor.Navy, Amount = 20 });
+            var swap = RulesEngine.TryApply(state, Command.Swap(2, 1, 1));
+            Assert.IsTrue(swap.Accepted, swap.Reason.ToString());
+            Assert.AreEqual(power, board[2, 2].Special);
+            Assert.IsEmpty(state.Tray);
+            if (power == SpecialKind.Rainbow)
+            {
+                Assert.AreNotEqual(RejectReason.None, RulesEngine.Validate(state, Command.Tap(2, 2), out _));
+                var fired = RulesEngine.TryApply(state, Command.Swap(2, 2, 3));
+                Assert.IsTrue(fired.Accepted, fired.Reason.ToString());
+                Assert.AreEqual(0, board[2, 1].Layers.Count);
+            }
+            else
+            {
+                Assert.IsTrue(RulesEngine.TryApply(state, Command.Tap(2, 2)).Accepted);
+            }
+        }
+
+
+        [Test]
         public void TenLevels_VariedHeights_SolutionWins()
         {
             for (int i = 1; i <= 10; i++)

@@ -17,6 +17,8 @@ MonoBehaviour:
   StoneHeight: 0.5
   CellGap: 0.025
   LayerGap: 0.005
+  ShowTray: 0
+  GroundShadow: 0.6
   BoardFloorOffset: 0
   TrayPadding: 0.55
   TrayBackPadding: 0.85

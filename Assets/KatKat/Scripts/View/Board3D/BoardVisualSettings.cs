@@ -18,6 +18,13 @@ namespace KatKat.Board3D
         public float LayerGap = 0.005f;
 
         [Header("Tepsi")]
+        /// <summary>
+        /// 2026-12-04 (kullanıcı: "tahtayı kaldırıp arkaplan görselinde zemine oturt taşları"): kapalıyken tepsi, yuvalar ve tepsi
+        /// gölgesi çizilmez; taşlar oyunun arka plan resmine oturur. Taş gölgeleri görünmez bir zemine (yalnız gölgeyi basan dörtgen) düşer.
+        /// </summary>
+        public bool ShowTray = true;
+        /// <summary>Tepsi kapalıyken görünmez zemine düşen gerçek gölgenin koyuluğu (0–1).</summary>
+        [Range(0f, 1f)] public float GroundShadow = 0.6f;
         /// <summary>Tepsinin iç tabanı ile en alttaki taşın tabanı arası (0: taş tabana oturur).</summary>
         public float BoardFloorOffset = 0f;
         /// <summary>Taşların dış kenarı ile tepsi iç duvarı arası.</summary>
@@ -191,6 +198,7 @@ namespace KatKat.Board3D
                 h = h * 31 + BoardFloorOffset.GetHashCode();
                 h = h * 31 + TrayPadding.GetHashCode();
                 h = h * 31 + TrayBackPadding.GetHashCode();
+                h = h * 31 + (ShowTray, GroundShadow).GetHashCode();
                 h = h * 31 + TrayRimWidth.GetHashCode();
                 h = h * 31 + TrayRimHeight.GetHashCode();
                 h = h * 31 + TrayBaseHeight.GetHashCode();

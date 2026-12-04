@@ -22,6 +22,7 @@ namespace KatKat.Board3D
         public Transform EffectsRoot { get; private set; }
         public Transform ObstaclesRoot { get; private set; }
         public TrayView3D Tray { get; private set; }
+        public bool OpenFloor { get; set; }
         /// <summary>Oyun içi (Board3DBridge): kamera bir dokuya çizer, tahta dokunun tamamına sığar (ayarın ekran alanı yerine).</summary>
         public Rect? ViewportOverride;
         public int Rows => _rows;
@@ -67,7 +68,7 @@ namespace KatKat.Board3D
             _cells = new List<StoneView3D>[rows * cols];
             _cellRoots = new Transform[rows * cols];
             _active = new bool[rows * cols];
-            BuildMarginSlots();
+            if (!OpenFloor) BuildMarginSlots();
             for (int r = 0; r < rows; r++)
             for (int c = 0; c < cols; c++)
             {
@@ -81,7 +82,7 @@ namespace KatKat.Board3D
                 // olmayan hücreye karo yok; tepsi zemini görünür, şeklin dışı boş kalır.
                 var ls = _active[i] ? layers(r, c) : null;
                 if (ls == null || ls.Count == 0) continue;
-                AddSlot(cell, false);
+                if (!OpenFloor) AddSlot(cell, false);
                 if (S.ContactShadows || (S.SoftShadows && S.FloorReflection <= 0f)) AddContact(cell);
                 for (int k = 0; k < ls.Count; k++) _cells[i].Add(Spawn(ls[k], cell));
             }
@@ -100,9 +101,12 @@ namespace KatKat.Board3D
             // Izgara kökü tepsinin iç tabanında.
             GridRoot.localPosition = new Vector3(0f, Tray.FloorY + s.BoardFloorOffset + s.SlotHeight, -s.TrayBackPadding * 0.5f);
             UpdateSlots();
+            if (Tray != null) foreach (var r in Tray.GetComponentsInChildren<Renderer>()) r.enabled = s.ShowTray;
+            if (_trayShadow != null) _trayShadow.enabled = s.ShowTray;
             LayoutTrayShadow();
             LayoutVignette(innerW, innerD);
             LayoutFloor(innerW, innerD);
+            LayoutGround(innerW, innerD);
             for (int r = 0; r < _rows; r++)
             for (int c = 0; c < _cols; c++)
             {
@@ -334,7 +338,8 @@ namespace KatKat.Board3D
         {
             var s = S;
             var cam = BoardCamera;
-            float el = s.CameraElevation * Mathf.Deg2Rad;
+            float elevation = OpenFloor ? 54f : s.CameraElevation;
+            float el = elevation * Mathf.Deg2Rad;
             // 2026-12-04 (kullanıcı: "gölgeler hatalı"): kamera tahtaya yakın (dik izdüşümde görüntü değişmez); gölge mesafesi kısalır,
             // gölge haritası tahtaya yoğunlaşır (bulanık, kopuk lekeler yerine taşın dibinden başlayan tok gölge).
             const float distance = 12f;
@@ -435,14 +440,22 @@ namespace KatKat.Board3D
         /// <summary>Tepsi + en yüksek yığın yüksekliğine kadar taşların dünya sınırı.</summary>
         public Bounds WorldBounds()
         {
-            var mr = Tray.GetComponentInChildren<MeshRenderer>();
-            var b = mr.bounds;
+            var s = S;
+            Bounds b;
+            if (s.ShowTray) b = Tray.GetComponentInChildren<MeshRenderer>().bounds;
+            else
+            {
+                // Tepsi yok: taş alanı (yarım hücre pay; gölge ve uçan taşlar için).
+                float w = _cols * s.CellSizeX - s.CellGap + s.CellSizeX, d = _rows * s.CellSizeZ - s.CellGap + s.CellSizeZ;
+                var c0 = GridRoot.position;
+                var sc = transform.lossyScale;
+                b = new Bounds(new Vector3(c0.x, c0.y, c0.z), new Vector3(w * sc.x, 0.001f, d * sc.z));
+            }
             // Tepsi zemin gölgesi sığdırmaya girmez (tepsi ekran kenarına kadar büyür; gölge kenarda kırpılabilir).
             int max = 0;
             foreach (var c in _cells) if (c != null) max = Mathf.Max(max, c.Count);
             if (_layers != null)
                 for (int r = 0; r < _rows; r++) for (int c = 0; c < _cols; c++) if (_active[r * _cols + c]) max = Mathf.Max(max, _layers(r, c).Count);
-            var s = S;
             float top = GridRoot.position.y + (max > 0 ? (max - 1) * s.LayerStep + s.StoneHeight : 0f);
             b.Encapsulate(new Vector3(b.center.x, top, b.center.z));
             return b;
@@ -569,7 +582,9 @@ namespace KatKat.Board3D
             {
                 slot.localPosition = Vector3.zero;
                 slot.GetComponent<MeshFilter>().sharedMesh = _slotMesh;
-                slot.GetComponent<MeshRenderer>().sharedMaterial = dim ? _slotDimMat : _slotMat;
+                var smr = slot.GetComponent<MeshRenderer>();
+                smr.sharedMaterial = dim ? _slotDimMat : _slotMat;
+                smr.enabled = s.ShowTray;
             }
         }
 
@@ -775,7 +790,7 @@ namespace KatKat.Board3D
         private void LayoutVignette(float innerW, float innerD)
         {
             var s = S;
-            if (s.FloorVignette <= 0f) { if (_vignette != null) _vignette.gameObject.SetActive(false); return; }
+            if (s.FloorVignette <= 0f || !s.ShowTray) { if (_vignette != null) _vignette.gameObject.SetActive(false); return; }
             if (_vignette == null)
             {
                 var go = new GameObject("FloorVignette");
@@ -809,7 +824,7 @@ namespace KatKat.Board3D
             bool rs = s.ReflectionShadow > 0f;
             // Tepsi gerçek gölgeyi hep alır; gücü tepsi gölgelendiricisinde azaltılır (KatKat/Board3DTray _ShadowAmount).
             if (Tray != null) foreach (var r in Tray.GetComponentsInChildren<Renderer>()) r.receiveShadows = true;
-            if (s.FloorReflection <= 0f && !s.FlatFloor && !rs) { if (_floor != null) _floor.gameObject.SetActive(false); return; }
+            if ((s.FloorReflection <= 0f && !s.FlatFloor && !rs) || (!s.ShowTray && !rs)) { if (_floor != null) _floor.gameObject.SetActive(false); return; }
             if (_floor == null)
             {
                 var go = new GameObject("Floor");
@@ -842,6 +857,37 @@ namespace KatKat.Board3D
             t.localPosition = new Vector3(0f, Tray.FloorY + 0.002f, 0f);
             // İç duvar eğrisine taşmasın (Fit'teki bükülme payı kadar içeride).
             t.localScale = new Vector3(Mathf.Max(0.1f, innerW - 0.04f), 1f, Mathf.Max(0.1f, innerD - 0.04f));
+        }
+
+        // ---- Görünmez zemin (tepsi kapalı) ----------------------------------------------------------------------------------------
+        // 2026-12-04 (kullanıcı: "tahtayı kaldırıp arkaplan görselinde zemine oturt taşları"): taşların tabanında, yalnız üstüne düşen
+        // gerçek gölgeyi basan saydam dörtgen (KatKat/GroundShadow); arka plan resmi görünür, taşlar ona oturmuş gibi gölge düşürür.
+        private MeshRenderer _ground;
+
+        private void LayoutGround(float innerW, float innerD)
+        {
+            var s = S;
+            if ((!OpenFloor && s.ShowTray) || s.GroundShadow <= 0f) { if (_ground != null) _ground.gameObject.SetActive(false); return; }
+            if (_ground == null)
+            {
+                var sh = Resources.Load<Shader>("Shaders/KatKatGroundShadow");
+                if (sh == null) { Debug.LogWarning("[Board3D] zemin gölgesi gölgelendiricisi yok"); return; }
+                var go = new GameObject("GroundShadow");
+                go.transform.SetParent(transform, false);
+                go.layer = FloorLayer;
+                go.AddComponent<MeshFilter>().sharedMesh = QuadMesh();
+                _ground = go.AddComponent<MeshRenderer>();
+                _ground.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                _ground.receiveShadows = true;
+                _ground.sharedMaterial = new Material(sh) { name = "GroundShadow", hideFlags = HideFlags.DontSave };
+            }
+            _ground.gameObject.SetActive(true);
+            _ground.sharedMaterial.SetFloat("_ShadowAmount", OpenFloor ? s.GroundShadow * 0.65f : s.GroundShadow);
+            _ground.sharedMaterial.SetColor("_Color", OpenFloor ? new Color(0.25f, 0.14f, 0.08f) : new Color(0.16f, 0.16f, 0.16f));
+            var t = _ground.transform;
+            // Taş tabanının hemen altında; gölge öne/yana taşabilsin diye taş alanından geniş.
+            t.localPosition = new Vector3(0f, GridRoot.localPosition.y - 0.001f, GridRoot.localPosition.z);
+            t.localScale = new Vector3(innerW + 3f * s.CellSizeX, 1f, innerD + 3f * s.CellSizeZ);
         }
 
         private IEnumerable<Renderer> HiddenInReflection()
@@ -936,7 +982,7 @@ namespace KatKat.Board3D
             RenderSettings.ambientEquatorColor = s.AmbientEquator;
             RenderSettings.ambientGroundColor = s.AmbientGround;
             RenderSettings.reflectionIntensity = s.ReflectionIntensity;
-            _key.transform.rotation = Quaternion.Euler(s.KeyLightAngles.x, s.KeyLightAngles.y, 0f);
+            _key.transform.rotation = Quaternion.Euler(OpenFloor ? 77f : s.KeyLightAngles.x, s.KeyLightAngles.y, 0f);
             _fill.intensity = s.FillLightIntensity;
             _fill.color = new Color(0.80f, 0.88f, 1f);
             _fill.transform.rotation = Quaternion.Euler(30f, s.KeyLightAngles.y + 180f, 0f);

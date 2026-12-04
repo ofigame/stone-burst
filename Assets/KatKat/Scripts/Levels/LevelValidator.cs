@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using KatKat.Core;
 
@@ -30,7 +30,7 @@ namespace KatKat.Levels
                 return new ValidationScope
                 {
                     // 2026-12-04 katmanlı yapı test bölümleri (TrialType "stack", Test listesi) 5 katmana kadar; ana bölümler 4.
-                    AllowedSizes = new[] { 4, 5, 6 }, MaxLayers = d.TrialType == "stack" ? 5 : 4,
+                    AllowedSizes = new[] { 4, 5, 6 }, MaxLayers = d.TrialType == "line3d" ? 6 : d.TrialType == "stack" ? 5 : 4,
                     AllowClips = d.Capabilities.Contains("clip"), AllowStars = d.Capabilities.Contains("star"),
                     AllowIce = d.Capabilities.Contains("ice"), AllowColorLock = d.Capabilities.Contains("colorLock"),
                     AllowEnvelope = d.Capabilities.Contains("envelope"), AllowRotor = d.Capabilities.Contains("rotor"),

@@ -74,7 +74,9 @@ namespace KatKat.Board3D
                 _renderer = root.AddComponent<BoardRenderer3D>();
             }
             var b = state.Board;
+            _renderer.OpenFloor = state.MatchTopLines;
             _renderer.Build(b.Height, b.Width, (r, c) => b[c, r].Active, (r, c) => b[c, r].Layers);
+            foreach (var surface in _renderer.Tray.GetComponentsInChildren<MeshRenderer>()) surface.forceRenderingOff = state.MatchTopLines;
             var cam = _renderer.BoardCamera;
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0f, 0f, 0f, 0f);
@@ -165,11 +167,19 @@ namespace KatKat.Board3D
             if (!force && rect == _rect && px == _px && _rt != null) return;
             _rect = rect;
             _px = px;
-            if (_rt == null || _rt.width != w || _rt.height != h)
+            int supersample = _renderer.OpenFloor && Mathf.Max(w, h) <= SystemInfo.maxTextureSize / 2 ? 2 : 1;
+            int renderWidth = w * supersample, renderHeight = h * supersample;
+            if (_rt == null || _rt.width != renderWidth || _rt.height != renderHeight)
             {
                 if (_rt != null) { _renderer.BoardCamera.targetTexture = null; _rt.Release(); Kill(_rt); }
-                int aa = Application.isMobilePlatform ? 4 : 8;
-                _rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { name = "Board3D", antiAliasing = aa, filterMode = FilterMode.Point };
+                int aa = supersample > 1 ? 2 : Application.isMobilePlatform ? 4 : 8;
+                _rt = new RenderTexture(renderWidth, renderHeight, 24, RenderTextureFormat.ARGB32)
+                {
+                    name = "Board3D",
+                    antiAliasing = aa,
+                    filterMode = _renderer.OpenFloor ? FilterMode.Bilinear : FilterMode.Point,
+                    wrapMode = TextureWrapMode.Clamp,
+                };
                 _rt.Create();
             }
             _renderer.BoardCamera.targetTexture = _rt;
@@ -245,6 +255,21 @@ namespace KatKat.Board3D
             var local = _board.transform.InverseTransformPoint(world);
             var vp = new Vector2((local.x - _rect.xMin) / _rect.width, (local.y - _rect.yMin) / _rect.height);
             if (vp.x < 0f || vp.y < 0f || vp.x > 1f || vp.y > 1f) return false;
+            if (_renderer.OpenFloor)
+            {
+                var board = _state.Board;
+                float radius = Mathf.Abs(CellCenter(1, 0).x - CellCenter(0, 0).x) * 0.35f;
+                for (int i = 0; i < board.Count; i++)
+                {
+                    if (!board[i].HasSpecial) continue;
+                    var stack = _board.StackAt(board.X(i), board.Y(i));
+                    var p = stack.transform.TransformPoint(stack.TopFaceLocal);
+                    if (Vector2.Distance(p, world) > radius * Mathf.Abs(_board.transform.lossyScale.x)) continue;
+                    x = board.X(i);
+                    y = board.Y(i);
+                    return true;
+                }
+            }
             if (!_renderer.TryPickViewport(vp, out int r, out int c)) return false;
             x = c; y = r;
             return true;
@@ -274,6 +299,8 @@ namespace KatKat.Board3D
                     Mirror(y, x, sv.Layers);
                 }
         }
+
+        public void SyncCell(int x, int y, StackView stack) => Mirror(y, x, stack.Layers);
 
         private void Mirror(int row, int col, IReadOnlyList<LayerColor> want)
         {

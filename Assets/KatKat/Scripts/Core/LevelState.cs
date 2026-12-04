@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 
 namespace KatKat.Core
 {
@@ -12,6 +12,7 @@ namespace KatKat.Core
         public bool RollSlotFull;
         /// <summary>v5 §2: büyük gruplar özel taş (rulo roketi, gökkuşağı) doğurur.</summary>
         public bool SpecialsEnabled;
+        public bool MatchTopLines;
         /// <summary>v5 §5: toplam puan (bitiş kutlaması dahil).</summary>
         public int Score;
         /// <summary>2 ve 3 yıldız puan eşikleri; yoksa null (kazanmak 3 yıldız).</summary>
@@ -69,6 +70,7 @@ namespace KatKat.Core
                 RollEnabled = RollEnabled,
                 RollSlotFull = RollSlotFull,
                 SpecialsEnabled = SpecialsEnabled,
+                MatchTopLines = MatchTopLines,
                 Score = Score,
                 StarThresholds = StarThresholds,
                 PaintLeft = PaintLeft,
@@ -89,7 +91,7 @@ namespace KatKat.Core
         public bool ContentEquals(LevelState o)
         {
             if (MovesLeft != o.MovesLeft || RollEnabled != o.RollEnabled || RollSlotFull != o.RollSlotFull || Status != o.Status
-                || SpecialsEnabled != o.SpecialsEnabled || Score != o.Score || PaintLeft != o.PaintLeft || ProtectedBroken != o.ProtectedBroken
+                || MatchTopLines != o.MatchTopLines || SpecialsEnabled != o.SpecialsEnabled || Score != o.Score || PaintLeft != o.PaintLeft || ProtectedBroken != o.ProtectedBroken
                 || ActiveStage != o.ActiveStage || WaterCap != o.WaterCap || WaterHave != o.WaterHave) return false;
             if ((Hazard == null) != (o.Hazard == null) || (Hazard != null && !Hazard.ContentEquals(o.Hazard))) return false;
             if ((Bucket == null) != (o.Bucket == null) || (Bucket != null && !Bucket.ContentEquals(o.Bucket))) return false;

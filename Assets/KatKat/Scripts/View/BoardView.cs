@@ -1340,9 +1340,18 @@ namespace KatKat.View
             var b = StackAt(r.SwapTo.X, r.SwapTo.Y);
             int k = r.SwapLayer;
             var pa = a.transform.TransformPoint(a.FaceCenterLocal(k));
-            var pb = b.transform.TransformPoint(b.FaceCenterLocal(k));
+            var bridge = KatKat.Board3D.Board3DBridge.Instance;
+            bool openFloor = KatKat.Board3D.Board3DBridge.IsOn && bridge.Renderer.OpenFloor;
+            int targetLayer = openFloor ? b.Layers.Count - 1 : k;
+            var pb = b.transform.TransformPoint(b.FaceCenterLocal(targetLayer));
             SetLayerColor(a, k, r.SwapToColor);
-            SetLayerColor(b, k, r.SwapFromColor);
+            SetLayerColor(b, targetLayer, r.SwapFromColor);
+            if (openFloor)
+            {
+                bridge.SyncCell(r.SwapFrom.X, r.SwapFrom.Y, a);
+                bridge.SyncCell(r.SwapTo.X, r.SwapTo.Y, b);
+                return;
+            }
             var side = Vector3.Cross(pb - pa, Vector3.forward).normalized * WorldPitch * 0.18f;
             AddSwapChip(r.SwapFromColor, pa, pb, side, a.Size * a.transform.lossyScale.x);
             AddSwapChip(r.SwapToColor, pb, pa, -side, b.Size * b.transform.lossyScale.x);

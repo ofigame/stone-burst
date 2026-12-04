@@ -149,13 +149,23 @@ namespace KatKat.Core
                 // 2026-11-21 sürükle-değiştir: kaynak üst taş komşunun aynı katındaki taşla yer değiştirir; oluşan 3+ grup
                 // dokunulmuş gibi patlar (özel taş, rulo ve puan dokunuşla aynı).
                 int k = state.Board[cmd.X, cmd.Y].Layers.Count - 1;
+                int targetLayer = state.MatchTopLines ? state.Board[cmd.SwapX, cmd.SwapY].Layers.Count - 1 : k;
                 result.SwapFrom = new Coord(cmd.X, cmd.Y);
                 result.SwapTo = new Coord(cmd.SwapX, cmd.SwapY);
                 result.SwapLayer = k;
                 result.SwapFromColor = state.Board[cmd.X, cmd.Y].Layers[k];
-                result.SwapToColor = state.Board[cmd.SwapX, cmd.SwapY].Layers[k];
-                SwapLayers(state.Board, cmd.X, cmd.Y, cmd.SwapX, cmd.SwapY, k);
-                wave0 = SwapGroup(state.Board, cmd.X, cmd.Y, cmd.SwapX, cmd.SwapY, k, out tapped);
+                result.SwapToColor = state.Board[cmd.SwapX, cmd.SwapY].Layers[targetLayer];
+                if (state.MatchTopLines)
+                {
+                    TopLineMatch.Swap(state.Board[cmd.X, cmd.Y], state.Board[cmd.SwapX, cmd.SwapY]);
+                    tapped = state.Board.Index(cmd.SwapX, cmd.SwapY);
+                    if (!wave0.Contains(tapped)) tapped = state.Board.Index(cmd.X, cmd.Y);
+                }
+                else
+                {
+                    SwapLayers(state.Board, cmd.X, cmd.Y, cmd.SwapX, cmd.SwapY, k);
+                    wave0 = SwapGroup(state.Board, cmd.X, cmd.Y, cmd.SwapX, cmd.SwapY, k, out tapped);
+                }
             }
             if (tapLike)
             {
@@ -324,7 +334,9 @@ namespace KatKat.Core
             {
                 if (!board.InBounds(cmd.X, cmd.Y)) return RejectReason.OutOfBounds;
                 var cell = board[cmd.X, cmd.Y];
-                if (cell.Active && cell.HasSpecial) return RejectReason.None;
+                if (cell.Active && cell.HasSpecial)
+                    return state.MatchTopLines && cell.Special == SpecialKind.Rainbow ? RejectReason.SpecialDragInvalid : RejectReason.None;
+                if (state.MatchTopLines) return RejectReason.GroupTooSmall;
                 if (!cell.IsSelectable) return RejectReason.NotSelectable;
                 wave0 = GroupFinder.Component(board, cmd.X, cmd.Y);
                 return wave0.Count >= GroupFinder.MinGroup ? RejectReason.None : RejectReason.GroupTooSmall;
@@ -336,7 +348,8 @@ namespace KatKat.Core
             }
             if (cmd.Type == CommandType.Swap && board.InBounds(cmd.X, cmd.Y) && board[cmd.X, cmd.Y].Active && board[cmd.X, cmd.Y].HasSpecial)
                 return ValidateSpecialDrag(board, cmd);
-            if (cmd.Type == CommandType.Swap) return ValidateSwap(board, cmd, out wave0);
+            if (cmd.Type == CommandType.Swap)
+                return state.MatchTopLines ? TopLineMatch.ValidateSwap(board, cmd, out wave0) : ValidateSwap(board, cmd, out wave0);
             if (cmd.Type == CommandType.Paint)
             {
                 if (state.PaintLeft <= 0) return RejectReason.PaintEmpty;
@@ -522,11 +535,14 @@ namespace KatKat.Core
             if (state.Bucket != null && state.Bucket.Active) return true; // torba (boş da) gönderilebilir
             if (state.WaterCap > 0 && state.WaterHave > 0) return true; // su kovası gönderilebilir
             if (state.MovesLeft <= 0) return false;
-            if (GroupFinder.HasValidGroup(state.Board)) return true;
+            if (!state.MatchTopLines && GroupFinder.HasValidGroup(state.Board)) return true;
             for (int i = 0; i < state.Board.Count; i++)
             {
                 var c = state.Board[i];
-                if (c.IsRotatable || (c.Active && c.HasSpecial)) return true;
+                if (c.IsRotatable || (c.Active && c.HasSpecial && (!state.MatchTopLines || c.Special != SpecialKind.Rainbow))) return true;
+                if (state.MatchTopLines && (c.IsSelectable || c.Special == SpecialKind.Rainbow))
+                    for (int dir = 0; dir < 4; dir++)
+                        if (Validate(state, Command.Swap(state.Board.X(i), state.Board.Y(i), dir), out _) == RejectReason.None) return true;
                 if (state.PaintLeft > 0 && c.IsSelectable) return true;
             }
             if (!state.RollSlotFull) return false;
@@ -750,16 +766,20 @@ namespace KatKat.Core
                     if (_result.Waves.Count > limit)
                         throw new InvalidOperationException($"Dalga güvenlik sınırı aşıldı ({limit}). Kural hatası.");
 
+                    var powerGroup = _state.MatchTopLines && firstWave && kind == WaveKind.Tap && tappedCell >= 0
+                        ? TopLineMatch.At(_board, tappedCell) : null;
                     var pw = ApplyWave(wave, kind, fired);
                     // v5 §2: özel taş yalnızca doğrudan dokunulan ilk gruptan doğar.
                     // Çakıllı tahtada Kürek özel taşlar kapalıyken de doğar.
-                    if (firstWave && kind == WaveKind.Tap && tappedCell >= 0 && (_state.SpecialsEnabled || HasGravel(_board))) Create(first, tappedCell, pw);
+                    if (firstWave && kind == WaveKind.Tap && tappedCell >= 0 && (_state.SpecialsEnabled || HasGravel(_board)))
+                        Create(powerGroup ?? first, tappedCell, pw);
                     firstWave = false;
 
                     // v14 (kullanıcı 2026-11-16: zincir tamamen kaldırılsın): dalgadan sonra yalnız sıradaki özel taş ateşlenir.
                     Array.Clear(_direct, 0, _direct.Length);
                     fired = null;
-                    wave = null;
+                    wave = _state.MatchTopLines && _queue.Count == 0 ? TopLineMatch.Find(_board) : null;
+                    kind = WaveKind.Tap;
                 }
             }
 
@@ -1105,6 +1125,21 @@ namespace KatKat.Core
             /// </summary>
             private void Create(List<int> group, int tapped, PeelWave pw)
             {
+                if (_state.MatchTopLines)
+                {
+                    if (!_state.SpecialsEnabled || group.Count < 4) return;
+                    bool row = WideGroup(group);
+                    var power = group.Count >= 6 ? SpecialKind.Rainbow : group.Count == 5
+                        ? (row ? SpecialKind.RocketRow2 : SpecialKind.RocketColumn2)
+                        : (row ? SpecialKind.RocketRow : SpecialKind.RocketColumn);
+                    var cell = _board[tapped];
+                    cell.Special = power;
+                    cell.SpecialColor = _removedColor[tapped];
+                    _result.SpecialCreated = power;
+                    _result.SpecialCreatedAt = new Coord(_board.X(tapped), _board.Y(tapped));
+                    _result.SpecialCreatedColor = cell.SpecialColor;
+                    return;
+                }
                 if (group == null || group.Count < ShovelGroupSize) return;
                 SpecialKind kind;
                 bool gravel = HasGravel(_board);

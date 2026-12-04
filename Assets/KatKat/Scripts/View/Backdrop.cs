@@ -14,7 +14,7 @@ namespace KatKat.View
         /// <summary>Siyah filtrenin opaklığı (0 = filtre yok).</summary>
         public const float DimAlpha = 0.48f; // önce 0,35; kullanıcı 2026-11-18 "biraz daha koyu olsun"
         private SpriteRenderer _sr, _dim;
-        private static Sprite _white;
+        private static Sprite _white, _plainRoom;
 
         public static Backdrop Create(Transform parent)
         {
@@ -65,6 +65,18 @@ namespace KatKat.View
             _motionFor = shown;
         }
 
+        public void SetPlainRoom()
+        {
+            if (_plainRoom == null)
+            {
+                var texture = Resources.Load<Texture2D>("Board3D/KristalTerasRoom");
+                if (texture != null)
+                    _plainRoom = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+            }
+            SetSprite(_plainRoom ?? White());
+            _dim.enabled = false;
+        }
+
         public void SetSprite(Sprite sprite)
         {
             _sr.sprite = sprite;
@@ -91,7 +103,7 @@ namespace KatKat.View
             float s = Mathf.Max(viewW / size.x, viewH / size.y);
             var c = cam.transform.position;
             transform.position = new Vector3(c.x, c.y, 0f);
-            transform.localScale = new Vector3(s, s, 1f);
+            transform.localScale = (_sr.sprite == _plainRoom || _sr.sprite == _white) ? new Vector3(viewW / size.x, viewH / size.y, 1f) : new Vector3(s, s, 1f);
         }
     }
 }

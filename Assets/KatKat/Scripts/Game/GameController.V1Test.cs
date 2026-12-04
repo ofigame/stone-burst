@@ -24,7 +24,9 @@ namespace KatKat.Game
         /// </summary>
         public const int Board3DCount = 20;
 
-        private static string V1Path(int i) => i < Board3DCount ? $"Test3D/test3d_{i + 1:00}" : $"Test/test_{i - Board3DCount + 1:00}";
+        private const int Line3DSlot = Board3DCount + 10;
+
+        private static string V1Path(int i) => i == Line3DSlot ? "Test3D/top_line" : i < Board3DCount ? $"Test3D/test3d_{i + 1:00}" : $"Test/test_{i - Board3DCount + 1:00}";
 
         private LevelData V1Level(int i)
         {
@@ -33,14 +35,16 @@ namespace KatKat.Game
             LevelData d;
             try { d = LevelParser.Parse(asset.text, asset.name); }
             catch (System.FormatException e) { Debug.LogError("[KatKat] Test bölümü okunamadı: " + e.Message); return null; }
-            bool is3D = i < Board3DCount;
-            d.TrialType = is3D ? "board3d" : "stack";
+            bool is3D = i < Board3DCount || i == Line3DSlot;
+            d.TrialType = i == Line3DSlot ? "line3d" : is3D ? "board3d" : "stack";
             d.Title = Loc.F("stack.slot", i + 1, Loc.T((is3D ? "board3d.title." : "stack.title.") + d.Title));
             return d;
         }
 
         /// <summary>Gerçek 3D tahta yalnız Test listesindeki 3D bölümlerde (ana bölümler 2B kalır).</summary>
-        private bool Board3DActive => _v1Test && _level != null && _level.TrialType == "board3d";
+        private bool Board3DActive => _v1Test && _level != null && (_level.TrialType == "board3d" || _level.TrialType == "line3d");
+
+        private bool Line3DActive => _v1Test && _level?.TrialType == "line3d";
 
         /// <summary>Test listesinden: i. test bölümü (0 tabanlı).</summary>
         public void StartV1(int i)
