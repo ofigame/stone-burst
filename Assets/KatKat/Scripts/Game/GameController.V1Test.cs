@@ -19,14 +19,20 @@ namespace KatKat.Game
         public bool InV1Test => _v1Test;
 
         /// <summary>
-        /// 2026-12-04 (kullanıcı: "oyuna bağla. Ama 10 test bölümü oluştur. ana bölümlere dokunma"): listenin ilk 20'si gerçek 3D tahta
-        /// bölümleri (Resources/Test3D/test3d_NN, TrialType "board3d", Board3D/Board3DBridge), sonraki 10'u katmanlı yapı bölümleri.
+        /// 2026-12-04 (kullanıcı: "oyuna bağla. Ama 10 test bölümü oluştur. ana bölümlere dokunma"): eski 3D tahta bölümleri
+        /// (Resources/Test3D/test3d_NN). Listede yok; dosyalar ve denetim testleri duruyor.
         /// </summary>
         public const int Board3DCount = 20;
 
-        private const int Line3DSlot = Board3DCount + 10;
+        /// <summary>
+        /// 2026-12-04 (kullanıcı: "test bölümlerinde 31 bölüm var hepsini sil. Bu blok indirmeden 10 test bölüm yap. Bölümler artan
+        /// kolon sayısı ile ilerlesin. İlk bölümde 6 kolon, 10. bölümde 12 kolon olsun."): Test listesi yalnız blok indirme
+        /// (Resources/Test3D/drop_NN, TrialType "drop3d", GameController.Drop). Eski katmanlı yapı, 3D tahta, eşleştirme ve kristal
+        /// kazısı bölümleri listeden çıktı (dosyaları yerinde).
+        /// </summary>
+        public const int DropCount = 10;
 
-        private static string V1Path(int i) => i == Line3DSlot ? "Test3D/top_line" : i < Board3DCount ? $"Test3D/test3d_{i + 1:00}" : $"Test/test_{i - Board3DCount + 1:00}";
+        private static string V1Path(int i) => $"Test3D/drop_{i + 1:00}";
 
         private LevelData V1Level(int i)
         {
@@ -35,14 +41,13 @@ namespace KatKat.Game
             LevelData d;
             try { d = LevelParser.Parse(asset.text, asset.name); }
             catch (System.FormatException e) { Debug.LogError("[KatKat] Test bölümü okunamadı: " + e.Message); return null; }
-            bool is3D = i < Board3DCount || i == Line3DSlot;
-            d.TrialType = i == Line3DSlot ? "line3d" : is3D ? "board3d" : "stack";
-            d.Title = Loc.F("stack.slot", i + 1, Loc.T((is3D ? "board3d.title." : "stack.title.") + d.Title));
+            d.TrialType = "drop3d";
+            d.Title = Loc.F("stack.slot", i + 1, Loc.T("board3d.title." + d.Title));
             return d;
         }
 
         /// <summary>Gerçek 3D tahta yalnız Test listesindeki 3D bölümlerde (ana bölümler 2B kalır).</summary>
-        private bool Board3DActive => _v1Test && _level != null && (_level.TrialType == "board3d" || _level.TrialType == "line3d");
+        private bool Board3DActive => _v1Test && _level != null && (_level.TrialType == "board3d" || _level.TrialType == "line3d" || _level.TrialType == "drop3d");
 
         private bool Line3DActive => _v1Test && _level?.TrialType == "line3d";
 
@@ -68,7 +73,7 @@ namespace KatKat.Game
             _v1Test = _v1Pending;
             _v1Pending = false;
             RivalPrepare();
-            StackView.Thick = _v1Test && _level.TrialType == "stack"; // kalın taş görünümü yalnız katmanlı yapı test bölümlerinde
+            StackView.Thick = _v1Test && (_level.TrialType == "stack" || _level.TrialType == "crystaldig"); // kalın taş görünümü yalnız katmanlı yapı test bölümlerinde
         }
 
         /// <summary>Kazanınca: ana ilerlemeye yazmadan zafer kartı; Devam sıradaki teste.</summary>

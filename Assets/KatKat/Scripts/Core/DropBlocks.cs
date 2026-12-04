@@ -1,0 +1,176 @@
+using System;
+using System.Collections.Generic;
+
+namespace KatKat.Core
+{
+    /// <summary>
+    /// 2026-12-04 blok indirme (yalnız test; kullanıcı: "Blok indirme oyunu yapıyoruz mevcut taşlarımız ile. bloklar kendi mantıklı
+    /// alanlara inecek. oyuncuda tahtada grupları patlatarak blokların en üste kadar dolmamasını sağlayacak. Her taş aşağıya doğru
+    /// konumlanacak. taşlar 2 katlı olacak. inen blokta katlı olacak. Blok kendi katında taş sınırına gelirse ... alt kattaki taş
+    /// sınıra gelirse orada kalacak 2. kattaki taş devam edecek taki sınıra gelene kadar"; "inen bloklar büyükte olabilir l olabilir
+    /// küp olabilir z olabilir"; tarayıcı demosu onaylandı: "tam olarak böyle").
+    /// <para>Tahta satır 0 en üstte (ekranın üstü), aşağı = y artar. Hücrede en çok 2 kat: Layers[0] kat 1, Layers[1] kat 2.</para>
+    /// <para>İnen blok iki katlı bir şekil (küp, L, J, Z, S, T, çubuk); her katın şekli kendi katında tek parça iner, o katta bir taşı
+    /// engele (alttaki taş ya da zemin) değince o kat durur, öbür kat inmeye devam eder. İki kat da durunca taşlar tahtaya yazılır ve
+    /// <see cref="Settle"/>: her taş kendi katında boşluğa düşer, altı boş kat 2 taşı kat 1'e iner.</para>
+    /// </summary>
+    public static class DropBlocks
+    {
+        public const int Layers = 2;
+
+        /// <summary>Şekiller (satır, sütun) hücre kaymalarıyla; döndürülmüş biçimleri ayrı girdi.</summary>
+        public static readonly int[][,] Shapes =
+        {
+            new[,] { { 0, 0 }, { 0, 1 }, { 1, 0 }, { 1, 1 } },             // küp
+            new[,] { { 0, 0 }, { 1, 0 }, { 2, 0 }, { 2, 1 } },             // L
+            new[,] { { 0, 1 }, { 1, 1 }, { 2, 1 }, { 2, 0 } },             // J
+            new[,] { { 0, 0 }, { 0, 1 }, { 0, 2 }, { 1, 0 } },             // L yatık
+            new[,] { { 0, 0 }, { 0, 1 }, { 1, 1 }, { 1, 2 } },             // Z
+            new[,] { { 0, 1 }, { 0, 2 }, { 1, 0 }, { 1, 1 } },             // S
+            new[,] { { 0, 0 }, { 0, 1 }, { 0, 2 }, { 1, 1 } },             // T
+            new[,] { { 0, 0 }, { 0, 1 }, { 0, 2 }, { 0, 3 } },             // yatay çubuk
+            new[,] { { 0, 0 }, { 1, 0 }, { 2, 0 } },                       // dikey çubuk
+        };
+
+        /// <summary>İnen iki katlı blok. Row[k]: k. katın şekil kökü satırı; Colors[k][i]: k. kattaki i. taşın rengi.</summary>
+        public sealed class Piece
+        {
+            public int[,] Cells;
+            public int Column;
+            public readonly int[] Row = new int[Layers];
+            public readonly bool[] Done = new bool[Layers];
+            public readonly LayerColor[][] Colors = new LayerColor[Layers][];
+            public int Count => Cells.GetLength(0);
+            public int Dy(int i) => Cells[i, 0];
+            public int Dx(int i) => Cells[i, 1];
+            public bool Landed => Done[0] && Done[1];
+        }
+
+        /// <summary>Hücrede k. kat dolu mu (kat 2 yalnız kat 1 doluyken var olur).</summary>
+        public static bool Occupied(BoardState b, int x, int y, int k) => b[x, y].Active && b[x, y].Layers.Count > k;
+
+        public static bool Fits(BoardState b, Piece p, int k, int row)
+        {
+            for (int i = 0; i < p.Count; i++)
+            {
+                int x = p.Column + p.Dx(i), y = row + p.Dy(i);
+                if (!b.InBounds(x, y) || !b[x, y].Active || Occupied(b, x, y, k)) return false;
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Yeni blok: rastgele şekil, şeklin iki katta da en üst sırada sığdığı rastgele sütun. Hiçbir yere sığmıyorsa null (tahta doldu).
+        /// </summary>
+        public static Piece Spawn(BoardState b, Random rng, IReadOnlyList<LayerColor> palette)
+        {
+            var shape = Shapes[rng.Next(Shapes.Length)];
+            int w = 0;
+            for (int i = 0; i < shape.GetLength(0); i++) w = Math.Max(w, shape[i, 1] + 1);
+            var p = new Piece { Cells = shape };
+            var cols = new List<int>();
+            for (int c = 0; c + w <= b.Width; c++)
+            {
+                p.Column = c;
+                if (Fits(b, p, 0, 0) && Fits(b, p, 1, 0)) cols.Add(c);
+            }
+            if (cols.Count == 0) return null;
+            p.Column = cols[rng.Next(cols.Count)];
+            for (int k = 0; k < Layers; k++)
+            {
+                p.Row[k] = 0;
+                p.Colors[k] = new LayerColor[p.Count];
+                for (int i = 0; i < p.Count; i++) p.Colors[k][i] = palette[rng.Next(palette.Count)];
+            }
+            return p;
+        }
+
+        /// <summary>Bir adım: duramamış her kat bir satır iner ya da durur. İki kat da durduysa tahtaya yazar, oturtur ve true döner.</summary>
+        public static bool Step(BoardState b, Piece p)
+        {
+            for (int k = 0; k < Layers; k++)
+            {
+                if (p.Done[k]) continue;
+                if (Fits(b, p, k, p.Row[k] + 1)) p.Row[k]++;
+                else p.Done[k] = true;
+            }
+            if (!p.Landed) return false;
+            Land(b, p);
+            return true;
+        }
+
+        /// <summary>k. katın bir satır daha inebilir mi (görünümde yumuşak iniş için).</summary>
+        public static bool CanFall(BoardState b, Piece p, int k) => !p.Done[k] && Fits(b, p, k, p.Row[k] + 1);
+
+        private static void Land(BoardState b, Piece p)
+        {
+            var grid = Read(b);
+            for (int k = 0; k < Layers; k++)
+                for (int i = 0; i < p.Count; i++)
+                    grid[k][p.Row[k] + p.Dy(i), p.Column + p.Dx(i)] = p.Colors[k][i];
+            SettleGrid(b, grid);
+            Write(b, grid);
+        }
+
+        /// <summary>Her taş kendi katında altındaki boşluğa düşer; altı boş kat 2 taşı kat 1'e iner (kararlı olana dek). Değişiklik varsa true.</summary>
+        public static bool Settle(BoardState b)
+        {
+            var grid = Read(b);
+            bool moved = SettleGrid(b, grid);
+            if (moved) Write(b, grid);
+            return moved;
+        }
+
+        private static bool SettleGrid(BoardState b, LayerColor?[][,] g)
+        {
+            bool any = false, moved = true;
+            while (moved)
+            {
+                moved = false;
+                for (int k = 0; k < Layers; k++)
+                    for (int x = 0; x < b.Width; x++)
+                        for (int y = b.Height - 2; y >= 0; y--)
+                            if (g[k][y, x] != null && g[k][y + 1, x] == null && b[x, y + 1].Active)
+                            {
+                                g[k][y + 1, x] = g[k][y, x];
+                                g[k][y, x] = null;
+                                moved = true;
+                            }
+                for (int y = 0; y < b.Height; y++)
+                    for (int x = 0; x < b.Width; x++)
+                        if (g[1][y, x] != null && g[0][y, x] == null)
+                        {
+                            g[0][y, x] = g[1][y, x];
+                            g[1][y, x] = null;
+                            moved = true;
+                        }
+                any |= moved;
+            }
+            return any;
+        }
+
+        private static LayerColor?[][,] Read(BoardState b)
+        {
+            var g = new LayerColor?[Layers][,];
+            for (int k = 0; k < Layers; k++) g[k] = new LayerColor?[b.Height, b.Width];
+            for (int y = 0; y < b.Height; y++)
+                for (int x = 0; x < b.Width; x++)
+                {
+                    var ls = b[x, y].Layers;
+                    for (int k = 0; k < Layers && k < ls.Count; k++) g[k][y, x] = ls[k];
+                }
+            return g;
+        }
+
+        private static void Write(BoardState b, LayerColor?[][,] g)
+        {
+            for (int y = 0; y < b.Height; y++)
+                for (int x = 0; x < b.Width; x++)
+                {
+                    var ls = b[x, y].Layers;
+                    ls.Clear();
+                    for (int k = 0; k < Layers && g[k][y, x] != null; k++) ls.Add(g[k][y, x].Value);
+                }
+        }
+    }
+}

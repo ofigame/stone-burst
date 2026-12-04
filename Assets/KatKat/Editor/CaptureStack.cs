@@ -30,6 +30,8 @@ namespace KatKat.EditorTools
                 gc.PlayStep(sol[k]);
                 gc.Board.CompleteImmediately();
             }
+            // 2026-12-04 blok indirme: çözüm yok; inen bloklar adım adım (orta: bir blok oturmuş, biri inerken).
+            if (gc.CurrentLevel.TrialType == "drop3d") gc.DropStepsForTest(UnityEngine.Mathf.RoundToInt(frac * 40f));
             gc.FxStepForTest(3f); // kombo parıltıları sönsün (oynatma dışında kendiliğinden ilerlemez)
         }
 
@@ -40,6 +42,7 @@ namespace KatKat.EditorTools
                 EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
                 System.IO.Directory.CreateDirectory(System.IO.Path.Combine(PeelCapture.OutDir, "stack"));
                 Vr1Proto.Override = true;
+                GameController.DropSeedOverride = 7;
                 Shot("00_test_listesi", gc => { gc.ShowLevels(); gc.ShowPilots(); });
                 string only = System.Environment.GetEnvironmentVariable("KATKAT_STACKONLY");
                 for (int i = 0; i < GameController.PilotCount; i++)

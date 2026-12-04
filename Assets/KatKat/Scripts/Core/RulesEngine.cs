@@ -46,7 +46,7 @@ namespace KatKat.Core
                 // 2026-11-26 tepsi üstte; 2026-11-27 (kullanıcı: "roket ve rulo kullanımında hamleden gitmesin"): roket ve Altın Rulo hamle harcamaz, Kürek bir hamle.
                 // Özel taş hedef hücrede ateşlenir (Altın Rulo hedefin üst rengini toplar).
                 var kind = state.Tray[cmd.Slot];
-                if (kind.CostsMove()) state.MovesLeft--;
+                if (kind.CostsMove() && !state.DropMode) state.MovesLeft--;
                 state.Tray.RemoveAt(cmd.Slot);
                 result.UsedSpecial = kind;
                 result.UsedAt = new Coord(cmd.X, cmd.Y);
@@ -90,7 +90,8 @@ namespace KatKat.Core
                 return result;
             }
 
-            state.MovesLeft--;
+            // 2026-12-04 blok indirme: sayaç kalan bloğu sayar (GameController.Drop), dokunuş harcamaz.
+            if (!state.DropMode) state.MovesLeft--;
 
             if (cmd.Type == CommandType.Rotate)
             {
@@ -197,6 +198,7 @@ namespace KatKat.Core
             if (result.Command.Type != CommandType.UseSpecial && result.Command.Type != CommandType.Bomb && result.Command.Type != CommandType.SendBucket && !state.ProtectedBroken && !state.AllGoalsComplete && HasGravel(state.Board))
                 GravelSpread(state.Board, result);
             if (state.Refill != null) ApplyRefill(state, result);
+            if (state.DropMode) DropBlocks.Settle(state.Board); // blok indirme: patlayan taşların üstündekiler aşağı oturur
             state.Status = Evaluate(state);
             result.MovesLeftAfter = state.MovesLeft;
             result.StatusAfter = state.Status;
@@ -555,11 +557,14 @@ namespace KatKat.Core
         public static GameStatus Evaluate(LevelState state)
         {
             if (state.ProtectedBroken) return GameStatus.LostProtected; // kristal kuralı kazanmadan önce
+            // 2026-12-04 blok indirme (kullanıcı: "artık toplama hedef taşımız yok"): kalan blok sayısı bitince kazanılır; dolunca kayıp
+            // GameController.Drop'ta.
+            if (state.DropMode) return state.MovesLeft <= 0 ? GameStatus.Won : GameStatus.Idle;
             if (state.AllGoalsComplete) return GameStatus.Won;
             if (state.Hazard != null && state.Hazard.Lost) return GameStatus.LostHazard;
             // 2026-11-27 (kullanıcı: "roket ve rulo kullanımında hamleden gitmesin"): hamle bitse de tepside etkili roket / Altın Rulo varsa oyun sürer.
             if (state.MovesLeft <= 0 && !TrayUsable(state, true)) return GameStatus.LostOutOfMoves;
-            if (!HasLegalMove(state)) return GameStatus.LostNoLegalMoves;
+            if (!state.DropMode && !HasLegalMove(state)) return GameStatus.LostNoLegalMoves; // blok indirmede yeni bloklar gelir
             return GameStatus.Idle;
         }
 
@@ -779,8 +784,26 @@ namespace KatKat.Core
                     Array.Clear(_direct, 0, _direct.Length);
                     fired = null;
                     wave = _state.MatchTopLines && _queue.Count == 0 ? TopLineMatch.Find(_board) : null;
+                    if (_state.CrystalDig && _queue.Count == 0)
+                        wave = FindDigCascade(pw);
                     kind = WaveKind.Tap;
                 }
+            }
+
+            private List<int> FindDigCascade(PeelWave previous)
+            {
+                var next = new SortedSet<int>();
+                var checkedCells = new HashSet<int>();
+                // Only a group touching a newly exposed stone continues the cascade.
+                foreach (var peeled in previous.Cells)
+                {
+                    int index = _board.Index(peeled.X, peeled.Y);
+                    if (!_board[index].IsSelectable || !checkedCells.Add(index)) continue;
+                    var group = GroupFinder.Component(_board, peeled.X, peeled.Y);
+                    checkedCells.UnionWith(group);
+                    if (group.Count >= GroupFinder.MinGroup) next.UnionWith(group);
+                }
+                return new List<int>(next);
             }
 
             /// <summary>Özel taşın etki alanı: soyulacak hücreler ve doğrudan vuruş alan örtülü hücreler.</summary>

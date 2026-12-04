@@ -37,7 +37,24 @@ namespace KatKat.UI
         }
 
         /// <summary>Hedef kartının altı (güvenli alan üstünden, referans px).</summary>
-        private float BandTop => GoalsBottom + _headShift + ToastGap;
+        private float BandTop => (_noGoals ? GoalsTop : GoalsBottom) + _headShift + ToastGap;
+
+        private bool _noGoals;
+
+        /// <summary>
+        /// 2026-12-04 blok indirme (kullanıcı: "artık toplama hedef taşımız yok. O alanı roket ve prizma alanı yapalım"): hedef kartı
+        /// gizlenir, güç bandı (roket/prizma tepsisi) kartın yerine çıkar; tahta alanı yukarı uzar.
+        /// </summary>
+        public bool NoGoals
+        {
+            get => _noGoals;
+            set
+            {
+                _noGoals = value;
+                if (_goalsCard != null) _goalsCard.gameObject.SetActive(!value);
+                PlaceSkillBar();
+            }
+        }
 
         private float SkillBarTop => BandTop + (_reserveHazard ? HazardH + 8f : 2f);
 

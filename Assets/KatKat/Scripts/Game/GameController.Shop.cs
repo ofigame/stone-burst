@@ -143,7 +143,8 @@ namespace KatKat.Game
 
         /// <summary>Normal bölümde ve en az bir güçlendirici açıldıysa şerit görünür.</summary>
         // 2026-12-04 kullanıcı: "güçlendirici alanını yeniden açalım" — Test listesinde (3D dahil) güçlendiriciler hep açık (BoosterOpen).
-        private bool BoostersVisible => (_sessionKind == SessionKind.Normal || _v1Test) && BoosterOpen(Booster.Moves);
+        // 2026-12-04 blok indirme (kullanıcı: "alt kısımdaki güçlendiriciyi kaldır. Ekranın altına fulle"): güçlendirici çubuğu yok.
+        private bool BoostersVisible => (_sessionKind == SessionKind.Normal || _v1Test) && !Drop3DActive && BoosterOpen(Booster.Moves);
 
         /// <summary>Açık mı (deneme APK'sında hep açık).</summary>
         private bool BoosterOpen(Booster b) => TestUnlockAll || _v1Test || Wallet.Unlocked(b, LevelNumberNow);

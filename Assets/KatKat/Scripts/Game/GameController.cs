@@ -390,7 +390,8 @@ namespace KatKat.Game
             // Kullanıcı 2026-11-15: "arkaplan blurlu olsun" → VR2 dokusu da bulanık (BlurredBackdrop: 1/4 boyut, iki geçiş;
             // tema başına bir kez üretilir). Bulanıklaştırma başarısızsa keskin doku kalır.
             if (Vr2.Ready) { var vbg = Vr2.Background(vr2); background = (Vr2.BlurBackground ? BlurredBackdrop.For(vbg) : null) ?? vbg ?? background; }
-            if (Line3DActive) _backdrop.SetPlainRoom();
+            if (_session.State.CrystalDig) _backdrop.SetDigSand();
+            else if (Line3DActive) _backdrop.SetPlainRoom(); // blok indirme: bölümlerdeki arka plan (kullanıcı: "arkaplanı bölümlerdekinden yap")
             else _backdrop.SetSprite(background ?? PremiumArt.Background(index));
             _backdrop.Fit(_cam);
             // 2026-11-18: arka plan görselinin parlak noktalarında ara ara ışıltı, yavaş tozlar, şelalede akan su (keskin VR2
@@ -424,8 +425,9 @@ namespace KatKat.Game
             _hud.SetDailyLayout(_sessionKind == KatKat.Meta.SessionKind.Daily && Ui1.Ready); // ui1/17: başlık plakasına yer
             // 2026-11-20: güç bandı ve alt şerit tahtadan yer alır yalnız gerekirse (görev şeridi, güçlendirici/boya/günlük taş).
             _hud.ReserveHazard = _session.State.Hazard != null;
-            _hud.ReserveBottom = BoostersVisible || _session.State.PaintLeft > 0 || _sessionKind != KatKat.Meta.SessionKind.Normal;
+            _hud.ReserveBottom = !Drop3DActive && (BoostersVisible || _session.State.PaintLeft > 0 || _sessionKind != KatKat.Meta.SessionKind.Normal);
             _hud.ExtraTopReserve = 0f;
+            _hud.NoGoals = Drop3DActive; // 2026-12-04 blok indirme: hedef kartı yerine roket/prizma bandı
             RivalReserve(); // 2026-12-03 rakip yarışı şeridi
             // 2026-12-04 gerçek 3D tahta: yalnız Test listesindeki 3D bölümler (düzen 3D izdüşümünü kullanır; ana bölümler 2B).
             if (Board3DActive) KatKat.Board3D.Board3DBridge.Enter(_board, _cam, _session.State); else KatKat.Board3D.Board3DBridge.Exit();
@@ -499,6 +501,7 @@ namespace KatKat.Game
             if (_live != null) return; // canlı maç kendi girdisini ve yerleşimini yönetir
             OutcomeTick(Time.unscaledDeltaTime);
             TimedTick(Time.unscaledDeltaTime);
+            DropTick(Time.deltaTime); // 2026-12-04 blok indirme testi
             HintTick();
             TrialTickPress();
             IdleHintTick(Time.unscaledDeltaTime);
@@ -764,14 +767,14 @@ namespace KatKat.Game
                     // 2026-11-18: tepsinin arkasından patlayan taş renginde ışıltılar — dokunulan grubun boyutuna göre
                     // (3–4 az, 5 daha çok + ateş kıvılcımı, 6+ en çok + alevler); büyük özel taş hamlesi de 6+ gibi.
                     bool moment = !_chainSounded && BigMove.IsMomentWave(r, wave);
-                    if (Line3DActive && wave.Kind == WaveKind.Tap && wave.Index > 0)
+                    if ((Line3DActive || _session.State.CrystalDig) && wave.Kind == WaveKind.Tap && wave.Index > 0)
                         _hud.ShowPraise(Loc.T("combo.fired"), Mathf.Min(wave.Index + 1, 3));
-                    if (!Line3DActive && wave.Kind == WaveKind.Tap && wave.Index == 0)
+                    if (!Line3DActive && !_session.State.CrystalDig && wave.Kind == WaveKind.Tap && wave.Index == 0)
                     {
                         int n = r.TappedGroup.Count;
                         _board.TrayBurst(wave, n >= 6 ? 3 : n >= 5 ? 2 : n >= 2 ? 1 : 0, n); // 2026-11-20: ikili grupta da ("daha fazla olsun")
                     }
-                    else if (!Line3DActive && moment) _board.TrayBurst(wave, 3, Mathf.Min(12, wave.Cells.Count));
+                    else if (!Line3DActive && !_session.State.CrystalDig && moment) _board.TrayBurst(wave, 3, Mathf.Min(12, wave.Cells.Count));
                     // 2026-11-22: dalga başında ayrıca patlama/övgü sesi yok (eski "combo-blast" kalktı); taş sesi dokunuşta bir kez,
                     // varışta taş sayısınca. V17 yoksa eski davranış.
                     if (moment) _chainSounded = true;
@@ -1288,6 +1291,7 @@ namespace KatKat.Game
             EndPlaceOffer();
             if (_sessionKind == KatKat.Meta.SessionKind.Daily) { ShowDailyLost(status); return; }
             if (status == GameStatus.LostOutOfTime) { ShowTimeLost(); return; }
+            if (Drop3DActive) { ShowDropLost(); return; }
             bool moves = status == GameStatus.LostOutOfMoves, crystal = status == GameStatus.LostProtected;
             // v12 (kullanıcı, 2026-11-08): hamle bitince "Reklam izle, +3 hamle", bölüm başına 1 kez.
             ExtraMovesOffered = CanOfferExtraMoves(status);
@@ -1311,6 +1315,7 @@ namespace KatKat.Game
         {
             if (CurrentPhase != Phase.Idle && CurrentPhase != Phase.Ended) return;
             if (TourBlocksUndo) { _hud.PanelUnlock(); return; } // yönlendirmeli öğretici adımları geri alınmaz
+            if (Drop3DActive) { _hud.PanelUnlock(); return; } // blok indirme: inen bloklar geri alınmaz
             // Geri alınamıyorsa (ör. bomba güçlendiricisi) kart düğmeleri kilitli kalmasın.
             if (!_session.Undo()) { _hud.PanelUnlock(); return; }
             OutcomeAssist(KatKat.Meta.AssistFlags.Undo);
@@ -1320,7 +1325,7 @@ namespace KatKat.Game
         }
 
         /// <summary>Kayıp kartında "Geri al" yalnız gerçekten geri alınabilirken gösterilir (bomba güçlendiricisi geri alınmaz).</summary>
-        public bool UndoAvailable => _session != null && _session.CanUndo && !TourBlocksUndo;
+        public bool UndoAvailable => _session != null && _session.CanUndo && !TourBlocksUndo && !Drop3DActive;
 
         public void Restart()
         {
@@ -1336,6 +1341,7 @@ namespace KatKat.Game
             EarlyHelpReset(); // 2026-11-30: bedava +5 hamle denemede bir kez
             TourOnRestart();
             OutcomeRestart();
+            DropBegin();
             TimedBegin(); // süreli bölüm: süre baştan (2026-11-23 hata: süre bitince "yeniden dene" sonrası süre durmuş kalıyordu)
             RivalRestart(); // 2026-12-03 rakip yarışı
             ResyncAll();

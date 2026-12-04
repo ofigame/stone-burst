@@ -23,6 +23,8 @@ namespace KatKat.Board3D
         public Transform ObstaclesRoot { get; private set; }
         public TrayView3D Tray { get; private set; }
         public bool OpenFloor { get; set; }
+        /// <summary>2026-12-04 blok indirme testi (kullanıcı: "açı dik olacak"): kamera tahtaya tam tepeden bakar.</summary>
+        public bool TopDown { get; set; }
         /// <summary>Oyun içi (Board3DBridge): kamera bir dokuya çizer, tahta dokunun tamamına sığar (ayarın ekran alanı yerine).</summary>
         public Rect? ViewportOverride;
         public int Rows => _rows;
@@ -107,6 +109,7 @@ namespace KatKat.Board3D
             LayoutVignette(innerW, innerD);
             LayoutFloor(innerW, innerD);
             LayoutGround(innerW, innerD);
+            LayoutWell();
             for (int r = 0; r < _rows; r++)
             for (int c = 0; c < _cols; c++)
             {
@@ -120,7 +123,7 @@ namespace KatKat.Board3D
                     st[k].Place(r, c, k, st[k].Color);
                     st[k].SetTop(k == st.Count - 1, s.StoneLayer);
                     st[k].SetCrown(k == st.Count - 1);
-                    st[k].SetShade(Shade(k), s);
+                    st[k].SetShade(CellShade(k, st.Count), s);
                 }
                 UpdateContact(i);
             }
@@ -128,6 +131,14 @@ namespace KatKat.Board3D
         }
 
         /// <summary>Katman yüksekliğine göre derinlik tonu: taban DepthShadeBottom, DepthShadeLayers-1. katmanda 1.</summary>
+        /// <summary>
+        /// 2026-12-04 blok indirme (kullanıcı: "tek kat olana gölge mi versek acaba katmanın algılanması için"; "uygun olan yöntemi
+        /// yap"): dik kamerada üstü boş kat 1 taşı koyulaşır (aşağıda, gölgede durur gibi); kat 2 taşları tam parlak.
+        /// </summary>
+        public const float SingleLayerShade = 0.62f;
+
+        private float CellShade(int layer, int count) => TopDown && layer == 0 && count == 1 ? Shade(0) * SingleLayerShade : Shade(layer);
+
         public float Shade(int layer)
         {
             var s = S;
@@ -187,6 +198,7 @@ namespace KatKat.Board3D
                 var below = st[st.Count - 1];
                 below.SetTop(true, S.StoneLayer);
                 below.SetCrown(true);
+                if (st.Count == 1) below.SetShade(CellShade(0, 1), S);
                 _anims.Add(new Anim { Stone = below, T = 0f, Pop = false });
             }
             return true;
@@ -220,6 +232,7 @@ namespace KatKat.Board3D
                 var below = st[st.Count - 1];
                 below.SetTop(true, S.StoneLayer);
                 below.SetCrown(true);
+                if (st.Count == 1) below.SetShade(CellShade(0, 1), S);
                 _anims.Add(new Anim { Stone = below, T = 0f, Pop = false });
             }
             top.transform.SetParent(FlyRoot, true);
@@ -258,7 +271,7 @@ namespace KatKat.Board3D
                 st[k].Place(row, col, k, st[k].Color);
                 st[k].SetTop(k == st.Count - 1, s.StoneLayer);
                 st[k].SetCrown(k == st.Count - 1);
-                st[k].SetShade(Shade(k), s);
+                st[k].SetShade(CellShade(k, st.Count), s);
             }
             UpdateContact(i);
         }
@@ -282,6 +295,106 @@ namespace KatKat.Board3D
             var w = GridRoot.TransformPoint(CellLocal(row, col) + new Vector3(0f, height, 0f));
             var v = BoardCamera.WorldToViewportPoint(w);
             return new Vector2(v.x, v.y);
+        }
+
+        // ---- Kuyu (blok indirme testi) -----------------------------------------------------------------------------
+        // Dik kamerada tahta sınırı görünmeli: taşların altında hafif koyu zemin, ince hücre çizgileri, çerçeve, üst kenarda kırmızı
+        // kesik taşma çizgisi (tarayıcı demosundaki gibi). Yalnız TopDown.
+        private MeshRenderer _well;
+        private Texture2D _wellTex;
+
+        private void LayoutWell()
+        {
+            if (!TopDown || _rows <= 0) { if (_well != null) _well.gameObject.SetActive(false); return; }
+            var s = S;
+            const float pad = 0.14f;
+            const int px = 24;
+            if (_well == null)
+            {
+                var sh = Resources.Load<Shader>("Shaders/KatKatBoard3D");
+                if (sh == null) return;
+                var go = new GameObject("Well");
+                go.layer = FloorLayer;
+                go.AddComponent<MeshFilter>().sharedMesh = QuadMesh();
+                _well = go.AddComponent<MeshRenderer>();
+                _well.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                _well.receiveShadows = false;
+                var mat = new Material(sh) { name = "Well", hideFlags = HideFlags.DontSave };
+                mat.SetFloat("_ZTest", (float)UnityEngine.Rendering.CompareFunction.LessEqual);
+                mat.renderQueue = 2480;
+                _well.sharedMaterial = mat;
+            }
+            _well.transform.SetParent(GridRoot, false);
+            _well.gameObject.SetActive(true);
+            float w = _cols * s.CellSizeX - s.CellGap + 2f * pad, d = _rows * s.CellSizeZ - s.CellGap + 2f * pad;
+            _well.transform.localPosition = new Vector3(0f, -0.0015f, 0f);
+            _well.transform.localRotation = Quaternion.identity;
+            _well.transform.localScale = new Vector3(w, 1f, d);
+            int tw = Mathf.RoundToInt(w / s.CellSizeX * px), th = Mathf.RoundToInt(d / s.CellSizeZ * px);
+            if (_wellTex == null || _wellTex.width != tw || _wellTex.height != th)
+            {
+                if (_wellTex != null) { if (Application.isPlaying) Destroy(_wellTex); else DestroyImmediate(_wellTex); }
+                _wellTex = new Texture2D(tw, th, TextureFormat.RGBA32, false) { name = "Well", hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp };
+                var p = new Color32[tw * th];
+                float padPx = pad / s.CellSizeX * px;
+                for (int y = 0; y < th; y++)
+                for (int x = 0; x < tw; x++)
+                {
+                    // Doku: y = 0 alt (ön), y = th-1 üst (arka, satır 0 tarafı).
+                    float ex = Mathf.Min(x, tw - 1 - x), ey = Mathf.Min(y, th - 1 - y);
+                    float edge = Mathf.Min(ex, ey);
+                    float a; Color c;
+                    // Bölüm arka planları koyu: zemin koyu yarı saydam, çerçeve ve ızgara açık.
+                    if (edge < 2.5f) { a = 0.34f; c = new Color(0.85f, 0.95f, 0.95f); }
+                    else
+                    {
+                        a = 0.40f; c = new Color(0.02f, 0.07f, 0.08f);
+                        float gx = (x - padPx) / px, gy = (y - padPx) / px;
+                        bool line = gx > 0.02f && gy > 0.02f && gx < _cols - 0.02f && gy < _rows - 0.02f
+                                    && (Mathf.Abs(gx - Mathf.Round(gx)) * px < 0.6f || Mathf.Abs(gy - Mathf.Round(gy)) * px < 0.6f);
+                        if (line) { a = 0.46f; c = new Color(0.20f, 0.30f, 0.32f); }
+                    }
+                    // Üst kenar (arka): kırmızı kesik taşma çizgisi.
+                    if (y >= th - 4 && ((x / 10) & 1) == 0) { a = 0.75f; c = new Color(0.89f, 0.29f, 0.29f); }
+                    p[y * tw + x] = new Color32((byte)(c.r * a * 255f), (byte)(c.g * a * 255f), (byte)(c.b * a * 255f), (byte)(a * 255f));
+                }
+                _wellTex.SetPixels32(p);
+                _wellTex.Apply(false, false);
+                _well.sharedMaterial.mainTexture = _wellTex;
+            }
+        }
+
+        // ---- İnen blok (blok indirme testi) ------------------------------------------------------------------------
+
+        /// <summary>Tahtada olmayan, inen taş: satır kesirli (yumuşak iniş), Layer 0 kat 1, 1 kat 2.</summary>
+        public struct FallingStone
+        {
+            public float Row;
+            public int Column, Layer;
+            public LayerColor Color;
+        }
+
+        private readonly List<StoneView3D> _falling = new List<StoneView3D>();
+
+        /// <summary>İnen taşları gösterir (havuzdan); seçilemez (üst katman değil), tahta taşlarıyla aynı boy ve ışık.</summary>
+        public void SetFalling(IReadOnlyList<FallingStone> stones)
+        {
+            if (GridRoot == null) return;
+            var s = S;
+            while (_falling.Count > stones.Count) { var last = _falling[_falling.Count - 1]; _falling.RemoveAt(_falling.Count - 1); if (last != null) Despawn(last); }
+            for (int i = 0; i < stones.Count; i++)
+            {
+                var f = stones[i];
+                if (i < _falling.Count && (_falling[i] == null || _falling[i].Color != f.Color)) { if (_falling[i] != null) Despawn(_falling[i]); _falling[i] = Spawn(f.Color, GridRoot); }
+                else if (i >= _falling.Count) _falling.Add(Spawn(f.Color, GridRoot));
+                var st = _falling[i];
+                st.ApplySize(s);
+                st.Place(-1, -1, f.Layer, f.Color);
+                st.SetTop(false, s.StoneLayer);
+                st.SetCrown(true);
+                st.SetShade(CellShade(f.Layer, 1), s);
+                st.transform.localPosition = new Vector3((f.Column - (_cols - 1) * 0.5f) * s.CellSizeX, f.Layer * s.LayerStep, ((_rows - 1) * 0.5f - f.Row) * s.CellSizeZ);
+            }
         }
 
         /// <summary>Animasyonları anında bitirir (yakalama ve test).</summary>
@@ -334,11 +447,24 @@ namespace KatKat.Board3D
         /// ve taşların dünya sınır köşelerinin kamera uzayındaki kapsamından; tahta ekranın BoardViewport alanının ortasına kaydırılır.
         /// Taş patladıkça yeniden yakınlaşmaz (yalnız kurulumda ve ayar değişince).
         /// </summary>
+        private const float FitPadTopDown = 0.3f;
+
+        /// <summary>Sığdırma kapsamının en/boy oranı (dik kamerada kuyu; Bridge alta yaslamak için kullanır).</summary>
+        public float FitAspect
+        {
+            get
+            {
+                var s = S;
+                float p = TopDown ? FitPadTopDown : 1f;
+                return (_cols * s.CellSizeX - s.CellGap + p * s.CellSizeX) / Mathf.Max(0.01f, _rows * s.CellSizeZ - s.CellGap + p * s.CellSizeZ);
+            }
+        }
+
         public void FitCamera()
         {
             var s = S;
             var cam = BoardCamera;
-            float elevation = OpenFloor ? 54f : s.CameraElevation;
+            float elevation = TopDown ? 90f : OpenFloor ? 54f : s.CameraElevation;
             float el = elevation * Mathf.Deg2Rad;
             // 2026-12-04 (kullanıcı: "gölgeler hatalı"): kamera tahtaya yakın (dik izdüşümde görüntü değişmez); gölge mesafesi kısalır,
             // gölge haritası tahtaya yoğunlaşır (bulanık, kopuk lekeler yerine taşın dibinden başlayan tok gölge).
@@ -355,7 +481,7 @@ namespace KatKat.Board3D
             }
             cam.ResetProjectionMatrix();
             cam.transform.position = target + new Vector3(0f, Mathf.Sin(el) * distance, -Mathf.Cos(el) * distance);
-            cam.transform.rotation = Quaternion.LookRotation(target - cam.transform.position, Vector3.up);
+            cam.transform.rotation = Quaternion.LookRotation(target - cam.transform.position, el > 1.5706f ? Vector3.forward : Vector3.up);
             cam.orthographic = true;
             cam.nearClipPlane = 0.1f;
             cam.farClipPlane = 100f;
@@ -405,7 +531,7 @@ namespace KatKat.Board3D
             void Measure(float d)
             {
                 cam.transform.position = target + dir * d;
-                cam.transform.rotation = Quaternion.LookRotation(-dir, Vector3.up);
+                cam.transform.rotation = Quaternion.LookRotation(-dir, dir.y > 0.999f ? Vector3.forward : Vector3.up);
                 minX = minY = float.MaxValue; maxX = maxY = float.MinValue;
                 foreach (var c in corners)
                 {
@@ -446,7 +572,9 @@ namespace KatKat.Board3D
             else
             {
                 // Tepsi yok: taş alanı (yarım hücre pay; gölge ve uçan taşlar için).
-                float w = _cols * s.CellSizeX - s.CellGap + s.CellSizeX, d = _rows * s.CellSizeZ - s.CellGap + s.CellSizeZ;
+                // Blok indirme (dik kamera): yalnız kuyu çerçevesi kadar pay (ekranı kenarlara kadar doldurur).
+                float px = TopDown ? FitPadTopDown * s.CellSizeX : s.CellSizeX, pz = TopDown ? FitPadTopDown * s.CellSizeZ : s.CellSizeZ;
+                float w = _cols * s.CellSizeX - s.CellGap + px, d = _rows * s.CellSizeZ - s.CellGap + pz;
                 var c0 = GridRoot.position;
                 var sc = transform.lossyScale;
                 b = new Bounds(new Vector3(c0.x, c0.y, c0.z), new Vector3(w * sc.x, 0.001f, d * sc.z));
@@ -883,7 +1011,7 @@ namespace KatKat.Board3D
             }
             _ground.gameObject.SetActive(true);
             _ground.sharedMaterial.SetFloat("_ShadowAmount", OpenFloor ? s.GroundShadow * 0.65f : s.GroundShadow);
-            _ground.sharedMaterial.SetColor("_Color", OpenFloor ? new Color(0.25f, 0.14f, 0.08f) : new Color(0.16f, 0.16f, 0.16f));
+            _ground.sharedMaterial.SetColor("_Color", TopDown ? new Color(0f, 0.02f, 0.03f) : OpenFloor ? new Color(0.25f, 0.14f, 0.08f) : new Color(0.16f, 0.16f, 0.16f));
             var t = _ground.transform;
             // Taş tabanının hemen altında; gölge öne/yana taşabilsin diye taş alanından geniş.
             t.localPosition = new Vector3(0f, GridRoot.localPosition.y - 0.001f, GridRoot.localPosition.z);
@@ -982,7 +1110,7 @@ namespace KatKat.Board3D
             RenderSettings.ambientEquatorColor = s.AmbientEquator;
             RenderSettings.ambientGroundColor = s.AmbientGround;
             RenderSettings.reflectionIntensity = s.ReflectionIntensity;
-            _key.transform.rotation = Quaternion.Euler(OpenFloor ? 77f : s.KeyLightAngles.x, s.KeyLightAngles.y, 0f);
+            _key.transform.rotation = Quaternion.Euler(TopDown ? 62f : OpenFloor ? 77f : s.KeyLightAngles.x, s.KeyLightAngles.y, 0f); // dik kamerada ışık tepeden yansımasın (üst yüz parlaması)
             _fill.intensity = s.FillLightIntensity;
             _fill.color = new Color(0.80f, 0.88f, 1f);
             _fill.transform.rotation = Quaternion.Euler(30f, s.KeyLightAngles.y + 180f, 0f);
@@ -1081,6 +1209,8 @@ namespace KatKat.Board3D
         private void Clear()
         {
             CompleteAnimations();
+            foreach (var st in _falling) if (st != null) Despawn(st);
+            _falling.Clear();
             foreach (var list in _cells)
                 if (list != null) foreach (var st in list) Despawn(st);
             foreach (var t in _cellRoots)

@@ -112,6 +112,29 @@ namespace KatKat.Tests
 
 
         [Test]
+        public void CrystalDig_ExposesOnlyTheConnectedCascade()
+        {
+            string path = Path.Combine(Application.dataPath, "KatKat/Resources/Test/crystal_dig.json");
+            var level = LevelParser.Parse(File.ReadAllText(path), "crystal_dig");
+            var state = LevelLoader.ToState(level);
+            Assert.IsEmpty(LevelValidator.ValidateStatic(level, LevelValidator.ScopeFor(level)));
+            var result = RulesEngine.TryApply(state, Command.Tap(2, 1));
+            Assert.IsTrue(result.Accepted);
+            Assert.AreEqual(2, result.Waves.Count);
+            Assert.AreEqual(3, result.Waves[0].Cells.Count);
+            Assert.AreEqual(5, result.Waves[1].Cells.Count);
+            Assert.AreEqual(1, state.Goals[0].Progress);
+            Assert.AreEqual(1, state.Board[2, 3].Layers.Count, "Unrelated ready group remains playable");
+            Assert.IsTrue(RulesEngine.TryApply(state, Command.Tap(2, 3)).Accepted);
+            Assert.AreEqual(GameStatus.Won, state.Status);
+
+            var replay = LevelLoader.ToState(level);
+            Assert.IsTrue(RulesEngine.TryApply(replay, Command.Tap(1, 0)).Accepted);
+            Assert.IsTrue(RulesEngine.TryApply(replay, Command.Tap(2, 1)).Accepted);
+            Assert.AreEqual(GameStatus.LostOutOfMoves, replay.Status);
+        }
+
+        [Test]
         public void TenLevels_VariedHeights_SolutionWins()
         {
             for (int i = 1; i <= 10; i++)

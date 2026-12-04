@@ -58,7 +58,7 @@ namespace KatKat.Levels
             int maxStage = 0;
             foreach (var g in d.Goals) { if (g.Stage < 0) e.Add($"{id}: hedef aşaması negatif"); if (g.Stage > maxStage) maxStage = g.Stage; }
             if (maxStage > 0 && !d.Capabilities.Contains("stages")) e.Add($"{id}: aşamalı hedef için stages yeteneği gerekli");
-            for (int st = 0; st <= maxStage; st++) if (!d.Goals.Exists(g => g.Stage == st)) e.Add($"{id}: aşama {st} için hedef yok");
+            for (int st = 0; st <= maxStage && d.TrialType != "drop3d"; st++) if (!d.Goals.Exists(g => g.Stage == st)) e.Add($"{id}: aşama {st} için hedef yok");
             // v14 (kullanıcı 2026-11-16: zincir tamamen kaldırılsın): zincire bağlı veri artık desteklenmez; eski kayıt yakalanır.
             if (d.SealWave != 0 || d.Capabilities.Contains("seal")) e.Add($"{id}: zincir mührü (seal) v14'te kaldırıldı, desteklenmiyor");
             if (d.Rules.Contains("chainOnly")) e.Add($"{id}: chainOnly kuralı v14'te kaldırıldı, desteklenmiyor");
@@ -89,6 +89,8 @@ namespace KatKat.Levels
             bool v5Board = (d.SpecialsEnabled || !string.IsNullOrEmpty(d.TrialType)) && d.Width >= 5 && d.Width <= 8 && d.Height >= 5 && d.Height <= 9; // v12 deneme: dikdörtgen
             // 2026-12-04 gerçek 3D tahta test bölümleri: 9x11 tahta (örnek kalp görseli; şeklin çevresinde boş sıra).
             if (d.TrialType == "board3d" && d.Width >= 5 && d.Width <= 9 && d.Height >= 5 && d.Height <= 11) v5Board = true;
+            // 2026-12-04 blok indirme testi: uzun kuyu (taşlar sonradan iner).
+            if (d.TrialType == "drop3d" && d.Width >= 6 && d.Width <= 12 && d.Height >= 6 && d.Height <= 16) v5Board = true;
             if (!v5Board && (d.Width != d.Height || Array.IndexOf(scope.AllowedSizes, d.Width) < 0))
                 e.Add($"{id}: boyut {d.Width}x{d.Height} kapsam dışında");
             if (d.MoveLimit <= 0) e.Add($"{id}: moveLimit pozitif olmalı");
@@ -183,7 +185,7 @@ namespace KatKat.Levels
                     e.Add($"{id}: ({c.X},{c.Y}) kilit {c.LockRemaining} {c.LockColor} istiyor, tahtanın geri kalanında {colorTotals[(int)lc] - own} var");
             }
 
-            if (d.Goals.Count == 0) e.Add($"{id}: goals boş");
+            if (d.Goals.Count == 0 && d.TrialType != "drop3d") e.Add($"{id}: goals boş"); // blok indirme: hedef yok, blok sayısı
             var goalKeys = new HashSet<string>();
             foreach (var g in d.Goals)
             {
@@ -192,7 +194,7 @@ namespace KatKat.Levels
                 if (g.Type == "collectColor")
                 {
                     if (!ColorIds.TryParse(g.Color, out var col)) e.Add($"{id}: hedefte bilinmeyen renk '{g.Color}'");
-                    else if (!d.HasRefill && g.Amount > colorTotals[(int)col]) e.Add($"{id}: {g.Color} hedefi {g.Amount}, tahtada {colorTotals[(int)col]} katman var");
+                    else if (!d.HasRefill && d.TrialType != "drop3d" && g.Amount > colorTotals[(int)col]) e.Add($"{id}: {g.Color} hedefi {g.Amount}, tahtada {colorTotals[(int)col]} katman var");
                 }
                 else if (g.Type == "fillWater")
                 {
@@ -223,7 +225,8 @@ namespace KatKat.Levels
             {
                 // İçerik hatası: başlangıçta yasal hamle yoksa bölüm oynatılamaz.
                 var state = LevelLoader.ToState(d);
-                if (!RulesEngine.HasLegalMove(state)) e.Add($"{id}: başlangıçta yasal hamle yok");
+                if (!state.DropMode && !RulesEngine.HasLegalMove(state)) // blok indirmede açılışta grup gerekmez (bloklar iner)
+                    e.Add($"{id}: başlangıçta yasal hamle yok");
             }
             return e;
         }

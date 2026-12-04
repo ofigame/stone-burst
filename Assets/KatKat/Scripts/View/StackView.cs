@@ -673,8 +673,31 @@ namespace KatKat.View
             return sr;
         }
 
+        private bool _showDigPreview;
+        private SpriteRenderer _digPreview;
+
+        public void SetDigPreview(bool show)
+        {
+            _showDigPreview = show;
+            UpdateDigPreview();
+        }
+
+        private void UpdateDigPreview()
+        {
+            bool visible = _showDigPreview && _layers.Count > 1;
+            if (visible && _digPreview == null) _digPreview = Mark("NextLayer", null, 7);
+            if (_digPreview == null) return;
+            _digPreview.gameObject.SetActive(visible);
+            if (!visible) return;
+
+            _digPreview.sprite = KatKat.View.UiStoneArt.Chip(_layers[_layers.Count - 2]);
+            _digPreview.sortingOrder = _renderer.sortingOrder + 7;
+            FitOnFace(_digPreview, TopFaceLocal, new Vector2(0.30f, -0.27f), 0.30f);
+        }
+
         private void UpdateMarks()
         {
+            UpdateDigPreview();
             if (_renderer == null) return;
             if (_clipHits > 0 && _clip == null)
             {
@@ -714,9 +737,9 @@ namespace KatKat.View
             {
                 _star.gameObject.SetActive(_hasStar);
                 _star.sortingOrder = _renderer.sortingOrder + 5; // alttaki satırın yığını rozeti örtmesin
-                _star.transform.localPosition = StarLocal;
+                _star.transform.localPosition = _showDigPreview ? StarLocal + new Vector3(Size * 0.30f, Size * 0.27f, 0f) : StarLocal;
                 // Sprite boyutundan bağımsız (Tripo yıldızı 512 px; eski çizim 1 birim).
-                _star.transform.localScale = Vector3.one * Size * StarBoardWidth / Mathf.Max(0.01f, _star.sprite.bounds.size.x);
+                _star.transform.localScale = Vector3.one * Size * (_showDigPreview ? 0.30f : StarBoardWidth) / Mathf.Max(0.01f, _star.sprite.bounds.size.x);
                 _star.color = Color.white;
             }
         }

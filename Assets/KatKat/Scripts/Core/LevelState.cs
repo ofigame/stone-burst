@@ -13,6 +13,9 @@ namespace KatKat.Core
         /// <summary>v5 §2: büyük gruplar özel taş (rulo roketi, gökkuşağı) doğurur.</summary>
         public bool SpecialsEnabled;
         public bool MatchTopLines;
+        /// <summary>2026-12-04 blok indirme testi (TrialType "drop3d"): hamleden sonra taşlar aşağı oturur, hamlesizlik kaybettirmez.</summary>
+        public bool DropMode;
+        public bool CrystalDig;
         /// <summary>v5 §5: toplam puan (bitiş kutlaması dahil).</summary>
         public int Score;
         /// <summary>2 ve 3 yıldız puan eşikleri; yoksa null (kazanmak 3 yıldız).</summary>
@@ -71,6 +74,8 @@ namespace KatKat.Core
                 RollSlotFull = RollSlotFull,
                 SpecialsEnabled = SpecialsEnabled,
                 MatchTopLines = MatchTopLines,
+                DropMode = DropMode,
+                CrystalDig = CrystalDig,
                 Score = Score,
                 StarThresholds = StarThresholds,
                 PaintLeft = PaintLeft,
@@ -91,7 +96,7 @@ namespace KatKat.Core
         public bool ContentEquals(LevelState o)
         {
             if (MovesLeft != o.MovesLeft || RollEnabled != o.RollEnabled || RollSlotFull != o.RollSlotFull || Status != o.Status
-                || MatchTopLines != o.MatchTopLines || SpecialsEnabled != o.SpecialsEnabled || Score != o.Score || PaintLeft != o.PaintLeft || ProtectedBroken != o.ProtectedBroken
+                || CrystalDig != o.CrystalDig || MatchTopLines != o.MatchTopLines || DropMode != o.DropMode || SpecialsEnabled != o.SpecialsEnabled || Score != o.Score || PaintLeft != o.PaintLeft || ProtectedBroken != o.ProtectedBroken
                 || ActiveStage != o.ActiveStage || WaterCap != o.WaterCap || WaterHave != o.WaterHave) return false;
             if ((Hazard == null) != (o.Hazard == null) || (Hazard != null && !Hazard.ContentEquals(o.Hazard))) return false;
             if ((Bucket == null) != (o.Bucket == null) || (Bucket != null && !Bucket.ContentEquals(o.Bucket))) return false;

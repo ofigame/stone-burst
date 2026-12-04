@@ -74,9 +74,10 @@ namespace KatKat.Board3D
                 _renderer = root.AddComponent<BoardRenderer3D>();
             }
             var b = state.Board;
-            _renderer.OpenFloor = state.MatchTopLines;
+            _renderer.OpenFloor = state.MatchTopLines || state.DropMode;
+            _renderer.TopDown = state.DropMode;
             _renderer.Build(b.Height, b.Width, (r, c) => b[c, r].Active, (r, c) => b[c, r].Layers);
-            foreach (var surface in _renderer.Tray.GetComponentsInChildren<MeshRenderer>()) surface.forceRenderingOff = state.MatchTopLines;
+            foreach (var surface in _renderer.Tray.GetComponentsInChildren<MeshRenderer>()) surface.forceRenderingOff = _renderer.OpenFloor;
             var cam = _renderer.BoardCamera;
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0f, 0f, 0f, 0f);
@@ -157,6 +158,11 @@ namespace KatKat.Board3D
             // Sonra (kullanıcı: "güçlendirici alanını yeniden açalım"): doku tahta alanının altında biter, alt şerit HUD'a kalır.
             float x0 = 0f, y0 = Mathf.Round(Mathf.Min(p0.y, p1.y));
             float x1 = _mainCam.pixelWidth, y1 = Mathf.Round(Mathf.Max(p0.y, p1.y));
+            // 2026-12-04 blok indirme (kullanıcı: "ızgara zemin yani oyun alanımız kırmızı çerçeveye aldığım alan olsun"): kuyu alttan
+            // güçlendirici çubuğunun üstüne kadar iner.
+            // Sonra (kullanıcı: "alt kısımdaki güçlendiriciyi kaldır. Ekranın altına fulle. ekranın yanlarındanda fulle boşluk olmasın"):
+            // kuyu ekranın altına ve iki yanına dayanır.
+            if (_renderer.TopDown) y0 = 0f;
             int w = Mathf.Clamp((int)(x1 - x0), 16, 4096), h = Mathf.Clamp((int)(y1 - y0), 16, 4096);
             var px = new Vector2Int(w, h);
             var q0 = t.InverseTransformPoint(_mainCam.ScreenToWorldPoint(new Vector3(x0, y0, p0.z)));
@@ -188,7 +194,17 @@ namespace KatKat.Board3D
             // full olsun ama tam sıfır olmasın"): yanlarda ve altta ekran boyuna göre ince pay.
             var vs = _renderer.Settings;
             float mx = Mathf.Clamp(vs.ScreenSideMargin, 0f, 0.2f), my = Mathf.Clamp01(vs.ScreenBottomLift * Screen.height / Mathf.Max(1f, h));
-            _renderer.ViewportOverride = new Rect(mx, my, 1f - 2f * mx, 1f - my);
+            if (_renderer.TopDown) { mx = 0f; my = 0f; }
+            // 2026-12-04 blok indirme (kullanıcı: "roket ve prizma alanını koru"): uzun kuyu üstteki özel taş tepsisini örtmesin.
+            // Sonra (kullanıcı: "O alanı roket ve prizma alanı yapalım"): tepsi hedef kartının yerinde; tahta alanından pay gerekmez.
+            float top = 0f;
+            // Blok indirme: kuyu alta yaslı (genişlik sınırlıysa artan yükseklik üstte kalır, altta/yanlarda boşluk olmaz).
+            if (_renderer.TopDown)
+            {
+                float vh = 1f - my - top, need = (1f - 2f * mx) * w / Mathf.Max(0.05f, _renderer.FitAspect) / h;
+                if (need < vh) top = 1f - my - need;
+            }
+            _renderer.ViewportOverride = new Rect(mx, my, 1f - 2f * mx, 1f - my - top);
             _renderer.FitCamera();
             EnsureQuad();
             // Katman adımının izdüşümü (tahta yerel).

@@ -104,6 +104,7 @@ namespace KatKat.View
         {
             CompleteImmediately();
             HideAim();
+            _digFloor = state.CrystalDig;
             _width = state.Board.Width;
             _height = state.Board.Height;
             int needed = _width * _height;
@@ -114,7 +115,11 @@ namespace KatKat.View
                 s.SetPalette(SlotColor, _theme.ContactShadow);
                 _stacks.Add(s);
             }
-            for (int i = 0; i < _stacks.Count; i++) _stacks[i].gameObject.SetActive(false);
+            for (int i = 0; i < _stacks.Count; i++)
+            {
+                _stacks[i].gameObject.SetActive(false);
+                _stacks[i].SetDigPreview(state.CrystalDig);
+            }
             _maxLayers = 0;
             for (int i = 0; i < state.Board.Count; i++) _maxLayers = Mathf.Max(_maxLayers, state.Board[i].Layers.Count);
             // v6 şekilli tahta: etkin ya da geçit hücresi tahtanın parçasıdır; oyulmuş hücrede zemin çizilmez.
@@ -270,6 +275,12 @@ namespace KatKat.View
                 ApplyThemeSprites();
             }
             LayoutFloorTiles();
+            LayoutDigTray(center, gridW, gridH);
+            _tray.forceRenderingOff = _digFloor;
+            _traySeal.forceRenderingOff = _digFloor;
+            _frame.forceRenderingOff = _digFloor;
+            if (_floorSr != null) _floorSr.forceRenderingOff = _digFloor;
+            if (_floorShadow != null) _floorShadow.forceRenderingOff = _digFloor;
             float pad = TrayPad * _pitch;
             // Dikeyde içerik zaten yığın sınırlarından ölçülü; yatayda hücre ızgarası.
             var traySize = new Vector2(gridW + 2f * pad, gridH + 2f * pad * 0.75f);
@@ -300,6 +311,7 @@ namespace KatKat.View
         // tek dikdörtgen değil: tahtaya ait her hücrenin altında yuvarlak köşeli bir karo (komşulara biner, birleşim
         // şeklin dış hattını verir) ve biraz büyük, koyu bir kenar karosu. Renk bölüm numarasından paletten seçilir.
 
+        private bool _digFloor;
         private bool[] _inShape = new bool[0];
         private readonly List<SpriteRenderer> _floorTiles = new List<SpriteRenderer>(), _rimTiles = new List<SpriteRenderer>();
         private Color _floor = new Color(0.75f, 0.89f, 0.93f, 0.94f);

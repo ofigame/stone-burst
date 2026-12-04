@@ -208,6 +208,9 @@ namespace KatKat.UI
         /// <summary>Üst grubun yüksekliği (güvenli alanın üstünden); hedef kabuğunun alt kenarı = tahta alanının üstü.</summary>
         private const float HeadH = 500f;
         /// <summary>Hedef bandının alt kenarı (güvenli üstten): ui3 476 (48,364,984,112), önceki 418.</summary>
+        /// <summary>Hedef kartının üstü (hedefsiz düzende güç bandı buradan başlar).</summary>
+        private static float GoalsTop => Vr2.Ready ? Vr2GoalTop : GoalsBottom - 120f;
+
         private static float GoalsBottom => Vr2.Ready ? Vr2GoalTop + Vr2GoalH : Ui3.Ready ? 476f : 418f;
 
         // ---- VR2 üst panel ve hedef yuvası (docs/vr2/CLAUDE_CODE.md; 941 referans × 1,148) --------------------------
@@ -1220,6 +1223,12 @@ namespace KatKat.UI
             _rollGlow.gameObject.SetActive(rollEnabled);
             LayoutBottom();
             HideToast();
+        }
+
+        /// <summary>Hamle kapsülünün etiketi (blok indirmede "Blok"); null → "Hamle".</summary>
+        public void SetMovesLabel(string text)
+        {
+            if (_movesLabel != null) _movesLabel.text = text ?? Loc.T("hud.moves");
         }
 
         /// <summary>2026-11-21 süreli bölüm: hamle kapsülünde "Süre" ve dakika:saniye; son 10 saniye kırmızı. sec &lt; 0 → hamle görünümü.</summary>

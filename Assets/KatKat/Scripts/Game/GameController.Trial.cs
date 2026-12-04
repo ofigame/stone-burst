@@ -14,7 +14,7 @@ namespace KatKat.Game
     public sealed partial class GameController
     {
         /// <summary>Test listesindeki bölüm sayısı (0: düğme gizli).</summary>
-        public const int PilotCount = Line3DSlot + 1;
+        public const int PilotCount = DropCount;
         private readonly LevelData[] _pilots = new LevelData[PilotCount];
         private int _trialIndex = -1;
 
@@ -47,7 +47,7 @@ namespace KatKat.Game
             _menu.ShowTrials(items, StartV1);
         }
 
-        public static string TrialTitle(LevelData d) => d.TrialType == "line3d" ? d.Title : Loc.T("trial.type." + d.TrialType, d.Title);
+        public static string TrialTitle(LevelData d) => d.TrialType == "line3d" || d.TrialType == "drop3d" ? d.Title : Loc.T("trial.type." + d.TrialType, d.Title);
 
         private List<HudView.RuleLine> RuleLines(LevelData d)
         {

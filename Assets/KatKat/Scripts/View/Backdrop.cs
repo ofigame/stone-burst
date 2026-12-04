@@ -14,7 +14,7 @@ namespace KatKat.View
         /// <summary>Siyah filtrenin opaklığı (0 = filtre yok).</summary>
         public const float DimAlpha = 0.48f; // önce 0,35; kullanıcı 2026-11-18 "biraz daha koyu olsun"
         private SpriteRenderer _sr, _dim;
-        private static Sprite _white, _plainRoom;
+        private static Sprite _white, _plainRoom, _digSand;
 
         public static Backdrop Create(Transform parent)
         {
@@ -63,6 +63,18 @@ namespace KatKat.View
             if (m != null && _motionFor == shown) return;
             BgMotion.Attach(_sr, shown.texture, profile.Value);
             _motionFor = shown;
+        }
+
+        public void SetDigSand()
+        {
+            if (_digSand == null)
+            {
+                var texture = Resources.Load<Texture2D>("Test/KristalKazisiSand");
+                if (texture != null)
+                    _digSand = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+            }
+            SetSprite(_digSand ?? White());
+            _dim.enabled = false;
         }
 
         public void SetPlainRoom()

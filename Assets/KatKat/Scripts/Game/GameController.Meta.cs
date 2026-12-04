@@ -382,6 +382,7 @@ namespace KatKat.Game
         private void AfterBegin()
         {
             TimedBegin();
+            DropBegin(); // 2026-12-04 blok indirme testi
             _hud.PlaceRollBesideTray(_sessionKind == SessionKind.Daily && _session.State.RollEnabled && _session.State.SpecialsEnabled);
             if (_sessionKind == SessionKind.Daily)
             {

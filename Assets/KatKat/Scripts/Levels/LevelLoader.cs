@@ -80,6 +80,8 @@ namespace KatKat.Levels
                 RollSlotFull = d.RollEnabled && d.StartingRoll,
                 SpecialsEnabled = d.SpecialsEnabled,
                 MatchTopLines = d.TrialType == "line3d",
+                DropMode = d.TrialType == "drop3d",
+                CrystalDig = d.TrialType == "crystaldig",
                 StarThresholds = d.StarThresholds,
                 PaintLeft = d.Paint,
                 Status = GameStatus.Idle,
