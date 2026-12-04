@@ -30,7 +30,7 @@ MonoBehaviour:
   SlotHeight: 0.008
   SlotColor: {r: 0.42, g: 0.55, b: 0.66, a: 1}
   CameraElevation: 48
-  CameraPadding: 0.15
+  CameraPadding: 0.02
   BoardViewport:
     serializedVersion: 2
     x: 0.03

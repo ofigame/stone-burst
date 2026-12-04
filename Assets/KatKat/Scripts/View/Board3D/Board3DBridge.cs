@@ -141,12 +141,14 @@ namespace KatKat.Board3D
         private void Refit(bool force)
         {
             var area = _area;
-            var raw = new Rect(area.x + area.width * BoardView.SideGap, area.y, area.width * (1f - 2f * BoardView.SideGap), area.height * (1f - BoardView.TopGap));
+            // 2026-12-04 (kullanıcı: "Taşlar çok küçük olmuş tahta yanlardan ve üstten sınırları doğrultusunda tam ekran olsun"): doku
+            // tahta alanının tamamı (2B kenar ve üst payları yok), yatayda ekranın iki kenarına kadar.
+            var raw = area;
             var t = _board.transform;
             var p0 = _mainCam.WorldToScreenPoint(t.TransformPoint(new Vector3(raw.xMin, raw.yMin, 0f)));
             var p1 = _mainCam.WorldToScreenPoint(t.TransformPoint(new Vector3(raw.xMax, raw.yMax, 0f)));
-            float x0 = Mathf.Round(Mathf.Min(p0.x, p1.x)), y0 = Mathf.Round(Mathf.Min(p0.y, p1.y));
-            float x1 = Mathf.Round(Mathf.Max(p0.x, p1.x)), y1 = Mathf.Round(Mathf.Max(p0.y, p1.y));
+            float x0 = 0f, y0 = Mathf.Round(Mathf.Min(p0.y, p1.y));
+            float x1 = _mainCam.pixelWidth, y1 = Mathf.Round(Mathf.Max(p0.y, p1.y));
             int w = Mathf.Clamp((int)(x1 - x0), 16, 4096), h = Mathf.Clamp((int)(y1 - y0), 16, 4096);
             var px = new Vector2Int(w, h);
             var q0 = t.InverseTransformPoint(_mainCam.ScreenToWorldPoint(new Vector3(x0, y0, p0.z)));

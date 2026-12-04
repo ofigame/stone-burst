@@ -55,7 +55,7 @@ namespace KatKat.Board3D
         // 2026-12-04 (kullanıcı: "Taşlarda 3d görünümü zayıf"): 55° → 48°; taşların yan yüzü ve yığın yüksekliği daha çok görünür.
         [Range(40f, 75f)] public float CameraElevation = 48f;
         /// <summary>Orthographic boyuta eklenen pay (dünya birimi).</summary>
-        public float CameraPadding = 0.15f;
+        public float CameraPadding = 0.02f;
         /// <summary>Ekranın tahtaya ayrılan normalize alanı (x, y alttan, genişlik, yükseklik): üst görev paneli ve alt güçlendirici paneli dışında.</summary>
         public Rect BoardViewport = new Rect(0.03f, 0.16f, 0.94f, 0.58f);
 

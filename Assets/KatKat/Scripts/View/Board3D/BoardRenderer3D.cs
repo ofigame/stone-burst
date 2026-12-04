@@ -319,7 +319,7 @@ namespace KatKat.Board3D
         {
             var mr = Tray.GetComponentInChildren<MeshRenderer>();
             var b = mr.bounds;
-            if (_trayShadow != null) b.Encapsulate(_trayShadow.bounds);
+            // Tepsi zemin gölgesi sığdırmaya girmez (tepsi ekran kenarına kadar büyür; gölge kenarda kırpılabilir).
             int max = 0;
             foreach (var c in _cells) if (c != null) max = Mathf.Max(max, c.Count);
             if (_layers != null)
