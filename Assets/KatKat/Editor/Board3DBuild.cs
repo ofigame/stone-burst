@@ -73,11 +73,17 @@ namespace KatKat.EditorTools
                 Directory.CreateDirectory(ArtOut);
                 Directory.CreateDirectory(ResOut);
                 var sb = new StringBuilder("# 3D tahta prefabları\n\n");
-                // Dokular: mobil için en çok 1024.
+                // Dokular: 2048 (Tripo atlası 2048; taş adaları atlasın küçük bir kısmı, 1024'te bulanıklaşıyordu — kullanıcı 2026-12-04
+                // "çözünürlüğü kötü"); eğik bakışta keskin kalsın diye üç çizgili süzme ve yönsel (anisotropic) süzme.
                 foreach (var n in StoneNames.Concat(new[] { "tepsi" }))
                 {
                     var ti = (TextureImporter)AssetImporter.GetAtPath(Src + n + "_basecolor.png");
-                    if (ti != null && ti.maxTextureSize != 1024) { ti.maxTextureSize = 1024; ti.SaveAndReimport(); }
+                    if (ti == null) continue;
+                    if (ti.maxTextureSize != 2048 || ti.anisoLevel != 8 || ti.filterMode != FilterMode.Trilinear)
+                    {
+                        ti.maxTextureSize = 2048; ti.anisoLevel = 8; ti.filterMode = FilterMode.Trilinear; ti.mipmapEnabled = true;
+                        ti.SaveAndReimport();
+                    }
                 }
                 var settings = AssetDatabase.LoadAssetAtPath<KatKat.Board3D.BoardVisualSettings>(ResOut + "BoardVisualSettings.asset");
                 if (settings == null)
@@ -85,12 +91,15 @@ namespace KatKat.EditorTools
                     settings = ScriptableObject.CreateInstance<KatKat.Board3D.BoardVisualSettings>();
                     AssetDatabase.CreateAsset(settings, ResOut + "BoardVisualSettings.asset");
                 }
+                // 2026-12-04 kullanıcının smart mesh modelleri (Art3D/Smart: dörtgen, dokusuz küp ve tepsi) varsa onlar: renk ve simge
+                // kabartması koddan (Board3DSmart). Yoksa eski Tripo dokulu taşlar.
+                bool smart = Board3DSmart.Available;
+                sb.AppendLine(smart ? "Kaynak: smart mesh (Art3D/Smart)" : "Kaynak: Tripo dokulu (Art3D/Stones)");
                 foreach (var n in StoneNames)
                 {
-                    var src = LoadMesh(n);
-                    var mesh = BakeStone(src);
+                    var mesh = smart ? Board3DSmart.BakeStone(Board3DSmart.LoadMesh("tas"), n, settings.StoneHeight / settings.StoneWidth, sb) : BakeStone(LoadMesh(n));
                     mesh = SaveAsset(mesh, ArtOut + "stone_" + n + ".asset");
-                    var mat = StoneMaterial(n, settings);
+                    var mats = smart ? SmartStoneMaterials(n, settings) : new[] { StoneMaterial(n, settings) };
                     var root = new GameObject("Stone_" + n);
                     var view = root.AddComponent<KatKat.Board3D.StoneView3D>();
                     var col = root.AddComponent<BoxCollider>();
@@ -98,7 +107,7 @@ namespace KatKat.EditorTools
                     vis.transform.SetParent(root.transform, false);
                     vis.AddComponent<MeshFilter>().sharedMesh = mesh;
                     var mr = vis.AddComponent<MeshRenderer>();
-                    mr.sharedMaterial = mat;
+                    mr.sharedMaterials = mats;
                     mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
                     mr.receiveShadows = true;
                     view.Bind(vis.transform, col);
@@ -107,12 +116,33 @@ namespace KatKat.EditorTools
                     Object.DestroyImmediate(root);
                     sb.AppendLine($"- Stone_{n}: {mesh.vertexCount} köşe, {mesh.triangles.Length / 3} üçgen, sınır {mesh.bounds.size.x:0.###} × {mesh.bounds.size.y:0.###} × {mesh.bounds.size.z:0.###}");
                 }
+                // Hücre yuvası malzemesi: mat, aynasal parlama ve yansıma kapalı (açık renk karo ışıkta beyaza patlamasın). Resources'ta:
+                // anahtar sözcüklü gölgelendirici türevi derlemeye girsin.
+                var slot = new Material(Shader.Find("Standard")) { name = "Slot", enableInstancing = true };
+                slot.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+                slot.SetFloat("_SpecularHighlights", 0f);
+                slot.EnableKeyword("_GLOSSYREFLECTIONS_OFF");
+                slot.SetFloat("_GlossyReflections", 0f);
+                slot.SetFloat("_Glossiness", 0.2f);
+                slot.SetFloat("_Metallic", 0f);
+                slot.color = settings.SlotColor;
+                SaveAsset(slot, ResOut + "Slot.mat");
                 // Tepsi.
-                var tsrc = LoadMesh("tepsi");
-                var tray = BakeTray(tsrc, out float floorY, out Rect inner, out float rim, out string tlog);
+                var tsrc = smart ? Board3DSmart.LoadMesh("tepsi") : LoadMesh("tepsi");
+                var tray = BakeTray(tsrc, !smart, out float floorY, out Rect inner, out float rim, out string tlog);
                 tray = SaveAsset(tray, ArtOut + "tray.asset");
                 var tmat = new Material(Shader.Find("Standard")) { name = "tray" };
-                tmat.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>(Src + "tepsi_basecolor.png"));
+                if (smart)
+                {
+                    // Gamma uzayında Standard'ın yalıtkan yansıması %22 (doğrusalda %4): beyaz ortam tepsiyi solgun açık maviye
+                    // çeviriyordu. Tepsi mat: yansıma ve parlama kapalı, kendi turkuaz tonunda.
+                    tmat.color = Board3DSmart.TrayColor;
+                    tmat.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+                    tmat.SetFloat("_SpecularHighlights", 0f);
+                    tmat.EnableKeyword("_GLOSSYREFLECTIONS_OFF");
+                    tmat.SetFloat("_GlossyReflections", 0f);
+                }
+                else tmat.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>(Src + "tepsi_basecolor.png"));
                 tmat.SetFloat("_Glossiness", 0.6f);
                 tmat.SetFloat("_Metallic", 0.05f);
                 tmat = SaveAsset(tmat, ArtOut + "tray.mat");
@@ -150,12 +180,37 @@ namespace KatKat.EditorTools
             return AssetDatabase.LoadAssetAtPath<T>(path);
         }
 
+        /// <summary>Smart mesh taş malzemeleri: gövde ve simge, dokusuz renk; kendi renginde hafif ışıma.</summary>
+        private static Material[] SmartStoneMaterials(string n, KatKat.Board3D.BoardVisualSettings s)
+        {
+            var (body, symbol) = Board3DSmart.Colors(n);
+            Material Make(string name, Color col)
+            {
+                var m = new Material(Shader.Find("Standard")) { name = name, enableInstancing = true };
+                m.color = col;
+                m.SetFloat("_Glossiness", s.StoneSmoothness);
+                m.SetFloat("_Metallic", s.StoneMetallic);
+                m.EnableKeyword("_EMISSION");
+                m.SetColor("_EmissionColor", col * s.StoneEmission);
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+                return SaveAsset(m, ArtOut + name + ".mat");
+            }
+            return new[] { Make("stone_" + n, body), Make("stone_" + n + "_simge", symbol) };
+        }
+
         private static Material StoneMaterial(string n, KatKat.Board3D.BoardVisualSettings s)
         {
             var m = new Material(Shader.Find("Standard")) { name = "stone_" + n, enableInstancing = true };
             m.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>(Src + n + "_basecolor.png"));
             m.SetFloat("_Glossiness", s.StoneSmoothness);
             m.SetFloat("_Metallic", s.StoneMetallic);
+            // 2026-12-04 (kullanıcı: "Taşların renkleri sönük … kendi renk tonlarında parlak ve yansıyan renkte olmalı yüzeyleri"): taş
+            // kendi renginde hafif ışıldar (yayılım haritası = taban rengi); gölgede de renk doygun kalır, yansıma üstüne biner.
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(Src + n + "_basecolor.png");
+            m.EnableKeyword("_EMISSION");
+            m.SetTexture("_EmissionMap", tex);
+            m.SetColor("_EmissionColor", Color.white * s.StoneEmission);
+            m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             return SaveAsset(m, ArtOut + "stone_" + n + ".mat");
         }
 
@@ -185,7 +240,7 @@ namespace KatKat.EditorTools
         /// Mobil sadeleştirme ızgarası (birim taş uzayında hücre sayısı X, Y, Z). Y birimi taş kalınlığıdır (gerçekte ~0,32), bu yüzden
         /// Y hücresi gerçekte ~0,01: oyulmuş sembolün tabanı ve duvarı korunur. Taş başına ~19 bin üçgen → ~7 bin (20 ızgarada sembol kenarı tırtıklanıyor; 2026-12-04 karşılaştırma).
         /// </summary>
-        private static readonly Vector3Int StoneGrid = new Vector3Int(28, 24, 28);
+        private static readonly Vector3Int StoneGrid = new Vector3Int(40, 30, 40);
 
         /// <summary>
         /// Köşe kümeleme ile sadeleştirme (2026-12-04, mobil: en kalabalık 3D bölümde ~170 taş). Konum ızgara hücresinde birleşir
@@ -267,9 +322,11 @@ namespace KatKat.EditorTools
         /// Tepsi: temel bileşenlerle kaba düzleştirme, sonra iç taban üst yüzeyine düzlem uydurarak ince düzeltme; genişlik 1,
         /// pivot alt yüz merkezi. İç taban yüksekliği ve iç alan (kenar dudağının taban seviyesine indiği yer) ölçülür.
         /// </summary>
-        private static Mesh BakeTray(Mesh src, out float floorY, out Rect inner, out float rim, out string log)
+        private static Mesh BakeTray(Mesh src, bool straighten, out float floorY, out Rect inner, out float rim, out string log)
         {
-            var rot = TrayStraighten(src, out var c);
+            // Smart mesh tepsi zaten düz (Y yukarı) ve kareye yakın: temel bileşen ekseni belirsiz olur, döndürülmez.
+            var c = Vector3.zero;
+            var rot = straighten ? TrayStraighten(src, out c) : Quaternion.identity;
             var v = src.vertices.Select(p => rot * (p - c)).ToArray();
             var nrm = src.normals.Select(p => rot * p).ToArray();
             var b = BoundsOf(v);

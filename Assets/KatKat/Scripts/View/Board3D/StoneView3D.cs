@@ -22,17 +22,39 @@ namespace KatKat.Board3D
         public Transform Visual => _visual;
         private MeshRenderer _renderer;
         private MaterialPropertyBlock _mpb;
-        private static readonly int ColorId = Shader.PropertyToID("_Color");
+        private static readonly int ColorId = Shader.PropertyToID("_Color"), EmissionId = Shader.PropertyToID("_EmissionColor"),
+            GlossId = Shader.PropertyToID("_Glossiness"), MetalId = Shader.PropertyToID("_Metallic");
 
-        /// <summary>Yüksekliğe göre derinlik tonu (1: tam parlak). Ortak malzeme korunur (özellik bloğu).</summary>
-        public void SetShade(float v)
+        /// <summary>
+        /// Yüksekliğe göre derinlik tonu (1: tam parlak) ve ayardaki malzeme değerleri (pürüzsüzlük, metalik, kendi renginde ışıma).
+        /// Ortak malzeme korunur (özellik bloğu); ayar değişince oyun içinde hemen görünür.
+        /// </summary>
+        public void SetShade(float v, BoardVisualSettings s)
         {
-            if (_renderer == null) _renderer = _visual.GetComponent<MeshRenderer>();
+            if (_renderer == null)
+            {
+                _renderer = _visual.GetComponent<MeshRenderer>();
+                var mats = _renderer.sharedMaterials;
+                _base = new UnityEngine.Color[mats.Length];
+                for (int i = 0; i < mats.Length; i++) _base[i] = mats[i] != null ? mats[i].color : UnityEngine.Color.white;
+            }
             if (_mpb == null) _mpb = new MaterialPropertyBlock();
-            _renderer.GetPropertyBlock(_mpb);
-            _mpb.SetColor(ColorId, new UnityEngine.Color(v, v, v, 1f));
-            _renderer.SetPropertyBlock(_mpb);
+            // Malzeme başına (gövde, simge): taban rengi × derinlik tonu. Dokulu eski taşlarda taban rengi beyaz (doku renk verir);
+            // 2026-12-04 smart mesh taşlarda dokusuz, renk malzemede.
+            for (int i = 0; i < _base.Length; i++)
+            {
+                var c = _base[i];
+                _mpb.Clear();
+                _mpb.SetColor(ColorId, new UnityEngine.Color(c.r * v, c.g * v, c.b * v, 1f));
+                float e = s.StoneEmission * v;
+                _mpb.SetColor(EmissionId, new UnityEngine.Color(c.r * e, c.g * e, c.b * e, 1f));
+                _mpb.SetFloat(GlossId, s.StoneSmoothness);
+                _mpb.SetFloat(MetalId, s.StoneMetallic);
+                _renderer.SetPropertyBlock(_mpb, i);
+            }
         }
+
+        private UnityEngine.Color[] _base;
 
         public void Place(int row, int column, int layer, LayerColor color)
         {

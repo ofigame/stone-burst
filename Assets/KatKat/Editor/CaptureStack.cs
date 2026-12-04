@@ -30,6 +30,7 @@ namespace KatKat.EditorTools
                 gc.PlayStep(sol[k]);
                 gc.Board.CompleteImmediately();
             }
+            gc.FxStepForTest(3f); // kombo parıltıları sönsün (oynatma dışında kendiliğinden ilerlemez)
         }
 
         public static void RunBatch()

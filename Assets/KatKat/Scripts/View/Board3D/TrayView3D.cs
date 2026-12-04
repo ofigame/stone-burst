@@ -83,13 +83,16 @@ namespace KatKat.Board3D
         }
 
         /// <summary>Renk çarpanı (ortak malzeme korunur, özellik bloğu).</summary>
-        public void SetShade(float v)
+        public void SetShade(float v, float smoothness)
         {
             var mr = _filter != null ? _filter.GetComponent<MeshRenderer>() : null;
             if (mr == null) return;
             var mpb = new MaterialPropertyBlock();
             mr.GetPropertyBlock(mpb);
-            mpb.SetColor("_Color", new Color(v, v, v, 1f));
+            // Taban rengi malzemede (dokulu eski tepside beyaz; 2026-12-04 smart mesh tepside dokusuz renk).
+            var c = mr.sharedMaterial != null ? mr.sharedMaterial.color : Color.white;
+            mpb.SetColor("_Color", new Color(c.r * v, c.g * v, c.b * v, 1f));
+            mpb.SetFloat("_Glossiness", smoothness);
             mr.SetPropertyBlock(mpb);
         }
 

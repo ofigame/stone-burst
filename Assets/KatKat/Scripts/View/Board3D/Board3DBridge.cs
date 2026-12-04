@@ -124,21 +124,42 @@ namespace KatKat.Board3D
         // ---- Düzen ---------------------------------------------------------------------------------------------------
 
         /// <summary>Tahta alanı (tahta yerel) → dokunun basıldığı dörtgen; 3D kamera dokunun tamamına sığar.</summary>
+        private Rect _area;
+        private Vector2Int _px;
+
         private void OnBeforeLayout(Rect area)
         {
-            var rect = new Rect(area.x + area.width * BoardView.SideGap, area.y, area.width * (1f - 2f * BoardView.SideGap), area.height * (1f - BoardView.TopGap));
-            if (rect == _rect && _rt != null) return;
-            _rect = rect;
-            // Doku çözünürlüğü: dörtgenin ekrandaki piksel boyu.
+            _area = area;
+            Refit(false);
+        }
+
+        /// <summary>
+        /// Dörtgeni ekran pikseline hizalar (köşeler tam piksel: doku 1:1 basılır, yeniden örnekleme bulanıklığı olmaz) ve dokuyu
+        /// dörtgenin piksel boyunda kurar. Pencere/ekran boyu değişince de çağrılır (kullanıcı 2026-12-04: "çözünürlüğü kötü" —
+        /// doku açılıştaki küçük pencere boyunda kalıyordu).
+        /// </summary>
+        private void Refit(bool force)
+        {
+            var area = _area;
+            var raw = new Rect(area.x + area.width * BoardView.SideGap, area.y, area.width * (1f - 2f * BoardView.SideGap), area.height * (1f - BoardView.TopGap));
             var t = _board.transform;
-            var p0 = _mainCam.WorldToScreenPoint(t.TransformPoint(new Vector3(rect.xMin, rect.yMin, 0f)));
-            var p1 = _mainCam.WorldToScreenPoint(t.TransformPoint(new Vector3(rect.xMax, rect.yMax, 0f)));
-            int w = Mathf.Clamp(Mathf.RoundToInt(Mathf.Abs(p1.x - p0.x)), 16, 2048);
-            int h = Mathf.Clamp(Mathf.RoundToInt(Mathf.Abs(p1.y - p0.y)), 16, 2048);
+            var p0 = _mainCam.WorldToScreenPoint(t.TransformPoint(new Vector3(raw.xMin, raw.yMin, 0f)));
+            var p1 = _mainCam.WorldToScreenPoint(t.TransformPoint(new Vector3(raw.xMax, raw.yMax, 0f)));
+            float x0 = Mathf.Round(Mathf.Min(p0.x, p1.x)), y0 = Mathf.Round(Mathf.Min(p0.y, p1.y));
+            float x1 = Mathf.Round(Mathf.Max(p0.x, p1.x)), y1 = Mathf.Round(Mathf.Max(p0.y, p1.y));
+            int w = Mathf.Clamp((int)(x1 - x0), 16, 4096), h = Mathf.Clamp((int)(y1 - y0), 16, 4096);
+            var px = new Vector2Int(w, h);
+            var q0 = t.InverseTransformPoint(_mainCam.ScreenToWorldPoint(new Vector3(x0, y0, p0.z)));
+            var q1 = t.InverseTransformPoint(_mainCam.ScreenToWorldPoint(new Vector3(x0 + w, y0 + h, p0.z)));
+            var rect = Rect.MinMaxRect(q0.x, q0.y, q1.x, q1.y);
+            if (!force && rect == _rect && px == _px && _rt != null) return;
+            _rect = rect;
+            _px = px;
             if (_rt == null || _rt.width != w || _rt.height != h)
             {
                 if (_rt != null) { _renderer.BoardCamera.targetTexture = null; _rt.Release(); Kill(_rt); }
-                _rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { name = "Board3D", antiAliasing = 4 };
+                int aa = Application.isMobilePlatform ? 4 : 8;
+                _rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { name = "Board3D", antiAliasing = aa, filterMode = FilterMode.Point };
                 _rt.Create();
             }
             _renderer.BoardCamera.targetTexture = _rt;
@@ -222,6 +243,7 @@ namespace KatKat.Board3D
             bool visible = _board.isActiveAndEnabled;
             _renderer.BoardCamera.enabled = visible;
             if (!visible) return;
+            if (_area.width > 0f) Refit(false); // ekran boyu değiştiyse doku yeni piksel boyunda
             int w = _board.Width, h = _board.Height;
             if (w != _renderer.Columns || h != _renderer.Rows) return;
             for (int y = 0; y < h; y++)

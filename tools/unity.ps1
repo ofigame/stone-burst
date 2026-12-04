@@ -104,6 +104,7 @@ switch ($Command) {
     'stone-render'    { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.StoneRender3D.RunBatch') 'stone-render' } # 2026-12-04 3D taş modellerinden katman görselleri → Resources/Stones3D
     'board3d-measure' { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.Board3DBuild.MeasureBatch') 'board3d-measure' } # 2026-12-04 3D taş/tepsi model ölçümü → Logs/board3d_models.md
     'board3d-build'   { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.Board3DBuild.BuildBatch') 'board3d-build' } # 2026-12-04 3D taş/tepsi prefabları → Resources/Board3D
+    'board3d-smart'   { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.Board3DSmart.MeasureBatch') 'board3d-smart' } # 2026-12-04 smart mesh taş/tepsi ölçüm ve önizleme → Logs/board3d_smart.md
     'board3d-levels'  { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.StackShapeLevels.RunBatch3D') 'board3d-levels' } # 2026-12-04 3D tahta test bölümleri → Resources/Test3D
     'board3d-proto'   { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.Board3DCapture.RunBatch') 'board3d-proto' } # 2026-12-04 3D tahta prototipi: sahne + doğrulama + yakalama → Logs/captures/board3d
     'capture-stack'   { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureStack.RunBatch') 'capture-stack' } # 2026-12-03 katmanlı yapı yakalamaları

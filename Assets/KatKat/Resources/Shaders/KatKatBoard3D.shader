@@ -1,12 +1,12 @@
 // 2026-12-04 gerçek 3D tahta: tahta kamerasının çizdiği doku (şeffaf zemin, çoklu örnekli kenarlar) 2B sahneye önceden çarpılmış
-// alfa ile basılır (kenarlarda koyu hale olmaz). Board3D/Board3DBridge.
+// alfa ile basılır (kenarlarda koyu hale olmaz). Board3D/Board3DBridge. Aynı gölgelendirici tepsi zemin gölgesinde (ZTest LEqual).
 Shader "KatKat/Board3DComposite"
 {
-    Properties { _MainTex ("Texture", 2D) = "black" {} }
+    Properties { _MainTex ("Texture", 2D) = "black" {} [Enum(UnityEngine.Rendering.CompareFunction)] _ZTest ("ZTest", Float) = 8 }
     SubShader
     {
         Tags { "Queue" = "Transparent" "RenderType" = "Transparent" "IgnoreProjector" = "True" "PreviewType" = "Plane" }
-        Cull Off ZWrite Off ZTest Always
+        Cull Off ZWrite Off ZTest [_ZTest]
         Blend One OneMinusSrcAlpha
         Pass
         {

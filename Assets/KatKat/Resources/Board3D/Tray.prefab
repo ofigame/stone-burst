@@ -136,12 +136,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: db2fde354fcb00d4795289f5003ce424, type: 3}
   m_Name: 
   m_EditorClassIdentifier: KatKat.Runtime::KatKat.Board3D.TrayView3D
-  _floorY: 0.07793094
-  _innerMinX: -0.44124997
-  _innerMaxX: 0.44499993
-  _innerMinZ: -0.280118
-  _innerMaxZ: 0.3113413
-  _rimWidth: 0.055000007
+  _floorY: 0.057156812
+  _innerMinX: -0.4325
+  _innerMaxX: 0.4325
+  _innerMinZ: -0.4286969
+  _innerMaxZ: 0.4311749
+  _rimWidth: 0.067499995
   _source: {fileID: 4300000, guid: 2549b24cba205e14d86bb09f00c89b5c, type: 2}
   _filter: {fileID: 8886192578218833735}
   _floorAnchor: {fileID: 7052757177654781274}
@@ -170,7 +170,7 @@ Transform:
   m_GameObject: {fileID: 6552102832737772250}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.07793094, z: 0}
+  m_LocalPosition: {x: 0, y: 0.057156812, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
