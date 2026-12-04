@@ -885,7 +885,8 @@ namespace KatKat.Core
                         if (!_queued[i]) { EnqueueSingle(i); _pendingTriggered.Add(i); }
                         continue;
                     }
-                    if (c.HasCover) hits.Add(i);
+                    // 2026-12-05 blok indirme buzu (kullanıcı: "Roket ve prizma buzu kırmayacak"): buzlu taş özel taştan etkilenmez.
+                    if (c.HasCover) { if (!(_state.DropMode && c.IceHitsRemaining > 0)) hits.Add(i); }
                     else if (c.Layers.Count > 0) peel.Add(i);
                 }
                 return peel;
@@ -1004,7 +1005,7 @@ namespace KatKat.Core
                     bool d = _direct[i];
                     if (d) pw.DirectHits.Add(new Coord(board.X(i), board.Y(i)));
                     if (c.ClipHitsRemaining > 0 && (d || NextToPeeled(board, i, _peeled))) clipHits.Add(i);
-                    else if (c.IceHitsRemaining > 0 && (d || NextToPeeled(board, i, _peeled))) iceHits.Add(i);
+                    else if (c.IceHitsRemaining > 0 && (_state.DropMode ? kind == WaveKind.Tap && NextToPeeled(board, i, _peeled) : d || NextToPeeled(board, i, _peeled))) iceHits.Add(i);
                     else if (c.LockRemaining > 0 && (d || removedByColor[(int)c.LockColor] > 0)) lockHits.Add(i);
                     else if (c.HasEnvelope && (d || NextToPeeledColor(board, i, _peeled, _removedColor, c.EnvelopeColor))) envelopes.Add(i);
                 }
@@ -1036,6 +1037,7 @@ namespace KatKat.Core
                     score += Scoring.CoverHit;
                     pw.ClipHits.Add(new ClipHit(board.X(i), board.Y(i), board[i].ClipHitsRemaining));
                 }
+                if (_state.DropMode && iceHits.Count > 0) DropIceChain(board, iceHits);
                 foreach (var i in iceHits)
                 {
                     board[i].IceHitsRemaining--;
@@ -1212,6 +1214,40 @@ namespace KatKat.Core
                     minY = Math.Min(minY, y); maxY = Math.Max(maxY, y);
                 }
                 return maxX - minX > maxY - minY;
+            }
+
+            /// <summary>
+            /// 2026-12-05 blok indirme buzu (kullanıcı: "grup buzlu alanda içe doğru uzuyorsa o grubun bütün buzu çözülür. Grubun devamı
+            /// buzun içinde değilse sadece bitişikteki buzlar çözülür"): patlayan taşın rengiyle aynı renkte bitişik buzlu taştan başlayıp
+            /// aynı renkli buzlu taşlarla kenardan bağlı zincirin hepsi bu dalgada bir kat kırılır.
+            /// </summary>
+            private void DropIceChain(BoardState board, List<int> iceHits)
+            {
+                var inList = new HashSet<int>(iceHits);
+                var stack = new Stack<int>();
+                foreach (int i in iceHits)
+                {
+                    var c = board[i];
+                    if (c.Layers.Count > 0 && NextToPeeledColor(board, i, _peeled, _removedColor, c.Top)) stack.Push(i);
+                }
+                var seen = new HashSet<int>();
+                while (stack.Count > 0)
+                {
+                    int i = stack.Pop();
+                    if (!seen.Add(i)) continue;
+                    var col = board[i].Top;
+                    int x = board.X(i), y = board.Y(i);
+                    for (int dir = 0; dir < 4; dir++)
+                    {
+                        int nx = x + (dir == 0 ? -1 : dir == 1 ? 1 : 0), ny = y + (dir == 2 ? -1 : dir == 3 ? 1 : 0);
+                        if (!board.InBounds(nx, ny)) continue;
+                        int j = board.Index(nx, ny);
+                        var n = board[j];
+                        if (n.IceHitsRemaining <= 0 || n.Layers.Count == 0 || n.Top != col || seen.Contains(j)) continue;
+                        if (inList.Add(j)) iceHits.Add(j);
+                        stack.Push(j);
+                    }
+                }
             }
         }
 

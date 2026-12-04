@@ -219,6 +219,46 @@ namespace KatKat.Tests
             GameController.DropSeedOverride = null;
         }
 
+        /// <summary>
+        /// 2026-12-05 blok indirme buz makinesi (kullanıcı: "blokları dizme işi yarıya geldiğinde alttan 3 satırı buz makinası çıkacak ve
+        /// donduracak ... buzlara tıklanmayacak"): 1. bölümde dizme yarıyı geçince alt 3 satırın taşları donar; buzlu taşa dokunuş hamle
+        /// harcamaz; buz kalırken bölüm kazanılmaz.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Drop_IceFreezesBottomRows_AndBlocksTaps()
+        {
+            Vr1Proto.Override = true;
+            GameController.DropSeedOverride = 7;
+            _gc.StartV1(0);
+            yield return null;
+            _gc.Hud.HideRuleCard(false);
+            var s = _gc.Session.State;
+            var b = s.Board;
+            for (int i = 0; i < 400 && !_gc.DropIceFrozen && !s.DropFilled && s.Status == KatKat.Core.GameStatus.Idle; i++) _gc.DropStepsForTest(4);
+            Assert.IsTrue(_gc.DropIceFrozen, "dizme yarıyı geçince buz makinesi çalışır");
+            Assert.IsFalse(s.DropFilled, "buz dizme bitmeden gelir");
+            for (int y = 0; y < b.Height; y++)
+                for (int x = 0; x < b.Width; x++)
+                {
+                    var c = b[x, y];
+                    bool bottom = y >= b.Height - 3;
+                    if (!bottom) Assert.AreEqual(0, c.IceHitsRemaining, $"yalnız alt 3 satır ({x},{y})");
+                    else if (c.Layers.Count > 0) Assert.Greater(c.IceHitsRemaining, 0, $"alt satır taşı donar ({x},{y})");
+                    else Assert.AreEqual(0, c.IceHitsRemaining, $"boş hücre donmaz ({x},{y})");
+                }
+            for (int i = 0; i < 400 && !s.DropFilled && s.Status == KatKat.Core.GameStatus.Idle; i++) _gc.DropStepsForTest(4);
+            _gc.DropSettleForTest();
+            for (int i = 0; i < 20 && s.DropTotal <= 0 && s.Status == KatKat.Core.GameStatus.Idle; i++) _gc.DropStepsForTest(2);
+            Assert.Greater(_gc.DropIceLeft, 0);
+            int iced = -1;
+            for (int i = 0; i < b.Count && iced < 0; i++) if (b[i].IceHitsRemaining > 0) iced = i;
+            int moves = s.MovesLeft;
+            _gc.OnCellPressed(b.X(iced), b.Y(iced));
+            Assert.AreEqual(moves, s.MovesLeft, "buzlu taşa dokunuş hamle harcamaz");
+            Assert.Greater(b[iced].Layers.Count, 0, "buzlu taş patlamaz");
+            GameController.DropSeedOverride = null;
+        }
+
         /// <summary>2026-12-04 blok indirme: tahtadaki her taşa dokunuş arayüze takılmadan doğru hücreye ulaşır.</summary>
         [UnityTest]
         public IEnumerator Drop_EveryStoneTapReachesItsCell()

@@ -6,9 +6,10 @@
   "capabilities": ["specials"],
   "width": 8,
   "height": 12,
-  "moveLimit": 11,
+  "moveLimit": 14,
   "rollEnabled": false,
   "startingRoll": false,
+  "dropIce": [1, 1, 1],
   "goals": [
     { "type": "collectColor", "color": "purple", "amount": 8 },
     { "type": "collectColor", "color": "yellow", "amount": 8 }

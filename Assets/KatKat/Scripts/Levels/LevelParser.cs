@@ -38,6 +38,18 @@ namespace KatKat.Levels
                 }
             }
             d.TrialType = OptStr(o, "trialType");
+            if (o.TryGetValue("dropIce", out var di) && di != null)
+            {
+                if (!(di is List<object> dl)) throw new FormatException($"{where}: dropIce dizi olmalı");
+                d.DropIce = new int[dl.Count];
+                for (int i = 0; i < dl.Count; i++)
+                {
+                    if (dl[i] is double dv) d.DropIce[i] = (int)dv;
+                    else if (dl[i] is long lv) d.DropIce[i] = (int)lv;
+                    else if (dl[i] is int iv) d.DropIce[i] = iv;
+                    else throw new FormatException($"{where}: dropIce elemanı sayı olmalı");
+                }
+            }
             if (o.TryGetValue("rules", out var rules) && rules != null)
             {
                 if (!(rules is List<object> rl)) throw new FormatException($"{where}: rules dizi olmalı");

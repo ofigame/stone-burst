@@ -14,7 +14,7 @@ namespace KatKat.Board3D
     /// <para>Hiyerarşi: BoardRoot (bu) → TrayModel, GridRoot → Cell_r_c → Stone_Layer_k, ObstaclesRoot, EffectsRoot; kardeş olarak
     /// BoardCamera ve Lighting (KeyLight, FillLight).</para>
     /// </summary>
-    public sealed class BoardRenderer3D : MonoBehaviour
+    public sealed partial class BoardRenderer3D : MonoBehaviour
     {
         public BoardVisualSettings Settings;
         public Camera BoardCamera { get; private set; }
@@ -445,6 +445,7 @@ namespace KatKat.Board3D
         /// <summary>Animasyonları anında bitirir (yakalama ve test).</summary>
         public void CompleteAnimations()
         {
+            IceFinish();
             foreach (var a in _anims)
             {
                 if (a.Pop) Despawn(a.Stone);
@@ -456,6 +457,7 @@ namespace KatKat.Board3D
         private void Update()
         {
             var s = S;
+            IceTick(Time.deltaTime);
             if (_rows > 0 && s.LayoutHash() != _layoutHash) { Relayout(); FitCamera(); }
             else if (_rows > 0 && s.ViewHash() != _viewHash) FitCamera();
             if (_anims.Count == 0) return;
@@ -1266,6 +1268,7 @@ namespace KatKat.Board3D
                 if (t != null) { if (Application.isPlaying) Destroy(t.gameObject); else DestroyImmediate(t.gameObject); }
             _cells = new List<StoneView3D>[0];
             _cellRoots = new Transform[0];
+            IceClear();
         }
     }
 }

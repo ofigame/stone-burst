@@ -106,6 +106,8 @@ namespace KatKat.View
         /// izdüşümü (<see cref="LayerStepOverride"/>, tahta yerel birimi). Efektler ve işaretler 3D taşın üst yüzünden çıkar.
         /// </summary>
         public static bool Hidden3D;
+        /// <summary>2026-12-05 blok indirme buzu: 2B buz işareti çizilmez (3D tahta kendi buz kapağını çizer).</summary>
+        public static bool HideIce3D;
         public static float LayerStepOverride;
         private float _thicknessScale = 1f;
 
@@ -754,7 +756,7 @@ namespace KatKat.View
 
         private void UpdateIce(Vector3 face)
         {
-            bool on = _iceHits > 0;
+            bool on = _iceHits > 0 && !HideIce3D;
             // v5: buz kodla çizilen, taş yüzüyle aynı yuvarlatılmış kare blok (kullanıcı: "buz efekti tam oturmamış";
             // paketteki kabuk görselinin saydam kenarı yüzden küçük bir çıkartma gibi duruyordu). Taş rengi altından okunur;
             // iki vuruşlu buz daha opak, tek vuruşu kalan buz çatlaklı. Mantıksal kutu değişmedi.

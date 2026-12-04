@@ -225,7 +225,8 @@ namespace KatKat.Core
                 for (int k = 0; k < Layers; k++)
                     for (int x = 0; x < b.Width; x++)
                         for (int y = b.Height - 2; y >= 0; y--)
-                            if (g[k][y, x] != null && g[k][y + 1, x] == null && b[x, y + 1].Active)
+                            // 2026-12-05 blok indirme buzu: donmuş taş yerinde kalır (buz çözülünce düşer).
+                            if (g[k][y, x] != null && g[k][y + 1, x] == null && b[x, y + 1].Active && b[x, y].IceHitsRemaining <= 0)
                             {
                                 g[k][y + 1, x] = g[k][y, x];
                                 g[k][y, x] = null;

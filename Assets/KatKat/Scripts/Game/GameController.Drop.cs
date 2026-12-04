@@ -74,6 +74,7 @@ namespace KatKat.Game
         private void DropBegin()
         {
             _loose.Clear();
+            DropIceBegin();
             _dropWait = 0f;
             _dropCount = 0;
             _pieceLeft = 0;
@@ -187,12 +188,13 @@ namespace KatKat.Game
         private bool DropJudge()
         {
             var s = _session.State;
-            if (!s.DropFilled || s.DropTotal <= 0 || _loose.Count > 0) return true;
+            if (!s.DropFilled || s.DropTotal <= 0 || _loose.Count > 0 || _iceFlying > 0) return true;
             float p = DropClearedNow;
             if (p >= 0.999f) { DropWin(); return false; }
             bool over = (s.MovesLeft <= 0 || !GroupFinder.HasValidGroup(s.Board)) && s.Tray.Count == 0;
             if (!over) return true;
-            bool ok = s.Goals.Count > 0 ? DropGoalsDone : DropBlocks.StarsFor(p) >= 1;
+            // 2026-12-05 (kullanıcı: "tüm buzu çözmek zorunlu olacak").
+            bool ok = (s.Goals.Count > 0 ? DropGoalsDone : DropBlocks.StarsFor(p) >= 1) && DropIceLeft == 0;
             if (ok) DropWin(); else DropLose();
             return false;
         }
@@ -371,6 +373,7 @@ namespace KatKat.Game
             if (--_pieceLeft > 0) return;
             // Blok tamamen oturdu: bir taş en üst sıraya vardıysa dizme biter, boşluklar dolar.
             _dropWait = DropSpawnDelay;
+            DropIceCheck();
             for (int x = 0; x < s.Board.Width; x++)
                 if (s.Board[x, 0].Layers.Count > 0) { DropFill(); break; }
         }
@@ -387,6 +390,7 @@ namespace KatKat.Game
                 {
                     var ls = b[x, y].Layers;
                     if (!b[x, y].Active || ls.Count == 0 || !b.InBounds(x, y + 1) || !b[x, y + 1].Active) continue;
+                    if (b[x, y].IceHitsRemaining > 0) continue; // donmuş taş yerinde kalır (buz çözülünce düşer)
                     int from = DropBlocks.Occupied(b, x, y + 1, 0) ? (DropBlocks.Occupied(b, x, y + 1, 1) ? ls.Count : 1) : 0;
                     if (from >= ls.Count) continue;
                     for (int k = from; k < ls.Count; k++)
@@ -468,7 +472,11 @@ namespace KatKat.Game
                 return;
             }
             var world = _cam.ScreenToWorldPoint(screen);
-            if (_board.TryCellAt(world, out int x, out int y)) OnCellPressed(x, y);
+            if (!_board.TryCellAt(world, out int x, out int y)) return;
+            var group = GroupFinder.Component(st.Board, x, y);
+            int moves = st.MovesLeft;
+            OnCellPressed(x, y);
+            if (st.MovesLeft < moves) DropIceAfterPop(group);
         }
 
         private float DropColumnPixels()
@@ -585,7 +593,7 @@ namespace KatKat.Game
             {
                 new HudView.PanelButton(Loc.T("btn.retry"), UiIcon.Restart, true, Restart),
             };
-            _hud.ShowPanel(Loc.T("lose.drop.title"), Loc.T("lose.drop.body"), buttons.ToArray());
+            _hud.ShowPanel(Loc.T("lose.drop.title"), Loc.T(DropIceLeft > 0 && DropGoalsDone ? "lose.drop.ice" : "lose.drop.body"), buttons.ToArray());
         }
 
         /// <summary>Testler: n iniş aralığı kadar fiziği oyun akışı koşulları olmadan ilerletir (kayıp/kazançta durur).</summary>

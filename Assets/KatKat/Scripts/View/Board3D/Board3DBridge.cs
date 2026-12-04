@@ -87,6 +87,7 @@ namespace KatKat.Board3D
             _renderer.ViewportOverride = new Rect(0f, 0f, 1f, 1f);
             StackView.Thick = false;
             StackView.Hidden3D = true;
+            StackView.HideIce3D = state.DropMode;
             board.CellCenterOverride = CellCenter;
             board.PickOverride = Pick;
             board.BeforeLayout -= OnBeforeLayout; board.BeforeLayout += OnBeforeLayout;
@@ -141,6 +142,7 @@ namespace KatKat.Board3D
         private void Unhook()
         {
             StackView.Hidden3D = false;
+            StackView.HideIce3D = false;
             StackView.LayerStepOverride = 0f;
             foreach (var r in _hidden) if (r != null) r.forceRenderingOff = false;
             _hidden.Clear();

@@ -31,6 +31,9 @@ namespace KatKat.Levels
         public bool SpecialsEnabled => Capabilities.Contains("specials");
         /// <summary>v12 deneme: bölüm türü (ör. "exact", "aha", "reverse"…); kural kartı başlığı. Boşsa normal bölüm.</summary>
         public string TrialType;
+        /// <summary>2026-12-05 blok indirme buz makinesi (kullanıcı: "blokları dizme işi yarıya geldiğinde alttan 3 satırı buz makinası
+        /// çıkacak ve donduracak"): alttan satır satır buz kalınlığı (dizi uzunluğu = donan satır); null ise buz yok.</summary>
+        public int[] DropIce;
         /// <summary>v12 deneme: oyuncuya gösterilen kurallar ("exact", "protect", "noSpecials", "scarce"). v14: "chainOnly" kaldırıldı, doğrulayıcı reddeder.</summary>
         public readonly List<string> Rules = new List<string>();
         public readonly List<GoalData> Goals = new List<GoalData>();

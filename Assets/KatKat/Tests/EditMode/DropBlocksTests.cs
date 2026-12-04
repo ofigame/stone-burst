@@ -100,5 +100,76 @@ namespace KatKat.Tests
                     }
             }
         }
+
+        /// <summary>
+        /// 2026-12-05 blok indirme buzu (kullanıcı: "grup buzlu alanda içe doğru uzuyorsa o grubun bütün buzu çözülür. Grubun devamı
+        /// buzun içinde değilse sadece bitişikteki buzlar çözülür"): bitişik buz bir kat kırılır; aynı renk buz zinciri bütünüyle kırılır.
+        /// </summary>
+        [Test]
+        public void DropIce_AdjacentAndSameColorChain()
+        {
+            // y0: C  C  C  B
+            // y1: C* B* Y* Y*
+            // y2: C* Y* Y* B*
+            var b = Board(4, 3);
+            var C = LayerColor.Coral; var B = LayerColor.Blue; var Y = LayerColor.Yellow;
+            LayerColor[,] g = { { C, C, C, B }, { C, B, Y, Y }, { C, Y, Y, B } };
+            for (int y = 0; y < 3; y++)
+                for (int x = 0; x < 4; x++)
+                {
+                    b[x, y].Layers.Add(g[y, x]);
+                    if (y > 0) b[x, y].IceHitsRemaining = 1;
+                }
+            var s = new LevelState { Board = b, MovesLeft = 10, DropMode = true, DropFilled = true, DropTotal = 12 };
+            bool defer = DropBlocks.DeferSettle;
+            DropBlocks.DeferSettle = true;
+            try
+            {
+                Assert.IsFalse(b[0, 1].IsSelectable, "buzlu taşa dokunulmaz");
+                var r = RulesEngine.TryApply(s, Command.Tap(1, 0));
+                Assert.IsTrue(r.Accepted, "grup patlar");
+                Assert.AreEqual(0, b[0, 1].IceHitsRemaining, "bitişik, aynı renk");
+                Assert.AreEqual(0, b[0, 2].IceHitsRemaining, "aynı renk zincirin devamı");
+                Assert.AreEqual(0, b[1, 1].IceHitsRemaining, "bitişik, başka renk");
+                Assert.AreEqual(0, b[2, 1].IceHitsRemaining, "bitişik, başka renk");
+                Assert.AreEqual(1, b[1, 2].IceHitsRemaining, "başka rengin devamı kırılmaz");
+                Assert.AreEqual(1, b[2, 2].IceHitsRemaining);
+                Assert.AreEqual(1, b[3, 1].IceHitsRemaining, "bitişik değil");
+                Assert.AreEqual(1, b[3, 2].IceHitsRemaining);
+            }
+            finally { DropBlocks.DeferSettle = defer; }
+        }
+
+        /// <summary>2026-12-05 (kullanıcı: "4 grup taşta 1 hücre buz 5-6 grup taşta 4 buz kırar 7-8 taşta 5 buz kırar 9 ve üstünde 7 buz
+        /// kırar. tabi bu 8 kolonlu tahta için"): geniş tahtada kolonla orantılı.</summary>
+        [Test]
+        public void DropIce_SkillHitsScaleWithColumns()
+        {
+            int[] sizes = { 3, 4, 5, 6, 7, 8, 9, 14 };
+            int[] at8 = { 0, 1, 4, 4, 5, 5, 7, 7 };
+            int[] at12 = { 0, 2, 6, 6, 8, 8, 11, 11 };
+            for (int i = 0; i < sizes.Length; i++)
+            {
+                Assert.AreEqual(at8[i], KatKat.Game.GameController.DropIceSkillHits(sizes[i], 8), sizes[i] + " taş, 8 kolon");
+                Assert.AreEqual(at12[i], KatKat.Game.GameController.DropIceSkillHits(sizes[i], 12), sizes[i] + " taş, 12 kolon");
+            }
+        }
+
+        /// <summary>2026-12-05 (kullanıcı: "testteki 1. 5. ve 10. bölümü buzlu yap"): yalnız bu üç bölümde buz; kalınlık artar.</summary>
+        [Test]
+        public void DropIce_Levels1_5_10()
+        {
+            for (int i = 1; i <= KatKat.Game.GameController.DropCount; i++)
+            {
+                string id = $"drop_{i:00}";
+                string path = System.IO.Path.Combine(UnityEngine.Application.dataPath, "KatKat/Resources/Test3D", id + ".json");
+                var d = KatKat.Levels.LevelParser.Parse(System.IO.File.ReadAllText(path), id);
+                bool want = i == 1 || i == 5 || i == 10;
+                Assert.AreEqual(want, d.DropIce != null, id);
+                if (!want) continue;
+                Assert.AreEqual(3, d.DropIce.Length, id + " alttan 3 satır");
+                foreach (int h in d.DropIce) Assert.That(h, Is.InRange(1, 3), id);
+            }
+        }
     }
 }
