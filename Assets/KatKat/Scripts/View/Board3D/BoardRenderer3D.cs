@@ -77,10 +77,12 @@ namespace KatKat.Board3D
                 cell.SetParent(GridRoot, false);
                 _cellRoots[i] = cell;
                 _cells[i] = new List<StoneView3D>(5);
-                AddSlot(cell, !_active[i]);
-                if (!_active[i]) continue;
+                // 2026-12-04 (kullanıcı: "Hiç taş olmayan boş alanların hücrelerini kaldıralım"): açılışta taşı olmayan ya da etkin
+                // olmayan hücreye karo yok; tepsi zemini görünür, şeklin dışı boş kalır.
+                var ls = _active[i] ? layers(r, c) : null;
+                if (ls == null || ls.Count == 0) continue;
+                AddSlot(cell, false);
                 AddContact(cell);
-                var ls = layers(r, c);
                 for (int k = 0; k < ls.Count; k++) _cells[i].Add(Spawn(ls[k], cell));
             }
             Relayout();
