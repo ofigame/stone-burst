@@ -82,7 +82,8 @@ namespace KatKat.Board3D
                 var ls = _active[i] ? layers(r, c) : null;
                 if (ls == null || ls.Count == 0) continue;
                 AddSlot(cell, false);
-                if (S.FloorReflection <= 0f) AddContact(cell);
+                // 2026-12-04 revizyon (§8): sahte temas lekesi yalnız yumuşak-leke kipinde; gerçek gölgede yok.
+                if (S.SoftShadows && S.FloorReflection <= 0f) AddContact(cell);
                 for (int k = 0; k < ls.Count; k++) _cells[i].Add(Spawn(ls[k], cell));
             }
             Relayout();
@@ -354,6 +355,7 @@ namespace KatKat.Board3D
             cam.orthographic = true;
             cam.nearClipPlane = 0.1f;
             cam.farClipPlane = 100f;
+            // 2026-12-04 revizyon (§3): dik izdüşüm; tahta merkezinin önünden, sağa/sola dönmeden.
             float minX = float.MaxValue, maxX = float.MinValue, minY = float.MaxValue, maxY = float.MinValue;
             for (int i = 0; i < 8; i++)
             {
@@ -370,9 +372,11 @@ namespace KatKat.Board3D
             // Tahta merkezi (kamera uzayı) görünür alanın ortasına: ekran merkezinden kaydırma.
             float cx = (minX + maxX) * 0.5f, cy = (minY + maxY) * 0.5f;
             float wantX = (vp.center.x - 0.5f) * 2f * size * aspect, wantY = (vp.center.y - 0.5f) * 2f * size;
+            // Alta yaslı: kapsamın alt kenarı görünür alanın alt kenarına (genişlik sınırlıysa üstte boşluk kalır).
+            if (s.AnchorBottom) wantY = cy - minY + (vp.yMin * 2f - 1f) * size;
             cam.transform.position += cam.transform.right * (cx - wantX) + cam.transform.up * (cy - wantY);
-            // Gölge mesafesi kameradan tahtanın arkasına kadar.
-            QualitySettings.shadowDistance = distance + bounds.size.magnitude * 0.75f;
+            // Gölge mesafesi: kameradan tahtanın arkasına kadar (en küçük; gölge haritası tahtaya yoğunlaşır).
+            QualitySettings.shadowDistance = distance + bounds.size.magnitude * 0.6f;
             ApplyLights();
             _viewHash = s.ViewHash();
         }
@@ -475,7 +479,8 @@ namespace KatKat.Board3D
             _fill = MakeLight(lighting, "FillLight", false);
             ApplyEnvironment();
             SetLayer(Tray.gameObject, FloorLayer);
-            MakeTrayShadow();
+            // §7: tepsinin kendi gölgesi ikinci bir dörtgenle taklit edilmez (yalnız yumuşak-leke kipinde).
+            if (S.SoftShadows) MakeTrayShadow();
         }
 
         // ---- Hücre yuvaları ---------------------------------------------------------------------------------------------

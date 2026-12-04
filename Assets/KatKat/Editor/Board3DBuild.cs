@@ -17,6 +17,8 @@ namespace KatKat.EditorTools
     {
         private const string Src = "Assets/KatKat/Art3D/Stones/";
         private const string TrayDir = "Assets/KatKat/Art3D/Tray3D/";
+        /// <summary>Tepsi temiz taban rengi (referans görseldeki turkuaz; Gamma'da ışıkla ~1,4 kat açılır).</summary>
+        private static readonly Color TrayBase = new Color(0.03f, 0.31f, 0.34f);
         /// <summary>Yeni Tripo tepsisi temel bileşenle düzleştirilsin mi (ağ yatık geldiyse).</summary>
         private const bool TrayStraightenNew = true;
         public static readonly string[] StoneNames = { "kirmizi", "turkuaz", "mor", "inci", "mavi" };
@@ -141,14 +143,14 @@ namespace KatKat.EditorTools
                     : smart ? Board3DSmart.LoadMesh("tepsi") : LoadMesh("tepsi");
                 var tray = BakeTray(tsrc, tray3d ? TrayStraightenNew : !smart, out float floorY, out Rect inner, out float rim, out string tlog);
                 tray = SaveAsset(tray, ArtOut + "tray.asset");
-                var tmat = new Material(Shader.Find("Standard")) { name = "tray" };
+                // 2026-12-04 (kullanıcı: kenar üstüne ışık, iç zemine gölge-ışık): smart mesh tepside KatKat/Board3DTray (Standard ışık + gerçek gölge).
+                var tmat = new Material(Shader.Find(tray3d ? "KatKat/Board3DTray" : "Standard")) { name = "tray" };
                 if (tray3d)
                 {
-                    // Örnek görsel: koyu turkuaz zemin (doku açık camgöbeği; renk çarpanıyla koyulaşır).
-                    tmat.color = new Color(0.42f, 0.6f, 0.62f);
-                    tmat.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>(TrayDir + "tepsi_basecolor.png"));
-                    tmat.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
-                    tmat.SetFloat("_SpecularHighlights", 0f);
+                    // 2026-12-04 revizyon (§7, §14): Tripo dokusu başka açıdan pişmiş ışık çizgileri ve koyu lekeler taşıyordu (tepsi
+                    // içinde düzensiz karanlık alanlar). Temiz taban rengi: dokusuz tek turkuaz; gölge ve kenar koyuluğu gerçek ışıktan.
+                    // Saten: hafif aynasal parlama açık, ortam yansıması kapalı (güçlü yansıma taşları bastırmasın).
+                    tmat.color = TrayBase;
                     tmat.EnableKeyword("_GLOSSYREFLECTIONS_OFF");
                     tmat.SetFloat("_GlossyReflections", 0f);
                 }
@@ -201,6 +203,9 @@ namespace KatKat.EditorTools
         }
 
         /// <summary>Smart mesh taş malzemeleri: gövde ve simge, dokusuz renk; kendi renginde hafif ışıma.</summary>
+        /// <summary>Gamma uzayında taban rengi çarpanı: ana + dolgu + ortam ışığı toplamı ~1,5; açık renkler beyaza patlamasın.</summary>
+        private const float TopAlbedo = 0.68f, SideAlbedo = 0.72f;
+
         private static Material[] SmartStoneMaterials(string n, KatKat.Board3D.BoardVisualSettings s)
         {
             // 2026-12-04 (kullanıcı: "Oyma simgelerin iç renkleri ile taşın rengi aynı olacak"): oyuk gövdeyle aynı renk.
@@ -236,16 +241,17 @@ namespace KatKat.EditorTools
             var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
             // Üst yüz: 2B taş PNG'si büyük ölçüde ışıktan bağımsız (az yayınık + güçlü ışıma = PNG'nin kendi rengi; parlama ve yansıma
             // kapalı, PNG kendi parıltısını taşır). Işık yalnız hafif hacim verir.
+            // 2026-12-04 revizyon (§13): üst yüz gerçek PBR — PNG taban rengi, cilalı (pürüzsüzlük StoneSmoothness), metalik değil,
+            // aynasal parlama ve ortam yansıması açık; ışıma yalnız gölgede doygunluk için düşük (StoneEmission). Önceden %72 ışıma
+            // PNG'yi ışıksız basıyordu (taş 2B çıkartma gibi duruyordu).
             var top = new Material(Shader.Find("Standard")) { name = "stone_" + n, enableInstancing = true };
-            top.color = new Color(0.22f, 0.22f, 0.22f, 1f);
+            top.color = new Color(TopAlbedo, TopAlbedo, TopAlbedo, 1f);
             top.SetTexture("_MainTex", tex);
-            top.SetFloat("_Glossiness", 0.5f);
-            top.SetFloat("_Metallic", 0f);
-            top.EnableKeyword("_SPECULARHIGHLIGHTS_OFF"); top.SetFloat("_SpecularHighlights", 0f);
-            top.EnableKeyword("_GLOSSYREFLECTIONS_OFF"); top.SetFloat("_GlossyReflections", 0f);
+            top.SetFloat("_Glossiness", s.StoneSmoothness);
+            top.SetFloat("_Metallic", s.StoneMetallic);
             top.EnableKeyword("_EMISSION");
             top.SetTexture("_EmissionMap", tex);
-            top.SetColor("_EmissionColor", new Color(0.72f, 0.72f, 0.72f, 1f));
+            top.SetColor("_EmissionColor", Color.white * s.StoneEmission);
             top.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             // Yanlar: taşın canlı düz rengi (açık tona çekilmez), kendi renginde ışıma; alttaki katmanlar okunur.
             var (body, _) = Board3DSmart.Colors(n);
@@ -256,9 +262,10 @@ namespace KatKat.EditorTools
             side.SetTexture("_EmissionMap", sideTex);
             side.SetFloat("_Glossiness", s.StoneSmoothness);
             side.SetFloat("_Metallic", s.StoneMetallic);
+            side.color = new Color(SideAlbedo, SideAlbedo, SideAlbedo, 1f);
             side.EnableKeyword("_EMISSION");
-            // 2026-12-04 (kullanıcı: "görünen kenarlardaki ışığı biraz daha açalım" → "Olur"): 0,3 → 0,45; üst yüzden yine koyu.
-            side.SetColor("_EmissionColor", Color.white * 0.45f);
+            // 2026-12-04 revizyon (§13): yan yüz de gerçek ışıkla (düşük ışıma); hacim ana ışık ve gölgeden.
+            side.SetColor("_EmissionColor", Color.white * s.StoneEmission);
             side.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             return new[] { SaveAsset(top, ArtOut + top.name + ".mat"), SaveAsset(side, ArtOut + side.name + ".mat") };
         }
@@ -392,6 +399,7 @@ namespace KatKat.EditorTools
             // Smart mesh tepsi zaten düz (Y yukarı) ve kareye yakın: temel bileşen ekseni belirsiz olur, döndürülmez.
             var c = Vector3.zero;
             var rot = straighten ? TrayStraighten(src, out c) : Quaternion.identity;
+            string flatLog = "";
             var v = src.vertices.Select(p => rot * (p - c)).ToArray();
             var nrm = src.normals.Select(p => rot * p).ToArray();
             var b = BoundsOf(v);
@@ -464,8 +472,24 @@ namespace KatKat.EditorTools
             }
             float ix0 = Edge(true, -1), ix1 = Edge(true, 1), iz0 = Edge(false, -1), iz1 = Edge(false, 1);
             inner = Rect.MinMaxRect(ix0, iz0, ix1, iz1);
+            // 2026-12-04 revizyon (§6): iç taban tam düz — iç alandaki taban yüzeyi köşeleri tek yüksekliğe, normaller yukarı (Tripo ağı
+            // hafif dalgalı/bombeli; taşların oturduğu yüzey her yerde aynı Y olmalı). İç duvar eğrisine dokunulmaz (kenardan pay).
+            {
+                float pad = 0.02f, tol = Mathf.Max(0.012f, (b.max.y - floorY) * 0.25f);
+                int snapped = 0;
+                for (int i = 0; i < v.Length; i++)
+                {
+                    var p = v[i];
+                    if (p.x < ix0 + pad || p.x > ix1 - pad || p.z < iz0 + pad || p.z > iz1 - pad) continue;
+                    if (Mathf.Abs(p.y - floorY) > tol || nrm[i].y < 0.5f) continue;
+                    v[i] = new Vector3(p.x, floorY, p.z);
+                    nrm[i] = Vector3.up;
+                    snapped++;
+                }
+                flatLog = $"; düzleştirilen taban köşesi {snapped}";
+            }
             rim = Mathf.Min(ix0 - b.min.x, b.max.x - ix1);
-            log = $"  - düzeltme: temel bileşen + taban düzlemi eğimi ({sol[0]:0.####}, {sol[1]:0.####}); taban üst yüz {floorY:0.####}, kenar üstü {b.max.y:0.####}, ön kenar {iz0 - b.min.z:0.###}, arka kenar {b.max.z - iz1:0.###}";
+            log = "  - düzeltme:" + flatLog + $"\n  - eğim: temel bileşen + taban düzlemi eğimi ({sol[0]:0.####}, {sol[1]:0.####}); taban üst yüz {floorY:0.####}, kenar üstü {b.max.y:0.####}, ön kenar {iz0 - b.min.z:0.###}, arka kenar {b.max.z - iz1:0.###}";
             var m = new Mesh { name = "tray_std" };
             m.indexFormat = v.Length > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
             m.vertices = v;

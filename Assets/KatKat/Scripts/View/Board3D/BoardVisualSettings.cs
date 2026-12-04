@@ -13,7 +13,7 @@ namespace KatKat.Board3D
         public float StoneWidth = 1f;
         public float StoneDepth = 1f;
         // 2026-12-04 (kullanıcı: "Taşları daha kalın yapalım"): 0,32 → 0,42.
-        public float StoneHeight = 0.44f;
+        public float StoneHeight = 0.40f;
         public float CellGap = 0.025f;
         public float LayerGap = 0.005f;
 
@@ -37,9 +37,9 @@ namespace KatKat.Board3D
         // ön yüzü görünür, kenar dudağı yine alçak kalır.
         public float TrayBaseHeight = 0.34f;
         /// <summary>Tepsi renk çarpanı: açık turkuaz kenar ışıkta beyaza patlamasın, kavisi (eğimi) taşlardaki gibi gölgeyle okunsun.</summary>
-        [Range(0.4f, 1f)] public float TrayShade = 0.6f;
+        [Range(0.4f, 1f)] public float TrayShade = 1f;
         /// <summary>Tepsi pürüzsüzlüğü: mat (taban açık renk yansımayla beyazlaşmasın; kullanıcı görselindeki gibi mat zemin).</summary>
-        [Range(0f, 1f)] public float TraySmoothness = 0.25f;
+        [Range(0f, 1f)] public float TraySmoothness = 0.45f;
 
         [Header("Hücre yuvaları")]
         // 2026-12-04 (kullanıcı, görselle: "tepside boş alanları ekteki boş alanlar gibi hücre alanı yap", "bire bir aynı yap"): tepsi
@@ -58,20 +58,20 @@ namespace KatKat.Board3D
         [Header("Kamera")]
         // 2026-12-04 (kullanıcı: "Taşlarda 3d görünümü zayıf"): 55° → 48°; taşların yan yüzü ve yığın yüksekliği daha çok görünür.
         // 2026-12-04 (kullanıcı: "kamerayı biraz daha dik açıya alalım, biraz ama çok değil"): 48 → 54.
-        [Range(40f, 75f)] public float CameraElevation = 52f;
+        [Range(40f, 75f)] public float CameraElevation = 55f;
         /// <summary>Orthographic boyuta eklenen pay (dünya birimi).</summary>
         public float CameraPadding = 0.02f;
         /// <summary>
         /// 2026-12-04 (kullanıcı: "tepside bir eğim olmadığı için dik açıdan tepeden bakılan tepsiye yan açıdan eğimli bakılan taşlar var gibi
         /// duruyor" → "Dene"): perspektifli kamera; uzak kenar daralır, tepsinin eğimi okunur. Kapalıysa dik izdüşüm.
         /// </summary>
-        public bool Perspective = true;
+        public bool Perspective = false;
         [Range(12f, 60f)] public float FieldOfView = 26f;
         /// <summary>
         /// 2026-12-04 (kullanıcı: "Ekranın en altına tahtanın alt sağ ve sol köşelerini sıfırla"): perspektifte tahta dikeyde ortalanmaz,
         /// tepsinin ön alt köşeleri görünür alanın alt kenarına oturur.
         /// </summary>
-        public bool AnchorBottom = true;
+        public bool AnchorBottom = false; // 2026-12-04 kullanıcı: "tepsiyi ekranın ortasına doğru çıkart" (alanda ortalı)
         /// <summary>Ekranın tahtaya ayrılan normalize alanı (x, y alttan, genişlik, yükseklik): üst görev paneli ve alt güçlendirici paneli dışında.</summary>
         public Rect BoardViewport = new Rect(0.03f, 0.16f, 0.94f, 0.58f);
 
@@ -87,9 +87,9 @@ namespace KatKat.Board3D
         public float KeyLightIntensity = 1.2f;
         // 2026-12-04 (kullanıcı: "taşların yan kısımlarında gölge var … alttaki taşların renkleri anlaşılmıyor"): kameradan gelen dolgu
         // ışığı güçlü, gölge ve derinlik tonu hafif, metaliklik düşük (metalik yüzey yayınık ışığı yarıya indiriyordu).
-        public float FillLightIntensity = 0.55f;
-        public Vector2 KeyLightAngles = new Vector2(66f, 150f); // sol arka üstten: gölge sağ öne kısa ve tok
-        [Range(0f, 1f)] public float ShadowStrength = 0.6f;
+        public float FillLightIntensity = 0.4f;
+        public Vector2 KeyLightAngles = new Vector2(52f, 135f); // 2026-12-04 kullanıcı: "Taşların gölgesi öne düşsün" — ışık sol arkadan, gölge sağ öne; tam karşıdan değil ki taş üstü kameraya ayna gibi parlamasın
+        [Range(0f, 1f)] public float ShadowStrength = 0.55f;
         public Color AmbientSky = new Color(0.52f, 0.55f, 0.60f);
         public Color AmbientEquator = new Color(0.40f, 0.42f, 0.46f);
         public Color AmbientGround = new Color(0.22f, 0.22f, 0.25f);
@@ -101,9 +101,9 @@ namespace KatKat.Board3D
         /// varır. Az taşlı alanlar çukur gibi okunur (gerçek ortam örtmesine yakın, ucuz).
         /// </summary>
         // 2026-12-04 (kullanıcı: "renkleri sönük"): 0,66 → 0,84; derinliği artık gerçek gölge ve tepsi zemini taşır, renk soluklaşmaz.
-        [Range(0.4f, 1f)] public float DepthShadeBottom = 0.92f;
+        [Range(0.4f, 1f)] public float DepthShadeBottom = 1f;
         /// <summary>2026-12-04 örnek görsel: gerçek zamanlı gölge kapalı, zeminde yumuşak gölge lekesi (taşların üstüne gölge düşmez).</summary>
-        public bool SoftShadows = true;
+        public bool SoftShadows = false;
         /// <summary>Tahta ile ekranın yan kenarları arası pay (ekran genişliği oranı) ve alttan kaldırma (ekran boyu oranı).</summary>
         public float ScreenSideMargin = 0.025f;
         public float ScreenBottomLift = 0.03f;
@@ -113,9 +113,9 @@ namespace KatKat.Board3D
         /// <summary>Tepsi zemininin kenara doğru koyulaşması (0 kapalı).</summary>
         [Range(0f, 1f)] public float FloorVignette = 0f;
         /// <summary>Tepsi iç zemini düz tek renk (ışıksız) ve taşların su yansıması gücü (0 kapalı).</summary>
-        public bool FlatFloor = true;
+        public bool FlatFloor = false;
         public Color FloorColor = new Color(0.16f, 0.42f, 0.45f, 1f);
-        [Range(0f, 1f)] public float FloorReflection = 0.32f;
+        [Range(0f, 1f)] public float FloorReflection = 0f;
         public int DepthShadeLayers = 4;
 
         [Header("Malzeme")]
@@ -123,8 +123,8 @@ namespace KatKat.Board3D
         // metalik (yansıma taşın renginde tonlanır), kendi renginde hafif ışıma (gölgede de doygun).
         // 2026-12-04 üçüncü tur (kullanıcı: "beyaz parlaklık olmasın. Her taş kendi renginde canlı ve parlak olacak"): yarı metalik; yansıma
         // ve parlama taşın kendi renginde tonlanır (metalik olmayan yüzeyde parlama beyazdır).
-        [Range(0f, 0.8f)] public float StoneMetallic = 0.45f;
-        [Range(0.7f, 0.98f)] public float StoneSmoothness = 0.86f;
+        [Range(0f, 0.8f)] public float StoneMetallic = 0.05f;
+        [Range(0.7f, 0.98f)] public float StoneSmoothness = 0.84f;
         [Range(0f, 0.6f)] public float StoneEmission = 0.18f;
 
         [Header("Fizik")]

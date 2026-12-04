@@ -82,7 +82,7 @@ namespace KatKat.EditorTools
         // 2026-12-04 (kullanıcı örnek kalp görseliyle: "Mesela kalbi böyle yap ... tepsiyi incele bunun gibi ver boşluğu"): şekiller 9
         // sütun genişliğinde, tahta her bölümde 9x11 (şeklin üstünde ve altında en az bir boş sıra). Katman şekilden hesaplanır: şeklin
         // kenarı 2 kat, bir içi 3, daha içi 4 (ortaya doğru yükselen piramit; kenarlar daha az).
-        private const int Board3DW = 9, Board3DH = 11;
+        private const int Board3DW = 6, Board3DH = 6; // 2026-12-04 kullanıcı: boş sıralar kesildi (11 → 9), sonra "taşlar büyüsün diye ... 6 sıra yapalım max" (6x6)
 
         private static string[] Auto3D(params string[] mask)
         {
@@ -127,25 +127,25 @@ namespace KatKat.EditorTools
         private static List<Spec> Specs3D() => new List<Spec>
         {
             new Spec { Key = "heart", Tier = 0, Seed = 1101, Rows = Auto3D(
-                "..XX.XX..", ".XXXXXXX.", "XXXXXXXXX", "XXXXXXXXX", ".XXXXXXX.", "..XXXXX..", "...XXX...", "....X....") },
+                "XX..XX", "XXXXXX", "XXXXXX", "XXXXXX", ".XXXX.", "..XX..") },
             new Spec { Key = "plus", Tier = 0, Seed = 1202, Rows = Auto3D(
-                "...XXX...", "...XXX...", "...XXX...", "XXXXXXXXX", "XXXXXXXXX", "XXXXXXXXX", "...XXX...", "...XXX...", "...XXX...") },
+                "..XX..", "XXXXXX", "XXXXXX", "XXXXXX", "XXXXXX", "..XX..") },
             new Spec { Key = "bridge", Tier = 1, Seed = 1303, Rows = Auto3D(
-                "XXXXXXXXX", "XXXXXXXXX", "XXXXXXXXX", "XXX...XXX", "XX.....XX", "XX.....XX", "XX.....XX", "XX.....XX") },
+                "XXXXXX", "XXXXXX", "XXXXXX", "XXXXXX", "XXXXXX", "XX..XX") },
             new Spec { Key = "diamond", Tier = 0, Seed = 1404, Rows = Auto3D(
-                "....X....", "...XXX...", "..XXXXX..", ".XXXXXXX.", "XXXXXXXXX", ".XXXXXXX.", "..XXXXX..", "...XXX...", "....X....") },
+                "..XX..", ".XXXX.", "XXXXXX", "XXXXXX", ".XXXX.", "..XX..") },
             new Spec { Key = "star", Tier = 1, Seed = 1505, Rows = Auto3D(
-                "....X....", "...XXX...", "XXXXXXXXX", ".XXXXXXX.", "..XXXXX..", "..XXXXX..", ".XXX.XXX.", ".XX...XX.") },
+                "..XX..", "XXXXXX", "XXXXXX", ".XXXX.", ".XXXX.", "XX..XX") },
             new Spec { Key = "house", Tier = 1, Seed = 1606, Rows = Auto3D(
-                "....X....", "...XXX...", "..XXXXX..", ".XXXXXXX.", "XXXXXXXXX", ".XXXXXXX.", ".XXX.XXX.", ".XXX.XXX.") },
+                "..XX..", ".XXXX.", "XXXXXX", "XXXXXX", "XXXXXX", "XX..XX") },
             new Spec { Key = "arrow", Tier = 1, Seed = 1707, Rows = Auto3D(
-                "....X....", "...XXX...", "..XXXXX..", ".XXXXXXX.", "XXXXXXXXX", "...XXX...", "...XXX...", "...XXX...", "...XXX...") },
+                "..XX..", ".XXXX.", "XXXXXX", "XXXXXX", "..XX..", "..XX..") },
             new Spec { Key = "butterfly", Tier = 1, Seed = 1808, Rows = Auto3D(
-                "XX.....XX", "XXX...XXX", "XXXX.XXXX", ".XXXXXXX.", ".XXXXXXX.", "XXXX.XXXX", "XXX...XXX", "XX.....XX") },
+                "XX..XX", "XXXXXX", "XXXXXX", "XXXXXX", "XXXXXX", "X.XX.X") },
             new Spec { Key = "flower", Tier = 2, Seed = 1909, Colors = 4, Rows = Auto3D(
-                "...XXX...", "..XXXXX..", "XX.XXX.XX", "XXXXXXXXX", "XXXXXXXXX", "XXXXXXXXX", "XX.XXX.XX", "..XXXXX..", "...XXX...") },
+                ".XXXX.", "XXXXXX", "XXXXXX", "XXXXXX", "XXXXXX", ".X..X.") },
             new Spec { Key = "crown", Tier = 2, Seed = 2010, Colors = 4, Rows = Auto3D(
-                "X...X...X", "XX.XXX.XX", "XXXXXXXXX", "XXXXXXXXX", "XXXXXXXXX", "XXXXXXXXX", ".XXXXXXX.") },
+                "X.XX.X", "XXXXXX", "XXXXXX", "XXXXXX", "XXXXXX", ".XXXX.") },
         };
 
         [MenuItem("KatKat/Katmanlı yapı test bölümlerini üret")]

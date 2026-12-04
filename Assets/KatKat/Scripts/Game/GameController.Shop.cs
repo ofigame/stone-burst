@@ -142,10 +142,11 @@ namespace KatKat.Game
         private int LevelNumberNow => _levelIndex + 1;
 
         /// <summary>Normal bölümde ve en az bir güçlendirici açıldıysa şerit görünür.</summary>
-        private bool BoostersVisible => _sessionKind == SessionKind.Normal && BoosterOpen(Booster.Moves);
+        // 2026-12-04 kullanıcı: "güçlendirici alanını yeniden açalım" — Test listesinde (3D dahil) güçlendiriciler hep açık (BoosterOpen).
+        private bool BoostersVisible => (_sessionKind == SessionKind.Normal || _v1Test) && BoosterOpen(Booster.Moves);
 
         /// <summary>Açık mı (deneme APK'sında hep açık).</summary>
-        private bool BoosterOpen(Booster b) => TestUnlockAll || Wallet.Unlocked(b, LevelNumberNow);
+        private bool BoosterOpen(Booster b) => TestUnlockAll || _v1Test || Wallet.Unlocked(b, LevelNumberNow);
 
         /// <summary>Bölüm başı: yeni açılan güçlendiricinin deneme adedi verilir, şerit kurulur.</summary>
         private void BoostersAtLevelStart()

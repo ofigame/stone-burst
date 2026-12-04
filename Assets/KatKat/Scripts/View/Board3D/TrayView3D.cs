@@ -80,6 +80,18 @@ namespace KatKat.Board3D
             _filter.sharedMesh = _warped;
             FloorY = baseHeight;
             if (_floorAnchor != null) _floorAnchor.localPosition = new Vector3(0f, FloorY, 0f);
+            // 2026-12-04 (kullanıcı: "tepsinin çevresindeki üst kısımlara ışık ... içine gölge ve ışık ver ama düzlüğünü bozma"):
+            // KatKat/Board3DTray gölgelendiricisi kenar üstünü ve iç zemini bu ölçülerle (nesne uzayı) renklendirir; ağ değişmez.
+            var mr = _filter.GetComponent<MeshRenderer>();
+            if (mr != null)
+            {
+                var mpb = new MaterialPropertyBlock();
+                mr.GetPropertyBlock(mpb);
+                mpb.SetVector("_Inner", new Vector4(a1, c1, b1, d1));
+                mpb.SetFloat("_FloorY", baseHeight);
+                mpb.SetFloat("_TopY", baseHeight + rimHeight);
+                mr.SetPropertyBlock(mpb);
+            }
         }
 
         /// <summary>Renk çarpanı (ortak malzeme korunur, özellik bloğu).</summary>
