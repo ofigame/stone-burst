@@ -78,7 +78,7 @@ namespace KatKat.Board3D
             var cam = _renderer.BoardCamera;
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0f, 0f, 0f, 0f);
-            cam.cullingMask = 1 << _renderer.Settings.StoneLayer;
+            cam.cullingMask = (1 << _renderer.Settings.StoneLayer) | (1 << BoardRenderer3D.FloorLayer);
             cam.allowMSAA = true;
             cam.enabled = true;
             _renderer.ViewportOverride = new Rect(0f, 0f, 1f, 1f);
@@ -173,6 +173,11 @@ namespace KatKat.Board3D
             }
             _renderer.BoardCamera.targetTexture = _rt;
             _renderer.BoardCamera.aspect = w / (float)h;
+            // 2026-12-04 (kullanıcı: "tahtayı ekranın altında sıfırlamayalım biraz yukarı alalım ... alt köşeler sağdan ve soldan ekrana
+            // full olsun ama tam sıfır olmasın"): yanlarda ve altta ekran boyuna göre ince pay.
+            var vs = _renderer.Settings;
+            float mx = Mathf.Clamp(vs.ScreenSideMargin, 0f, 0.2f), my = Mathf.Clamp01(vs.ScreenBottomLift * Screen.height / Mathf.Max(1f, h));
+            _renderer.ViewportOverride = new Rect(mx, my, 1f - 2f * mx, 1f - my);
             _renderer.FitCamera();
             EnsureQuad();
             // Katman adımının izdüşümü (tahta yerel).

@@ -16,6 +16,9 @@ namespace KatKat.EditorTools
     public static class Board3DBuild
     {
         private const string Src = "Assets/KatKat/Art3D/Stones/";
+        private const string TrayDir = "Assets/KatKat/Art3D/Tray3D/";
+        /// <summary>Yeni Tripo tepsisi temel bileşenle düzleştirilsin mi (ağ yatık geldiyse).</summary>
+        private const bool TrayStraightenNew = true;
         public static readonly string[] StoneNames = { "kirmizi", "turkuaz", "mor", "inci", "mavi" };
 
         /// <summary>Tripo taş ağı: kalınlık Z, sembollü üst yüz +Z; sembolün üstü -Y. Bu dönüş üst yüzü +Y'ye, sembolün üstünü +Z'ye (kameradan uzağa) çevirir.</summary>
@@ -132,11 +135,24 @@ namespace KatKat.EditorTools
                 slot.color = settings.SlotColor;
                 SaveAsset(slot, ResOut + "Slot.mat");
                 // Tepsi.
-                var tsrc = smart ? Board3DSmart.LoadMesh("tepsi") : LoadMesh("tepsi");
-                var tray = BakeTray(tsrc, !smart, out float floorY, out Rect inner, out float rim, out string tlog);
+                // 2026-12-04 (kullanıcı: "tepsi olarak bunu kullan", tepsi_3d.zip): Art3D/Tray3D/tepsi.fbx varsa o (Tripo, dokulu).
+                bool tray3d = File.Exists(TrayDir + "tepsi.fbx");
+                var tsrc = tray3d ? AssetDatabase.LoadAllAssetsAtPath(TrayDir + "tepsi.fbx").OfType<Mesh>().OrderByDescending(x => x.vertexCount).First()
+                    : smart ? Board3DSmart.LoadMesh("tepsi") : LoadMesh("tepsi");
+                var tray = BakeTray(tsrc, tray3d ? TrayStraightenNew : !smart, out float floorY, out Rect inner, out float rim, out string tlog);
                 tray = SaveAsset(tray, ArtOut + "tray.asset");
                 var tmat = new Material(Shader.Find("Standard")) { name = "tray" };
-                if (smart)
+                if (tray3d)
+                {
+                    // Örnek görsel: koyu turkuaz zemin (doku açık camgöbeği; renk çarpanıyla koyulaşır).
+                    tmat.color = new Color(0.42f, 0.6f, 0.62f);
+                    tmat.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>(TrayDir + "tepsi_basecolor.png"));
+                    tmat.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+                    tmat.SetFloat("_SpecularHighlights", 0f);
+                    tmat.EnableKeyword("_GLOSSYREFLECTIONS_OFF");
+                    tmat.SetFloat("_GlossyReflections", 0f);
+                }
+                else if (smart)
                 {
                     // Gamma uzayında Standard'ın yalıtkan yansıması %22 (doğrusalda %4): beyaz ortam tepsiyi solgun açık maviye
                     // çeviriyordu. Tepsi mat: yansıma ve parlama kapalı, kendi turkuaz tonunda.
@@ -391,6 +407,26 @@ namespace KatKat.EditorTools
             var n = new Vector3(-(float)sol[0], 1f, -(float)sol[1]).normalized;
             var level = Quaternion.FromToRotation(n, Vector3.up);
             for (int i = 0; i < v.Length; i++) { v[i] = level * v[i]; nrm[i] = level * nrm[i]; }
+            // 2026-12-04 kareye yakın tepside temel bileşen yönü belirsiz (köşeler çapraz kalıyordu): Y çevresinde XZ kapsayan
+            // dikdörtgeni en küçük yapan açı (±45°, 0,25° adım).
+            if (straighten)
+            {
+                float bestA = 0f, bestArea = float.MaxValue;
+                for (float a = -45f; a <= 45f; a += 0.25f)
+                {
+                    float cs = Mathf.Cos(a * Mathf.Deg2Rad), sn = Mathf.Sin(a * Mathf.Deg2Rad);
+                    float x0 = float.MaxValue, x1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue;
+                    foreach (var p in v)
+                    {
+                        float x = p.x * cs - p.z * sn, z = p.x * sn + p.z * cs;
+                        if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z;
+                    }
+                    float area = (x1 - x0) * (z1 - z0);
+                    if (area < bestArea) { bestArea = area; bestA = a; }
+                }
+                var yaw = Quaternion.Euler(0f, -bestA, 0f);
+                for (int i = 0; i < v.Length; i++) { v[i] = yaw * v[i]; nrm[i] = yaw * nrm[i]; }
+            }
             b = BoundsOf(v);
             float s = 1f / b.size.x;
             var off = new Vector3(b.center.x, b.min.y, b.center.z);

@@ -82,7 +82,7 @@ namespace KatKat.Board3D
                 var ls = _active[i] ? layers(r, c) : null;
                 if (ls == null || ls.Count == 0) continue;
                 AddSlot(cell, false);
-                AddContact(cell);
+                if (S.FloorReflection <= 0f) AddContact(cell);
                 for (int k = 0; k < ls.Count; k++) _cells[i].Add(Spawn(ls[k], cell));
             }
             Relayout();
@@ -101,6 +101,8 @@ namespace KatKat.Board3D
             GridRoot.localPosition = new Vector3(0f, Tray.FloorY + s.BoardFloorOffset + s.SlotHeight, 0f);
             UpdateSlots();
             LayoutTrayShadow();
+            LayoutVignette(innerW, innerD);
+            LayoutFloor(innerW, innerD);
             for (int r = 0; r < _rows; r++)
             for (int c = 0; c < _cols; c++)
             {
@@ -191,6 +193,8 @@ namespace KatKat.Board3D
         /// (Board3DBridge) bu katmanda; tahta alanının dışına, hedef simgesine kadar görünür.
         /// </summary>
         public const int FlyLayer = 29;
+        /// <summary>2026-12-04 tepsi, yuvalar, zemin, gölgeler: taşlardan ayrı katman (zemin yansıması yalnız taşları çizer).</summary>
+        public const int FloorLayer = 28;
         public Transform FlyRoot { get; private set; }
 
         /// <summary>
@@ -470,7 +474,7 @@ namespace KatKat.Board3D
             _key = MakeLight(lighting, "KeyLight", true);
             _fill = MakeLight(lighting, "FillLight", false);
             ApplyEnvironment();
-            SetLayer(Tray.gameObject, S.StoneLayer);
+            SetLayer(Tray.gameObject, FloorLayer);
             MakeTrayShadow();
         }
 
@@ -521,7 +525,7 @@ namespace KatKat.Board3D
             var go = new GameObject("Slot");
             _slots.Add((go.transform, dim));
             go.transform.SetParent(cell, false);
-            go.layer = S.StoneLayer;
+            go.layer = FloorLayer;
             go.AddComponent<MeshFilter>();
             var mr = go.AddComponent<MeshRenderer>();
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -648,13 +652,21 @@ namespace KatKat.Board3D
             }
             var go = new GameObject("Contact");
             go.transform.SetParent(cell, false);
-            go.layer = S.StoneLayer;
+            go.layer = FloorLayer;
             go.transform.localPosition = new Vector3(0f, 0.002f, 0f);
             float k = S.StoneWidth * 1.24f;
             go.transform.localScale = new Vector3(k, 1f, k);
             go.AddComponent<MeshFilter>().sharedMesh = _contactMesh;
             var mr = go.AddComponent<MeshRenderer>();
-            mr.sharedMaterial = _contactMat;
+            if (S.SoftShadows && _blobMat == null)
+            {
+                var sh = Resources.Load<Shader>("Shaders/KatKatBoard3D");
+                _blobMat = new Material(sh != null ? sh : Shader.Find("Sprites/Default")) { name = "Blob", hideFlags = HideFlags.DontSave };
+                _blobMat.mainTexture = BlobTexture();
+                _blobMat.SetFloat("_ZTest", (float)UnityEngine.Rendering.CompareFunction.LessEqual);
+                _blobMat.renderQueue = 2950;
+            }
+            mr.sharedMaterial = S.SoftShadows ? _blobMat : _contactMat;
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             mr.receiveShadows = false;
         }
@@ -664,7 +676,16 @@ namespace KatKat.Board3D
             var root = _cellRoots[i];
             if (root == null) return;
             var c = root.Find("Contact");
-            if (c != null) c.gameObject.SetActive(_cells[i].Count > 0);
+            if (c == null) return;
+            int h = _cells[i].Count;
+            c.gameObject.SetActive(h > 0);
+            if (!S.SoftShadows || h == 0) return;
+            // Örnek görsel: yığının altından aşağıya (kameraya) ve hafif sağa taşan, komşularla birleşen yumuşak düz gölge; yükseldikçe
+            // biraz büyür ve uzar (taşın şeklini almaz).
+            var s = S;
+            float w = s.StoneWidth;
+            c.localScale = new Vector3(w * (s.BlobSize + 0.06f * h), 1f, w * (s.BlobSize + 0.1f * h));
+            c.localPosition = new Vector3(w * s.BlobOffset.x * h, 0.002f, -w * (s.BlobOffset.y + 0.06f * h));
         }
 
         // ---- Tepsi zemin gölgesi -------------------------------------------------------------------------------------
@@ -678,7 +699,7 @@ namespace KatKat.Board3D
         {
             var go = new GameObject("TrayShadow");
             go.transform.SetParent(transform, false);
-            go.layer = S.StoneLayer;
+            go.layer = FloorLayer;
             var mf = go.AddComponent<MeshFilter>();
             var mesh = new Mesh { name = "TrayShadow", hideFlags = HideFlags.DontSave };
             mesh.vertices = new[] { new Vector3(-0.5f, 0f, -0.5f), new Vector3(0.5f, 0f, -0.5f), new Vector3(0.5f, 0f, 0.5f), new Vector3(-0.5f, 0f, 0.5f) };
@@ -718,6 +739,134 @@ namespace KatKat.Board3D
             _shadowTex.SetPixels32(px);
             _shadowTex.Apply(false, true);
             return _shadowTex;
+        }
+
+        private Material _blobMat;
+        private static Texture2D _blobTex, _vigTex;
+
+        /// <summary>Yumuşak gölge lekesi: merkezde koyu, kenara doğru uzun yumuşak sönüm (yuvarlak köşeli kare, gauss benzeri).</summary>
+        private static Texture2D BlobTexture()
+        {
+            if (_blobTex != null) return _blobTex;
+            const int n = 128;
+            _blobTex = new Texture2D(n, n, TextureFormat.RGBA32, false) { name = "Blob", hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[n * n];
+            for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float u = Mathf.Abs((x + 0.5f) / n * 2f - 1f), v = Mathf.Abs((y + 0.5f) / n * 2f - 1f);
+                float dx = Mathf.Max(0f, u - 0.3f) / 0.7f, dy = Mathf.Max(0f, v - 0.3f) / 0.7f;
+                float d = Mathf.Clamp01(Mathf.Sqrt(dx * dx + dy * dy));
+                float a = Mathf.Exp(-d * d * 3.2f) * (1f - d) * 0.5f;
+                px[y * n + x] = new Color32(0, 0, 0, (byte)(a * 255f));
+            }
+            _blobTex.SetPixels32(px);
+            _blobTex.Apply(false, true);
+            return _blobTex;
+        }
+
+        // ---- Tepsi iç kenar koyuluğu (örnek görsel: zemin kenarlara doğru koyulaşır) ---------------------------------------------
+        private MeshRenderer _vignette;
+
+        private void LayoutVignette(float innerW, float innerD)
+        {
+            var s = S;
+            if (s.FloorVignette <= 0f) { if (_vignette != null) _vignette.gameObject.SetActive(false); return; }
+            if (_vignette == null)
+            {
+                var go = new GameObject("FloorVignette");
+                go.transform.SetParent(transform, false);
+                go.layer = FloorLayer;
+                go.AddComponent<MeshFilter>().sharedMesh = _contactMesh != null ? _contactMesh : QuadMesh();
+                _vignette = go.AddComponent<MeshRenderer>();
+                _vignette.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                _vignette.receiveShadows = false;
+                var sh = Resources.Load<Shader>("Shaders/KatKatBoard3D");
+                var mat = new Material(sh != null ? sh : Shader.Find("Sprites/Default")) { name = "FloorVignette", hideFlags = HideFlags.DontSave };
+                mat.mainTexture = VignetteTexture(s.FloorVignette);
+                mat.SetFloat("_ZTest", (float)UnityEngine.Rendering.CompareFunction.LessEqual);
+                mat.renderQueue = 2940;
+                _vignette.sharedMaterial = mat;
+            }
+            _vignette.gameObject.SetActive(true);
+            var t = _vignette.transform;
+            t.localPosition = new Vector3(0f, Tray.FloorY + 0.001f, 0f);
+            t.localScale = new Vector3(innerW, 1f, innerD);
+        }
+
+        // ---- Düz zemin ve su yansıması -------------------------------------------------------------------------------------------
+        // 2026-12-04 (kullanıcı: "tepsinin kendisine verdiğin gölgeler tepsiyi oval yapmış. düz olmalı zemini" ve "taşların tepsiye olan
+        // gölgeleri su yansıması gibi"): tepsi iç tabanının üstünde ışıksız düz renkli dörtgen; FloorReflection3D taşların aynalı yansımasını basar.
+        private MeshRenderer _floor;
+
+        private void LayoutFloor(float innerW, float innerD)
+        {
+            var s = S;
+            if (s.FloorReflection <= 0f && !s.FlatFloor) { if (_floor != null) _floor.gameObject.SetActive(false); return; }
+            if (_floor == null)
+            {
+                var go = new GameObject("Floor");
+                go.transform.SetParent(transform, false);
+                go.layer = FloorLayer;
+                go.AddComponent<MeshFilter>().sharedMesh = QuadMesh();
+                _floor = go.AddComponent<MeshRenderer>();
+                _floor.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                _floor.receiveShadows = false;
+                var sh = Resources.Load<Shader>("Shaders/KatKatBoardFloor");
+                _floor.sharedMaterial = new Material(sh != null ? sh : Shader.Find("Unlit/Color")) { name = "Floor", hideFlags = HideFlags.DontSave };
+                go.AddComponent<FloorReflection3D>();
+            }
+            _floor.gameObject.SetActive(true);
+            var fr = _floor.GetComponent<FloorReflection3D>();
+            fr.Source = BoardCamera;
+            fr.CullingMask = 1 << s.StoneLayer;
+            fr.enabled = s.FloorReflection > 0f;
+            var m = _floor.sharedMaterial;
+            m.SetColor("_Color", s.FloorColor);
+            m.SetFloat("_ReflStrength", s.FloorReflection);
+            var t = _floor.transform;
+            t.localPosition = new Vector3(0f, Tray.FloorY + 0.002f, 0f);
+            // İç duvar eğrisine taşmasın (Fit'teki bükülme payı kadar içeride).
+            t.localScale = new Vector3(Mathf.Max(0.1f, innerW - 0.04f), 1f, Mathf.Max(0.1f, innerD - 0.04f));
+        }
+
+        private IEnumerable<Renderer> HiddenInReflection()
+        {
+            if (Tray != null) foreach (var r in Tray.GetComponentsInChildren<Renderer>()) yield return r;
+            if (_trayShadow != null) yield return _trayShadow;
+            if (_vignette != null) yield return _vignette;
+            foreach (var (t, _) in _slots) if (t != null) { var r = t.GetComponent<Renderer>(); if (r != null) yield return r; }
+        }
+
+        private static Mesh QuadMesh()
+        {
+            var m = new Mesh { name = "Quad", hideFlags = HideFlags.DontSave };
+            m.vertices = new[] { new Vector3(-0.5f, 0f, -0.5f), new Vector3(0.5f, 0f, -0.5f), new Vector3(0.5f, 0f, 0.5f), new Vector3(-0.5f, 0f, 0.5f) };
+            m.uv = new[] { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(0f, 1f) };
+            m.triangles = new[] { 0, 2, 1, 0, 3, 2 };
+            m.RecalculateBounds();
+            return m;
+        }
+
+        /// <summary>Ortası saydam, kenarlara doğru yumuşakça koyulaşan doku (iç duvarın zemine düşen gölgesi).</summary>
+        private static Texture2D VignetteTexture(float strength)
+        {
+            if (_vigTex != null) return _vigTex;
+            const int n = 128;
+            _vigTex = new Texture2D(n, n, TextureFormat.RGBA32, false) { name = "Vignette", hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[n * n];
+            for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float u = Mathf.Abs((x + 0.5f) / n * 2f - 1f), v = Mathf.Abs((y + 0.5f) / n * 2f - 1f);
+                float e = Mathf.Max(u, v);
+                float a = Mathf.Clamp01((e - 0.55f) / 0.45f);
+                a = a * a * strength;
+                px[y * n + x] = new Color32(0, 20, 25, (byte)(a * 255f));
+            }
+            _vigTex.SetPixels32(px);
+            _vigTex.Apply(false, true);
+            return _vigTex;
         }
 
         private void LayoutTrayShadow()
@@ -760,11 +909,13 @@ namespace KatKat.Board3D
         private void ApplyLights()
         {
             var s = S;
-            _key.cullingMask = _fill.cullingMask = (1 << s.StoneLayer) | (1 << FlyLayer);
+            _key.cullingMask = _fill.cullingMask = (1 << s.StoneLayer) | (1 << FlyLayer) | (1 << FloorLayer);
             _key.intensity = s.KeyLightIntensity;
             _key.color = new Color(1f, 0.97f, 0.92f);
             _key.shadowResolution = s.ShadowQuality;
             _key.shadowStrength = s.ShadowStrength;
+            // 2026-12-04 (kullanıcı: "taşların üstüne gölge atmışsın" + örnek kalp görseli): gerçek zamanlı gölge yok; zeminde yumuşak leke.
+            _key.shadows = s.SoftShadows ? LightShadows.None : LightShadows.Soft;
             _key.shadowBias = s.ShadowBias;
             _key.shadowNormalBias = s.ShadowNormalBias;
             RenderSettings.ambientSkyColor = s.AmbientSky;

@@ -87,6 +87,8 @@ namespace KatKat.Levels
             if (d.Cells.Exists(c => c.Area < 0 || c.Area > 1)) e.Add($"{id}: alan 0 ya da 1 olmalı");
             // v5 (özel taşlı bölümler): dikdörtgen tahta 5–8 genişlik, 5–9 yükseklik (taşlar küçülür, tahta alanı aynı).
             bool v5Board = (d.SpecialsEnabled || !string.IsNullOrEmpty(d.TrialType)) && d.Width >= 5 && d.Width <= 8 && d.Height >= 5 && d.Height <= 9; // v12 deneme: dikdörtgen
+            // 2026-12-04 gerçek 3D tahta test bölümleri: 9x11 tahta (örnek kalp görseli; şeklin çevresinde boş sıra).
+            if (d.TrialType == "board3d" && d.Width >= 5 && d.Width <= 9 && d.Height >= 5 && d.Height <= 11) v5Board = true;
             if (!v5Board && (d.Width != d.Height || Array.IndexOf(scope.AllowedSizes, d.Width) < 0))
                 e.Add($"{id}: boyut {d.Width}x{d.Height} kapsam dışında");
             if (d.MoveLimit <= 0) e.Add($"{id}: moveLimit pozitif olmalı");

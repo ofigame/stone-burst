@@ -13,7 +13,7 @@ namespace KatKat.Board3D
         public float StoneWidth = 1f;
         public float StoneDepth = 1f;
         // 2026-12-04 (kullanıcı: "Taşları daha kalın yapalım"): 0,32 → 0,42.
-        public float StoneHeight = 0.52f;
+        public float StoneHeight = 0.44f;
         public float CellGap = 0.025f;
         public float LayerGap = 0.005f;
 
@@ -25,7 +25,7 @@ namespace KatKat.Board3D
         // 2026-12-04 ikinci tur (kullanıcı: "Ben taşları mutlaka büyük istiyorum. Kenar boşluk olmak zorunda değil, yada biraz boşluk
         // vermen yeterli az"): çeyrek hücre.
         // Üçüncü tur (kullanıcı: "Yanları 4'te 1'e indirebilirsin"): çeyrek hücrenin dörtte biri.
-        public float TrayPadding = 0.06f;
+        public float TrayPadding = 0.55f;
         /// <summary>Tepsi kenarının (dudak) dünya genişliği; tepsi modeli bu kenarı verecek ölçekte büyütülür, iç taban esner.</summary>
         public float TrayRimWidth = 0.16f;
         /// <summary>
@@ -37,7 +37,7 @@ namespace KatKat.Board3D
         // ön yüzü görünür, kenar dudağı yine alçak kalır.
         public float TrayBaseHeight = 0.34f;
         /// <summary>Tepsi renk çarpanı: açık turkuaz kenar ışıkta beyaza patlamasın, kavisi (eğimi) taşlardaki gibi gölgeyle okunsun.</summary>
-        [Range(0.4f, 1f)] public float TrayShade = 0.74f;
+        [Range(0.4f, 1f)] public float TrayShade = 0.6f;
         /// <summary>Tepsi pürüzsüzlüğü: mat (taban açık renk yansımayla beyazlaşmasın; kullanıcı görselindeki gibi mat zemin).</summary>
         [Range(0f, 1f)] public float TraySmoothness = 0.25f;
 
@@ -58,7 +58,7 @@ namespace KatKat.Board3D
         [Header("Kamera")]
         // 2026-12-04 (kullanıcı: "Taşlarda 3d görünümü zayıf"): 55° → 48°; taşların yan yüzü ve yığın yüksekliği daha çok görünür.
         // 2026-12-04 (kullanıcı: "kamerayı biraz daha dik açıya alalım, biraz ama çok değil"): 48 → 54.
-        [Range(40f, 75f)] public float CameraElevation = 74f;
+        [Range(40f, 75f)] public float CameraElevation = 52f;
         /// <summary>Orthographic boyuta eklenen pay (dünya birimi).</summary>
         public float CameraPadding = 0.02f;
         /// <summary>
@@ -66,7 +66,7 @@ namespace KatKat.Board3D
         /// duruyor" → "Dene"): perspektifli kamera; uzak kenar daralır, tepsinin eğimi okunur. Kapalıysa dik izdüşüm.
         /// </summary>
         public bool Perspective = true;
-        [Range(12f, 60f)] public float FieldOfView = 22f;
+        [Range(12f, 60f)] public float FieldOfView = 26f;
         /// <summary>
         /// 2026-12-04 (kullanıcı: "Ekranın en altına tahtanın alt sağ ve sol köşelerini sıfırla"): perspektifte tahta dikeyde ortalanmaz,
         /// tepsinin ön alt köşeleri görünür alanın alt kenarına oturur.
@@ -101,7 +101,21 @@ namespace KatKat.Board3D
         /// varır. Az taşlı alanlar çukur gibi okunur (gerçek ortam örtmesine yakın, ucuz).
         /// </summary>
         // 2026-12-04 (kullanıcı: "renkleri sönük"): 0,66 → 0,84; derinliği artık gerçek gölge ve tepsi zemini taşır, renk soluklaşmaz.
-        [Range(0.4f, 1f)] public float DepthShadeBottom = 0.7f;
+        [Range(0.4f, 1f)] public float DepthShadeBottom = 0.92f;
+        /// <summary>2026-12-04 örnek görsel: gerçek zamanlı gölge kapalı, zeminde yumuşak gölge lekesi (taşların üstüne gölge düşmez).</summary>
+        public bool SoftShadows = true;
+        /// <summary>Tahta ile ekranın yan kenarları arası pay (ekran genişliği oranı) ve alttan kaldırma (ekran boyu oranı).</summary>
+        public float ScreenSideMargin = 0.025f;
+        public float ScreenBottomLift = 0.03f;
+        /// <summary>Gölge lekesi boyu (taş genişliği katı) ve yükseklik başına kayma (x sağa, y kameraya doğru).</summary>
+        public float BlobSize = 1.45f;
+        public Vector2 BlobOffset = new Vector2(0.025f, 0.08f);
+        /// <summary>Tepsi zemininin kenara doğru koyulaşması (0 kapalı).</summary>
+        [Range(0f, 1f)] public float FloorVignette = 0f;
+        /// <summary>Tepsi iç zemini düz tek renk (ışıksız) ve taşların su yansıması gücü (0 kapalı).</summary>
+        public bool FlatFloor = true;
+        public Color FloorColor = new Color(0.16f, 0.42f, 0.45f, 1f);
+        [Range(0f, 1f)] public float FloorReflection = 0.32f;
         public int DepthShadeLayers = 4;
 
         [Header("Malzeme")]
@@ -148,6 +162,9 @@ namespace KatKat.Board3D
                 h = h * 31 + FillLightIntensity.GetHashCode();
                 h = h * 31 + KeyLightAngles.GetHashCode();
                 h = h * 31 + ShadowStrength.GetHashCode();
+                h = h * 31 + SoftShadows.GetHashCode();
+                h = h * 31 + ScreenSideMargin.GetHashCode();
+                h = h * 31 + ScreenBottomLift.GetHashCode();
                 h = h * 31 + ReflectionIntensity.GetHashCode();
                 h = h * 31 + ShadowBias.GetHashCode();
                 h = h * 31 + ShadowNormalBias.GetHashCode();
@@ -170,6 +187,12 @@ namespace KatKat.Board3D
                 h = h * 31 + TrayShade.GetHashCode();
                 h = h * 31 + TraySmoothness.GetHashCode();
                 h = h * 31 + DepthShadeBottom.GetHashCode();
+                h = h * 31 + BlobSize.GetHashCode();
+                h = h * 31 + BlobOffset.GetHashCode();
+                h = h * 31 + FloorVignette.GetHashCode();
+                h = h * 31 + FlatFloor.GetHashCode();
+                h = h * 31 + FloorColor.GetHashCode();
+                h = h * 31 + FloorReflection.GetHashCode();
                 h = h * 31 + DepthShadeLayers;
                 h = h * 31 + StoneEmission.GetHashCode();
                 h = h * 31 + (SlotSize, SlotCorner, SlotBevel, SlotHeight, SlotColor, SlotDimColor).GetHashCode();

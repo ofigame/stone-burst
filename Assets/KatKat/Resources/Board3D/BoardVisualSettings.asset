@@ -14,22 +14,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: KatKat.Runtime::KatKat.Board3D.BoardVisualSettings
   StoneWidth: 1
   StoneDepth: 1
-  StoneHeight: 0.52
+  StoneHeight: 0.44
   CellGap: 0.025
   LayerGap: 0.005
   BoardFloorOffset: 0
-  TrayPadding: 0.06
+  TrayPadding: 0.55
   TrayRimWidth: 0.16
   TrayRimHeight: 0.12
   TrayBaseHeight: 0.34
-  TrayShade: 0.74
+  TrayShade: 0.6
   TraySmoothness: 0.25
   SlotSize: 0.955
   SlotCorner: 0.16
   SlotBevel: 0.006
   SlotHeight: 0.008
   SlotColor: {r: 0.42, g: 0.55, b: 0.66, a: 1}
-  CameraElevation: 74
+  CameraElevation: 52
   CameraPadding: 0.02
   BoardViewport:
     serializedVersion: 2
@@ -48,7 +48,7 @@ MonoBehaviour:
   AmbientEquator: {r: 0.4, g: 0.42, b: 0.46, a: 1}
   AmbientGround: {r: 0.22, g: 0.22, b: 0.25, a: 1}
   ReflectionIntensity: 0.8
-  DepthShadeBottom: 0.7
+  DepthShadeBottom: 0.92
   DepthShadeLayers: 4
   StoneMetallic: 0.45
   StoneSmoothness: 0.86

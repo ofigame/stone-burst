@@ -79,41 +79,73 @@ namespace KatKat.EditorTools
         /// 2026-12-04 gerçek 3D tahta test bölümleri (kullanıcı: "oyuna bağla. Ama 10 test bölümü oluştur. ana bölümlere dokunma"): en çok
         /// 4 katman (taş modeli), yükseklik farkı belirgin (çukur/tepe derinliği okunsun); yıldız ve su yok. Resources/Test3D/test3d_NN.
         /// </summary>
-        // 2026-12-04 (kullanıcı: "Tahta hep aynı şekilde kalsın. Taş dizilimlerini şöyle yap; kalp, artı, köprü, elmas. Diğerlerine de
-        // sen karar ver. ... piramit model, ortaya doğru yükselen. Kenarların katı daha az"): hepsi 7x7 tahta (tepsi her bölümde aynı),
-        // şekil içinde ortaya doğru 4 kata yükselen piramit, şeklin kenarları 1 kat.
-        // 2026-12-04 (kullanıcı: "tahtayı uzat. alttan ve üstten hücre boşluğu olsun"): şekil 7x7, tahta 7x9; üstte ve altta birer boş
-        // sıra (taşsız hücre, karo yok). Dik kamerada tahta ekranın boş üst alanına doğru uzar.
-        private static string[] Pad3D(string[] rows)
+        // 2026-12-04 (kullanıcı örnek kalp görseliyle: "Mesela kalbi böyle yap ... tepsiyi incele bunun gibi ver boşluğu"): şekiller 9
+        // sütun genişliğinde, tahta her bölümde 9x11 (şeklin üstünde ve altında en az bir boş sıra). Katman şekilden hesaplanır: şeklin
+        // kenarı 2 kat, bir içi 3, daha içi 4 (ortaya doğru yükselen piramit; kenarlar daha az).
+        private const int Board3DW = 9, Board3DH = 11;
+
+        private static string[] Auto3D(params string[] mask)
         {
-            var l = new List<string> { new string('.', rows[0].Length) };
-            l.AddRange(rows);
-            l.Add(new string('.', rows[0].Length));
-            return l.ToArray();
+            int w = mask[0].Length, h = mask.Length;
+            var d = new int[w * h];
+            var q = new Queue<int>();
+            for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                bool on = mask[y][x] == 'X';
+                bool edge = x == 0 || y == 0 || x == w - 1 || y == h - 1
+                    || mask[y][x - 1] != 'X' || mask[y][x + 1] != 'X' || mask[y - 1][x] != 'X' || mask[y + 1][x] != 'X';
+                d[y * w + x] = !on ? 0 : edge ? 1 : int.MaxValue;
+                if (on && edge) q.Enqueue(y * w + x);
+            }
+            while (q.Count > 0)
+            {
+                int i = q.Dequeue(), x = i % w, y = i / w;
+                foreach (var (nx, ny) in new[] { (x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1) })
+                {
+                    if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+                    int j = ny * w + nx;
+                    if (d[j] == int.MaxValue) { d[j] = d[i] + 1; q.Enqueue(j); }
+                }
+            }
+            var rows = new List<string>();
+            int top = (Board3DH - h + 1) / 2;
+            for (int k = 0; k < top; k++) rows.Add(new string('.', Board3DW));
+            for (int y = 0; y < h; y++)
+            {
+                var sb = new StringBuilder();
+                int pad = (Board3DW - w) / 2;
+                sb.Append('.', pad);
+                for (int x = 0; x < w; x++) sb.Append(d[y * w + x] == 0 ? '.' : (char)('0' + Math.Min(4, d[y * w + x] + 1)));
+                sb.Append('.', Board3DW - w - pad);
+                rows.Add(sb.ToString());
+            }
+            while (rows.Count < Board3DH) rows.Add(new string('.', Board3DW));
+            return rows.ToArray();
         }
 
         private static List<Spec> Specs3D() => new List<Spec>
         {
-            new Spec { Key = "heart", Tier = 0, Seed = 1101, Rows = Pad3D(new[] {
-                ".11.11.", "1222221", "1233321", "1234321", ".12321.", "..121..", "...1..." }) },
-            new Spec { Key = "plus", Tier = 0, Seed = 1202, Rows = Pad3D(new[] {
-                "..111..", "..121..", "1123211", "1234321", "1123211", "..121..", "..111.." }) },
-            new Spec { Key = "bridge", Tier = 1, Seed = 1303, Rows = Pad3D(new[] {
-                "1122211", "1234321", "1223221", "12...21", "12...21", "12...21", "11...11" }) },
-            new Spec { Key = "diamond", Tier = 0, Seed = 1404, Rows = Pad3D(new[] {
-                "...1...", "..121..", ".12321.", "1234321", ".12321.", "..121..", "...1..." }) },
-            new Spec { Key = "star", Tier = 1, Seed = 1505, Rows = Pad3D(new[] {
-                "...1...", "..121..", "1123211", ".13431.", ".12321.", ".12.21.", "11...11" }) },
-            new Spec { Key = "house", Tier = 1, Seed = 1606, Rows = Pad3D(new[] {
-                "...1...", "..121..", ".12321.", "1234321", "1234321", "1233321", "1122211" }) },
-            new Spec { Key = "arrow", Tier = 1, Seed = 1707, Rows = Pad3D(new[] {
-                "...1...", "..121..", ".12321.", "1234321", "..131..", "..121..", "..111.." }) },
-            new Spec { Key = "butterfly", Tier = 1, Seed = 1808, Rows = Pad3D(new[] {
-                "11...11", "121.121", "1233321", ".13431.", "1233321", "121.121", "11...11" }) },
-            new Spec { Key = "flower", Tier = 2, Seed = 1909, Colors = 4, Rows = Pad3D(new[] {
-                ".11.11.", "1221221", ".12321.", "1234321", ".12321.", "1221221", ".11.11." }) },
-            new Spec { Key = "crown", Tier = 2, Seed = 2010, Colors = 4, Rows = Pad3D(new[] {
-                "1.1.1.1", "1121211", "1232321", "1234321", "1233321", "1222221", "1111111" }) },
+            new Spec { Key = "heart", Tier = 0, Seed = 1101, Rows = Auto3D(
+                "..XX.XX..", ".XXXXXXX.", "XXXXXXXXX", "XXXXXXXXX", ".XXXXXXX.", "..XXXXX..", "...XXX...", "....X....") },
+            new Spec { Key = "plus", Tier = 0, Seed = 1202, Rows = Auto3D(
+                "...XXX...", "...XXX...", "...XXX...", "XXXXXXXXX", "XXXXXXXXX", "XXXXXXXXX", "...XXX...", "...XXX...", "...XXX...") },
+            new Spec { Key = "bridge", Tier = 1, Seed = 1303, Rows = Auto3D(
+                "XXXXXXXXX", "XXXXXXXXX", "XXXXXXXXX", "XXX...XXX", "XX.....XX", "XX.....XX", "XX.....XX", "XX.....XX") },
+            new Spec { Key = "diamond", Tier = 0, Seed = 1404, Rows = Auto3D(
+                "....X....", "...XXX...", "..XXXXX..", ".XXXXXXX.", "XXXXXXXXX", ".XXXXXXX.", "..XXXXX..", "...XXX...", "....X....") },
+            new Spec { Key = "star", Tier = 1, Seed = 1505, Rows = Auto3D(
+                "....X....", "...XXX...", "XXXXXXXXX", ".XXXXXXX.", "..XXXXX..", "..XXXXX..", ".XXX.XXX.", ".XX...XX.") },
+            new Spec { Key = "house", Tier = 1, Seed = 1606, Rows = Auto3D(
+                "....X....", "...XXX...", "..XXXXX..", ".XXXXXXX.", "XXXXXXXXX", ".XXXXXXX.", ".XXX.XXX.", ".XXX.XXX.") },
+            new Spec { Key = "arrow", Tier = 1, Seed = 1707, Rows = Auto3D(
+                "....X....", "...XXX...", "..XXXXX..", ".XXXXXXX.", "XXXXXXXXX", "...XXX...", "...XXX...", "...XXX...", "...XXX...") },
+            new Spec { Key = "butterfly", Tier = 1, Seed = 1808, Rows = Auto3D(
+                "XX.....XX", "XXX...XXX", "XXXX.XXXX", ".XXXXXXX.", ".XXXXXXX.", "XXXX.XXXX", "XXX...XXX", "XX.....XX") },
+            new Spec { Key = "flower", Tier = 2, Seed = 1909, Colors = 4, Rows = Auto3D(
+                "...XXX...", "..XXXXX..", "XX.XXX.XX", "XXXXXXXXX", "XXXXXXXXX", "XXXXXXXXX", "XX.XXX.XX", "..XXXXX..", "...XXX...") },
+            new Spec { Key = "crown", Tier = 2, Seed = 2010, Colors = 4, Rows = Auto3D(
+                "X...X...X", "XX.XXX.XX", "XXXXXXXXX", "XXXXXXXXX", "XXXXXXXXX", "XXXXXXXXX", ".XXXXXXX.") },
         };
 
         [MenuItem("KatKat/Katmanlı yapı test bölümlerini üret")]
@@ -268,7 +300,7 @@ namespace KatKat.EditorTools
             var stars = new[] { Round10(score * 0.7f), Round10(score * 0.95f) };
             string json = Json(sp, id, cols, moves, goals, stars, win);
             var check = LevelParser.Parse(json, id);
-            var errs = LevelValidator.ValidateStatic(check, new ValidationScope { AllowedSizes = new[] { 4, 5, 6, 7, 8, 9 }, MaxLayers = 5, AllowStars = sp.Extra == "stars" })
+            var errs = LevelValidator.ValidateStatic(check, new ValidationScope { AllowedSizes = new[] { 4, 5, 6, 7, 8, 9, 11 }, MaxLayers = 5, AllowStars = sp.Extra == "stars" })
                 .Where(e => !e.Contains("kare") && !e.Contains("boyut") && !e.Contains("size")).ToList();
             if (errs.Count > 0) { Debug.LogWarning($"[Katmanlı] {id}: {string.Join("; ", errs)}"); return Reject("doğrulayıcı"); }
 
