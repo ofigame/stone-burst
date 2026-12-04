@@ -78,7 +78,24 @@ namespace KatKat.Board3D
             gameObject.layer = physicsLayer;
         }
 
+        [SerializeField] private Mesh _crownMesh, _flatMesh;
+
+        /// <summary>
+        /// 2026-12-04 (kullanıcı: "taşlar üst üste bindiğinde alttaki taşın üst yüzeyi yuvarlak olmamalı ki taşlar tam otursun"):
+        /// yığının en üstündeki taş yuvarlak üst kenarlı ve simgeli (taç), gömülü taşlar düz üstlü ve simgesiz. Patlayan taş görünüşünü
+        /// korur; alttaki taş üste çıkınca taç olur. Düz ağ yoksa (eski dokulu taşlar) değişmez.
+        /// </summary>
+        public void SetCrown(bool crown)
+        {
+            if (_flatMesh == null || _crownMesh == null) return;
+            var mf = _visual.GetComponent<MeshFilter>();
+            var want = crown ? _crownMesh : _flatMesh;
+            if (mf.sharedMesh != want) mf.sharedMesh = want;
+        }
+
         /// <summary>Editor/Board3DBuild prefab kurulumunda.</summary>
         public void Bind(Transform visual, BoxCollider col) { _visual = visual; _collider = col; }
+
+        public void BindMeshes(Mesh crown, Mesh flat) { _crownMesh = crown; _flatMesh = flat; }
     }
 }

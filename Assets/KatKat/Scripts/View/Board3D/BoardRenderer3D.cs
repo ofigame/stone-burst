@@ -79,6 +79,7 @@ namespace KatKat.Board3D
                 _cells[i] = new List<StoneView3D>(5);
                 AddSlot(cell, !_active[i]);
                 if (!_active[i]) continue;
+                AddContact(cell);
                 var ls = layers(r, c);
                 for (int k = 0; k < ls.Count; k++) _cells[i].Add(Spawn(ls[k], cell));
             }
@@ -110,8 +111,10 @@ namespace KatKat.Board3D
                     st[k].transform.localPosition = new Vector3(0f, k * s.LayerStep, 0f);
                     st[k].Place(r, c, k, st[k].Color);
                     st[k].SetTop(k == st.Count - 1, s.StoneLayer);
+                    st[k].SetCrown(k == st.Count - 1);
                     st[k].SetShade(Shade(k), s);
                 }
+                UpdateContact(i);
             }
             _layoutHash = s.LayoutHash();
         }
@@ -170,10 +173,12 @@ namespace KatKat.Board3D
             st.RemoveAt(st.Count - 1);
             top.SetTop(false, S.StoneLayer);
             _anims.Add(new Anim { Stone = top, T = 0f, Pop = true });
+            UpdateContact(i);
             if (st.Count > 0)
             {
                 var below = st[st.Count - 1];
                 below.SetTop(true, S.StoneLayer);
+                below.SetCrown(true);
                 _anims.Add(new Anim { Stone = below, T = 0f, Pop = false });
             }
             return true;
@@ -194,8 +199,10 @@ namespace KatKat.Board3D
                 st[k].transform.localPosition = new Vector3(0f, k * s.LayerStep, 0f);
                 st[k].Place(row, col, k, st[k].Color);
                 st[k].SetTop(k == st.Count - 1, s.StoneLayer);
+                st[k].SetCrown(k == st.Count - 1);
                 st[k].SetShade(Shade(k), s);
             }
+            UpdateContact(i);
         }
 
         /// <summary>Kamera görüş alanı noktasındaki (0–1) hücre: 3D ışın, yalnız üst taş çarpıştırıcıları.</summary>
@@ -500,6 +507,52 @@ namespace KatKat.Board3D
             m.normals = up;
             m.RecalculateBounds();
             return m;
+        }
+
+        // ---- Taş temas gölgesi -----------------------------------------------------------------------------------------
+        // 2026-12-04 (kullanıcı: "taşların tepsiye temas ettiği anlaşılmıyor taşlar tepsiye alt yüzeyi tamamen eşit şekilde oturuyormuş
+        // gibi durmalı"): taş dolu her hücrede, tabanın hemen çevresinde koyulaşan yumuşak gölge (ortam kapanması yerine). Taştan
+        // biraz büyük; içi taşın altında kalır, görünen yalnız taban çevresindeki koyu halka.
+        private static Mesh _contactMesh;
+        private Material _contactMat;
+
+        private void AddContact(Transform cell)
+        {
+            if (_contactMesh == null)
+            {
+                _contactMesh = new Mesh { name = "Contact", hideFlags = HideFlags.DontSave };
+                _contactMesh.vertices = new[] { new Vector3(-0.5f, 0f, -0.5f), new Vector3(0.5f, 0f, -0.5f), new Vector3(0.5f, 0f, 0.5f), new Vector3(-0.5f, 0f, 0.5f) };
+                _contactMesh.uv = new[] { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(0f, 1f) };
+                _contactMesh.triangles = new[] { 0, 2, 1, 0, 3, 2 };
+                _contactMesh.RecalculateBounds();
+            }
+            if (_contactMat == null)
+            {
+                var sh = Resources.Load<Shader>("Shaders/KatKatBoard3D");
+                _contactMat = new Material(sh != null ? sh : Shader.Find("Sprites/Default")) { name = "Contact", hideFlags = HideFlags.DontSave };
+                _contactMat.mainTexture = ShadowTexture();
+                _contactMat.SetFloat("_ZTest", (float)UnityEngine.Rendering.CompareFunction.LessEqual);
+                _contactMat.renderQueue = 2950;
+            }
+            var go = new GameObject("Contact");
+            go.transform.SetParent(cell, false);
+            go.layer = S.StoneLayer;
+            go.transform.localPosition = new Vector3(0f, 0.002f, 0f);
+            float k = S.StoneWidth * 1.24f;
+            go.transform.localScale = new Vector3(k, 1f, k);
+            go.AddComponent<MeshFilter>().sharedMesh = _contactMesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = _contactMat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+        }
+
+        private void UpdateContact(int i)
+        {
+            var root = _cellRoots[i];
+            if (root == null) return;
+            var c = root.Find("Contact");
+            if (c != null) c.gameObject.SetActive(_cells[i].Count > 0);
         }
 
         // ---- Tepsi zemin gölgesi -------------------------------------------------------------------------------------

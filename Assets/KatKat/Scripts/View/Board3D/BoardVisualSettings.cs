@@ -70,7 +70,7 @@ namespace KatKat.Board3D
         // patlatıyordu (pastel, sönük); ortam kısıldı, ana ışık güçlü: doygun renk, keskin parlama (kullanıcı görseli).
         public float KeyLightIntensity = 1.2f;
         public float FillLightIntensity = 0.22f;
-        public Vector2 KeyLightAngles = new Vector2(52f, 150f); // sol arka üstten: gölge sağ öne kısa ve tok
+        public Vector2 KeyLightAngles = new Vector2(66f, 150f); // sol arka üstten: gölge sağ öne kısa ve tok
         [Range(0f, 1f)] public float ShadowStrength = 0.9f;
         public Color AmbientSky = new Color(0.52f, 0.55f, 0.60f);
         public Color AmbientEquator = new Color(0.40f, 0.42f, 0.46f);

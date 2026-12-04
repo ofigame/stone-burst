@@ -76,7 +76,7 @@ namespace KatKat.EditorTools
                 case "kirmizi": return (C(0xE8, 0x3F, 0x30), C(0xFF, 0x7E, 0x6A));
                 case "turkuaz": return (C(0x0B, 0xA8, 0xA2), C(0x45, 0xD6, 0xCC));
                 case "mor": return (C(0x8E, 0x3F, 0xD6), C(0xB8, 0x7C, 0xF4));
-                case "inci": return (C(0xDA, 0xCB, 0xB2), C(0xB8, 0x86, 0x4E));
+                case "inci": return (C(0xC9, 0xB6, 0x97), C(0xA0, 0x70, 0x3C));
                 case "mavi": return (C(0x17, 0x52, 0xD8), C(0x5C, 0x95, 0xFF));
             }
             return (Color.white, Color.white);
@@ -88,62 +88,76 @@ namespace KatKat.EditorTools
         public static readonly Color TrayColor = new Color(0.20f, 0.58f, 0.66f, 1f);
 
         /// <summary>
-        /// Smart mesh küpünden taş: X/Z 1'e, yükseklik <paramref name="height"/>'e (genişlik birimi) indirilir. Parçalı: üst ve alt pah
-        /// bölgesi korunur (gerekirse hafif küçülür), yalnız yan duvarın ortası kısalır — pah yuvarlaklığı basıklaşmaz. Sonra simge
-        /// kabartması (ikinci alt ağ) üst yüze oturur. Sonuç birim yükseklikte (Visual ölçeği StoneHeight); normaller ters ölçekli.
+        /// Taş ağı (kullanıcının smart mesh küpünden ölçülen köşe yarıçapıyla temiz yuvarlak kutu; küpü doğrudan inceltmek şişkin yan
+        /// duvarda sırt yapıyordu). 2026-12-04 kararları (kullanıcı: "taşlar tepsiye alt yüzeyi tamamen eşit şekilde oturuyormuş gibi
+        /// durmalı", "alttaki taşın üst yüzeyi yuvarlak olmamalı ki taşlar tam otursun", "şekilleri derinlik olarak koy"):
+        /// alt kenar neredeyse düz; <paramref name="crown"/> (yığının en üstü) yuvarlak üst kenar ve oyma simge, değilse düz üst ve
+        /// simgesiz. Alt ağ 0 gövde, 1 simge oyuğu (duvar + taban). Sonuç birim yükseklikte (Visual ölçeği StoneHeight).
         /// </summary>
-        public static Mesh BakeStone(Mesh src, string n, float height, StringBuilder log)
+        public static Mesh BakeStone(Mesh src, string n, float height, bool crown, StringBuilder log)
         {
             var v = src.vertices;
-            var nr = src.normals;
             var b = Board3DBuild.BoundsOf(v);
             float sx = 1f / b.size.x, sz = 1f / b.size.z, sy = (sx + sz) * 0.5f;
-            var p = new Vector3[v.Length];
-            for (int i = 0; i < v.Length; i++)
-                p[i] = new Vector3((v[i].x - b.center.x) * sx, (v[i].y - b.min.y) * sy, (v[i].z - b.center.z) * sz);
-            var nn = nr.Select(x => new Vector3(x.x / sx, x.y / sy, x.z / sz).normalized).ToArray();
+            var p = v.Select(x => new Vector3((x.x - b.center.x) * sx, (x.y - b.min.y) * sy, (x.z - b.center.z) * sz)).ToArray();
             float h0 = p.Max(x => x.y);
-            // Yan duvar: normali yatay (|n.y| küçük) ve dış sınıra yakın köşeler.
-            var wall = Enumerable.Range(0, p.Length).Where(i => Mathf.Abs(nn[i].y) < 0.06f && Mathf.Max(Mathf.Abs(p[i].x), Mathf.Abs(p[i].z)) > 0.45f).Select(i => p[i].y).ToArray();
-            float w0 = wall.Length > 0 ? wall.Min() : h0 * 0.3f, w1 = wall.Length > 0 ? wall.Max() : h0 * 0.7f;
-            float bLo = w0, bHi = h0 - w1;
-            float k = Mathf.Min(1f, height * 0.85f / Mathf.Max(1e-4f, bLo + bHi));
-            // Dikey köşe yarıçapı: duvar ortasında köşegen uzaklıktan (yuvarlak kare: d = √2(0,5 − r) + r).
-            float wy = (w0 + w1) * 0.5f, band = (w1 - w0) * 0.25f;
-            float diag = p.Where(x => Mathf.Abs(x.y - wy) < band).Select(x => (Mathf.Abs(x.x) + Mathf.Abs(x.z)) / Mathf.Sqrt(2f)).DefaultIfEmpty(0.6f).Max();
+            // Dikey köşe yarıçapı: gövde ortasında köşegen uzaklıktan (yuvarlak kare: d = √2(0,5 − r) + r).
+            float diag = p.Where(x => Mathf.Abs(x.y - h0 * 0.5f) < h0 * 0.12f).Select(x => (Mathf.Abs(x.x) + Mathf.Abs(x.z)) / Mathf.Sqrt(2f)).DefaultIfEmpty(0.6f).Max();
             float rc = Mathf.Clamp((Mathf.Sqrt(2f) * 0.5f - diag) / (Mathf.Sqrt(2f) - 1f), 0.04f, 0.2f);
-            float rv = Mathf.Max(bLo, bHi) * k, rh = Mathf.Min(Mathf.Max(bLo, bHi), rc);
-            // Kullanıcının küpü inceltilince şişkin yan duvar orta çizgide sırt yapıyordu (2026-12-04 yakalama): gövde, küpten ölçülen
-            // köşe ve pah yuvarlaklığıyla temiz yuvarlak kutu olarak kurulur.
-            RoundedBox(height, rc, rh, rv, out var bodyV, out var bodyN, out var bodyT);
-            log?.AppendLine($"  - {n}: küp {b.size.x:0.###} × {b.size.y:0.###} × {b.size.z:0.###}; duvar {w0:0.###}…{w1:0.###}, pah alt {bLo:0.###} üst {bHi:0.###} → köşe yarıçapı {rc:0.###}, pah yatay {rh:0.###} dikey {rv:0.###}, gövde {bodyT.Length / 3} üçgen");
-            float top = height;
-            var sym = new SymbolBuilder();
-            Symbol(n, sym);
-            sym.Extrude(top - 0.004f, 0.032f, 0.011f, out var symV, out var symN, out var symT);
-            // Birim yükseklik: y / height, normal y × height.
-            var allV = bodyV.Concat(symV).Select(x => new Vector3(x.x, x.y / height, x.z)).ToArray();
-            var allN = bodyN.Concat(symN).Select(x => new Vector3(x.x, x.y * height, x.z).normalized).ToArray();
-            var m = new Mesh { name = "stone_" + n + "_smart" };
-            m.vertices = allV;
-            m.normals = allN;
+            const float flat = 0.014f;                     // düz kenarların küçük pahı (alt kenar ve gömülü taşın üstü)
+            float topH = crown ? Mathf.Min(rc, 0.14f) : flat, topV = crown ? 0.1f : flat;
+            var regions = crown ? Symbol(n) : new List<Region>();
+            var mb = new MeshBuild();
+            CapLog = log;
+            RoundedBox(mb, height, rc, flat, flat, topH, topV, regions);
+            int bodyTris = mb.T.Count;
+            const float depth = 0.05f;
+            foreach (var reg in regions) Engrave(mb, reg, height, depth);
+            log?.AppendLine($"  - {n} {(crown ? "taç" : "gömülü")}: köşe yarıçapı {rc:0.###}, üst pah {topH:0.###}/{topV:0.###}, alt pah {flat}, {(crown ? $"oyma derinliği {depth}" : "simgesiz")}, {mb.T.Count / 3 + mb.S.Count / 3} üçgen");
+            var m = new Mesh { name = "stone_" + n + (crown ? "" : "_flat") };
+            m.vertices = mb.V.Select(x => new Vector3(x.x, x.y / height, x.z)).ToArray();
+            m.normals = mb.N.Select(x => new Vector3(x.x, x.y * height, x.z).normalized).ToArray();
             m.subMeshCount = 2;
-            m.SetTriangles(bodyT, 0);
-            m.SetTriangles(symT.Select(t => t + bodyV.Length).ToArray(), 1);
+            m.SetTriangles(mb.T, 0);
+            m.SetTriangles(mb.S, 1);
             m.RecalculateBounds();
             m.RecalculateTangents();
             return m;
         }
 
-        /// <summary>
-        /// Yuvarlak kutu (genişlik/derinlik 1, yükseklik h, pivot alt merkez): dikey köşe yarıçapı rc, üst ve alt kenar pahı eliptik
-        /// (yatay rh, dikey rv). Kesit halkaları: alt kapak, alt pah, duvar, üst pah, üst kapak; normaller analitik.
-        /// </summary>
-        private static void RoundedBox(float h, float rc, float rh, float rv, out Vector3[] verts, out Vector3[] norms, out int[] tris)
+        /// <summary>Ağ biriktirici: köşe, normal, gövde üçgenleri (T) ve simge üçgenleri (S).</summary>
+        private sealed class MeshBuild
         {
-            const int cornerSeg = 12, bevelSeg = 10;
-            // Yuvarlak kare çevresi (inset 0): nokta + dış normal.
-            var ring = new List<(Vector2 p, Vector2 n)>();
+            public readonly List<Vector3> V = new List<Vector3>();
+            public readonly List<Vector3> N = new List<Vector3>();
+            public readonly List<int> T = new List<int>();
+            public readonly List<int> S = new List<int>();
+            public int Add(Vector3 p, Vector3 n) { V.Add(p); N.Add(n); return V.Count - 1; }
+
+            /// <summary>Üçgeni <paramref name="face"/> yönüne bakacak sargıyla ekler (Unity: Cross(b−a, c−a) ön yüz normali).</summary>
+            public void Tri(List<int> into, int a, int b, int c, Vector3 face)
+            {
+                var fn = Vector3.Cross(V[b] - V[a], V[c] - V[a]);
+                if (Vector3.Dot(fn, face) >= 0f) { into.Add(a); into.Add(b); into.Add(c); }
+                else { into.Add(a); into.Add(c); into.Add(b); }
+            }
+        }
+
+        /// <summary>Oyulacak bölge: dış çevre (CCW) ve içindeki adalar (ör. halkanın ortası; tepe yüzeyi olarak kalır).</summary>
+        private sealed class Region
+        {
+            public List<Vector2> Outer;
+            public List<List<Vector2>> Islands = new List<List<Vector2>>();
+        }
+
+        /// <summary>
+        /// Yuvarlak kutu (genişlik/derinlik 1, yükseklik h, pivot alt merkez): dikey köşe yarıçapı rc; alt kenar pahı (bh, bv), üst kenar
+        /// pahı (th, tv), eliptik. Üst kapak, oyulacak bölgeler delik bırakılarak üçgenlenir.
+        /// </summary>
+        private static void RoundedBox(MeshBuild mb, float h, float rc, float bh, float bv, float th, float tv, List<Region> holes)
+        {
+            const int cornerSeg = 12, bevelSeg = 8;
+            var ring = new List<(Vector2 p, Vector2 d)>();
             Vector2[] cc = { new Vector2(0.5f - rc, 0.5f - rc), new Vector2(-(0.5f - rc), 0.5f - rc), new Vector2(-(0.5f - rc), -(0.5f - rc)), new Vector2(0.5f - rc, -(0.5f - rc)) };
             for (int c = 0; c < 4; c++)
                 for (int q = 0; q <= cornerSeg; q++)
@@ -152,68 +166,113 @@ namespace KatKat.EditorTools
                     var d = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
                     ring.Add((cc[c] + d * rc, d));
                 }
-            // Profil: (içe kayma, yükseklik, normal yatay pay, normal dikey pay).
+            int rn = ring.Count;
+            // Profil: (içe kayma, yükseklik, normal yatay, normal dikey).
             var prof = new List<(float inset, float y, float nh, float nv)>();
             for (int q = 0; q <= bevelSeg; q++)
             {
-                float t = q / (float)bevelSeg * Mathf.PI / 2f; // 0: alt merkez yönü, π/2: yatay
-                float ch = Mathf.Sin(t), cv = Mathf.Cos(t);
-                var nrm = new Vector2(ch / rh, cv / rv).normalized;
-                prof.Add((rh * (1f - ch), rv * (1f - cv), nrm.x, -nrm.y));
+                float t = q / (float)bevelSeg * Mathf.PI / 2f, ch = Mathf.Sin(t), cv = Mathf.Cos(t);
+                var nrm = new Vector2(ch / bh, cv / bv).normalized;
+                prof.Add((bh * (1f - ch), bv * (1f - cv), nrm.x, -nrm.y));
             }
             for (int q = 0; q <= bevelSeg; q++)
             {
-                float t = q / (float)bevelSeg * Mathf.PI / 2f; // 0: yatay, π/2: üst
-                float ch = Mathf.Cos(t), cv = Mathf.Sin(t);
-                var nrm = new Vector2(ch / rh, cv / rv).normalized;
-                prof.Add((rh * (1f - ch), h - rv + rv * cv, nrm.x, nrm.y));
+                float t = q / (float)bevelSeg * Mathf.PI / 2f, ch = Mathf.Cos(t), cv = Mathf.Sin(t);
+                var nrm = new Vector2(ch / th, cv / tv).normalized;
+                prof.Add((th * (1f - ch), h - tv + tv * cv, nrm.x, nrm.y));
             }
-            var v = new List<Vector3>(); var nl = new List<Vector3>(); var t3 = new List<int>();
-            int rn = ring.Count;
+            int start = mb.V.Count;
             foreach (var (inset, y, nh, nv) in prof)
                 foreach (var (p, d) in ring)
                 {
-                    float r = Mathf.Max(0.001f, rc - inset);
-                    // Köşe merkezine göre içe kayma: düz kenar da inset kadar içeri.
                     var c = p - d * rc;
-                    v.Add(new Vector3(c.x + d.x * r, y, c.y + d.y * r));
-                    nl.Add(new Vector3(d.x * nh, nv, d.y * nh).normalized);
+                    float r = Mathf.Max(0.001f, rc - inset);
+                    mb.Add(new Vector3(c.x + d.x * r, y, c.y + d.y * r), new Vector3(d.x * nh, nv, d.y * nh).normalized);
                 }
             for (int k = 0; k < prof.Count - 1; k++)
                 for (int i = 0; i < rn; i++)
                 {
                     int i1 = (i + 1) % rn;
-                    int a0 = k * rn + i, a1 = k * rn + i1, b0 = (k + 1) * rn + i, b1 = (k + 1) * rn + i1;
-                    // Halka saat yönü tersi (yukarıdan); dışa bakan yüz: (a0, b0, b1), (a0, b1, a1).
-                    t3.Add(a0); t3.Add(b0); t3.Add(b1); t3.Add(a0); t3.Add(b1); t3.Add(a1);
+                    int a0 = start + k * rn + i, a1 = start + k * rn + i1, b0 = start + (k + 1) * rn + i, b1 = start + (k + 1) * rn + i1;
+                    var outward = new Vector3(ring[i].d.x, 0f, ring[i].d.y) + Vector3.up * prof[k].nv;
+                    mb.Tri(mb.T, a0, b0, b1, outward);
+                    mb.Tri(mb.T, a0, b1, a1, outward);
                 }
-            // Kapaklar: merkezden yelpaze.
-            int bc = v.Count; v.Add(new Vector3(0, 0, 0)); nl.Add(Vector3.down);
-            int bs = v.Count; for (int i = 0; i < rn; i++) { v.Add(v[i]); nl.Add(Vector3.down); }
-            for (int i = 0; i < rn; i++) { t3.Add(bc); t3.Add(bs + i); t3.Add(bs + (i + 1) % rn); }
-            int last = (prof.Count - 1) * rn;
-            int tc = v.Count; v.Add(new Vector3(0, h, 0)); nl.Add(Vector3.up);
-            int ts = v.Count; for (int i = 0; i < rn; i++) { v.Add(v[last + i]); nl.Add(Vector3.up); }
-            for (int i = 0; i < rn; i++) { t3.Add(tc); t3.Add(ts + (i + 1) % rn); t3.Add(ts + i); }
-            verts = v.ToArray(); norms = nl.ToArray(); tris = t3.ToArray();
+            // Alt kapak.
+            var bottom = Enumerable.Range(0, rn).Select(i => new Vector2(mb.V[start + i].x, mb.V[start + i].z)).ToList();
+            Cap(mb, mb.T, bottom, new List<List<Vector2>>(), 0f, Vector3.down);
+            // Üst kapak: oyulacak bölgelerin dış çevresi delik; adalar ayrıca üst yüzey.
+            int last = start + (prof.Count - 1) * rn;
+            var top = Enumerable.Range(0, rn).Select(i => new Vector2(mb.V[last + i].x, mb.V[last + i].z)).ToList();
+            Cap(mb, mb.T, top, holes.Select(x => x.Outer).ToList(), h, Vector3.up);
+            foreach (var reg in holes)
+                foreach (var isl in reg.Islands) Cap(mb, mb.T, isl, new List<List<Vector2>>(), h, Vector3.up);
+        }
+
+        /// <summary>Delikli düz yüzey (y sabit) üçgenleme ve ekleme.</summary>
+        public static StringBuilder CapLog;
+
+        private static void Cap(MeshBuild mb, List<int> into, List<Vector2> outer, List<List<Vector2>> holes, float y, Vector3 face)
+        {
+            var pts = Triangulate(outer, holes, out var tris);
+            if (CapLog != null)
+            {
+                float want = Mathf.Abs(Area(outer)) - holes.Sum(hh => Mathf.Abs(Area(hh))), got = 0f;
+                for (int i = 0; i < tris.Count; i += 3) got += Mathf.Abs(Cross(pts[tris[i + 1]] - pts[tris[i]], pts[tris[i + 2]] - pts[tris[i]])) * 0.5f;
+                if (Mathf.Abs(want - got) > 1e-4f) CapLog.AppendLine($"    ! kapak alanı {got:0.#####} beklenen {want:0.#####} (delik {holes.Count})");
+            }
+            int s = mb.V.Count;
+            foreach (var q in pts) mb.Add(new Vector3(q.x, y, q.y), face);
+            for (int i = 0; i < tris.Count; i += 3) mb.Tri(into, s + tris[i], s + tris[i + 1], s + tris[i + 2], face);
         }
 
         /// <summary>
-        /// Simgeler (LayerPalette eşlemesi): kırmızı halka, turkuaz üçgen, mor elmas, inci dalga, mavi yıldız. 2B y ekseni +Z
-        /// (simgenin üstü kameradan uzağa). Genişlik birimi (taş 1).
+        /// Simge oyuğu: bölge sınırları boyunca üst yüzden <paramref name="depth"/> aşağı duvar (normal oyuğun içine), altta düz taban
+        /// (adalar delik). Simge alt ağına (S).
         /// </summary>
-        private static void Symbol(string n, SymbolBuilder s)
+        private static void Engrave(MeshBuild mb, Region reg, float h, float depth)
         {
+            float y0 = h - depth;
+            void Wall(List<Vector2> loop, bool island)
+            {
+                // Oyuk, dış çevrenin içinde ve adanın dışında: duvar normali oyuğa doğru.
+                var ccw = EnsureCcw(loop);
+                int n = ccw.Count;
+                for (int i = 0; i < n; i++)
+                {
+                    var a = ccw[i]; var c = ccw[(i + 1) % n];
+                    var e = (c - a).normalized;
+                    var left = new Vector2(-e.y, e.x); // CCW çevrede içe
+                    var nrm = island ? -left : left;
+                    var nn = new Vector3(nrm.x, 0f, nrm.y);
+                    int p0 = mb.Add(new Vector3(a.x, h, a.y), nn), p1 = mb.Add(new Vector3(c.x, h, c.y), nn);
+                    int q0 = mb.Add(new Vector3(a.x, y0, a.y), nn), q1 = mb.Add(new Vector3(c.x, y0, c.y), nn);
+                    mb.Tri(mb.S, p0, q0, q1, nn);
+                    mb.Tri(mb.S, p0, q1, p1, nn);
+                }
+            }
+            Wall(reg.Outer, false);
+            foreach (var isl in reg.Islands) Wall(isl, true);
+            Cap(mb, mb.S, reg.Outer, reg.Islands, y0, Vector3.up);
+        }
+
+        /// <summary>
+        /// Simgeler (LayerPalette eşlemesi): kırmızı halka, turkuaz üçgen, mor elmas, inci iki dalga, mavi yıldız. 2B y ekseni +Z
+        /// (simgenin üstü kameradan uzağa). Genişlik birimi; üst düz yüzün (yarı genişlik ~0,36) içinde kalır.
+        /// </summary>
+        private static List<Region> Symbol(string n)
+        {
+            var l = new List<Region>();
             switch (n)
             {
                 case "kirmizi":
-                    s.Strip(Circle(0.205f, 64), 0.05f, true);
+                    l.Add(new Region { Outer = Circle(0.25f, 72), Islands = { Circle(0.15f, 72) } });
                     break;
                 case "turkuaz":
-                    s.Fan(RoundedRegular(3, 0.29f, 0.07f, 90f, 1f, 1f, 0f));
+                    l.Add(new Region { Outer = RoundedRegular(3, 0.29f, 0.07f, 90f, 1f, 1f, -0.03f) });
                     break;
                 case "mor":
-                    s.Fan(RoundedRegular(4, 0.29f, 0.05f, 90f, 0.82f, 1.05f, 0f));
+                    l.Add(new Region { Outer = RoundedRegular(4, 0.28f, 0.05f, 90f, 0.82f, 1.05f, 0f) });
                     break;
                 case "inci":
                     for (int j = -1; j <= 1; j += 2)
@@ -221,10 +280,10 @@ namespace KatKat.EditorTools
                         var line = new List<Vector2>();
                         for (int q = 0; q <= 40; q++)
                         {
-                            float t = q / 40f, x = Mathf.Lerp(-0.23f, 0.23f, t);
+                            float t = q / 40f, x = Mathf.Lerp(-0.22f, 0.22f, t);
                             line.Add(new Vector2(x, j * 0.085f + 0.045f * Mathf.Sin(t * Mathf.PI * 2f)));
                         }
-                        s.Strip(line, 0.034f, false);
+                        l.Add(new Region { Outer = StripOutline(line, 0.036f) });
                     }
                     break;
                 case "mavi":
@@ -235,10 +294,151 @@ namespace KatKat.EditorTools
                             float a = (90f + q * 36f) * Mathf.Deg2Rad, r = q % 2 == 0 ? 0.3f : 0.135f;
                             pts.Add(new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r);
                         }
-                        s.Fan(Offset(pts, -0.02f));
+                        l.Add(new Region { Outer = Offset(pts, -0.015f) });
                         break;
                     }
             }
+            foreach (var r in l) { r.Outer = EnsureCcw(r.Outer); for (int i = 0; i < r.Islands.Count; i++) r.Islands[i] = EnsureCcw(r.Islands[i]); }
+            return l;
+        }
+
+        /// <summary>Açık orta çizgi + yarı genişlik → uçları yarım daire kapalı çevre.</summary>
+        private static List<Vector2> StripOutline(List<Vector2> line, float half)
+        {
+            int cnt = line.Count;
+            var left = new List<Vector2>(); var right = new List<Vector2>();
+            for (int i = 0; i < cnt; i++)
+            {
+                var dir = (line[Mathf.Min(cnt - 1, i + 1)] - line[Mathf.Max(0, i - 1)]).normalized;
+                var nrm = new Vector2(-dir.y, dir.x);
+                left.Add(line[i] + nrm * half); right.Add(line[i] - nrm * half);
+            }
+            Vector2 Rot(Vector2 d, float a) => new Vector2(d.x * Mathf.Cos(a) - d.y * Mathf.Sin(a), d.x * Mathf.Sin(a) + d.y * Mathf.Cos(a));
+            var a0 = line[0]; var z = line[cnt - 1];
+            var da = (line[1] - line[0]).normalized; var dz = (line[cnt - 1] - line[cnt - 2]).normalized;
+            var o = new List<Vector2>();
+            o.AddRange(right);
+            for (int q = 1; q < 8; q++) o.Add(z + Rot(dz, -Mathf.PI / 2f + q * Mathf.PI / 8f) * half);
+            for (int i = cnt - 1; i >= 0; i--) o.Add(left[i]);
+            for (int q = 1; q < 8; q++) o.Add(a0 + Rot(da, Mathf.PI / 2f + q * Mathf.PI / 8f) * half);
+            return o;
+        }
+
+        private static float Area(List<Vector2> pts)
+        {
+            float a = 0f;
+            for (int i = 0; i < pts.Count; i++) { var p = pts[i]; var c = pts[(i + 1) % pts.Count]; a += p.x * c.y - c.x * p.y; }
+            return a * 0.5f;
+        }
+
+        private static List<Vector2> EnsureCcw(List<Vector2> pts)
+        {
+            if (Area(pts) > 0f) return pts;
+            var r = new List<Vector2>(pts); r.Reverse(); return r;
+        }
+
+        /// <summary>
+        /// Delikli çokgen üçgenleme (kulak kırpma): delikler en sağ köşelerinden görünür bir dış köşeye köprüyle dış çevreye katılır.
+        /// Dönüş: nokta listesi ve üçgen indisleri (CCW).
+        /// </summary>
+        private static List<Vector2> Triangulate(List<Vector2> outer, List<List<Vector2>> holes, out List<int> tris)
+        {
+            var poly = new List<Vector2>(EnsureCcw(outer));
+            var hs = holes.Select(hh => { var c = new List<Vector2>(EnsureCcw(hh)); c.Reverse(); return c; })
+                .OrderByDescending(hh => hh.Max(q => q.x)).ToList();
+            for (int hi = 0; hi < hs.Count; hi++)
+            {
+                var hole = hs[hi];
+                int hv = 0;
+                for (int i = 1; i < hole.Count; i++) if (hole[i].x > hole[hv].x) hv = i;
+                var hp = hole[hv];
+                int best = -1; float bestD = float.MaxValue;
+                // Önceki köprülerin çift köşeleri aday değil (yanlış kopyaya bağlanmak çokgeni kendi üstüne katlar).
+                var dup = new HashSet<int>();
+                for (int i = 0; i < poly.Count; i++)
+                    for (int j = i + 1; j < poly.Count; j++)
+                        if ((poly[i] - poly[j]).sqrMagnitude < 1e-12f) { dup.Add(i); dup.Add(j); }
+                for (int i = 0; i < poly.Count; i++)
+                {
+                    if (dup.Contains(i)) continue;
+                    float d = (poly[i] - hp).sqrMagnitude;
+                    if (d >= bestD) continue;
+                    if (!Visible(hp, poly[i], poly, hs, hi)) continue;
+                    best = i; bestD = d;
+                }
+                if (best < 0) best = 0;
+                var merged = new List<Vector2>(poly.Count + hole.Count + 2);
+                for (int i = 0; i <= best; i++) merged.Add(poly[i]);
+                for (int i = 0; i <= hole.Count; i++) merged.Add(hole[(hv + i) % hole.Count]);
+                for (int i = best; i < poly.Count; i++) merged.Add(poly[i]);
+                poly = merged;
+            }
+            // Kulak kırpma.
+            tris = new List<int>();
+            var idx = Enumerable.Range(0, poly.Count).ToList();
+            int guard = 0;
+            while (idx.Count > 3 && guard++ < 100000)
+            {
+                bool cut = false;
+                for (int k = 0; k < idx.Count; k++)
+                {
+                    int ia = idx[(k - 1 + idx.Count) % idx.Count], ib = idx[k], ic = idx[(k + 1) % idx.Count];
+                    var a = poly[ia]; var b = poly[ib]; var c = poly[ic];
+                    if (Cross(b - a, c - b) <= 1e-9f) continue;
+                    bool inside = false;
+                    foreach (int j in idx)
+                    {
+                        if (j == ia || j == ib || j == ic) continue;
+                        var q = poly[j];
+                        if ((q - a).sqrMagnitude < 1e-12f || (q - b).sqrMagnitude < 1e-12f || (q - c).sqrMagnitude < 1e-12f) continue;
+                        if (InTri(q, a, b, c)) { inside = true; break; }
+                    }
+                    if (inside) continue;
+                    tris.Add(ia); tris.Add(ib); tris.Add(ic);
+                    idx.RemoveAt(k);
+                    cut = true;
+                    break;
+                }
+                if (!cut)
+                {
+                    // Sayısal sıkışma: en küçük açılı köşeyi zorla kes.
+                    tris.Add(idx[idx.Count - 1]); tris.Add(idx[0]); tris.Add(idx[1]);
+                    idx.RemoveAt(0);
+                }
+            }
+            if (idx.Count == 3) { tris.Add(idx[0]); tris.Add(idx[1]); tris.Add(idx[2]); }
+            return poly;
+        }
+
+        private static float Cross(Vector2 a, Vector2 b) => a.x * b.y - a.y * b.x;
+
+        private static bool InTri(Vector2 p, Vector2 a, Vector2 b, Vector2 c)
+        {
+            float d1 = Cross(b - a, p - a), d2 = Cross(c - b, p - b), d3 = Cross(a - c, p - c);
+            return d1 >= -1e-9f && d2 >= -1e-9f && d3 >= -1e-9f;
+        }
+
+        private static bool Visible(Vector2 p, Vector2 q, List<Vector2> poly, List<List<Vector2>> holes, int fromHole)
+        {
+            bool Hits(List<Vector2> loop)
+            {
+                for (int i = 0; i < loop.Count; i++)
+                {
+                    var a = loop[i]; var b = loop[(i + 1) % loop.Count];
+                    if ((a - p).sqrMagnitude < 1e-12f || (b - p).sqrMagnitude < 1e-12f || (a - q).sqrMagnitude < 1e-12f || (b - q).sqrMagnitude < 1e-12f) continue;
+                    if (SegX(p, q, a, b)) return true;
+                }
+                return false;
+            }
+            if (Hits(poly)) return false;
+            for (int i = fromHole; i < holes.Count; i++) if (Hits(holes[i])) return false;
+            return true;
+        }
+
+        private static bool SegX(Vector2 p1, Vector2 p2, Vector2 q1, Vector2 q2)
+        {
+            float d1 = Cross(p2 - p1, q1 - p1), d2 = Cross(p2 - p1, q2 - p1), d3 = Cross(q2 - q1, p1 - q1), d4 = Cross(q2 - q1, p2 - q1);
+            return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
         }
 
         private static List<Vector2> Circle(float r, int seg)
@@ -263,8 +463,7 @@ namespace KatKat.EditorTools
                     l.Add(c + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r);
                 }
             }
-            var b = l.Aggregate(new Vector2(0, 0), (a, x) => a + x) / l.Count;
-            return l.Select(x => new Vector2((x.x - b.x) * scaleX, (x.y - b.y) * scaleY + shiftY)).ToList();
+            return l.Select(x => new Vector2(x.x * scaleX, x.y * scaleY + shiftY)).ToList();
         }
 
         /// <summary>Kapalı çokgeni köşe dış normali boyunca kaydırır (eksi: içe), sivri köşede gönye sınırlı.</summary>
@@ -272,9 +471,7 @@ namespace KatKat.EditorTools
         {
             int n = pts.Count;
             var o = new List<Vector2>(n);
-            float area = 0f;
-            for (int i = 0; i < n; i++) { var a = pts[i]; var c = pts[(i + 1) % n]; area += a.x * c.y - c.x * a.y; }
-            float sgn = area > 0 ? 1f : -1f; // CCW: dış normal = (dy, -dx)
+            float sgn = Area(pts) > 0 ? 1f : -1f;
             for (int i = 0; i < n; i++)
             {
                 var a = pts[(i - 1 + n) % n]; var p0 = pts[i]; var c = pts[(i + 1) % n];
@@ -285,173 +482,6 @@ namespace KatKat.EditorTools
                 o.Add(p0 + nv * d / cos);
             }
             return o;
-        }
-
-        /// <summary>
-        /// Kabartma simge ağı: kapalı yıldız biçimli çokgen (merkezden yelpaze) veya şerit (orta çizgi + yarı genişlik, açık/kapalı).
-        /// Kesit: gömülü taban → dik yan duvar → pah → düz üst.
-        /// </summary>
-        private sealed class SymbolBuilder
-        {
-            private readonly List<List<Vector2>> _fans = new List<List<Vector2>>();
-            private readonly List<(List<Vector2> line, float half, bool closed)> _strips = new List<(List<Vector2>, float, bool)>();
-
-            public void Fan(List<Vector2> outline) => _fans.Add(outline);
-            public void Strip(List<Vector2> line, float half, bool closed) => _strips.Add((line, half, closed));
-
-            private readonly List<Vector3> _v = new List<Vector3>();
-            private readonly List<Vector3> _n = new List<Vector3>();
-            private readonly List<int> _t = new List<int>();
-
-            private int V(Vector2 p, float y, Vector3 n) { _v.Add(new Vector3(p.x, y, p.y)); _n.Add(n); return _v.Count - 1; }
-
-            public void Extrude(float baseY, float height, float chamfer, out Vector3[] verts, out Vector3[] norms, out int[] tris)
-            {
-                float y0 = baseY - 0.01f, y1 = baseY + height - chamfer, y2 = baseY + height;
-                foreach (var outline in _fans)
-                {
-                    var ol = EnsureCcw(outline);
-                    var inner = Offset(ol, -chamfer);
-                    Wall(ol, inner, y0, y1, y2, true);
-                    // Üst yelpaze.
-                    var cen = inner.Aggregate(Vector2.zero, (a, x) => a + x) / inner.Count;
-                    int ci = V(cen, y2, Vector3.up);
-                    int first = _v.Count;
-                    foreach (var q in inner) V(q, y2, Vector3.up);
-                    for (int i = 0; i < inner.Count; i++) TriUp(ci, first + (i + 1) % inner.Count, first + i);
-                }
-                foreach (var (line, half, closed) in _strips)
-                {
-                    // Şerit: sol ve sağ kenar çizgileri; kapalıysa iki halka (dış CCW, iç CW duvar).
-                    int cnt = line.Count;
-                    var left = new List<Vector2>(); var right = new List<Vector2>();
-                    var leftIn = new List<Vector2>(); var rightIn = new List<Vector2>();
-                    for (int i = 0; i < cnt; i++)
-                    {
-                        Vector2 dir;
-                        if (closed) dir = (line[(i + 1) % cnt] - line[(i - 1 + cnt) % cnt]).normalized;
-                        else dir = (line[Mathf.Min(cnt - 1, i + 1)] - line[Mathf.Max(0, i - 1)]).normalized;
-                        var nrm = new Vector2(-dir.y, dir.x);
-                        left.Add(line[i] + nrm * half); right.Add(line[i] - nrm * half);
-                        leftIn.Add(line[i] + nrm * (half - chamfer)); rightIn.Add(line[i] - nrm * (half - chamfer));
-                    }
-                    if (closed)
-                    {
-                        // Dış ve iç halka (ortalama yarıçapa göre).
-                        float rl = left.Average(q => q.magnitude), rr = right.Average(q => q.magnitude);
-                        if (rl > rr) { Wall(left, leftIn, y0, y1, y2, true); Wall(right, rightIn, y0, y1, y2, true, true); }
-                        else { Wall(right, rightIn, y0, y1, y2, true); Wall(left, leftIn, y0, y1, y2, true, true); }
-                        Band(leftIn, rightIn, y2, true);
-                    }
-                    else
-                    {
-                        // Açık şerit: uçlarda yarım daire kapakla tek kapalı çevre.
-                        var outline = new List<Vector2>();
-                        var a = line[0]; var z = line[cnt - 1];
-                        var da = (line[1] - line[0]).normalized; var dz = (line[cnt - 1] - line[cnt - 2]).normalized;
-                        outline.AddRange(right);
-                        for (int q = 1; q < 8; q++) { float ang = -Mathf.PI / 2f + q * Mathf.PI / 8f; outline.Add(z + Rot(dz, ang) * half); }
-                        for (int i = cnt - 1; i >= 0; i--) outline.Add(left[i]);
-                        for (int q = 1; q < 8; q++) { float ang = Mathf.PI / 2f + q * Mathf.PI / 8f; outline.Add(a + Rot(da, ang) * half); }
-                        var ol = EnsureCcw(outline);
-                        var inner = Offset(ol, -chamfer);
-                        Wall(ol, inner, y0, y1, y2, true);
-                        // Üst: orta çizgi boyunca şerit üçgenleme (yıldız biçimli değil).
-                        Band(leftIn, rightIn, y2, false);
-                        // Uç kapakları: orta noktadan yarım daire yelpazesi.
-                        Cap(z, dz, half - chamfer, y2, -1f);
-                        Cap(a, da, half - chamfer, y2, 1f);
-                    }
-                }
-                verts = _v.ToArray(); norms = _n.ToArray(); tris = _t.ToArray();
-            }
-
-            private static Vector2 Rot(Vector2 d, float a) => new Vector2(d.x * Mathf.Cos(a) - d.y * Mathf.Sin(a), d.x * Mathf.Sin(a) + d.y * Mathf.Cos(a));
-
-            private void Cap(Vector2 c, Vector2 dir, float r, float y, float side)
-            {
-                int ci = V(c, y, Vector3.up);
-                int first = _v.Count;
-                for (int q = 0; q <= 8; q++)
-                {
-                    float ang = side > 0 ? Mathf.PI / 2f + q * Mathf.PI / 8f : -Mathf.PI / 2f + q * Mathf.PI / 8f;
-                    V(c + Rot(dir, ang) * r, y, Vector3.up);
-                }
-                for (int q = 0; q < 8; q++) TriUp(ci, first + q + 1, first + q);
-            }
-
-            private void Band(List<Vector2> a, List<Vector2> b, float y, bool closed)
-            {
-                int n = a.Count, s0 = _v.Count;
-                foreach (var p in a) V(p, y, Vector3.up);
-                foreach (var p in b) V(p, y, Vector3.up);
-                int segs = closed ? n : n - 1;
-                for (int i = 0; i < segs; i++)
-                {
-                    int i1 = (i + 1) % n;
-                    TriUp(s0 + i, s0 + i1, s0 + n + i1);
-                    TriUp(s0 + i, s0 + n + i1, s0 + n + i);
-                }
-            }
-
-            /// <summary>Üst yüz üçgeni: yönü yukarı bakacak biçimde (Unity saat yönü = ön yüz, yukarıdan bakınca).</summary>
-            private void TriUp(int a, int b, int c)
-            {
-                var pa = _v[a]; var pb = _v[b]; var pc = _v[c];
-                float cross = (pb.x - pa.x) * (pc.z - pa.z) - (pb.z - pa.z) * (pc.x - pa.x);
-                if (cross > 0) Tri(a, c, b); else Tri(a, b, c);
-            }
-
-            private void Tri(int a, int b, int c) { _t.Add(a); _t.Add(b); _t.Add(c); }
-
-            /// <summary>Yan duvar + pah. <paramref name="hole"/>: iç halka (normal merkeze doğru, sargı ters).</summary>
-            private void Wall(List<Vector2> outer, List<Vector2> inner, float y0, float y1, float y2, bool smooth, bool hole = false)
-            {
-                int n = outer.Count;
-                float area = 0f;
-                for (int i = 0; i < n; i++) { var a = outer[i]; var c = outer[(i + 1) % n]; area += a.x * c.y - c.x * a.y; }
-                float sgn = (area > 0 ? 1f : -1f) * (hole ? -1f : 1f);
-                var vn = new Vector2[n];
-                for (int i = 0; i < n; i++)
-                {
-                    var a = outer[(i - 1 + n) % n]; var p = outer[i]; var c = outer[(i + 1) % n];
-                    var e0 = (p - a).normalized; var e1 = (c - p).normalized;
-                    vn[i] = ((new Vector2(e0.y, -e0.x) + new Vector2(e1.y, -e1.x)) * sgn).normalized;
-                }
-                int s = _v.Count;
-                for (int i = 0; i < n; i++)
-                {
-                    var wn = new Vector3(vn[i].x, 0f, vn[i].y);
-                    var cn = (wn + Vector3.up).normalized;
-                    V(outer[i], y0, wn); V(outer[i], y1, wn); V(outer[i], y1, cn); V(inner[i], y2, cn);
-                }
-                for (int i = 0; i < n; i++)
-                {
-                    int j = (i + 1) % n;
-                    int a = s + i * 4, b = s + j * 4;
-                    Quad(a, b, b + 1, a + 1, vn[i]);
-                    Quad(a + 2, b + 2, b + 3, a + 3, vn[i]);
-                }
-            }
-
-            /// <summary>Dörtgen; yüz normali dışa (<paramref name="outN"/> yönünde) bakacak sargı.</summary>
-            private void Quad(int a, int b, int c, int d, Vector2 outN)
-            {
-                var pa = _v[a]; var pb = _v[b]; var pd = _v[d];
-                var fn = Vector3.Cross(pb - pa, pd - pa);
-                var want = new Vector3(outN.x, 0.5f, outN.y);
-                // Unity: Cross(b-a, c-a) ön yüz normali (RecalculateNormals ile aynı).
-                if (Vector3.Dot(fn, want) > 0) { Tri(a, b, c); Tri(a, c, d); }
-                else { Tri(a, d, c); Tri(a, c, b); }
-            }
-
-            private static List<Vector2> EnsureCcw(List<Vector2> pts)
-            {
-                float area = 0f;
-                for (int i = 0; i < pts.Count; i++) { var a = pts[i]; var c = pts[(i + 1) % pts.Count]; area += a.x * c.y - c.x * a.y; }
-                if (area > 0) return pts;
-                var r = new List<Vector2>(pts); r.Reverse(); return r;
-            }
         }
 
         private static void Preview(GameObject prefab, string outDir, string n)

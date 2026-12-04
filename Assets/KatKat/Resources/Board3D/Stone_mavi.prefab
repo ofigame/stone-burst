@@ -139,6 +139,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: KatKat.Runtime::KatKat.Board3D.StoneView3D
   _visual: {fileID: 5757204444642811195}
   _collider: {fileID: 5181509581370263161}
+  _crownMesh: {fileID: 4300000, guid: 4cdcc5adfeac5624da89ba5a26356c52, type: 2}
+  _flatMesh: {fileID: 4300000, guid: 08997ef51be2b934980bfb2950424968, type: 2}
 --- !u!65 &5181509581370263161
 BoxCollider:
   m_ObjectHideFlags: 0

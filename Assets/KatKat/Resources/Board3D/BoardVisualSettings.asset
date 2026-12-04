@@ -42,7 +42,7 @@ MonoBehaviour:
   ShadowNormalBias: 0.12
   KeyLightIntensity: 1.2
   FillLightIntensity: 0.22
-  KeyLightAngles: {x: 52, y: 150}
+  KeyLightAngles: {x: 66, y: 150}
   ShadowStrength: 0.9
   AmbientSky: {r: 0.52, g: 0.55, b: 0.6, a: 1}
   AmbientEquator: {r: 0.4, g: 0.42, b: 0.46, a: 1}

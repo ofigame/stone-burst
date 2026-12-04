@@ -97,8 +97,11 @@ namespace KatKat.EditorTools
                 sb.AppendLine(smart ? "Kaynak: smart mesh (Art3D/Smart)" : "Kaynak: Tripo dokulu (Art3D/Stones)");
                 foreach (var n in StoneNames)
                 {
-                    var mesh = smart ? Board3DSmart.BakeStone(Board3DSmart.LoadMesh("tas"), n, settings.StoneHeight / settings.StoneWidth, sb) : BakeStone(LoadMesh(n));
+                    float ratio = settings.StoneHeight / settings.StoneWidth;
+                    var mesh = smart ? Board3DSmart.BakeStone(Board3DSmart.LoadMesh("tas"), n, ratio, true, sb) : BakeStone(LoadMesh(n));
                     mesh = SaveAsset(mesh, ArtOut + "stone_" + n + ".asset");
+                    // Gömülü taş: düz üst, simgesiz (yığında üstteki taş tam oturur).
+                    Mesh flatMesh = smart ? SaveAsset(Board3DSmart.BakeStone(Board3DSmart.LoadMesh("tas"), n, ratio, false, sb), ArtOut + "stone_" + n + "_flat.asset") : null;
                     var mats = smart ? SmartStoneMaterials(n, settings) : new[] { StoneMaterial(n, settings) };
                     var root = new GameObject("Stone_" + n);
                     var view = root.AddComponent<KatKat.Board3D.StoneView3D>();
@@ -111,6 +114,7 @@ namespace KatKat.EditorTools
                     mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
                     mr.receiveShadows = true;
                     view.Bind(vis.transform, col);
+                    view.BindMeshes(flatMesh != null ? mesh : null, flatMesh);
                     view.ApplySize(settings);
                     PrefabUtility.SaveAsPrefabAsset(root, ResOut + "Stone_" + n + ".prefab");
                     Object.DestroyImmediate(root);
