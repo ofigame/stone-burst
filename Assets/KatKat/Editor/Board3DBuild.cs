@@ -223,7 +223,8 @@ namespace KatKat.EditorTools
             side.SetFloat("_Glossiness", s.StoneSmoothness);
             side.SetFloat("_Metallic", s.StoneMetallic);
             side.EnableKeyword("_EMISSION");
-            side.SetColor("_EmissionColor", body * 0.3f);
+            // 2026-12-04 (kullanıcı: "görünen kenarlardaki ışığı biraz daha açalım" → "Olur"): 0,3 → 0,45; üst yüzden yine koyu.
+            side.SetColor("_EmissionColor", body * 0.45f);
             side.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             return new[] { SaveAsset(top, ArtOut + top.name + ".mat"), SaveAsset(side, ArtOut + side.name + ".mat") };
         }

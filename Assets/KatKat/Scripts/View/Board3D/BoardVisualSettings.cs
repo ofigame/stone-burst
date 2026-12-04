@@ -87,7 +87,7 @@ namespace KatKat.Board3D
         public float KeyLightIntensity = 1.2f;
         // 2026-12-04 (kullanıcı: "taşların yan kısımlarında gölge var … alttaki taşların renkleri anlaşılmıyor"): kameradan gelen dolgu
         // ışığı güçlü, gölge ve derinlik tonu hafif, metaliklik düşük (metalik yüzey yayınık ışığı yarıya indiriyordu).
-        public float FillLightIntensity = 0.45f;
+        public float FillLightIntensity = 0.55f;
         public Vector2 KeyLightAngles = new Vector2(66f, 150f); // sol arka üstten: gölge sağ öne kısa ve tok
         [Range(0f, 1f)] public float ShadowStrength = 0.6f;
         public Color AmbientSky = new Color(0.52f, 0.55f, 0.60f);
