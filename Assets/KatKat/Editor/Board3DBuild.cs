@@ -191,7 +191,22 @@ namespace KatKat.EditorTools
             // 2026-12-04 (kullanıcı: "üst yüzeyine kristal taş görünümü"): renk dokuda (Board3DSmart.CrystalTexture), malzeme rengi beyaz;
             // ışıma haritası aynı doku. Oyuk da aynı dokuyu alır (iç rengi gövdeyle aynı).
             string texPath = ArtOut + "stone_" + n + "_yuz.png";
-            File.WriteAllBytes(texPath, Board3DSmart.FaceTexture(n).EncodeToPNG());
+            var faceTex = Board3DSmart.FaceTexture(n);
+            File.WriteAllBytes(texPath, faceTex.EncodeToPNG());
+            string sidePath = ArtOut + "stone_" + n + "_yan.png";
+            File.WriteAllBytes(sidePath, Board3DSmart.SideTexture(faceTex, n).EncodeToPNG());
+            AssetDatabase.ImportAsset(sidePath, ImportAssetOptions.ForceUpdate);
+            if (AssetImporter.GetAtPath(sidePath) is TextureImporter si)
+            {
+                si.sRGBTexture = true;
+                si.wrapModeU = TextureWrapMode.Mirror;
+                si.wrapModeV = TextureWrapMode.Clamp;
+                si.mipmapEnabled = true;
+                si.anisoLevel = 4;
+                si.textureCompression = TextureImporterCompression.CompressedHQ;
+                si.SaveAndReimport();
+            }
+            var sideTex = AssetDatabase.LoadAssetAtPath<Texture2D>(sidePath);
             AssetDatabase.ImportAsset(texPath, ImportAssetOptions.ForceUpdate);
             if (AssetImporter.GetAtPath(texPath) is TextureImporter ti)
             {
@@ -219,12 +234,15 @@ namespace KatKat.EditorTools
             // Yanlar: taşın canlı düz rengi (açık tona çekilmez), kendi renginde ışıma; alttaki katmanlar okunur.
             var (body, _) = Board3DSmart.Colors(n);
             var side = new Material(Shader.Find("Standard")) { name = "stone_" + n + "_simge", enableInstancing = true };
-            side.color = body;
+            // Yan yüz: kristal desen dokusu (ortalaması gövde rengi); ton önceki düz renkle aynı.
+            side.color = Color.white;
+            side.SetTexture("_MainTex", sideTex);
+            side.SetTexture("_EmissionMap", sideTex);
             side.SetFloat("_Glossiness", s.StoneSmoothness);
             side.SetFloat("_Metallic", s.StoneMetallic);
             side.EnableKeyword("_EMISSION");
             // 2026-12-04 (kullanıcı: "görünen kenarlardaki ışığı biraz daha açalım" → "Olur"): 0,3 → 0,45; üst yüzden yine koyu.
-            side.SetColor("_EmissionColor", body * 0.45f);
+            side.SetColor("_EmissionColor", Color.white * 0.45f);
             side.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             return new[] { SaveAsset(top, ArtOut + top.name + ".mat"), SaveAsset(side, ArtOut + side.name + ".mat") };
         }

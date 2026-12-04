@@ -90,6 +90,57 @@ namespace KatKat.EditorTools
         /// pahın iç çizgisinde ince parlak hat, dış kenarda kendi renginin açık tonunda ışıltı; parlaklık sol üst ve sağ alt köşelerde
         /// yoğun. Yan yüzler dış kenar tonunu alır (açık, kendi renginde): alttaki taşların rengi okunur.
         /// </summary>
+        /// <summary>
+        /// Yuvarlak kare çevresinde konum (0–4): kenarlar sırayla +x, +z, −x, −z yüzü; her yüz 0–1 aralığı.
+        /// </summary>
+        private static float Perimeter(float x, float z)
+        {
+            float a = Mathf.Atan2(z, x) / (Mathf.PI * 0.5f); // −2…2, yüz merkezleri tam sayılarda
+            if (a < 1.5f) a += 4f;                           // 1,5…5,5: sarım dikişi sol arka köşede (kameradan görünmez)
+            int face = Mathf.FloorToInt(a + 0.5f);
+            // Yüz içinde: merkezden kenara doğru düz koordinat (yuvarlak köşede açıya göre).
+            float t;
+            switch (face % 4)
+            {
+                case 0: t = z; break;
+                case 1: t = -x; break;
+                case 2: t = -z; break;
+                default: t = x; break;
+            }
+            // Köşe yayında iki yüzün t değeri ±0,44 civarında buluşur; u sürekli artar, aynalı sarım deseni kesintisiz tutar.
+            float along = t;
+            return face + 0.5f + Mathf.Clamp(along, -0.5f, 0.5f);
+        }
+
+        /// <summary>
+        /// Yan yüz dokusu: 2B taş yüzünün simgesiz sol şeridinden (kenar parıltısının hemen içi, bulutlu kristal desen) kesit; ortalaması
+        /// gövde rengine eşitlenir, karşıtlık biraz azaltılır (yan yüz üst yüzle karışmasın).
+        /// </summary>
+        public static Texture2D SideTexture(Texture2D face, string n, int w = 256, int h = 128)
+        {
+            var (body, _) = Colors(n);
+            var px = new Color[w * h];
+            Color sum = Color.black;
+            for (int j = 0; j < h; j++)
+            for (int i = 0; i < w; i++)
+            {
+                // Sol kenar şeridi (simgeler x ≈ 0,16 sonrasında başlar, kenar parıltısı 0,07 öncesinde): u ← dikey konum, v ← yatay.
+                var c = face.GetPixelBilinear(0.085f + 0.065f * (j + 0.5f) / h, 0.2f + 0.6f * (i + 0.5f) / w);
+                px[j * w + i] = c; sum += c;
+            }
+            var mean = sum / (w * h);
+            for (int k = 0; k < px.Length; k++)
+            {
+                var c = Color.Lerp(mean, px[k], 0.75f);
+                c = new Color(c.r * body.r / Mathf.Max(0.02f, mean.r), c.g * body.g / Mathf.Max(0.02f, mean.g), c.b * body.b / Mathf.Max(0.02f, mean.b), 1f);
+                px[k] = new Color(Mathf.Clamp01(c.r), Mathf.Clamp01(c.g), Mathf.Clamp01(c.b), 1f);
+            }
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, true) { name = "stone_" + n + "_yan" };
+            tex.SetPixels(px);
+            tex.Apply(true);
+            return tex;
+        }
+
         /// <summary>Açıkken simgeler 3D oyulur (eski yol); kapalıyken üst yüz 2B taş PNG'sini taşır.</summary>
         public const bool EngraveSymbols = false;
 
@@ -220,7 +271,23 @@ namespace KatKat.EditorTools
                     (fn.y > 0.45f ? top : side).AddRange(new[] { mb.T[i], mb.T[i + 1], mb.T[i + 2] });
                 }
                 mb.T.Clear(); mb.T.AddRange(top);
-                mb.S.Clear(); mb.S.AddRange(side);
+                // 2026-12-04 (kullanıcı: "2d modelindeki o kristal elmas dokusunu yan taraflarına da veremez miyiz" → "Olur"): yan
+                // üçgenler kendi köşelerini alır, UV çevre boyunca sarılır (u: her yüz bir tekrar, aynalı sarım köşede kesintisiz; v: yükseklik).
+                var verts = new List<Vector3>(m.vertices); var norms = new List<Vector3>(m.normals); var uvs = new List<Vector2>(m.uv);
+                var map = new Dictionary<int, int>();
+                mb.S.Clear();
+                foreach (int vi in side)
+                {
+                    if (!map.TryGetValue(vi, out int ni))
+                    {
+                        ni = verts.Count; map[vi] = ni;
+                        var sp = mb.V[vi];
+                        verts.Add(verts[vi]); norms.Add(norms[vi]);
+                        uvs.Add(new Vector2(Perimeter(sp.x, sp.z), sp.y / height));
+                    }
+                    mb.S.Add(ni);
+                }
+                m.vertices = verts.ToArray(); m.normals = norms.ToArray(); m.uv = uvs.ToArray();
             }
             m.subMeshCount = 2;
             m.SetTriangles(mb.T, 0);
