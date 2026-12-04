@@ -1194,8 +1194,32 @@ namespace KatKat.UI
         public void SetLevel(string title, int moves, IList<GoalState> goals, bool rollEnabled, int levelNumber = 0)
         {
             SetMoves(moves);
+            _chipGoals = goals;
             foreach (var c in _chips) UiFactory.Kill(c.Root.gameObject);
             _chips.Clear();
+            if (_dropOn && _dropGoals != null) BuildDropGoals(goals);
+            else BuildGoalChips(goals);
+            _mascot?.SetWorried(false);
+            _roll.gameObject.SetActive(rollEnabled);
+            _rollGlow.gameObject.SetActive(rollEnabled);
+            LayoutBottom();
+            HideToast();
+        }
+
+        /// <summary>Son SetLevel hedefleri (blok indirme üst alanı açılıp kapanınca çipler o görünümle yeniden kurulur).</summary>
+        private IList<GoalState> _chipGoals;
+
+        private void RebuildChips()
+        {
+            if (_chipGoals == null) return;
+            foreach (var c in _chips) UiFactory.Kill(c.Root.gameObject);
+            _chips.Clear();
+            if (_dropOn && _dropGoals != null) BuildDropGoals(_chipGoals);
+            else BuildGoalChips(_chipGoals);
+        }
+
+        private void BuildGoalChips(IList<GoalState> goals)
+        {
             // Çip genişliği: en çok 196; çok hedefte kart genişliğine sığacak kadar daralır.
             float avail = RefWidth - 2f * CardSide - 24f;
             float w = goals.Count == 0 ? 196f : Mathf.Min(196f, (avail - 8f * (goals.Count - 1)) / goals.Count);
@@ -1220,11 +1244,6 @@ namespace KatKat.UI
             bool hasWater = false;
             foreach (var g in goals) hasWater |= g.Type == GoalType.FillWater;
             ShowWaterBar(hasWater, visible);
-            _mascot?.SetWorried(false);
-            _roll.gameObject.SetActive(rollEnabled);
-            _rollGlow.gameObject.SetActive(rollEnabled);
-            LayoutBottom();
-            HideToast();
         }
 
         /// <summary>Hamle kapsülünün etiketi (blok indirmede "Blok"); null → "Hamle".</summary>

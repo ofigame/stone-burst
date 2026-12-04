@@ -19,11 +19,27 @@ namespace KatKat.UI
     {
         /// <summary>Ham görsel pikseli → tuval birimi (953 → 1080).</summary>
         private const float DropK = 1080f / 953f;
+        /// <summary>
+        /// Görev alanı (2026-12-05, kullanıcı: "Yıldız ile blok üreticisi arasındaki boşluğu. Hedef taş görevi alanı yapalım"): üst
+        /// sıranın altından başlayan şeridin yüksekliği, kutu boyu ve aralığı. Kapsül bu kadar aşağıda.
+        /// </summary>
+        private const float DropGoalsTop = 104f, DropGoalsH = 150f, DropGoalSize = 128f, DropGoalGap = 30f;
         /// <summary>Üst alanın altı (tahtanın üst kenarı; güvenli üstten tuval birimi) ve üst sıranın merkezi.</summary>
-        private const float DropHeadBottom = 280f * DropK, DropRowY = 52f * DropK;
-        /// <summary>Taş zemin görselinin oranı (ham 909 × 129) ve kuyunun alt kenarına binme payı.</summary>
-        private const float LedgeAspect = 129f / 909f, LedgeOverlap = 8f;
+        private const float DropHeadBottom = 280f * DropK + DropGoalsH, DropRowY = 52f * DropK;
+        /// <summary>
+        /// Taş zemin görselinin oranı (909 × 109; üstteki çerçeve parçası 2026-12-05'te kırpıldı) ve ekranın altından taşma payı.
+        /// </summary>
+        private const float LedgeAspect = 109f / 909f, LedgeSink = 10f, LedgeFloorTop = 0.26f;
+        /// <summary>Roket/prizma yuva sırasının yüksekliği (kuyu ile taş zemin arası; yuvalar bunun tam ortasında).</summary>
+        private const float DropSlotRowH = 140f;
 
+        /// <summary>
+        /// Kuyunun altında her ekranda aynı pay (tuval birimi): yuva sırası + taş zeminin ekranda görünen boyu (zemin genişliği
+        /// 1080 + 24). 3D köprü kuyuyu bunun üstüne yaslar.
+        /// </summary>
+        public const float DropBottomReserve = DropSlotRowH + (1080f + 24f) * LedgeAspect - LedgeSink;
+
+        private RectTransform _dropGoals;
         private RectTransform _dropHead, _dropFill, _dropStones, _dropChevron, _dropFillTrack, _dropLedge, _dropFeeder;
         private Text _dropPct, _dropCounter;
         private readonly Image[] _dropStars = new Image[3];
@@ -53,12 +69,16 @@ namespace KatKat.UI
             {
                 if (value && _dropHead == null) BuildDropHead();
                 if (_dropHead == null) return;
+                bool changed = _dropOn != value;
                 _dropOn = value;
+                if (changed) RebuildChips();
                 _dropHead.gameObject.SetActive(value);
                 if (_dropLedge != null) _dropLedge.gameObject.SetActive(false); // kuyu konumu gelince açılır
                 if (_head != null) _head.gameObject.SetActive(!value);
                 if (_vr2Panel != null) _vr2Panel.gameObject.SetActive(!value);
                 if (_vr2Shade != null) _vr2Shade.gameObject.SetActive(!value);
+                // 2026-12-05 (kullanıcı, iPhone: "Üst çentiğin altı beyaz oluyor. Arkaplan ne ise o olmalı"): krem panelin çentik şeridi de gizlenir.
+                if (_vr2Cap != null) _vr2Cap.gameObject.SetActive(!value);
                 if (!value) ClearDropPreview();
                 if (!value) for (int i = 0; i < _dropSockets.Length; i++) if (_dropSockets[i] != null) _dropSockets[i].gameObject.SetActive(false);
                 LayoutBottom();
@@ -81,7 +101,7 @@ namespace KatKat.UI
             // Kapsül ve oklar tahtanın üst kenarını izler (uzun ekranda tahta alta yaslanınca birlikte iner).
             _dropFeeder = UiFactory.Rect("Feeder", head);
             UiFactory.Stretch(_dropFeeder);
-            var cap = Img("Capsule", _dropFeeder, DropArt("capsule"), new Vector2(0f, -104f * DropK + 10f), new Vector2(672f, 178f) * DropK);
+            var cap = Img("Capsule", _dropFeeder, DropArt("capsule"), new Vector2(0f, -104f * DropK + 10f - DropGoalsH), new Vector2(672f, 178f) * DropK);
             _dropStones = UiFactory.Rect("Next", cap.transform);
             _dropStones.anchorMin = _dropStones.anchorMax = new Vector2(0.5f, 1f);
             _dropStones.pivot = new Vector2(0.5f, 0.5f);
@@ -91,9 +111,16 @@ namespace KatKat.UI
             var chev = UiFactory.Rect("ChevronBase", _dropFeeder);
             chev.anchorMin = chev.anchorMax = new Vector2(0.5f, 1f);
             chev.pivot = new Vector2(0.5f, 1f);
-            chev.anchoredPosition = new Vector2((476f - 476.5f) * DropK, -284f * DropK + 10f);
+            chev.anchoredPosition = new Vector2((476f - 476.5f) * DropK, -284f * DropK + 10f - DropGoalsH);
             chev.sizeDelta = new Vector2(116f, 54f) * DropK;
             _dropChevron = Img("Chevron", chev, DropArt("chevron2"), Vector2.zero, new Vector2(116f, 54f) * DropK).rectTransform;
+
+            // Görev şeridi: çubuk ile kapsül arasında (kutular BuildDropGoals'ta).
+            _dropGoals = UiFactory.Rect("DropGoals", head);
+            _dropGoals.anchorMin = _dropGoals.anchorMax = new Vector2(0.5f, 1f);
+            _dropGoals.pivot = new Vector2(0.5f, 0.5f);
+            _dropGoals.anchoredPosition = new Vector2(0f, -(DropGoalsTop + DropGoalsH * 0.5f));
+            _dropGoals.sizeDelta = new Vector2(RefWidth, DropGoalsH);
 
             // Tamamlanma çubuğu (ham görsel x 184–768, y 24–94); oluk x 248–757, y 38–80.
             var bar = UiFactory.Image("Bar", head, DropArt("bar2"), Color.white, true);
@@ -177,6 +204,20 @@ namespace KatKat.UI
             _dropLedge.pivot = new Vector2(0.5f, 1f);
             _dropLedge.gameObject.SetActive(false);
             SetDropProgress(0f, false);
+        }
+
+        /// <summary>Blok indirme görev kutuları: ortalı tek sıra (dizin sırası korunur; su görevi yok).</summary>
+        private void BuildDropGoals(IList<GoalState> goals)
+        {
+            int n = goals.Count;
+            for (int i = 0; i < n; i++)
+            {
+                var c = GoalChip.CreateDrop(_dropGoals, goals[i], DropGoalSize);
+                c.Root.anchorMin = c.Root.anchorMax = new Vector2(0.5f, 0.5f);
+                c.Root.pivot = new Vector2(0.5f, 0.5f);
+                c.Root.anchoredPosition = new Vector2((i - (n - 1) * 0.5f) * (DropGoalSize + DropGoalGap), 0f);
+                _chips.Add(c);
+            }
         }
 
         private Image Img(string name, RectTransform parent, Sprite sp, Vector2 topPos, Vector2 size)
@@ -325,19 +366,30 @@ namespace KatKat.UI
             }
             var bottom = Local(br.WellBottomWorld);
             float w = rr.width + 24f, h = w * LedgeAspect;
+            // 2026-12-05 (kullanıcı: "roket ve prizma yuvaları taş zemin ile tahta arasında boşlukta olmalı"): taş zemin ekranın altına
+            // oturur; yuvalar kuyunun alt kenarı ile zeminin tam ortasında (kuyu DropBottomReserve payının üstünde).
+            // Zemin kuyuya göre: yatay ekranda/geniş tuvalde zemin büyüse de yuva sırası kuyunun altında sabit kalır (telefonda bu
+            // nokta zaten ekranın altından LedgeSink kadar taşan zemin üstüdür; DropBottomReserve).
+            float ledgeTop = bottom.y - DropSlotRowH;
             _dropLedge.gameObject.SetActive(true);
             _dropLedge.sizeDelta = new Vector2(w, h);
-            _dropLedge.anchoredPosition = new Vector2(0f, bottom.y + LedgeOverlap);
+            _dropLedge.anchoredPosition = new Vector2(0f, ledgeTop);
             float SafeY(Vector2 rootLocal) => _safe.InverseTransformPoint(root.TransformPoint(rootLocal)).y;
             float safeTop = _safe.rect.yMax;
             if (_dropFeeder != null)
             {
                 float drop = Mathf.Max(0f, safeTop - SafeY(Local(br.WellTopWorld)) - DropHeadBottom);
                 _dropFeeder.anchoredPosition = new Vector2(0f, -drop);
+                // Görev şeridi çubuk ile kapsül arasında dikeyde ortalı (kullanıcı: "Görev taşlarıda bulunduğu alanda dikeyde ortalı
+                // olmalı"): kapsül inince yarısı kadar iner. Taban düzende şerit merkezi (179) çubuk altı (~99) ile kapsül üstü (~258) ortası.
+                if (_dropGoals != null) _dropGoals.anchoredPosition = new Vector2(0f, -(DropGoalsTop + DropGoalsH * 0.5f) - drop * 0.5f);
             }
-            // Roket/prizma yuvaları kapsülün iki yanında, boru uçlarının hizasında (kapsülle birlikte iner).
-            if (_skillBar != null && _dropFeeder != null)
-                _skillBar.anchoredPosition = new Vector2(0f, -(DropSlotY - _dropFeeder.anchoredPosition.y) + _skillBar.sizeDelta.y * 0.5f);
+            if (_skillBar != null)
+            {
+                // Tam orta: kuyunun alt kenarı ile taş döşemenin üst kenarı (görselin üstünden %26; üstteki kristal uçları sayılmaz).
+                float c = SafeY(new Vector2(0f, (bottom.y + ledgeTop - h * LedgeFloorTop) * 0.5f));
+                _skillBar.anchoredPosition = new Vector2(0f, -(safeTop - c) + _skillBar.sizeDelta.y * 0.5f);
+            }
         }
 
         private void TickDropHead(float dt)
@@ -386,13 +438,16 @@ namespace KatKat.UI
             if (_dropFillTrack != null && _dropFillTrack.rect.width > 0f) SizeDropFill();
         }
 
-        /// <summary>Yuva merkezinin güvenli üstten uzaklığı (boru hizası) ve yuva ölçeği.</summary>
-        private const float DropSlotY = 206f, DropSlotScale = 0.68f;
+        /// <summary>Yuva ölçeği ve yatay konumları.</summary>
+        private const float DropSlotScale = 0.72f;
+        private static readonly float[] DropSlotXs = { -201f, -67f, 67f, 201f };
         private readonly Image[] _dropSockets = new Image[LevelState.TrayCapacity];
+        private static readonly Color DropSocketColor = new Color32(0x16, 0x0B, 0x2E, 0xB8);
 
         /// <summary>
-        /// Blok indirmede roket/prizma yuvaları kapsülün iki yanında (ikişer; kullanıcı: "roket ve prizma alanı yok. Onları göremiyorum").
-        /// Mor zeminde boş yuva görünsün diye her yuvanın arkasında altın çerçeveli turkuaz yuva diski (sayaç düğmesiyle aynı görsel).
+        /// Blok indirmede roket/prizma yuvaları (kullanıcı: "roket ve prizma alanı yok. Onları göremiyorum"); 2026-12-05'ten beri taş
+        /// zeminin üstünde yan yana dört yuva (önce kapsülün iki yanında).
+        /// Mor zeminde boş yuva görünsün diye her yuvanın arkasında düz koyu yuva diski.
         /// </summary>
         private void LayoutDropTray()
         {
@@ -403,7 +458,7 @@ namespace KatKat.UI
             _trayRoot.anchoredPosition = Vector2.zero;
             _trayRoot.sizeDelta = new Vector2(RefWidth, TraySlot + 24f);
             _bottomScale = DropSlotScale;
-            float[] xs = { -488f, -396f, 396f, 488f };
+            var xs = DropSlotXs;
             for (int i = 0; i < LevelState.TrayCapacity && i < xs.Length; i++)
             {
                 var srt = (RectTransform)_traySlots[i].transform;
@@ -412,7 +467,8 @@ namespace KatKat.UI
                 srt.localScale = Vector3.one * _bottomScale * (i == _traySelected ? TraySelScale : 1f);
                 if (_dropSockets[i] == null)
                 {
-                    var sock = UiFactory.Image("DropSocket", srt, DropArt("counter"), Color.white);
+                    // 2026-12-05 (kullanıcı: "o yuvalar ana oyundaki gibi düz koyu renk olmalı kabartı olmayacak"): düz koyu daire.
+                    var sock = UiFactory.Image("DropSocket", srt, UiArt.Circle, DropSocketColor);
                     sock.raycastTarget = false;
                     UiFactory.Place(sock.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(TraySlot, TraySlot) * 1.08f);
                     sock.transform.SetAsFirstSibling();

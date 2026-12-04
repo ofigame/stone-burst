@@ -1,3 +1,4 @@
+using UnityEngine;
 using KatKat.Game;
 using KatKat.UI;
 using UnityEditor;
@@ -11,13 +12,33 @@ namespace KatKat.EditorTools
     /// </summary>
     public static class CaptureStack
     {
-        private static void Shot(string name, System.Action<GameController> act) =>
-            GameCapture.ShotPublic($"stack/{name}.png", 1080, 1920, null, gc =>
+        /// <summary>
+        /// KATKAT_STACKDEV="g,y,ü,a" (genişlik, yükseklik, üst ve alt güvenli alan payı px): cihaz ölçüsü; KATKAT_STACKPHONE=1 iPhone 15
+        /// (1179×2556, 177/102). Yoksa 1080×1920, pay yok.
+        /// </summary>
+        private static int[] Dev
+        {
+            get
+            {
+                string d = System.Environment.GetEnvironmentVariable("KATKAT_STACKDEV");
+                if (string.IsNullOrEmpty(d) && System.Environment.GetEnvironmentVariable("KATKAT_STACKPHONE") == "1") d = "1179,2556,177,102";
+                if (string.IsNullOrEmpty(d)) return new[] { 1080, 1920, 0, 0 };
+                var p = d.Split(',');
+                return new[] { int.Parse(p[0]), int.Parse(p[1]), p.Length > 2 ? int.Parse(p[2]) : 0, p.Length > 3 ? int.Parse(p[3]) : 0 };
+            }
+        }
+
+        private static void Shot(string name, System.Action<GameController> act)
+        {
+            var d = Dev;
+            GameCapture.ShotPublic($"stack/{name}.png", d[0], d[1],
+                d[2] + d[3] > 0 ? new Rect(0f, d[3] / (float)d[1], 1f, (d[1] - d[2] - d[3]) / (float)d[1]) : (Rect?)null, gc =>
             {
                 GameController.ToursOverride = false;
                 act(gc);
                 GameController.ToursOverride = null;
             });
+        }
 
         private static void Play(GameController gc, int i, float frac)
         {

@@ -202,7 +202,7 @@ namespace KatKat.Tests
             Assert.IsTrue(s.DropFilled, "tepeye varınca dizme biter");
             Assert.AreEqual(limit, s.MovesLeft, "dizme hamle harcamaz");
             _gc.DropSettleForTest();
-            _gc.DropStepsForTest(2);
+            for (int i = 0; i < 20 && s.DropTotal <= 0 && s.Status == KatKat.Core.GameStatus.Idle; i++) _gc.DropStepsForTest(2);
             Assert.Greater(s.DropTotal, 0, "patlatma aşaması başladı");
             for (int y = 0; y < b.Height; y++)
                 for (int x = 0; x < b.Width; x++)

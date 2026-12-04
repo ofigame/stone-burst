@@ -324,10 +324,19 @@ namespace KatKat.View
         // ---- Roket hareketi (mantıkla aynı zamanlama: taş roket vardığında patlar) ----
 
         /// <summary>Roketin fırlatmadan sonra <paramref name="cells"/> hücre yol alma süresi (ms): ivmelenme sonra sabit hız.</summary>
+        /// <summary>
+        /// 2026-12-05 blok indirme (kullanıcı: "Daha büyük ve birazda yavaş fırlasınlar mevcut hızına göre"): roket hücre süresi ve
+        /// boyu çarpanı (oyun kipi belirler; görsel ve mantık zamanlaması aynı çarpanı kullanır).
+        /// </summary>
+        public static float RocketSlow = 1f, RocketSize = 1f;
+
+        /// <summary>Tam hızda hücre başına süre (yavaşlık çarpanıyla).</summary>
+        public float RocketCellMs => Rocket.CellMs * RocketSlow;
+
         public float RocketTravelMs(float cells)
         {
             var r = Rocket;
-            float v = 1f / Mathf.Max(1f, r.CellMs); // hücre / ms
+            float v = 1f / Mathf.Max(1f, RocketCellMs); // hücre / ms
             float sa = 0.5f * v * r.AccelMs;          // ivmelenmede alınan yol
             if (cells <= sa) return Mathf.Sqrt(2f * cells * r.AccelMs / v);
             return r.AccelMs + (cells - sa) / v;
@@ -338,7 +347,7 @@ namespace KatKat.View
         {
             var r = Rocket;
             if (ms <= 0f) return 0f;
-            float v = 1f / Mathf.Max(1f, r.CellMs);
+            float v = 1f / Mathf.Max(1f, RocketCellMs);
             if (ms <= r.AccelMs) return 0.5f * v / r.AccelMs * ms * ms;
             return 0.5f * v * r.AccelMs + (ms - r.AccelMs) * v;
         }

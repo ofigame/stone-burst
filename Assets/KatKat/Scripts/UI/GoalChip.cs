@@ -145,6 +145,70 @@ namespace KatKat.UI
             return c;
         }
 
+        /// <summary>Blok indirme görev kutusunda sayı kalanı gösterir (12 → 0); rozet yalnız sayaçken görünür.</summary>
+        private bool _remaining;
+        private GameObject _badge;
+
+        /// <summary>
+        /// 2026-12-05 blok indirme görev kutusu (kullanıcı: "Yıldız ile blok üreticisi arasındaki boşluğu. Hedef taş görevi alanı yapalım.
+        /// Görev alanı eski mevcut bölümlerdeki tasarımla yapma, blok tasarımımıza uygun olsun"): kuyu ızgarasıyla aynı koyu mor taban,
+        /// kuyu çerçevesinin pembe-altın kenarı; ortada 3D taşın simgesi, sağ altta üst sıradaki sayaçla aynı turkuaz disk içinde
+        /// kalan sayı. Görev dolunca disk yerine yeşil onay.
+        /// </summary>
+        public static GoalChip CreateDrop(RectTransform parent, GoalState goal, float size)
+        {
+            var c = new GoalChip { Goal = goal.Clone(), _remaining = true };
+            c.Root = UiFactory.Rect("DropGoal", parent);
+            c.Root.sizeDelta = new Vector2(size, size);
+            int h = Mathf.RoundToInt(size);
+            var bg = UiFactory.Image("Bg", c.Root, Ui3.Rounded(size * 0.2f, new Color32(0x3A, 0x22, 0x6A, 0xFF), new Color32(0x1C, 0x0F, 0x38, 0xFF),
+                4f, new Color32(0xFF, 0xA8, 0x82, 0xFF), 2f, new Color32(0x6E, 0x42, 0x9E, 0xFF), h), Color.white, true);
+            bg.raycastTarget = false;
+            UiFactory.Stretch(bg.rectTransform);
+            var halo = bg.gameObject.AddComponent<Shadow>();
+            halo.effectColor = new Color(1f, 0.45f, 0.7f, 0.35f);
+            halo.effectDistance = new Vector2(0f, -4f);
+
+            float iconSize = size * 0.72f;
+            c._glow = UiFactory.Image("Glow", c.Root, PremiumArt.Get("fx_glow") ?? UiArt.Circle, new Color(1f, 0.95f, 0.75f, 0f));
+            UiFactory.Place(c._glow.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 4f), Vector2.one * (iconSize * 1.7f));
+            var icon = UiFactory.Image("Chip", c.Root, IconFor(goal), Color.white);
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+            UiFactory.Place(icon.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 4f), Vector2.one * iconSize);
+            c.Icon = icon.rectTransform;
+            c._sparkle = UiFactory.Image("Sparkle", c.Root, PremiumArt.Get("fx_sparkle") ?? UiArt.Icon(UiIcon.Ring), new Color(1f, 1f, 1f, 0f));
+            UiFactory.Place(c._sparkle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(iconSize * 0.3f, iconSize * 0.3f), Vector2.one * 46f);
+
+            float bs = size * 0.48f;
+            var badge = UiFactory.Image("Count", c.Root, Resources.Load<Sprite>("DropHud/counter") ?? UiArt.Circle, Color.white);
+            badge.raycastTarget = false;
+            badge.preserveAspect = true;
+            UiFactory.Place(badge.rectTransform, new Vector2(1f, 0f), new Vector2(-bs * 0.18f, bs * 0.18f), Vector2.one * bs);
+            c._badge = badge.gameObject;
+            c._count = UiFactory.Title("N", badge.transform, "", 34, Color.white, new Color32(0x0A, 0x3C, 0x3E, 0xFF));
+            c._count.raycastTarget = false;
+            c._count.alignment = TMPro.TextAlignmentOptions.Center;
+            UiFactory.Stretch(c._count.rectTransform);
+            c._count.rectTransform.offsetMin = new Vector2(bs * 0.16f, bs * 0.14f);
+            c._count.rectTransform.offsetMax = new Vector2(-bs * 0.16f, -bs * 0.14f);
+            c._count.enableAutoSizing = true;
+            c._count.fontSizeMin = 16;
+            c._count.fontSizeMax = 34;
+
+            var check = UiFactory.Image("Check", c.Root, UiArt.Circle, UiArt.CheckGreen);
+            check.raycastTarget = false;
+            UiFactory.Place(check.rectTransform, new Vector2(1f, 0f), new Vector2(-bs * 0.18f, bs * 0.18f), Vector2.one * bs * 0.8f);
+            var ring = check.gameObject.AddComponent<Outline>();
+            ring.effectColor = Color.white;
+            ring.effectDistance = new Vector2(2f, -2f);
+            var mark = UiFactory.Image("Mark", check.transform, UiArt.Icon(UiIcon.Check), Color.white);
+            UiFactory.Stretch(mark.rectTransform, 5, 5, 5, 5);
+            c._check = check.rectTransform;
+            c.Set(goal.Progress, false);
+            return c;
+        }
+
         // v14 (kullanıcı 2026-11-16: zincir tamamen kaldırılsın): zincir hedefinin zincir işareti kalktı.
 
         /// <summary>Hedef simgesi: renk taşı, yıldız ya da zarf (HUD, zafer kartı ve uçuş hedefi aynı simge).</summary>
@@ -165,8 +229,9 @@ namespace KatKat.UI
         {
             int shown = Mathf.Min(progress, Goal.Amount);
             Shown = shown;
-            _count.text = shown + "/" + Goal.Amount;
+            _count.text = _remaining ? (Goal.Amount - shown).ToString() : shown + "/" + Goal.Amount;
             _check.gameObject.SetActive(progress >= Goal.Amount);
+            if (_badge != null) _badge.SetActive(progress < Goal.Amount);
             if (pulse)
             {
                 _pulse = 1f;

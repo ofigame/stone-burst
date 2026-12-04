@@ -58,6 +58,12 @@ namespace KatKat.View
             _board.Particles.Emit(sprite, additive, order, pos, vel, life, size0 * inv, size1 * inv, c0, c1, gravity, drag, delay, rot, rotVel, stretch * Lossy);
         }
         private int Order => PeelDirector.PeelSortingOrder + 1000;
+
+        /// <summary>
+        /// 2026-12-05 gerçek 3D tahta (kullanıcı: "Roketler kullanıldığında taşların altından fırlıyor, taşların üstünden görünür şekilde
+        /// fırlasınlar"): &gt; 0 ise roket gövdesi ve izi bu katmanda; 3D köprünün en üstteki kamerası (uçan 3D taşların da üstü) çizer.
+        /// </summary>
+        public static int OverLayer;
         private int N(int n) => Mathf.Max(1, Mathf.RoundToInt(n * Cfg.ParticleK));
         private static float R(float a, float b) => UnityEngine.Random.Range(a, b);
 
@@ -133,6 +139,7 @@ namespace KatKat.View
             if (_lineAdd == null) _lineAdd = FxKit.Additive != null ? FxKit.Additive : _lineMat;
             lr.sharedMaterial = additive ? _lineAdd : _lineMat;
             lr.sortingOrder = order;
+            lr.gameObject.layer = 0;
             lr.gameObject.SetActive(true);
             lr.positionCount = 0;
             return lr;
@@ -159,6 +166,7 @@ namespace KatKat.View
             sr.gameObject.SetActive(true);
             sr.sprite = s;
             sr.sortingOrder = order;
+            sr.gameObject.layer = 0;
             sr.color = Color.white;
             sr.transform.rotation = Quaternion.identity;
             sr.transform.localScale = Vector3.zero; // boyu çağıran verir (havuzdan dönen eski boy bir kare görünmesin)
@@ -622,8 +630,14 @@ namespace KatKat.View
                             Sr = hs != null ? Sprite(hs, Order + 7) : null,
                             Core = Line(false, Order + 6), Glow = Line(addFlame, Order + 5),
                             From = lane.Start, Dir = axis * s, EndCells = cells, Tint = flame, CoreC = light, TailC = tail,
-                            Scale = hs != null ? Cell * 1.3f / Lossy / Mathf.Max(0.0001f, token != null ? Mathf.Max(token.bounds.size.x, token.bounds.size.y) : Mathf.Max(hs.bounds.size.x, hs.bounds.size.y)) : 1f,
+                            Scale = hs != null ? Cell * 1.3f * BoosterFxConfig.RocketSize / Lossy / Mathf.Max(0.0001f, token != null ? Mathf.Max(token.bounds.size.x, token.bounds.size.y) : Mathf.Max(hs.bounds.size.x, hs.bounds.size.y)) : 1f,
                         };
+                        if (OverLayer > 0)
+                        {
+                            if (r.Sr != null) r.Sr.gameObject.layer = OverLayer;
+                            r.Core.gameObject.layer = OverLayer;
+                            r.Glow.gameObject.layer = OverLayer;
+                        }
                         _rockets.Add(r);
                     }
                 }
@@ -671,7 +685,7 @@ namespace KatKat.View
                 var r = _rockets[i];
                 r.Age += ms;
                 float cells = Cfg.RocketCellsAt(r.Age);
-                float speed = (Cfg.RocketCellsAt(r.Age + 8f) - cells) / 8f * c.CellMs; // 0..1 (tam hız)
+                float speed = (Cfg.RocketCellsAt(r.Age + 8f) - cells) / 8f * Cfg.RocketCellMs; // 0..1 (tam hız)
                 bool done = cells >= r.EndCells;
                 cells = Mathf.Min(cells, r.EndCells);
                 var pos = r.From + r.Dir * cells * Cell;
@@ -711,7 +725,7 @@ namespace KatKat.View
                     r.Core.SetPosition(k, p + side);
                     r.Glow.SetPosition(k, p - side);
                 }
-                float w = Cell * c.TrailWidth;
+                float w = Cell * c.TrailWidth * BoosterFxConfig.RocketSize;
                 r.Core.widthCurve = AnimationCurve.Linear(0f, 1f, 1f, 0.1f);
                 r.Glow.widthCurve = AnimationCurve.Linear(0f, 1f, 1f, 0.25f);
                 r.Core.widthMultiplier = w * 0.45f;

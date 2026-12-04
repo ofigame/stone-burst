@@ -70,7 +70,7 @@ namespace KatKat.Core
         }
 
         public int Stars => DropMode && DropTotal > 0
-            ? (Status == GameStatus.Won ? DropBlocks.StarsFor(DropBlocks.Cleared(this)) : 0)
+            ? (Status == GameStatus.Won ? System.Math.Max(1, DropBlocks.StarsFor(DropBlocks.Cleared(this))) : 0)
             : Scoring.Stars(Status == GameStatus.Won, Score, StarThresholds);
 
         public LevelState Clone()

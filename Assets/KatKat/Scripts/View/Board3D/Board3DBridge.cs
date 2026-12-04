@@ -93,6 +93,33 @@ namespace KatKat.Board3D
             board.LaidOut -= OnLaidOut; board.LaidOut += OnLaidOut;
             StoneBlast.Stone3D = this;
             _rect = default;
+            BoosterFx.OverLayer = OverLayer;
+            mainCam.cullingMask &= ~(1 << OverLayer);
+        }
+
+        /// <summary>Roket gibi taşların üstünde görünmesi gereken 2B efektlerin katmanı (<see cref="_overCam"/> çizer).</summary>
+        public const int OverLayer = 27;
+
+        private Camera _overCam;
+
+        /// <summary>
+        /// 2026-12-05 (kullanıcı: "Roketler ... taşların üstünden görünür şekilde fırlasınlar"): ana kameranın kopyası, yalnız
+        /// <see cref="OverLayer"/>, uçan 3D taş kamerasından da sonra (derinlik temizlenir).
+        /// </summary>
+        private void SyncOverCam()
+        {
+            if (_mainCam == null) return;
+            if (_overCam == null)
+            {
+                var go = new GameObject("Board3DOverCamera");
+                go.transform.SetParent(transform, false);
+                _overCam = go.AddComponent<Camera>();
+            }
+            _overCam.CopyFrom(_mainCam);
+            _overCam.clearFlags = CameraClearFlags.Depth;
+            _overCam.cullingMask = 1 << OverLayer;
+            _overCam.depth = _mainCam.depth + 2f;
+            _overCam.enabled = true;
         }
 
         private void End()
@@ -102,6 +129,9 @@ namespace KatKat.Board3D
             if (ReferenceEquals(StoneBlast.Stone3D, this)) StoneBlast.Stone3D = null;
             foreach (var f in new List<Fly3D>(_flying)) End(f);
             if (_flyCam != null) _flyCam.enabled = false;
+            if (_overCam != null) _overCam.enabled = false;
+            BoosterFx.OverLayer = 0;
+            if (_mainCam != null) _mainCam.cullingMask |= 1 << OverLayer;
             Unhook();
             if (_renderer != null && _renderer.BoardCamera != null) _renderer.BoardCamera.enabled = false;
             if (_quad != null) _quad.gameObject.SetActive(false);
@@ -198,20 +228,19 @@ namespace KatKat.Board3D
             // 2026-12-04 blok indirme (kullanıcı: "roket ve prizma alanını koru"): uzun kuyu üstteki özel taş tepsisini örtmesin.
             // Sonra (kullanıcı: "O alanı roket ve prizma alanı yapalım"): tepsi hedef kartının yerinde; tahta alanından pay gerekmez.
             float top = 0f;
-            // Blok indirme: kuyu alta yaslı (genişlik sınırlıysa artan yükseklik üstte kalır, altta/yanlarda boşluk olmaz).
-            // 2026-12-04 (kullanıcı: "Tahta yukarıdan roket ve prizma alanına kadar dayansın"; "tahtanın en altını kalın border yapalım
-            // taşlar biraz yukarı çıksın"): ızgara tam genişlik ve üstte banda dayalı; artan yükseklik alttaki kalın kenara gider.
-            // Kenar en az BorderMinCells hücre; ekran kısa kalırsa kuyu yine alta yaslanır, üstte pay kalır.
+            // 2026-12-05 (kullanıcı: "Tahta ekranda kısalıp uzamayacak sabit olsun görünüm. Yani roket prizma alanı ile görev taşları
+            // arasında hep aynı uzunlukta olacak. Prizma roket alanı alt zemin ile tahta arasında tam ortalı olacak"): blok indirmede
+            // kuyunun altında her ekranda aynı HUD payı (yuva sırası + taş zemin; HudView.DropBottomReserve, tuval birimi). Kuyu bu payın
+            // üstüne alttan yaslanır; genişlik sınırlıysa artan yükseklik en üstte (görev şeridi ve kapsül kuyuyla birlikte iner).
             if (_renderer.TopDown)
             {
-                var rs = _renderer.Settings;
                 _renderer.BottomBorder = 0f;
-                float a0 = Mathf.Max(0.05f, _renderer.FitAspect), va = (1f - 2f * mx) * w / Mathf.Max(1f, (1f - my) * h);
-                float depth0 = _renderer.FitDepth;
-                float minB = Mathf.Max(BorderMinCells * rs.CellSizeZ, LedgeMinFrac * a0 * depth0), maxB = Mathf.Max(minB, LedgeMaxFrac * a0 * depth0);
-                _renderer.BottomBorder = Mathf.Clamp(depth0 * a0 / va - depth0, minB, maxB);
-                float vh = 1f - my - top, need = (1f - 2f * mx) * w / Mathf.Max(0.05f, _renderer.FitAspect) / h;
-                if (need < vh) top = 1f - my - need;
+                float pxPerRef = KatKat.UI.HudView.WorldPerRef * _mainCam.pixelHeight / Mathf.Max(1e-4f, 2f * _mainCam.orthographicSize);
+                my = Mathf.Clamp(KatKat.UI.HudView.DropBottomReserve * pxPerRef / h, 0f, 0.5f);
+                // 2026-12-05 (kullanıcı: "kolon sayısı az diye tahta yüksekliği küçülmesin ... yukarıda boşluk oluşturmasın"): genişlik
+                // sınırlıysa artan yükseklik kuyunun üstüne boş giriş payı olur (kutu tam dolar, görev şeridi ve kapsül yerinde kalır).
+                float vh = 1f - my, need = (1f - 2f * mx) * w / Mathf.Max(0.05f, _renderer.FitAspectBase) / h;
+                _renderer.TopExtra = need < vh ? _renderer.FitDepth * (vh / need - 1f) : 0f;
             }
             _renderer.ViewportOverride = new Rect(mx, my, 1f - 2f * mx, 1f - my - top);
             _renderer.FitCamera();
@@ -276,15 +305,7 @@ namespace KatKat.Board3D
         /// <summary>Hücrenin 1. kat üst yüz merkezi (ana kamera dünya noktası; testler ve dokunuş sondası).</summary>
         public Vector3 CellWorld(int x, int y) => _board.transform.TransformPoint(CellCenter(x, y));
 
-        /// <summary>Blok indirme alt kenarının en az kalınlığı (hücre).</summary>
-        public const float BorderMinCells = 0.3f;
 
-        /// <summary>
-        /// 2026-12-04 (kullanıcı: "alttaki borderı kaldır. referanstaki taş zemini koy"; "alt boş kısım max bir yükseklikte olsun ve o
-        /// yükseklik az olsun"): kuyunun altında taş zemine (HUD) ayrılan yer ekran genişliğinin en az/en çok bu oranı kadar. Ekran daha
-        /// uzunsa artan yer tahtanın üstünde kalır (kapsül tahtaya iner).
-        /// </summary>
-        public const float LedgeMinFrac = 0.07f, LedgeMaxFrac = 0.11f;
 
         /// <summary>Dik kamerada kuyu var mı (blok indirme).</summary>
         public bool HasWell => _board != null && _renderer != null && _renderer.TopDown && _rt != null;
@@ -331,6 +352,7 @@ namespace KatKat.Board3D
             _renderer.BoardCamera.enabled = visible;
             if (!visible) return;
             if (_area.width > 0f) Refit(false); // ekran boyu değiştiyse doku yeni piksel boyunda
+            SyncOverCam();
             if (_flyCam != null)
             {
                 _flyCam.enabled = _flying.Count > 0;

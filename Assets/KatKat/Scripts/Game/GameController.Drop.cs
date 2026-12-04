@@ -21,8 +21,20 @@ namespace KatKat.Game
     public sealed partial class GameController
     {
         /// <summary>İlk iniş hızı (sn/satır), her blokla kısalır.</summary>
-        /// <remarks>2026-12-04 (kullanıcı: "Blok biraz daha yavaş insin"): önce 0,5 / 0,22.</remarks>
-        public const float DropStartInterval = 0.7f, DropMinInterval = 0.32f, DropSpeedUp = 0.006f;
+        /// <remarks>2026-12-04 (kullanıcı: "Blok biraz daha yavaş insin"): önce 0,5 / 0,22. 2026-12-05 (kullanıcı: "Bloklar çok yavaş
+        /// iniyor, biraz hızlandıralım"): önce 0,7 / 0,32.</remarks>
+        public const float DropStartInterval = 0.5f, DropMinInterval = 0.26f, DropSpeedUp = 0.006f;
+
+        /// <summary>
+        /// Blok içinde komşu taşın aynı renk gelme olasılığı: ilk bölümde <see cref="DropSameEasy"/>, 10. bölümde
+        /// <see cref="DropSameHard"/> (kullanıcı: "renklerin denk gelişini seviyeye göre zorlaştıralım").
+        /// </summary>
+        public const float DropSameEasy = 0.3f, DropSameHard = 0.05f;
+
+        /// <summary>Blok indirmede roket yavaşlığı ve boyu (kullanıcı: "Daha büyük ve birazda yavaş fırlasınlar").</summary>
+        public const float DropRocketSlow = 1.5f, DropRocketSize = 1.45f;
+
+        private float _dropSame = -1f;
 
         /// <summary>
         /// Sürüklemede bir sütun kayma için gereken parmak yolu (sütun genişliği cinsinden) ve sürüklemenin başladığı yol (kullanıcı:
@@ -69,6 +81,8 @@ namespace KatKat.Game
             _dropHeld = false;
             _dropQueued = false;
             DropBlocks.DeferSettle = Drop3DActive;
+            KatKat.View.BoosterFxConfig.RocketSlow = Drop3DActive ? DropRocketSlow : 1f;
+            KatKat.View.BoosterFxConfig.RocketSize = Drop3DActive ? DropRocketSize : 1f;
             DropShow();
             _hud.SetMovesLabel(null); // 2026-12-04 (kullanıcı: "hamle sayısını geri getirelim"): sayaç patlatma hamlesini gösterir
             _hud.DropHeader = Drop3DActive && _session != null;
@@ -87,8 +101,11 @@ namespace KatKat.Game
             var seen = new HashSet<string>();
             _dropPalette.RemoveAll(c => !seen.Add(BoardRenderer3D.PrefabName(c)));
             if (_dropPalette.Count == 0) { _dropPalette.Add(LayerColor.Coral); _dropPalette.Add(LayerColor.Purple); _dropPalette.Add(LayerColor.Blue); }
+            int lv = 1;
+            if (_level != null && _level.Id != null && _level.Id.StartsWith("drop_")) int.TryParse(_level.Id.Substring(5), out lv);
+            _dropSame = Mathf.Lerp(DropSameEasy, DropSameHard, Mathf.Clamp01((lv - 1) / 9f));
             // İlk blok pencerede hazır bekler, kısa süre sonra şişerek çıkar.
-            _dropNext = DropBlocks.Make(_dropRng, _dropPalette);
+            _dropNext = DropBlocks.Make(_dropRng, _dropPalette, _dropSame);
             _nextBuilt = NextTotal;
             _nextBuildT = 0f;
             _hud.SetDropNext(_dropNext.Cells, _dropNext.Colors, _nextBuilt);
@@ -122,14 +139,41 @@ namespace KatKat.Game
             _dropNext = null;
             _hud.DropNextEmerge();
             var b = s.Board;
+            // 2026-12-05 (kullanıcı: "rasgele inen taşlar mümkün olduğunca gruplar oluşturmasın"): taşların oturacağı yer bilinir
+            // (sütunun boş üst kısmı; i. taş i. satıra); her taş oturacağı yerin komşularından farklı renk alır (olmazsa en az eşleşen).
+            var fin = new LayerColor?[b.Width, b.Height];
+            for (int x = 0; x < b.Width; x++)
+                for (int y = 0; y < b.Height; y++)
+                    if (b[x, y].Active && b[x, y].Layers.Count > 0) fin[x, y] = b[x, y].Layers[b[x, y].Layers.Count - 1];
+            var empties = new int[b.Width];
+            for (int x = 0; x < b.Width; x++)
+                for (int y = 0; y < b.Height; y++) if (b[x, y].Active && b[x, y].Layers.Count == 0 && !LooseAt(x, y, 0, null)) empties[x]++;
+            var pool = new List<LayerColor>();
             for (int x = 0; x < b.Width; x++)
             {
-                int empty = 0;
-                for (int y = 0; y < b.Height; y++) if (b[x, y].Active && b[x, y].Layers.Count == 0 && !LooseAt(x, y, 0, null)) empty++;
+                int empty = empties[x];
                 // Sütunlar biraz kademeli başlar (soldan sağa dalga).
                 float lead = 0.35f * x / Mathf.Max(1, b.Width - 1);
+                var cols = new LayerColor[empty];
+                for (int i = empty - 1; i >= 0; i--)
+                {
+                    int best = int.MaxValue;
+                    pool.Clear();
+                    foreach (var c in _dropPalette)
+                    {
+                        int m = 0;
+                        if (x > 0 && fin[x - 1, i] == c) m++;
+                        if (x + 1 < b.Width && fin[x + 1, i] == c) m++;
+                        if (i + 1 < b.Height && fin[x, i + 1] == c) m++;
+                        if (i > 0 && fin[x, i - 1] == c) m++;
+                        if (m < best) { best = m; pool.Clear(); }
+                        if (m == best) pool.Add(c);
+                    }
+                    cols[i] = pool[_dropRng.Next(pool.Count)];
+                    fin[x, i] = cols[i];
+                }
                 for (int i = 0; i < empty; i++)
-                    _loose.Add(new Loose { X = x, Y = i - empty - Mathf.RoundToInt(lead * 3f), K = 0, L = 0, V = 0f, C = _dropPalette[_dropRng.Next(_dropPalette.Count)] });
+                    _loose.Add(new Loose { X = x, Y = i - empty - Mathf.RoundToInt(lead * 3f), K = 0, L = 0, V = 0f, C = cols[i] });
             }
             _sound.Play(Sfx.Peel, 0, 0.6f);
             _hud.ShowToast(Loc.T("drop.pop.start"));
@@ -137,7 +181,8 @@ namespace KatKat.Game
 
         /// <summary>
         /// Patlatma aşamasında taşlar oturunca sonuç: hepsi temizlendiyse kazanç; hamle bittiyse ya da grup kalmadıysa (tepside özel taş
-        /// yoksa) temizlenen orana göre en az bir yıldız kazanç, yoksa kayıp.
+        /// yoksa) görevler tamamsa kazanç (yıldız temizlenen orana göre, en az bir), değilse kayıp. Görevsiz bölümde eski kural: ilk
+        /// yıldız eşiği.
         /// </summary>
         private bool DropJudge()
         {
@@ -147,8 +192,18 @@ namespace KatKat.Game
             if (p >= 0.999f) { DropWin(); return false; }
             bool over = (s.MovesLeft <= 0 || !GroupFinder.HasValidGroup(s.Board)) && s.Tray.Count == 0;
             if (!over) return true;
-            if (DropBlocks.StarsFor(p) >= 1) DropWin(); else DropLose();
+            bool ok = s.Goals.Count > 0 ? DropGoalsDone : DropBlocks.StarsFor(p) >= 1;
+            if (ok) DropWin(); else DropLose();
             return false;
+        }
+
+        private bool DropGoalsDone
+        {
+            get
+            {
+                foreach (var g in _session.State.Goals) if (!g.IsComplete) return false;
+                return true;
+            }
         }
 
         /// <summary>Bekleme penceresinde sıradaki blok taş taş üretilir (alt kat, sonra üst kat); blok inişi bitmeden tamamlanır.</summary>
@@ -247,11 +302,11 @@ namespace KatKat.Game
         private bool DropSpawn()
         {
             var s = _session.State;
-            var p = _dropNext ?? DropBlocks.Make(_dropRng, _dropPalette);
+            var p = _dropNext ?? DropBlocks.Make(_dropRng, _dropPalette, _dropSame);
             if (!DropBlocks.PlaceCentered(s.Board, p)) return false;
             // Bekleyen blok pencereden şişerek çıkar; yerine yenisi üretilmeye başlar.
             _hud.DropNextEmerge();
-            _dropNext = DropBlocks.Make(_dropRng, _dropPalette);
+            _dropNext = DropBlocks.Make(_dropRng, _dropPalette, _dropSame);
             _nextBuilt = 0;
             _nextBuildT = 0f;
             if (_dropNext != null) _hud.SetDropNext(_dropNext.Cells, _dropNext.Colors, 0);

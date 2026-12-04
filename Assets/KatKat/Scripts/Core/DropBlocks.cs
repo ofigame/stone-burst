@@ -117,14 +117,43 @@ namespace KatKat.Core
         }
 
         /// <summary>Sıradaki blok (yerleşmemiş): rastgele şekil ve iki katın renkleri.</summary>
-        public static Piece Make(Random rng, IReadOnlyList<LayerColor> palette)
+        public static Piece Make(Random rng, IReadOnlyList<LayerColor> palette) => Make(rng, palette, -1f);
+
+        /// <summary>
+        /// 2026-12-05 (kullanıcı: "çok fazla grup oluşuyor. Biraz zor olması için renklerin denk gelişini seviyeye göre zorlaştıralım"):
+        /// <paramref name="same"/> ≥ 0 ise bloğun her taşı, blok içindeki komşusunun rengini yalnız bu olasılıkla alır; yoksa
+        /// komşularından farklı renk seçilir. &lt; 0: tamamen rastgele.
+        /// </summary>
+        public static Piece Make(Random rng, IReadOnlyList<LayerColor> palette, float same)
         {
             var p = new Piece { Cells = Shapes[rng.Next(Shapes.Length)], Column = -1 };
+            var nb = new List<LayerColor>();
+            var pool = new List<LayerColor>();
             for (int k = 0; k < Layers; k++)
             {
                 p.Row[k] = 0;
                 p.Colors[k] = new LayerColor[p.Count];
-                for (int i = 0; i < p.Count; i++) p.Colors[k][i] = palette[rng.Next(palette.Count)];
+                for (int i = 0; i < p.Count; i++)
+                {
+                    LayerColor c = palette[rng.Next(palette.Count)];
+                    if (same >= 0f)
+                    {
+                        nb.Clear();
+                        for (int j = 0; j < i; j++)
+                            if (Math.Abs(p.Dy(i) - p.Dy(j)) + Math.Abs(p.Dx(i) - p.Dx(j)) == 1) nb.Add(p.Colors[k][j]);
+                        if (nb.Count > 0)
+                        {
+                            if (rng.NextDouble() < same) c = nb[rng.Next(nb.Count)];
+                            else
+                            {
+                                pool.Clear();
+                                foreach (var q in palette) if (!nb.Contains(q)) pool.Add(q);
+                                if (pool.Count > 0) c = pool[rng.Next(pool.Count)];
+                            }
+                        }
+                    }
+                    p.Colors[k][i] = c;
+                }
             }
             return p;
         }
