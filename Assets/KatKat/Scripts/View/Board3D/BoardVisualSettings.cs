@@ -43,8 +43,8 @@ namespace KatKat.Board3D
         /// <summary>Karo kenarı / taş genişliği (oluk = hücre adımı − karo).</summary>
         public float SlotSize = 0.955f;
         public float SlotCorner = 0.16f;
-        public float SlotBevel = 0.035f;
-        public float SlotHeight = 0.03f;
+        public float SlotBevel = 0.006f;
+        public float SlotHeight = 0.008f;
         // Gamma uzayında yatay yüzey ~1,45 kat aydınlanır: görünen renk ≈ (0,70, 0,80, 0,86) — kullanıcı görselindeki açık mavi-gri.
         public Color SlotColor = new Color(0.42f, 0.55f, 0.66f);
         // 2026-12-04 (kullanıcı: "Tepside boş alanlarıda hücre alanı ile doldur. Taştan boşalan hücreye göre daha sönük yap"): oyun

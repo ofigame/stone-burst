@@ -493,7 +493,11 @@ namespace KatKat.Board3D
             var m = new Mesh { name = "Slot", hideFlags = HideFlags.DontSave };
             m.SetVertices(v);
             m.SetTriangles(t, 0);
-            m.RecalculateNormals();
+            // 2026-12-04 (kullanıcı: "Hücrenin altına gölge verme havada gibi duruyor"): kenar bandı karanlık şerit gibi görünüyordu;
+            // bütün normaller yukarı — karo zemine yapışık düz bir yüzey gibi tek tonda.
+            var up = new Vector3[v.Count];
+            for (int i = 0; i < up.Length; i++) up[i] = Vector3.up;
+            m.normals = up;
             m.RecalculateBounds();
             return m;
         }

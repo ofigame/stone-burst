@@ -26,8 +26,8 @@ MonoBehaviour:
   TraySmoothness: 0.25
   SlotSize: 0.955
   SlotCorner: 0.16
-  SlotBevel: 0.035
-  SlotHeight: 0.03
+  SlotBevel: 0.006
+  SlotHeight: 0.008
   SlotColor: {r: 0.42, g: 0.55, b: 0.66, a: 1}
   CameraElevation: 48
   CameraPadding: 0.15
