@@ -13,7 +13,7 @@ namespace KatKat.Board3D
         public float StoneWidth = 1f;
         public float StoneDepth = 1f;
         // 2026-12-04 (kullanıcı: "Taşları daha kalın yapalım"): 0,32 → 0,42.
-        public float StoneHeight = 0.42f;
+        public float StoneHeight = 0.52f;
         public float CellGap = 0.025f;
         public float LayerGap = 0.005f;
 
@@ -58,7 +58,7 @@ namespace KatKat.Board3D
         [Header("Kamera")]
         // 2026-12-04 (kullanıcı: "Taşlarda 3d görünümü zayıf"): 55° → 48°; taşların yan yüzü ve yığın yüksekliği daha çok görünür.
         // 2026-12-04 (kullanıcı: "kamerayı biraz daha dik açıya alalım, biraz ama çok değil"): 48 → 54.
-        [Range(40f, 75f)] public float CameraElevation = 54f;
+        [Range(40f, 75f)] public float CameraElevation = 64f;
         /// <summary>Orthographic boyuta eklenen pay (dünya birimi).</summary>
         public float CameraPadding = 0.02f;
         /// <summary>
