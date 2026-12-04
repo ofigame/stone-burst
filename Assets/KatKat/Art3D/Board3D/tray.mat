@@ -34,6 +34,7 @@ Material:
     - _Metallic: 0.05
     - _RimGloss: 0.85
     - _RimLight: 0.55
+    - _ShadowAmount: 0.4
     - _TopY: 0.3
     m_Colors:
     - _Color: {r: 0.03, g: 0.31, b: 0.34, a: 1}

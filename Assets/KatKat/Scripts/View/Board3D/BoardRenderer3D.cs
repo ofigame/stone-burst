@@ -807,7 +807,10 @@ namespace KatKat.Board3D
         private void LayoutFloor(float innerW, float innerD)
         {
             var s = S;
-            if (s.FloorReflection <= 0f && !s.FlatFloor) { if (_floor != null) _floor.gameObject.SetActive(false); return; }
+            bool rs = s.ReflectionShadow > 0f;
+            // Tepsi gerçek gölgeyi hep alır; gücü tepsi gölgelendiricisinde azaltılır (KatKat/Board3DTray _ShadowAmount).
+            if (Tray != null) foreach (var r in Tray.GetComponentsInChildren<Renderer>()) r.receiveShadows = true;
+            if (s.FloorReflection <= 0f && !s.FlatFloor && !rs) { if (_floor != null) _floor.gameObject.SetActive(false); return; }
             if (_floor == null)
             {
                 var go = new GameObject("Floor");
@@ -817,18 +820,22 @@ namespace KatKat.Board3D
                 _floor = go.AddComponent<MeshRenderer>();
                 _floor.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 _floor.receiveShadows = false;
-                var sh = Resources.Load<Shader>("Shaders/KatKatBoardFloor");
-                _floor.sharedMaterial = new Material(sh != null ? sh : Shader.Find("Unlit/Color")) { name = "Floor", hideFlags = HideFlags.DontSave };
+                _floor.sharedMaterial = new Material(Shader.Find("Unlit/Color")) { name = "Floor", hideFlags = HideFlags.DontSave };
                 go.AddComponent<FloorReflection3D>();
             }
             _floor.gameObject.SetActive(true);
             var fr = _floor.GetComponent<FloorReflection3D>();
             fr.Source = BoardCamera;
             fr.CullingMask = 1 << s.StoneLayer;
-            fr.enabled = s.FloorReflection > 0f;
+            fr.enabled = s.FloorReflection > 0f || rs;
+            fr.Replacement = rs ? Resources.Load<Shader>("Shaders/KatKatReflMask") : null;
+            fr.FadeHeight = s.ReflectionShadowFade * transform.lossyScale.y; // tahta kökü dünyada ölçekli
+            fr.Scale = rs ? 0.35f : 0.5f;
             var m = _floor.sharedMaterial;
-            m.SetColor("_Color", s.FloorColor);
-            m.SetFloat("_ReflStrength", s.FloorReflection);
+            var want = Resources.Load<Shader>(rs ? "Shaders/KatKatBoardFloorShadow" : "Shaders/KatKatBoardFloor");
+            if (want != null && m.shader != want) m.shader = want;
+            m.SetColor("_Color", rs ? s.ReflectionShadowColor : s.FloorColor);
+            m.SetFloat("_ReflStrength", rs ? s.ReflectionShadow : s.FloorReflection);
             var t = _floor.transform;
             t.localPosition = new Vector3(0f, Tray.FloorY + 0.002f, 0f);
             // İç duvar eğrisine taşmasın (Fit'teki bükülme payı kadar içeride).

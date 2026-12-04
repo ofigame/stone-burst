@@ -18,6 +18,7 @@ Shader "KatKat/Board3DTray"
         _EdgeShade ("Duvar dibi koyuluğu", Range(0, 1)) = 0.42
         _EdgeWidth ("Duvar dibi genişliği", Float) = 0.9
         _FloorLight ("Zemin ışık geçişi", Range(0, 0.5)) = 0.2
+        _ShadowAmount ("Gerçek gölge payı", Range(0, 1)) = 0.4
     }
     SubShader
     {
@@ -28,7 +29,7 @@ Shader "KatKat/Board3DTray"
         #include "UnityPBSLighting.cginc"
 
         fixed4 _Color;
-        half _Glossiness, _Metallic, _RimLight, _RimGloss, _EdgeShade, _FloorLight;
+        half _Glossiness, _Metallic, _RimLight, _RimGloss, _EdgeShade, _FloorLight, _ShadowAmount;
         float4 _Inner;
         float _FloorY, _TopY, _EdgeWidth;
 
@@ -48,8 +49,11 @@ Shader "KatKat/Board3DTray"
             return LightingStandard(s, viewDir, gi);
         }
 
+        // 2026-12-04 (kullanıcı: "Bu yansıma kalsın gerçek gölgede az olarak düşsün tahtaya"): taşların gerçek gölgesi tepside yalnız
+        // _ShadowAmount kadar (taşlar birbirine tam gölge almaya devam eder; ışığın gölge gücü ortak).
         inline void LightingTray_GI (SurfaceOutputStandard s, UnityGIInput data, inout UnityGI gi)
         {
+            data.atten = lerp(1.0, data.atten, _ShadowAmount);
             LightingStandard_GI(s, data, gi);
         }
 

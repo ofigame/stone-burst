@@ -37,13 +37,13 @@ MonoBehaviour:
     y: 0.16
     width: 0.94
     height: 0.58
-  ShadowQuality: 0
+  ShadowQuality: 1
   ShadowBias: 0.02
-  ShadowNormalBias: 0.12
+  ShadowNormalBias: 0.04
   KeyLightIntensity: 1.2
   FillLightIntensity: 0.4
   KeyLightAngles: {x: 52, y: 135}
-  ShadowStrength: 0.55
+  ShadowStrength: 0.75
   AmbientSky: {r: 0.52, g: 0.55, b: 0.6, a: 1}
   AmbientEquator: {r: 0.4, g: 0.42, b: 0.46, a: 1}
   AmbientGround: {r: 0.22, g: 0.22, b: 0.25, a: 1}

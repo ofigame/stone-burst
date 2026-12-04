@@ -19,6 +19,11 @@ namespace KatKat.Board3D
         public int CullingMask;
         /// <summary>Doku çözünürlüğü (kaynak doku boyunun oranı; düşük = daha yumuşak).</summary>
         public float Scale = 0.5f;
+        /// <summary>Doluysa yansıma bu yerine koyma gölgelendiricisiyle çizilir (RenderType eşleşmesi): renk yerine zeminden yüksekliğe
+        /// göre sönen koyuluk maskesi (2026-12-04 yansıma biçimli gölge).</summary>
+        public Shader Replacement;
+        public float FadeHeight = 0.9f;
+        private static readonly int FloorYId = Shader.PropertyToID("_KatKatReflFloorY"), FadeId = Shader.PropertyToID("_KatKatReflFade");
 
         private Camera _cam;
         private RenderTexture _rt;
@@ -72,7 +77,13 @@ namespace KatKat.Board3D
                         if (r != null && r.enabled) { r.enabled = false; _off.Add(r); }
                 bool inv = GL.invertCulling;
                 GL.invertCulling = !inv;
-                _cam.Render();
+                if (Replacement != null)
+                {
+                    Shader.SetGlobalFloat(FloorYId, pos.y);
+                    Shader.SetGlobalFloat(FadeId, Mathf.Max(0.01f, FadeHeight));
+                    _cam.RenderWithShader(Replacement, "RenderType");
+                }
+                else _cam.Render();
                 GL.invertCulling = inv;
             }
             finally

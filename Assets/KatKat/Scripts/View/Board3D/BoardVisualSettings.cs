@@ -78,9 +78,9 @@ namespace KatKat.Board3D
         [Header("Işık")]
         // 2026-12-04 (kullanıcı: "gölgeler hatalı"): gölge haritası çok yüksek çözünürlük, gölge mesafesi tahtaya sıkı (BoardRenderer3D),
         // küçük sapma (bias): gölge taşın dibinden başlar, kopuk bulanık leke olmaz.
-        public UnityEngine.Rendering.LightShadowResolution ShadowQuality = UnityEngine.Rendering.LightShadowResolution.Low; // 2026-12-04 kullanıcı: "Gölgelerin uç kısımlarını yumuşatalım" (düşük çözünürlük = geniş yumuşak kenar)
+        public UnityEngine.Rendering.LightShadowResolution ShadowQuality = UnityEngine.Rendering.LightShadowResolution.Medium; // 2026-12-04 kullanıcı: "Gölgelerin uç kısımlarını yumuşatalım" sonra "yüksekteki taşın gölgesi altındaki taşa da düşsün" (orta: yumuşak ama taş üstünde görünür)
         public float ShadowBias = 0.02f;
-        public float ShadowNormalBias = 0.12f;
+        public float ShadowNormalBias = 0.04f;
         // 2026-12-04 (kullanıcı: "taşlar çok sönük görünüyor. derinlik daha iyi hissedilmeli"): daha güçlü ve daha yatık ana ışık
         // (uzun gölge çukurlara düşer), güçlü gölge. 2026-12-04 ikinci tur: Gamma renk uzayında ortam + ana ışık toplamı açık renkleri beyaza
         // patlatıyordu (pastel, sönük); ortam kısıldı, ana ışık güçlü: doygun renk, keskin parlama (kullanıcı görseli).
@@ -89,7 +89,7 @@ namespace KatKat.Board3D
         // ışığı güçlü, gölge ve derinlik tonu hafif, metaliklik düşük (metalik yüzey yayınık ışığı yarıya indiriyordu).
         public float FillLightIntensity = 0.4f;
         public Vector2 KeyLightAngles = new Vector2(52f, 135f); // 2026-12-04 kullanıcı: "Taşların gölgesi öne düşsün" — ışık sol arkadan, gölge sağ öne; tam karşıdan değil ki taş üstü kameraya ayna gibi parlamasın
-        [Range(0f, 1f)] public float ShadowStrength = 0.55f;
+        [Range(0f, 1f)] public float ShadowStrength = 0.75f;
         public Color AmbientSky = new Color(0.52f, 0.55f, 0.60f);
         public Color AmbientEquator = new Color(0.40f, 0.42f, 0.46f);
         public Color AmbientGround = new Color(0.22f, 0.22f, 0.25f);
@@ -116,6 +116,12 @@ namespace KatKat.Board3D
         public bool FlatFloor = false;
         public Color FloorColor = new Color(0.16f, 0.42f, 0.45f, 1f);
         [Range(0f, 1f)] public float FloorReflection = 0f;
+        /// <summary>2026-12-04 (kullanıcı: "Gölge su yansıması gibi olsun ama taş renginde değil gölge renginde olsun ... tahtaya düşen
+        /// gölge"): zemine taşların aynalı yansıması biçiminde, gölge renginde bulanık leke (0 kapalı; açıkken tepsi gerçek gölge almaz).</summary>
+        [Range(0f, 1f)] public float ReflectionShadow = 0.75f;
+        public Color ReflectionShadowColor = new Color(0.0f, 0.10f, 0.12f, 1f);
+        /// <summary>Yansıma gölgesinin zeminden sönene dek boyu (dünya birimi; taş katı 0,4 kadar).</summary>
+        public float ReflectionShadowFade = 1.6f;
         public int DepthShadeLayers = 4;
 
         [Header("Malzeme")]
@@ -193,6 +199,7 @@ namespace KatKat.Board3D
                 h = h * 31 + FlatFloor.GetHashCode();
                 h = h * 31 + FloorColor.GetHashCode();
                 h = h * 31 + FloorReflection.GetHashCode();
+                h = h * 31 + (ReflectionShadow, ReflectionShadowColor, ReflectionShadowFade).GetHashCode();
                 h = h * 31 + DepthShadeLayers;
                 h = h * 31 + StoneEmission.GetHashCode();
                 h = h * 31 + (SlotSize, SlotCorner, SlotBevel, SlotHeight, SlotColor, SlotDimColor).GetHashCode();
