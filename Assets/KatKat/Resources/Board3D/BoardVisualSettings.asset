@@ -18,8 +18,8 @@ MonoBehaviour:
   CellGap: 0.025
   LayerGap: 0.005
   BoardFloorOffset: 0
-  TrayPadding: 1.05
-  TrayRimWidth: 0.42
+  TrayPadding: 1.03
+  TrayRimWidth: 0.16
   TrayRimHeight: 0.12
   TrayBaseHeight: 0.34
   TrayShade: 0.74

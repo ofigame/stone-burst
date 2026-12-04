@@ -21,9 +21,9 @@ namespace KatKat.Board3D
         public float BoardFloorOffset = 0f;
         /// <summary>Taşların dış kenarı ile tepsi iç duvarı arası.</summary>
         // 2026-12-04 (kullanıcı: "tepsinin köşelerine tam yanaşmasın en az 1 hücre boşluk olsun"): bir hücre adımından biraz fazla.
-        public float TrayPadding = 1.05f;
+        public float TrayPadding = 1.03f;
         /// <summary>Tepsi kenarının (dudak) dünya genişliği; tepsi modeli bu kenarı verecek ölçekte büyütülür, iç taban esner.</summary>
-        public float TrayRimWidth = 0.42f;
+        public float TrayRimWidth = 0.16f;
         /// <summary>
         /// 2026-12-04 (kullanıcı: "tepsinin derinliğini azaltalım kenarlar çok yüksek. Çok az yüksekliği olsun"): kenar dudağının iç
         /// tabandan yüksekliği ve tabanın tepsi altından yüksekliği (dünya). Model bu yüksekliklere parça parça indirilir.
@@ -56,6 +56,12 @@ namespace KatKat.Board3D
         [Range(40f, 75f)] public float CameraElevation = 48f;
         /// <summary>Orthographic boyuta eklenen pay (dünya birimi).</summary>
         public float CameraPadding = 0.02f;
+        /// <summary>
+        /// 2026-12-04 (kullanıcı: "tepside bir eğim olmadığı için dik açıdan tepeden bakılan tepsiye yan açıdan eğimli bakılan taşlar var gibi
+        /// duruyor" → "Dene"): perspektifli kamera; uzak kenar daralır, tepsinin eğimi okunur. Kapalıysa dik izdüşüm.
+        /// </summary>
+        public bool Perspective = true;
+        [Range(12f, 60f)] public float FieldOfView = 30f;
         /// <summary>Ekranın tahtaya ayrılan normalize alanı (x, y alttan, genişlik, yükseklik): üst görev paneli ve alt güçlendirici paneli dışında.</summary>
         public Rect BoardViewport = new Rect(0.03f, 0.16f, 0.94f, 0.58f);
 
@@ -122,6 +128,8 @@ namespace KatKat.Board3D
             {
                 int h = CameraElevation.GetHashCode();
                 h = h * 31 + CameraPadding.GetHashCode();
+                h = h * 31 + Perspective.GetHashCode();
+                h = h * 31 + FieldOfView.GetHashCode();
                 h = h * 31 + BoardViewport.GetHashCode();
                 h = h * 31 + KeyLightIntensity.GetHashCode();
                 h = h * 31 + FillLightIntensity.GetHashCode();

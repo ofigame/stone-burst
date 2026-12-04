@@ -286,6 +286,15 @@ namespace KatKat.Board3D
             const float distance = 12f;
             var bounds = WorldBounds();
             var target = bounds.center;
+            var vpP = ViewportOverride ?? s.BoardViewport;
+            if (s.Perspective)
+            {
+                FitPerspective(cam, bounds, el, vpP, s);
+                ApplyLights();
+                _viewHash = s.ViewHash();
+                return;
+            }
+            cam.ResetProjectionMatrix();
             cam.transform.position = target + new Vector3(0f, Mathf.Sin(el) * distance, -Mathf.Cos(el) * distance);
             cam.transform.rotation = Quaternion.LookRotation(target - cam.transform.position, Vector3.up);
             cam.orthographic = true;
@@ -312,6 +321,56 @@ namespace KatKat.Board3D
             QualitySettings.shadowDistance = distance + bounds.size.magnitude * 0.75f;
             ApplyLights();
             _viewHash = s.ViewHash();
+        }
+
+        /// <summary>
+        /// Perspektifli sığdırma: kamera hedefe yükselme açısıyla bakar; uzaklık, sınır köşelerinin ekran (NDC) kapsamı görünür alana
+        /// sığana dek ikili aramayla bulunur. Tahta merkezi, izdüşüm matrisi kaydırılarak (kamera döndürülmeden) alanın ortasına alınır.
+        /// </summary>
+        private void FitPerspective(Camera cam, Bounds bounds, float el, Rect vp, BoardVisualSettings s)
+        {
+            cam.ResetProjectionMatrix();
+            cam.orthographic = false;
+            cam.fieldOfView = s.FieldOfView;
+            cam.nearClipPlane = 0.3f;
+            cam.farClipPlane = 200f;
+            var target = bounds.center;
+            var dir = new Vector3(0f, Mathf.Sin(el), -Mathf.Cos(el));
+            float tanV = Mathf.Tan(s.FieldOfView * 0.5f * Mathf.Deg2Rad), aspect = cam.aspect;
+            var corners = new Vector3[8];
+            for (int i = 0; i < 8; i++) corners[i] = bounds.center + Vector3.Scale(bounds.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+            float minX = 0, maxX = 0, minY = 0, maxY = 0;
+            void Measure(float d)
+            {
+                cam.transform.position = target + dir * d;
+                cam.transform.rotation = Quaternion.LookRotation(-dir, Vector3.up);
+                minX = minY = float.MaxValue; maxX = maxY = float.MinValue;
+                foreach (var c in corners)
+                {
+                    var v = cam.transform.InverseTransformPoint(c);
+                    float z = Mathf.Max(0.01f, v.z);
+                    float x = v.x / (z * tanV * aspect), y = v.y / (z * tanV);
+                    minX = Mathf.Min(minX, x); maxX = Mathf.Max(maxX, x); minY = Mathf.Min(minY, y); maxY = Mathf.Max(maxY, y);
+                }
+            }
+            // Görünür alan (NDC kapsamı 2 × oran), çok ince kenar payıyla.
+            float padW = 2f * vp.width * 0.996f, padH = 2f * vp.height * 0.996f;
+            float lo = 1f, hi = 400f;
+            for (int it = 0; it < 40; it++)
+            {
+                float mid = (lo + hi) * 0.5f;
+                Measure(mid);
+                if (maxX - minX <= padW && maxY - minY <= padH) hi = mid; else lo = mid;
+            }
+            Measure(hi);
+            // İzdüşüm kaydırma: kapsam merkezi → görünür alan merkezi.
+            float cx = (minX + maxX) * 0.5f, cy = (minY + maxY) * 0.5f;
+            float wantX = vp.center.x * 2f - 1f, wantY = vp.center.y * 2f - 1f;
+            var p = cam.projectionMatrix;
+            p.m02 += cx - wantX;
+            p.m12 += cy - wantY;
+            cam.projectionMatrix = p;
+            QualitySettings.shadowDistance = hi + bounds.size.magnitude * 0.75f;
         }
 
         /// <summary>Tepsi + en yüksek yığın yüksekliğine kadar taşların dünya sınırı.</summary>

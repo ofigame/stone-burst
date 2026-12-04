@@ -187,7 +187,8 @@ namespace KatKat.EditorTools
         /// <summary>Smart mesh taş malzemeleri: gövde ve simge, dokusuz renk; kendi renginde hafif ışıma.</summary>
         private static Material[] SmartStoneMaterials(string n, KatKat.Board3D.BoardVisualSettings s)
         {
-            var (body, symbol) = Board3DSmart.Colors(n);
+            // 2026-12-04 (kullanıcı: "Oyma simgelerin iç renkleri ile taşın rengi aynı olacak"): oyuk gövdeyle aynı renk.
+            var (body, _) = Board3DSmart.Colors(n);
             Material Make(string name, Color col)
             {
                 var m = new Material(Shader.Find("Standard")) { name = name, enableInstancing = true };
@@ -199,7 +200,7 @@ namespace KatKat.EditorTools
                 m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
                 return SaveAsset(m, ArtOut + name + ".mat");
             }
-            return new[] { Make("stone_" + n, body), Make("stone_" + n + "_simge", symbol) };
+            return new[] { Make("stone_" + n, body), Make("stone_" + n + "_simge", body) };
         }
 
         private static Material StoneMaterial(string n, KatKat.Board3D.BoardVisualSettings s)
