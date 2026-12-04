@@ -37,7 +37,7 @@ MonoBehaviour:
     y: 0.16
     width: 0.94
     height: 0.58
-  ShadowQuality: 3
+  ShadowQuality: 0
   ShadowBias: 0.02
   ShadowNormalBias: 0.12
   KeyLightIntensity: 1.2

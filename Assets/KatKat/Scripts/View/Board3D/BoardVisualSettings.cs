@@ -78,7 +78,7 @@ namespace KatKat.Board3D
         [Header("Işık")]
         // 2026-12-04 (kullanıcı: "gölgeler hatalı"): gölge haritası çok yüksek çözünürlük, gölge mesafesi tahtaya sıkı (BoardRenderer3D),
         // küçük sapma (bias): gölge taşın dibinden başlar, kopuk bulanık leke olmaz.
-        public UnityEngine.Rendering.LightShadowResolution ShadowQuality = UnityEngine.Rendering.LightShadowResolution.VeryHigh;
+        public UnityEngine.Rendering.LightShadowResolution ShadowQuality = UnityEngine.Rendering.LightShadowResolution.Low; // 2026-12-04 kullanıcı: "Gölgelerin uç kısımlarını yumuşatalım" (düşük çözünürlük = geniş yumuşak kenar)
         public float ShadowBias = 0.02f;
         public float ShadowNormalBias = 0.12f;
         // 2026-12-04 (kullanıcı: "taşlar çok sönük görünüyor. derinlik daha iyi hissedilmeli"): daha güçlü ve daha yatık ana ışık
