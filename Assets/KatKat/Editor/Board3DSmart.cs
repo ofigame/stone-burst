@@ -90,6 +90,43 @@ namespace KatKat.EditorTools
         /// pahın iç çizgisinde ince parlak hat, dış kenarda kendi renginin açık tonunda ışıltı; parlaklık sol üst ve sağ alt köşelerde
         /// yoğun. Yan yüzler dış kenar tonunu alır (açık, kendi renginde): alttaki taşların rengi okunur.
         /// </summary>
+        /// <summary>Açıkken simgeler 3D oyulur (eski yol); kapalıyken üst yüz 2B taş PNG'sini taşır.</summary>
+        public const bool EngraveSymbols = false;
+
+        /// <summary>
+        /// Oyunun 2B taş atlasından (Resources/PremiumV6/stones.png, 4 × 2 hücre, 512 piksel) taşın yüz görselini kırpar: saydam olmayan
+        /// alanın sınır kutusu, kare <paramref name="size"/> boyuna; saydam köşeler gövde rengiyle doldurulur.
+        /// </summary>
+        public static Texture2D FaceTexture(string n, int size = 512)
+        {
+            var atlas = new Texture2D(2, 2);
+            atlas.LoadImage(System.IO.File.ReadAllBytes("Assets/KatKat/Resources/PremiumV6/stones.png"));
+            // Görsel satırı üstten: 0 = inci, mor; 1 = kırmızı, turkuaz, (yeşil), mavi.
+            int col, row;
+            switch (n) { case "inci": col = 0; row = 0; break; case "mor": col = 1; row = 0; break; case "kirmizi": col = 0; row = 1; break; case "turkuaz": col = 1; row = 1; break; default: col = 3; row = 1; break; }
+            int cell = atlas.width / 4, x0 = col * cell, y0 = atlas.height - (row + 1) * cell; // Unity dokusu alttan
+            int minX = cell, minY = cell, maxX = 0, maxY = 0;
+            for (int y = 0; y < cell; y++)
+            for (int x = 0; x < cell; x++)
+                if (atlas.GetPixel(x0 + x, y0 + y).a > 0.5f) { minX = Mathf.Min(minX, x); maxX = Mathf.Max(maxX, x); minY = Mathf.Min(minY, y); maxY = Mathf.Max(maxY, y); }
+            var (body, _) = Colors(n);
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, true) { name = "stone_" + n + "_yuz" };
+            var px = new Color[size * size];
+            float w = maxX - minX + 1, h = maxY - minY + 1;
+            for (int j = 0; j < size; j++)
+            for (int i = 0; i < size; i++)
+            {
+                float u = (x0 + minX + (i + 0.5f) / size * w) / atlas.width, v = (y0 + minY + (j + 0.5f) / size * h) / atlas.height;
+                var c = atlas.GetPixelBilinear(u, v);
+                var o = Color.Lerp(body, c, c.a); o.a = 1f;
+                px[j * size + i] = o;
+            }
+            tex.SetPixels(px);
+            tex.Apply(true);
+            Object.DestroyImmediate(atlas);
+            return tex;
+        }
+
         public static Texture2D CrystalTexture(string n, int size = 256)
         {
             var (body, _) = Colors(n);
@@ -158,7 +195,9 @@ namespace KatKat.EditorTools
             float rc = Mathf.Clamp((Mathf.Sqrt(2f) * 0.5f - diag) / (Mathf.Sqrt(2f) - 1f), 0.04f, 0.2f);
             const float flat = 0.014f;                     // düz kenarların küçük pahı (alt kenar ve gömülü taşın üstü)
             float topH = crown ? Mathf.Min(rc, 0.14f) : flat, topV = crown ? 0.1f : flat;
-            var regions = crown ? Symbol(n) : new List<Region>();
+            // 2026-12-04 (kullanıcı: "Orijinal png olan taşlarımızı bu 3d taşların üst kısmına maskeleyemez misin" → "Dene"): simge ve
+            // oyuğu PNG çiziyor; 3D oyma kapalı (açılırsa simge iki kez görünür).
+            var regions = crown && EngraveSymbols ? Symbol(n) : new List<Region>();
             var mb = new MeshBuild();
             CapLog = log;
             RoundedBox(mb, height, rc, flat, flat, topH, topV, regions);
@@ -171,6 +210,18 @@ namespace KatKat.EditorTools
             m.normals = mb.N.Select(x => new Vector3(x.x, x.y * height, x.z).normalized).ToArray();
             // Kristal doku için üstten düzlemsel UV (yan yüzler kenar tonunu alır).
             m.uv = mb.V.Select(x => new Vector2(x.x + 0.5f, x.z + 0.5f)).ToArray();
+            if (!EngraveSymbols)
+            {
+                // Alt ağ 0: üst yüz ve pahın üst kısmı (2B taş PNG'si); alt ağ 1: yan yüzler (taşın düz canlı rengi).
+                var top = new List<int>(); var side = new List<int>();
+                for (int i = 0; i < mb.T.Count; i += 3)
+                {
+                    var fn = Vector3.Cross(mb.V[mb.T[i + 1]] - mb.V[mb.T[i]], mb.V[mb.T[i + 2]] - mb.V[mb.T[i]]).normalized;
+                    (fn.y > 0.45f ? top : side).AddRange(new[] { mb.T[i], mb.T[i + 1], mb.T[i + 2] });
+                }
+                mb.T.Clear(); mb.T.AddRange(top);
+                mb.S.Clear(); mb.S.AddRange(side);
+            }
             m.subMeshCount = 2;
             m.SetTriangles(mb.T, 0);
             m.SetTriangles(mb.S, 1);

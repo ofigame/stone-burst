@@ -190,8 +190,8 @@ namespace KatKat.EditorTools
             // 2026-12-04 (kullanıcı: "Oyma simgelerin iç renkleri ile taşın rengi aynı olacak"): oyuk gövdeyle aynı renk.
             // 2026-12-04 (kullanıcı: "üst yüzeyine kristal taş görünümü"): renk dokuda (Board3DSmart.CrystalTexture), malzeme rengi beyaz;
             // ışıma haritası aynı doku. Oyuk da aynı dokuyu alır (iç rengi gövdeyle aynı).
-            string texPath = ArtOut + "stone_" + n + "_kristal.png";
-            File.WriteAllBytes(texPath, Board3DSmart.CrystalTexture(n).EncodeToPNG());
+            string texPath = ArtOut + "stone_" + n + "_yuz.png";
+            File.WriteAllBytes(texPath, Board3DSmart.FaceTexture(n).EncodeToPNG());
             AssetDatabase.ImportAsset(texPath, ImportAssetOptions.ForceUpdate);
             if (AssetImporter.GetAtPath(texPath) is TextureImporter ti)
             {
@@ -203,20 +203,29 @@ namespace KatKat.EditorTools
                 ti.SaveAndReimport();
             }
             var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
-            Material Make(string name)
-            {
-                var m = new Material(Shader.Find("Standard")) { name = name, enableInstancing = true };
-                m.color = Color.white;
-                m.SetTexture("_MainTex", tex);
-                m.SetFloat("_Glossiness", s.StoneSmoothness);
-                m.SetFloat("_Metallic", s.StoneMetallic);
-                m.EnableKeyword("_EMISSION");
-                m.SetTexture("_EmissionMap", tex);
-                m.SetColor("_EmissionColor", Color.white * s.StoneEmission);
-                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
-                return SaveAsset(m, ArtOut + name + ".mat");
-            }
-            return new[] { Make("stone_" + n), Make("stone_" + n + "_simge") };
+            // Üst yüz: 2B taş PNG'si büyük ölçüde ışıktan bağımsız (az yayınık + güçlü ışıma = PNG'nin kendi rengi; parlama ve yansıma
+            // kapalı, PNG kendi parıltısını taşır). Işık yalnız hafif hacim verir.
+            var top = new Material(Shader.Find("Standard")) { name = "stone_" + n, enableInstancing = true };
+            top.color = new Color(0.22f, 0.22f, 0.22f, 1f);
+            top.SetTexture("_MainTex", tex);
+            top.SetFloat("_Glossiness", 0.5f);
+            top.SetFloat("_Metallic", 0f);
+            top.EnableKeyword("_SPECULARHIGHLIGHTS_OFF"); top.SetFloat("_SpecularHighlights", 0f);
+            top.EnableKeyword("_GLOSSYREFLECTIONS_OFF"); top.SetFloat("_GlossyReflections", 0f);
+            top.EnableKeyword("_EMISSION");
+            top.SetTexture("_EmissionMap", tex);
+            top.SetColor("_EmissionColor", new Color(0.72f, 0.72f, 0.72f, 1f));
+            top.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            // Yanlar: taşın canlı düz rengi (açık tona çekilmez), kendi renginde ışıma; alttaki katmanlar okunur.
+            var (body, _) = Board3DSmart.Colors(n);
+            var side = new Material(Shader.Find("Standard")) { name = "stone_" + n + "_simge", enableInstancing = true };
+            side.color = body;
+            side.SetFloat("_Glossiness", s.StoneSmoothness);
+            side.SetFloat("_Metallic", s.StoneMetallic);
+            side.EnableKeyword("_EMISSION");
+            side.SetColor("_EmissionColor", body * 0.3f);
+            side.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            return new[] { SaveAsset(top, ArtOut + top.name + ".mat"), SaveAsset(side, ArtOut + side.name + ".mat") };
         }
 
         private static Material StoneMaterial(string n, KatKat.Board3D.BoardVisualSettings s)

@@ -36,7 +36,18 @@ namespace KatKat.Board3D
                 _renderer = _visual.GetComponent<MeshRenderer>();
                 var mats = _renderer.sharedMaterials;
                 _base = new UnityEngine.Color[mats.Length];
-                for (int i = 0; i < mats.Length; i++) _base[i] = mats[i] != null ? mats[i].color : UnityEngine.Color.white;
+                _emit = new UnityEngine.Color[mats.Length];
+                _gloss = new float[mats.Length];
+                _metal = new float[mats.Length];
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    var m = mats[i];
+                    _base[i] = m != null ? m.color : UnityEngine.Color.white;
+                    // 2026-12-04: ışıma, pürüzsüzlük ve metaliklik malzemenin kendisinden (üst yüz PNG'si ile yan yüz farklı).
+                    _emit[i] = m != null && m.IsKeywordEnabled("_EMISSION") ? m.GetColor(EmissionId) : UnityEngine.Color.black;
+                    _gloss[i] = m != null && m.HasProperty(GlossId) ? m.GetFloat(GlossId) : s.StoneSmoothness;
+                    _metal[i] = m != null && m.HasProperty(MetalId) ? m.GetFloat(MetalId) : s.StoneMetallic;
+                }
             }
             if (_mpb == null) _mpb = new MaterialPropertyBlock();
             // Malzeme başına (gövde, simge): taban rengi × derinlik tonu. Dokulu eski taşlarda taban rengi beyaz (doku renk verir);
@@ -46,15 +57,16 @@ namespace KatKat.Board3D
                 var c = _base[i];
                 _mpb.Clear();
                 _mpb.SetColor(ColorId, new UnityEngine.Color(c.r * v, c.g * v, c.b * v, 1f));
-                float e = s.StoneEmission * v;
-                _mpb.SetColor(EmissionId, new UnityEngine.Color(c.r * e, c.g * e, c.b * e, 1f));
-                _mpb.SetFloat(GlossId, s.StoneSmoothness);
-                _mpb.SetFloat(MetalId, s.StoneMetallic);
+                var e = _emit[i];
+                _mpb.SetColor(EmissionId, new UnityEngine.Color(e.r * v, e.g * v, e.b * v, 1f));
+                _mpb.SetFloat(GlossId, _gloss[i]);
+                _mpb.SetFloat(MetalId, _metal[i]);
                 _renderer.SetPropertyBlock(_mpb, i);
             }
         }
 
-        private UnityEngine.Color[] _base;
+        private UnityEngine.Color[] _base, _emit;
+        private float[] _gloss, _metal;
 
         public void Place(int row, int column, int layer, LayerColor color)
         {

@@ -13,6 +13,8 @@ Material:
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
   - _EMISSION
+  - _GLOSSYREFLECTIONS_OFF
+  - _SPECULARHIGHLIGHTS_OFF
   m_InvalidKeywords: []
   m_LightmapFlags: 0
   m_EnableInstancingVariants: 1
@@ -41,11 +43,11 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _EmissionMap:
-        m_Texture: {fileID: 2800000, guid: 89596b08760b0cc4b88c87ee08c90191, type: 3}
+        m_Texture: {fileID: 2800000, guid: 4f3d56b75c038ed45affc7b53477b367, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MainTex:
-        m_Texture: {fileID: 2800000, guid: 89596b08760b0cc4b88c87ee08c90191, type: 3}
+        m_Texture: {fileID: 2800000, guid: 4f3d56b75c038ed45affc7b53477b367, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MetallicGlossMap:
@@ -67,19 +69,19 @@ Material:
     - _DetailNormalMapScale: 1
     - _DstBlend: 0
     - _GlossMapScale: 1
-    - _Glossiness: 0.86
-    - _GlossyReflections: 1
-    - _Metallic: 0.45
+    - _Glossiness: 0.5
+    - _GlossyReflections: 0
+    - _Metallic: 0
     - _Mode: 0
     - _OcclusionStrength: 1
     - _Parallax: 0.02
     - _SmoothnessTextureChannel: 0
-    - _SpecularHighlights: 1
+    - _SpecularHighlights: 0
     - _SrcBlend: 1
     - _UVSec: 0
     - _ZWrite: 1
     m_Colors:
-    - _Color: {r: 1, g: 1, b: 1, a: 1}
-    - _EmissionColor: {r: 0.18, g: 0.18, b: 0.18, a: 0.18}
+    - _Color: {r: 0.22, g: 0.22, b: 0.22, a: 1}
+    - _EmissionColor: {r: 0.72, g: 0.72, b: 0.72, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
