@@ -318,33 +318,6 @@ namespace KatKat.Board3D
             set => _bottomBorder = Mathf.Max(0f, value);
         }
 
-        // 2026-12-05 (kullanıcı: "kolon sayısı az diye tahta yüksekliği küçülmesin ... yukarıda boşluk oluşturmasın"): genişlik sınırlı
-        // ekranda kuyu üstte boş giriş payıyla (ızgarasız) sabit kutuyu doldurur; kutu her bölümde aynı boyda kalır.
-        private float _topExtra;
-
-        /// <summary>Kuyunun ızgara üstündeki ek boş payı (ızgara yerel birimi; yalnız TopDown). Çizilir ve sığdırmaya girer.</summary>
-        public float TopExtra
-        {
-            get => _topExtra;
-            set
-            {
-                float v = Mathf.Max(0f, value);
-                if (Mathf.Abs(v - _topExtra) < 1e-4f) return;
-                _topExtra = v;
-                LayoutWell();
-            }
-        }
-
-        /// <summary>Ek üst pay olmadan sığdırma en/boy oranı.</summary>
-        public float FitAspectBase
-        {
-            get
-            {
-                var s = S;
-                return (_cols * s.CellSizeX - s.CellGap + FitPadTopDown * s.CellSizeX) / Mathf.Max(0.01f, FitDepth + _bottomBorder);
-            }
-        }
-
         private void LayoutBorder() { }
 
         /// <summary>Kuyunun üst ya da alt kenarının ortası → kamera görüş alanı (0–1).</summary>
@@ -352,7 +325,7 @@ namespace KatKat.Board3D
         {
             var s = S;
             float gridHalf = 0.5f * (_rows * s.CellSizeZ - s.CellGap);
-            var w = GridRoot.TransformPoint(new Vector3(0f, 0f, top ? gridHalf + WellPad + _topExtra : -(gridHalf + WellPad)));
+            var w = GridRoot.TransformPoint(new Vector3(0f, 0f, (top ? 1f : -1f) * (gridHalf + WellPad)));
             var v = BoardCamera.WorldToViewportPoint(w);
             return new Vector2(v.x, v.y);
         }
@@ -394,8 +367,8 @@ namespace KatKat.Board3D
             }
             _well.transform.SetParent(GridRoot, false);
             _well.gameObject.SetActive(true);
-            float w = _cols * s.CellSizeX - s.CellGap + 2f * WellPad, d = _rows * s.CellSizeZ - s.CellGap + 2f * WellPad + _topExtra;
-            _well.transform.localPosition = new Vector3(0f, -0.0015f, 0.5f * _topExtra);
+            float w = _cols * s.CellSizeX - s.CellGap + 2f * WellPad, d = _rows * s.CellSizeZ - s.CellGap + 2f * WellPad;
+            _well.transform.localPosition = new Vector3(0f, -0.0015f, 0f);
             _well.transform.localRotation = Quaternion.identity;
             _well.transform.localScale = new Vector3(w, 1f, d);
             int tw = Mathf.RoundToInt(w / s.CellSizeX * px), th = Mathf.RoundToInt(d / s.CellSizeZ * px);
@@ -531,7 +504,7 @@ namespace KatKat.Board3D
             {
                 var s = S;
                 float p = TopDown ? FitPadTopDown : 1f;
-                return (_cols * s.CellSizeX - s.CellGap + p * s.CellSizeX) / Mathf.Max(0.01f, _rows * s.CellSizeZ - s.CellGap + p * s.CellSizeZ + (TopDown ? _bottomBorder + _topExtra : 0f));
+                return (_cols * s.CellSizeX - s.CellGap + p * s.CellSizeX) / Mathf.Max(0.01f, _rows * s.CellSizeZ - s.CellGap + p * s.CellSizeZ + (TopDown ? _bottomBorder : 0f));
             }
         }
 
@@ -649,11 +622,11 @@ namespace KatKat.Board3D
                 // Tepsi yok: taş alanı (yarım hücre pay; gölge ve uçan taşlar için).
                 // Blok indirme (dik kamera): yalnız kuyu çerçevesi kadar pay (ekranı kenarlara kadar doldurur).
                 float px = TopDown ? FitPadTopDown * s.CellSizeX : s.CellSizeX, pz = TopDown ? FitPadTopDown * s.CellSizeZ : s.CellSizeZ;
-                float bb = TopDown ? _bottomBorder : 0f, te = TopDown ? _topExtra : 0f;
-                float w = _cols * s.CellSizeX - s.CellGap + px, d = _rows * s.CellSizeZ - s.CellGap + pz + bb + te;
+                float bb = TopDown ? _bottomBorder : 0f;
+                float w = _cols * s.CellSizeX - s.CellGap + px, d = _rows * s.CellSizeZ - s.CellGap + pz + bb;
                 var c0 = GridRoot.position;
                 var sc = transform.lossyScale;
-                b = new Bounds(new Vector3(c0.x, c0.y, c0.z + 0.5f * (te - bb) * sc.z), new Vector3(w * sc.x, 0.001f, d * sc.z));
+                b = new Bounds(new Vector3(c0.x, c0.y, c0.z - 0.5f * bb * sc.z), new Vector3(w * sc.x, 0.001f, d * sc.z));
             }
             // Tepsi zemin gölgesi sığdırmaya girmez (tepsi ekran kenarına kadar büyür; gölge kenarda kırpılabilir).
             int max = 0;

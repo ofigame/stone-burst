@@ -237,10 +237,8 @@ namespace KatKat.Board3D
                 _renderer.BottomBorder = 0f;
                 float pxPerRef = KatKat.UI.HudView.WorldPerRef * _mainCam.pixelHeight / Mathf.Max(1e-4f, 2f * _mainCam.orthographicSize);
                 my = Mathf.Clamp(KatKat.UI.HudView.DropBottomReserve * pxPerRef / h, 0f, 0.5f);
-                // 2026-12-05 (kullanıcı: "kolon sayısı az diye tahta yüksekliği küçülmesin ... yukarıda boşluk oluşturmasın"): genişlik
-                // sınırlıysa artan yükseklik kuyunun üstüne boş giriş payı olur (kutu tam dolar, görev şeridi ve kapsül yerinde kalır).
-                float vh = 1f - my, need = (1f - 2f * mx) * w / Mathf.Max(0.05f, _renderer.FitAspectBase) / h;
-                _renderer.TopExtra = need < vh ? _renderer.FitDepth * (vh / need - 1f) : 0f;
+                float vh = 1f - my - top, need = (1f - 2f * mx) * w / Mathf.Max(0.05f, _renderer.FitAspect) / h;
+                if (need < vh) top = 1f - my - need;
             }
             _renderer.ViewportOverride = new Rect(mx, my, 1f - 2f * mx, 1f - my - top);
             _renderer.FitCamera();
