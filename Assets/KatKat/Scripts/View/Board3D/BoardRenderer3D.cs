@@ -110,6 +110,7 @@ namespace KatKat.Board3D
             LayoutFloor(innerW, innerD);
             LayoutGround(innerW, innerD);
             LayoutWell();
+            LayoutBorder();
             for (int r = 0; r < _rows; r++)
             for (int c = 0; c < _cols; c++)
             {
@@ -303,6 +304,66 @@ namespace KatKat.Board3D
         private MeshRenderer _well;
         private Texture2D _wellTex;
 
+        // 2026-12-04 (kullanıcı: "tahtanın en altını kalın border yapalım taşlar biraz yukarı çıksın. çok alt dibe inmiş"): kuyunun
+        // altında ekranın dibine kadar kalın kenar; kalınlığı Bridge ekran oranından verir (ızgara üstte güç bandına dayanır).
+        private float _bottomBorder;
+        private MeshRenderer _border;
+        private Texture2D _borderTex;
+
+        /// <summary>Alt kalın kenar kalınlığı (ızgara yerel birimi; yalnız TopDown). Sığdırma kapsamına alttan eklenir.</summary>
+        public float BottomBorder
+        {
+            get => _bottomBorder;
+            set { _bottomBorder = Mathf.Max(0f, value); LayoutBorder(); }
+        }
+
+        private void LayoutBorder()
+        {
+            if (!TopDown || _rows <= 0 || _bottomBorder <= 0f || GridRoot == null) { if (_border != null) _border.gameObject.SetActive(false); return; }
+            var s = S;
+            const float pad = 0.14f;
+            if (_border == null)
+            {
+                var sh = Resources.Load<Shader>("Shaders/KatKatBoard3D");
+                if (sh == null) return;
+                var go = new GameObject("WellBorder");
+                go.layer = FloorLayer;
+                go.AddComponent<MeshFilter>().sharedMesh = QuadMesh();
+                _border = go.AddComponent<MeshRenderer>();
+                _border.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                _border.receiveShadows = false;
+                var mat = new Material(sh) { name = "WellBorder", hideFlags = HideFlags.DontSave };
+                mat.SetFloat("_ZTest", (float)UnityEngine.Rendering.CompareFunction.LessEqual);
+                mat.renderQueue = 2481;
+                _border.sharedMaterial = mat;
+                const int tw = 8, th = 64;
+                _borderTex = new Texture2D(tw, th, TextureFormat.RGBA32, false) { name = "WellBorder", hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp };
+                var px = new Color32[tw * th];
+                for (int y = 0; y < th; y++)
+                {
+                    // y = th-1 üst (ızgaraya bakan kenar): açık ışık çizgisi, altında koyu gövde aşağı doğru hafif koyulaşır.
+                    float u = y / (float)(th - 1);
+                    Color c; float a;
+                    if (u > 0.955f) { c = new Color(0.93f, 0.98f, 0.97f); a = 0.95f; }
+                    else if (u > 0.92f) { c = new Color(0.30f, 0.55f, 0.56f); a = 0.95f; }
+                    else { float k = Mathf.Lerp(0.62f, 1f, u / 0.92f); c = new Color(0.16f * k + 0.03f, 0.36f * k + 0.04f, 0.38f * k + 0.05f); a = 0.95f; }
+                    for (int x = 0; x < tw; x++) px[y * tw + x] = new Color32((byte)(c.r * a * 255f), (byte)(c.g * a * 255f), (byte)(c.b * a * 255f), (byte)(a * 255f));
+                }
+                _borderTex.SetPixels32(px);
+                _borderTex.Apply(false, false);
+                mat.mainTexture = _borderTex;
+            }
+            _border.transform.SetParent(GridRoot, false);
+            _border.gameObject.SetActive(true);
+            // Izgaranın alt kenarından (kuyu payı dahil) ekranın altına (ve bir hücre ötesine) kadar; yanlarda bir hücre taşar.
+            float gridHalf = 0.5f * (_rows * s.CellSizeZ - s.CellGap);
+            float z0 = -(gridHalf + pad), z1 = -(gridHalf + 0.5f * FitPadTopDown * s.CellSizeZ + _bottomBorder + s.CellSizeZ);
+            float w = _cols * s.CellSizeX + 2f * s.CellSizeX;
+            _border.transform.localPosition = new Vector3(0f, -0.001f, 0.5f * (z0 + z1));
+            _border.transform.localRotation = Quaternion.identity;
+            _border.transform.localScale = new Vector3(w, 1f, z0 - z1);
+        }
+
         private void LayoutWell()
         {
             if (!TopDown || _rows <= 0) { if (_well != null) _well.gameObject.SetActive(false); return; }
@@ -366,11 +427,11 @@ namespace KatKat.Board3D
 
         // ---- İnen blok (blok indirme testi) ------------------------------------------------------------------------
 
-        /// <summary>Tahtada olmayan, inen taş: satır kesirli (yumuşak iniş), Layer 0 kat 1, 1 kat 2.</summary>
+        /// <summary>Tahtada olmayan, inen taş: satır ve kat kesirli (akıcı iniş; Layer 0 kat 1, 1 kat 2), Scale görünür boy (1 tam).</summary>
         public struct FallingStone
         {
-            public float Row;
-            public int Column, Layer;
+            public float Row, Layer, Scale;
+            public int Column;
             public LayerColor Color;
         }
 
@@ -389,11 +450,12 @@ namespace KatKat.Board3D
                 else if (i >= _falling.Count) _falling.Add(Spawn(f.Color, GridRoot));
                 var st = _falling[i];
                 st.ApplySize(s);
-                st.Place(-1, -1, f.Layer, f.Color);
+                st.Place(-1, -1, Mathf.RoundToInt(f.Layer), f.Color);
                 st.SetTop(false, s.StoneLayer);
                 st.SetCrown(true);
-                st.SetShade(CellShade(f.Layer, 1), s);
+                st.SetShade(CellShade(Mathf.RoundToInt(f.Layer), 1), s);
                 st.transform.localPosition = new Vector3((f.Column - (_cols - 1) * 0.5f) * s.CellSizeX, f.Layer * s.LayerStep, ((_rows - 1) * 0.5f - f.Row) * s.CellSizeZ);
+                st.transform.localScale = Vector3.one * (f.Scale > 0f ? f.Scale : 1f);
             }
         }
 
@@ -449,6 +511,9 @@ namespace KatKat.Board3D
         /// </summary>
         private const float FitPadTopDown = 0.3f;
 
+        /// <summary>Dik kamerada kuyunun kenarsız derinliği (ızgara + pay; alt kalın kenar hariç).</summary>
+        public float FitDepth { get { var s = S; return _rows * s.CellSizeZ - s.CellGap + FitPadTopDown * s.CellSizeZ; } }
+
         /// <summary>Sığdırma kapsamının en/boy oranı (dik kamerada kuyu; Bridge alta yaslamak için kullanır).</summary>
         public float FitAspect
         {
@@ -456,7 +521,7 @@ namespace KatKat.Board3D
             {
                 var s = S;
                 float p = TopDown ? FitPadTopDown : 1f;
-                return (_cols * s.CellSizeX - s.CellGap + p * s.CellSizeX) / Mathf.Max(0.01f, _rows * s.CellSizeZ - s.CellGap + p * s.CellSizeZ);
+                return (_cols * s.CellSizeX - s.CellGap + p * s.CellSizeX) / Mathf.Max(0.01f, _rows * s.CellSizeZ - s.CellGap + p * s.CellSizeZ + (TopDown ? _bottomBorder : 0f));
             }
         }
 
@@ -574,10 +639,11 @@ namespace KatKat.Board3D
                 // Tepsi yok: taş alanı (yarım hücre pay; gölge ve uçan taşlar için).
                 // Blok indirme (dik kamera): yalnız kuyu çerçevesi kadar pay (ekranı kenarlara kadar doldurur).
                 float px = TopDown ? FitPadTopDown * s.CellSizeX : s.CellSizeX, pz = TopDown ? FitPadTopDown * s.CellSizeZ : s.CellSizeZ;
-                float w = _cols * s.CellSizeX - s.CellGap + px, d = _rows * s.CellSizeZ - s.CellGap + pz;
+                float bb = TopDown ? _bottomBorder : 0f;
+                float w = _cols * s.CellSizeX - s.CellGap + px, d = _rows * s.CellSizeZ - s.CellGap + pz + bb;
                 var c0 = GridRoot.position;
                 var sc = transform.lossyScale;
-                b = new Bounds(new Vector3(c0.x, c0.y, c0.z), new Vector3(w * sc.x, 0.001f, d * sc.z));
+                b = new Bounds(new Vector3(c0.x, c0.y, c0.z - 0.5f * bb * sc.z), new Vector3(w * sc.x, 0.001f, d * sc.z));
             }
             // Tepsi zemin gölgesi sığdırmaya girmez (tepsi ekran kenarına kadar büyür; gölge kenarda kırpılabilir).
             int max = 0;

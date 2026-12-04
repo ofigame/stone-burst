@@ -199,8 +199,16 @@ namespace KatKat.Board3D
             // Sonra (kullanıcı: "O alanı roket ve prizma alanı yapalım"): tepsi hedef kartının yerinde; tahta alanından pay gerekmez.
             float top = 0f;
             // Blok indirme: kuyu alta yaslı (genişlik sınırlıysa artan yükseklik üstte kalır, altta/yanlarda boşluk olmaz).
+            // 2026-12-04 (kullanıcı: "Tahta yukarıdan roket ve prizma alanına kadar dayansın"; "tahtanın en altını kalın border yapalım
+            // taşlar biraz yukarı çıksın"): ızgara tam genişlik ve üstte banda dayalı; artan yükseklik alttaki kalın kenara gider.
+            // Kenar en az BorderMinCells hücre; ekran kısa kalırsa kuyu yine alta yaslanır, üstte pay kalır.
             if (_renderer.TopDown)
             {
+                var rs = _renderer.Settings;
+                _renderer.BottomBorder = 0f;
+                float a0 = Mathf.Max(0.05f, _renderer.FitAspect), va = (1f - 2f * mx) * w / Mathf.Max(1f, (1f - my) * h);
+                float depth0 = _renderer.FitDepth;
+                _renderer.BottomBorder = Mathf.Max(BorderMinCells * rs.CellSizeZ, depth0 * a0 / va - depth0);
                 float vh = 1f - my - top, need = (1f - 2f * mx) * w / Mathf.Max(0.05f, _renderer.FitAspect) / h;
                 if (need < vh) top = 1f - my - need;
             }
@@ -264,6 +272,12 @@ namespace KatKat.Board3D
             return ToLocal(_renderer.Viewport(y, x, _renderer.Settings.StoneHeight));
         }
 
+        /// <summary>Hücrenin 1. kat üst yüz merkezi (ana kamera dünya noktası; testler ve dokunuş sondası).</summary>
+        public Vector3 CellWorld(int x, int y) => _board.transform.TransformPoint(CellCenter(x, y));
+
+        /// <summary>Blok indirme alt kalın kenarının en az kalınlığı (hücre).</summary>
+        public const float BorderMinCells = 0.3f;
+
         private bool Pick(Vector2 world, out int x, out int y)
         {
             x = y = -1;
@@ -318,6 +332,11 @@ namespace KatKat.Board3D
 
         public void SyncCell(int x, int y, StackView stack) => Mirror(y, x, stack.Layers);
 
+        private readonly HashSet<int> _quiet = new HashSet<int>();
+
+        /// <summary>Hücredeki taşlar patlamadan değil yerinden ayrılıyor (blok indirme serbest taşı): bir sonraki aynalamada animasyonsuz kalkar.</summary>
+        public void QuietCell(int x, int y) => _quiet.Add(y * 4096 + x);
+
         private void Mirror(int row, int col, IReadOnlyList<LayerColor> want)
         {
             var have = _renderer.StonesAt(row, col);
@@ -325,7 +344,7 @@ namespace KatKat.Board3D
             bool prefix = m <= n;
             for (int k = 0; k < Mathf.Min(n, m) && prefix; k++) if (have[k].Color != want[k]) prefix = false;
             if (prefix && n == m) return;
-            if (prefix)
+            if (prefix && !_quiet.Remove(row * 4096 + col))
             {
                 for (int k = n; k > m; k--) _renderer.RemoveTop(row, col);
                 return;

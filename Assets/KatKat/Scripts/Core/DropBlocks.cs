@@ -18,6 +18,12 @@ namespace KatKat.Core
     {
         public const int Layers = 2;
 
+        /// <summary>
+        /// Açıkken kural motoru patlamadan sonra <see cref="Settle"/> çağırmaz; desteksiz taşları oyun serbest taş olarak akıcı düşürür
+        /// (GameController.Drop). Oyun blok indirme bölümü açarken ayarlar.
+        /// </summary>
+        public static bool DeferSettle;
+
         /// <summary>Şekiller (satır, sütun) hücre kaymalarıyla; döndürülmüş biçimleri ayrı girdi.</summary>
         public static readonly int[][,] Shapes =
         {

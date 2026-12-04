@@ -87,7 +87,7 @@ namespace KatKat.Tests
         [UnityTest]
         public IEnumerator TestList_StackLevels_ThickView_MainUntouched()
         {
-            // 2026-12-04: liste yalnız blok indirme (10 bölüm, 6→12 kolon).
+            // 2026-12-04: liste yalnız blok indirme (10 bölüm, 8→12 kolon).
             Assert.AreEqual(10, GameController.PilotCount);
             Vr1Proto.Override = false;
             _gc.ShowLevels();
@@ -98,7 +98,7 @@ namespace KatKat.Tests
             yield return null;
             Assert.IsNotNull(Find("PilotButton"));
             _gc.ShowPilots();
-            Assert.AreEqual(6, _gc.Trial(0).Width, "ilk bölüm 6 kolon");
+            Assert.AreEqual(8, _gc.Trial(0).Width, "ilk bölüm 8 kolon");
             Assert.AreEqual(12, _gc.Trial(9).Width, "10. bölüm 12 kolon");
             for (int i = 1; i < GameController.PilotCount; i++) Assert.GreaterOrEqual(_gc.Trial(i).Width, _gc.Trial(i - 1).Width, "kolon artar");
             GameController.DropSeedOverride = 3;
@@ -112,8 +112,9 @@ namespace KatKat.Tests
             Assert.IsTrue(KatKat.Board3D.Board3DBridge.IsOn, "blok indirmede gerçek 3D tahta");
             Assert.IsTrue(KatKat.View.StackView.Hidden3D, "2B taş gövdesi çizilmez");
             _gc.Hud.HideRuleCard(false);
-            _gc.DropStepsForTest(8);
+            _gc.DropStepsForTest(30);
             Assert.Greater(_gc.DropBlockCount, 1, "bloklar iner ve oturur");
+            _gc.DropSettleForTest();
             var br = KatKat.Board3D.Board3DBridge.Instance;
             yield return null;
             br.SettleForTest();
@@ -127,6 +128,74 @@ namespace KatKat.Tests
             Assert.IsFalse(KatKat.View.StackView.Thick, "ana bölümde ince taş");
             Assert.IsFalse(KatKat.Board3D.Board3DBridge.IsOn, "ana bölümde 3D tahta yok");
             Assert.IsFalse(KatKat.View.StackView.Hidden3D, "ana bölümde 2B taşlar çizilir");
+        }
+
+        /// <summary>
+        /// 2026-12-04 blok indirme fiziği: her taş kendi engeline kadar iner (havada taş kalmaz, kat 2 yalnız kat 1 üstünde); blok
+        /// sürüklemeyle yönlenir; patlamadan sonra desteksiz taşlar düşer.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Drop_StonePhysics_Steer_AndPopSettles()
+        {
+            Vr1Proto.Override = true;
+            GameController.DropSeedOverride = 11;
+            _gc.StartV1(0);
+            yield return null;
+            _gc.Hud.HideRuleCard(false);
+            _gc.DropStepsForTest(1);
+            Assert.IsTrue(_gc.DropPieceActive, "blok doğdu");
+            int c0 = _gc.DropPieceColumnMin;
+            bool moved = _gc.DropSteer(c0 > 0 ? -1 : 1);
+            Assert.IsTrue(moved, "blok yana kayar");
+            Assert.AreEqual(c0 + (c0 > 0 ? -1 : 1), _gc.DropPieceColumnMin);
+            for (int round = 0; round < 6; round++)
+            {
+                _gc.DropStepsForTest(10);
+                _gc.DropSettleForTest();
+                var b = _gc.Session.State.Board;
+                Assert.IsFalse(KatKat.Core.DropBlocks.Settle(b.Clone()), "havada taş yok");
+                // Bir grup varsa patlat: üstündekiler oturur.
+                var comps = KatKat.Core.GroupFinder.AllComponents(b);
+                var big = comps.Find(c => c.Count >= 3);
+                if (big == null || _gc.Session.State.Status != KatKat.Core.GameStatus.Idle) continue;
+                _gc.OnCellPressed(b.X(big[0]), b.Y(big[0]));
+                float t0 = Time.realtimeSinceStartup;
+                while (_gc.CurrentPhase != GameController.Phase.Idle && Time.realtimeSinceStartup - t0 < 8f) yield return null;
+                int looseAfter = _gc.DropLooseCount;
+                _gc.DropSettleForTest();
+                Assert.IsFalse(KatKat.Core.DropBlocks.Settle(_gc.Session.State.Board.Clone()), $"patlamadan sonra havada taş yok (faz {_gc.CurrentPhase}, durum {_gc.Session.State.Status}, serbest {looseAfter}→{_gc.DropLooseCount}, tur {round})");
+            }
+            GameController.DropSeedOverride = null;
+        }
+
+        /// <summary>2026-12-04 blok indirme: tahtadaki her taşa dokunuş arayüze takılmadan doğru hücreye ulaşır.</summary>
+        [UnityTest]
+        public IEnumerator Drop_EveryStoneTapReachesItsCell()
+        {
+            Vr1Proto.Override = true;
+            foreach (int lv in new[] { 0, 9 })
+            {
+                GameController.DropSeedOverride = 5;
+                _gc.StartV1(lv);
+                yield return null;
+                _gc.Hud.HideRuleCard(false);
+                _gc.DropStepsForTest(40);
+                _gc.DropSettleForTest();
+                yield return null;
+                KatKat.Board3D.Board3DBridge.Instance.SettleForTest();
+                yield return null;
+                var b = _gc.Session.State.Board;
+                var bad = new System.Collections.Generic.List<string>();
+                for (int y = 0; y < b.Height; y++)
+                    for (int x = 0; x < b.Width; x++)
+                    {
+                        if (b[x, y].Layers.Count == 0) continue;
+                        var why = _gc.DropTapProbe(x, y);
+                        if (why != null) bad.Add($"({x},{y}) k{b[x, y].Layers.Count}: {why}");
+                    }
+                Assert.IsEmpty(bad, $"bölüm {lv + 1}: " + string.Join("; ", bad));
+            }
+            GameController.DropSeedOverride = null;
         }
 
         /// <summary>

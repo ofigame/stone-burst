@@ -528,6 +528,7 @@ namespace KatKat.Game
             if (TrayAimTick()) return; // 2026-11-26 tepsi sürüklemesi / seçili yuvayla nişan
             if (LineDragTick()) return;
             if (SpecialDragTick()) return;
+            if (DropInputTick()) return; // 2026-12-04 blok indirme: sürükle yönlendir, bırak patlat
             if (!TryGetPress(out var screenPos)) return;
             // Bitiş kutlaması dokununca atlanır (tekrar oynarken bekletmesin).
             if (_celebrating) { SkipCelebration(); return; }
@@ -1172,6 +1173,7 @@ namespace KatKat.Game
             if (_celebrating) return;
             var s = _session.State;
             OutcomeMoves(s); // kutlama kalan hamleleri harcamadan önce
+            DropLoosen(); // blok indirme: patlamadan sonra desteksiz taşlar akıcı düşer
             _board.Sync(s);
             // 2026-11-19: hamle uçuşlar bitmeden biterse sayaçlar taşlar vardıkça (onWaveArrived) güncellenir; erken doldurulmaz.
             // Torba bölümünde görev yalnız teslimle ilerler; sayaç torba simgeye varınca sayarak artar (HudView.CountGoalsTo).

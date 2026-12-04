@@ -7,26 +7,44 @@ using UnityEngine;
 namespace KatKat.Game
 {
     /// <summary>
-    /// 2026-12-04 blok indirme testi (Test 33, TrialType "drop3d"; kullanıcı: "Blok indirme oyunu yapıyoruz mevcut taşlarımız ile";
-    /// tarayıcı demosu onaylandı: "tam olarak böyle"; "testeki 31. bölümün ışığını gölgelendirme tekniğini örnek alarak bu blok indirme
-    /// test bölümünü yap"; "açı dik olacak").
-    /// <para>Kurallar <see cref="DropBlocks"/>'ta. Oyun akarken (boşta, kart/menü kapalı) iki katlı şekilli blok belli aralıkla bir satır
-    /// iner; her kat kendi engelinde durur. Blok oturunca tahta eşitlenir (3D tahta 2B yığınları aynalar). Oyuncu aynı renkte 3+ komşu
-    /// üst taşı patlatır; üstteki taşlar aşağı oturur (kural motoru, LevelState.DropMode). Yeni blok sığmazsa kayıp.</para>
-    /// <para>İnen taşlar tahtada değil, 3D çizicide ayrı taşlar (<see cref="BoardRenderer3D.SetFalling"/>); adımlar arası yumuşak iner.</para>
+    /// 2026-12-04 blok indirme testi (TrialType "drop3d"; kullanıcı: "Blok indirme oyunu yapıyoruz mevcut taşlarımız ile";
+    /// "testeki 31. bölümün ışığını gölgelendirme tekniğini örnek alarak bu blok indirme test bölümünü yap"; "açı dik olacak").
+    /// <para>Taş fiziği (kullanıcı: "o taşlardan herhangibiri sınıra geldiğinde bitişiğindeki taşlarda o alanda kalıyor taki üst
+    /// kattaki taşlar yerine oturana kadar. Tam bir fizik kuralı olmalı her taş kendinden sorumlu davranmalı"; "bloklar inerken akıcı
+    /// inmiyor ... akıcı ve doğal olmalı hareketler"): inen bloğun her taşı ayrı bir serbest taştır, kendi katında kesintisiz iner ve
+    /// yalnız kendi engelinde (alttaki taş, zemin) durur. Kat 2 taşı durduğu hücrede kat 1 boşsa yumuşakça kat 1'e iner ve oradan
+    /// düşmeye devam eder. Oturan taş tahtaya yazılır. Patlamadan sonra desteksiz kalan taşlar da serbest taş olup yerçekimiyle düşer.</para>
+    /// <para>Girdi (kullanıcı: "İnen bloğun nereye gideceğini belirleyebilelim"; "grup olmasına rağmen bastım bastım patlamadı. Bu hata
+    /// asla olmamalı"): yatay sürükleme inen bloğu sütun sütun kaydırır; sürüklemesiz dokunuş bırakınca grubu patlatır (basılı tutma
+    /// görünümü yok); patlama oynarken gelen dokunuş sıraya alınır ve oyun boşa çıkınca uygulanır.</para>
     /// </summary>
     public sealed partial class GameController
     {
-        /// <summary>İlk iniş aralığı (sn/satır), her blokla kısalır.</summary>
+        /// <summary>İlk iniş hızı (sn/satır), her blokla kısalır.</summary>
         public const float DropStartInterval = 0.5f, DropMinInterval = 0.22f, DropSpeedUp = 0.006f;
 
-        private DropBlocks.Piece _dropPiece;
+        /// <summary>Serbest (patlama sonrası) taşların yerçekimi (satır/sn²), en yüksek hızı (satır/sn), kat inişi (kat/sn), bloklar arası bekleme (sn).</summary>
+        public const float DropGravity = 40f, DropMaxSpeed = 14f, DropLayerSpeed = 6f, DropSpawnDelay = 0.2f;
+
+        /// <summary>İnerken üst kat taşının boyu (alttaki taş kenarından görünsün; kullanıcı: "blokun alt katındaki taşları da görelim").</summary>
+        public const float DropUpperScale = 0.72f;
+
+        private sealed class Loose
+        {
+            public int X, Y, K;
+            public float P, L, V, Scale = 1f;
+            public LayerColor C;
+            public bool Piece;
+            public float RowF => Y + P;
+        }
+
+        private readonly List<Loose> _loose = new List<Loose>();
         private System.Random _dropRng;
         private readonly List<LayerColor> _dropPalette = new List<LayerColor>();
         private readonly List<BoardRenderer3D.FallingStone> _dropView = new List<BoardRenderer3D.FallingStone>();
-        private float _dropT;
-        private int _dropCount;
-        private bool _dropLost;
+        private float _dropWait;
+        private int _dropCount, _pieceLeft;
+        private bool _dropLost, _dropDirty;
 
         private bool Drop3DActive => _v1Test && _level?.TrialType == "drop3d";
 
@@ -34,10 +52,14 @@ namespace KatKat.Game
 
         private void DropBegin()
         {
-            _dropPiece = null;
-            _dropT = 0f;
+            _loose.Clear();
+            _dropWait = 0f;
             _dropCount = 0;
+            _pieceLeft = 0;
             _dropLost = false;
+            _dropHeld = false;
+            _dropQueued = false;
+            DropBlocks.DeferSettle = Drop3DActive;
             DropShow();
             _hud.SetMovesLabel(Drop3DActive ? Loc.T("hud.blocks") : null);
             if (!Drop3DActive || _session == null) return;
@@ -60,38 +82,248 @@ namespace KatKat.Game
         {
             if (!Drop3DActive || _session == null || _dropLost) return;
             var s = _session.State;
-            if (s.Status != GameStatus.Idle) { if (_dropPiece != null) { _dropPiece = null; DropShow(); } return; }
-            if (CurrentPhase != Phase.Idle || _hud.PanelOpen || _menu.IsOpen || _hud.RuleCardOpen || _celebrating) return;
-            _dropT += dt;
-            float interval = DropInterval;
-            while (_dropT >= interval)
-            {
-                _dropT -= interval;
-                if (!DropStep()) return;
-            }
+            if (s.Status != GameStatus.Idle) return;
+            if (_hud.PanelOpen || _menu.IsOpen || _hud.RuleCardOpen || _celebrating) return;
+            // Patlama oynarken de taşlar iner (akış durmaz); tahtaya oturma ve yeni blok patlama bitince.
+            if (CurrentPhase == Phase.Animating) { DropSim(Mathf.Min(dt, 0.05f), false); DropShow(); return; }
+            if (CurrentPhase != Phase.Idle) return;
+            DropSim(Mathf.Min(dt, 0.05f));
             DropShow();
         }
 
-        /// <summary>Bir iniş adımı; kayıpta false.</summary>
-        private bool DropStep()
+        /// <summary>Fizik adımı: blok doğumu, serbest taşların inişi, oturma; kayıp/kazançta false.</summary>
+        private bool DropSim(float dt, bool canLand = true)
         {
             var s = _session.State;
-            if (_dropPiece == null)
+            if (_loose.Count == 0 && canLand)
             {
-                _dropPiece = DropBlocks.Spawn(s.Board, _dropRng, _dropPalette);
-                if (_dropPiece == null) { DropLose(); return false; }
-                _dropCount++;
-                return true;
+                if (_dropWait > 0f) { _dropWait -= dt; return true; }
+                if (!DropSpawn()) { DropLose(); return false; }
             }
-            if (!DropBlocks.Step(s.Board, _dropPiece)) return true;
-            _dropPiece = null;
-            _board.Sync(s);
-            _sound.Play(Sfx.Peel, 0, 0.55f);
-            Haptics.Light();
-            // Sayaç kalan bloğu sayar; son blok oturunca bölüm kazanılır.
+            // Alttan üste: alttaki taş önce ilerler, üstündeki yer açılınca kesintisiz izler.
+            _loose.Sort((a, b) => b.RowF != a.RowF ? b.RowF.CompareTo(a.RowF) : a.K.CompareTo(b.K));
+            float pieceSpeed = 1f / DropInterval;
+            for (int i = 0; i < _loose.Count; i++)
+            {
+                var o = _loose[i];
+                if (o.L > o.K + 1e-4f) { o.L = Mathf.Max(o.K, o.L - DropLayerSpeed * dt); continue; }
+                o.L = o.K;
+                o.V = o.Piece ? pieceSpeed : Mathf.Min(DropMaxSpeed, o.V + DropGravity * dt);
+                // Hedef: hız kadar ileri; tahta engelinin üstündeki satırda ve aynı sütun/kattaki öndeki taşın bir satır arkasında
+                // durur (öndeki taşı boşluk bırakmadan kesintisiz izler).
+                float target = o.RowF + o.V * dt;
+                int rest = o.Y;
+                while (rest + 1 <= Mathf.CeilToInt(target) + 1 && BoardFree(o.X, rest + 1, o.K)) rest++;
+                target = Mathf.Min(target, rest, LooseLimit(o));
+                if (target <= o.RowF + 1e-5f)
+                {
+                    if (o.P > 0f || o.Y != rest || !canLand) { if (!o.Piece) o.V = 0f; continue; } // öndeki serbest taşı bekler
+                    if (o.K == 1 && !DropBlocks.Occupied(s.Board, o.X, o.Y, 0))
+                    {
+                        if (!LooseAt(o.X, o.Y, 0, o)) o.K = 0; // kat 2 desteksiz: kat 1'e iner, oradan düşmeye devam eder
+                        continue;
+                    }
+                    Land(o);
+                    i--;
+                    continue;
+                }
+                o.Y = Mathf.FloorToInt(target + 1e-4f);
+                o.P = Mathf.Max(0f, target - o.Y);
+            }
+            for (int i = 0; i < _loose.Count; i++)
+            {
+                var o = _loose[i];
+                float want = o.K == 1 && o.L >= 0.999f && OverLowerLoose(o) ? DropUpperScale : 1f;
+                o.Scale = Mathf.MoveTowards(o.Scale, want, 3f * dt);
+            }
+            if (_dropDirty)
+            {
+                _dropDirty = false;
+                _board.Sync(s);
+                _sound.Play(Sfx.Peel, 0, 0.45f);
+                Haptics.Light();
+            }
+            if (canLand && _loose.Count == 0 && s.MovesLeft <= 0) { DropWin(); return false; }
+            return true;
+        }
+
+        private bool DropSpawn()
+        {
+            var s = _session.State;
+            var p = DropBlocks.Spawn(s.Board, _dropRng, _dropPalette);
+            if (p == null) return false;
+            float v = 1f / DropInterval;
+            for (int k = 0; k < DropBlocks.Layers; k++)
+                for (int i = 0; i < p.Count; i++)
+                    _loose.Add(new Loose { X = p.Column + p.Dx(i), Y = p.Dy(i), K = k, L = k, V = v, C = p.Colors[k][i], Piece = true });
+            _pieceLeft = p.Count * DropBlocks.Layers;
+            _dropCount++;
+            return true;
+        }
+
+        /// <summary>(x,y) hücresinin k. katı tahtada boş mu (sınır içi, etkin, dolu değil).</summary>
+        private bool BoardFree(int x, int y, int k)
+        {
+            var b = _session.State.Board;
+            return b.InBounds(x, y) && b[x, y].Active && !DropBlocks.Occupied(b, x, y, k);
+        }
+
+        /// <summary>Aynı sütun ve kattaki öndeki (aşağıdaki) serbest taşın bir satır gerisi; yoksa sınırsız.</summary>
+        private float LooseLimit(Loose o)
+        {
+            float lim = float.MaxValue;
+            foreach (var q in _loose)
+            {
+                if (q == o || q.X != o.X || q.RowF <= o.RowF + 1e-4f) continue;
+                bool layer = q.K == o.K || (o.K == 1 && q.L > q.K + 1e-4f);
+                if (layer) lim = Mathf.Min(lim, q.RowF - 1f);
+            }
+            return lim;
+        }
+
+        /// <summary>(x,y) hücresinin k. katında başka serbest taş var mı (inen taş iki satırı, kat inişindeki taş iki katı tutar).</summary>
+        private bool LooseAt(int x, int y, int k, Loose except, bool skipPiece = false)
+        {
+            foreach (var q in _loose)
+            {
+                if (q == except || q.X != x || (skipPiece && q.Piece)) continue;
+                bool layer = q.K == k || (q.L > q.K + 1e-4f && k == 1);
+                if (layer && (q.Y == y || (q.P > 0f && q.Y + 1 == y))) return true;
+            }
+            return false;
+        }
+
+        private bool OverLowerLoose(Loose o)
+        {
+            foreach (var q in _loose)
+                if (q != o && q.K == 0 && q.X == o.X && Mathf.Abs(q.RowF - o.RowF) < 0.6f) return true;
+            return false;
+        }
+
+        private void Land(Loose o)
+        {
+            var s = _session.State;
+            var ls = s.Board[o.X, o.Y].Layers;
+            if (ls.Count < DropBlocks.Layers) ls.Add(o.C);
+            _loose.Remove(o);
+            _dropDirty = true;
+            if (!o.Piece) return;
+            if (--_pieceLeft > 0) return;
+            // Blok tamamen oturdu: sayaç kalan bloğu sayar.
             s.MovesLeft = Mathf.Max(0, s.MovesLeft - 1);
             _hud.SetMoves(s.MovesLeft);
-            if (s.MovesLeft <= 0) { DropWin(); return false; }
+            _dropWait = DropSpawnDelay;
+        }
+
+        /// <summary>Patlamadan sonra: desteksiz kalan tahta taşları (alttan üste) serbest taş olur ve yerçekimiyle düşer.</summary>
+        private void DropLoosen()
+        {
+            if (!Drop3DActive || _session == null) return;
+            var b = _session.State.Board;
+            var br = Board3DBridge.IsOn ? Board3DBridge.Instance : null;
+            bool any = false;
+            for (int y = b.Height - 2; y >= 0; y--)
+                for (int x = 0; x < b.Width; x++)
+                {
+                    var ls = b[x, y].Layers;
+                    if (!b[x, y].Active || ls.Count == 0 || !b.InBounds(x, y + 1) || !b[x, y + 1].Active) continue;
+                    int from = DropBlocks.Occupied(b, x, y + 1, 0) ? (DropBlocks.Occupied(b, x, y + 1, 1) ? ls.Count : 1) : 0;
+                    if (from >= ls.Count) continue;
+                    for (int k = from; k < ls.Count; k++)
+                        _loose.Add(new Loose { X = x, Y = y, K = k, L = k, V = 0f, C = ls[k] });
+                    ls.RemoveRange(from, ls.Count - from);
+                    br?.QuietCell(x, y);
+                    any = true;
+                }
+            if (any) DropShow();
+        }
+
+        // ---- Girdi: sürükleyerek yönlendirme, bırakınca patlatma ----------------------------------------------------
+
+        private bool _dropHeld, _dropSteer, _dropQueued;
+        private Vector2 _dropPressScreen, _dropQueuedScreen;
+        private int _dropSteerShift;
+        private float _dropQueuedAt;
+
+        /// <summary>Blok indirmede tahta girdisi; işlediyse true (öbür dokunuş yolları çalışmaz).</summary>
+        private bool DropInputTick()
+        {
+            if (!Drop3DActive || _session == null || _traySlot >= 0 || _celebrating || _hud.PanelOpen || _menu.IsOpen)
+            {
+                _dropHeld = false;
+                return false;
+            }
+            if (_dropQueued && CurrentPhase == Phase.Idle)
+            {
+                _dropQueued = false;
+                if (Time.unscaledTime - _dropQueuedAt < 1.5f) DropTapAt(_dropQueuedScreen);
+            }
+            if (!_dropHeld)
+            {
+                if (!TryGetPress(out var sp)) return true;
+                _dropHeld = true;
+                _dropSteer = false;
+                _dropSteerShift = 0;
+                _dropPressScreen = sp;
+                return true;
+            }
+            bool touch = Input.touchCount > 0;
+            bool down = touch ? Input.GetTouch(0).phase != TouchPhase.Ended && Input.GetTouch(0).phase != TouchPhase.Canceled : Input.GetMouseButton(0);
+            Vector2 cur = touch ? Input.GetTouch(0).position : (Vector2)Input.mousePosition;
+            float pitch = DropColumnPixels();
+            float dx = (cur.x - _dropPressScreen.x) / Mathf.Max(1f, pitch);
+            if (!_dropSteer && Mathf.Abs(dx) > 0.45f && _pieceLeft > 0) _dropSteer = true;
+            if (_dropSteer)
+            {
+                int want = Mathf.RoundToInt(dx);
+                while (_dropSteerShift < want && DropSteer(1)) _dropSteerShift++;
+                while (_dropSteerShift > want && DropSteer(-1)) _dropSteerShift--;
+                DropShow();
+            }
+            if (down) return true;
+            _dropHeld = false;
+            if (!_dropSteer) DropTapAt(_dropPressScreen);
+            return true;
+        }
+
+        private void DropTapAt(Vector2 screen)
+        {
+            if (CurrentPhase != Phase.Idle)
+            {
+                // Patlama oynarken: dokunuş kaybolmaz, oyun boşa çıkınca uygulanır.
+                _dropQueued = true;
+                _dropQueuedScreen = screen;
+                _dropQueuedAt = Time.unscaledTime;
+                return;
+            }
+            var world = _cam.ScreenToWorldPoint(screen);
+            if (_board.TryCellAt(world, out int x, out int y)) OnCellPressed(x, y);
+        }
+
+        private float DropColumnPixels()
+        {
+            if (!Board3DBridge.IsOn) return 100f;
+            var br = Board3DBridge.Instance;
+            return Mathf.Abs(_cam.WorldToScreenPoint(br.CellWorld(1, 0)).x - _cam.WorldToScreenPoint(br.CellWorld(0, 0)).x);
+        }
+
+        /// <summary>İnen bloğun havadaki taşlarını bir sütun kaydırır (hepsi sığarsa).</summary>
+        public bool DropSteer(int dir)
+        {
+            if (_session == null || _pieceLeft <= 0) return false;
+            var b = _session.State.Board;
+            foreach (var o in _loose)
+            {
+                if (!o.Piece) continue;
+                int x = o.X + dir;
+                for (int y = o.Y; y <= o.Y + (o.P > 0f ? 1 : 0); y++)
+                {
+                    if (!b.InBounds(x, y) || !b[x, y].Active) return false;
+                    if (DropBlocks.Occupied(b, x, y, o.K) || (o.L > o.K + 1e-4f && DropBlocks.Occupied(b, x, y, 1))) return false;
+                    if (LooseAt(x, y, o.K, o, true)) return false;
+                }
+            }
+            foreach (var o in _loose) if (o.Piece) o.X += dir;
             return true;
         }
 
@@ -100,18 +332,9 @@ namespace KatKat.Game
             var r = Board3DBridge.IsOn ? Board3DBridge.Instance.Renderer : null;
             if (r == null) return;
             _dropView.Clear();
-            var p = _dropPiece;
-            if (p != null && Drop3DActive && _session != null)
-            {
-                float frac = Mathf.Clamp01(_dropT / Mathf.Max(0.01f, DropInterval));
-                frac = frac * frac * (3f - 2f * frac);
-                for (int k = 0; k < DropBlocks.Layers; k++)
-                {
-                    float off = DropBlocks.CanFall(_session.State.Board, p, k) ? frac : 0f;
-                    for (int i = 0; i < p.Count; i++)
-                        _dropView.Add(new BoardRenderer3D.FallingStone { Row = p.Row[k] + p.Dy(i) + off, Column = p.Column + p.Dx(i), Layer = k, Color = p.Colors[k][i] });
-                }
-            }
+            if (Drop3DActive && _session != null)
+                foreach (var o in _loose)
+                    _dropView.Add(new BoardRenderer3D.FallingStone { Row = o.RowF, Column = o.X, Layer = o.L, Scale = o.Scale, Color = o.C });
             r.SetFalling(_dropView);
         }
 
@@ -129,7 +352,7 @@ namespace KatKat.Game
         private void DropLose()
         {
             _dropLost = true;
-            _dropPiece = null;
+            _loose.Clear();
             DropShow();
             _session.State.Status = GameStatus.LostNoLegalMoves;
             CancelBoosterMode();
@@ -150,18 +373,49 @@ namespace KatKat.Game
             _hud.ShowPanel(Loc.T("lose.drop.title"), Loc.T("lose.drop.body"), buttons.ToArray());
         }
 
-        /// <summary>Testler: iniş adımlarını oyun akışı koşulları olmadan ilerletir (kayıpta durur).</summary>
+        /// <summary>Testler: n iniş aralığı kadar fiziği oyun akışı koşulları olmadan ilerletir (kayıp/kazançta durur).</summary>
         public void DropStepsForTest(int n)
         {
-            for (int i = 0; i < n && !_dropLost && Drop3DActive && _session.State.Status == GameStatus.Idle; i++)
+            float total = 0f, end = 0f;
+            for (int i = 0; i < n; i++) end += DropInterval;
+            while (total < end && !_dropLost && Drop3DActive && _session.State.Status == GameStatus.Idle)
             {
-                _dropT = 0f;
-                if (!DropStep()) break;
+                if (!DropSim(0.02f)) break;
+                total += 0.02f;
             }
             DropShow();
         }
 
-        public bool DropPieceActive => _dropPiece != null;
+        /// <summary>Testler: havadaki taşlar bitene dek ilerletir (yeni blok doğmaz).</summary>
+        public void DropSettleForTest()
+        {
+            for (int g = 0; g < 2000 && _loose.Count > 0 && !_dropLost && _session.State.Status == GameStatus.Idle; g++)
+            {
+                _dropWait = 1f;
+                if (!DropSim(0.02f)) break;
+            }
+            DropShow();
+        }
+
+        /// <summary>Test: hücre merkezine dokunuş tahtaya ulaşır mı (null) ya da neye takılır (arayüz adı / seçim hatası).</summary>
+        public string DropTapProbe(int x, int y)
+        {
+            var w = Board3DBridge.Instance.CellWorld(x, y);
+            var sp = _cam.WorldToScreenPoint(w);
+            var es = UnityEngine.EventSystems.EventSystem.current;
+            if (es != null)
+            {
+                var hits = new List<UnityEngine.EventSystems.RaycastResult>();
+                es.RaycastAll(new UnityEngine.EventSystems.PointerEventData(es) { position = sp }, hits);
+                if (hits.Count > 0) return "UI:" + hits[0].gameObject.name + "/" + (hits[0].gameObject.transform.parent != null ? hits[0].gameObject.transform.parent.name : "");
+            }
+            if (!_board.TryCellAt(w, out int px, out int py)) return "seçilemedi";
+            return px == x && py == y ? null : $"yanlış({px},{py})";
+        }
+
+        public bool DropPieceActive => _pieceLeft > 0;
         public int DropBlockCount => _dropCount;
+        public int DropLooseCount => _loose.Count;
+        public int DropPieceColumnMin { get { int m = int.MaxValue; foreach (var o in _loose) if (o.Piece) m = Mathf.Min(m, o.X); return m; } }
     }
 }

@@ -198,7 +198,7 @@ namespace KatKat.Core
             if (result.Command.Type != CommandType.UseSpecial && result.Command.Type != CommandType.Bomb && result.Command.Type != CommandType.SendBucket && !state.ProtectedBroken && !state.AllGoalsComplete && HasGravel(state.Board))
                 GravelSpread(state.Board, result);
             if (state.Refill != null) ApplyRefill(state, result);
-            if (state.DropMode) DropBlocks.Settle(state.Board); // blok indirme: patlayan taşların üstündekiler aşağı oturur
+            if (state.DropMode && !DropBlocks.DeferSettle) DropBlocks.Settle(state.Board); // blok indirme: patlayan taşların üstündekiler aşağı oturur
             state.Status = Evaluate(state);
             result.MovesLeftAfter = state.MovesLeft;
             result.StatusAfter = state.Status;
