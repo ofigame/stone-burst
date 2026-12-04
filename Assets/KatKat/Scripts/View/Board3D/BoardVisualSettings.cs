@@ -58,7 +58,7 @@ namespace KatKat.Board3D
         [Header("Kamera")]
         // 2026-12-04 (kullanıcı: "Taşlarda 3d görünümü zayıf"): 55° → 48°; taşların yan yüzü ve yığın yüksekliği daha çok görünür.
         // 2026-12-04 (kullanıcı: "kamerayı biraz daha dik açıya alalım, biraz ama çok değil"): 48 → 54.
-        [Range(40f, 75f)] public float CameraElevation = 64f;
+        [Range(40f, 75f)] public float CameraElevation = 74f;
         /// <summary>Orthographic boyuta eklenen pay (dünya birimi).</summary>
         public float CameraPadding = 0.02f;
         /// <summary>
@@ -66,7 +66,7 @@ namespace KatKat.Board3D
         /// duruyor" → "Dene"): perspektifli kamera; uzak kenar daralır, tepsinin eğimi okunur. Kapalıysa dik izdüşüm.
         /// </summary>
         public bool Perspective = true;
-        [Range(12f, 60f)] public float FieldOfView = 30f;
+        [Range(12f, 60f)] public float FieldOfView = 22f;
         /// <summary>
         /// 2026-12-04 (kullanıcı: "Ekranın en altına tahtanın alt sağ ve sol köşelerini sıfırla"): perspektifte tahta dikeyde ortalanmaz,
         /// tepsinin ön alt köşeleri görünür alanın alt kenarına oturur.
