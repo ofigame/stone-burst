@@ -68,14 +68,14 @@ Shader "KatKat/Board3DTray"
             float floorMask = 1.0 - smoothstep(_FloorY + h * 0.02, _FloorY + h * 0.12, p.y);
             float dx = min(p.x - _Inner.x, _Inner.z - p.x), dz = min(p.z - _Inner.y, _Inner.w - p.z);
             float d = max(0.0, min(dx, dz));
-            float ao = 1.0 - _EdgeShade * (1.0 - smoothstep(0.0, _EdgeWidth, d));
+            float wallBase = 1.0 - smoothstep(0.0, h * 0.72, p.y - _FloorY);
             float2 uv = saturate(float2((p.x - _Inner.x) / max(1e-4, _Inner.z - _Inner.x), (p.z - _Inner.y) / max(1e-4, _Inner.w - _Inner.y)));
             // Sol-arka (x küçük, z büyük) açık, sağ-ön koyu.
             float grad = 1.0 + _FloorLight * ((uv.y - uv.x));
-            float shade = lerp(1.0, ao * grad, floorMask);
-            o.Albedo = _Color.rgb * shade;
+            float contact = wallBase * (1.0 - smoothstep(0.0, _EdgeWidth, d));
+            o.Albedo = _Color.rgb * (1.0 - _EdgeShade * contact) * lerp(1.0, grad, floorMask);
             o.Emission = lerp(_Color.rgb, float3(0.75, 1.0, 1.0), 0.45) * _RimLight * rim; // açık turkuaz ışık çizgisi
-            o.Smoothness = lerp(_Glossiness, _RimGloss, rim);
+            o.Smoothness = lerp(lerp(_Glossiness, 0.05, floorMask), _RimGloss, rim);
             o.Metallic = _Metallic;
             o.Alpha = 1;
         }

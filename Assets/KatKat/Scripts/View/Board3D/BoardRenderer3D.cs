@@ -82,8 +82,7 @@ namespace KatKat.Board3D
                 var ls = _active[i] ? layers(r, c) : null;
                 if (ls == null || ls.Count == 0) continue;
                 AddSlot(cell, false);
-                // 2026-12-04 revizyon (§8): sahte temas lekesi yalnız yumuşak-leke kipinde; gerçek gölgede yok.
-                if (S.SoftShadows && S.FloorReflection <= 0f) AddContact(cell);
+                if (S.ContactShadows || (S.SoftShadows && S.FloorReflection <= 0f)) AddContact(cell);
                 for (int k = 0; k < ls.Count; k++) _cells[i].Add(Spawn(ls[k], cell));
             }
             Relayout();
@@ -95,11 +94,11 @@ namespace KatKat.Board3D
         {
             var s = S;
             float innerW = _cols * s.CellSizeX - s.CellGap + 2f * s.TrayPadding;
-            float innerD = _rows * s.CellSizeZ - s.CellGap + 2f * s.TrayPadding;
+            float innerD = _rows * s.CellSizeZ - s.CellGap + 2f * s.TrayPadding + s.TrayBackPadding;
             Tray.Fit(innerW, innerD, s.TrayRimWidth, s.TrayBaseHeight, s.TrayRimHeight);
             Tray.SetShade(s.TrayShade, s.TraySmoothness);
             // Izgara kökü tepsinin iç tabanında.
-            GridRoot.localPosition = new Vector3(0f, Tray.FloorY + s.BoardFloorOffset + s.SlotHeight, 0f);
+            GridRoot.localPosition = new Vector3(0f, Tray.FloorY + s.BoardFloorOffset + s.SlotHeight, -s.TrayBackPadding * 0.5f);
             UpdateSlots();
             LayoutTrayShadow();
             LayoutVignette(innerW, innerD);
@@ -652,6 +651,7 @@ namespace KatKat.Board3D
                 var sh = Resources.Load<Shader>("Shaders/KatKatBoard3D");
                 _contactMat = new Material(sh != null ? sh : Shader.Find("Sprites/Default")) { name = "Contact", hideFlags = HideFlags.DontSave };
                 _contactMat.mainTexture = ShadowTexture();
+                _contactMat.color = new Color(1f, 1f, 1f, 0.48f);
                 _contactMat.SetFloat("_ZTest", (float)UnityEngine.Rendering.CompareFunction.LessEqual);
                 _contactMat.renderQueue = 2950;
             }
@@ -659,8 +659,7 @@ namespace KatKat.Board3D
             go.transform.SetParent(cell, false);
             go.layer = FloorLayer;
             go.transform.localPosition = new Vector3(0f, 0.002f, 0f);
-            float k = S.StoneWidth * 1.24f;
-            go.transform.localScale = new Vector3(k, 1f, k);
+            go.transform.localScale = new Vector3(S.StoneWidth * 1.19f, 1f, S.StoneDepth * 1.19f);
             go.AddComponent<MeshFilter>().sharedMesh = _contactMesh;
             var mr = go.AddComponent<MeshRenderer>();
             if (S.SoftShadows && _blobMat == null)

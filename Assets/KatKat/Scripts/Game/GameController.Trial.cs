@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using KatKat.Levels;
 using KatKat.UI;
 using UnityEngine;
@@ -14,7 +14,7 @@ namespace KatKat.Game
     public sealed partial class GameController
     {
         /// <summary>Test listesindeki bölüm sayısı (0: düğme gizli).</summary>
-        public const int PilotCount = 20; // 2026-12-04: 10 gerçek 3D tahta + 10 katmanlı yapı
+        public const int PilotCount = Board3DCount + 10;
         private readonly LevelData[] _pilots = new LevelData[PilotCount];
         private int _trialIndex = -1;
 

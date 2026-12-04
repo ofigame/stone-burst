@@ -592,6 +592,16 @@ stack.title.islands	Taş Adaları	Stone Islands	Islas de piedra	جزر الحج�
 stack.title.diamond	Elmas	Diamond	Diamante	الماسة	Diamant	Diamante	Diamant	ダイヤ	다이아몬드
 stack.title.flower	Çiçek	Flower	Flor	الزهرة	Blume	Fiore	Fleur	はな	꽃
 stack.title.butterfly	Kelebek	Butterfly	Mariposa	الفراشة	Schmetterling	Farfalla	Papillon	ちょうちょ	나비
+board3d.title.courtyard	Avlu	Courtyard	Patio	الفناء	Innenhof	Cortile	Cour	中庭	안뜰
+board3d.title.steps	Basamaklar	Steps	Escalones	الدرجات	Stufen	Gradini	Marches	階段	계단
+board3d.title.towers	İkiz Kuleler	Twin Towers	Torres gemelas	البرجان التوأمان	Zwillingstürme	Torri gemelle	Tours jumelles	双子の塔	쌍둥이 탑
+board3d.title.wave	Dalga	Wave	Ola	الموجة	Welle	Onda	Vague	波	파도
+board3d.title.spiral	Sarmal	Spiral	Espiral	اللولب	Spirale	Spirale	Spirale	らせん	나선
+board3d.title.fortress	Hisar	Fortress	Fortaleza	الحصن	Festung	Fortezza	Forteresse	砦	요새
+board3d.title.saddle	Geçit	Pass	Paso	الممر	Pass	Valico	Col	峠	고개
+board3d.title.lantern	Fener	Lantern	Farol	الفانوس	Laterne	Lanterna	Lanterne	ランタン	등불
+board3d.title.terraces	Teraslar	Terraces	Terrazas	المصاطب	Terrassen	Terrazze	Terrasses	段々台	계단식 단
+board3d.title.hourglass	Kum Saati	Hourglass	Reloj de arena	الساعة الرملية	Sanduhr	Clessidra	Sablier	砂時計	모래시계
 board3d.title.heart	Kalp	Heart	Corazón	القلب	Herz	Cuore	Cœur	ハート	하트
 board3d.title.plus	Artı	Plus	Más	علامة الزائد	Plus	Più	Plus	プラス	플러스
 board3d.title.bridge	Köprü	Bridge	Puente	الجسر	Brücke	Ponte	Pont	はし	다리

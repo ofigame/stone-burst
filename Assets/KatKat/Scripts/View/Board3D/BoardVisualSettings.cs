@@ -26,6 +26,7 @@ namespace KatKat.Board3D
         // vermen yeterli az"): çeyrek hücre.
         // Üçüncü tur (kullanıcı: "Yanları 4'te 1'e indirebilirsin"): çeyrek hücrenin dörtte biri.
         public float TrayPadding = 0.55f;
+        [Min(0f)] public float TrayBackPadding;
         /// <summary>Tepsi kenarının (dudak) dünya genişliği; tepsi modeli bu kenarı verecek ölçekte büyütülür, iç taban esner.</summary>
         public float TrayRimWidth = 0.16f;
         /// <summary>
@@ -104,6 +105,7 @@ namespace KatKat.Board3D
         [Range(0.4f, 1f)] public float DepthShadeBottom = 1f;
         /// <summary>2026-12-04 örnek görsel: gerçek zamanlı gölge kapalı, zeminde yumuşak gölge lekesi (taşların üstüne gölge düşmez).</summary>
         public bool SoftShadows = false;
+        public bool ContactShadows;
         /// <summary>Tahta ile ekranın yan kenarları arası pay (ekran genişliği oranı) ve alttan kaldırma (ekran boyu oranı).</summary>
         public float ScreenSideMargin = 0.025f;
         public float ScreenBottomLift = 0.03f;
@@ -131,6 +133,7 @@ namespace KatKat.Board3D
         // ve parlama taşın kendi renginde tonlanır (metalik olmayan yüzeyde parlama beyazdır).
         [Range(0f, 0.8f)] public float StoneMetallic = 0.05f;
         [Range(0.7f, 0.98f)] public float StoneSmoothness = 0.84f;
+        [Range(0.7f, 0.98f)] public float StoneSideSmoothness = 0.84f;
         [Range(0f, 0.6f)] public float StoneEmission = 0.18f;
 
         [Header("Fizik")]
@@ -187,6 +190,7 @@ namespace KatKat.Board3D
                 h = h * 31 + LayerGap.GetHashCode();
                 h = h * 31 + BoardFloorOffset.GetHashCode();
                 h = h * 31 + TrayPadding.GetHashCode();
+                h = h * 31 + TrayBackPadding.GetHashCode();
                 h = h * 31 + TrayRimWidth.GetHashCode();
                 h = h * 31 + TrayRimHeight.GetHashCode();
                 h = h * 31 + TrayBaseHeight.GetHashCode();

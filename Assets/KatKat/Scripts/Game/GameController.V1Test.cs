@@ -19,10 +19,10 @@ namespace KatKat.Game
         public bool InV1Test => _v1Test;
 
         /// <summary>
-        /// 2026-12-04 (kullanıcı: "oyuna bağla. Ama 10 test bölümü oluştur. ana bölümlere dokunma"): listenin ilk 10'u gerçek 3D tahta
+        /// 2026-12-04 (kullanıcı: "oyuna bağla. Ama 10 test bölümü oluştur. ana bölümlere dokunma"): listenin ilk 20'si gerçek 3D tahta
         /// bölümleri (Resources/Test3D/test3d_NN, TrialType "board3d", Board3D/Board3DBridge), sonraki 10'u katmanlı yapı bölümleri.
         /// </summary>
-        public const int Board3DCount = 10;
+        public const int Board3DCount = 20;
 
         private static string V1Path(int i) => i < Board3DCount ? $"Test3D/test3d_{i + 1:00}" : $"Test/test_{i - Board3DCount + 1:00}";
 

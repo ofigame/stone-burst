@@ -14,22 +14,26 @@ MonoBehaviour:
   m_EditorClassIdentifier: KatKat.Runtime::KatKat.Board3D.BoardVisualSettings
   StoneWidth: 1
   StoneDepth: 1
-  StoneHeight: 0.4
+  StoneHeight: 0.5
   CellGap: 0.025
   LayerGap: 0.005
   BoardFloorOffset: 0
   TrayPadding: 0.55
-  TrayRimWidth: 0.16
-  TrayRimHeight: 0.12
-  TrayBaseHeight: 0.34
+  TrayBackPadding: 0.85
+  TrayRimWidth: 0.19
+  TrayRimHeight: 0.24
+  TrayBaseHeight: 0.28
   TrayShade: 1
   TraySmoothness: 0.45
   SlotSize: 0.955
   SlotCorner: 0.16
   SlotBevel: 0.006
   SlotHeight: 0.008
-  SlotColor: {r: 0.42, g: 0.55, b: 0.66, a: 1}
-  CameraElevation: 55
+  SlotColor: {r: 0.095, g: 0.37, b: 0.45, a: 1}
+  SlotDimColor: {r: 0.095, g: 0.37, b: 0.45, a: 1}
+  CameraElevation: 59
+  Perspective: 1
+  FieldOfView: 20
   CameraPadding: 0.02
   BoardViewport:
     serializedVersion: 2
@@ -40,17 +44,20 @@ MonoBehaviour:
   ShadowQuality: 1
   ShadowBias: 0.02
   ShadowNormalBias: 0.04
-  KeyLightIntensity: 1.2
-  FillLightIntensity: 0.4
-  KeyLightAngles: {x: 52, y: 135}
+  KeyLightIntensity: 1.02
+  FillLightIntensity: 0.43
+  KeyLightAngles: {x: 70, y: 135}
   ShadowStrength: 0.75
   AmbientSky: {r: 0.52, g: 0.55, b: 0.6, a: 1}
   AmbientEquator: {r: 0.4, g: 0.42, b: 0.46, a: 1}
   AmbientGround: {r: 0.22, g: 0.22, b: 0.25, a: 1}
-  ReflectionIntensity: 0.8
-  DepthShadeBottom: 1
+  ReflectionIntensity: 0.62
+  ReflectionShadow: 0
+  ContactShadows: 1
+  DepthShadeBottom: 0.96
   DepthShadeLayers: 4
   StoneMetallic: 0.05
-  StoneSmoothness: 0.84
-  StoneEmission: 0.1
+  StoneSmoothness: 0.76
+  StoneSideSmoothness: 0.86
+  StoneEmission: 0.055
   StoneLayer: 30

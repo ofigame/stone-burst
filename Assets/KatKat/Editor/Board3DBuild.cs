@@ -18,7 +18,7 @@ namespace KatKat.EditorTools
         private const string Src = "Assets/KatKat/Art3D/Stones/";
         private const string TrayDir = "Assets/KatKat/Art3D/Tray3D/";
         /// <summary>Tepsi temiz taban rengi (referans görseldeki turkuaz; Gamma'da ışıkla ~1,4 kat açılır).</summary>
-        private static readonly Color TrayBase = new Color(0.03f, 0.31f, 0.34f);
+        private static readonly Color TrayBase = new Color(0.065f, 0.39f, 0.46f);
         /// <summary>Yeni Tripo tepsisi temel bileşenle düzleştirilsin mi (ağ yatık geldiyse).</summary>
         private const bool TrayStraightenNew = true;
         public static readonly string[] StoneNames = { "kirmizi", "turkuaz", "mor", "inci", "mavi" };
@@ -151,6 +151,11 @@ namespace KatKat.EditorTools
                     // içinde düzensiz karanlık alanlar). Temiz taban rengi: dokusuz tek turkuaz; gölge ve kenar koyuluğu gerçek ışıktan.
                     // Saten: hafif aynasal parlama açık, ortam yansıması kapalı (güçlü yansıma taşları bastırmasın).
                     tmat.color = TrayBase;
+                    tmat.SetFloat("_ShadowAmount", 0.52f);
+                    tmat.SetFloat("_EdgeShade", 0.34f);
+                    tmat.SetFloat("_EdgeWidth", 0.16f);
+                    tmat.SetFloat("_FloorLight", 0f);
+                    tmat.SetFloat("_RimLight", 0.36f);
                     tmat.EnableKeyword("_GLOSSYREFLECTIONS_OFF");
                     tmat.SetFloat("_GlossyReflections", 0f);
                 }
@@ -204,7 +209,7 @@ namespace KatKat.EditorTools
 
         /// <summary>Smart mesh taş malzemeleri: gövde ve simge, dokusuz renk; kendi renginde hafif ışıma.</summary>
         /// <summary>Gamma uzayında taban rengi çarpanı: ana + dolgu + ortam ışığı toplamı ~1,5; açık renkler beyaza patlamasın.</summary>
-        private const float TopAlbedo = 0.68f, SideAlbedo = 0.72f;
+        private const float TopAlbedo = 0.59f, SideAlbedo = 0.96f;
 
         private static Material[] SmartStoneMaterials(string n, KatKat.Board3D.BoardVisualSettings s)
         {
@@ -260,12 +265,12 @@ namespace KatKat.EditorTools
             side.color = Color.white;
             side.SetTexture("_MainTex", sideTex);
             side.SetTexture("_EmissionMap", sideTex);
-            side.SetFloat("_Glossiness", s.StoneSmoothness);
+            side.SetFloat("_Glossiness", s.StoneSideSmoothness);
             side.SetFloat("_Metallic", s.StoneMetallic);
             side.color = new Color(SideAlbedo, SideAlbedo, SideAlbedo, 1f);
             side.EnableKeyword("_EMISSION");
             // 2026-12-04 revizyon (§13): yan yüz de gerçek ışıkla (düşük ışıma); hacim ana ışık ve gölgeden.
-            side.SetColor("_EmissionColor", Color.white * s.StoneEmission);
+            side.SetColor("_EmissionColor", Color.white * (s.StoneEmission * 3f));
             side.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             return new[] { SaveAsset(top, ArtOut + top.name + ".mat"), SaveAsset(side, ArtOut + side.name + ".mat") };
         }
@@ -475,7 +480,7 @@ namespace KatKat.EditorTools
             // 2026-12-04 revizyon (§6): iç taban tam düz — iç alandaki taban yüzeyi köşeleri tek yüksekliğe, normaller yukarı (Tripo ağı
             // hafif dalgalı/bombeli; taşların oturduğu yüzey her yerde aynı Y olmalı). İç duvar eğrisine dokunulmaz (kenardan pay).
             {
-                float pad = 0.02f, tol = Mathf.Max(0.012f, (b.max.y - floorY) * 0.25f);
+                float pad = 0.008f, tol = Mathf.Max(0.012f, (b.max.y - floorY) * 0.25f);
                 int snapped = 0;
                 for (int i = 0; i < v.Length; i++)
                 {

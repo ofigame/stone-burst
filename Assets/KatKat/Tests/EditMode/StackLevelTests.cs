@@ -27,7 +27,7 @@ namespace KatKat.Tests
         [Test]
         public void Board3DLevels_VariedHeights_SolutionWins()
         {
-            for (int i = 1; i <= 10; i++)
+            for (int i = 1; i <= KatKat.Game.GameController.Board3DCount; i++)
             {
                 var d = Load(i, true);
                 var heights = d.Cells.Where(c => c.Active).Select(c => c.Layers.Count).ToList();

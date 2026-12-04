@@ -26,18 +26,18 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _EdgeShade: 0.42
-    - _EdgeWidth: 0.9
-    - _FloorLight: 0.2
+    - _EdgeShade: 0.34
+    - _EdgeWidth: 0.16
+    - _FloorLight: 0
     - _FloorY: 0
     - _Glossiness: 0.6
     - _Metallic: 0.05
     - _RimGloss: 0.85
-    - _RimLight: 0.55
-    - _ShadowAmount: 0.4
+    - _RimLight: 0.36
+    - _ShadowAmount: 0.52
     - _TopY: 0.3
     m_Colors:
-    - _Color: {r: 0.03, g: 0.31, b: 0.34, a: 1}
+    - _Color: {r: 0.065, g: 0.39, b: 0.46, a: 1}
     - _Inner: {r: -1, g: -1, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

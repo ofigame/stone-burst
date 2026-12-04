@@ -39,7 +39,7 @@ namespace KatKat.EditorTools
             public int Height(int x, int y) { char c = Rows[y][x]; return c >= '1' && c <= '9' ? c - '0' : 0; }
         }
 
-        private static readonly LayerColor[] Palette = { LayerColor.Coral, LayerColor.Blue, LayerColor.Purple, LayerColor.Yellow };
+        private static readonly LayerColor[] Palette = { LayerColor.Coral, LayerColor.Blue, LayerColor.Purple, LayerColor.Yellow, LayerColor.Navy };
 
         private static List<Spec> Specs() => new List<Spec>
         {
@@ -124,6 +124,22 @@ namespace KatKat.EditorTools
             return rows.ToArray();
         }
 
+        /// <summary>Etkin komşusu 2'den az olan hücreler ("x,y").</summary>
+        private static List<string> Spurs(string[] rows)
+        {
+            int h = rows.Length, w = rows[0].Length;
+            bool On(int x, int y) => x >= 0 && y >= 0 && x < w && y < h && rows[y][x] != '.';
+            var bad = new List<string>();
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    if (!On(x, y)) continue;
+                    int n = (On(x - 1, y) ? 1 : 0) + (On(x + 1, y) ? 1 : 0) + (On(x, y - 1) ? 1 : 0) + (On(x, y + 1) ? 1 : 0);
+                    if (n < 2) bad.Add($"{x},{y}");
+                }
+            return bad;
+        }
+
         private static List<Spec> Specs3D() => new List<Spec>
         {
             new Spec { Key = "heart", Tier = 0, Seed = 1101, Rows = Auto3D(
@@ -134,18 +150,38 @@ namespace KatKat.EditorTools
                 "XXXXXX", "XXXXXX", "XXXXXX", "XXXXXX", "XXXXXX", "XX..XX") },
             new Spec { Key = "diamond", Tier = 0, Seed = 1404, Rows = Auto3D(
                 "..XX..", ".XXXX.", "XXXXXX", "XXXXXX", ".XXXX.", "..XX..") },
-            new Spec { Key = "star", Tier = 1, Seed = 1505, Rows = Auto3D(
-                "..XX..", "XXXXXX", "XXXXXX", ".XXXX.", ".XXXX.", "XX..XX") },
+            new Spec { Key = "star", Tier = 1, Seed = 1506, Rows = Auto3D(
+                "..XX..", "XXXXXX", "XXXXXX", ".XXXX.", "XXXXXX", "XX..XX") },
             new Spec { Key = "house", Tier = 1, Seed = 1606, Rows = Auto3D(
                 "..XX..", ".XXXX.", "XXXXXX", "XXXXXX", "XXXXXX", "XX..XX") },
             new Spec { Key = "arrow", Tier = 1, Seed = 1707, Rows = Auto3D(
                 "..XX..", ".XXXX.", "XXXXXX", "XXXXXX", "..XX..", "..XX..") },
-            new Spec { Key = "butterfly", Tier = 1, Seed = 1808, Rows = Auto3D(
-                "XX..XX", "XXXXXX", "XXXXXX", "XXXXXX", "XXXXXX", "X.XX.X") },
+            new Spec { Key = "butterfly", Tier = 1, Seed = 1808, Rows = new[] {
+                "22..22", "233332", "234432", "234432", "233332", "22..22" } },
             new Spec { Key = "flower", Tier = 2, Seed = 1909, Colors = 4, Rows = Auto3D(
-                ".XXXX.", "XXXXXX", "XXXXXX", "XXXXXX", "XXXXXX", ".X..X.") },
+                ".XXXX.", "XXXXXX", "XXXXXX", "XXXXXX", "XXXXXX", "XX..XX") },
             new Spec { Key = "crown", Tier = 2, Seed = 2010, Colors = 4, Rows = Auto3D(
-                "X.XX.X", "XXXXXX", "XXXXXX", "XXXXXX", "XXXXXX", ".XXXX.") },
+                "XX..XX", "XXXXXX", "XXXXXX", "XXXXXX", "XXXXXX", ".XXXX.") },
+            new Spec { Key = "courtyard", Tier = 1, Seed = 2111, Rows = new[] {
+                "443344", "432234", "32..23", "32..23", "432234", "443344" } },
+            new Spec { Key = "steps", Tier = 0, Seed = 2212, Rows = new[] {
+                "44....", "4433..", "443322", ".43322", "..3322", "....22" } },
+            new Spec { Key = "towers", Tier = 1, Seed = 2313, Colors = 4, Rows = new[] {
+                "44..44", "43..34", "322223", "322223", "43..34", "44..44" } },
+            new Spec { Key = "wave", Tier = 0, Seed = 2414, Rows = new[] {
+                ".221..", "23321.", "344322", "233443", ".12332", "..122." } },
+            new Spec { Key = "spiral", Tier = 1, Seed = 2515, Rows = new[] {
+                "443322", "3....2", "3.3322", "2.3..3", "2.3443", "222333" } },
+            new Spec { Key = "fortress", Tier = 2, Seed = 2616, Colors = 4, Rows = new[] {
+                "44..44", "443344", "332233", "33..33", "443344", "443344" } },
+            new Spec { Key = "saddle", Tier = 1, Seed = 2717, Rows = new[] {
+                "33..33", "433334", "432234", "432234", "433334", "33..33" } },
+            new Spec { Key = "lantern", Tier = 0, Seed = 2818, Rows = new[] {
+                "..22..", ".2332.", "234432", "234432", ".2332.", "..33.." } },
+            new Spec { Key = "terraces", Tier = 2, Seed = 2919, Colors = 5, Rows = new[] {
+                "444444", "443344", "333333", "332233", "222222", ".1221." } },
+            new Spec { Key = "hourglass", Tier = 1, Seed = 3020, Colors = 4, Rows = new[] {
+                "443344", "443344", "..33..", "..22..", "332233", "332233" } },
         };
 
         [MenuItem("KatKat/Katmanlı yapı test bölümlerini üret")]
@@ -161,11 +197,15 @@ namespace KatKat.EditorTools
             var report = new StringBuilder("# Katmanlı yapı test bölümleri\n\n| # | Yapı | Tahta | Taş | Renk | Hamle | Hedef | Akıllı | Rastgele kazanma | Açgözlü kazanma | Büyük patlama | Açılış en büyük grup | Aday |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n");
             var specs = board3d ? Specs3D() : Specs();
             string only = Environment.GetEnvironmentVariable("KATKAT_STACKONLY");
+            int written = 0;
             for (int n = 0; n < specs.Count; n++)
             {
                 var sp = specs[n];
                 string id = board3d ? $"test3d_{n + 1:00}" : $"test_{n + 1:00}";
                 if (!string.IsNullOrEmpty(only) && Array.IndexOf(only.Split(','), (n + 1).ToString()) < 0) continue;
+                // 2026-12-04 (kullanıcı: "köşelerde taş olmasına rağmen işlevi yok sadece görsel olarak orada duruyorlar"): grup en az 3
+                // komşu taş ister; tek komşulu uç hücre komşusu boşalınca hiç patlatılamaz. 3D şekillerde her hücre en az 2 komşulu.
+                if (board3d) { var spur = Spurs(sp.Rows); if (spur.Count > 0) throw new Exception($"[Katmanlı] {id} {sp.Key}: tek komşulu uç hücre (yalnız süs kalır): {string.Join(" ", spur)}"); }
                 Result best = null;
                 int tried = 0;
                 for (int attempt = 0; attempt < 80; attempt++)
@@ -178,6 +218,7 @@ namespace KatKat.EditorTools
                     if (attempt >= 20 && best != null) break;
                 }
                 if (best == null) throw new Exception($"[Katmanlı] {id} {sp.Key}: uygun dizilim bulunamadı; elenen: {string.Join(", ", Rejects.Select(kv => kv.Key + " ×" + kv.Value))}");
+                written++;
                 Rejects.Clear();
                 File.WriteAllText(Path.Combine(OutDir, id + ".json"), best.Json, new UTF8Encoding(false));
                 report.Append($"| {n + 1} | {sp.Key} | {sp.W}x{sp.H} | {best.Stones} | {sp.Colors} | {best.Moves} | {best.GoalText} | {best.SmartMoves} hamlede kazanır | %{best.RandomRate * 100:0} | %{best.GreedyRate * 100:0} | {best.BigPops} | {best.StartMax} | {tried} |\n");
@@ -187,7 +228,7 @@ namespace KatKat.EditorTools
             Directory.CreateDirectory("Logs");
             File.WriteAllText(board3d ? "Logs/board3d_levels.md" : "Logs/stack_levels.md", report.ToString());
             AssetDatabase.Refresh();
-            Debug.Log("[Katmanlı] 10 bölüm yazıldı → " + OutDir);
+            Debug.Log($"[Katmanlı] {written} bölüm yazıldı → {OutDir}");
         }
 
         public static void RunBatch()

@@ -81,13 +81,13 @@ namespace KatKat.Tests
             while ((_gc.CurrentPhase == GameController.Phase.Animating || _gc.IsCelebrating) && Time.realtimeSinceStartup < limit) yield return null;
         }
 
-        /// <summary>2026-12-03: Test listesi; düğme yalnız prototip anahtarı açıkken. 2026-12-04: ilk 10 bölüm gerçek 3D tahtada
-        /// (Board3DBridge açık, 3D yükseklikler mantıkla eşit, patlatınca 3D'de de iner), 11.–20. katmanlı yapı kalın taş görünümüyle;
+        /// <summary>2026-12-03: Test listesi; düğme yalnız prototip anahtarı açıkken. 2026-12-04: ilk 20 bölüm gerçek 3D tahtada
+        /// (Board3DBridge açık, 3D yükseklikler mantıkla eşit, patlatınca 3D'de de iner), 21.–30. katmanlı yapı kalın taş görünümüyle;
         /// ana bölümde 3D tahta ve kalın görünüm kapalı.</summary>
         [UnityTest]
         public IEnumerator TestList_StackLevels_ThickView_MainUntouched()
         {
-            Assert.AreEqual(20, GameController.PilotCount);
+            Assert.AreEqual(30, GameController.PilotCount);
             Vr1Proto.Override = false;
             _gc.ShowLevels();
             yield return null;
@@ -133,7 +133,9 @@ namespace KatKat.Tests
             for (int y = 0; y < b3.Height; y++)
                 for (int x = 0; x < b3.Width; x++)
                     Assert.AreEqual(b3[x, y].Layers.Count, br.Renderer.Height(y, x), $"hamle sonrası 3D yükseklik ({x},{y})");
-            _gc.StartV1(10);
+            Assert.AreEqual("test3d_11", _gc.Trial(10).Id);
+            Assert.AreEqual("test3d_20", _gc.Trial(19).Id);
+            _gc.StartV1(GameController.Board3DCount);
             yield return null;
             Assert.AreEqual("test_01", _gc.CurrentLevel.Id);
             Assert.IsFalse(KatKat.Board3D.Board3DBridge.IsOn, "katmanlı yapı bölümü 2B");

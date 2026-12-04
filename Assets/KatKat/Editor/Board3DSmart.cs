@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -169,7 +169,14 @@ namespace KatKat.EditorTools
             {
                 float u = (x0 + minX + (i + 0.5f) / size * w) / atlas.width, v = (y0 + minY + (j + 0.5f) / size * h) / atlas.height;
                 var c = atlas.GetPixelBilinear(u, v);
-                var o = Color.Lerp(body, c, c.a); o.a = 1f;
+                var o = Color.Lerp(body, c, c.a);
+                Color.RGBToHSV(o, out float hue, out float saturation, out float value);
+                // Keep near-white glints and strengthen pearl more gently than the other crystals.
+                float colorWeight = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.10f, 0.46f, saturation));
+                float intensity = n == "inci" ? 1.24f : 1.65f;
+                float vivid = 1f - Mathf.Pow(1f - saturation, intensity);
+                o = Color.HSVToRGB(hue, Mathf.Lerp(saturation, vivid, colorWeight), value);
+                o.a = 1f;
                 px[j * size + i] = o;
             }
             tex.SetPixels(px);
@@ -231,8 +238,8 @@ namespace KatKat.EditorTools
         /// Taş ağı (kullanıcının smart mesh küpünden ölçülen köşe yarıçapıyla temiz yuvarlak kutu; küpü doğrudan inceltmek şişkin yan
         /// duvarda sırt yapıyordu). 2026-12-04 kararları (kullanıcı: "taşlar tepsiye alt yüzeyi tamamen eşit şekilde oturuyormuş gibi
         /// durmalı", "alttaki taşın üst yüzeyi yuvarlak olmamalı ki taşlar tam otursun", "şekilleri derinlik olarak koy"):
-        /// alt kenar neredeyse düz; <paramref name="crown"/> (yığının en üstü) yuvarlak üst kenar ve oyma simge, değilse düz üst ve
-        /// simgesiz. Alt ağ 0 gövde, 1 simge oyuğu (duvar + taban). Sonuç birim yükseklikte (Visual ölçeği StoneHeight).
+        /// Her katın kenarları yuvarlatılır. <paramref name="crown"/> yığının görünür üst yüzünü seçer.
+        /// Gömülü taşların üstü simgesiz ve ortası düzdür. Alt ağ 0 gövde, 1 simge oyuğu (duvar + taban). Sonuç birim yükseklikte (Visual ölçeği StoneHeight).
         /// </summary>
         public static Mesh BakeStone(Mesh src, string n, float height, bool crown, StringBuilder log)
         {
@@ -244,18 +251,20 @@ namespace KatKat.EditorTools
             // Dikey köşe yarıçapı: gövde ortasında köşegen uzaklıktan (yuvarlak kare: d = √2(0,5 − r) + r).
             float diag = p.Where(x => Mathf.Abs(x.y - h0 * 0.5f) < h0 * 0.12f).Select(x => (Mathf.Abs(x.x) + Mathf.Abs(x.z)) / Mathf.Sqrt(2f)).DefaultIfEmpty(0.6f).Max();
             float rc = Mathf.Clamp((Mathf.Sqrt(2f) * 0.5f - diag) / (Mathf.Sqrt(2f) - 1f), 0.04f, 0.2f);
-            const float flat = 0.014f;                     // düz kenarların küçük pahı (alt kenar ve gömülü taşın üstü)
-            float topH = crown ? Mathf.Min(rc, 0.14f) : flat, topV = crown ? 0.1f : flat;
+            // Yük taşıyan yüzeyler düz kalırken her katmanın kavisli kenarı ışık alır.
+            float bottom = Mathf.Min(rc, 0.035f);
+            float topH = Mathf.Min(rc, crown ? 0.14f : 0.055f);
+            float topV = crown ? 0.1f : 0.055f;
             // 2026-12-04 (kullanıcı: "Orijinal png olan taşlarımızı bu 3d taşların üst kısmına maskeleyemez misin" → "Dene"): simge ve
             // oyuğu PNG çiziyor; 3D oyma kapalı (açılırsa simge iki kez görünür).
             var regions = crown && EngraveSymbols ? Symbol(n) : new List<Region>();
             var mb = new MeshBuild();
             CapLog = log;
-            RoundedBox(mb, height, rc, flat, flat, topH, topV, regions);
+            RoundedBox(mb, height, rc, bottom, 0.045f, topH, topV, regions);
             int bodyTris = mb.T.Count;
             const float depth = 0.05f;
             foreach (var reg in regions) Engrave(mb, reg, height, depth);
-            log?.AppendLine($"  - {n} {(crown ? "taç" : "gömülü")}: köşe yarıçapı {rc:0.###}, üst pah {topH:0.###}/{topV:0.###}, alt pah {flat}, {(crown ? $"oyma derinliği {depth}" : "simgesiz")}, {mb.T.Count / 3 + mb.S.Count / 3} üçgen");
+            log?.AppendLine($"  - {n} {(crown ? "taç" : "gömülü")}: köşe yarıçapı {rc:0.###}, üst pah {topH:0.###}/{topV:0.###}, alt pah {bottom:0.###}/0.045, {(crown ? $"oyma derinliği {depth}" : "simgesiz")}, {mb.T.Count / 3 + mb.S.Count / 3} üçgen");
             var m = new Mesh { name = "stone_" + n + (crown ? "" : "_flat") };
             m.vertices = mb.V.Select(x => new Vector3(x.x, x.y / height, x.z)).ToArray();
             m.normals = mb.N.Select(x => new Vector3(x.x, x.y * height, x.z).normalized).ToArray();
