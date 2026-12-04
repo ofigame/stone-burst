@@ -1,0 +1,33 @@
+using System;
+using UnityEditor;
+using UnityEngine;
+
+namespace KatKat.EditorTools
+{
+    /// <summary>
+    /// 2026-12-04 blok indirme üst alanı (kullanıcı ham görseli; tools: parçalar Resources/DropHud): UI sprite, mip yok, NPOT ölçeklenmez.
+    /// Yıldız çubuğu yatayda uzayıp kısalır (sol yıldız ve sağ uç sabit kenar).
+    /// </summary>
+    public sealed class DropHudImporter : AssetPostprocessor
+    {
+        private const string Dir = "Assets/KatKat/Resources/DropHud/";
+
+        public override uint GetVersion() => 2;
+
+        private void OnPreprocessTexture()
+        {
+            if (!assetPath.StartsWith(Dir, StringComparison.Ordinal)) return;
+            var ti = (TextureImporter)assetImporter;
+            ti.textureType = TextureImporterType.Sprite;
+            ti.spriteImportMode = SpriteImportMode.Single;
+            ti.mipmapEnabled = false;
+            ti.alphaIsTransparency = true;
+            ti.wrapMode = TextureWrapMode.Clamp;
+            ti.filterMode = FilterMode.Bilinear;
+            ti.npotScale = TextureImporterNPOTScale.None;
+            ti.maxTextureSize = 2048;
+            ti.textureCompression = TextureImporterCompression.Compressed;
+            ti.spriteBorder = assetPath.EndsWith("/bar.png", StringComparison.Ordinal) ? new Vector4(210f, 0f, 166f, 0f) : Vector4.zero;
+        }
+    }
+}

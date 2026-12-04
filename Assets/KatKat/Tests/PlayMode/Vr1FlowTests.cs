@@ -122,8 +122,11 @@ namespace KatKat.Tests
             for (int y = 0; y < b3.Height; y++)
                 for (int x = 0; x < b3.Width; x++)
                     Assert.AreEqual(b3[x, y].Layers.Count, br.Renderer.Height(y, x), $"3D yükseklik ({x},{y})");
+            Assert.Greater(_gc.Hud.DropProgressShown, 0f, "tamamlanma yüzdesi artar");
             GameController.DropSeedOverride = null;
             _gc.StartLevel(0);
+            yield return null;
+            Assert.IsFalse(_gc.Hud.DropHeader, "ana bölümde eski üst alan");
             yield return null;
             Assert.IsFalse(KatKat.View.StackView.Thick, "ana bölümde ince taş");
             Assert.IsFalse(KatKat.Board3D.Board3DBridge.IsOn, "ana bölümde 3D tahta yok");
@@ -142,7 +145,10 @@ namespace KatKat.Tests
             _gc.StartV1(0);
             yield return null;
             _gc.Hud.HideRuleCard(false);
-            _gc.DropStepsForTest(1);
+            Assert.IsTrue(_gc.Hud.DropHeader, "blok indirme üst alanı");
+            Assert.AreEqual(0f, _gc.Hud.DropProgressShown, 1e-4f);
+            Assert.Greater(_gc.Hud.DropPreviewShown, 0, "ilk blok pencerede hazır");
+            _gc.DropStepsForTest(3);
             Assert.IsTrue(_gc.DropPieceActive, "blok doğdu");
             int c0 = _gc.DropPieceColumnMin;
             bool moved = _gc.DropSteer(c0 > 0 ? -1 : 1);

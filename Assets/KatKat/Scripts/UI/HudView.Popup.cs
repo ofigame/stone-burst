@@ -62,7 +62,7 @@ namespace KatKat.UI
         public bool SkillsShown => (_roll != null && _roll.gameObject.activeSelf) || (_trayRoot != null && _trayRoot.gameObject.activeSelf) || _bucketMode;
 
         /// <summary>Tahtanın üstünde ayrılan pay: hedef kartı + (görev şeridi) + (güç bandı).</summary>
-        private float TopReserve => SkillsShown ? SkillBarTop + BandH + 4f : BandTop + (_reserveHazard ? HazardH + 8f : 10f);
+        private float TopReserve => _dropOn ? DropHeadBottom : SkillsShown ? SkillBarTop + BandH + 4f : BandTop + (_reserveHazard ? HazardH + 8f : 10f);
 
         private void PlaceSkillBar()
         {
@@ -70,6 +70,7 @@ namespace KatKat.UI
             _skillBar.anchoredPosition = new Vector2(0f, -SkillBarTop);
             _skillBar.sizeDelta = new Vector2(0f, BandH);
             _skillBar.gameObject.SetActive(_placeRow == null);
+            LayoutDropTray();
         }
 
         /// <summary>Güç bandının dikdörtgeni (testler, öğretici).</summary>

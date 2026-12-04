@@ -91,6 +91,41 @@ namespace KatKat.Core
             return p;
         }
 
+        /// <summary>Sıradaki blok (yerleşmemiş): rastgele şekil ve iki katın renkleri.</summary>
+        public static Piece Make(Random rng, IReadOnlyList<LayerColor> palette)
+        {
+            var p = new Piece { Cells = Shapes[rng.Next(Shapes.Length)], Column = -1 };
+            for (int k = 0; k < Layers; k++)
+            {
+                p.Row[k] = 0;
+                p.Colors[k] = new LayerColor[p.Count];
+                for (int i = 0; i < p.Count; i++) p.Colors[k][i] = palette[rng.Next(palette.Count)];
+            }
+            return p;
+        }
+
+        /// <summary>
+        /// 2026-12-04 (bekleme penceresinin altındaki ok tahtanın ortasını gösterir): blok en üst sırada ortaya en yakın, iki katta da
+        /// sığdığı sütuna konur. Hiçbir yere sığmıyorsa false (tahta doldu).
+        /// </summary>
+        public static bool PlaceCentered(BoardState b, Piece p)
+        {
+            int w = 0;
+            for (int i = 0; i < p.Count; i++) w = Math.Max(w, p.Dx(i) + 1);
+            float mid = (b.Width - w) * 0.5f;
+            int best = -1;
+            float bestD = float.MaxValue;
+            for (int c = 0; c + w <= b.Width; c++)
+            {
+                p.Column = c;
+                if (!Fits(b, p, 0, 0) || !Fits(b, p, 1, 0)) continue;
+                float d = Math.Abs(c - mid);
+                if (d < bestD) { bestD = d; best = c; }
+            }
+            p.Column = best;
+            return best >= 0;
+        }
+
         /// <summary>Bir adım: duramamış her kat bir satır iner ya da durur. İki kat da durduysa tahtaya yazar, oturtur ve true döner.</summary>
         public static bool Step(BoardState b, Piece p)
         {

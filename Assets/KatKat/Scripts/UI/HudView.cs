@@ -798,6 +798,8 @@ namespace KatKat.UI
                 }
             }
 
+            LayoutDropTray(); // 2026-12-04 blok indirme: yuvalar bekleme penceresinin iki yanında
+
             // ---- Alt şerit: güçlendiriciler tam ortada (kullanıcı 2026-11-20: "altta ortalı ve daha büyük"); boya, taş
             // gücü ve ipucu güçlendiricilerin iki yanında (sağdan başlayarak dönüşümlü). Güçlendirici yoksa eşit aralıklı.
             bool boosters = _boosters[0] != null && _boosters[0].gameObject.activeSelf;
@@ -1653,6 +1655,7 @@ namespace KatKat.UI
             TickPraise(Time.unscaledDeltaTime);
             TickHintMark();
             TickVr2PanelWidth();
+            TickDropHead(Time.unscaledDeltaTime); // 2026-12-04 blok indirme üst alanı
             if (_targeting)
             {
                 // Satır seçme modunda altın hale düşük genlikle ~1.8 s periyotla nabız atar (v3 §7).

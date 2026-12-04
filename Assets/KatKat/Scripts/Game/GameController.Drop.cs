@@ -42,7 +42,9 @@ namespace KatKat.Game
         private System.Random _dropRng;
         private readonly List<LayerColor> _dropPalette = new List<LayerColor>();
         private readonly List<BoardRenderer3D.FallingStone> _dropView = new List<BoardRenderer3D.FallingStone>();
-        private float _dropWait;
+        private float _dropWait, _nextBuildT;
+        private DropBlocks.Piece _dropNext;
+        private int _nextBuilt;
         private int _dropCount, _pieceLeft;
         private bool _dropLost, _dropDirty;
 
@@ -62,6 +64,7 @@ namespace KatKat.Game
             DropBlocks.DeferSettle = Drop3DActive;
             DropShow();
             _hud.SetMovesLabel(Drop3DActive ? Loc.T("hud.blocks") : null);
+            _hud.DropHeader = Drop3DActive && _session != null;
             if (!Drop3DActive || _session == null) return;
             _dropRng = new System.Random(DropSeedOverride ?? System.Environment.TickCount);
             // Renkler: hedef renkleri + açılış tahtasındaki renkler.
@@ -73,6 +76,35 @@ namespace KatKat.Game
                 foreach (var c in b[i].Layers)
                     if (!_dropPalette.Contains(c)) _dropPalette.Add(c);
             if (_dropPalette.Count == 0) { _dropPalette.Add(LayerColor.Coral); _dropPalette.Add(LayerColor.Purple); _dropPalette.Add(LayerColor.Blue); }
+            // İlk blok pencerede hazır bekler, kısa süre sonra şişerek çıkar.
+            _dropNext = DropBlocks.Make(_dropRng, _dropPalette);
+            _nextBuilt = NextTotal;
+            _nextBuildT = 0f;
+            _hud.SetDropNext(_dropNext.Cells, _dropNext.Colors, _nextBuilt);
+            _dropWait = 0.7f;
+            DropProgress(false);
+        }
+
+        private int NextTotal => _dropNext == null ? 0 : _dropNext.Count * DropBlocks.Layers;
+
+        /// <summary>Tamamlanma: oturan blok / toplam blok.</summary>
+        private void DropProgress(bool animate)
+        {
+            int total = Mathf.Max(1, _level != null ? _level.MoveLimit : 1);
+            _hud.SetDropProgress((total - _session.State.MovesLeft) / (float)total, animate);
+        }
+
+        /// <summary>Bekleme penceresinde sıradaki blok taş taş üretilir (alt kat, sonra üst kat); blok inişi bitmeden tamamlanır.</summary>
+        private void DropBuildTick(float dt)
+        {
+            if (_dropNext == null || _nextBuilt >= NextTotal) return;
+            float est = _session.State.Board.Height * DropInterval * 0.5f;
+            float step = Mathf.Clamp(est / (NextTotal + 1), 0.1f, 0.4f);
+            _nextBuildT += dt * (_loose.Count == 0 ? 4f : 1f);
+            int built = Mathf.Min(NextTotal, Mathf.FloorToInt(_nextBuildT / step));
+            if (built == _nextBuilt) return;
+            _nextBuilt = built;
+            _hud.SetDropNext(_dropNext.Cells, _dropNext.Colors, _nextBuilt);
         }
 
         /// <summary>Testler ve yakalama: sabit tohum (null: zamana göre).</summary>
@@ -95,9 +127,11 @@ namespace KatKat.Game
         private bool DropSim(float dt, bool canLand = true)
         {
             var s = _session.State;
+            DropBuildTick(dt);
             if (_loose.Count == 0 && canLand)
             {
                 if (_dropWait > 0f) { _dropWait -= dt; return true; }
+                if (_nextBuilt < NextTotal) return true;
                 if (!DropSpawn()) { DropLose(); return false; }
             }
             // Alttan üste: alttaki taş önce ilerler, üstündeki yer açılınca kesintisiz izler.
@@ -150,8 +184,14 @@ namespace KatKat.Game
         private bool DropSpawn()
         {
             var s = _session.State;
-            var p = DropBlocks.Spawn(s.Board, _dropRng, _dropPalette);
-            if (p == null) return false;
+            var p = _dropNext ?? DropBlocks.Make(_dropRng, _dropPalette);
+            if (!DropBlocks.PlaceCentered(s.Board, p)) return false;
+            // Bekleyen blok pencereden şişerek çıkar; yerine yenisi üretilmeye başlar.
+            _hud.DropNextEmerge();
+            _dropNext = s.MovesLeft > 1 ? DropBlocks.Make(_dropRng, _dropPalette) : null; // son blokta pencere boş kalır
+            _nextBuilt = 0;
+            _nextBuildT = 0f;
+            if (_dropNext != null) _hud.SetDropNext(_dropNext.Cells, _dropNext.Colors, 0);
             float v = 1f / DropInterval;
             for (int k = 0; k < DropBlocks.Layers; k++)
                 for (int i = 0; i < p.Count; i++)
@@ -212,6 +252,7 @@ namespace KatKat.Game
             // Blok tamamen oturdu: sayaç kalan bloğu sayar.
             s.MovesLeft = Mathf.Max(0, s.MovesLeft - 1);
             _hud.SetMoves(s.MovesLeft);
+            DropProgress(true);
             _dropWait = DropSpawnDelay;
         }
 
@@ -384,6 +425,7 @@ namespace KatKat.Game
                 total += 0.02f;
             }
             DropShow();
+            _hud.FinishDropAnims();
         }
 
         /// <summary>Testler: havadaki taşlar bitene dek ilerletir (yeni blok doğmaz).</summary>
