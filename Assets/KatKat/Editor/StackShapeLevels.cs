@@ -82,28 +82,38 @@ namespace KatKat.EditorTools
         // 2026-12-04 (kullanıcı: "Tahta hep aynı şekilde kalsın. Taş dizilimlerini şöyle yap; kalp, artı, köprü, elmas. Diğerlerine de
         // sen karar ver. ... piramit model, ortaya doğru yükselen. Kenarların katı daha az"): hepsi 7x7 tahta (tepsi her bölümde aynı),
         // şekil içinde ortaya doğru 4 kata yükselen piramit, şeklin kenarları 1 kat.
+        // 2026-12-04 (kullanıcı: "tahtayı uzat. alttan ve üstten hücre boşluğu olsun"): şekil 7x7, tahta 7x9; üstte ve altta birer boş
+        // sıra (taşsız hücre, karo yok). Dik kamerada tahta ekranın boş üst alanına doğru uzar.
+        private static string[] Pad3D(string[] rows)
+        {
+            var l = new List<string> { new string('.', rows[0].Length) };
+            l.AddRange(rows);
+            l.Add(new string('.', rows[0].Length));
+            return l.ToArray();
+        }
+
         private static List<Spec> Specs3D() => new List<Spec>
         {
-            new Spec { Key = "heart", Tier = 0, Seed = 1101, Rows = new[] {
-                ".11.11.", "1222221", "1233321", "1234321", ".12321.", "..121..", "...1..." } },
-            new Spec { Key = "plus", Tier = 0, Seed = 1202, Rows = new[] {
-                "..111..", "..121..", "1123211", "1234321", "1123211", "..121..", "..111.." } },
-            new Spec { Key = "bridge", Tier = 1, Seed = 1303, Rows = new[] {
-                "1122211", "1234321", "1223221", "12...21", "12...21", "12...21", "11...11" } },
-            new Spec { Key = "diamond", Tier = 0, Seed = 1404, Rows = new[] {
-                "...1...", "..121..", ".12321.", "1234321", ".12321.", "..121..", "...1..." } },
-            new Spec { Key = "star", Tier = 1, Seed = 1505, Rows = new[] {
-                "...1...", "..121..", "1123211", ".13431.", ".12321.", ".12.21.", "11...11" } },
-            new Spec { Key = "house", Tier = 1, Seed = 1606, Rows = new[] {
-                "...1...", "..121..", ".12321.", "1234321", "1234321", "1233321", "1122211" } },
-            new Spec { Key = "arrow", Tier = 1, Seed = 1707, Rows = new[] {
-                "...1...", "..121..", ".12321.", "1234321", "..131..", "..121..", "..111.." } },
-            new Spec { Key = "butterfly", Tier = 1, Seed = 1808, Rows = new[] {
-                "11...11", "121.121", "1233321", ".13431.", "1233321", "121.121", "11...11" } },
-            new Spec { Key = "flower", Tier = 2, Seed = 1909, Colors = 4, Rows = new[] {
-                ".11.11.", "1221221", ".12321.", "1234321", ".12321.", "1221221", ".11.11." } },
-            new Spec { Key = "crown", Tier = 2, Seed = 2010, Colors = 4, Rows = new[] {
-                "1.1.1.1", "1121211", "1232321", "1234321", "1233321", "1222221", "1111111" } },
+            new Spec { Key = "heart", Tier = 0, Seed = 1101, Rows = Pad3D(new[] {
+                ".11.11.", "1222221", "1233321", "1234321", ".12321.", "..121..", "...1..." }) },
+            new Spec { Key = "plus", Tier = 0, Seed = 1202, Rows = Pad3D(new[] {
+                "..111..", "..121..", "1123211", "1234321", "1123211", "..121..", "..111.." }) },
+            new Spec { Key = "bridge", Tier = 1, Seed = 1303, Rows = Pad3D(new[] {
+                "1122211", "1234321", "1223221", "12...21", "12...21", "12...21", "11...11" }) },
+            new Spec { Key = "diamond", Tier = 0, Seed = 1404, Rows = Pad3D(new[] {
+                "...1...", "..121..", ".12321.", "1234321", ".12321.", "..121..", "...1..." }) },
+            new Spec { Key = "star", Tier = 1, Seed = 1505, Rows = Pad3D(new[] {
+                "...1...", "..121..", "1123211", ".13431.", ".12321.", ".12.21.", "11...11" }) },
+            new Spec { Key = "house", Tier = 1, Seed = 1606, Rows = Pad3D(new[] {
+                "...1...", "..121..", ".12321.", "1234321", "1234321", "1233321", "1122211" }) },
+            new Spec { Key = "arrow", Tier = 1, Seed = 1707, Rows = Pad3D(new[] {
+                "...1...", "..121..", ".12321.", "1234321", "..131..", "..121..", "..111.." }) },
+            new Spec { Key = "butterfly", Tier = 1, Seed = 1808, Rows = Pad3D(new[] {
+                "11...11", "121.121", "1233321", ".13431.", "1233321", "121.121", "11...11" }) },
+            new Spec { Key = "flower", Tier = 2, Seed = 1909, Colors = 4, Rows = Pad3D(new[] {
+                ".11.11.", "1221221", ".12321.", "1234321", ".12321.", "1221221", ".11.11." }) },
+            new Spec { Key = "crown", Tier = 2, Seed = 2010, Colors = 4, Rows = Pad3D(new[] {
+                "1.1.1.1", "1121211", "1232321", "1234321", "1233321", "1222221", "1111111" }) },
         };
 
         [MenuItem("KatKat/Katmanlı yapı test bölümlerini üret")]
@@ -258,7 +268,7 @@ namespace KatKat.EditorTools
             var stars = new[] { Round10(score * 0.7f), Round10(score * 0.95f) };
             string json = Json(sp, id, cols, moves, goals, stars, win);
             var check = LevelParser.Parse(json, id);
-            var errs = LevelValidator.ValidateStatic(check, new ValidationScope { AllowedSizes = new[] { 4, 5, 6, 7, 8 }, MaxLayers = 5, AllowStars = sp.Extra == "stars" })
+            var errs = LevelValidator.ValidateStatic(check, new ValidationScope { AllowedSizes = new[] { 4, 5, 6, 7, 8, 9 }, MaxLayers = 5, AllowStars = sp.Extra == "stars" })
                 .Where(e => !e.Contains("kare") && !e.Contains("boyut") && !e.Contains("size")).ToList();
             if (errs.Count > 0) { Debug.LogWarning($"[Katmanlı] {id}: {string.Join("; ", errs)}"); return Reject("doğrulayıcı"); }
 

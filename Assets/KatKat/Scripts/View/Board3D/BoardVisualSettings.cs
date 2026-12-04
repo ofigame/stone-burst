@@ -101,7 +101,7 @@ namespace KatKat.Board3D
         /// varır. Az taşlı alanlar çukur gibi okunur (gerçek ortam örtmesine yakın, ucuz).
         /// </summary>
         // 2026-12-04 (kullanıcı: "renkleri sönük"): 0,66 → 0,84; derinliği artık gerçek gölge ve tepsi zemini taşır, renk soluklaşmaz.
-        [Range(0.4f, 1f)] public float DepthShadeBottom = 0.95f;
+        [Range(0.4f, 1f)] public float DepthShadeBottom = 0.7f;
         public int DepthShadeLayers = 4;
 
         [Header("Malzeme")]

@@ -48,7 +48,7 @@ MonoBehaviour:
   AmbientEquator: {r: 0.4, g: 0.42, b: 0.46, a: 1}
   AmbientGround: {r: 0.22, g: 0.22, b: 0.25, a: 1}
   ReflectionIntensity: 0.8
-  DepthShadeBottom: 0.95
+  DepthShadeBottom: 0.7
   DepthShadeLayers: 4
   StoneMetallic: 0.45
   StoneSmoothness: 0.86
