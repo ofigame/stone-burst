@@ -320,7 +320,8 @@ namespace KatKat.EditorTools
             switch (n)
             {
                 case "kirmizi":
-                    l.Add(new Region { Outer = Circle(0.25f, 72), Islands = { Circle(0.15f, 72) } });
+                    // 2026-12-04 (kullanıcı: "Kırmızı taşın içindeki yuvarlak halka olmuş ama direkt boş olmalı"): dolu daire oyuk, ada yok.
+                    l.Add(new Region { Outer = Circle(0.25f, 72) });
                     break;
                 case "turkuaz":
                     l.Add(new Region { Outer = RoundedRegular(3, 0.29f, 0.07f, 90f, 1f, 1f, -0.03f) });

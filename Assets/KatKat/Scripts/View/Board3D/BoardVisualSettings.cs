@@ -23,7 +23,8 @@ namespace KatKat.Board3D
         // 2026-12-04 (kullanıcı: "tepsinin köşelerine tam yanaşmasın en az 1 hücre boşluk olsun"): bir hücre adımından biraz fazla.
         // 2026-12-04 ikinci tur (kullanıcı: "Ben taşları mutlaka büyük istiyorum. Kenar boşluk olmak zorunda değil, yada biraz boşluk
         // vermen yeterli az"): çeyrek hücre.
-        public float TrayPadding = 0.25f;
+        // Üçüncü tur (kullanıcı: "Yanları 4'te 1'e indirebilirsin"): çeyrek hücrenin dörtte biri.
+        public float TrayPadding = 0.06f;
         /// <summary>Tepsi kenarının (dudak) dünya genişliği; tepsi modeli bu kenarı verecek ölçekte büyütülür, iç taban esner.</summary>
         public float TrayRimWidth = 0.16f;
         /// <summary>
@@ -64,6 +65,11 @@ namespace KatKat.Board3D
         /// </summary>
         public bool Perspective = true;
         [Range(12f, 60f)] public float FieldOfView = 30f;
+        /// <summary>
+        /// 2026-12-04 (kullanıcı: "Ekranın en altına tahtanın alt sağ ve sol köşelerini sıfırla"): perspektifte tahta dikeyde ortalanmaz,
+        /// tepsinin ön alt köşeleri görünür alanın alt kenarına oturur.
+        /// </summary>
+        public bool AnchorBottom = true;
         /// <summary>Ekranın tahtaya ayrılan normalize alanı (x, y alttan, genişlik, yükseklik): üst görev paneli ve alt güçlendirici paneli dışında.</summary>
         public Rect BoardViewport = new Rect(0.03f, 0.16f, 0.94f, 0.58f);
 
@@ -134,6 +140,7 @@ namespace KatKat.Board3D
                 h = h * 31 + CameraPadding.GetHashCode();
                 h = h * 31 + Perspective.GetHashCode();
                 h = h * 31 + FieldOfView.GetHashCode();
+                h = h * 31 + AnchorBottom.GetHashCode();
                 h = h * 31 + BoardViewport.GetHashCode();
                 h = h * 31 + KeyLightIntensity.GetHashCode();
                 h = h * 31 + FillLightIntensity.GetHashCode();

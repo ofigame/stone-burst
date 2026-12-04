@@ -368,7 +368,9 @@ namespace KatKat.Board3D
             float wantX = vp.center.x * 2f - 1f, wantY = vp.center.y * 2f - 1f;
             var p = cam.projectionMatrix;
             p.m02 += cx - wantX;
-            p.m12 += cy - wantY;
+            // Alta yaslı: kapsamın alt kenarı (tepsinin ön alt köşeleri) görünür alanın alt kenarına.
+            if (s.AnchorBottom) p.m12 += minY - (vp.yMin * 2f - 1f);
+            else p.m12 += cy - wantY;
             cam.projectionMatrix = p;
             QualitySettings.shadowDistance = hi + bounds.size.magnitude * 0.75f;
         }
