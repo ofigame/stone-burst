@@ -820,7 +820,10 @@ namespace KatKat.Board3D
                 _floor = go.AddComponent<MeshRenderer>();
                 _floor.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 _floor.receiveShadows = false;
-                _floor.sharedMaterial = new Material(Shader.Find("Unlit/Color")) { name = "Floor", hideFlags = HideFlags.DontSave };
+                // Paketlenmiş oyunda Shader.Find yerleşik gölgelendiriciyi bulamayabilir (2026-12-04 exe siyah ekran): Resources'tan yüklenir.
+                var sh0 = Resources.Load<Shader>(rs ? "Shaders/KatKatBoardFloorShadow" : "Shaders/KatKatBoardFloor");
+                if (sh0 == null) { go.SetActive(false); Debug.LogWarning("[Board3D] zemin gölgelendiricisi yok"); return; }
+                _floor.sharedMaterial = new Material(sh0) { name = "Floor", hideFlags = HideFlags.DontSave };
                 go.AddComponent<FloorReflection3D>();
             }
             _floor.gameObject.SetActive(true);
