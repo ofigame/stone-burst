@@ -316,6 +316,9 @@ namespace KatKat.Board3D
         /// <summary>Kuyunun üst kenarının ortası (HUD kapsülü buraya iner).</summary>
         public Vector3 WellTopWorld => _board.transform.TransformPoint(ToLocal(_renderer.WellEdgeViewport(true)));
 
+        /// <summary>Kuyunun üst/alt kenarında yatay konum (−1 sol köşe … 1 sağ köşe; su boruları ve gider buna oturur).</summary>
+        public Vector3 WellEdgeWorld(bool top, float side) => _board.transform.TransformPoint(ToLocal(_renderer.WellEdgeViewport(top, side)));
+
         private bool Pick(Vector2 world, out int x, out int y)
         {
             x = y = -1;

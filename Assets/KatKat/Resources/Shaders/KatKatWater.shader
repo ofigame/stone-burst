@@ -45,6 +45,13 @@ Shader "KatKat/Water"
 
             float Hash(float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
 
+            float VNoise(float2 p)
+            {
+                float2 i = floor(p), f = frac(p);
+                f = f * f * (3.0 - 2.0 * f);
+                return lerp(lerp(Hash(i), Hash(i + float2(1, 0)), f.x), lerp(Hash(i + float2(0, 1)), Hash(i + float2(1, 1)), f.x), f.y);
+            }
+
             // Ufak yükselen baloncuklar: dünya ızgarasında sütun sütun, yavaşça sallanarak (üç boy).
             float Bubbles(float2 p, float t, out float spec)
             {
@@ -109,17 +116,26 @@ Shader "KatKat/Water"
                     float band = sin((v - t * 3.2) * 5.0 + u * 2.0) * 0.5 + 0.5;
                     float lines = streak * 0.45 + band * band * 0.25;
                     float3 col = lerp(float3(0.50, 0.86, 1.0), float3(0.94, 1.0, 1.0), saturate(lines + (1.0 - side) * 0.25));
-                    float a = side * (0.42 + lines * 0.35) * vis;
+                    float a = side * (0.62 + lines * 0.3) * vis;
                     return fixed4(col * a, a);
                 }
                 if (mode < 2.5)
                 {
-                    // Köpük: yumuşak, kıpır kıpır beyaz leke.
-                    float2 c = i.uv.xy * 2.0 - 1.0;
-                    float r = length(c);
-                    float n = Hash(floor((i.wp + t * float2(0.3, 0.9)) * 9.0));
-                    float a = smoothstep(1.0, 0.25, r) * (0.55 + 0.45 * n) * vis;
-                    float3 col = float3(0.93, 0.99, 1.0);
+                    // Dalış: akıntı birikmiş suya hücum eder. Üstte düzensiz çalkantı, altında aşağı itilen, derine indikçe genişleyip
+                    // sönen köpüklü kaynama (yumuşak gürültü; halka ya da daire yok).
+                    float u = i.uv.x * 2.0 - 1.0, d = 1.0 - i.uv.y;
+                    float spread = lerp(0.32, 0.95, sqrt(saturate(d)));
+                    float side = smoothstep(spread, spread * 0.25, abs(u));
+                    float2 q = i.wp;
+                    float turb = VNoise(q * float2(6.0, 4.0) + float2(sin(t * 1.7) * 0.4, t * 5.5)) * 0.6
+                               + VNoise(q * float2(13.0, 9.0) + float2(t * 1.1, t * 9.0)) * 0.4;
+                    float fade = pow(saturate(1.0 - d), 1.4);
+                    float plume = side * smoothstep(0.22, 0.7, turb + 0.35 * fade) * fade;
+                    float churn = smoothstep(0.16, 0.0, abs(d - 0.07)) * smoothstep(1.0, 0.45, abs(u))
+                                * (0.45 + 0.55 * VNoise(q * 16.0 + float2(t * 7.0, -t * 4.0)));
+                    float fizz = step(0.86, VNoise(q * 26.0 + float2(0.0, t * 12.0))) * side * fade;
+                    float a = saturate(plume * 1.05 + churn + fizz * 0.7) * vis;
+                    float3 col = lerp(float3(0.72, 0.92, 1.0), float3(1.0, 1.0, 1.0), saturate(turb * 0.6 + churn));
                     return fixed4(col * a, a);
                 }
                 if (mode < 3.5)
@@ -166,11 +182,29 @@ Shader "KatKat/Water"
                     float4 up2 = tex2D(_Field, q + float2(0, ty * 1.2));
                     float dry1 = (1.0 - smoothstep(0.3, 0.5, up1.r)) * step(0.5, up1.g);
                     float dry2 = (1.0 - smoothstep(0.3, 0.5, up2.r)) * step(0.5, up2.g);
-                    float d1 = smoothstep(0.3, 0.5, tex2D(_Field, q + float2(0, ty * 3.0)).r);
-                    float d2 = smoothstep(0.3, 0.5, tex2D(_Field, q + float2(0, ty * 7.0)).r);
-                    float k = (d1 + d2) * 0.5;
-                    float3 col = lerp(float3(0.70, 0.97, 1.0), float3(0.50, 0.86, 1.0), k);
-                    float a = lerp(0.40, 0.50, k);
+                    // Yüzeyden derinlik (hücre): yukarı doğru ilk kuru ve açık parçaya kadar (en çok 5 hücre). Taşın altındaki su yüzeysiz
+                    // sayılır (ışık hüzmesi almaz).
+                    float depth = 5.0, lit = 0.0, found = 0.0;
+                    [unroll] for (int n = 1; n <= 14; n++)
+                    {
+                        float4 u = tex2D(_Field, q + float2(0, ty * 1.5 * n));
+                        if (found < 0.5)
+                        {
+                            if (u.g < 0.5) found = 1.0;
+                            else if (u.r < 0.4) { depth = n * 0.375; lit = 1.0; found = 1.0; }
+                        }
+                    }
+                    float k = saturate(depth / 5.0);
+                    // Referans: yüzeyde açık turkuaz, derinde koyu deniz mavisi; berrak (zemin çizgileri seçilir).
+                    float3 col = lerp(float3(0.30, 0.90, 0.95), float3(0.05, 0.50, 0.76), sqrt(k));
+                    float a = lerp(0.62, 0.84, k);
+                    // Işık hüzmeleri: yüzeyden aşağı, hafif eğik, yavaşça salınan; derine indikçe söner.
+                    float rx = i.wp.x * 1.15 + depth * 0.22;
+                    float ray = pow(saturate(0.5 + 0.5 * sin(rx * 2.3 + sin(rx * 0.61 + t * 0.25) * 2.2)), 5.0);
+                    ray *= 0.55 + 0.45 * sin(rx * 0.9 - t * 0.4);
+                    ray *= lit * exp(-depth * 0.32) * smoothstep(0.0, 0.35, depth);
+                    col += float3(0.45, 0.85, 1.0) * ray * 0.5;
+                    a = max(a, a + ray * 0.12);
                     float spec;
                     float b = Bubbles(i.wp, t, spec) * (1.0 - dry2);
                     col = lerp(col, float3(0.9, 0.98, 1.0), b * 0.8);
@@ -182,8 +216,10 @@ Shader "KatKat/Water"
                     shore *= 0.65 + 0.35 * sin(i.wp.x * 9.0 + i.wp.y * 7.0 + t * 2.2);
                     col = lerp(col, float3(0.94, 1.0, 1.0), shore * 0.45);
                     a = max(a, shore * 0.5);
-                    col = lerp(col, float3(0.92, 0.99, 1.0), saturate(dry1 * 0.95 + dry2 * 0.25));
-                    a = max(a, dry1 * 0.9);
+                    // Yüzey: parlak beyaz-turkuaz çizgi, altında ışıklı bant ve kıpır kıpır ışıltılar.
+                    float glint = step(0.93, Hash(floor(i.wp * float2(9.0, 5.0)) + floor(t * 6.0))) * dry2;
+                    col = lerp(col, float3(0.88, 1.0, 1.0), saturate(dry1 * 0.95 + dry2 * 0.35 + glint));
+                    a = max(a, max(dry1 * 0.92, glint * 0.9));
                     a *= m * vis;
                     return fixed4(col * a, a);
                 }

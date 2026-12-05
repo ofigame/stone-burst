@@ -12,6 +12,8 @@ namespace KatKat.Core
         public bool RollSlotFull;
         /// <summary>v5 §2: büyük gruplar özel taş (rulo roketi, gökkuşağı) doğurur.</summary>
         public bool SpecialsEnabled;
+        /// <summary>2026-12-05 su bölümü (kullanıcı: "roketlerden dikey roket olmasın yatay roket ve prizma olsun"): roket hep yatay.</summary>
+        public bool RowRocketsOnly;
         public bool MatchTopLines;
         /// <summary>2026-12-04 blok indirme testi (TrialType "drop3d"): hamleden sonra taşlar aşağı oturur, hamlesizlik kaybettirmez.</summary>
         public bool DropMode;
@@ -36,6 +38,9 @@ namespace KatKat.Core
         /// </summary>
         public readonly List<SpecialKind> Tray = new List<SpecialKind>();
         public const int TrayCapacity = 4;
+        /// <summary>Bu bölümde tepsiye giren en çok özel taş (≤ <see cref="TrayCapacity"/>). 2026-12-05 blok indirme (kullanıcı: "roket ve
+        /// prizma alanı 4 değil 2 tane olsun"): 2.</summary>
+        public int TrayLimit = TrayCapacity;
         public GameStatus Status;
         /// <summary>v12 deneme: bir kristal yığından katman soyuldu (bölüm kaybedilir).</summary>
         public bool ProtectedBroken;
@@ -82,6 +87,8 @@ namespace KatKat.Core
                 RollEnabled = RollEnabled,
                 RollSlotFull = RollSlotFull,
                 SpecialsEnabled = SpecialsEnabled,
+                RowRocketsOnly = RowRocketsOnly,
+                TrayLimit = TrayLimit,
                 MatchTopLines = MatchTopLines,
                 DropMode = DropMode,
                 DropFilled = DropFilled,

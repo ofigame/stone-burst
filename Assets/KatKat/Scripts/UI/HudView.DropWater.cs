@@ -7,17 +7,17 @@ namespace KatKat.UI
 {
     /// <summary>
     /// 2026-12-05 blok indirme suyu HUD'u (kullanıcı: "blok üretme merkezi su tankı olacak … o bordera da su tanktan gelecek"; "Görev
-    /// su tahliyesi olsun"): görev şeridinde kalan su kutusu, kapsül camında dalgalı su tankı (döküldükçe azalır, baloncuklu) ve
-    /// dökülürken kapsülden tahtanın üst kenarına inen su akıntısı (ok yerine).
+    /// su tahliyesi olsun"): görev şeridinde kalan su kutusu ve kapsül camında dalgalı su tankı (döküldükçe azalır, baloncuklu). Tanktan
+    /// tahtaya giden borular, vana ve alttaki gider <c>HudView.DropWaterRig.cs</c>'de.
     /// </summary>
     public sealed partial class HudView
     {
         private GoalChip _waterChip;
         private GoalState _waterGoal;
-        private RectTransform _tank, _tankFill, _tankWave, _tankStream;
-        private RawImage _tankWaveImg, _tankStreamImg;
+        private RectTransform _tank, _tankFill, _tankWave;
+        private RawImage _tankWaveImg;
         private readonly RectTransform[] _tankBubbles = new RectTransform[5];
-        private float _tankLevel = 1f, _tankShown = 1f, _streamA;
+        private float _tankLevel = 1f, _tankShown = 1f;
         private bool _tankPour, _tankUsed;
         private static Texture2D _waterGrad, _waterWaveTex, _waterStreamTex;
 
@@ -26,30 +26,37 @@ namespace KatKat.UI
         {
             if (_waterChip != null) { UiFactory.Kill(_waterChip.Root.gameObject); _waterChip = null; }
             if (_tank != null) { Destroy(_tank.gameObject); _tank = null; }
-            if (_tankStream != null) { Destroy(_tankStream.gameObject); _tankStream = null; }
+            ClearWaterRig();
             _tankLevel = _tankShown = 1f;
             _tankPour = _tankUsed = false;
-            _streamA = 0f;
             if (_dropStones != null) _dropStones.gameObject.SetActive(true);
             if (_dropChevron != null) _dropChevron.gameObject.SetActive(true);
+            // Su bölümünde hamle sınırsız: sağ üstteki hamle sayacı gizli.
+            if (_dropCounter != null) _dropCounter.transform.parent.gameObject.SetActive(goal <= 0);
             if (goal <= 0 || _dropGoals == null || _dropStones == null) return;
 
             _waterGoal = new GoalState { Type = GoalType.FillWater, Amount = goal, Progress = 0 };
             _waterChip = GoalChip.CreateDrop(_dropGoals, _waterGoal, DropGoalSize);
+            _waterChip.HideCount();
             _waterChip.Root.anchorMin = _waterChip.Root.anchorMax = new Vector2(0.5f, 0.5f);
             _waterChip.Root.pivot = new Vector2(0.5f, 0.5f);
             _waterChip.Root.anchoredPosition = Vector2.zero;
 
-            // Tank: kapsül camının içi (sıradaki blok penceresiyle aynı yer), blok taşlarının arkasında.
+            // Tank: kapsül camının içi, blok taşlarının arkasında. 2026-12-05 (kullanıcı: "cam havuzda su köşeleri keskin çizgi gibi
+            // duruyor … cam havuzun kıvrımlarının şeklini alsın tıpkı bir tankın içinde su varmış gibi"): su camın iç biçimiyle
+            // maskelenir — üstte kubbe köşeleri, yanlarda cam duvar, altta kaidenin eliptik ön kenarı (kapsül görseli 672 × 178'de
+            // ölçüldü: iç alan x 194–478, y 12–166; cam duvarı dışarıda kalır).
             var cap = _dropStones.parent as RectTransform;
             _tank = UiFactory.Rect("WaterTank", cap);
-            _tank.anchorMin = _tank.anchorMax = _dropStones.anchorMin;
-            _tank.pivot = new Vector2(0.5f, 0.5f);
-            _tank.anchoredPosition = _dropStones.anchoredPosition;
-            _tank.sizeDelta = _dropStones.sizeDelta + new Vector2(14f, 8f);
+            _tank.anchorMin = new Vector2(TankX0 / 672f, 1f - TankY1 / 178f);
+            _tank.anchorMax = new Vector2(TankX1 / 672f, 1f - TankY0 / 178f);
+            _tank.offsetMin = _tank.offsetMax = Vector2.zero;
             _tank.SetSiblingIndex(_dropStones.GetSiblingIndex());
-            var mask = _tank.gameObject.AddComponent<RectMask2D>();
-            mask.softness = new Vector2Int(10, 6);
+            var maskImg = _tank.gameObject.AddComponent<Image>();
+            maskImg.sprite = TankShape();
+            maskImg.raycastTarget = false;
+            var mask = _tank.gameObject.AddComponent<Mask>();
+            mask.showMaskGraphic = false;
             _tankFill = UiFactory.Rect("Fill", _tank);
             _tankFill.anchorMin = new Vector2(0f, 0f);
             _tankFill.anchorMax = new Vector2(1f, 0f);
@@ -78,24 +85,14 @@ namespace KatKat.UI
                 _tankBubbles[i] = rt;
             }
 
-            // Akıntı: kapsülden tahtanın üst kenarına (çift okun yerinde).
-            var chev = _dropChevron.parent as RectTransform;
-            _tankStream = UiFactory.Rect("WaterStream", chev.parent);
-            _tankStream.anchorMin = _tankStream.anchorMax = chev.anchorMin;
-            _tankStream.pivot = new Vector2(0.5f, 1f);
-            _tankStream.anchoredPosition = chev.anchoredPosition + new Vector2(0f, 14f);
-            // Akıntı borunun ortasında biter (tahtaya inmez; su tahtaya yalnız borudan dökülür).
-            _tankStream.sizeDelta = new Vector2(64f, Mathf.Max(24f, chev.sizeDelta.y - 44f));
-            _tankStreamImg = _tankStream.gameObject.AddComponent<RawImage>();
-            _tankStreamImg.texture = WaterStream();
-            _tankStreamImg.raycastTarget = false;
-            _tankStreamImg.color = new Color(1f, 1f, 1f, 0f);
+            BuildWaterRig();
             SizeTank();
         }
 
         /// <summary>Kalan görev, tank doluluğu (0–1) ve dökülüyor mu.</summary>
-        public void SetDropWater(int left, float tank01, bool pouring, bool instant)
+        public void SetDropWater(int left, float tank01, bool pouring, bool instant, bool draining = false)
         {
+            _rigDrain = draining;
             if (_waterChip == null) return;
             int progress = _waterGoal.Amount - left;
             if (progress != _waterChip.Shown || instant) _waterChip.Set(progress, !instant && progress > _waterChip.Shown);
@@ -131,12 +128,48 @@ namespace KatKat.UI
                 _tankBubbles[i].gameObject.SetActive(fh > 14f);
             }
             if (_dropStones != null) _dropStones.gameObject.SetActive(!_tankUsed);
-            if (_dropChevron != null) _dropChevron.gameObject.SetActive(!_tankUsed);
-            _streamA = Mathf.MoveTowards(_streamA, _tankPour ? 1f : 0f, dt * (_tankPour ? 5f : 2f));
-            _tankStreamImg.color = new Color(1f, 1f, 1f, _streamA);
-            _tankStreamImg.uvRect = new Rect(0f, -t * 1.8f % 1f, 1f, 1f);
-            float sw = Mathf.Lerp(20f, 64f, _streamA);
-            _tankStream.sizeDelta = new Vector2(sw, _tankStream.sizeDelta.y);
+            if (_dropChevron != null) _dropChevron.gameObject.SetActive(false);
+            TickWaterRig(dt);
+        }
+
+        private const float TankX0 = 194f, TankX1 = 478f, TankY0 = 12f, TankY1 = 166f;
+        private static Sprite _tankShape;
+
+        /// <summary>Camın iç biçimi (kapsül görseli pikselinde): kubbe köşeleri elips (yarıçap 72 × 70), altta kaidenin ön kenarı
+        /// (yanlarda y 148, ortada 166).</summary>
+        private static bool InTank(float x, float y)
+        {
+            if (x < TankX0 || x > TankX1 || y < TankY0) return false;
+            const float cy = 82f, rx = 72f, ry = 70f, cl = TankX0 + rx, cr = TankX1 - rx;
+            if (y < cy && (x < cl || x > cr))
+            {
+                float dx = (x < cl ? x - cl : x - cr) / rx, dy = (y - cy) / ry;
+                if (dx * dx + dy * dy > 1f) return false;
+            }
+            float u = (x - 336f) / 142f;
+            float bottom = 148f + 18f * Mathf.Sqrt(Mathf.Max(0f, 1f - u * u));
+            return y <= bottom;
+        }
+
+        private static Sprite TankShape()
+        {
+            if (_tankShape != null) return _tankShape;
+            int w = Mathf.RoundToInt(TankX1 - TankX0), h = Mathf.RoundToInt(TankY1 - TankY0);
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { name = "TankShape", wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+            var px = new Color32[w * h];
+            for (int j = 0; j < h; j++)
+                for (int i = 0; i < w; i++)
+                {
+                    int n = 0;
+                    for (int s = 0; s < 4; s++)
+                        if (InTank(TankX0 + i + 0.25f + 0.5f * (s & 1), TankY1 - (j + 0.25f + 0.5f * (s >> 1)))) n++;
+                    px[j * w + i] = new Color32(255, 255, 255, (byte)(n * 255 / 4));
+                }
+            tex.SetPixels32(px);
+            tex.Apply(false, true);
+            _tankShape = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f);
+            _tankShape.hideFlags = HideFlags.DontSave;
+            return _tankShape;
         }
 
         /// <summary>Tank suyu: üstte açık turkuaz, dipte derin mavi.</summary>

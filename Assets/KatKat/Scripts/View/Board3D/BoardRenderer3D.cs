@@ -321,11 +321,15 @@ namespace KatKat.Board3D
         private void LayoutBorder() { }
 
         /// <summary>Kuyunun üst ya da alt kenarının ortası → kamera görüş alanı (0–1).</summary>
-        public Vector2 WellEdgeViewport(bool top)
+        public Vector2 WellEdgeViewport(bool top) => WellEdgeViewport(top, 0f);
+
+        /// <summary>Kuyunun üst/alt kenarında yatay konum (<paramref name="side"/> −1 sol köşe, 0 orta, 1 sağ köşe) → görüş alanı.</summary>
+        public Vector2 WellEdgeViewport(bool top, float side)
         {
             var s = S;
             float gridHalf = 0.5f * (_rows * s.CellSizeZ - s.CellGap);
-            var w = GridRoot.TransformPoint(new Vector3(0f, 0f, (top ? 1f : -1f) * (gridHalf + WellPad)));
+            float halfW = 0.5f * (_cols * s.CellSizeX - s.CellGap) + WellPad;
+            var w = GridRoot.TransformPoint(new Vector3(side * halfW, 0f, (top ? 1f : -1f) * (gridHalf + WellPad)));
             var v = BoardCamera.WorldToViewportPoint(w);
             return new Vector2(v.x, v.y);
         }

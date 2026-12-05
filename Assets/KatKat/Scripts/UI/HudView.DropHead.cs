@@ -356,7 +356,12 @@ namespace KatKat.UI
             if (_dropLedge == null) return;
             var br = KatKat.Board3D.Board3DBridge.IsOn ? KatKat.Board3D.Board3DBridge.Instance : null;
             var cam = _canvas != null ? _canvas.worldCamera : null;
-            if (!_dropOn || br == null || cam == null || !br.HasWell) { _dropLedge.gameObject.SetActive(false); return; }
+            if (!_dropOn || br == null || cam == null || !br.HasWell)
+            {
+                _dropLedge.gameObject.SetActive(false);
+                if (_rig != null) _rig.gameObject.SetActive(false);
+                return;
+            }
             var root = (RectTransform)transform;
             var rr = root.rect;
             Vector2 Local(Vector3 world)
@@ -378,12 +383,13 @@ namespace KatKat.UI
             float safeTop = _safe.rect.yMax;
             if (_dropFeeder != null)
             {
-                float drop = Mathf.Max(0f, safeTop - SafeY(Local(br.WellTopWorld)) - DropHeadBottom);
+                float drop = Mathf.Max(0f, safeTop - SafeY(Local(br.WellTopWorld)) - DropHeadBottom - WaterRigLift);
                 _dropFeeder.anchoredPosition = new Vector2(0f, -drop);
                 // Görev şeridi çubuk ile kapsül arasında dikeyde ortalı (kullanıcı: "Görev taşlarıda bulunduğu alanda dikeyde ortalı
                 // olmalı"): kapsül inince yarısı kadar iner. Taban düzende şerit merkezi (179) çubuk altı (~99) ile kapsül üstü (~258) ortası.
                 if (_dropGoals != null) _dropGoals.anchoredPosition = new Vector2(0f, -(DropGoalsTop + DropGoalsH * 0.5f) - drop * 0.5f);
             }
+            LayoutWaterRig(br, Local);
             if (_skillBar != null)
             {
                 // Tam orta: kuyunun alt kenarı ile taş döşemenin üst kenarı (görselin üstünden %26; üstteki kristal uçları sayılmaz).
@@ -442,6 +448,9 @@ namespace KatKat.UI
         /// <summary>Yuva ölçeği ve yatay konumları.</summary>
         private const float DropSlotScale = 0.72f;
         private static readonly float[] DropSlotXs = { -201f, -67f, 67f, 201f };
+        /// <summary>Blok indirmede roket/prizma yuvası sayısı (kullanıcı 2026-12-05: "roket ve prizma alanı 4 değil 2 tane olsun").</summary>
+        public const int DropSlotCount = 2;
+        private static readonly float[] DropSlotXs2 = { -90f, 90f };
         private readonly Image[] _dropSockets = new Image[LevelState.TrayCapacity];
         private static readonly Color DropSocketColor = new Color32(0x16, 0x0B, 0x2E, 0xB8);
 
@@ -459,9 +468,10 @@ namespace KatKat.UI
             _trayRoot.anchoredPosition = Vector2.zero;
             _trayRoot.sizeDelta = new Vector2(RefWidth, TraySlot + 24f);
             _bottomScale = DropSlotScale;
-            var xs = DropSlotXs;
-            for (int i = 0; i < LevelState.TrayCapacity && i < xs.Length; i++)
+            var xs = DropSlotCount == 2 ? DropSlotXs2 : DropSlotXs;
+            for (int i = 0; i < LevelState.TrayCapacity; i++)
             {
+                if (i >= xs.Length || i >= DropSlotCount) { _traySlots[i].gameObject.SetActive(false); continue; }
                 var srt = (RectTransform)_traySlots[i].transform;
                 srt.anchorMin = srt.anchorMax = new Vector2(0.5f, 0.5f);
                 srt.anchoredPosition = new Vector2(xs[i], 0f);

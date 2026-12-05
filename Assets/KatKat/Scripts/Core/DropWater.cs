@@ -25,6 +25,13 @@ namespace KatKat.Core
         /// <summary>Son adımda sütuna üstten dökülen / alttan tahliye olan su hızı (hücre birimi/sn; görsel için).</summary>
         public readonly float[] PourCol, DrainCol;
         public float Tank, Drained, Goal;
+        /// <summary>2026-12-05 (kullanıcı: "biz suyu gidere ulaştırana kadar tankta hep su olacak ve devamlı su basacak tahtaya"):
+        /// açıkken tank, su gidere ilk ulaşana dek <see cref="TankCap"/>'te dolu tutulur. Ulaşınca (<see cref="Reached"/>) besleme kesilir,
+        /// görev o andaki tüm su (tahliye edilen + tahta + tank) olur: kalan suyun hepsi tahliye edilir.</summary>
+        public bool Endless;
+        public float TankCap;
+        /// <summary>Su gidere ulaştı mı (ilk tahliye).</summary>
+        public bool Reached { get; private set; }
         /// <summary>Akış başladı mı (ilk patlamada).</summary>
         public bool Started;
         /// <summary>Son adımda kayda değer su hareketi oldu mu (dökülme, düşme, yayılma ya da tahliye).</summary>
@@ -52,14 +59,18 @@ namespace KatKat.Core
             DrainCol = new float[width];
             Goal = goal;
             Tank = tank;
+            TankCap = tank;
         }
 
         public float this[int x, int y] => Cell[y * W + x];
         /// <summary>Son adımda alttan tahliye oldu mu.</summary>
         public bool Draining { get { foreach (var d in DrainCol) if (d > 0f) return true; return false; } }
-        public bool Done => Drained >= Goal - 1e-3f;
+        /// <summary>Görev bitti mi: tahliye edilen, hedefin <see cref="DoneSlack"/> yakınında (düz yüzeyde kalan ince su artığı
+        /// görevi bitmez kılmasın).</summary>
+        public bool Done => (!Endless || Reached) && Drained >= Goal - DoneSlack;
+        public const float DoneSlack = 0.2f;
         /// <summary>Kalan görev (yukarı yuvarlanmış birim).</summary>
-        public int GoalLeft => Math.Max(0, (int)Math.Ceiling(Goal - Drained - 1e-3f));
+        public int GoalLeft => Math.Max(0, (int)Math.Ceiling(Goal - Drained - DoneSlack));
         /// <summary>Tahtadaki toplam su (hücre birimi).</summary>
         public float OnBoard { get { float t = 0f; foreach (var w in Fine) t += w; return t * Unit; } }
 
@@ -99,17 +110,25 @@ namespace KatKat.Core
                     moved += Unit;
                 }
 
-            // 2) Tanktan dökülme: en üst parça sırasının yeri olan açık parçalarına eşit; yer yoksa akış durur.
+            // 2) Tanktan dökülme (2026-12-05, kullanıcının referans görseli: borunun ortasındaki vanadan tek şelale; "Su akışı en boş alana
+            // kadar gitmeli"): bir hücre genişliğinde şerit; yer yoksa akış durur.
+            if (Endless && !Reached && Started && Tank < TankCap) Tank = TankCap;
             if (Started && Tank > Eps)
             {
+                // Sonra (kullanıcı: "vanadan su direkt aşağıya inmiyor … direkt doğru olarak aşağı inmeli"): şerit vananın tam altında
+                // (ortaya en yakın, yeri olan üst parçalar); şelale dik iner, şeridin en derine düştüğü yere kadar uzar.
+                // Sonra (kullanıcı: "su akışı sadece musluktan olacak"): şerit sabit, yalnız musluk ağzının altındaki bir hücre genişliği;
+                // ağzın altı taşla kapalı ya da doluysa su başka yerden girmez, akış durur.
+                float mid = FW * 0.5f;
+                float band = R * 0.5f;
                 int n = 0;
-                for (int x = 0; x < FW; x++) if (o[x] && f[x] < 1f - Eps) n++;
+                for (int x = 0; x < FW; x++) if (o[x] && f[x] < 1f - Eps && Math.Abs(x + 0.5f - mid) <= band) n++;
                 if (n > 0)
                 {
                     float each = Math.Min(Tank, InflowRate * dt) / Unit / n;
                     for (int x = 0; x < FW; x++)
                     {
-                        if (!o[x] || f[x] >= 1f - Eps) continue;
+                        if (!o[x] || f[x] >= 1f - Eps || Math.Abs(x + 0.5f - mid) > band) continue;
                         float m = Math.Min(each, 1f - f[x]);
                         f[x] += m; Tank -= m * Unit; moved += m * Unit;
                         PourCol[x / R] += m * Unit / dt;
@@ -165,6 +184,11 @@ namespace KatKat.Core
 
             for (int i = 0; i < f.Length; i++)
                 if (f[i] > 0f && f[i] < Eps) { Tank += f[i] * Unit; f[i] = 0f; }
+            if (Endless && !Reached && Drained > 0f)
+            {
+                Reached = true;
+                Goal = Drained + Tank + OnBoard;
+            }
 
             // Hücre özeti.
             Array.Clear(Cell, 0, Cell.Length);

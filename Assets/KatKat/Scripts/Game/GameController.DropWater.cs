@@ -15,8 +15,8 @@ namespace KatKat.Game
     /// </summary>
     public sealed partial class GameController
     {
-        /// <summary>Tank (yoksa): görevin bu katı (tahtada kalan su için pay; şelale daha uzun akar).</summary>
-        public const float TankScale = 1.6f;
+        /// <summary>Tank = görev (2026-12-05, kullanıcı: "görev olarak suyun tamamı boşaltılmalı"): tanktaki suyun hepsi tahliye edilir.</summary>
+        public const float TankScale = 1f;
         private DropWater _water;
         private float _waterSettle;
 
@@ -35,7 +35,13 @@ namespace KatKat.Game
             if (goal <= 0 || _session == null) return;
             var b = _session.State.Board;
             int tank = _level.DropWaterTank > 0 ? _level.DropWaterTank : Mathf.CeilToInt(goal * TankScale);
-            _water = new DropWater(b.Width, b.Height, goal, tank);
+            _water = new DropWater(b.Width, b.Height, tank, tank) { Endless = true };
+            // 2026-12-05 (kullanıcı: "hamle sınırı olmayacak … Oyuncu tamamen dikkati ile suyu tahliye etmeye uğraşacak"): su bölümünde
+            // hamle sınırsız (sayaç gizli). Sonra (kullanıcı: "roketlerden dikey roket olmasın yatay roket ve prizma olsun"): özel taşlar
+            // açık, roket hep yatay.
+            var st = _session.State;
+            st.MovesLeft = KatKat.Levels.LevelLoader.UnlimitedMoves;
+            st.RowRocketsOnly = true;
             _hud.SetDropWater(_water.GoalLeft, 1f, false, true);
         }
 
@@ -73,8 +79,8 @@ namespace KatKat.Game
             r?.SetWater(_water);
             bool pouring = false;
             foreach (var p in _water.PourCol) pouring |= p > 0f;
-            float tank0 = Mathf.Max(1f, _level.DropWaterTank > 0 ? _level.DropWaterTank : Mathf.CeilToInt(_water.Goal * TankScale));
-            _hud.SetDropWater(_water.GoalLeft, _water.Tank / tank0, pouring, false);
+            float tank0 = Mathf.Max(1f, _water.TankCap);
+            _hud.SetDropWater(_water.GoalLeft, _water.Tank / tank0, pouring, false, _water.Draining);
             if (_water.GoalLeft < drainedBefore) Haptics.Light();
         }
 

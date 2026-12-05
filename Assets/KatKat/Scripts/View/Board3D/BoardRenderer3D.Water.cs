@@ -73,7 +73,6 @@ namespace KatKat.Board3D
                 _drainS[x] = Mathf.MoveTowards(_drainS[x], w.DrainCol[x] > 0f ? 1f : 0f, dt * (w.DrainCol[x] > 0f ? 6f : 2.5f));
                 any |= w.PourCol[x] > 0f;
             }
-            _sheetS = Mathf.MoveTowards(_sheetS, any ? 1f : 0f, dt * (any ? 4f : 1.2f));
 
             var s = S;
             float cx = s.CellSizeX, cz = s.CellSizeZ;
@@ -98,30 +97,50 @@ namespace KatKat.Board3D
                 _wt.Add(q); _wt.Add(q + 3); _wt.Add(q + 1);
             }
 
-            // Üst boru: tanktan gelen su borunun ortasından iki yana yayılır, alt dudağından açık sütunlara şelale olarak dökülür.
-            float half = 0.5f * _cols * cx + 0.12f;
-            bool feed = w.Started && (any || w.Tank > 0.01f);
-            _pipeReach = Mathf.MoveTowards(_pipeReach, feed ? half : 0f, dt * half * (feed ? 1.6f : 0.5f));
-            float pipeH = 0.30f * cz, pipeMid = gridHalf + WellPad + 0.03f * cz - pipeH * 0.5f;
-            float pipeBot = pipeMid - pipeH * 0.5f;
-            Pipe(-half, half, pipeMid + pipeH * 0.5f, pipeBot, y0 + 0.02f, cx, _pipeReach);
-            if (_sheetS > 0.01f) Foam(0f, pipeMid + pipeH * 0.35f, 0.5f * cx, 0.22f * cz, y0 + 0.024f, _sheetS * 0.7f);
-
-            // Dökülen sütunlara inen akıntılar ve suya vurduğu yerde köpük.
+            // Şelale (2026-12-05, kullanıcının referans görseli): boru ve vana arayüzde (HudView.DropWater); su vananın ağzından tek ve
+            // geniş bir akıntı olarak, dökülen sütunların ağırlıklı ortasına iner, suya vurduğu yerde köpürür.
+            float sum = 0f, z1 = float.MinValue, zShallow = float.MinValue;
+            int zx = -1;
             for (int x = 0; x < _cols; x++)
             {
                 if (_pourS[x] <= 0.01f) continue;
-                float xc = (x - (_cols - 1) * 0.5f) * cx;
-                float z1 = PourEnd(w, x, cz, gridHalf);
-                float zTop = pipeBot + 0.04f * cz;
-                float reach = Mathf.Clamp01((_pipeReach - Mathf.Abs(xc)) / (0.5f * cx));
-                if (reach <= 0.01f) continue;
+                sum += _pourS[x];
+                float e = PourEnd(w, x, cz, gridHalf);
+                if (z1 == float.MinValue || e < z1) { z1 = e; zx = x; }
+                zShallow = Mathf.Max(zShallow, e);
+            }
+            float fallA = Mathf.Clamp01(sum);
+            if (fallA > 0.01f)
+            {
+                // 2026-12-05 (kullanıcı: "su akışı sadece musluktan olacak"): akıntı hep musluğun tam altından (tahta ortası) iner,
+                // dökülen sütunların ortasına kaymaz.
+                float xc = 0f;
+                float zTop = gridHalf + WellPad;
+                float wt = 0.36f * cx * fallA;
+                float xl = xc - wt * 0.5f, xr = xc + wt * 0.5f;
+                // Vana iki sütunun sınırında (kullanıcı, işaretli görsel: "suyun akışında taşın üstüne hatalı geliyor"): bir yanın suyu daha
+                // yukarıda bitiyorsa (taş ya da dolu), akıntı ve dalış köpüğü derine inen sütunun içinde kalır, yandaki taşın üstüne binmez.
+                float colL = float.MinValue, colR = float.MaxValue;
+                if (zx >= 0 && zShallow - z1 > 0.1f * cz)
+                {
+                    float cc = (zx - (_cols - 1) * 0.5f) * cx;
+                    colL = cc - 0.5f * cx + 0.5f * S.CellGap;
+                    colR = cc + 0.5f * cx - 0.5f * S.CellGap;
+                    xl = Mathf.Max(xl, colL); xr = Mathf.Min(xr, colR);
+                    if (xr - xl < 0.12f * cx) { if (xl <= colL + 0.001f) xr = xl + 0.12f * cx; else xl = xr - 0.12f * cx; }
+                    xc = (xl + xr) * 0.5f;
+                }
                 if (zTop - z1 > 0.02f)
                 {
-                    float wt = 0.5f * cx * _pourS[x], wb = 0.36f * cx * _pourS[x];
-                    Stream(xc - wt * 0.5f, xc + wt * 0.5f, xc - wb * 0.5f, xc + wb * 0.5f, zTop, z1 - 0.06f * cz, y0 + 0.012f, cz, _pourS[x] * reach * 0.9f, _pourS[x] * reach * 0.8f);
+                    // 2026-12-05 (kullanıcı: "musluk yuvarlağının içinden gür şekilde akmalı"): akıntı vananın ağzından gür ve tam opak çıkar;
+                    // ışık hüzmesi gibi açılmadan, dik ve aynı kalınlıkta iner (kullanıcı: "direkt doğru olarak aşağı inmeli").
+                    Stream(xl, xr, xl, xr, zTop, z1 - 0.06f * cz, y0 + 0.012f, cz, fallA, fallA * 0.92f);
                 }
-                Foam(xc, z1, 0.72f * cx, 0.34f * cz, y0 + 0.014f, _pourS[x] * reach * 0.85f);
+                // Dalış (kullanıcı: "suyun değdiği yerde yuvarlak halka oluşturuyor … hata gibi duruyor. Akan su temas ettiği birikmiş
+                // suyun içine hücum edip o alanı tazyikli yapacak"): halka yok; akıntı birikmiş suya dalar, altında aşağı itilen ve
+                // genişleyerek sönen köpüklü, kaynayan bir sütun; yüzeyde düzensiz çalkantı (shader mod 2). Sütun altta taş ya da dipte biter.
+                float depth = Mathf.Min(1.6f * cz, PlungeDepth(w, zx, cz));
+                if (depth > 0.05f * cz) Foam(xc, Mathf.Max(colL, xc - 0.58f * cx), Mathf.Min(colR, xc + 0.58f * cx), 0.58f * cx, z1 + 0.1f * cz, depth + 0.1f * cz, y0 + 0.014f, fallA);
             }
             // Tahliye: sütunun dibinden aşağı akan su.
             for (int x = 0; x < _cols; x++)
@@ -154,6 +173,23 @@ namespace KatKat.Board3D
                 if (v > 0.4f) return top - fy * step - (1f - v) * step;
             }
             return -gridHalf;
+        }
+
+        /// <summary>Akıntının çarptığı yüzeyin altında, sütunun ortasında kesintisiz birikmiş su derinliği (dünya birimi).</summary>
+        private float PlungeDepth(DropWater w, int x, float cz)
+        {
+            if (x < 0) return 0f;
+            int R = DropWater.R, fx = x * R + R / 2, n = 0;
+            bool inWater = false;
+            for (int fy = 0; fy < w.FH; fy++)
+            {
+                bool open = w.Open[(fy / R) * _cols + x];
+                bool wet = open && w.Fine[fy * w.FW + fx] > 0.4f;
+                if (!inWater) { if (!open) return 0f; if (wet) inWater = true; else continue; }
+                if (!wet) break;
+                n++;
+            }
+            return n * cz / R;
         }
 
         private Texture2D _waterTex;
@@ -195,20 +231,6 @@ namespace KatKat.Board3D
             _waterMr.sharedMaterial.SetTexture("_Field", _waterTex);
         }
 
-        /// <summary>Cam boru (xl–xr, zTop–zBot): uv.x enine 0–1, uv.y ortadan hücre biriminde x, uv.w su erişimi (hücre); renk.g yarım boy/16.</summary>
-        private void Pipe(float xl, float xr, float zTop, float zBot, float y, float cx, float reach)
-        {
-            int b = _wv.Count;
-            var c = new Color(1f, (xr - xl) * 0.5f / cx / 16f, 0f, 1f);
-            float r = reach / cx, l = xl / cx, rr = xr / cx;
-            _wv.Add(new Vector3(xl, y, zTop)); _wuv.Add(new Vector4(0f, l, 3f, r)); _wc.Add(c);
-            _wv.Add(new Vector3(xr, y, zTop)); _wuv.Add(new Vector4(0f, rr, 3f, r)); _wc.Add(c);
-            _wv.Add(new Vector3(xl, y, zBot)); _wuv.Add(new Vector4(1f, l, 3f, r)); _wc.Add(c);
-            _wv.Add(new Vector3(xr, y, zBot)); _wuv.Add(new Vector4(1f, rr, 3f, r)); _wc.Add(c);
-            _wt.Add(b); _wt.Add(b + 1); _wt.Add(b + 3);
-            _wt.Add(b); _wt.Add(b + 3); _wt.Add(b + 2);
-        }
-
         /// <summary>Akıntı dörtgeni (üstte xl0–xr0, altta xl1–xr1); boy konumu hücre biriminde aşağı artar.</summary>
         private void Stream(float xl0, float xr0, float xl1, float xr1, float zTop, float zBot, float y, float cz, float aTop, float aBot)
         {
@@ -222,14 +244,19 @@ namespace KatKat.Board3D
             _wt.Add(b); _wt.Add(b + 3); _wt.Add(b + 2);
         }
 
-        private void Foam(float xc, float zc, float w, float h, float y, float a)
+        /// <summary>Dalış köpüğü dörtgeni: <paramref name="xl"/>–<paramref name="xr"/> arası (sütun sınırında kırpılmış), desen
+        /// <paramref name="xc"/> merkezli ve <paramref name="halfW"/> yarı genişlikte; üst kenarı <paramref name="zTop"/>, <paramref name="h"/>
+        /// kadar aşağı iner (uv.y 1 üstte).</summary>
+        private void Foam(float xc, float xl, float xr, float halfW, float zTop, float h, float y, float a)
         {
+            if (xr <= xl) return;
             int b = _wv.Count;
             var c = new Color(1f, 1f, 1f, a);
-            _wv.Add(new Vector3(xc - w * 0.5f, y, zc - h * 0.5f)); _wuv.Add(new Vector4(0f, 0f, 2f, 0f)); _wc.Add(c);
-            _wv.Add(new Vector3(xc + w * 0.5f, y, zc - h * 0.5f)); _wuv.Add(new Vector4(1f, 0f, 2f, 0f)); _wc.Add(c);
-            _wv.Add(new Vector3(xc - w * 0.5f, y, zc + h * 0.5f)); _wuv.Add(new Vector4(0f, 1f, 2f, 0f)); _wc.Add(c);
-            _wv.Add(new Vector3(xc + w * 0.5f, y, zc + h * 0.5f)); _wuv.Add(new Vector4(1f, 1f, 2f, 0f)); _wc.Add(c);
+            float ul = 0.5f + (xl - xc) / (2f * halfW), ur = 0.5f + (xr - xc) / (2f * halfW);
+            _wv.Add(new Vector3(xl, y, zTop - h)); _wuv.Add(new Vector4(ul, 0f, 2f, 0f)); _wc.Add(c);
+            _wv.Add(new Vector3(xr, y, zTop - h)); _wuv.Add(new Vector4(ur, 0f, 2f, 0f)); _wc.Add(c);
+            _wv.Add(new Vector3(xl, y, zTop)); _wuv.Add(new Vector4(ul, 1f, 2f, 0f)); _wc.Add(c);
+            _wv.Add(new Vector3(xr, y, zTop)); _wuv.Add(new Vector4(ur, 1f, 2f, 0f)); _wc.Add(c);
             _wt.Add(b); _wt.Add(b + 1); _wt.Add(b + 3);
             _wt.Add(b); _wt.Add(b + 3); _wt.Add(b + 2);
         }

@@ -225,13 +225,22 @@ namespace KatKat.UI
             }
         }
 
+        private bool _noCount;
+
+        /// <summary>Sayı rozetini gizler (2026-12-05 su görevi, kullanıcı: "Görev alanında su sayacı var sayaç olmasın"); onay rozeti kalır.</summary>
+        public void HideCount()
+        {
+            _noCount = true;
+            if (_badge != null) _badge.SetActive(false);
+        }
+
         public void Set(int progress, bool pulse)
         {
             int shown = Mathf.Min(progress, Goal.Amount);
             Shown = shown;
             _count.text = _remaining ? (Goal.Amount - shown).ToString() : shown + "/" + Goal.Amount;
             _check.gameObject.SetActive(progress >= Goal.Amount);
-            if (_badge != null) _badge.SetActive(progress < Goal.Amount);
+            if (_badge != null) _badge.SetActive(progress < Goal.Amount && !_noCount);
             if (pulse)
             {
                 _pulse = 1f;

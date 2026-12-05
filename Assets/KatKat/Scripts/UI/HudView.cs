@@ -990,7 +990,7 @@ namespace KatKat.UI
         public void SetTray(IList<SpecialKind> tray, int selected)
         {
             if (_trayRoot == null) return;
-            for (int i = 0; i < LevelState.TrayCapacity; i++) _traySlots[i].gameObject.SetActive(true);
+            for (int i = 0; i < LevelState.TrayCapacity; i++) _traySlots[i].gameObject.SetActive(!_dropOn || i < DropSlotCount);
             var kinds = new SpecialKind[LevelState.TrayCapacity];
             var fulls = new bool[LevelState.TrayCapacity];
             for (int i = 0; i < tray.Count && i < kinds.Length; i++) { kinds[i] = tray[i]; fulls[i] = true; }

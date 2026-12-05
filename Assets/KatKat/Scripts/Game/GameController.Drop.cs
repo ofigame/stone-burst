@@ -89,6 +89,7 @@ namespace KatKat.Game
             _hud.SetMovesLabel(null); // 2026-12-04 (kullanıcı: "hamle sayısını geri getirelim"): sayaç patlatma hamlesini gösterir
             _hud.DropHeader = Drop3DActive && _session != null;
             if (!Drop3DActive || _session == null) { DropWaterBegin(); return; }
+            _session.State.TrayLimit = HudView.DropSlotCount;
             _dropRng = new System.Random(DropSeedOverride ?? System.Environment.TickCount);
             // Renkler: hedef renkleri + açılış tahtasındaki renkler.
             _dropPalette.Clear();

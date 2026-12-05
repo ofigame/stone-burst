@@ -1147,15 +1147,19 @@ namespace KatKat.Core
             /// v5 §2: dokunulan grupta 5–7 → roket (geniş grup satır, değilse sütun), 8+ → Altın Rulo.
             /// v6: özel taş tahtaya değil tepsiye girer (tepsi doluysa yalnızca puan).
             /// </summary>
+            /// <summary><see cref="LevelState.RowRocketsOnly"/>: dikey roket yatay olur.</summary>
+            private SpecialKind Horizontal(SpecialKind k) => !_state.RowRocketsOnly ? k
+                : k == SpecialKind.RocketColumn ? SpecialKind.RocketRow : k == SpecialKind.RocketColumn2 ? SpecialKind.RocketRow2 : k;
+
             private void Create(List<int> group, int tapped, PeelWave pw)
             {
                 if (_state.MatchTopLines)
                 {
                     if (!_state.SpecialsEnabled || group.Count < 4) return;
                     bool row = WideGroup(group);
-                    var power = group.Count >= 6 ? SpecialKind.Rainbow : group.Count == 5
+                    var power = Horizontal(group.Count >= 6 ? SpecialKind.Rainbow : group.Count == 5
                         ? (row ? SpecialKind.RocketRow2 : SpecialKind.RocketColumn2)
-                        : (row ? SpecialKind.RocketRow : SpecialKind.RocketColumn);
+                        : (row ? SpecialKind.RocketRow : SpecialKind.RocketColumn));
                     var cell = _board[tapped];
                     cell.Special = power;
                     cell.SpecialColor = _removedColor[tapped];
@@ -1192,6 +1196,7 @@ namespace KatKat.Core
                     _state.Score += Scoring.RocketCreated;
                     pw.Score += Scoring.RocketCreated;
                 }
+                kind = Horizontal(kind);
                 _result.SpecialCreated = kind;
                 _result.SpecialCreatedAt = new Coord(_board.X(tapped), _board.Y(tapped));
                 _result.SpecialCreatedColor = _removedColor[tapped];
@@ -1294,7 +1299,7 @@ namespace KatKat.Core
         /// Tepsi yeni özel taşı alır mı. Torba bölümlerinde de normal dört yuva (kullanıcı 2026-11-23: "altın rulo ve roket yine
         /// normal düzeninde 4 tane olsun").
         /// </summary>
-        public static bool TrayAccepts(LevelState state, SpecialKind kind) => state.Tray.Count < LevelState.TrayCapacity;
+        public static bool TrayAccepts(LevelState state, SpecialKind kind) => state.Tray.Count < Math.Min(state.TrayLimit, LevelState.TrayCapacity);
 
         /// <summary>
         /// Kova kipi: taş etkin torbanın rengindeyse torbaya girer (en çok rengin kalan görevi kadar). Torba kendiliğinden gitmez
