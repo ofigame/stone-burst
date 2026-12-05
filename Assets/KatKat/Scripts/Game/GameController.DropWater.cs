@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using KatKat.Board3D;
 using KatKat.Core;
 using KatKat.UI;
@@ -31,11 +32,12 @@ namespace KatKat.Game
             var r = Board3DBridge.IsOn ? Board3DBridge.Instance.Renderer : null;
             r?.ClearWater();
             int goal = Drop3DActive && _level != null ? _level.DropWater : 0;
-            _hud.DropWaterShow(goal);
+            _hud.DropWaterShow(goal, goal > 0 && _level != null ? FlowKind(_level.DropFlow) : DropFlowKind.Water);
             if (goal <= 0 || _session == null) return;
             var b = _session.State.Board;
             int tank = _level.DropWaterTank > 0 ? _level.DropWaterTank : Mathf.CeilToInt(goal * TankScale);
             _water = new DropWater(b.Width, b.Height, tank, tank) { Endless = true };
+            _water.Configure(FlowKind(_level.DropFlow));
             // 2026-12-05 (kullanıcı: "hamle sınırı olmayacak … Oyuncu tamamen dikkati ile suyu tahliye etmeye uğraşacak"): su bölümünde
             // hamle sınırsız (sayaç gizli). Sonra (kullanıcı: "roketlerden dikey roket olmasın yatay roket ve prizma olsun"): özel taşlar
             // açık, roket hep yatay.
@@ -44,6 +46,9 @@ namespace KatKat.Game
             st.RowRocketsOnly = true;
             _hud.SetDropWater(_water.GoalLeft, 1f, false, true);
         }
+
+        private static DropFlowKind FlowKind(string id) =>
+            id == "sand" ? DropFlowKind.Sand : id == "gravel" ? DropFlowKind.Gravel : id == "lava" ? DropFlowKind.Lava : DropFlowKind.Water;
 
         /// <summary>Su bölümünde taş renkleri görevden değil "dropColors"tan.</summary>
         private void DropWaterPalette()
@@ -63,7 +68,7 @@ namespace KatKat.Game
             if (!_water.Started && DropBlocks.Stones(s.Board) + _loose.Count < s.DropTotal)
             {
                 _water.Started = true;
-                _hud.ShowToast(Loc.T("drop.water.start"));
+                _hud.ShowToast(Loc.T(_water.Kind == DropFlowKind.Sand ? "drop.sand.start" : _water.Kind == DropFlowKind.Gravel ? "drop.gravel.start" : _water.Kind == DropFlowKind.Lava ? "drop.lava.start" : "drop.water.start"));
             }
             var b = s.Board;
             int w = b.Width, h = b.Height;
@@ -75,6 +80,14 @@ namespace KatKat.Game
             }
             int drainedBefore = _water.GoalLeft;
             _water.Step(dt, (x, y) => b[x, y].Active && b[x, y].Layers.Count == 0 && !blocked[y * w + x]);
+            // Lav soğudu: hücre kara taş olur (etkin değil: lav, taş ve blok giremez; zemin yerinde kalır, kara taşı lav çizer).
+            foreach (int i in _water.NewRocks)
+            {
+                b[i].Active = false;
+                _water.Rock[i] = true;
+                _sound.Play(Sfx.ClipOpen, 0, 0.45f);
+                Haptics.Light();
+            }
             var r = Board3DBridge.IsOn ? Board3DBridge.Instance.Renderer : null;
             r?.SetWater(_water);
             bool pouring = false;
@@ -82,6 +95,41 @@ namespace KatKat.Game
             float tank0 = Mathf.Max(1f, _water.TankCap);
             _hud.SetDropWater(_water.GoalLeft, _water.Tank / tank0, pouring, false, _water.Draining);
             if (_water.GoalLeft < drainedBefore) Haptics.Light();
+        }
+
+        /// <summary>
+        /// 2026-12-05 lav (onaylı tasarım: "Bu taş, bitişiğinde bir grup patlatılarak kırılır"): dokunuş patlamasından sonra, patlayan grubun
+        /// bir hücresine yan yana ya da alt alta bitişik kara taşlar kırılır; hücre yeniden açılır, üstündeki taşlar düşer.
+        /// </summary>
+        private void DropLavaAfterPop(List<int> group)
+        {
+            if (_water == null || group == null || _water.Kind != DropFlowKind.Lava) return;
+            var b = _session.State.Board;
+            bool any = false;
+            foreach (int g in group)
+            {
+                int gx = b.X(g), gy = b.Y(g);
+                for (int d = 0; d < 4; d++)
+                {
+                    int x = gx + (d == 0 ? 1 : d == 1 ? -1 : 0), y = gy + (d == 2 ? 1 : d == 3 ? -1 : 0);
+                    if (!b.InBounds(x, y)) continue;
+                    int i = b.Index(x, y);
+                    if (!_water.Rock[i]) continue;
+                    _water.Rock[i] = false;
+                    b[i].Active = true;
+                    any = true;
+                    if (Board3DBridge.IsOn)
+                    {
+                        var at = Board3DBridge.Instance.CellWorld(x, y);
+                        at.z = -1f;
+                        KatKat.View.SnowFx.Puff(at, DropCellWorld());
+                    }
+                }
+            }
+            if (!any) return;
+            _sound.Play(Sfx.ClipOpen, 0, 0.8f);
+            Haptics.Light();
+            DropLoosen();
         }
 
         /// <summary>

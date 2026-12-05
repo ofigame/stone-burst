@@ -2,6 +2,9 @@ using System;
 
 namespace KatKat.Core
 {
+    /// <summary>2026-12-05 (kullanıcı: "su gibi çakıl, kum ve lav yapacağız"): musluktan gelen malzeme.</summary>
+    public enum DropFlowKind { Water, Sand, Gravel, Lava }
+
     /// <summary>
     /// 2026-12-05 blok indirme suyu (kullanıcı: "taşlar dizildikten sonra yukarıda blokların geldiği yerden tahtamıza su dolacak. İlk
     /// dolmaya başlaması ise taşların patlatılmaya başlaması … Boşalan alanlar su dolacak. Bitişik taşların arasına su girmeyecek. Ve
@@ -39,6 +42,39 @@ namespace KatKat.Core
 
         /// <summary>Hızlar hücre biriminde: dökülme ve sütun başına tahliye (birim/sn), düşme ve yayılma katsayıları.</summary>
         public float InflowRate = 1.8f, DrainRate = 2.6f, FallRate = 9f, SpreadRate = 7f;
+        /// <summary>Malzeme. Kum (2026-12-05, kullanıcı onayı: "evet başlayalım"): su gibi yayılıp düzleşmez, düştüğü yerde eğimli tepe
+        /// olur; yanı boşalınca tepe kayarak iner (<see cref="Granular"/>), gidere sudan yavaş akar.</summary>
+        public DropFlowKind Kind { get; private set; }
+        /// <summary>Taneli malzeme (kum, çakıl): yanlara eşitlenmez, yalnız yandaki sütun en az <see cref="SlideDrop"/> parça daha alçaksa
+        /// çapraz aşağı kayar (kum 1 → 45° eğim).</summary>
+        public bool Granular;
+        public int SlideDrop = 1;
+        public float SlideRate = 6f;
+        private bool _flip;
+        /// <summary>Lav: dolu (≥ yarım) hücre bu kadar saniye kıpırdamazsa soğur (0: soğuma yok).</summary>
+        public float CoolTime;
+        /// <summary>Son adımda soğuyan hücreler (dizin y * W + x); oyun kara taşa çevirir. Lavı tahtadan silinir.</summary>
+        public readonly System.Collections.Generic.List<int> NewRocks = new System.Collections.Generic.List<int>();
+        /// <summary>Kara taş hücreleri (çizim için; oyun yönetir).</summary>
+        public bool[] Rock;
+        /// <summary>Hücrenin kıpırdamadan geçen süresi (sn; çizimde soğuma koyulaşması için) ve son hücre değeri.</summary>
+        public float[] Still;
+        private float[] _prevCell;
+        private float _clump;
+
+        /// <summary>Malzemeye göre hızlar ve davranış.</summary>
+        public void Configure(DropFlowKind kind)
+        {
+            Kind = kind;
+            Granular = kind == DropFlowKind.Sand || kind == DropFlowKind.Gravel;
+            if (kind == DropFlowKind.Sand) { InflowRate = 1.6f; DrainRate = 1.7f; FallRate = 7f; SlideDrop = 1; SlideRate = 6f; }
+            // Çakıl (2026-12-05, onaylı tasarım: "iri taneler halinde, kumdan daha dik yığılır; çok az kayar; gidere topaklar halinde
+            // düşer"): yandaki sütun en az 2 parça alçaksa kayar (~63° eğim), yavaş kayar, tahliye darbeli.
+            if (kind == DropFlowKind.Gravel) { InflowRate = 1.4f; DrainRate = 1.5f; FallRate = 7f; SlideDrop = 2; SlideRate = 2.5f; }
+            // Lav (2026-12-05, onaylı tasarım: "ağır ve yavaş akar … Bir yerde uzun süre durursa soğur ve kara taşa döner"): yavaş düşer,
+            // yavaş yayılır; dolu hücresi CoolTime boyunca kıpırdamazsa soğur (NewRocks; kara taşı oyun kurar).
+            if (kind == DropFlowKind.Lava) { InflowRate = 1.3f; DrainRate = 1.6f; FallRate = 3.5f; SpreadRate = 1.6f; CoolTime = 12f; }
+        }
         private const float Eps = 1e-4f;
         private const float Unit = 1f / (R * R);
         private readonly float[] _delta;
@@ -56,6 +92,9 @@ namespace KatKat.Core
             _fo = new bool[FW * FH];
             Open = new bool[width * height];
             PourCol = new float[width];
+            Rock = new bool[width * height];
+            Still = new float[width * height];
+            _prevCell = new float[width * height];
             DrainCol = new float[width];
             Goal = goal;
             Tank = tank;
@@ -149,9 +188,37 @@ namespace KatKat.Core
                     f[i] -= m; f[b] += m; moved += m * Unit;
                 }
 
+            // 4b) Taneli kayma: oturmuş tane, yandaki sütun yeterince alçaksa çapraz aşağı kayar (yönler her adım değişir, tepe simetrik).
+            if (Granular)
+            {
+                _flip = !_flip;
+                float sk = Math.Min(1f, SlideRate * R * dt);
+                for (int y = FH - 1 - SlideDrop; y >= 0; y--)
+                    for (int xi = 0; xi < FW; xi++)
+                    {
+                        int x = _flip ? xi : FW - 1 - xi;
+                        int i = y * FW + x;
+                        if (!o[i] || f[i] <= Eps || !Supported(i, o)) continue;
+                        for (int sd = 0; sd < 2 && f[i] > Eps; sd++)
+                        {
+                            int nx = x + (((sd == 0) ^ _flip) ? -1 : 1);
+                            if (nx < 0 || nx >= FW) continue;
+                            int side = y * FW + nx;
+                            if (!o[side] || f[side] >= 1f - Eps) continue;
+                            bool ok = true;
+                            for (int d = 1; d <= SlideDrop && ok; d++) ok = o[(y + d) * FW + nx];
+                            if (!ok || f[(y + SlideDrop) * FW + nx] >= 1f - Eps) continue;
+                            int dst = (y + 1) * FW + nx;
+                            float m = Math.Min(Math.Min(f[i], 1f - f[dst]), sk);
+                            if (m <= 0f) continue;
+                            f[i] -= m; f[dst] += m; moved += m * Unit;
+                        }
+                    }
+            }
+
             // 4) Yayılma: altı kapalı ya da dolu olan su komşu açık parçayla seviye eşitler (eş zamanlı, ince ağda birkaç geçiş).
             float k = Math.Min(0.45f, SpreadRate * R * dt);
-            for (int pass = 0; pass < 8; pass++)
+            for (int pass = 0; pass < (Granular ? 0 : 8); pass++)
             {
                 Array.Clear(_delta, 0, _delta.Length);
                 for (int y = 0; y < FH; y++)
@@ -173,6 +240,8 @@ namespace KatKat.Core
 
             // 5) Tahliye: en alt sıradaki açık parçalar (sütun dibe kadar açık).
             float drain = DrainRate * R * dt;
+            // Çakıl gidere topak topak düşer: 0,5 sn'lik döngünün üçte birinde üç kat hızla (ortalama aynı).
+            if (Kind == DropFlowKind.Gravel) { _clump = (_clump + dt) % 0.5f; drain *= _clump < 0.5f / 3f ? 3f : 0f; }
             for (int x = 0; x < FW; x++)
             {
                 int i = (FH - 1) * FW + x;
@@ -195,6 +264,30 @@ namespace KatKat.Core
             for (int y = 0; y < FH; y++)
                 for (int x = 0; x < FW; x++) Cell[(y / R) * W + x / R] += f[y * FW + x] * Unit;
             Moving = moved > 2e-3f;
+
+            // Soğuma: dolu ve durgun hücre CoolTime sonunda kara taşa döner; lavı silinir (görev, tahliyeye ulaştıysa o kadar azalır).
+            NewRocks.Clear();
+            if (CoolTime > 0f)
+                for (int i = 0; i < Cell.Length; i++)
+                {
+                    bool still = Open[i] && Cell[i] >= 0.5f && Math.Abs(Cell[i] - _prevCell[i]) < 0.04f * dt;
+                    Still[i] = still ? Still[i] + dt : 0f;
+                    _prevCell[i] = Cell[i];
+                    if (Still[i] < CoolTime) continue;
+                    Still[i] = 0f;
+                    int cx = i % W, cy = i / W;
+                    float gone = 0f;
+                    for (int sy = 0; sy < R; sy++)
+                        for (int sx = 0; sx < R; sx++)
+                        {
+                            int j = (cy * R + sy) * FW + cx * R + sx;
+                            gone += f[j]; f[j] = 0f;
+                        }
+                    gone *= Unit;
+                    Cell[i] = 0f;
+                    if (Reached) Goal = Math.Max(Drained, Goal - gone);
+                    NewRocks.Add(i);
+                }
         }
 
         /// <summary>Su yanlara yayılabilir mi: en alt sıra (tahliye ağzı) ya da altı kapalı / dolu.</summary>

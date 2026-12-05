@@ -33,6 +33,7 @@ namespace KatKat.Board3D
         {
             if (_waterMr != null) _waterMr.gameObject.SetActive(false);
             _sheetS = _pipeReach = 0f;
+            _pebs.Clear();
             System.Array.Clear(_pourS, 0, _pourS.Length);
             System.Array.Clear(_drainS, 0, _drainS.Length);
             _waterLast = -1f;
@@ -79,6 +80,9 @@ namespace KatKat.Board3D
             float gridHalf = 0.5f * (_rows * cz - s.CellGap);
             float y0 = DropBlocks.Layers * s.LayerStep + 0.02f;
             _waterMr.sharedMaterial.SetFloat("_Cell", cx * Mathf.Abs(GridRoot.lossyScale.x));
+            // 2026-12-05 kum: aynı ağ, gölgelendiricide taneli opak kum (dalga, baloncuk, ışık hüzmesi yok).
+            bool sand = w.Kind != DropFlowKind.Water; // dalış köpüğü yalnız suda
+            _waterMr.sharedMaterial.SetFloat("_Kind", w.Kind == DropFlowKind.Sand ? 1f : w.Kind == DropFlowKind.Gravel ? 2f : w.Kind == DropFlowKind.Lava ? 3f : 0f);
             _wv.Clear(); _wuv.Clear(); _wc.Clear(); _wt.Clear();
 
             // Gövde: ince ağ suyu dokuya yazılır, tahta boyunca tek yüzey çizilir; gölgelendirici dokuyu yumuşak süzer (hücre sınırı
@@ -100,7 +104,7 @@ namespace KatKat.Board3D
             // Şelale (2026-12-05, kullanıcının referans görseli): boru ve vana arayüzde (HudView.DropWater); su vananın ağzından tek ve
             // geniş bir akıntı olarak, dökülen sütunların ağırlıklı ortasına iner, suya vurduğu yerde köpürür.
             float sum = 0f, z1 = float.MinValue, zShallow = float.MinValue;
-            int zx = -1;
+            int zx = -1, pxMin = int.MaxValue, pxMax = -1;
             for (int x = 0; x < _cols; x++)
             {
                 if (_pourS[x] <= 0.01f) continue;
@@ -108,6 +112,7 @@ namespace KatKat.Board3D
                 float e = PourEnd(w, x, cz, gridHalf);
                 if (z1 == float.MinValue || e < z1) { z1 = e; zx = x; }
                 zShallow = Mathf.Max(zShallow, e);
+                pxMin = Mathf.Min(pxMin, x); pxMax = Mathf.Max(pxMax, x);
             }
             float fallA = Mathf.Clamp01(sum);
             if (fallA > 0.01f)
@@ -116,21 +121,28 @@ namespace KatKat.Board3D
                 // dökülen sütunların ortasına kaymaz.
                 float xc = 0f;
                 float zTop = gridHalf + WellPad;
-                float wt = 0.36f * cx * fallA;
+                // Gür (kullanıcı: "akış daha yoğun ve gür olsun incecik akmasın"): akıntı musluk ağzı genişliğinde; kenar dalgası için dörtgen
+                // biraz geniş, gölgelendirici kenarı içeri çeker.
+                // Sonra (kullanıcı: "vananın altından da akıyor hala"): akıntı vananın ağız açıklığı genişliğinde (~0,38 hücre); daha geniş
+                // akıntının kenarları vananın gövdesinin altından görünüyordu.
+                float wt = 0.38f * cx * Mathf.Lerp(0.7f, 1f, fallA);
                 float xl = xc - wt * 0.5f, xr = xc + wt * 0.5f;
                 // Vana iki sütunun sınırında (kullanıcı, işaretli görsel: "suyun akışında taşın üstüne hatalı geliyor"): bir yanın suyu daha
                 // yukarıda bitiyorsa (taş ya da dolu), akıntı ve dalış köpüğü derine inen sütunun içinde kalır, yandaki taşın üstüne binmez.
+                // Akıntı yalnız suyun girdiği sütun(lar)ın içinde: bir yan taşla kapalıysa akıntı o yanın üstüne binmez, tam genişliğiyle
+                // açık sütuna kayar; iki yan da açıksa ve biri daha yukarıda bitiyorsa derine inen sütunun içinde kalır.
                 float colL = float.MinValue, colR = float.MaxValue;
-                if (zx >= 0 && zShallow - z1 > 0.1f * cz)
+                if (zx >= 0)
                 {
-                    float cc = (zx - (_cols - 1) * 0.5f) * cx;
-                    colL = cc - 0.5f * cx + 0.5f * S.CellGap;
-                    colR = cc + 0.5f * cx - 0.5f * S.CellGap;
-                    xl = Mathf.Max(xl, colL); xr = Mathf.Min(xr, colR);
-                    if (xr - xl < 0.12f * cx) { if (xl <= colL + 0.001f) xr = xl + 0.12f * cx; else xl = xr - 0.12f * cx; }
-                    xc = (xl + xr) * 0.5f;
+                    int lo = pxMin, hi = pxMax;
+                    if (zShallow - z1 > 0.1f * cz) lo = hi = zx;
+                    colL = (lo - (_cols - 1) * 0.5f) * cx - 0.5f * cx + 0.5f * S.CellGap;
+                    colR = (hi - (_cols - 1) * 0.5f) * cx + 0.5f * cx - 0.5f * S.CellGap;
+                    float wd = Mathf.Min(wt, colR - colL);
+                    xc = Mathf.Clamp(0f, colL + wd * 0.5f, colR - wd * 0.5f);
+                    xl = xc - wd * 0.5f; xr = xc + wd * 0.5f;
                 }
-                if (zTop - z1 > 0.02f)
+                if (zTop - z1 > 0.02f && w.Kind != DropFlowKind.Gravel)
                 {
                     // 2026-12-05 (kullanıcı: "musluk yuvarlağının içinden gür şekilde akmalı"): akıntı vananın ağzından gür ve tam opak çıkar;
                     // ışık hüzmesi gibi açılmadan, dik ve aynı kalınlıkta iner (kullanıcı: "direkt doğru olarak aşağı inmeli").
@@ -140,12 +152,14 @@ namespace KatKat.Board3D
                 // suyun içine hücum edip o alanı tazyikli yapacak"): halka yok; akıntı birikmiş suya dalar, altında aşağı itilen ve
                 // genişleyerek sönen köpüklü, kaynayan bir sütun; yüzeyde düzensiz çalkantı (shader mod 2). Sütun altta taş ya da dipte biter.
                 float depth = Mathf.Min(1.6f * cz, PlungeDepth(w, zx, cz));
-                if (depth > 0.05f * cz) Foam(xc, Mathf.Max(colL, xc - 0.58f * cx), Mathf.Min(colR, xc + 0.58f * cx), 0.58f * cx, z1 + 0.1f * cz, depth + 0.1f * cz, y0 + 0.014f, fallA);
+                if (!sand && depth > 0.05f * cz) Foam(xc, Mathf.Max(colL, xc - 0.58f * cx), Mathf.Min(colR, xc + 0.58f * cx), 0.58f * cx, z1 + 0.1f * cz, depth + 0.1f * cz, y0 + 0.014f, fallA);
             }
+            if (w.Kind == DropFlowKind.Gravel) Pebbles(w, dt, fallA, cx, cz, gridHalf, y0);
+            else _pebs.Clear();
             // Tahliye: sütunun dibinden aşağı akan su.
             for (int x = 0; x < _cols; x++)
             {
-                if (_drainS[x] <= 0.01f) continue;
+                if (_drainS[x] <= 0.01f || w.Kind == DropFlowKind.Gravel) continue;
                 float xc = (x - (_cols - 1) * 0.5f) * cx;
                 float wt = 0.62f * cx * _drainS[x], wb = 0.4f * cx * _drainS[x];
                 float zTop = -gridHalf + 0.05f * cz, zBot = -gridHalf - 0.6f * cz;
@@ -158,6 +172,66 @@ namespace KatKat.Board3D
             _waterMesh.SetColors(_wc);
             _waterMesh.SetTriangles(_wt, 0);
             _waterMesh.bounds = new Bounds(Vector3.zero, new Vector3(_cols * cx + 4f, 4f, _rows * cz + 4f));
+        }
+
+        // 2026-12-05 çakıl (kullanıcı: "çakıl yukarıdan düşmüyor da olduğu yerde oluşuyormuş gibi görünüyor. ve akan çakıl çakıla
+        // benzemiyor"): akıntı şeridi yerine musluk ağzından tek tek yuvarlak çakıl taneleri düşer (yerçekimiyle hızlanır, hafif savrulur,
+        // yığının yüzeyine çarpınca yığına katılır); giderde de dipten aşağı tek tek düşer.
+        private struct Peb { public float X, Z, V, Vx, S, Asp, Id, A; public bool Drain; }
+        private readonly List<Peb> _pebs = new List<Peb>();
+        private float _pebAcc;
+        private float[] _pebDrainAcc = new float[0];
+
+        private void Pebbles(DropWater w, float dt, float fallA, float cx, float cz, float gridHalf, float y0)
+        {
+            if (_pebDrainAcc.Length != _cols) _pebDrainAcc = new float[_cols];
+            float zTop = gridHalf + WellPad;
+            _pebAcc += dt * 60f * fallA;
+            while (_pebAcc >= 1f)
+            {
+                _pebAcc -= 1f;
+                _pebs.Add(new Peb { X = Random.Range(-0.1f, 0.1f) * cx, Z = zTop + Random.Range(0f, 0.15f) * cz, V = Random.Range(0.6f, 1.6f) * cz,
+                    Vx = Random.Range(-0.15f, 0.15f) * cx, S = Random.Range(0.2f, 0.3f) * cx, Asp = Random.Range(0.75f, 1f), Id = Random.value, A = 1f });
+            }
+            for (int x = 0; x < _cols; x++)
+            {
+                _pebDrainAcc[x] += dt * 40f * _drainS[x];
+                while (_pebDrainAcc[x] >= 1f)
+                {
+                    _pebDrainAcc[x] -= 1f;
+                    float xc = (x - (_cols - 1) * 0.5f) * cx;
+                    _pebs.Add(new Peb { X = xc + Random.Range(-0.28f, 0.28f) * cx, Z = -gridHalf + Random.Range(0.05f, 0.3f) * cz, V = Random.Range(0.4f, 1.2f) * cz,
+                        Vx = Random.Range(-0.1f, 0.1f) * cx, S = Random.Range(0.3f, 0.42f) * cx, Asp = Random.Range(0.75f, 1f), Id = Random.value, A = 1f, Drain = true });
+                }
+            }
+            for (int i = _pebs.Count - 1; i >= 0; i--)
+            {
+                var p = _pebs[i];
+                p.V += 26f * cz * dt;
+                p.Z -= p.V * dt;
+                p.X += p.Vx * dt;
+                if (p.Drain)
+                {
+                    float below = -gridHalf - p.Z;
+                    p.A = 1f - Mathf.Clamp01((below - 0.25f * cz) / (0.45f * cz));
+                    if (p.A <= 0f) { _pebs.RemoveAt(i); continue; }
+                }
+                else
+                {
+                    int col = Mathf.Clamp(Mathf.RoundToInt(p.X / cx + (_cols - 1) * 0.5f), 0, _cols - 1);
+                    if (p.Z - p.S * 0.3f <= PourEnd(w, col, cz, gridHalf)) { _pebs.RemoveAt(i); continue; }
+                }
+                _pebs[i] = p;
+                int b = _wv.Count;
+                float hx = p.S * 0.5f, hz = p.S * 0.5f * p.Asp, y = y0 + 0.016f;
+                var c = new Color(1f, 1f, 1f, p.A);
+                _wv.Add(new Vector3(p.X - hx, y, p.Z - hz)); _wuv.Add(new Vector4(0f, 0f, 5f, p.Id)); _wc.Add(c);
+                _wv.Add(new Vector3(p.X + hx, y, p.Z - hz)); _wuv.Add(new Vector4(1f, 0f, 5f, p.Id)); _wc.Add(c);
+                _wv.Add(new Vector3(p.X - hx, y, p.Z + hz)); _wuv.Add(new Vector4(0f, 1f, 5f, p.Id)); _wc.Add(c);
+                _wv.Add(new Vector3(p.X + hx, y, p.Z + hz)); _wuv.Add(new Vector4(1f, 1f, 5f, p.Id)); _wc.Add(c);
+                _wt.Add(b); _wt.Add(b + 2); _wt.Add(b + 3);
+                _wt.Add(b); _wt.Add(b + 3); _wt.Add(b + 1);
+            }
         }
 
         /// <summary>Dökülen akıntının bittiği yer: sütun ortasındaki ince sütunda ilk su yüzeyi, yoksa ilk kapalı parçanın üstü ya da
@@ -223,7 +297,10 @@ namespace KatKat.Board3D
                                 if (nx < 0 || ny < 0 || nx >= w.FW || ny >= w.FH || !w.Open[(ny / R) * _cols + nx / R]) continue;
                                 v = Mathf.Max(v, w.Fine[ny * w.FW + nx]);
                             }
-                    _waterPx[row + fx] = new Color32((byte)(Mathf.Clamp01(v) * 255f + 0.5f), (byte)(op ? 255 : 0), 0, 255);
+                    int ci = (fy / R) * _cols + fx / R;
+                    bool rock = w.Rock != null && w.Rock[ci];
+                    float cool = w.CoolTime > 0f ? Mathf.Clamp01(w.Still[ci] / w.CoolTime) : 0f;
+                    _waterPx[row + fx] = new Color32((byte)(Mathf.Clamp01(v) * 255f + 0.5f), (byte)(op ? 255 : 0), (byte)(rock ? 255 : 0), (byte)(255 - cool * 255f));
                 }
             }
             _waterTex.SetPixels32(_waterPx);

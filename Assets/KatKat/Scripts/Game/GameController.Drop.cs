@@ -107,6 +107,7 @@ namespace KatKat.Game
             if (_dropPalette.Count == 0) { _dropPalette.Add(LayerColor.Coral); _dropPalette.Add(LayerColor.Purple); _dropPalette.Add(LayerColor.Blue); }
             int lv = 1;
             if (_level != null && _level.Id != null && _level.Id.StartsWith("drop_")) int.TryParse(_level.Id.Substring(5), out lv);
+            DropLimitColors(lv);
             _dropSame = Mathf.Lerp(DropSameEasy, DropSameHard, Mathf.Clamp01((lv - 1) / 9f));
             // İlk blok pencerede hazır bekler, kısa süre sonra şişerek çıkar.
             _dropNext = DropBlocks.Make(_dropRng, _dropPalette, _dropSame);
@@ -416,7 +417,7 @@ namespace KatKat.Game
 
         // ---- Girdi: sürükleyerek yönlendirme, bırakınca patlatma ----------------------------------------------------
 
-        private bool _dropHeld, _dropSteer, _dropQueued, _dropFast;
+        private bool _dropHeld, _dropSteer, _dropQueued, _dropFast, _dropDownSwipe;
 
         /// <summary>
         /// 2026-12-05 hızlı indirme (kullanıcı: "blokların konumunu ayarladıktan sonra çok beklememek için direkt hızlıca indirebileceğimiz
@@ -459,6 +460,7 @@ namespace KatKat.Game
                 _dropHeld = true;
                 _dropSteer = false;
                 _dropSteerShift = 0;
+                _dropDownSwipe = false;
                 _dropPressScreen = sp;
                 return true;
             }
@@ -468,9 +470,14 @@ namespace KatKat.Game
             float pitch = DropColumnPixels();
             float dx = (cur.x - _dropPressScreen.x) / Mathf.Max(1f, pitch);
             float dy = (_dropPressScreen.y - cur.y) / Mathf.Max(1f, pitch); // aşağı +
-            if (dy > DropFastStart && dy > Mathf.Abs(dx) * 1.3f && DropFastDrop()) _dropSteer = true; // aşağı kaydırma: hızlı indir
-            if (!_dropSteer && Mathf.Abs(dx) > DropSteerStart && _pieceLeft > 0) _dropSteer = true;
-            if (_dropSteer)
+            // 2026-12-05 (kullanıcı: "aşağı hızlı insin diye ekranda kaydırma yaptığımda … blok sağa sola hareket edebiliyor. aşağı kaydırma
+            // hareketimizde bloğun sağa sola kaymasını engelleyelim"): hareket önce aşağı yönlüyse (yana kaymadan) ya da hızlı indirme
+            // başladıysa o dokunuşta blok yana kaymaz; parmağın yana sapması yok sayılır.
+            if (!_dropSteer && dy > 0.3f && dy > Mathf.Abs(dx) * 1.3f) _dropDownSwipe = true;
+            if (dy > DropFastStart && dy > Mathf.Abs(dx) * 1.3f && DropFastDrop()) { _dropSteer = true; _dropDownSwipe = true; } // aşağı kaydırma: hızlı indir
+            if (!_dropSteer && !_dropDownSwipe && Mathf.Abs(dx) > DropSteerStart && _pieceLeft > 0) _dropSteer = true;
+            if (_dropDownSwipe) _dropSteer = true; // dokunuş döndürme sayılmaz
+            if (_dropSteer && !_dropDownSwipe && !_dropFast)
             {
                 // İlk sütun ~0,9 sütunluk yolda, sonra her DropSteerStep sütunda bir (titreme yapmaz).
                 int want = (int)(dx / DropSteerStep + Mathf.Sign(dx) * 0.25f);
@@ -508,7 +515,7 @@ namespace KatKat.Game
             var group = GroupFinder.Component(st.Board, x, y);
             int moves = st.MovesLeft;
             OnCellPressed(x, y);
-            if (st.MovesLeft < moves) DropIceAfterPop(group);
+            if (st.MovesLeft < moves) { DropIceAfterPop(group); DropLavaAfterPop(group); }
         }
 
         private float DropColumnPixels()
@@ -583,6 +590,45 @@ namespace KatKat.Game
             return false;
         }
 
+        /// <summary>Bölümdeki en çok renk sayısı.</summary>
+        public const int DropMaxColors = 3;
+        private static readonly LayerColor[] DropColorCycle = { LayerColor.Coral, LayerColor.Purple, LayerColor.Blue, LayerColor.Yellow, LayerColor.Navy };
+
+        /// <summary>
+        /// 2026-12-05 (kullanıcı: "5 rengi de kullanalım ama bölüm içerisinde 3 renk olsun max. Böyle deneyelim bakalım"): bölümde en çok
+        /// <see cref="DropMaxColors"/> renk; beş renk bölümden bölüme kayan pencereyle sırayla gelir (1: kırmızı-mor-turkuaz, 2: mor-turkuaz-inci,
+        /// 3: turkuaz-inci-mavi …). Görev renkleri her zaman içindedir. Açılış tahtasında dışarıda kalan renkteki taşlar bölümün renklerine
+        /// çevrilir. "dropColors" veren bölüm kendi renklerini korur.
+        /// </summary>
+        private void DropLimitColors(int lv)
+        {
+            if (_level != null && _level.DropColors.Count > 0) return;
+            var keep = new List<LayerColor>();
+            var seen = new HashSet<string>();
+            foreach (var g in _session.State.Goals)
+                if (g.Type == GoalType.CollectColor && keep.Count < DropMaxColors && seen.Add(BoardRenderer3D.PrefabName(g.Color))) keep.Add(g.Color);
+            for (int k = 0; k < DropColorCycle.Length && keep.Count < DropMaxColors; k++)
+            {
+                var c = DropColorCycle[(Mathf.Max(1, lv) - 1 + k) % DropColorCycle.Length];
+                if (seen.Add(BoardRenderer3D.PrefabName(c))) keep.Add(c);
+            }
+            _dropPalette.Clear();
+            _dropPalette.AddRange(keep);
+            var b = _session.State.Board;
+            bool changed = false;
+            for (int i = 0; i < b.Count; i++)
+            {
+                var layers = b[i].Layers;
+                for (int j = 0; j < layers.Count; j++)
+                {
+                    if (seen.Contains(BoardRenderer3D.PrefabName(layers[j])) && keep.Contains(layers[j])) continue;
+                    layers[j] = keep[(i * 7 + j * 3 + (int)layers[j]) % keep.Count];
+                    changed = true;
+                }
+            }
+            if (changed) _board.Sync(_session.State);
+        }
+
         private void DropShow()
         {
             var r = Board3DBridge.IsOn ? Board3DBridge.Instance.Renderer : null;
@@ -625,7 +671,7 @@ namespace KatKat.Game
             {
                 new HudView.PanelButton(Loc.T("btn.retry"), UiIcon.Restart, true, Restart),
             };
-            _hud.ShowPanel(Loc.T("lose.drop.title"), Loc.T(_water != null ? "lose.drop.water" : DropIceLeft > 0 && DropGoalsDone ? "lose.drop.ice" : "lose.drop.body"), buttons.ToArray());
+            _hud.ShowPanel(Loc.T("lose.drop.title"), Loc.T(_water != null ? (_water.Kind == DropFlowKind.Sand ? "lose.drop.sand" : _water.Kind == DropFlowKind.Gravel ? "lose.drop.gravel" : _water.Kind == DropFlowKind.Lava ? "lose.drop.lava" : "lose.drop.water") : DropIceLeft > 0 && DropGoalsDone ? "lose.drop.ice" : "lose.drop.body"), buttons.ToArray());
         }
 
         /// <summary>Testler: n iniş aralığı kadar fiziği oyun akışı koşulları olmadan ilerletir (kayıp/kazançta durur).</summary>

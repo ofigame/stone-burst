@@ -5,7 +5,7 @@
 // 2 köpük, 3 boru, 4 su alanı: xy dokuda konum), w = yüzey dalga genliği (yalnız yüzey köşelerinde) ya da borudaki suyun erişimi. Renk: a = görünürlük.
 Shader "KatKat/Water"
 {
-    Properties { _Cell ("Cell size", Float) = 1 _Fade ("Fade", Float) = 1 _Field ("Field", 2D) = "black" {} }
+    Properties { _Cell ("Cell size", Float) = 1 _Fade ("Fade", Float) = 1 _Field ("Field", 2D) = "black" {} _Kind ("Kind", Float) = 0 }
     SubShader
     {
         Tags { "Queue" = "Transparent" "RenderType" = "Transparent" "IgnoreProjector" = "True" }
@@ -17,7 +17,7 @@ Shader "KatKat/Water"
             #pragma vertex vert
             #pragma fragment frag
             #include "UnityCG.cginc"
-            float _Cell, _Fade;
+            float _Cell, _Fade, _Kind;
             sampler2D _Field;
             float4 _Field_TexelSize;
             struct appdata { float4 vertex : POSITION; float4 uv : TEXCOORD0; float4 color : COLOR; };
@@ -44,6 +44,16 @@ Shader "KatKat/Water"
             }
 
             float Hash(float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
+
+            float VNoise(float2 p);
+            // 2026-12-05 (kullanıcı: "akış daha yoğun ve gür olsun incecik akmasın … ince çizgi gibi değil doğal olsun"): akıntının enine
+            // konumu (0 orta, 1 kenar); kenar aşağı kayan gürültüyle dalgalanır, gövde hafifçe sağa sola salınır.
+            float StreamW(float u, float v, float t)
+            {
+                float sway = (VNoise(float2(v * 1.6 - t * 5.0, 2.7)) - 0.5) * 0.12;
+                float puls = 1.0 + (VNoise(float2(v * 3.2 - t * 9.0, 8.3)) - 0.5) * 0.3 + (VNoise(float2(v * 7.0 - t * 14.0, 1.1)) - 0.5) * 0.12;
+                return abs(u - 0.5 - sway) * 2.0 / puls;
+            }
 
             float VNoise(float2 p)
             {
@@ -80,11 +90,225 @@ Shader "KatKat/Water"
                 return s;
             }
 
+            // 2026-12-05 kum (kullanıcı: "su gibi çakıl, kum ve lav yapacağız"): opak, taneli altın sarısı; yüzeyde açık sırt, derine
+            // indikçe koyulaşır; akıntı dökülen tanelerden oluşur.
+            float3 SandCol(float2 wp, float depth)
+            {
+                // Tek ton (kullanıcı, işaretli görsel: "kumlar arası bir ton farkı ve çizgi var"): derinlik sütun sütun ölçüldüğünden
+                // derinliğe göre koyulaşma komşu sütunlar arasında çizgi yapıyordu; kum her yerde aynı renkte, yalnız yüzey sırtı açık.
+                float3 col = float3(0.92, 0.74, 0.45);
+                // Yumuşak benekler (iki ölçek) ve seyrek parlak / koyu taneler; ince rüzgâr katmanları.
+                float mott = VNoise(wp * 5.0) * 0.6 + VNoise(wp * 13.0 + 3.1) * 0.4;
+                col *= 0.93 + 0.12 * mott;
+                float2 gc = floor(wp * 34.0);
+                float h = Hash(gc);
+                float2 gf = frac(wp * 34.0) - 0.5;
+                float dot1 = smoothstep(0.32, 0.12, length(gf));
+                col = lerp(col, float3(1.0, 0.95, 0.82), step(0.955, h) * dot1 * 0.7);
+                col = lerp(col, float3(0.55, 0.37, 0.18), step(h, 0.035) * dot1 * 0.45);
+                col *= 0.97 + 0.03 * sin(wp.y * 9.0 + sin(wp.x * 1.7) * 1.6);
+                return col;
+            }
+
+            fixed4 SandFrag(v2f i, float mode, float vis, float t)
+            {
+                if (mode < 1.5)
+                {
+                    // Gür kum akıntısı: dolu, opak gövde; kenarda dağılan taneler; aşağı akan açık-koyu dokular.
+                    float u = i.uv.x, v = i.uv.y;
+                    float wd = StreamW(u, v, t);
+                    float core = smoothstep(0.95, 0.7, wd);
+                    float2 g = floor(float2(u * 26.0, (v - t * 6.0) * 22.0));
+                    float grains = step(0.55, Hash(g)) * smoothstep(1.35, 0.85, wd);
+                    float a = saturate(core + grains * 0.9) * vis;
+                    float3 col = SandCol(float2(u * 3.0, v * 2.0 - t * 6.0), 0.6);
+                    col *= 0.88 + 0.22 * VNoise(float2(u * 5.0, v * 2.5 - t * 7.0));
+                    return fixed4(col * a, a);
+                }
+                if (mode < 3.5) return 0;
+                float2 uv = i.uv.xy;
+                float ty = _Field_TexelSize.y;
+                float v = tex2D(_Field, uv).r;
+                float m = smoothstep(0.3, 0.5, v);
+                if (m <= 0.001) return 0;
+                float depth = 4.0, found = 0.0;
+                [unroll] for (int n = 1; n <= 12; n++)
+                {
+                    float4 q = tex2D(_Field, uv + float2(0, ty * 1.3 * n));
+                    if (found < 0.5)
+                    {
+                        if (q.g < 0.5) found = 1.0;
+                        else if (q.r < 0.4) { depth = n * 0.33; found = 1.0; }
+                    }
+                }
+                float3 col = SandCol(i.wp, depth);
+                // Yüzey sırtı: açık ince kenar ve hemen altında yumuşak gölge yok, ışıklı bant.
+                float4 up1 = tex2D(_Field, uv + float2(0, ty * 0.5));
+                float dry1 = (1.0 - smoothstep(0.3, 0.5, up1.r)) * step(0.5, up1.g);
+                col = lerp(col, float3(1.0, 0.92, 0.70), dry1 * 0.7);
+                // Yamaç gölgesi: sağdaki/soldaki alanın yüksekliğine göre (sol üstten ışık).
+                float l = tex2D(_Field, uv + float2(-_Field_TexelSize.x, ty)).r, r = tex2D(_Field, uv + float2(_Field_TexelSize.x, ty)).r;
+                col *= 1.0 + (l - r) * 0.12;
+                float og = tex2D(_Field, uv).g;
+                float shore = smoothstep(0.97, 0.55, og) * smoothstep(0.05, 0.3, og);
+                col *= 1.0 - shore * 0.25;
+                float a = 0.97 * m * vis;
+                return fixed4(col * a, a);
+            }
+
+            // 2026-12-05 çakıl (kullanıcı: "Uygun, çakıla geç"): dünya ızgarasında yuvarlak gri-kahve taşlar (Voronoi; hücre başına ~3).
+            // Bir taş, merkezindeki alan doluysa bütün olarak görünür (yarım kesik taş yok); taş araları koyu, sol üstten ışık.
+            float3 PebbleCol(float h)
+            {
+                if (h < 0.35) return lerp(float3(0.62, 0.60, 0.58), float3(0.74, 0.72, 0.69), h / 0.35);
+                if (h < 0.7) return lerp(float3(0.70, 0.60, 0.48), float3(0.80, 0.70, 0.56), (h - 0.35) / 0.35);
+                return lerp(float3(0.46, 0.41, 0.37), float3(0.56, 0.50, 0.44), (h - 0.7) / 0.3);
+            }
+
+            // Voronoi: en yakın taş merkezi (c1), kimliği (id), ikinci uzaklıkla fark (gap).
+            void Voro(float2 p, out float2 c1, out float id, out float gap)
+            {
+                float2 ip = floor(p);
+                float f1 = 9.0, f2 = 9.0;
+                c1 = 0; id = 0;
+                [unroll] for (int j = -1; j <= 1; j++)
+                    [unroll] for (int k = -1; k <= 1; k++)
+                    {
+                        float2 cc = ip + float2(k, j);
+                        float2 q = cc + 0.2 + 0.6 * float2(Hash(cc), Hash(cc + 7.7));
+                        float d = length(q - p);
+                        if (d < f1) { f2 = f1; f1 = d; c1 = q; id = Hash(cc + 3.3); }
+                        else if (d < f2) f2 = d;
+                    }
+                gap = f2 - f1;
+            }
+
+            fixed4 GravelFrag(v2f i, float mode, float vis, float t)
+            {
+                const float N = 3.2; // hücre başına taş
+                if (mode > 4.5)
+                {
+                    // Düşen tane: yuvarlak kubbe, sol üstten ışık, koyu kenar ve parlak benek.
+                    // Düzensiz, hafif köşeli taş (yığındaki çakıllarla aynı aile): yarıçap açıya göre dalgalanır.
+                    float2 p = i.uv.xy * 2.0 - 1.0;
+                    float th = atan2(p.y, p.x), sd = i.uv.w * 40.0;
+                    float r = length(p) * (1.0 + 0.13 * sin(th * 3.0 + sd) + 0.07 * sin(th * 5.0 + sd * 1.7) + 0.04 * sin(th * 7.0 + sd * 0.3)) * 1.08;
+                    float a = smoothstep(1.0, 0.86, r) * vis;
+                    if (a <= 0.001) return 0;
+                    float hgt = sqrt(saturate(1.0 - r * r));
+                    float lit = saturate(0.5 + dot(p, float2(-0.6, 0.6)) * 0.6 + hgt * 0.35);
+                    float3 col = PebbleCol(i.uv.w) * lerp(0.6, 1.2, lit);
+                    col = lerp(col, float3(1, 1, 1), saturate(1.0 - length(p - float2(-0.35, 0.35)) / 0.3) * 0.5);
+                    col = lerp(col, float3(0.15, 0.12, 0.1), smoothstep(0.7, 1.0, r) * 0.7);
+                    return fixed4(col * a, a);
+                }
+                if (mode < 1.5)
+                {
+                    // Akıntı: düşen ayrı taşlar.
+                    float u = i.uv.x, v = i.uv.y;
+                    float side = smoothstep(0.0, 0.2, u) * smoothstep(1.0, 0.8, u);
+                    float2 p = float2(u * 2.2, v * 2.6 - t * 5.0);
+                    float2 c1; float id, gap;
+                    Voro(p, c1, id, gap);
+                    float keep = step(0.35, id);
+                    float inside = smoothstep(0.06, 0.14, gap) * keep * side;
+                    float2 off = p - c1;
+                    float3 col = PebbleCol(id) * lerp(0.78, 1.12, saturate(0.5 + (-off.x - off.y) * 0.9));
+                    float a = inside * vis;
+                    return fixed4(col * a, a);
+                }
+                if (mode < 3.5) return 0;
+                float2 q = i.wp * N;
+                float2 c1; float id, gap;
+                Voro(q, c1, id, gap);
+                float2 texel = _Field_TexelSize.xy * 4.0; // bir hücrenin uv boyu
+                float2 cuv = i.uv.xy + (c1 - q) / N * texel;
+                float fc = tex2D(_Field, cuv).r;
+                float here = tex2D(_Field, i.uv.xy).r;
+                float show = smoothstep(0.35, 0.55, fc) * step(0.05, here + fc);
+                if (show <= 0.001) return 0;
+                // Yuvarlak çakıl (kaldırım taşı gibi yassı değil): kenara uzaklıkla kubbe yüksekliği, sol üstten ışık, parlak benek.
+                float2 off = q - c1;
+                float hgt = sqrt(saturate((gap - 0.2) / 0.4));
+                float2 dir = off / max(1e-3, length(off));
+                float lit = saturate(0.55 + dot(dir, float2(-0.7, 0.7)) * (1.0 - hgt) * 0.9);
+                float3 col = PebbleCol(id) * (0.55 + 0.45 * hgt) * lerp(0.75, 1.2, lit);
+                float hl = saturate(1.0 - length(off - float2(-0.12, 0.12)) / 0.12) * hgt;
+                col = lerp(col, float3(1, 1, 1), hl * 0.45);
+                // Taş arası: geniş ve yuvarlak köşeli; arada gölgede kalan küçük taşlar (alan dolu ise opak, boşluk görünmez).
+                float inside = smoothstep(0.18, 0.28, gap);
+                float2 c2; float id2, gap2;
+                Voro(q * 2.3 + 5.1, c2, id2, gap2);
+                float3 dark = lerp(float3(0.12, 0.10, 0.08), PebbleCol(id2) * 0.42, smoothstep(0.06, 0.16, gap2));
+                col = lerp(dark, col, inside);
+                float a = show * lerp(0.92 * smoothstep(0.35, 0.55, here), 1.0, inside) * vis;
+                return fixed4(col * a, a);
+            }
+
+            // 2026-12-05 lav (kullanıcı: "Uygun, lava geç"): akkor sarı-turuncu damarlar, aralarda yavaş kayan koyu kızıl kabuk; yüzeyi
+            // parlak. Durgun kaldıkça (doku a: 1 → 0) kabuk kalınlaşıp kararır; soğuyan hücre (doku b) kara taş: koyu bazalt, sönük kızıl
+            // çatlaklar.
+            float3 LavaCol(float heat)
+            {
+                // 2026-12-05 (kullanıcı: "pek lava benzemiyor daha kızıl ve yoğun olsun"): koyu kan kızılı kabuk, yoğun kızıl gövde, yalnız
+                // ince damarlarda turuncu-sarı akkor.
+                if (heat < 0.4) return lerp(float3(0.30, 0.02, 0.01), float3(0.78, 0.06, 0.01), heat / 0.4);
+                if (heat < 0.75) return lerp(float3(0.78, 0.06, 0.01), float3(1.0, 0.28, 0.02), (heat - 0.4) / 0.35);
+                return lerp(float3(1.0, 0.28, 0.02), float3(1.0, 0.72, 0.22), saturate((heat - 0.75) / 0.25));
+            }
+
+            float LavaHeat(float2 p, float t)
+            {
+                float n = VNoise(p * 3.0 + float2(t * 0.05, t * 0.11)) * 0.62 + VNoise(p * 7.0 + float2(-t * 0.08, t * 0.2) + 3.7) * 0.38;
+                float vein = 1.0 - saturate(abs(n - 0.5) / 0.05);
+                return saturate(0.56 + vein * 0.45 + (n - 0.5) * 0.4);
+            }
+
+            fixed4 LavaFrag(v2f i, float mode, float vis, float t)
+            {
+                if (mode < 1.5)
+                {
+                    float u = i.uv.x, v = i.uv.y;
+                    float wd = StreamW(u, v, t * 0.6);
+                    float side = smoothstep(1.0, 0.8, wd);
+                    float heat = LavaHeat(float2(u * 1.2, v * 1.4 - t * 2.2), t) * 0.8 + 0.25 * (1.0 - wd);
+                    float3 col = LavaCol(heat);
+                    float a = side * vis;
+                    return fixed4(col * a, a);
+                }
+                if (mode < 3.5) return 0;
+                float2 uv = i.uv.xy;
+                float ty = _Field_TexelSize.y;
+                float4 fld = tex2D(_Field, uv);
+                float rock = smoothstep(0.35, 0.65, fld.b);
+                float m = smoothstep(0.3, 0.5, fld.r);
+                if (m <= 0.001 && rock <= 0.001) return 0;
+                float cool = 1.0 - fld.a;
+                float heat = LavaHeat(i.wp, t) * (1.0 - cool * 0.45);
+                float4 up1 = tex2D(_Field, uv + float2(0, ty * 0.5));
+                float dry1 = (1.0 - smoothstep(0.3, 0.5, up1.r)) * step(0.5, up1.g);
+                heat = saturate(heat + dry1 * 0.35 * (1.0 - cool));
+                float3 col = LavaCol(heat);
+                float a = m;
+                // Kara taş: koyu bazalt yüzeyi, sönük kızıl çatlaklar.
+                float bn = VNoise(i.wp * 6.0) * 0.6 + VNoise(i.wp * 15.0 + 2.0) * 0.4;
+                float crack = 1.0 - saturate(abs(VNoise(i.wp * 3.2 + 9.0) - 0.5) / 0.04);
+                float3 basalt = lerp(float3(0.06, 0.05, 0.05), float3(0.17, 0.15, 0.15), bn);
+                basalt = lerp(basalt, float3(0.75, 0.12, 0.03), crack * (0.35 + 0.15 * sin(t * 2.0 + bn * 6.0)));
+                col = lerp(col, basalt, rock);
+                a = max(a, rock);
+                a *= vis;
+                return fixed4(col * a, a);
+            }
+
             fixed4 frag (v2f i) : SV_Target
             {
                 float t = _Time.y;
                 float mode = i.uv.z;
                 float vis = i.color.a * _Fade;
+                if (_Kind > 2.5) return LavaFrag(i, mode, vis, t);
+                if (_Kind > 1.5) return GravelFrag(i, mode, vis, t);
+                if (_Kind > 0.5) return SandFrag(i, mode, vis, t);
                 if (mode < 0.5)
                 {
                     // Gövde: berrak, desensiz; derine indikçe çok hafif koyulaşan mavi, içinde ufak baloncuklar.
@@ -108,15 +332,17 @@ Shader "KatKat/Water"
                 if (mode < 1.5)
                 {
                     // Akıntı (şelale / tahliye): kenarları yumuşak, aşağı kayan çizgiler.
+                    // Gür akıntı: dolu gövde, dalgalı kenar, aşağı akan köpüklü dokular (ince çizgi yok).
                     float u = i.uv.x, v = i.uv.y;
-                    float side = smoothstep(0.0, 0.28, u) * smoothstep(1.0, 0.72, u);
-                    // Boyuna ince çizgiler (yavaş kıvrılır) ve aşağı kayan yumuşak parlaklık dalgaları.
-                    float streak = sin(u * 21.0 + sin(v * 1.3 - t * 1.1) * 0.9) * 0.5 + 0.5;
-                    streak = pow(streak, 3.0);
-                    float band = sin((v - t * 3.2) * 5.0 + u * 2.0) * 0.5 + 0.5;
-                    float lines = streak * 0.45 + band * band * 0.25;
-                    float3 col = lerp(float3(0.50, 0.86, 1.0), float3(0.94, 1.0, 1.0), saturate(lines + (1.0 - side) * 0.25));
-                    float a = side * (0.62 + lines * 0.3) * vis;
+                    float wd = StreamW(u, v, t);
+                    float side = smoothstep(1.0, 0.8, wd);
+                    float n1 = VNoise(float2(u * 6.0, v * 2.2 - t * 7.5));
+                    float n2 = VNoise(float2(u * 13.0 + 4.0, v * 4.5 - t * 11.0));
+                    float foam = smoothstep(0.55, 0.9, n1 * 0.6 + n2 * 0.4);
+                    float rim = smoothstep(0.55, 0.95, wd) * side;
+                    float3 col = lerp(float3(0.38, 0.80, 1.0), float3(0.70, 0.93, 1.0), n1);
+                    col = lerp(col, float3(0.96, 1.0, 1.0), saturate(foam * 0.8 + rim * 0.6));
+                    float a = side * (0.82 + foam * 0.15) * vis;
                     return fixed4(col * a, a);
                 }
                 if (mode < 2.5)

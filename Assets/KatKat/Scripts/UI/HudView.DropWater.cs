@@ -19,11 +19,13 @@ namespace KatKat.UI
         private readonly RectTransform[] _tankBubbles = new RectTransform[5];
         private float _tankLevel = 1f, _tankShown = 1f;
         private bool _tankPour, _tankUsed;
+        private DropFlowKind _flowKind;
         private static Texture2D _waterGrad, _waterWaveTex, _waterStreamTex;
 
         /// <summary>Su bölümü HUD'unu kurar (<paramref name="goal"/> ≤ 0: kaldırır).</summary>
-        public void DropWaterShow(int goal)
+        public void DropWaterShow(int goal, DropFlowKind kind = DropFlowKind.Water)
         {
+            _flowKind = kind;
             if (_waterChip != null) { UiFactory.Kill(_waterChip.Root.gameObject); _waterChip = null; }
             if (_tank != null) { Destroy(_tank.gameObject); _tank = null; }
             ClearWaterRig();
@@ -38,6 +40,9 @@ namespace KatKat.UI
             _waterGoal = new GoalState { Type = GoalType.FillWater, Amount = goal, Progress = 0 };
             _waterChip = GoalChip.CreateDrop(_dropGoals, _waterGoal, DropGoalSize);
             _waterChip.HideCount();
+            if (kind == DropFlowKind.Sand) _waterChip.SetIcon(SandIcon());
+            if (kind == DropFlowKind.Gravel) _waterChip.SetIcon(GravelIcon());
+            if (kind == DropFlowKind.Lava) _waterChip.SetIcon(LavaIcon());
             _waterChip.Root.anchorMin = _waterChip.Root.anchorMax = new Vector2(0.5f, 0.5f);
             _waterChip.Root.pivot = new Vector2(0.5f, 0.5f);
             _waterChip.Root.anchoredPosition = Vector2.zero;
@@ -64,7 +69,7 @@ namespace KatKat.UI
             var body = UiFactory.Rect("Body", _tankFill);
             UiFactory.Stretch(body);
             var bodyImg = body.gameObject.AddComponent<RawImage>();
-            bodyImg.texture = WaterGradient();
+            bodyImg.texture = kind == DropFlowKind.Sand ? SandGradient() : kind == DropFlowKind.Gravel ? GravelBody() : kind == DropFlowKind.Lava ? LavaBody() : WaterGradient();
             bodyImg.raycastTarget = false;
             _tankWave = UiFactory.Rect("Wave", _tankFill);
             _tankWave.anchorMin = new Vector2(0f, 1f);
@@ -73,7 +78,7 @@ namespace KatKat.UI
             _tankWave.sizeDelta = new Vector2(0f, 16f);
             _tankWave.anchoredPosition = new Vector2(0f, -6f);
             _tankWaveImg = _tankWave.gameObject.AddComponent<RawImage>();
-            _tankWaveImg.texture = WaterWave();
+            _tankWaveImg.texture = kind == DropFlowKind.Sand ? SandTop() : kind == DropFlowKind.Gravel ? GravelTop() : kind == DropFlowKind.Lava ? LavaTop() : WaterWave();
             _tankWaveImg.raycastTarget = false;
             for (int i = 0; i < _tankBubbles.Length; i++)
             {
@@ -119,13 +124,13 @@ namespace KatKat.UI
             _tankShown = Mathf.MoveTowards(_tankShown, _tankLevel, dt * 0.6f);
             SizeTank();
             float t = Time.unscaledTime;
-            _tankWaveImg.uvRect = new Rect(t * 0.35f % 1f, 0f, 2f, 1f);
+            _tankWaveImg.uvRect = new Rect(_flowKind == DropFlowKind.Sand || _flowKind == DropFlowKind.Gravel ? 0f : _flowKind == DropFlowKind.Lava ? t * 0.08f % 1f : t * 0.35f % 1f, 0f, 2f, 1f);
             float fh = _tankFill.rect.height;
             for (int i = 0; i < _tankBubbles.Length; i++)
             {
                 float u = (t * (0.22f + 0.07f * i) + i * 0.37f) % 1f;
                 _tankBubbles[i].anchoredPosition = new Vector2(Mathf.Sin(t * 2f + i) * 5f, u * Mathf.Max(0f, fh - 10f));
-                _tankBubbles[i].gameObject.SetActive(fh > 14f);
+                _tankBubbles[i].gameObject.SetActive(fh > 14f && _flowKind == DropFlowKind.Water);
             }
             if (_dropStones != null) _dropStones.gameObject.SetActive(!_tankUsed);
             if (_dropChevron != null) _dropChevron.gameObject.SetActive(false);

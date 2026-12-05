@@ -1,3 +1,4 @@
+using KatKat.Core;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -30,8 +31,10 @@ namespace KatKat.UI
 
         private RectTransform _rig;
         private RectTransform _bendTopL, _bendTopR, _vertL, _vertR, _bendBotL, _bendBotR, _glassL, _glassR, _valve, _drain;
-        private RectTransform _pipeWaterL, _pipeWaterR, _drainFall;
-        private RawImage _pipeWaterLImg, _pipeWaterRImg, _drainFallImg;
+        private RectTransform _pipeWaterL, _pipeWaterR, _drainFall, _valveFall, _valveMouth;
+        private RawImage _pipeWaterLImg, _pipeWaterRImg, _drainFallImg, _valveFallImg;
+        private Image _valveMouthImg;
+        private float _valveA;
         private Image _drainImg;
         private float _pipeFill, _drainA;
         private bool _rigDrain;
@@ -41,7 +44,7 @@ namespace KatKat.UI
         {
             if (_rig != null) Destroy(_rig.gameObject);
             _rig = null;
-            _pipeFill = _drainA = 0f;
+            _pipeFill = _drainA = _valveA = 0f;
             _rigDrain = false;
         }
 
@@ -62,7 +65,7 @@ namespace KatKat.UI
             var rt = UiFactory.Rect(name, _rig);
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
             img = rt.gameObject.AddComponent<RawImage>();
-            img.texture = PipeWaterTex();
+            img.texture = _flowKind == DropFlowKind.Sand ? PipeSandTex() : _flowKind == DropFlowKind.Gravel ? PipeGravelTex() : _flowKind == DropFlowKind.Lava ? PipeLavaTex() : PipeWaterTex();
             img.raycastTarget = false;
             return rt;
         }
@@ -97,6 +100,22 @@ namespace KatKat.UI
             // Vana: merkez (x 374) ve cam ekseni (alttan 191).
             _valve = RigImage("Valve", "water_valve", new Vector2(374f, 191f), new Vector2(748f, 348f), false);
             _valve.sizeDelta = new Vector2(748f, 348f) * ValveK;
+            // 2026-12-05 (kullanıcı, işaretli görsel: "akış musluğun altında değil kırmızı çerçeveye aldığım ağızdan akmalı"): akan malzeme
+            // vananın ağız açıklığını doldurur (görselde ağız ortası x 377, alttan 23; iç genişlik ~88, yükseklik ~24) ve akıntı ağzın
+            // içinden başlayıp ön dudağın üstünden tahtadaki akıntıya bağlanır (vananın önünde çizilir).
+            _valveMouth = UiFactory.Rect("ValveMouth", _rig);
+            _valveMouth.anchorMin = _valveMouth.anchorMax = new Vector2(0.5f, 0.5f);
+            _valveMouthImg = _valveMouth.gameObject.AddComponent<Image>();
+            _valveMouthImg.sprite = UiArt.Circle;
+            _valveMouthImg.raycastTarget = false;
+            _valveMouthImg.color = new Color(1f, 1f, 1f, 0f);
+            _valveFall = UiFactory.Rect("ValveFall", _rig);
+            _valveFall.anchorMin = _valveFall.anchorMax = new Vector2(0.5f, 0.5f);
+            _valveFall.pivot = new Vector2(0.5f, 1f);
+            _valveFallImg = _valveFall.gameObject.AddComponent<RawImage>();
+            _valveFallImg.texture = _flowKind == DropFlowKind.Sand ? SandStream() : _flowKind == DropFlowKind.Gravel ? GravelStream() : _flowKind == DropFlowKind.Lava ? LavaStream() : WaterStream();
+            _valveFallImg.raycastTarget = false;
+            _valveFallImg.color = new Color(1f, 1f, 1f, 0f);
 
             // Gider: braketin üstü (alttan 627) kuyunun alt kenarına, ağız ortası x 668.
             var d = UiFactory.Image("Drain", _rig, DropArt("water_drain"), Color.white, true);
@@ -112,7 +131,7 @@ namespace KatKat.UI
             _drainFall.anchorMin = _drainFall.anchorMax = new Vector2(0.5f, 0.5f);
             _drainFall.pivot = new Vector2(0.5f, 1f);
             _drainFallImg = _drainFall.gameObject.AddComponent<RawImage>();
-            _drainFallImg.texture = WaterStream();
+            _drainFallImg.texture = _flowKind == DropFlowKind.Sand ? SandStream() : _flowKind == DropFlowKind.Gravel ? GravelStream() : _flowKind == DropFlowKind.Lava ? LavaStream() : WaterStream();
             _drainFallImg.raycastTarget = false;
             _drainFallImg.color = new Color(1f, 1f, 1f, 0f);
             _rig.gameObject.SetActive(false);
@@ -163,6 +182,15 @@ namespace KatKat.UI
             }
             float cx = top.x, valveHalf = 370f * ValveK;
             Put(_valve, new Vector2(cx, pipeY));
+            {
+                float my = pipeY - (191f - 23f) * ValveK, mx = cx + 3f * ValveK;
+                _valveMouth.sizeDelta = new Vector2(84f, 22f) * ValveK;
+                Put(_valveMouth, new Vector2(mx, my));
+                // Ağız ortasından vananın altına ve biraz daha aşağıya (tahtadaki akıntının üst ucuyla örtüşür).
+                float bottomY = pipeY - 191f * ValveK - 16f;
+                _valveFall.sizeDelta = new Vector2(84f * ValveK, Mathf.Max(0f, my - bottomY));
+                Put(_valveFall, new Vector2(mx, my));
+            }
             float gL = axL + (407f - 69f) * RigK, gR = axR - (407f - 69f) * RigK;
             float wL = cx - valveHalf - gL + 4f;
             _glassL.gameObject.SetActive(wL > 0f);
@@ -198,6 +226,12 @@ namespace KatKat.UI
             _pipeWaterLImg.uvRect = new Rect(-t * 0.9f % 1f, 0f, 3f, 1f);
             _pipeWaterRImg.uvRect = new Rect(t * 0.9f % 1f, 0f, -3f, 1f);
             _drainA = Mathf.MoveTowards(_drainA, _rigDrain ? 1f : 0f, dt * (_rigDrain ? 4f : 1.5f));
+            _valveA = Mathf.MoveTowards(_valveA, _tankPour ? 1f : 0f, dt * (_tankPour ? 6f : 2.5f));
+            _valveFallImg.color = new Color(1f, 1f, 1f, _valveA);
+            _valveFallImg.uvRect = new Rect(0f, t * 2.6f % 1f, 1f, Mathf.Max(0.3f, _valveFall.rect.height / 90f));
+            var mc = _flowKind == DropFlowKind.Sand ? new Color(0.93f, 0.76f, 0.47f) : _flowKind == DropFlowKind.Gravel ? new Color(0.55f, 0.5f, 0.45f) : _flowKind == DropFlowKind.Lava ? new Color(1f, 0.62f, 0.15f) : new Color(0.55f, 0.88f, 1f);
+            mc.a = _valveA;
+            _valveMouthImg.color = mc;
             _drainFallImg.color = new Color(1f, 1f, 1f, _drainA);
             _drainFallImg.uvRect = new Rect(0f, t * 2.6f % 1f, 1f, Mathf.Max(1f, _drainFall.rect.height / 90f));
             // Tahliye sırasında ağız hafifçe parlar.

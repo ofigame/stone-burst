@@ -228,6 +228,13 @@ namespace KatKat.UI
         private bool _noCount;
 
         /// <summary>Sayı rozetini gizler (2026-12-05 su görevi, kullanıcı: "Görev alanında su sayacı var sayaç olmasın"); onay rozeti kalır.</summary>
+        /// <summary>Simgeyi değiştirir (2026-12-05 kum görevi).</summary>
+        public void SetIcon(Sprite s)
+        {
+            var img = Icon != null ? Icon.GetComponent<UnityEngine.UI.Image>() : null;
+            if (img != null && s != null) img.sprite = s;
+        }
+
         public void HideCount()
         {
             _noCount = true;

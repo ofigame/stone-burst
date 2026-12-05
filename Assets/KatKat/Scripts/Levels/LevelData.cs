@@ -42,6 +42,8 @@ namespace KatKat.Levels
         /// dolacak … görevimiz taşları patlatarak alt taraftan suyu tahliye etmek"): tahliye edilecek su (hücre birimi; 0 → su yok),
         /// tank (0 → görevin 1,6 katı) ve görev renkleri yerine taş renkleri ("dropColors").</summary>
         public int DropWater, DropWaterTank;
+        /// <summary>2026-12-05 musluktan gelen malzeme ("water", "sand", "gravel", "lava"; boş → su).</summary>
+        public string DropFlow;
         public readonly List<string> DropColors = new List<string>();
         /// <summary>v12 deneme: oyuncuya gösterilen kurallar ("exact", "protect", "noSpecials", "scarce"). v14: "chainOnly" kaldırıldı, doğrulayıcı reddeder.</summary>
         public readonly List<string> Rules = new List<string>();

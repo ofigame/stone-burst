@@ -261,9 +261,13 @@ namespace KatKat.Tests
                 string id = $"drop_{i:00}";
                 string path = System.IO.Path.Combine(UnityEngine.Application.dataPath, "KatKat/Resources/Test3D", id + ".json");
                 var d = KatKat.Levels.LevelParser.Parse(System.IO.File.ReadAllText(path), id);
-                bool want = i == 2 || i == 6 || i == 9;
+                // 2026-12-05 akış türleri: 2/6/9 su, 3 kum, 4 çakıl, 7/8 lav; görev yalnız akış.
+                string kind = i == 3 ? "sand" : i == 4 ? "gravel" : i == 7 || i == 8 ? "lava" : i == 2 || i == 6 || i == 9 ? "" : null;
+                bool want = kind != null;
                 Assert.AreEqual(want, d.DropWater > 0, id);
-                if (want) Assert.AreEqual(0, d.Goals.Count, id + " görev yalnız su");
+                if (!want) continue;
+                Assert.AreEqual(0, d.Goals.Count, id + " görev yalnız akış");
+                Assert.AreEqual(kind, d.DropFlow ?? "", id + " akış türü");
             }
         }
     }

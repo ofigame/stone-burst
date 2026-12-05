@@ -304,6 +304,10 @@ namespace KatKat.Board3D
         // pembe çerçeve (ham görselden ölçülen renk kesiti). Kırmızı taşma çizgisi yok. Yalnız TopDown.
         private MeshRenderer _well;
         private Texture2D _wellTex;
+        // 2026-12-05 (kullanıcı: "tahtanın kenarları daha üstte olmalı taşlar içerisinde gibi olmalı"): çerçeve bandı ayrı katmanda taşların
+        // üstüne çizilir (ZTest Always; su ve buzdan önce, musluk akıntısı çerçevenin önünde kalır).
+        private MeshRenderer _wellRim;
+        private Texture2D _wellRimTex;
         /// <summary>Kuyu payı (ızgara dışı; çerçeve bu payın içine çizilir).</summary>
         private const float WellPad = 0.15f;
 
@@ -351,7 +355,12 @@ namespace KatKat.Board3D
 
         private void LayoutWell()
         {
-            if (!TopDown || _rows <= 0) { if (_well != null) _well.gameObject.SetActive(false); return; }
+            if (!TopDown || _rows <= 0)
+            {
+                if (_well != null) _well.gameObject.SetActive(false);
+                if (_wellRim != null) _wellRim.gameObject.SetActive(false);
+                return;
+            }
             var s = S;
             const int px = 48;
             if (_well == null)
@@ -369,18 +378,39 @@ namespace KatKat.Board3D
                 mat.renderQueue = 2480;
                 _well.sharedMaterial = mat;
             }
+            if (_wellRim == null)
+            {
+                var go = new GameObject("WellRim");
+                go.layer = FloorLayer;
+                go.AddComponent<MeshFilter>().sharedMesh = QuadMesh();
+                _wellRim = go.AddComponent<MeshRenderer>();
+                _wellRim.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                _wellRim.receiveShadows = false;
+                var mat = new Material(_well.sharedMaterial.shader) { name = "WellRim", hideFlags = HideFlags.DontSave };
+                mat.SetFloat("_ZTest", (float)UnityEngine.Rendering.CompareFunction.Always);
+                mat.renderQueue = 3025;
+                _wellRim.sharedMaterial = mat;
+            }
             _well.transform.SetParent(GridRoot, false);
             _well.gameObject.SetActive(true);
             float w = _cols * s.CellSizeX - s.CellGap + 2f * WellPad, d = _rows * s.CellSizeZ - s.CellGap + 2f * WellPad;
             _well.transform.localPosition = new Vector3(0f, -0.0015f, 0f);
             _well.transform.localRotation = Quaternion.identity;
             _well.transform.localScale = new Vector3(w, 1f, d);
+            _wellRim.transform.SetParent(GridRoot, false);
+            _wellRim.gameObject.SetActive(true);
+            _wellRim.transform.localPosition = new Vector3(0f, -0.001f, 0f);
+            _wellRim.transform.localRotation = Quaternion.identity;
+            _wellRim.transform.localScale = new Vector3(w, 1f, d);
             int tw = Mathf.RoundToInt(w / s.CellSizeX * px), th = Mathf.RoundToInt(d / s.CellSizeZ * px);
             if (_wellTex == null || _wellTex.width != tw || _wellTex.height != th)
             {
                 if (_wellTex != null) { if (Application.isPlaying) Destroy(_wellTex); else DestroyImmediate(_wellTex); }
                 _wellTex = new Texture2D(tw, th, TextureFormat.RGBA32, false) { name = "Well", hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp };
+                if (_wellRimTex != null) { if (Application.isPlaying) Destroy(_wellRimTex); else DestroyImmediate(_wellRimTex); }
+                _wellRimTex = new Texture2D(tw, th, TextureFormat.RGBA32, false) { name = "WellRim", hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp };
                 var p = new Color32[tw * th];
+                var rp = new Color32[tw * th];
                 float padPx = WellPad / s.CellSizeX * px, band = padPx * 1.15f, radius = px * 0.42f;
                 var bg = FrameC[FrameC.Length - 1];
                 var line = new Color32(70, 41, 109, 255);
@@ -409,10 +439,26 @@ namespace KatKat.Board3D
                         }
                     }
                     p[y * tw + x] = new Color32((byte)(c.r * a * 255f), (byte)(c.g * a * 255f), (byte)(c.b * a * 255f), (byte)(a * 255f));
+                    if (inner >= band && inner < band + px * 0.14f)
+                    {
+                        // Çerçevenin iç gölgesi: kenar taşları çerçevenin altına gömülü görünür.
+                        float sa = 0.5f * (1f - (inner - band) / (px * 0.14f));
+                        sa *= sa * 2f;
+                        rp[y * tw + x] = new Color32(0, 0, 0, (byte)(Mathf.Clamp01(sa) * 255f));
+                    }
+                    if (inner < band)
+                    {
+                        // Bandın iç kenarı zemine yumuşak geçer (üstte keskin çizgi olmaz).
+                        float ra = a * Mathf.Clamp01((band - inner) / 1.5f);
+                        rp[y * tw + x] = new Color32((byte)(c.r * ra * 255f), (byte)(c.g * ra * 255f), (byte)(c.b * ra * 255f), (byte)(ra * 255f));
+                    }
                 }
                 _wellTex.SetPixels32(p);
                 _wellTex.Apply(false, false);
                 _well.sharedMaterial.mainTexture = _wellTex;
+                _wellRimTex.SetPixels32(rp);
+                _wellRimTex.Apply(false, false);
+                _wellRim.sharedMaterial.mainTexture = _wellRimTex;
             }
         }
 
