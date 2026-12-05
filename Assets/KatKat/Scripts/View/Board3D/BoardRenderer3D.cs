@@ -396,9 +396,13 @@ namespace KatKat.Board3D
                     {
                         c = bg;
                         float gx = (x - padPx) / px, gy = (y - padPx) / px;
-                        bool ln = gx > 0.02f && gy > 0.02f && gx < _cols - 0.02f && gy < _rows - 0.02f
-                                  && (Mathf.Abs(gx - Mathf.Round(gx)) * px < 0.75f || Mathf.Abs(gy - Mathf.Round(gy)) * px < 0.75f);
-                        if (ln) c = line;
+                        // 2026-12-05 (kullanıcı: "hücre çizgilerini daha ince ve sönük yap"): ~1 px, yumuşak kenarlı, zemine yarı karışık.
+                        if (gx > 0.02f && gy > 0.02f && gx < _cols - 0.02f && gy < _rows - 0.02f)
+                        {
+                            float lw = Mathf.Max(Mathf.Clamp01(0.55f - Mathf.Abs(gx - Mathf.Round(gx)) * px),
+                                                 Mathf.Clamp01(0.55f - Mathf.Abs(gy - Mathf.Round(gy)) * px));
+                            if (lw > 0f) c = Color.Lerp(bg, line, lw * 0.45f);
+                        }
                     }
                     p[y * tw + x] = new Color32((byte)(c.r * a * 255f), (byte)(c.g * a * 255f), (byte)(c.b * a * 255f), (byte)(a * 255f));
                 }
@@ -1269,6 +1273,7 @@ namespace KatKat.Board3D
             _cells = new List<StoneView3D>[0];
             _cellRoots = new Transform[0];
             IceClear();
+            ClearWater();
         }
     }
 }

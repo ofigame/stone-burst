@@ -9,11 +9,8 @@
   "moveLimit": 24,
   "rollEnabled": false,
   "startingRoll": false,
-  "goals": [
-    { "type": "collectColor", "color": "coral", "amount": 19 },
-    { "type": "collectColor", "color": "blue", "amount": 19 },
-    { "type": "collectColor", "color": "navy", "amount": 19 }
-  ],
+  "goals": [],
+  "dropWater": 24,
   "cells": [
     {"x":0,"y":0,"active":true,"layers":[]},
     {"x":1,"y":0,"active":true,"layers":[]},

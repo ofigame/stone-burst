@@ -38,6 +38,11 @@ namespace KatKat.Levels
         /// dağınık"): buzun biçimi — "rows" (boş: alt satırların hepsi), "stairs" / "stairsR" (soldan / sağdan yükselen merdiven),
         /// "pyramid" (ortada yüksek), "scatter" (dağınık). Bkz. GameController.DropIceMask.</summary>
         public string DropIceShape;
+        /// <summary>2026-12-05 blok indirme suyu (kullanıcı: "taşlar dizildikten sonra yukarıda blokların geldiği yerden tahtamıza su
+        /// dolacak … görevimiz taşları patlatarak alt taraftan suyu tahliye etmek"): tahliye edilecek su (hücre birimi; 0 → su yok),
+        /// tank (0 → görevin 1,6 katı) ve görev renkleri yerine taş renkleri ("dropColors").</summary>
+        public int DropWater, DropWaterTank;
+        public readonly List<string> DropColors = new List<string>();
         /// <summary>v12 deneme: oyuncuya gösterilen kurallar ("exact", "protect", "noSpecials", "scarce"). v14: "chainOnly" kaldırıldı, doğrulayıcı reddeder.</summary>
         public readonly List<string> Rules = new List<string>();
         public readonly List<GoalData> Goals = new List<GoalData>();

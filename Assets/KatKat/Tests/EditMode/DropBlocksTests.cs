@@ -202,5 +202,69 @@ namespace KatKat.Tests
                 Assert.That(total, Is.LessThan(20), "dağınık: alanın bir kısmı");
             }
         }
+
+        // ---- 2026-12-05 su: tahliye yalnız dibe kadar açık sütundan, akış tepe dolunca durur, kayıp yok ----
+
+        private static void Run(DropWater w, System.Func<int, int, bool> open, float seconds)
+        {
+            for (float t = 0f; t < seconds; t += 0.02f) w.Step(0.02f, open);
+        }
+
+        [Test]
+        public void DropWater_NoFlowBeforeStart_ThenFillsOpenTop()
+        {
+            var w = new DropWater(4, 4, 5f, 6f);
+            // Yalnız üst sıra açık (altı taş).
+            System.Func<int, int, bool> open = (x, y) => y == 0;
+            Run(w, open, 1f);
+            Assert.AreEqual(0f, w.OnBoard, 1e-4f, "ilk patlamadan önce akış yok");
+            w.Started = true;
+            Run(w, open, 5f);
+            Assert.AreEqual(4f, w.OnBoard, 0.01f, "üst sıra doldu");
+            Assert.AreEqual(2f, w.Tank, 0.01f, "tepe dolunca akış durdu, su tankta kaldı");
+            Assert.AreEqual(0f, w.Drained, 1e-4f, "kapalı dipten tahliye yok");
+            Assert.IsFalse(w.Moving, "su durdu");
+        }
+
+        [Test]
+        public void DropWater_DrainsOnlyThroughOpenColumn()
+        {
+            var w = new DropWater(4, 4, 5f, 6f) { Started = true };
+            // Sütun 2 dibe kadar açık; diğerlerinde yalnız üst sıra.
+            System.Func<int, int, bool> open = (x, y) => y == 0 || x == 2;
+            Run(w, open, 20f);
+            Assert.IsTrue(w.Done, "açık sütundan görev kadar tahliye");
+            Assert.AreEqual(6f, w.Drained + w.Tank + w.OnBoard, 0.01f, "kayıp yok");
+            Assert.AreEqual(6f, w.Drained, 0.05f, "tankın hepsi aktı");
+        }
+
+        [Test]
+        public void DropWater_StoneDisplacesWaterUp()
+        {
+            var w = new DropWater(1, 3, 1f, 2f) { Started = true };
+            bool stone = false;
+            System.Func<int, int, bool> open = (x, y) => y < 2 && !(stone && y == 1);
+            Run(w, open, 3f);
+            Assert.AreEqual(2f, w.OnBoard, 0.01f, "iki hücre doldu");
+            stone = true;
+            w.Step(0.02f, open);
+            Assert.AreEqual(1f, w[0, 0], 0.01f, "üst hücre dolu");
+            Assert.AreEqual(0f, w[0, 1], 1e-4f, "taşın hücresinde su yok");
+            Assert.AreEqual(2f, w.Tank + w.OnBoard, 0.01f, "sığmayan su tanka döndü");
+        }
+
+        [Test]
+        public void DropWater_Levels2_6_9()
+        {
+            for (int i = 1; i <= KatKat.Game.GameController.DropCount; i++)
+            {
+                string id = $"drop_{i:00}";
+                string path = System.IO.Path.Combine(UnityEngine.Application.dataPath, "KatKat/Resources/Test3D", id + ".json");
+                var d = KatKat.Levels.LevelParser.Parse(System.IO.File.ReadAllText(path), id);
+                bool want = i == 2 || i == 6 || i == 9;
+                Assert.AreEqual(want, d.DropWater > 0, id);
+                if (want) Assert.AreEqual(0, d.Goals.Count, id + " görev yalnız su");
+            }
+        }
     }
 }

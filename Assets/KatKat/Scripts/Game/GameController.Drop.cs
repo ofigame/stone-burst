@@ -88,7 +88,7 @@ namespace KatKat.Game
             DropShow();
             _hud.SetMovesLabel(null); // 2026-12-04 (kullanıcı: "hamle sayısını geri getirelim"): sayaç patlatma hamlesini gösterir
             _hud.DropHeader = Drop3DActive && _session != null;
-            if (!Drop3DActive || _session == null) return;
+            if (!Drop3DActive || _session == null) { DropWaterBegin(); return; }
             _dropRng = new System.Random(DropSeedOverride ?? System.Environment.TickCount);
             // Renkler: hedef renkleri + açılış tahtasındaki renkler.
             _dropPalette.Clear();
@@ -100,6 +100,7 @@ namespace KatKat.Game
                     if (!_dropPalette.Contains(c)) _dropPalette.Add(c);
             // 2026-12-04 (kullanıcı: "bazı gruplar hala patlamıyor acaba taş ile renk aynı değil mi?"): 3D'de modeli olmayan renk başka
             // rengin modeliyle çizilir (yeşil → turkuaz); aynı görünen iki renk birlikte grup olmaz. Aynı modele düşen renkten biri alınır.
+            DropWaterPalette();
             var seen = new HashSet<string>();
             _dropPalette.RemoveAll(c => !seen.Add(BoardRenderer3D.PrefabName(c)));
             if (_dropPalette.Count == 0) { _dropPalette.Add(LayerColor.Coral); _dropPalette.Add(LayerColor.Purple); _dropPalette.Add(LayerColor.Blue); }
@@ -113,6 +114,7 @@ namespace KatKat.Game
             _hud.SetDropNext(_dropNext.Cells, _dropNext.Colors, _nextBuilt);
             _dropWait = 0.7f;
             DropProgress(false);
+            DropWaterBegin();
         }
 
         private int NextTotal => _dropNext == null ? 0 : _dropNext.Count * DropBlocks.Layers;
@@ -191,8 +193,11 @@ namespace KatKat.Game
             var s = _session.State;
             if (!s.DropFilled || s.DropTotal <= 0 || _loose.Count > 0 || _iceFlying > 0) return true;
             float p = DropClearedNow;
-            if (p >= 0.999f) { DropWin(); return false; }
             bool over = (s.MovesLeft <= 0 || !GroupFinder.HasValidGroup(s.Board)) && s.Tray.Count == 0;
+            // Su bölümü: görev su tahliyesi (taşların hepsi bitse de su akıp bitene kadar beklenir).
+            var wj = DropWaterJudge(over, Time.deltaTime);
+            if (wj.HasValue) return wj.Value;
+            if (p >= 0.999f) { DropWin(); return false; }
             if (!over) return true;
             // 2026-12-05 (kullanıcı: "tüm buzu çözmek zorunlu olacak").
             bool ok = (s.Goals.Count > 0 ? DropGoalsDone : DropBlocks.StarsFor(p) >= 1) && DropIceLeft == 0;
@@ -245,6 +250,7 @@ namespace KatKat.Game
         {
             var s = _session.State;
             DropSnowTick(dt);
+            DropWaterTick(dt);
             DropBuildTick(dt);
             if (_loose.Count == 0 && canLand)
             {
@@ -618,7 +624,7 @@ namespace KatKat.Game
             {
                 new HudView.PanelButton(Loc.T("btn.retry"), UiIcon.Restart, true, Restart),
             };
-            _hud.ShowPanel(Loc.T("lose.drop.title"), Loc.T(DropIceLeft > 0 && DropGoalsDone ? "lose.drop.ice" : "lose.drop.body"), buttons.ToArray());
+            _hud.ShowPanel(Loc.T("lose.drop.title"), Loc.T(_water != null ? "lose.drop.water" : DropIceLeft > 0 && DropGoalsDone ? "lose.drop.ice" : "lose.drop.body"), buttons.ToArray());
         }
 
         /// <summary>Testler: n iniş aralığı kadar fiziği oyun akışı koşulları olmadan ilerletir (kayıp/kazançta durur).</summary>

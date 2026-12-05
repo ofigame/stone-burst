@@ -1,0 +1,185 @@
+using System;
+
+namespace KatKat.Core
+{
+    /// <summary>
+    /// 2026-12-05 blok indirme suyu (kullanıcı: "taşlar dizildikten sonra yukarıda blokların geldiği yerden tahtamıza su dolacak. İlk
+    /// dolmaya başlaması ise taşların patlatılmaya başlaması … Boşalan alanlar su dolacak. Bitişik taşların arasına su girmeyecek. Ve
+    /// görevimiz taşları patlatarak alt taraftan suyu tahliye etmek"; "Tahliye önerin gibi olacak / Kayıp olmayacak su tepeye ulaşınca
+    /// akma o an duracak"; "hücre hücre dolum yapıyor … hücre sınırı olmayacak doğal geçişler olacak fizik kurallarına göre akacak boş
+    /// bulduğu yere").
+    /// <para>Su, her hücreyi <see cref="R"/>×<see cref="R"/> parçaya bölen ince ağda akar (hücre sınırı yok; yüzey hücre içinde de
+    /// eğimlenir, yana yayılarak düzleşir). Parça başına 0–1 su; bir hücrenin suyu parçalarının ortalamasıdır (hücre birimi). Adım:
+    /// taş gelen parçanın suyu yukarı itilir (yer yoksa tanka döner, kayıp yok), tanktan en üst parça sırasının boşlarına akış (yer
+    /// yoksa durur), aşağı düşüş, yanlara eşitlenme (altı dolu/kapalı olan su yayılır), en alt sıradaki açık parçalardan tahliye.</para>
+    /// </summary>
+    public sealed class DropWater
+    {
+        /// <summary>Hücre başına parça sayısı (her eksende).</summary>
+        public const int R = 4;
+        public readonly int W, H, FW, FH;
+        /// <summary>Hücre suyu (0–1, parçaların ortalaması), dizin y * W + x (y = 0 üst sıra).</summary>
+        public readonly float[] Cell;
+        /// <summary>İnce ağ suyu (0–1), dizin fy * FW + fx (fy = 0 en üst).</summary>
+        public readonly float[] Fine;
+        /// <summary>Son adımda sütuna üstten dökülen / alttan tahliye olan su hızı (hücre birimi/sn; görsel için).</summary>
+        public readonly float[] PourCol, DrainCol;
+        public float Tank, Drained, Goal;
+        /// <summary>Akış başladı mı (ilk patlamada).</summary>
+        public bool Started;
+        /// <summary>Son adımda kayda değer su hareketi oldu mu (dökülme, düşme, yayılma ya da tahliye).</summary>
+        public bool Moving { get; private set; }
+
+        /// <summary>Hızlar hücre biriminde: dökülme ve sütun başına tahliye (birim/sn), düşme ve yayılma katsayıları.</summary>
+        public float InflowRate = 1.8f, DrainRate = 2.6f, FallRate = 9f, SpreadRate = 7f;
+        private const float Eps = 1e-4f;
+        private const float Unit = 1f / (R * R);
+        private readonly float[] _delta;
+        private readonly bool[] _fo;
+        /// <summary>Son adımda suya açık hücreler (dizin y * W + x).</summary>
+        public readonly bool[] Open;
+
+        public DropWater(int width, int height, float goal, float tank)
+        {
+            W = width; H = height;
+            FW = width * R; FH = height * R;
+            Cell = new float[width * height];
+            Fine = new float[FW * FH];
+            _delta = new float[FW * FH];
+            _fo = new bool[FW * FH];
+            Open = new bool[width * height];
+            PourCol = new float[width];
+            DrainCol = new float[width];
+            Goal = goal;
+            Tank = tank;
+        }
+
+        public float this[int x, int y] => Cell[y * W + x];
+        /// <summary>Son adımda alttan tahliye oldu mu.</summary>
+        public bool Draining { get { foreach (var d in DrainCol) if (d > 0f) return true; return false; } }
+        public bool Done => Drained >= Goal - 1e-3f;
+        /// <summary>Kalan görev (yukarı yuvarlanmış birim).</summary>
+        public int GoalLeft => Math.Max(0, (int)Math.Ceiling(Goal - Drained - 1e-3f));
+        /// <summary>Tahtadaki toplam su (hücre birimi).</summary>
+        public float OnBoard { get { float t = 0f; foreach (var w in Fine) t += w; return t * Unit; } }
+
+        /// <summary>Bir adım; <paramref name="open"/> (x, y): suya açık hücre (etkin, taşsız, düşen taş yok).</summary>
+        public void Step(float dt, Func<int, int, bool> open)
+        {
+            Array.Clear(PourCol, 0, W);
+            Array.Clear(DrainCol, 0, W);
+            if (dt <= 0f) { Moving = false; return; }
+            float moved = 0f;
+            var f = Fine;
+            var o = _fo;
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    bool op = Open[y * W + x] = open(x, y);
+                    for (int sy = 0; sy < R; sy++)
+                        for (int sx = 0; sx < R; sx++) o[(y * R + sy) * FW + x * R + sx] = op;
+                }
+
+            // 1) Taş gelen parçanın suyu: aynı ince sütunda üstteki ilk açık parçalara itilir; sığmayan tanka döner.
+            for (int y = 0; y < FH; y++)
+                for (int x = 0; x < FW; x++)
+                {
+                    int i = y * FW + x;
+                    if (o[i] || f[i] <= 0f) continue;
+                    float w = f[i];
+                    f[i] = 0f;
+                    for (int u = y - 1; u >= 0 && w > 0f; u--)
+                    {
+                        int j = u * FW + x;
+                        if (!o[j]) continue;
+                        float m = Math.Min(1f - f[j], w);
+                        f[j] += m; w -= m;
+                    }
+                    Tank += w * Unit;
+                    moved += Unit;
+                }
+
+            // 2) Tanktan dökülme: en üst parça sırasının yeri olan açık parçalarına eşit; yer yoksa akış durur.
+            if (Started && Tank > Eps)
+            {
+                int n = 0;
+                for (int x = 0; x < FW; x++) if (o[x] && f[x] < 1f - Eps) n++;
+                if (n > 0)
+                {
+                    float each = Math.Min(Tank, InflowRate * dt) / Unit / n;
+                    for (int x = 0; x < FW; x++)
+                    {
+                        if (!o[x] || f[x] >= 1f - Eps) continue;
+                        float m = Math.Min(each, 1f - f[x]);
+                        f[x] += m; Tank -= m * Unit; moved += m * Unit;
+                        PourCol[x / R] += m * Unit / dt;
+                    }
+                    if (Tank < Eps) Tank = 0f;
+                }
+            }
+
+            // 3) Düşme: alttan üste, açık parçadan altındaki açık parçaya.
+            float fall = Math.Min(1f, FallRate * R * dt);
+            for (int y = FH - 2; y >= 0; y--)
+                for (int x = 0; x < FW; x++)
+                {
+                    int i = y * FW + x, b = i + FW;
+                    if (!o[i] || !o[b] || f[i] <= 0f) continue;
+                    float m = Math.Min(Math.Min(f[i], 1f - f[b]), fall);
+                    if (m <= 0f) continue;
+                    f[i] -= m; f[b] += m; moved += m * Unit;
+                }
+
+            // 4) Yayılma: altı kapalı ya da dolu olan su komşu açık parçayla seviye eşitler (eş zamanlı, ince ağda birkaç geçiş).
+            float k = Math.Min(0.45f, SpreadRate * R * dt);
+            for (int pass = 0; pass < 8; pass++)
+            {
+                Array.Clear(_delta, 0, _delta.Length);
+                for (int y = 0; y < FH; y++)
+                    for (int x = 0; x + 1 < FW; x++)
+                    {
+                        int a = y * FW + x, c = a + 1;
+                        if (!o[a] || !o[c]) continue;
+                        float d = f[a] - f[c];
+                        if (Math.Abs(d) < Eps) continue;
+                        int src = d > 0f ? a : c;
+                        if (!Supported(src, o)) continue;
+                        float m = Math.Abs(d) * k;
+                        _delta[src] -= m;
+                        _delta[src == a ? c : a] += m;
+                        moved += m * Unit;
+                    }
+                for (int i = 0; i < f.Length; i++) f[i] = Clamp01(f[i] + _delta[i]);
+            }
+
+            // 5) Tahliye: en alt sıradaki açık parçalar (sütun dibe kadar açık).
+            float drain = DrainRate * R * dt;
+            for (int x = 0; x < FW; x++)
+            {
+                int i = (FH - 1) * FW + x;
+                if (!o[i] || f[i] <= 0f) continue;
+                float m = Math.Min(f[i], drain);
+                f[i] -= m; Drained += m * Unit; moved += m * Unit;
+                DrainCol[x / R] += m * Unit / dt;
+            }
+
+            for (int i = 0; i < f.Length; i++)
+                if (f[i] > 0f && f[i] < Eps) { Tank += f[i] * Unit; f[i] = 0f; }
+
+            // Hücre özeti.
+            Array.Clear(Cell, 0, Cell.Length);
+            for (int y = 0; y < FH; y++)
+                for (int x = 0; x < FW; x++) Cell[(y / R) * W + x / R] += f[y * FW + x] * Unit;
+            Moving = moved > 2e-3f;
+        }
+
+        /// <summary>Su yanlara yayılabilir mi: en alt sıra (tahliye ağzı) ya da altı kapalı / dolu.</summary>
+        private bool Supported(int i, bool[] o)
+        {
+            int b = i + FW;
+            return b >= Fine.Length || !o[b] || Fine[b] >= 1f - 1e-3f;
+        }
+
+        private static float Clamp01(float v) => v < 0f ? 0f : v > 1f ? 1f : v;
+    }
+}

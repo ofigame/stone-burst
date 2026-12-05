@@ -436,6 +436,7 @@ namespace KatKat.UI
                 _dropCounter.rectTransform.localScale = Vector3.one * (1f + 0.3f * Mathf.Sin(_dropCounterPop * Mathf.PI));
             }
             if (_dropFillTrack != null && _dropFillTrack.rect.width > 0f) SizeDropFill();
+            TickDropWater(dt);
         }
 
         /// <summary>Yuva ölçeği ve yatay konumları.</summary>
