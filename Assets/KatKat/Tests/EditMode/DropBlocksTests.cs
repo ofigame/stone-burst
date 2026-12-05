@@ -195,6 +195,40 @@ namespace KatKat.Tests
             Assert.IsTrue(b[1, 1].Clone().Mystery);
         }
 
+        /// <summary>
+        /// 2026-12-06 sıra/kare kuralı (kullanıcı: "alt 3lü patlar üsteki aynı renk dahi olsa patlamaz. mutlaka ya dikeyde yada yatayda
+        /// 3lemesi lazım kare hariç"): L üçlü patlamaz; yatay 3 + üstündeki taş → yalnız alttaki 3; 2x2 kare patlar.
+        /// </summary>
+        [Test]
+        public void DropLineMatch_RowsColumnsSquare()
+        {
+            LayerColor A = LayerColor.Coral, B = LayerColor.Purple, C = LayerColor.Blue;
+            BoardState Make(LayerColor[,] g)
+            {
+                var bb = new BoardState(g.GetLength(1), g.GetLength(0));
+                for (int y = 0; y < g.GetLength(0); y++)
+                    for (int x = 0; x < g.GetLength(1); x++) { bb[x, y].Active = true; bb[x, y].Layers.Add(g[y, x]); }
+                return bb;
+            }
+            var l = Make(new[,] { { B, A }, { A, A } });
+            Assert.IsFalse(LineMatch.Any(l), "L üçlü patlamaz");
+            Assert.AreEqual(0, LineMatch.At(l, 1, 1).Count);
+            var t = Make(new[,] { { B, C, A }, { A, A, A } });
+            var g0 = LineMatch.At(t, 0, 1);
+            CollectionAssert.AreEquivalent(new[] { t.Index(0, 1), t.Index(1, 1), t.Index(2, 1) }, g0, "yalnız alttaki 3");
+            Assert.AreEqual(0, LineMatch.At(t, 2, 0).Count, "üstteki aynı renk patlamaz");
+            var v = Make(new[,] { { A, B }, { A, C }, { A, B } });
+            Assert.AreEqual(3, LineMatch.At(v, 0, 0).Count, "dikey 3");
+            var sq = Make(new[,] { { A, A, B }, { A, A, C } });
+            Assert.AreEqual(4, LineMatch.At(sq, 1, 1).Count, "2x2 kare");
+            Assert.AreEqual(1, LineMatch.Groups(sq).Count);
+            // Kaydırma: L'yi tamamlayan değişim geçersiz, sırayı tamamlayan geçerli.
+            var s = Make(new[,] { { B, B, A }, { A, A, C } });
+            Assert.IsFalse(RulesEngine.ValidateSwapFast(s, 1, 0, 2, 0, true), "L kuran değişim geçmez");
+            Assert.IsTrue(RulesEngine.ValidateSwapFast(s, 2, 0, 2, 1, true), "alt satırı A A A yapan değişim");
+            Assert.IsTrue(RulesEngine.ValidateSwapFast(s, 1, 0, 2, 0), "bitişik kuralda L geçerdi");
+        }
+
         /// <summary>2026-12-05 buz biçimleri: merdiven, piramit, dağınık (8 kolon, 3 satır).</summary>
         [Test]
         public void DropIce_Shapes()

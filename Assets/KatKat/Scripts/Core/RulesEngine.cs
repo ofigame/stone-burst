@@ -165,7 +165,7 @@ namespace KatKat.Core
                 else
                 {
                     SwapLayers(state.Board, cmd.X, cmd.Y, cmd.SwapX, cmd.SwapY, k);
-                    wave0 = SwapGroup(state.Board, cmd.X, cmd.Y, cmd.SwapX, cmd.SwapY, k, out tapped);
+                    wave0 = SwapGroup(state.Board, cmd.X, cmd.Y, cmd.SwapX, cmd.SwapY, k, out tapped, state.DropLineMatch);
                 }
             }
             if (tapLike)
@@ -340,7 +340,7 @@ namespace KatKat.Core
                     return state.MatchTopLines && cell.Special == SpecialKind.Rainbow ? RejectReason.SpecialDragInvalid : RejectReason.None;
                 if (state.MatchTopLines) return RejectReason.GroupTooSmall;
                 if (!cell.IsSelectable) return RejectReason.NotSelectable;
-                wave0 = GroupFinder.Component(board, cmd.X, cmd.Y);
+                wave0 = state.DropLineMatch ? LineMatch.At(board, cmd.X, cmd.Y) : GroupFinder.Component(board, cmd.X, cmd.Y);
                 return wave0.Count >= GroupFinder.MinGroup ? RejectReason.None : RejectReason.GroupTooSmall;
             }
             if (cmd.Type == CommandType.Rotate)
@@ -351,7 +351,7 @@ namespace KatKat.Core
             if (cmd.Type == CommandType.Swap && board.InBounds(cmd.X, cmd.Y) && board[cmd.X, cmd.Y].Active && board[cmd.X, cmd.Y].HasSpecial)
                 return ValidateSpecialDrag(board, cmd);
             if (cmd.Type == CommandType.Swap)
-                return state.MatchTopLines ? TopLineMatch.ValidateSwap(board, cmd, out wave0) : ValidateSwap(board, cmd, out wave0);
+                return state.MatchTopLines ? TopLineMatch.ValidateSwap(board, cmd, out wave0) : ValidateSwap(board, cmd, out wave0, state.DropLineMatch);
             if (cmd.Type == CommandType.Paint)
             {
                 if (state.PaintLeft <= 0) return RejectReason.PaintEmpty;
@@ -390,7 +390,7 @@ namespace KatKat.Core
         /// Sürükle-değiştir denetimi (2026-11-21): kaynak seçilebilir ve korumasız; komşu etkin, örtüsüz, özel taşsız, korumasız,
         /// aynı alanda ve kaynağın üst katı yüksekliğinde taşı var; renkler farklı; değişim 3+ grup oluşturur.
         /// </summary>
-        public static RejectReason ValidateSwap(BoardState board, Command cmd, out List<int> wave0)
+        public static RejectReason ValidateSwap(BoardState board, Command cmd, out List<int> wave0, bool lines = false)
         {
             wave0 = new List<int>();
             int x = cmd.X, y = cmd.Y, nx = cmd.SwapX, ny = cmd.SwapY;
@@ -404,7 +404,7 @@ namespace KatKat.Core
             if (a.Layers[k] == b.Layers[k]) return RejectReason.SameColor;
             var copy = board.Clone();
             SwapLayers(copy, x, y, nx, ny, k);
-            wave0 = SwapGroup(copy, x, y, nx, ny, k, out _);
+            wave0 = SwapGroup(copy, x, y, nx, ny, k, out _, lines);
             return wave0.Count >= GroupFinder.MinGroup ? RejectReason.None : RejectReason.SwapNoMatch;
         }
 
@@ -423,7 +423,7 @@ namespace KatKat.Core
         /// 2026-12-05 blok indirme kaydırma: <see cref="ValidateSwap"/> ile aynı denetim, tahtayı kopyalamadan (yerinde değiştirip geri
         /// alır); "kaydırarak grup kurulabilir mi" taraması için. Özel taş kaynağı sayılmaz.
         /// </summary>
-        public static bool ValidateSwapFast(BoardState board, int x, int y, int nx, int ny)
+        public static bool ValidateSwapFast(BoardState board, int x, int y, int nx, int ny, bool lines = false)
         {
             var a = board[x, y];
             var b = board[nx, ny];
@@ -432,13 +432,24 @@ namespace KatKat.Core
             int k = a.Layers.Count - 1;
             if (k < 0 || b.Layers.Count <= k || a.Layers[k] == b.Layers[k]) return false;
             SwapLayers(board, x, y, nx, ny, k);
-            int n = SwapGroup(board, x, y, nx, ny, k, out _).Count;
+            int n = SwapGroup(board, x, y, nx, ny, k, out _, lines).Count;
             SwapLayers(board, x, y, nx, ny, k);
             return n >= GroupFinder.MinGroup;
         }
 
-        private static List<int> SwapGroup(BoardState board, int x, int y, int nx, int ny, int k, out int tapped)
+        private static List<int> SwapGroup(BoardState board, int x, int y, int nx, int ny, int k, out int tapped, bool lines = false)
         {
+            if (lines)
+            {
+                // 2026-12-06: yalnız sıra/kare; iki taşın grupları ayrıysa ikisi birden patlar.
+                var la = LineMatch.At(board, x, y);
+                var lb = board[nx, ny].Layers.Count - 1 == k ? LineMatch.At(board, nx, ny) : new List<int>();
+                tapped = lb.Count > la.Count ? board.Index(nx, ny) : board.Index(x, y);
+                if (la.Count == 0) return lb;
+                foreach (int i in lb) if (!la.Contains(i)) la.Add(i);
+                la.Sort();
+                return la;
+            }
             var ga = GroupFinder.Component(board, x, y);
             tapped = board.Index(x, y);
             if (board[nx, ny].Layers.Count - 1 == k)

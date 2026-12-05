@@ -20,6 +20,8 @@ namespace KatKat.Core
         /// <summary>2026-12-05 kar bölümü (kullanıcı: "roket ve prizmada buzu çözsün"): özel taş buzlu taşı da kırar; etki alanındaki hücreler
         /// DropSpecialArea'ya yazılır (oyun oradaki kar ve buzu çözer, sonra listeyi boşaltır).</summary>
         public bool DropSpecialMeltsIce;
+        /// <summary>2026-12-06 blok indirme kaydırma: yalnız yatay/dikey 3+ sıra ve 2x2 kare patlar (<see cref="LineMatch"/>).</summary>
+        public bool DropLineMatch;
         public readonly System.Collections.Generic.List<int> DropSpecialArea = new System.Collections.Generic.List<int>();
         /// <summary>
         /// 2026-12-04 blok indirme iki aşama (kullanıcı: "Bloklar tamamen inene kadar patlatma olmayacak ... bir sıra en üste varırsa
@@ -93,6 +95,7 @@ namespace KatKat.Core
                 SpecialsEnabled = SpecialsEnabled,
                 RowRocketsOnly = RowRocketsOnly,
                 DropSpecialMeltsIce = DropSpecialMeltsIce,
+                DropLineMatch = DropLineMatch,
                 TrayLimit = TrayLimit,
                 MatchTopLines = MatchTopLines,
                 DropMode = DropMode,

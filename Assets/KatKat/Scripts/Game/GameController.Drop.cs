@@ -85,6 +85,7 @@ namespace KatKat.Game
             _dropQueued = false;
             _dropFast = false;
             _dropSettled = false;
+            if (_session != null) _session.State.DropLineMatch = DropSwapPlay && Drop3DActive;
             DropBlocks.DeferSettle = Drop3DActive;
             KatKat.View.BoosterFxConfig.RocketSlow = Drop3DActive ? DropRocketSlow : 1f;
             KatKat.View.BoosterFxConfig.RocketSize = Drop3DActive ? DropRocketSize : 1f;
@@ -600,7 +601,7 @@ namespace KatKat.Game
         }
 
         /// <summary>Bölümdeki en çok renk sayısı.</summary>
-        public const int DropMaxColors = 3;
+        public const int DropMaxColors = 4; // 2026-12-06 (kullanıcı: "taş çeşidini 4 e çıkartalım")
         private static readonly LayerColor[] DropColorCycle = { LayerColor.Coral, LayerColor.Purple, LayerColor.Blue, LayerColor.Yellow, LayerColor.Navy };
 
         /// <summary>

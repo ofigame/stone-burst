@@ -87,7 +87,7 @@ namespace KatKat.Game
                 if (st.MovesLeft < moves) DropAfterPop(g);
                 return;
             }
-            var why = RulesEngine.ValidateSwap(b, Command.Swap(x, y, dir), out _);
+            var why = RulesEngine.ValidateSwap(b, Command.Swap(x, y, dir), out _, st.DropLineMatch);
             if (why != RejectReason.None)
             {
                 bool bounce = why == RejectReason.SwapNoMatch || why == RejectReason.SameColor;
@@ -127,7 +127,7 @@ namespace KatKat.Game
             var b = s.Board;
             List<int> best = null;
             int bestY = -1;
-            foreach (var g in GroupFinder.AllComponents(b))
+            foreach (var g in DropGroups(b))
             {
                 if (g.Count < GroupFinder.MinGroup) continue;
                 int my = 0;
@@ -237,7 +237,8 @@ namespace KatKat.Game
                     foreach (var col in _dropPalette)
                     {
                         cell.Layers[cell.Layers.Count - 1] = col;
-                        int size = GroupFinder.Component(b, x, y).Count;
+                        // Sıra/kare kuralında patlayacak dizilim büyük ceza; sonra en küçük bitişik küme.
+                        int size = GroupFinder.Component(b, x, y).Count + (_session.State.DropLineMatch && LineMatch.Local(b, x, y) ? 100 : 0);
                         if (size < best) { best = size; pool.Clear(); }
                         if (size == best) pool.Add(col);
                     }
@@ -262,16 +263,19 @@ namespace KatKat.Game
             }
             if (sig == _swSig) return _swHas;
             _swSig = sig;
-            _swHas = DropHasSwapScan(b);
+            _swHas = DropHasSwapScan(b, _session.State.DropLineMatch);
             return _swHas;
         }
 
         private int _swSig = int.MinValue;
         private bool _swHas;
 
-        private static bool DropHasSwapScan(BoardState b)
+        /// <summary>Patlayacak gruplar: sıra/kare kuralında <see cref="LineMatch"/>, değilse bitişik bileşenler.</summary>
+        private List<List<int>> DropGroups(BoardState b) => _session.State.DropLineMatch ? LineMatch.Groups(b) : GroupFinder.AllComponents(b);
+
+        private static bool DropHasSwapScan(BoardState b, bool lines)
         {
-            if (GroupFinder.HasValidGroup(b)) return true;
+            if (lines ? LineMatch.Any(b) : GroupFinder.HasValidGroup(b)) return true;
             for (int i = 0; i < b.Count; i++) if (b[i].Active && b[i].HasSpecial) return true;
             for (int y = 0; y < b.Height; y++)
                 for (int x = 0; x < b.Width; x++)
@@ -279,7 +283,7 @@ namespace KatKat.Game
                     {
                         int nx = x + (d == 0 ? 1 : 0), ny = y + (d == 1 ? 1 : 0);
                         if (!b.InBounds(nx, ny)) continue;
-                        if (RulesEngine.ValidateSwapFast(b, x, y, nx, ny) || RulesEngine.ValidateSwapFast(b, nx, ny, x, y)) return true;
+                        if (RulesEngine.ValidateSwapFast(b, x, y, nx, ny, lines) || RulesEngine.ValidateSwapFast(b, nx, ny, x, y, lines)) return true;
                     }
             return false;
         }

@@ -216,11 +216,11 @@ namespace KatKat.Tests
             Assert.IsTrue(_gc.DropWaterState.Started, "vana açıldı");
             // Kendiliğinden patlamalar dinince geçerli bir kaydırma bul ve yap.
             t0 = Time.realtimeSinceStartup;
-            while ((_gc.CurrentPhase != GameController.Phase.Idle || _gc.DropLooseCount > 0 || KatKat.Core.GroupFinder.HasValidGroup(b)) && Time.realtimeSinceStartup - t0 < 20f) yield return null;
+            while ((_gc.CurrentPhase != GameController.Phase.Idle || _gc.DropLooseCount > 0 || KatKat.Core.LineMatch.Any(b)) && Time.realtimeSinceStartup - t0 < 20f) yield return null;
             int sx = -1, sy = -1;
             for (int y = b.Height - 1; y >= 0 && sx < 0; y--)
                 for (int x = 0; x + 1 < b.Width && sx < 0; x++)
-                    if (KatKat.Core.RulesEngine.ValidateSwapFast(b, x, y, x + 1, y)) { sx = x; sy = y; }
+                    if (KatKat.Core.RulesEngine.ValidateSwapFast(b, x, y, x + 1, y, true)) { sx = x; sy = y; }
             if (sx >= 0)
             {
                 int stones = KatKat.Core.DropBlocks.Stones(b);
