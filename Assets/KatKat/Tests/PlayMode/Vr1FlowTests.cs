@@ -237,14 +237,17 @@ namespace KatKat.Tests
             for (int i = 0; i < 400 && !_gc.DropIceFrozen && !s.DropFilled && s.Status == KatKat.Core.GameStatus.Idle; i++) _gc.DropStepsForTest(4);
             Assert.IsTrue(_gc.DropIceFrozen, "dizme yarıyı geçince buz makinesi çalışır");
             Assert.IsFalse(s.DropFilled, "buz dizme bitmeden gelir");
+            // 2026-12-05: kar köşe makinelerinden süzülerek düşer; yağış bitene dek akış sürer.
+            Assert.IsTrue(_gc.DropSnowBusy, "kar yağışı başladı");
+            for (int i = 0; i < 200 && _gc.DropSnowBusy && !s.DropFilled; i++) _gc.DropStepsForTest(1);
             for (int y = 0; y < b.Height; y++)
                 for (int x = 0; x < b.Width; x++)
                 {
                     var c = b[x, y];
-                    bool bottom = y >= b.Height - 3;
-                    if (!bottom) Assert.AreEqual(0, c.IceHitsRemaining, $"yalnız alt 3 satır ({x},{y})");
+                    bool bottom = GameController.DropIceMask(_gc.DropIceShapeNow, x, b.Height - 1 - y, b.Width, 3, _gc.DropIceSeedNow);
+                    if (!bottom) Assert.AreEqual(0, c.IceHitsRemaining, $"yalnız buz biçimindeki hücreler ({x},{y})");
                     else if (c.Layers.Count > 0) Assert.Greater(c.IceHitsRemaining, 0, $"alt satır taşı donar ({x},{y})");
-                    else Assert.AreEqual(0, c.IceHitsRemaining, $"boş hücre donmaz ({x},{y})");
+                    else if (!s.DropFilled) Assert.IsTrue(_gc.DropSnowPendingAt(x, y), $"boş alt hücrede kar taşını bekler ({x},{y})");
                 }
             for (int i = 0; i < 400 && !s.DropFilled && s.Status == KatKat.Core.GameStatus.Idle; i++) _gc.DropStepsForTest(4);
             _gc.DropSettleForTest();

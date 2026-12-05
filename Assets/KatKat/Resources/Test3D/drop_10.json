@@ -10,6 +10,7 @@
   "rollEnabled": false,
   "startingRoll": false,
   "dropIce": [3, 2, 2],
+  "dropIceShape": "scatter",
   "goals": [
     { "type": "collectColor", "color": "yellow", "amount": 19 },
     { "type": "collectColor", "color": "purple", "amount": 19 },

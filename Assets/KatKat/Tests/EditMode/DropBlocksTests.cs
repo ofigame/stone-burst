@@ -169,6 +169,37 @@ namespace KatKat.Tests
                 if (!want) continue;
                 Assert.AreEqual(3, d.DropIce.Length, id + " alttan 3 satır");
                 foreach (int h in d.DropIce) Assert.That(h, Is.InRange(1, 3), id);
+                Assert.AreEqual(i == 1 ? "stairs" : i == 5 ? "pyramid" : "scatter", d.DropIceShape, id);
+            }
+        }
+
+        /// <summary>2026-12-05 buz biçimleri: merdiven, piramit, dağınık (8 kolon, 3 satır).</summary>
+        [Test]
+        public void DropIce_Shapes()
+        {
+            System.Func<string, int, int[]> heights = (shape, seed) =>
+            {
+                var h = new int[8];
+                for (int x = 0; x < 8; x++)
+                    for (int k = 0; k < 3; k++)
+                        if (KatKat.Game.GameController.DropIceMask(shape, x, k, 8, 3, seed)) h[x]++;
+                return h;
+            };
+            CollectionAssert.AreEqual(new[] { 3, 3, 3, 3, 3, 3, 3, 3 }, heights(null, 1), "varsayılan: üç satır");
+            CollectionAssert.AreEqual(new[] { 1, 1, 1, 2, 2, 2, 3, 3 }, heights("stairs", 1), "merdiven soldan yükselir");
+            CollectionAssert.AreEqual(new[] { 3, 3, 2, 2, 2, 1, 1, 1 }, heights("stairsR", 1), "merdiven sağdan yükselir");
+            CollectionAssert.AreEqual(new[] { 1, 2, 2, 3, 3, 2, 2, 1 }, heights("pyramid", 1), "piramit");
+            for (int seed = 0; seed < 50; seed++)
+            {
+                int total = 0;
+                for (int k = 0; k < 3; k++)
+                {
+                    int row = 0;
+                    for (int x = 0; x < 8; x++) if (KatKat.Game.GameController.DropIceMask("scatter", x, k, 8, 3, seed)) row++;
+                    Assert.That(row, Is.InRange(2, 7), "dağınık: her satırda en az iki, hepsi değil (seed " + seed + ")");
+                    total += row;
+                }
+                Assert.That(total, Is.LessThan(20), "dağınık: alanın bir kısmı");
             }
         }
     }

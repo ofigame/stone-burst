@@ -81,6 +81,7 @@ namespace KatKat.Game
             _dropLost = false;
             _dropHeld = false;
             _dropQueued = false;
+            _dropFast = false;
             DropBlocks.DeferSettle = Drop3DActive;
             KatKat.View.BoosterFxConfig.RocketSlow = Drop3DActive ? DropRocketSlow : 1f;
             KatKat.View.BoosterFxConfig.RocketSize = Drop3DActive ? DropRocketSize : 1f;
@@ -214,7 +215,7 @@ namespace KatKat.Game
             if (_dropNext == null || _nextBuilt >= NextTotal) return;
             float est = _session.State.Board.Height * DropInterval * 0.5f;
             float step = Mathf.Clamp(est / (NextTotal + 1), 0.1f, 0.4f);
-            _nextBuildT += dt * (_loose.Count == 0 ? 4f : 1f);
+            _nextBuildT += dt * (_loose.Count == 0 || _dropFast ? 4f : 1f);
             int built = Mathf.Min(NextTotal, Mathf.FloorToInt(_nextBuildT / step));
             if (built == _nextBuilt) return;
             _nextBuilt = built;
@@ -243,6 +244,7 @@ namespace KatKat.Game
         private bool DropSim(float dt, bool canLand = true)
         {
             var s = _session.State;
+            DropSnowTick(dt);
             DropBuildTick(dt);
             if (_loose.Count == 0 && canLand)
             {
@@ -251,13 +253,13 @@ namespace KatKat.Game
                 if (s.DropFilled)
                 {
                     // Dolum bitti: patlatma aşaması başlar (taş sayısı yüzdenin tabanı).
-                    if (s.DropTotal <= 0) { s.DropTotal = Mathf.Max(1, DropBlocks.Stones(s.Board)); DropProgress(false); }
+                    if (s.DropTotal <= 0) { DropSnowEnd(); s.DropTotal = Mathf.Max(1, DropBlocks.Stones(s.Board)); DropProgress(false); }
                 }
                 else if (!DropSpawn()) DropFill(); // blok sığmıyor: tahta dolu sayılır
             }
             // Alttan üste: alttaki taş önce ilerler, üstündeki yer açılınca kesintisiz izler.
             _loose.Sort((a, b) => b.RowF != a.RowF ? b.RowF.CompareTo(a.RowF) : a.K.CompareTo(b.K));
-            float pieceSpeed = 1f / DropInterval;
+            float pieceSpeed = _dropFast ? DropFastSpeed : 1f / DropInterval;
             for (int i = 0; i < _loose.Count; i++)
             {
                 var o = _loose[i];
@@ -318,6 +320,7 @@ namespace KatKat.Game
                     _loose.Add(new Loose { X = p.Column + p.Dx(i), Y = p.Dy(i), K = k, L = k, V = v, C = p.Colors[k][i], Piece = true });
             _pieceLeft = p.Count * DropBlocks.Layers;
             _dropCount++;
+            _dropFast = false;
             return true;
         }
 
@@ -369,6 +372,7 @@ namespace KatKat.Game
             if (ls.Count < DropBlocks.Layers) ls.Add(o.C);
             _loose.Remove(o);
             _dropDirty = true;
+            DropSnowLanded(o.X, o.Y);
             if (!o.Piece) return;
             if (--_pieceLeft > 0) return;
             // Blok tamamen oturdu: bir taş en üst sıraya vardıysa dizme biter, boşluklar dolar.
@@ -405,7 +409,26 @@ namespace KatKat.Game
 
         // ---- Girdi: sürükleyerek yönlendirme, bırakınca patlatma ----------------------------------------------------
 
-        private bool _dropHeld, _dropSteer, _dropQueued;
+        private bool _dropHeld, _dropSteer, _dropQueued, _dropFast;
+
+        /// <summary>
+        /// 2026-12-05 hızlı indirme (kullanıcı: "blokların konumunu ayarladıktan sonra çok beklememek için direkt hızlıca indirebileceğimiz
+        /// bir yöntem geliştirelim"): inen bloğu aşağı doğru kaydırmak (parmak en az <see cref="DropFastStart"/> sütun aşağı, yandan çok
+        /// aşağı) bloğu <see cref="DropFastSpeed"/> satır/sn hızla indirir; sıradaki blok da hemen hazırlanır.
+        /// </summary>
+        public const float DropFastStart = 0.9f, DropFastSpeed = 24f;
+
+        /// <summary>İnen bloğu hızlı indirir (dizme aşamasında, havada blok varken).</summary>
+        public bool DropFastDrop()
+        {
+            if (_dropFast || _pieceLeft <= 0 || _session == null || _session.State.DropFilled) return false;
+            _dropFast = true;
+            _sound.Play(Sfx.Peel, 0, 0.5f);
+            Haptics.Light();
+            return true;
+        }
+
+        public bool DropFastActive => _dropFast;
         private Vector2 _dropPressScreen, _dropQueuedScreen;
         private int _dropSteerShift;
         private float _dropQueuedAt;
@@ -437,6 +460,8 @@ namespace KatKat.Game
             Vector2 cur = touch ? Input.GetTouch(0).position : (Vector2)Input.mousePosition;
             float pitch = DropColumnPixels();
             float dx = (cur.x - _dropPressScreen.x) / Mathf.Max(1f, pitch);
+            float dy = (_dropPressScreen.y - cur.y) / Mathf.Max(1f, pitch); // aşağı +
+            if (dy > DropFastStart && dy > Mathf.Abs(dx) * 1.3f && DropFastDrop()) _dropSteer = true; // aşağı kaydırma: hızlı indir
             if (!_dropSteer && Mathf.Abs(dx) > DropSteerStart && _pieceLeft > 0) _dropSteer = true;
             if (_dropSteer)
             {

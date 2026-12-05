@@ -7,50 +7,67 @@ namespace KatKat.Board3D
     /// 2026-12-05 blok indirme buz makinesi (kullanıcı: "alttan 3 satırı buz makinası çıkacak ve donduracak. Üstleri buz kaplanacak";
     /// "buz seviyeye göre kalın olur"; "Taşların üzeri buz kaplı olsun aralarıda kar gibi buz olsun daha yoğun ... taşları ayıran çizgi
     /// gibi görünecek"; "Buzun bittiği noktadaki köşesi keskin olmasın, daha oval olsun. Taşların arasına dolan buz daha alçakta olsun").
-    /// <para>Her buzlu hücrede iki katman: taşın üst yüzünde yarı saydam buz kapağı (kalınlıkla koyulaşır, çatlar) ve taşın yarı
-    /// yüksekliğinde, komşu hücrelere taşan kar yatağı. Kar yatağı taşların altında kaldığı için yalnız taş aralarında ve buzlu alanın
-    /// kenarında görünür; dışa bakan köşeleri yuvarlak. Kat kırılınca sarsılır, son kat kırılınca küçülüp kaybolur.</para>
+    /// <para>Her buzlu hücrede üç katman: taşın üst yüzünde saydam buz kapağı (kalınlıkla bulutlanır, çatlar), donma sırasında taşı
+    /// örten kar örtüsü ve taşın yarı yüksekliğinde komşu hücrelere taşan kar yatağı (yalnız taş aralarında ve alanın kenarında
+    /// görünür). Kat kırılınca sarsılır, son kat kırılınca küçülüp kaybolur.</para>
+    /// <para>2026-12-05 (kullanıcı: "kar süzülerek hücrelere düşsün ve bloklar inerken kar kademe kademe buzlansın"; "hücreye henüz taş
+    /// gelmediyse orası kar olsun taş gelince animasyonla kar taşın oturmasıyla havalansın ve taşın üstünü kaplasın sonra aşama aşama
+    /// buzlansın"): <see cref="SnowCover"/> taşı önce karla örter, sonra buz kat kat belirir, kar erir; boş hücrede
+    /// <see cref="SetSnowPile"/> zeminde kar yığını bırakır, taş oturunca <see cref="PuffSnowPile"/> yığını kaldırır.</para>
     /// </summary>
     public sealed partial class BoardRenderer3D
     {
         private sealed class IceCap
         {
             public Transform Root;
-            public MeshRenderer Top, Bed;
-            public int Hits, Sides = -1;
-            public float T, Delay;
+            public MeshRenderer Top, Bed, Frost;
+            public int Hits, Sides = -1, Shown;
+            public float T, Delay, Freeze = -1f;
             public bool Leaving, Fresh;
         }
 
+        private sealed class SnowPile
+        {
+            public MeshRenderer R;
+            public float T, Delay;
+            public int Mode; // 0 belirme/duruş, 1 taşla havalanma, 2 erime
+        }
+
         private IceCap[] _ice = new IceCap[0];
+        private readonly Dictionary<int, SnowPile> _piles = new Dictionary<int, SnowPile>();
         private bool _iceShapeDirty;
         private static readonly Texture2D[] IceTex = new Texture2D[4];
         private static readonly Dictionary<int, Texture2D> SnowTex = new Dictionary<int, Texture2D>();
+        private static Texture2D _frostTex, _pileTex;
+        private static MaterialPropertyBlock _fadeBlock;
+        private static readonly int FadeId = Shader.PropertyToID("_Fade");
         private readonly Dictionary<int, Material> _iceMats = new Dictionary<int, Material>();
 
         /// <summary>Kar yatağının yüksekliği (taş boyunun oranı) ve hücreden taşma payı.</summary>
         private const float SnowBedHeight = 1f, SnowBedSpread = 1.5f;
         /// <summary>Taş arası kar oluğunun hücre kenarından içe genişliği ve taş yüzündeki buz kapağının hücreye oranı.</summary>
         private const float SnowGroove = 0.075f, CapSize = 0.9f;
+        /// <summary>Donma: kar örtüsünün oturması (sn), sonra her buz kademesi (sn) ve kademe sayısı.</summary>
+        public const float FreezeCover = 0.3f, FreezeStep = 0.42f;
+        public const int FreezeSteps = 3;
+        public static float FreezeDuration => FreezeCover + FreezeStep * FreezeSteps;
 
         /// <summary>Hücrenin buz kalınlığı (0 yok). <paramref name="delay"/>: yeni kapağın belirme gecikmesi (sn).</summary>
         public void SetIce(int row, int col, int hits, float delay = 0f)
         {
-            if (_cellRoots == null || _rows <= 0) return;
-            int i = row * _cols + col;
-            if (i < 0 || i >= _cellRoots.Length || _cellRoots[i] == null) return;
-            if (_ice.Length != _cellRoots.Length) { IceClear(); _ice = new IceCap[_cellRoots.Length]; }
+            int i = IceIndex(row, col);
+            if (i < 0) return;
             var cap = _ice[i];
             hits = Mathf.Clamp(hits, 0, 3);
             if (hits == 0)
             {
-                if (cap != null && !cap.Leaving) { cap.Leaving = true; cap.T = 0f; cap.Delay = 0f; _iceShapeDirty = true; }
+                if (cap != null && !cap.Leaving) { EndFreeze(cap); cap.Leaving = true; cap.T = 0f; cap.Delay = 0f; _iceShapeDirty = true; }
                 return;
             }
             if (cap == null || cap.Root == null)
             {
                 cap = _ice[i] = MakeCap(i);
-                cap.Hits = hits; cap.Delay = delay; cap.Fresh = true;
+                cap.Hits = cap.Shown = hits; cap.Delay = delay; cap.Fresh = true;
                 cap.Top.sharedMaterial = IceMaterial(hits);
                 cap.Root.localScale = new Vector3(0f, 1f, 0f);
                 _iceShapeDirty = true;
@@ -59,11 +76,73 @@ namespace KatKat.Board3D
             if (cap.Leaving) { cap.Leaving = false; cap.T = 0f; _iceShapeDirty = true; }
             if (cap.Hits != hits)
             {
-                cap.Hits = hits;
+                EndFreeze(cap);
+                cap.Hits = cap.Shown = hits;
                 cap.Top.sharedMaterial = IceMaterial(hits);
                 cap.T = 0f; // sarsıntı yeniden
                 cap.Delay = 0f;
             }
+        }
+
+        /// <summary>Taşı karla örter, sonra buz <see cref="FreezeSteps"/> kademede kalınlaşır, kar erir (kalınlık hemen <paramref name="hits"/> sayılır).</summary>
+        public void SnowCover(int row, int col, int hits, float delay = 0f)
+        {
+            int i = IceIndex(row, col);
+            if (i < 0) return;
+            hits = Mathf.Clamp(hits, 1, 3);
+            var cap = _ice[i];
+            if (cap != null && cap.Root != null && !cap.Leaving) { SetIce(row, col, hits); return; }
+            if (cap != null && cap.Root != null) KillIce(cap.Root.gameObject);
+            cap = _ice[i] = MakeCap(i);
+            cap.Hits = hits; cap.Shown = 1; cap.Delay = delay; cap.Freeze = 0f;
+            cap.Top.sharedMaterial = IceMaterial(1);
+            cap.Frost.sharedMaterial = Mat(500, FrostTexture(), 3055);
+            cap.Frost.enabled = true;
+            Fade(cap.Top, 0f); Fade(cap.Frost, 0f); Fade(cap.Bed, 0f);
+            _iceShapeDirty = true;
+        }
+
+        /// <summary>Boş hücrenin zemininde kar yığını (taş gelince <see cref="PuffSnowPile"/>); kapatınca erir.</summary>
+        public void SetSnowPile(int row, int col, bool on, float delay = 0f)
+        {
+            int i = IceIndex(row, col);
+            if (i < 0) return;
+            _piles.TryGetValue(i, out var p);
+            if (!on)
+            {
+                if (p != null && p.Mode == 0) { p.Mode = 2; p.T = 0f; p.Delay = 0f; }
+                return;
+            }
+            if (p != null && p.R != null) return;
+            var s = S;
+            var r = Quad(_cellRoots[i], "SnowPile", 0.035f, new Vector3(s.CellSizeX * 0.98f, 1f, s.CellSizeZ * 0.98f));
+            r.sharedMaterial = Mat(501, PileTexture(), 3035);
+            r.transform.localRotation = Quaternion.Euler(0f, Hash(row, col, 31) * 360f, 0f);
+            Fade(r, 0f);
+            _piles[i] = new SnowPile { R = r, Delay = delay };
+        }
+
+        public bool HasSnowPile(int row, int col)
+        {
+            int i = row * _cols + col;
+            return _piles.TryGetValue(i, out var p) && p.R != null && p.Mode == 0;
+        }
+
+        /// <summary>Taş kar yığınına oturdu: kar havalanıp taşın üstüne savrulur ve kaybolur (örtüyü <see cref="SnowCover"/> çizer).</summary>
+        public void PuffSnowPile(int row, int col)
+        {
+            int i = row * _cols + col;
+            if (!_piles.TryGetValue(i, out var p) || p.R == null) return;
+            p.Mode = 1; p.T = 0f; p.Delay = 0f;
+        }
+
+        private int IceIndex(int row, int col)
+        {
+            if (_cellRoots == null || _rows <= 0 || row < 0 || col < 0 || row >= _rows || col >= _cols) return -1;
+            int i = row * _cols + col;
+            if (i >= _cellRoots.Length || _cellRoots[i] == null) return -1;
+            if (_ice.Length != _cellRoots.Length) { IceClear(); _ice = new IceCap[_cellRoots.Length]; }
+            return i;
         }
 
         public int IceAt(int row, int col)
@@ -80,6 +159,9 @@ namespace KatKat.Board3D
             var cap = new IceCap { Root = root };
             cap.Top = Quad(root, "IceTop", s.StoneHeight + 0.03f, new Vector3(s.CellSizeX * CapSize, 1f, s.CellSizeZ * CapSize));
             cap.Bed = Quad(root, "Snow", s.StoneHeight * SnowBedHeight + 0.015f, new Vector3(s.CellSizeX * SnowBedSpread, 1f, s.CellSizeZ * SnowBedSpread));
+            cap.Frost = Quad(root, "Frost", s.StoneHeight + 0.045f, new Vector3(s.CellSizeX * 1.02f, 1f, s.CellSizeZ * 1.02f));
+            cap.Frost.enabled = false;
+            Fade(cap.Top, 1f); Fade(cap.Bed, 1f);
             return cap;
         }
 
@@ -95,6 +177,24 @@ namespace KatKat.Board3D
             go.transform.localPosition = new Vector3(0f, y, 0f);
             go.transform.localScale = scale;
             return r;
+        }
+
+        private static void Fade(Renderer r, float a)
+        {
+            if (r == null) return;
+            if (_fadeBlock == null) _fadeBlock = new MaterialPropertyBlock();
+            _fadeBlock.SetFloat(FadeId, Mathf.Clamp01(a));
+            r.SetPropertyBlock(_fadeBlock);
+        }
+
+        private void EndFreeze(IceCap c)
+        {
+            if (c.Freeze < 0f) return;
+            c.Freeze = -1f;
+            c.Shown = c.Hits;
+            c.Top.sharedMaterial = IceMaterial(c.Hits);
+            c.Frost.enabled = false;
+            Fade(c.Top, 1f); Fade(c.Bed, 1f);
         }
 
         private bool IceOn(int r, int c)
@@ -122,6 +222,7 @@ namespace KatKat.Board3D
 
         private void IceTick(float dt)
         {
+            if (_piles.Count > 0) PileTick(dt);
             if (_ice.Length == 0) return;
             if (_iceShapeDirty) IceShapes();
             for (int i = 0; i < _ice.Length; i++)
@@ -129,6 +230,7 @@ namespace KatKat.Board3D
                 var c = _ice[i];
                 if (c == null || c.Root == null) continue;
                 if (c.Delay > 0f) { c.Delay -= dt; continue; }
+                if (c.Freeze >= 0f && !c.Leaving) { FreezeTick(c, dt); continue; }
                 c.T += dt;
                 float k;
                 if (c.Leaving)
@@ -155,6 +257,80 @@ namespace KatKat.Board3D
             }
         }
 
+        /// <summary>
+        /// Donma kademeleri: kar örtüsü taşın üstüne savrulup oturur (taşma ile), sonra her kademede buz biraz daha belirir ve kalınlaşır,
+        /// kar o oranda erir; kademe başında küçük bir titreme (çıtırtı). Bitince kapak sıradan buz olur.
+        /// </summary>
+        private void FreezeTick(IceCap c, float dt)
+        {
+            c.Freeze += dt;
+            float t = c.Freeze;
+            if (t < FreezeCover)
+            {
+                float u = t / FreezeCover, b = u - 1f;
+                float k = Mathf.Max(0f, 1f + 2.2f * b * b * b + 1.2f * b * b);
+                c.Frost.transform.localScale = new Vector3(S.CellSizeX * 1.02f * (0.55f + 0.45f * k), 1f, S.CellSizeZ * 1.02f * (0.55f + 0.45f * k));
+                Fade(c.Frost, Mathf.Clamp01(u * 2.2f));
+                Fade(c.Bed, u);
+                c.Root.localScale = Vector3.one;
+                return;
+            }
+            Fade(c.Bed, 1f);
+            c.Frost.transform.localScale = new Vector3(S.CellSizeX * 1.02f, 1f, S.CellSizeZ * 1.02f);
+            float st = (t - FreezeCover) / FreezeStep;
+            if (st >= FreezeSteps) { EndFreeze(c); c.Root.localScale = Vector3.one; return; }
+            int step = Mathf.FloorToInt(st);
+            float within = st - step;
+            // Kademe: adımın ilk %45'inde geçiş, sonra bekleme (kademe kademe).
+            float e = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(within / 0.45f));
+            float level = (step + e) / FreezeSteps;
+            int shown = Mathf.Clamp(Mathf.CeilToInt((step + 1) * c.Hits / (float)FreezeSteps), 1, c.Hits);
+            if (shown != c.Shown) { c.Shown = shown; c.Top.sharedMaterial = IceMaterial(shown); }
+            Fade(c.Top, Mathf.Clamp01(0.25f + 0.75f * level));
+            Fade(c.Frost, Mathf.Clamp01(1f - level * 1.05f));
+            float shake = within < 0.3f ? Mathf.Sin(within / 0.3f * Mathf.PI) * 0.04f : 0f;
+            c.Root.localScale = new Vector3(1f + shake, 1f, 1f + shake);
+        }
+
+        private void PileTick(float dt)
+        {
+            List<int> dead = null;
+            foreach (var kv in _piles)
+            {
+                var p = kv.Value;
+                if (p.R == null) { (dead ??= new List<int>()).Add(kv.Key); continue; }
+                if (p.Delay > 0f) { p.Delay -= dt; continue; }
+                p.T += dt;
+                var tr = p.R.transform;
+                var s = S;
+                if (p.Mode == 0)
+                {
+                    float u = Mathf.Clamp01(p.T / 0.35f), b = u - 1f;
+                    float k = Mathf.Max(0f, 1f + 2.2f * b * b * b + 1.2f * b * b);
+                    tr.localScale = new Vector3(s.CellSizeX * 0.98f * k, 1f, s.CellSizeZ * 0.98f * k);
+                    Fade(p.R, Mathf.Clamp01(u * 2f));
+                }
+                else if (p.Mode == 1)
+                {
+                    // Taş oturdu: kar havalanır, taşın üstüne savrulur, dağılır.
+                    float u = Mathf.Clamp01(p.T / 0.3f);
+                    tr.localPosition = new Vector3(0f, Mathf.Lerp(0.035f, s.StoneHeight + 0.08f, Mathf.Sqrt(u)), 0f);
+                    float k = 1f + 0.25f * u;
+                    tr.localScale = new Vector3(s.CellSizeX * 0.98f * k, 1f, s.CellSizeZ * 0.98f * k);
+                    Fade(p.R, 1f - u * u);
+                    if (u >= 1f) { KillIce(p.R.gameObject); (dead ??= new List<int>()).Add(kv.Key); }
+                }
+                else
+                {
+                    float u = Mathf.Clamp01(p.T / 0.45f);
+                    Fade(p.R, 1f - u);
+                    tr.localScale = new Vector3(s.CellSizeX * 0.98f * (1f - 0.2f * u), 1f, s.CellSizeZ * 0.98f * (1f - 0.2f * u));
+                    if (u >= 1f) { KillIce(p.R.gameObject); (dead ??= new List<int>()).Add(kv.Key); }
+                }
+            }
+            if (dead != null) foreach (int k in dead) _piles.Remove(k);
+        }
+
         /// <summary>Buz kapağı animasyonlarını anında bitirir (yakalama ve test).</summary>
         private void IceFinish()
         {
@@ -163,9 +339,20 @@ namespace KatKat.Board3D
                 var c = _ice[i];
                 if (c == null || c.Root == null) continue;
                 if (c.Leaving) { KillIce(c.Root.gameObject); _ice[i] = null; continue; }
+                EndFreeze(c);
                 c.Delay = 0f; c.Fresh = false; c.T = 1f;
                 c.Root.localScale = Vector3.one;
             }
+            var dead = new List<int>();
+            foreach (var kv in _piles)
+            {
+                var p = kv.Value;
+                if (p.R == null || p.Mode != 0) { if (p.R != null) KillIce(p.R.gameObject); dead.Add(kv.Key); continue; }
+                p.Delay = 0f; p.T = 1f;
+                p.R.transform.localScale = new Vector3(S.CellSizeX * 0.98f, 1f, S.CellSizeZ * 0.98f);
+                Fade(p.R, 1f);
+            }
+            foreach (int k in dead) _piles.Remove(k);
             if (_ice.Length > 0) IceShapes();
         }
 
@@ -173,6 +360,8 @@ namespace KatKat.Board3D
         {
             foreach (var c in _ice) if (c != null && c.Root != null) KillIce(c.Root.gameObject);
             _ice = new IceCap[0];
+            foreach (var p in _piles.Values) if (p.R != null) KillIce(p.R.gameObject);
+            _piles.Clear();
         }
 
         private static void KillIce(GameObject go)
@@ -196,17 +385,22 @@ namespace KatKat.Board3D
             return m;
         }
 
-        /// <summary>Taş yüzündeki buz kapağı (önceden çarpılmış alfa): buz mavisi, kırağı kenarı, köşe parlaması; kalınlıkla koyulaşır, çatlar.</summary>
+        /// <summary>
+        /// Taş yüzündeki buz kapağı (önceden çarpılmış alfa). 2026-12-05 (kullanıcı: "Daha gerçekçi ve doğal yapalım"): ortası saydam
+        /// (taşın rengi solmaz), kalınlık kenarda kırılan ışık bandı ve parlak kenar çizgisiyle görünür; içinde donmuş hava kabarcıkları,
+        /// çapraz parlama şeritleri, kenarda ince topaklı kırağı. Kat arttıkça buz bulutlanır, kenar bandı kalınlaşır, çatlaklar çıkar.
+        /// </summary>
         private static Texture2D IceTexture(int hits)
         {
             if (IceTex[hits] != null) return IceTex[hits];
-            const int n = 128;
+            const int n = 160;
             var t = new Texture2D(n, n, TextureFormat.RGBA32, true) { name = "Ice" + hits, hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp };
             var px = new Color32[n * n];
-            float fill = hits == 1 ? 0.6f : hits == 2 ? 0.72f : 0.82f;
-            var deep = new Color(0.42f, 0.76f, 1f);
-            var light = new Color(0.86f, 0.97f, 1f);
-            float radius = n * 0.2f, rim = n * (0.07f + 0.015f * hits);
+            float clear = hits == 1 ? 0.3f : hits == 2 ? 0.38f : 0.46f;
+            float cloud = hits == 1 ? 0.14f : hits == 2 ? 0.26f : 0.4f;
+            var tint = new Color(0.7f, 0.89f, 1f);
+            var band = new Color(0.55f, 0.82f, 0.98f);
+            float radius = n * 0.2f, bandW = n * (0.06f + 0.025f * hits), rim = n * 0.035f;
             for (int y = 0; y < n; y++)
             for (int x = 0; x < n; x++)
             {
@@ -217,31 +411,133 @@ namespace KatKat.Board3D
                     : Mathf.Min(ex, ey);
                 if (inner <= 0f) { px[y * n + x] = default; continue; }
                 float edgeA = Mathf.Clamp01(inner / 1.5f);
-                float g = (fx + (n - fy)) / (2f * n);
-                var c = Color.Lerp(deep, light, g * 0.7f);
-                float a = fill;
-                float grain = Hash(x, y, hits);
-                // Kenarda topaklı kırağı (aradaki kar yatağıyla birleşir).
-                float clump = Noise(fx / 6f, fy / 6f, hits);
-                float fe = rim * (0.6f + 0.8f * clump);
-                if (inner < fe)
+                float u = fx / n, v = fy / n;
+                var c = tint;
+                float a = clear;
+                // Bulutlanma (donmuş sis): iki ölçekli gürültü, kalınlıkla artar.
+                float fog = Noise(u * 5f, v * 5f, 40 + hits) * 0.65f + Noise(u * 13f, v * 13f, 50 + hits) * 0.35f;
+                float fogA = cloud * Mathf.Clamp01((fog - 0.3f) / 0.6f);
+                c = Color.Lerp(c, new Color(0.94f, 0.98f, 1f), fogA * 1.6f);
+                a += fogA;
+                // Kalınlık bandı: kenarda ışık kırılır (mavimsi), içe doğru söner.
+                if (inner < bandW)
                 {
-                    float r = 1f - inner / fe;
-                    float f = Mathf.Clamp01(r * 1.4f + (grain - 0.5f) * 0.3f);
-                    c = Color.Lerp(c, new Color(0.95f, 0.98f, 1f), 0.85f * f);
-                    a = Mathf.Lerp(a, 0.96f, f);
+                    float r = 1f - inner / bandW;
+                    c = Color.Lerp(c, band, 0.55f * r);
+                    a = Mathf.Lerp(a, 0.62f + 0.1f * hits, r);
                 }
-                if (Hash(x * 3 + 7, y * 5 + 1, hits) > 0.975f) { c = Color.Lerp(c, Color.white, 0.7f); a = Mathf.Max(a, 0.8f); }
-                float hx = fx / n - 0.27f, hy = (n - fy) / n - 0.25f;
-                float hl = Mathf.Clamp01(1f - Mathf.Sqrt(hx * hx * 2.2f + hy * hy * 5f) / 0.2f);
-                if (hl > 0f) { c = Color.Lerp(c, Color.white, 0.75f * hl); a = Mathf.Lerp(a, 0.9f, hl); }
-                if (hits >= 2 && Crack(fx / n, fy / n, hits)) { c = Color.Lerp(c, Color.white, 0.85f); a = 0.92f; }
+                // Parlak kenar çizgisi ve ince topaklı kırağı.
+                float clump = Noise(fx / 5f, fy / 5f, 60 + hits);
+                float fr = rim * (0.5f + 0.9f * clump);
+                if (inner < fr)
+                {
+                    float r = 1f - inner / fr;
+                    float grain = Hash(x, y, hits);
+                    float f = Mathf.Clamp01(r * 1.3f + (grain - 0.5f) * 0.35f);
+                    c = Color.Lerp(c, new Color(0.97f, 0.99f, 1f), 0.9f * f);
+                    a = Mathf.Lerp(a, 0.95f, f);
+                }
+                // Donmuş hava kabarcıkları (beyaz halka, ortası saydam).
+                int gx = Mathf.FloorToInt(u * 7f), gy = Mathf.FloorToInt(v * 7f);
+                if (Hash(gx, gy, 70 + hits) > 0.55f)
+                {
+                    float bx = (gx + 0.2f + 0.6f * Hash(gx, gy, 71)) / 7f, by = (gy + 0.2f + 0.6f * Hash(gx, gy, 72)) / 7f;
+                    float br = 0.008f + 0.016f * Hash(gx, gy, 73);
+                    float d = Mathf.Sqrt((u - bx) * (u - bx) + (v - by) * (v - by));
+                    if (d < br)
+                    {
+                        float ring = Mathf.Clamp01(1f - Mathf.Abs(d - br * 0.8f) / (br * 0.35f));
+                        c = Color.Lerp(c, Color.white, 0.8f * ring);
+                        a = Mathf.Max(a, 0.6f * ring);
+                        if (d < br * 0.35f && d < br * 0.5f) { c = Color.Lerp(c, Color.white, 0.6f); a = Mathf.Max(a, 0.5f); }
+                    }
+                }
+                // Çapraz parlama şeritleri (sol üstten) ve köşe parlaması.
+                float diag = u + (1f - v);
+                float s1 = Mathf.Clamp01(1f - Mathf.Abs(diag - 0.62f) / 0.07f), s2 = Mathf.Clamp01(1f - Mathf.Abs(diag - 0.8f) / 0.025f);
+                float streak = Mathf.Max(s1 * 0.55f, s2 * 0.7f) * Mathf.Clamp01(1.3f - diag);
+                if (streak > 0f) { c = Color.Lerp(c, Color.white, streak); a = Mathf.Lerp(a, 0.75f, streak * 0.8f); }
+                float hx = u - 0.22f, hy = (1f - v) - 0.2f;
+                float hl = Mathf.Clamp01(1f - Mathf.Sqrt(hx * hx * 3f + hy * hy * 6f) / 0.14f);
+                if (hl > 0f) { c = Color.Lerp(c, Color.white, 0.85f * hl); a = Mathf.Lerp(a, 0.9f, hl); }
+                if (Hash(x * 3 + 7, y * 5 + 1, hits) > 0.985f) { c = Color.white; a = Mathf.Max(a, 0.75f); }
+                if (hits >= 2 && Crack(u, v, hits)) { c = Color.Lerp(c, Color.white, 0.8f); a = Mathf.Max(a, 0.7f); }
                 a *= edgeA;
                 px[y * n + x] = new Color32((byte)(c.r * a * 255f), (byte)(c.g * a * 255f), (byte)(c.b * a * 255f), (byte)(a * 255f));
             }
             t.SetPixels32(px);
             t.Apply(true, false);
             IceTex[hits] = t;
+            return t;
+        }
+
+        /// <summary>Donma başındaki kar örtüsü: taşı örten yoğun, topaklı kar (mavi gölgeli çukurlar, parıltı), kenarı düzensiz.</summary>
+        private static Texture2D FrostTexture()
+        {
+            if (_frostTex != null) return _frostTex;
+            return _frostTex = SnowPatch("Frost", 160, 0.06f, 0.95f, 7);
+        }
+
+        /// <summary>Boş hücre zeminindeki kar yığını: ortası kabarık (aydınlık), kenarı gölgeli ve düzensiz.</summary>
+        private static Texture2D PileTexture()
+        {
+            if (_pileTex != null) return _pileTex;
+            return _pileTex = SnowMound("Pile", 160, 13);
+        }
+
+        /// <summary>Yuvarlak kar tepeciği: kenarı hafif dalgalı daire, ortası kabarık ve aydınlık, sağ altı gölgeli, topaklı.</summary>
+        private static Texture2D SnowMound(string name, int n, int seed)
+        {
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, true) { name = name, hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[n * n];
+            for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float u = (x + 0.5f) / n - 0.5f, v = (y + 0.5f) / n - 0.5f;
+                float r = Mathf.Sqrt(u * u + v * v), ang = Mathf.Atan2(v, u);
+                float edge = 0.38f + 0.012f * Mathf.Sin(ang * 3f + seed) + 0.008f * Mathf.Sin(ang * 7f + 2f * seed) + 0.03f * (Noise(u * 6f + 3f, v * 6f + 3f, seed) - 0.5f);
+                float m = (edge - r) / 0.025f;
+                if (m <= 0f) { px[y * n + x] = default; continue; }
+                float a = 0.96f * Mathf.Clamp01(m);
+                float h = Mathf.Clamp01(1f - r / edge);
+                // Kabarıklık ışığı: sol üstten; tepecik eğimi gölge verir.
+                float lit = Mathf.Clamp01(0.55f + 0.6f * h - (u - v) * 1.1f * (1f - h));
+                float lump = Noise(u * 12f + 5f, v * 12f + 5f, seed + 2) - Noise(u * 12f + 5.06f, v * 12f + 4.94f, seed + 2);
+                lit = Mathf.Clamp01(lit + lump * 2f);
+                var c = Color.Lerp(new Color(0.62f, 0.76f, 0.94f), new Color(1f, 1f, 1f), lit);
+                if (Hash(x, y, seed + 3) > 0.975f) c = Color.white;
+                px[y * n + x] = new Color32((byte)(c.r * a * 255f), (byte)(c.g * a * 255f), (byte)(c.b * a * 255f), (byte)(a * 255f));
+            }
+            t.SetPixels32(px);
+            t.Apply(true, false);
+            return t;
+        }
+
+        private static Texture2D SnowPatch(string name, int n, float edge, float alpha, int seed)
+        {
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, true) { name = name, hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[n * n];
+            for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float u = (x + 0.5f) / n, v = (y + 0.5f) / n;
+                float ex = Mathf.Min(u, 1f - u), ey = Mathf.Min(v, 1f - v);
+                const float cr = 0.26f;
+                float inner = ex < cr && ey < cr ? cr - Mathf.Sqrt((cr - ex) * (cr - ex) + (cr - ey) * (cr - ey)) : Mathf.Min(ex, ey);
+                float wob = edge * (0.35f + 0.9f * Noise(u * 9f, v * 9f, seed)) + 0.02f * Noise(u * 30f, v * 30f, seed + 1);
+                float m = (inner - wob) / 0.03f;
+                if (m <= 0f) { px[y * n + x] = default; continue; }
+                float a = alpha * Mathf.Clamp01(m);
+                // Kabarıklık: merkeze doğru aydınlanır; topaklar sağ altta mavi gölge.
+                float dome = Mathf.Clamp01((inner - wob) / 0.3f);
+                float lump = Noise(u * 11f, v * 11f, seed + 2), lump2 = Noise(u * 11f + 0.08f, v * 11f - 0.08f, seed + 2);
+                float shade = Mathf.Clamp01(0.55f + 0.45f * dome + (lump - lump2) * 2.2f);
+                var c = Color.Lerp(new Color(0.66f, 0.79f, 0.95f), new Color(0.99f, 1f, 1f), shade);
+                if (Hash(x, y, seed + 3) > 0.975f) c = Color.white;
+                px[y * n + x] = new Color32((byte)(c.r * a * 255f), (byte)(c.g * a * 255f), (byte)(c.b * a * 255f), (byte)(a * 255f));
+            }
+            t.SetPixels32(px);
+            t.Apply(true, false);
             return t;
         }
 

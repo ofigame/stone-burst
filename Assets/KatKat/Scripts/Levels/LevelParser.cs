@@ -50,6 +50,7 @@ namespace KatKat.Levels
                     else throw new FormatException($"{where}: dropIce elemanı sayı olmalı");
                 }
             }
+            d.DropIceShape = OptStr(o, "dropIceShape");
             if (o.TryGetValue("rules", out var rules) && rules != null)
             {
                 if (!(rules is List<object> rl)) throw new FormatException($"{where}: rules dizi olmalı");

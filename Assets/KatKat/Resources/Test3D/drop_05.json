@@ -10,6 +10,7 @@
   "rollEnabled": false,
   "startingRoll": false,
   "dropIce": [2, 2, 1],
+  "dropIceShape": "pyramid",
   "goals": [
     { "type": "collectColor", "color": "coral", "amount": 12 },
     { "type": "collectColor", "color": "blue", "amount": 12 }

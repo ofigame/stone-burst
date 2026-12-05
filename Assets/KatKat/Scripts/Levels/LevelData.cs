@@ -34,6 +34,10 @@ namespace KatKat.Levels
         /// <summary>2026-12-05 blok indirme buz makinesi (kullanıcı: "blokları dizme işi yarıya geldiğinde alttan 3 satırı buz makinası
         /// çıkacak ve donduracak"): alttan satır satır buz kalınlığı (dizi uzunluğu = donan satır); null ise buz yok.</summary>
         public int[] DropIce;
+        /// <summary>2026-12-05 (kullanıcı: "Kar 3 satırı kaplamak zorunda değil kimi bölümde merdiven yapabilir kiminde piramit kiminde
+        /// dağınık"): buzun biçimi — "rows" (boş: alt satırların hepsi), "stairs" / "stairsR" (soldan / sağdan yükselen merdiven),
+        /// "pyramid" (ortada yüksek), "scatter" (dağınık). Bkz. GameController.DropIceMask.</summary>
+        public string DropIceShape;
         /// <summary>v12 deneme: oyuncuya gösterilen kurallar ("exact", "protect", "noSpecials", "scarce"). v14: "chainOnly" kaldırıldı, doğrulayıcı reddeder.</summary>
         public readonly List<string> Rules = new List<string>();
         public readonly List<GoalData> Goals = new List<GoalData>();
