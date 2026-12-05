@@ -3,7 +3,7 @@ using System;
 namespace KatKat.Core
 {
     /// <summary>2026-12-05 (kullanıcı: "su gibi çakıl, kum ve lav yapacağız"): musluktan gelen malzeme.</summary>
-    public enum DropFlowKind { Water, Sand, Gravel, Lava }
+    public enum DropFlowKind { Water, Sand, Gravel, Lava, Snow }
 
     /// <summary>
     /// 2026-12-05 blok indirme suyu (kullanıcı: "taşlar dizildikten sonra yukarıda blokların geldiği yerden tahtamıza su dolacak. İlk
@@ -42,6 +42,15 @@ namespace KatKat.Core
 
         /// <summary>Hızlar hücre biriminde: dökülme ve sütun başına tahliye (birim/sn), düşme ve yayılma katsayıları.</summary>
         public float InflowRate = 1.8f, DrainRate = 2.6f, FallRate = 9f, SpreadRate = 7f;
+        /// <summary>2026-12-05 (kullanıcı: "yukarıdan gelmiyor da direkt alanlar boyanıyor gibi"): düşüş hızı (hücre/sn). Düşen malzeme
+        /// parça parça bölünmeden bütün halde iner (ince ağda her geçişte bir sıra, tam miktar); dökülen malzeme de musluk akıntısının ucu
+        /// yere değince, yüzeye bırakılır (üst sıraya değil).</summary>
+        public float FallSpeed = 12f;
+        /// <summary>Musluk akıntısının ucunun indiği derinlik (ince sıra; çizim için). Akış başlayınca FallSpeed ile iner.</summary>
+        public float PourHead { get; private set; }
+        /// <summary>Akıntının yere değdiği ince sıra (son adım; -1 dökülme yok).</summary>
+        public int PourLand { get; private set; } = -1;
+        private float _fallAcc, _slideAcc;
         /// <summary>Malzeme. Kum (2026-12-05, kullanıcı onayı: "evet başlayalım"): su gibi yayılıp düzleşmez, düştüğü yerde eğimli tepe
         /// olur; yanı boşalınca tepe kayarak iner (<see cref="Granular"/>), gidere sudan yavaş akar.</summary>
         public DropFlowKind Kind { get; private set; }
@@ -66,14 +75,22 @@ namespace KatKat.Core
         public void Configure(DropFlowKind kind)
         {
             Kind = kind;
-            Granular = kind == DropFlowKind.Sand || kind == DropFlowKind.Gravel;
-            if (kind == DropFlowKind.Sand) { InflowRate = 1.6f; DrainRate = 1.7f; FallRate = 7f; SlideDrop = 1; SlideRate = 6f; }
+            Granular = kind == DropFlowKind.Sand || kind == DropFlowKind.Gravel || kind == DropFlowKind.Snow;
+            if (kind == DropFlowKind.Water) FallSpeed = 12f;
+            if (kind == DropFlowKind.Sand) { InflowRate = 1.6f; DrainRate = 1.7f; FallRate = 7f; SlideDrop = 1; SlideRate = 6f; FallSpeed = 9f; }
             // Çakıl (2026-12-05, onaylı tasarım: "iri taneler halinde, kumdan daha dik yığılır; çok az kayar; gidere topaklar halinde
             // düşer"): yandaki sütun en az 2 parça alçaksa kayar (~63° eğim), yavaş kayar, tahliye darbeli.
-            if (kind == DropFlowKind.Gravel) { InflowRate = 1.4f; DrainRate = 1.5f; FallRate = 7f; SlideDrop = 2; SlideRate = 2.5f; }
-            // Lav (2026-12-05, onaylı tasarım: "ağır ve yavaş akar … Bir yerde uzun süre durursa soğur ve kara taşa döner"): yavaş düşer,
-            // yavaş yayılır; dolu hücresi CoolTime boyunca kıpırdamazsa soğur (NewRocks; kara taşı oyun kurar).
-            if (kind == DropFlowKind.Lava) { InflowRate = 1.3f; DrainRate = 1.6f; FallRate = 3.5f; SpreadRate = 1.6f; CoolTime = 12f; }
+            if (kind == DropFlowKind.Gravel) { InflowRate = 1.4f; DrainRate = 1.5f; FallRate = 7f; SlideDrop = 2; SlideRate = 2.5f; FallSpeed = 10f; }
+            // Lav (2026-12-05, onaylı tasarım: "ağır ve yavaş akar"): yavaş düşer, yavaş yayılır. Soğuma kaldırıldı (kullanıcı: "lavların
+            // donması olmasın"; CoolTime 0).
+            // Kar (2026-12-05, kullanıcı: "Su bölümündeki mekanizma olacak. ve suyun aktığı ağız kar püskürtecek. devamlı olarak püskürtecek
+            // ve taşların üzerine düşecek kar. Alttan yukarı doğru dolacak. belli süre geçince kar buz olmaya başlayacak"): hafif toz gibi
+            // yavaş süzülür, kum gibi yığılır, gider yok; ağızdan geniş bir yelpazeyle püskürür. Dolu (≥ yarım) kar hücresi CoolTime
+            // (donma süresi) boyunca karlı kalırsa buza döner (NewRocks; buzu oyun kurar).
+            // Sonra (kullanıcı: "hayır kar boşluğa değil direkt taşların üst yüzeyine yağacak"): kar ince ağa girmez; tank ve püskürtme
+            // bayrağı burada, taşların üstündeki kar örtüsünü oyun yönetir (GameController.DropSnowCaps).
+            if (kind == DropFlowKind.Snow) { InflowRate = 0.7f; DrainRate = 0f; FallRate = 4f; SlideDrop = 1; SlideRate = 5f; FallSpeed = 3.2f; CoolTime = 0f; }
+            if (kind == DropFlowKind.Lava) { InflowRate = 1.3f; DrainRate = 1.6f; FallRate = 3.5f; SpreadRate = 3.4f; CoolTime = 0f; FallSpeed = 5f; }
         }
         private const float Eps = 1e-4f;
         private const float Unit = 1f / (R * R);
@@ -152,47 +169,80 @@ namespace KatKat.Core
             // 2) Tanktan dökülme (2026-12-05, kullanıcının referans görseli: borunun ortasındaki vanadan tek şelale; "Su akışı en boş alana
             // kadar gitmeli"): bir hücre genişliğinde şerit; yer yoksa akış durur.
             if (Endless && !Reached && Started && Tank < TankCap) Tank = TankCap;
-            if (Started && Tank > Eps)
+            if (Kind == DropFlowKind.Snow)
+            {
+                if (Started && Tank > Eps) PourCol[W / 2] += 1e-3f;
+            }
+            else if (Started && Tank > Eps)
             {
                 // Sonra (kullanıcı: "vanadan su direkt aşağıya inmiyor … direkt doğru olarak aşağı inmeli"): şerit vananın tam altında
                 // (ortaya en yakın, yeri olan üst parçalar); şelale dik iner, şeridin en derine düştüğü yere kadar uzar.
                 // Sonra (kullanıcı: "su akışı sadece musluktan olacak"): şerit sabit, yalnız musluk ağzının altındaki bir hücre genişliği;
                 // ağzın altı taşla kapalı ya da doluysa su başka yerden girmez, akış durur.
                 float mid = FW * 0.5f;
-                float band = R * 0.5f;
-                int n = 0;
-                for (int x = 0; x < FW; x++) if (o[x] && f[x] < 1f - Eps && Math.Abs(x + 0.5f - mid) <= band) n++;
-                if (n > 0)
-                {
-                    float each = Math.Min(Tank, InflowRate * dt) / Unit / n;
-                    for (int x = 0; x < FW; x++)
-                    {
-                        if (!o[x] || f[x] >= 1f - Eps || Math.Abs(x + 0.5f - mid) > band) continue;
-                        float m = Math.Min(each, 1f - f[x]);
-                        f[x] += m; Tank -= m * Unit; moved += m * Unit;
-                        PourCol[x / R] += m * Unit / dt;
-                    }
-                    if (Tank < Eps) Tank = 0f;
-                }
-            }
-
-            // 3) Düşme: alttan üste, açık parçadan altındaki açık parçaya.
-            float fall = Math.Min(1f, FallRate * R * dt);
-            for (int y = FH - 2; y >= 0; y--)
+                float band = Kind == DropFlowKind.Snow ? R * 1.5f : R * 0.5f;
+                int n = 0, land = -1;
                 for (int x = 0; x < FW; x++)
                 {
-                    int i = y * FW + x, b = i + FW;
-                    if (!o[i] || !o[b] || f[i] <= 0f) continue;
-                    float m = Math.Min(Math.Min(f[i], 1f - f[b]), fall);
-                    if (m <= 0f) continue;
-                    f[i] -= m; f[b] += m; moved += m * Unit;
+                    if (!o[x] || f[x] >= 1f - Eps || Math.Abs(x + 0.5f - mid) > band) continue;
+                    n++;
+                    land = Math.Max(land, Landing(x, o));
                 }
+                if (n > 0)
+                {
+                    // Akıntının ucu yukarıdan iner; yere değmeden tahtaya malzeme girmez.
+                    PourHead = Math.Min(PourHead + FallSpeed * R * dt, FH);
+                    PourLand = land;
+                    if (PourHead >= land)
+                    {
+                        float each = Math.Min(Tank, InflowRate * dt) / Unit / n;
+                        for (int x = 0; x < FW; x++)
+                        {
+                            if (!o[x] || f[x] >= 1f - Eps || Math.Abs(x + 0.5f - mid) > band) continue;
+                            // Yüzeye bırak: sütunun dolmamış en derin desteklenen parçasından başlayıp yukarı doğru.
+                            float m = Math.Min(each * (Kind == DropFlowKind.Snow ? SprayWeight(x, mid, band) : 1f), 1f - f[x]);
+                            float left = m;
+                            for (int y = Landing(x, o); y >= 0 && left > 0f; y--)
+                            {
+                                int j = y * FW + x;
+                                if (!o[j]) break;
+                                float a = Math.Min(left, 1f - f[j]);
+                                f[j] += a; left -= a;
+                            }
+                            m -= left;
+                            Tank -= m * Unit; moved += m * Unit;
+                            PourCol[x / R] += Math.Max(m, 1e-4f) * Unit / dt;
+                        }
+                    }
+                    else
+                        for (int x = 0; x < FW; x++)
+                            if (o[x] && f[x] < 1f - Eps && Math.Abs(x + 0.5f - mid) <= band) PourCol[x / R] += 1e-3f;
+                    if (Tank < Eps) Tank = 0f;
+                }
+                else { PourHead = 0f; PourLand = -1; }
+            }
+            else { PourHead = 0f; PourLand = -1; }
+
+            // 3) Düşme: alttan üste, açık parçadan altındaki açık parçaya.
+            _fallAcc = Math.Min(_fallAcc + FallSpeed * R * dt, 6f);
+            for (; _fallAcc >= 1f; _fallAcc -= 1f)
+                for (int y = FH - 2; y >= 0; y--)
+                    for (int x = 0; x < FW; x++)
+                    {
+                        int i = y * FW + x, b = i + FW;
+                        if (!o[i] || !o[b] || f[i] <= 0f) continue;
+                        float m = Math.Min(f[i], 1f - f[b]);
+                        if (m <= 0f) continue;
+                        f[i] -= m; f[b] += m; moved += m * Unit;
+                    }
 
             // 4b) Taneli kayma: oturmuş tane, yandaki sütun yeterince alçaksa çapraz aşağı kayar (yönler her adım değişir, tepe simetrik).
             if (Granular)
             {
+                _slideAcc = Math.Min(_slideAcc + SlideRate * R * dt, 3f);
+                for (; _slideAcc >= 1f; _slideAcc -= 1f)
+                {
                 _flip = !_flip;
-                float sk = Math.Min(1f, SlideRate * R * dt);
                 for (int y = FH - 1 - SlideDrop; y >= 0; y--)
                     for (int xi = 0; xi < FW; xi++)
                     {
@@ -209,11 +259,12 @@ namespace KatKat.Core
                             for (int d = 1; d <= SlideDrop && ok; d++) ok = o[(y + d) * FW + nx];
                             if (!ok || f[(y + SlideDrop) * FW + nx] >= 1f - Eps) continue;
                             int dst = (y + 1) * FW + nx;
-                            float m = Math.Min(Math.Min(f[i], 1f - f[dst]), sk);
+                            float m = Math.Min(f[i], 1f - f[dst]);
                             if (m <= 0f) continue;
                             f[i] -= m; f[dst] += m; moved += m * Unit;
                         }
                     }
+                }
             }
 
             // 4) Yayılma: altı kapalı ya da dolu olan su komşu açık parçayla seviye eşitler (eş zamanlı, ince ağda birkaç geçiş).
@@ -239,13 +290,13 @@ namespace KatKat.Core
             }
 
             // 5) Tahliye: en alt sıradaki açık parçalar (sütun dibe kadar açık).
-            float drain = DrainRate * R * dt;
+            float drain = DrainRate * R * dt; // kar: 0 (gider yok)
             // Çakıl gidere topak topak düşer: 0,5 sn'lik döngünün üçte birinde üç kat hızla (ortalama aynı).
             if (Kind == DropFlowKind.Gravel) { _clump = (_clump + dt) % 0.5f; drain *= _clump < 0.5f / 3f ? 3f : 0f; }
             for (int x = 0; x < FW; x++)
             {
                 int i = (FH - 1) * FW + x;
-                if (!o[i] || f[i] <= 0f) continue;
+                if (!o[i] || f[i] <= 0f || drain <= 0f) continue;
                 float m = Math.Min(f[i], drain);
                 f[i] -= m; Drained += m * Unit; moved += m * Unit;
                 DrainCol[x / R] += m * Unit / dt;
@@ -270,7 +321,8 @@ namespace KatKat.Core
             if (CoolTime > 0f)
                 for (int i = 0; i < Cell.Length; i++)
                 {
-                    bool still = Open[i] && Cell[i] >= 0.5f && Math.Abs(Cell[i] - _prevCell[i]) < 0.04f * dt;
+                    // Kar: hareketten bağımsız, karlı kaldığı sürece yaşlanır (sıkışıp buzlaşır).
+                    bool still = Open[i] && Cell[i] >= 0.5f && (Kind == DropFlowKind.Snow || Math.Abs(Cell[i] - _prevCell[i]) < 0.04f * dt);
                     Still[i] = still ? Still[i] + dt : 0f;
                     _prevCell[i] = Cell[i];
                     if (Still[i] < CoolTime) continue;
@@ -288,6 +340,42 @@ namespace KatKat.Core
                     if (Reached) Goal = Math.Max(Drained, Goal - gone);
                     NewRocks.Add(i);
                 }
+        }
+
+        /// <summary>Kar yelpazesi: ince sütunun payı (ortada çok, kenara doğru azalır; zamanla dalgalanır, kar savrulur gibi).</summary>
+        private float SprayWeight(int x, float mid, float band)
+        {
+            float d = Math.Abs(x + 0.5f - mid) / band;
+            _sprayT += 0.013f;
+            float wob = 0.75f + 0.5f * (float)Math.Sin(_sprayT * 3.1f + x * 1.7f);
+            return Math.Max(0.15f, (1f - d * d) * wob) * 2f;
+        }
+        private float _sprayT;
+
+        /// <summary>Hücrenin karını siler (patlama dağıttı); silinen miktar tanka döner.</summary>
+        public float ClearCell(int cx, int cy)
+        {
+            float gone = 0f;
+            for (int sy = 0; sy < R; sy++)
+                for (int sx = 0; sx < R; sx++)
+                {
+                    int j = (cy * R + sy) * FW + cx * R + sx;
+                    gone += Fine[j]; Fine[j] = 0f;
+                }
+            gone *= Unit;
+            Tank += gone;
+            Cell[cy * W + cx] = 0f;
+            Still[cy * W + cx] = 0f;
+            return gone;
+        }
+
+        /// <summary>İnce sütunda yukarıdan inen malzemenin duracağı parça: üstten kesintisiz açık parçalar boyunca, altı kapalı, dolu ya
+        /// da dip olan ilk parça.</summary>
+        private int Landing(int x, bool[] o)
+        {
+            int y = 0;
+            while (y + 1 < FH && o[(y + 1) * FW + x] && Fine[(y + 1) * FW + x] < 1f - Eps) y++;
+            return y;
         }
 
         /// <summary>Su yanlara yayılabilir mi: en alt sıra (tahliye ağzı) ya da altı kapalı / dolu.</summary>

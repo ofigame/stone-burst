@@ -470,6 +470,8 @@ namespace KatKat.Board3D
             public float Row, Layer, Scale;
             public int Column;
             public LayerColor Color;
+            /// <summary>Sürpriz taş (soru işaretli kapak).</summary>
+            public bool Mystery;
         }
 
         private readonly List<StoneView3D> _falling = new List<StoneView3D>();
@@ -493,6 +495,7 @@ namespace KatKat.Board3D
                 st.SetShade(CellShade(Mathf.RoundToInt(f.Layer), 1), s);
                 st.transform.localPosition = new Vector3((f.Column - (_cols - 1) * 0.5f) * s.CellSizeX, f.Layer * s.LayerStep, ((_rows - 1) * 0.5f - f.Row) * s.CellSizeZ);
                 st.transform.localScale = Vector3.one * (f.Scale > 0f ? f.Scale : 1f);
+                if (st.Mystery != f.Mystery) SetMysteryStone(st, f.Mystery);
             }
         }
 
@@ -500,6 +503,7 @@ namespace KatKat.Board3D
         public void CompleteAnimations()
         {
             IceFinish();
+            SwapFinish();
             foreach (var a in _anims)
             {
                 if (a.Pop) Despawn(a.Stone);
@@ -512,6 +516,8 @@ namespace KatKat.Board3D
         {
             var s = S;
             IceTick(Time.deltaTime);
+            SwapTick(Time.deltaTime);
+            RevealTick(Time.deltaTime);
             if (_rows > 0 && s.LayoutHash() != _layoutHash) { Relayout(); FitCamera(); }
             else if (_rows > 0 && s.ViewHash() != _viewHash) FitCamera();
             if (_anims.Count == 0) return;
@@ -1305,6 +1311,7 @@ namespace KatKat.Board3D
 
         private void Despawn(StoneView3D st)
         {
+            if (st.Mystery) SetMysteryStone(st, false);
             st.Visual.localScale = new Vector3(S.StoneWidth, S.StoneHeight, S.StoneDepth);
             st.transform.SetParent(_poolRoot, false);
             if (!_pool.TryGetValue(st.Color, out var stack)) _pool[st.Color] = stack = new Stack<StoneView3D>();

@@ -279,7 +279,7 @@ namespace KatKat.UI
         /// Sıradaki blok: şekil (satır, sütun) ve katların renkleri; built kadar taş görünür (çok katta önce alt kat). Yeni beliren taş
         /// küçükten büyüyerek yerine oturur.
         /// </summary>
-        public void SetDropNext(int[,] cells, LayerColor[][] colors, int built)
+        public void SetDropNext(int[,] cells, LayerColor[][] colors, int built, int mystery = 0)
         {
             if (_dropStones == null) return;
             int n = cells.GetLength(0), total = n * colors.Length;
@@ -295,7 +295,7 @@ namespace KatKat.UI
                     for (int i = 0; i < n; i++)
                     {
                         bool lower = multi && k == 0;
-                        var img = UiFactory.Image("S" + k + i, _dropStones, PremiumArt.Chip(colors[k][i]) ?? UiArt.Chip(colors[k][i]), lower ? new Color(0.78f, 0.78f, 0.78f, 1f) : Color.white);
+                        var img = UiFactory.Image("S" + k + i, _dropStones, (mystery >> i & 1) != 0 ? KatKat.View.MysteryArt.Sprite() : PremiumArt.Chip(colors[k][i]) ?? UiArt.Chip(colors[k][i]), lower ? new Color(0.78f, 0.78f, 0.78f, 1f) : Color.white);
                         img.raycastTarget = false;
                         img.preserveAspect = true;
                         var rt = img.rectTransform;

@@ -9,8 +9,10 @@
   "moveLimit": 35,
   "rollEnabled": false,
   "startingRoll": false,
-  "dropIce": [3, 2, 2],
-  "dropIceShape": "scatter",
+  "dropWater": 20,
+  "dropFlow": "snow",
+  "dropSnowFreeze": 7,
+  "dropSnowRate": 90,
   "goals": [
     { "type": "collectColor", "color": "yellow", "amount": 19 },
     { "type": "collectColor", "color": "purple", "amount": 19 },

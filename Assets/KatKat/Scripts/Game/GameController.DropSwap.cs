@@ -1,0 +1,287 @@
+using System.Collections.Generic;
+using KatKat.Board3D;
+using KatKat.Core;
+using KatKat.UI;
+using UnityEngine;
+
+namespace KatKat.Game
+{
+    /// <summary>
+    /// 2026-12-05 blok indirme kaydırma oyunu (kullanıcı: "taşları dokunarak patlatma değilde kaydırarak grup yapma patlatma oyununa
+    /// dönüştüreceğiz"; "blokları yine indirecek oyuncu. Ve tüm taşlar tahtaya indiğinde grup olan taşlar patlayacak. Kalanlar ise
+    /// kaydırma ile oynanmaya devam edilecek"; kural: "Bitişik 3+ grup").
+    /// <para>Dizme aşaması aynı. Patlatma aşamasında tahta oturunca 3+ bitişik aynı renk gruplar kendiliğinden patlar (hamle harcamaz;
+    /// düşüşle oluşan yeni gruplar da zincirleme). Oyuncu bir taşı komşusuna doğru kaydırır: yer değiştirme 3+ grup oluşturursa taşlar
+    /// kayar ve grup patlar (bir hamle); oluşturmazsa taşlar yarı yoldan geri döner. Özel taşa dokunuş ateşler, sürükleme eski birleşim.</para>
+    /// </summary>
+    public sealed partial class GameController
+    {
+        /// <summary>Patlatma aşaması kaydırmayla (false: eski dokunarak patlatma; testler).</summary>
+        public static bool DropSwapPlay = true;
+        /// <summary>Kaydırmanın sayılması için parmağın gitmesi gereken yol (sütun payı).</summary>
+        public const float DropSwapStart = 0.35f;
+
+        private bool _swHeld, _swDone;
+        private int _swX, _swY;
+        private Vector2 _swPress;
+
+        private bool DropSwapMode => DropSwapPlay && Drop3DActive && _session != null && _session.State.DropFilled;
+
+        private bool DropSwapInput()
+        {
+            if (!_swHeld)
+            {
+                if (!TryGetPress(out var sp)) return true;
+                _swHeld = true;
+                _swDone = false;
+                _swPress = sp;
+                if (!_board.TryCellAt(_cam.ScreenToWorldPoint(sp), out _swX, out _swY)) _swX = -1;
+                return true;
+            }
+            bool touch = Input.touchCount > 0;
+            bool down = touch ? Input.GetTouch(0).phase != TouchPhase.Ended && Input.GetTouch(0).phase != TouchPhase.Canceled : Input.GetMouseButton(0);
+            Vector2 cur = touch ? Input.GetTouch(0).position : (Vector2)Input.mousePosition;
+            if (!_swDone && _swX >= 0)
+            {
+                float pitch = Mathf.Max(1f, DropColumnPixels());
+                float dx = (cur.x - _swPress.x) / pitch, dy = (cur.y - _swPress.y) / pitch; // yukarı +
+                if (Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy)) > DropSwapStart)
+                {
+                    int dir = Mathf.Abs(dx) >= Mathf.Abs(dy) ? (dx > 0f ? 0 : 2) : (dy > 0f ? 3 : 1);
+                    _swDone = true;
+                    DropSwapTry(_swX, _swY, dir);
+                }
+            }
+            if (down) return true;
+            _swHeld = false;
+            if (!_swDone && _swX >= 0) DropSwapTap(_swX, _swY);
+            return true;
+        }
+
+        /// <summary>Kaydırmasız dokunuş: yalnız özel taş ateşlenir.</summary>
+        private void DropSwapTap(int x, int y)
+        {
+            var b = _session.State.Board;
+            if (!b.InBounds(x, y) || !b[x, y].HasSpecial || CurrentPhase != Phase.Idle) return;
+            var group = new List<int> { b.Index(x, y) };
+            int moves = _session.State.MovesLeft;
+            OnCellPressed(x, y);
+            if (_session.State.MovesLeft < moves) DropAfterPop(group);
+        }
+
+        /// <summary>Kaydırma (0 sağ, 1 aşağı, 2 sol, 3 yukarı). Testler doğrudan çağırabilir.</summary>
+        public void DropSwapTry(int x, int y, int dir)
+        {
+            if (_session == null || CurrentPhase != Phase.Idle || _loose.Count > 0) return;
+            var st = _session.State;
+            var b = st.Board;
+            int nx = x + (dir == 0 ? 1 : dir == 2 ? -1 : 0), ny = y + (dir == 1 ? 1 : dir == 3 ? -1 : 0);
+            if (!b.InBounds(x, y) || !b.InBounds(nx, ny)) return;
+            var rend = Board3DBridge.IsOn ? Board3DBridge.Instance.Renderer : null;
+            int moves = st.MovesLeft;
+            if (b[x, y].HasSpecial)
+            {
+                // Özel taş sürüklemesi (Altın Rulo / çift roket): eski kural.
+                var g = new List<int> { b.Index(x, y), b.Index(nx, ny) };
+                OnSwap(x, y, dir);
+                if (st.MovesLeft < moves) DropAfterPop(g);
+                return;
+            }
+            var why = RulesEngine.ValidateSwap(b, Command.Swap(x, y, dir), out _);
+            if (why != RejectReason.None)
+            {
+                bool bounce = why == RejectReason.SwapNoMatch || why == RejectReason.SameColor;
+                if (bounce) rend?.SwapStones(y, x, ny, nx, false);
+                else _board.ShakeCells(new[] { new Coord(x, y) });
+                _sound.Play(Sfx.Invalid);
+                Haptics.Light();
+                if (b[x, y].IceHitsRemaining > 0 || (b[nx, ny].IceHitsRemaining > 0 && b[nx, ny].Layers.Count > 0)) _hud.ShowToast(Loc.T("toast.ice"));
+                return;
+            }
+            rend?.SwapStones(y, x, ny, nx, true);
+            OnSwap(x, y, dir);
+            if (st.MovesLeft < moves)
+            {
+                var g = new List<int>();
+                if (_lastResult != null) foreach (var c in _lastResult.TappedGroup) g.Add(b.Index(c.X, c.Y));
+                DropAfterPop(g);
+            }
+            else rend?.SwapStones(y, x, ny, nx, true); // kabul edilmedi (ör. hamle bitti): taşlar geri
+        }
+
+        private void DropAfterPop(List<int> group)
+        {
+            DropIceAfterPop(group);
+            DropLavaAfterPop(group);
+        }
+
+        /// <summary>
+        /// Tahta oturunca kendiliğinden patlama: en alttaki 3+ grup (hamle harcamaz). Bir patlama başlattıysa true (yargı beklesin).
+        /// </summary>
+        private bool DropAutoPop()
+        {
+            if (!DropSwapMode) return false;
+            var s = _session.State;
+            if (s.DropTotal <= 0 || _loose.Count > 0 || _iceFlying > 0 || CurrentPhase != Phase.Idle) return false;
+            if (Board3DBridge.IsOn && Board3DBridge.Instance.Renderer.SwapAnimating) return true;
+            var b = s.Board;
+            List<int> best = null;
+            int bestY = -1;
+            foreach (var g in GroupFinder.AllComponents(b))
+            {
+                if (g.Count < GroupFinder.MinGroup) continue;
+                int my = 0;
+                foreach (int i in g) my = Mathf.Max(my, b.Y(i));
+                if (my > bestY) { best = g; bestY = my; }
+            }
+            if (best == null)
+            {
+                if (_dropSettled) return false;
+                _dropSettled = true;
+                DropReveal();
+                return true;
+            }
+            int c = best[0], moves = s.MovesLeft;
+            s.MovesLeft = moves + 1; // kendiliğinden patlama hamle harcamaz
+            OnCellPressed(b.X(c), b.Y(c));
+            bool popped = s.MovesLeft <= moves;
+            s.MovesLeft = moves;
+            if (!popped) return false;
+            _hud.SetMoves(moves);
+            DropAfterPop(best);
+            return true;
+        }
+
+        /// <summary>
+        /// İlk kendiliğinden patlamalar bitti (tahta oturdu, grup yok): bu andan sonra vana açılır (DropWaterTick) ve sürpriz taşlar
+        /// bürünür.
+        /// </summary>
+        private bool _dropSettled;
+
+        /// <summary>Testler: ilk patlamalar bitti mi.</summary>
+        public bool DropSettled => _dropSettled;
+
+        /// <summary>Başlangıçta dizili hazır sıra sayısı.</summary>
+        public const int DropStartRowCount = 2;
+
+        /// <summary>
+        /// 2026-12-05 (kullanıcı: "oyun başlar başlamaz 2 sıra grup olmayacak şekilde dizili hazır taşlar olacak"): alttaki iki sıranın
+        /// hücreleri dolar (bölüm dosyasının açılış taşları yerine); her taş sol ve alt komşusundan farklı renk alır (yan yana aynı renk
+        /// yok, grup hiç yok).
+        /// </summary>
+        private void DropStartRows()
+        {
+            if (!DropSwapPlay || _dropPalette.Count == 0) return;
+            var b = _session.State.Board;
+            var pool = new List<LayerColor>();
+            // Bölüm dosyasındaki açılış taşları kalkar (renk sınırıyla yan yana aynı renk kalabiliyordu); yerine yalnız iki sıra.
+            for (int i = 0; i < b.Count; i++) { b[i].Layers.Clear(); b[i].Mystery = false; }
+            bool any = true;
+            for (int y = b.Height - 1; y >= b.Height - DropStartRowCount && y >= 0; y--)
+                for (int x = 0; x < b.Width; x++)
+                {
+                    var cell = b[x, y];
+                    if (!cell.Active || cell.Layers.Count > 0) continue;
+                    int best = int.MaxValue;
+                    pool.Clear();
+                    foreach (var c in _dropPalette)
+                    {
+                        int m = 0;
+                        if (x > 0 && b[x - 1, y].Layers.Count > 0 && b[x - 1, y].Top == c) m++;
+                        if (x + 1 < b.Width && b[x + 1, y].Layers.Count > 0 && b[x + 1, y].Top == c) m++;
+                        if (y + 1 < b.Height && b[x, y + 1].Layers.Count > 0 && b[x, y + 1].Top == c) m++;
+                        if (m < best) { best = m; pool.Clear(); }
+                        if (m == best) pool.Add(c);
+                    }
+                    cell.Layers.Add(pool[_dropRng.Next(pool.Count)]);
+                    cell.Mystery = false;
+                    any = true;
+                }
+            if (any) _board.Sync(_session.State);
+        }
+
+        /// <summary>Sıradaki blok; kaydırma oyununda bir taşı sürpriz taş (2026-12-05).</summary>
+        private DropBlocks.Piece DropMake()
+        {
+            var p = DropBlocks.Make(_dropRng, _dropPalette, _dropSame);
+            // 2026-12-05 (kullanıcı: "inen blokların 2 taşı süpriz taş olacak").
+            if (p != null && DropSwapPlay && p.Count > 0)
+            {
+                int a = _dropRng.Next(p.Count);
+                p.MysteryMask = 1 << a;
+                if (p.Count > 1) { int c = _dropRng.Next(p.Count - 1); if (c >= a) c++; p.MysteryMask |= 1 << c; }
+            }
+            return p;
+        }
+
+        /// <summary>
+        /// Sürpriz taşlar bürünür (kullanıcı: "bitişindeki taşlardan grup oluşturmayacak şekilde bir taşa bürünecek"): her biri, aldığında
+        /// bulunduğu grubu en küçük bırakan renge (3'ün altı; eşitlerden rastgele); alttan üste, soldan sağa sırayla. Taşlar dalga gibi
+        /// arka arkaya şişip renklenir.
+        /// </summary>
+        private void DropReveal()
+        {
+            var b = _session.State.Board;
+            var rend = Board3DBridge.IsOn ? Board3DBridge.Instance.Renderer : null;
+            var pool = new List<LayerColor>();
+            int n = 0;
+            for (int y = b.Height - 1; y >= 0; y--)
+                for (int x = 0; x < b.Width; x++)
+                {
+                    var cell = b[x, y];
+                    if (!cell.Mystery) continue;
+                    cell.Mystery = false;
+                    if (cell.Layers.Count == 0) continue;
+                    int best = int.MaxValue;
+                    pool.Clear();
+                    foreach (var col in _dropPalette)
+                    {
+                        cell.Layers[cell.Layers.Count - 1] = col;
+                        int size = GroupFinder.Component(b, x, y).Count;
+                        if (size < best) { best = size; pool.Clear(); }
+                        if (size == best) pool.Add(col);
+                    }
+                    cell.Layers[cell.Layers.Count - 1] = pool[_dropRng.Next(pool.Count)];
+                    rend?.MysteryReveal(y, x, 0.05f + n * 0.06f);
+                    n++;
+                }
+            if (n == 0) return;
+            _board.Sync(_session.State);
+            _sound.Play(Sfx.Peel, 0, 0.7f);
+            Haptics.Light();
+        }
+
+        /// <summary>Kaydırmayla grup kurulabiliyor mu (ya da tahtada özel taş/grup var mı). Tahta değişmedikçe önbellekten.</summary>
+        private bool DropHasSwap(BoardState b)
+        {
+            int sig = 17;
+            for (int i = 0; i < b.Count; i++)
+            {
+                var c = b[i];
+                sig = sig * 31 + (c.Active ? 1 + c.Layers.Count * 7 + (c.Layers.Count > 0 ? (int)c.Layers[c.Layers.Count - 1] * 13 : 0) + c.IceHitsRemaining * 101 + (int)c.Special * 211 : 0);
+            }
+            if (sig == _swSig) return _swHas;
+            _swSig = sig;
+            _swHas = DropHasSwapScan(b);
+            return _swHas;
+        }
+
+        private int _swSig = int.MinValue;
+        private bool _swHas;
+
+        private static bool DropHasSwapScan(BoardState b)
+        {
+            if (GroupFinder.HasValidGroup(b)) return true;
+            for (int i = 0; i < b.Count; i++) if (b[i].Active && b[i].HasSpecial) return true;
+            for (int y = 0; y < b.Height; y++)
+                for (int x = 0; x < b.Width; x++)
+                    for (int d = 0; d < 2; d++)
+                    {
+                        int nx = x + (d == 0 ? 1 : 0), ny = y + (d == 1 ? 1 : 0);
+                        if (!b.InBounds(nx, ny)) continue;
+                        if (RulesEngine.ValidateSwapFast(b, x, y, nx, ny) || RulesEngine.ValidateSwapFast(b, nx, ny, x, y)) return true;
+                    }
+            return false;
+        }
+    }
+}

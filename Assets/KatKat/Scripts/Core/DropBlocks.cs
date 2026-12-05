@@ -68,6 +68,9 @@ namespace KatKat.Core
         {
             public int[,] Cells;
             public int Column;
+            /// <summary>Sürpriz taşlar: bit i = i. taş (0 yok).</summary>
+            public int MysteryMask;
+            public bool IsMystery(int i) => (MysteryMask >> i & 1) != 0;
             public readonly int[] Row = new int[Layers];
             public readonly bool[] Done = new bool[Layers];
             public readonly LayerColor[][] Colors = new LayerColor[Layers][];

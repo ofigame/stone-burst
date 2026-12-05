@@ -398,7 +398,7 @@ namespace KatKat.Core
             var a = board[x, y];
             var b = board[nx, ny];
             if (!a.IsSelectable || a.Protected) return RejectReason.SwapInvalid;
-            if (!b.Active || b.HasCover || b.HasSpecial || b.Protected || a.Area != b.Area) return RejectReason.SwapInvalid;
+            if (!b.Active || b.HasCover || b.HasSpecial || b.Mystery || b.Protected || a.Area != b.Area) return RejectReason.SwapInvalid;
             int k = a.Layers.Count - 1;
             if (b.Layers.Count <= k) return RejectReason.SwapInvalid;
             if (a.Layers[k] == b.Layers[k]) return RejectReason.SameColor;
@@ -419,6 +419,24 @@ namespace KatKat.Core
 
         /// <summary>Değişimden sonra patlayacak grup: kaynağın ve (aynı kat üstteyse) komşunun grubundan büyüğü (eşitse kaynak).
         /// 3'ten küçükse dönen liste patlamaz.</summary>
+        /// <summary>
+        /// 2026-12-05 blok indirme kaydırma: <see cref="ValidateSwap"/> ile aynı denetim, tahtayı kopyalamadan (yerinde değiştirip geri
+        /// alır); "kaydırarak grup kurulabilir mi" taraması için. Özel taş kaynağı sayılmaz.
+        /// </summary>
+        public static bool ValidateSwapFast(BoardState board, int x, int y, int nx, int ny)
+        {
+            var a = board[x, y];
+            var b = board[nx, ny];
+            if (!a.IsSelectable || a.Protected || a.HasSpecial) return false;
+            if (!b.Active || b.HasCover || b.HasSpecial || b.Mystery || b.Protected || a.Area != b.Area) return false;
+            int k = a.Layers.Count - 1;
+            if (k < 0 || b.Layers.Count <= k || a.Layers[k] == b.Layers[k]) return false;
+            SwapLayers(board, x, y, nx, ny, k);
+            int n = SwapGroup(board, x, y, nx, ny, k, out _).Count;
+            SwapLayers(board, x, y, nx, ny, k);
+            return n >= GroupFinder.MinGroup;
+        }
+
         private static List<int> SwapGroup(BoardState board, int x, int y, int nx, int ny, int k, out int tapped)
         {
             var ga = GroupFinder.Component(board, x, y);
@@ -879,6 +897,7 @@ namespace KatKat.Core
                 {
                     if (!seen.Add(i)) continue;
                     var c = _board[i];
+                    if (_state.DropSpecialMeltsIce) _state.DropSpecialArea.Add(i);
                     if (!c.Active || c.Gravel) continue; // çakıla yalnız Kürek işler
                     if (c.HasSpecial)
                     {
@@ -886,7 +905,7 @@ namespace KatKat.Core
                         continue;
                     }
                     // 2026-12-05 blok indirme buzu (kullanıcı: "Roket ve prizma buzu kırmayacak"): buzlu taş özel taştan etkilenmez.
-                    if (c.HasCover) { if (!(_state.DropMode && c.IceHitsRemaining > 0)) hits.Add(i); }
+                    if (c.HasCover) { if (!(_state.DropMode && c.IceHitsRemaining > 0 && !_state.DropSpecialMeltsIce)) hits.Add(i); }
                     else if (c.Layers.Count > 0) peel.Add(i);
                 }
                 return peel;
@@ -1005,7 +1024,7 @@ namespace KatKat.Core
                     bool d = _direct[i];
                     if (d) pw.DirectHits.Add(new Coord(board.X(i), board.Y(i)));
                     if (c.ClipHitsRemaining > 0 && (d || NextToPeeled(board, i, _peeled))) clipHits.Add(i);
-                    else if (c.IceHitsRemaining > 0 && (_state.DropMode ? kind == WaveKind.Tap && NextToPeeled(board, i, _peeled) : d || NextToPeeled(board, i, _peeled))) iceHits.Add(i);
+                    else if (c.IceHitsRemaining > 0 && (_state.DropMode ? (kind == WaveKind.Tap && NextToPeeled(board, i, _peeled)) || (d && _state.DropSpecialMeltsIce) : d || NextToPeeled(board, i, _peeled))) iceHits.Add(i);
                     else if (c.LockRemaining > 0 && (d || removedByColor[(int)c.LockColor] > 0)) lockHits.Add(i);
                     else if (c.HasEnvelope && (d || NextToPeeledColor(board, i, _peeled, _removedColor, c.EnvelopeColor))) envelopes.Add(i);
                 }

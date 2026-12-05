@@ -301,11 +301,169 @@ Shader "KatKat/Water"
                 return fixed4(col * a, a);
             }
 
+            // 2026-12-05 kar (kullanıcı: "ağız kar püskürtecek … taşların üzerine düşecek kar. Alttan yukarı doğru dolacak. belli süre
+            // geçince kar buz olmaya başlayacak"): yumuşak, kabarık beyaz kar; mavi gölgeli yamaç, kıpır kıpır ışıltı. Yaşlandıkça (doku a:
+            // 1 → 0) sıkışıp buz mavisine döner, ince çatlaklar belirir; buza dönen hücre (doku b) saydam buz bloğu: açık camgöbeği gövde,
+            // çapraz parıltılar, kırağı kenar, iç çatlaklar.
+            float3 SnowCol(float2 wp, float t)
+            {
+                float n = VNoise(wp * 4.0) * 0.55 + VNoise(wp * 11.0 + 4.2) * 0.3 + VNoise(wp * 26.0 + 1.3) * 0.15;
+                float3 col = lerp(float3(0.80, 0.87, 0.98), float3(1.0, 1.0, 1.0), smoothstep(0.25, 0.75, n));
+                float2 gc = floor(wp * 30.0);
+                float h = Hash(gc);
+                float tw = 0.5 + 0.5 * sin(t * 4.0 + h * 40.0);
+                float2 gf = frac(wp * 30.0) - 0.5;
+                float sp = smoothstep(0.22, 0.0, length(gf)) * step(0.965, h) * tw;
+                col += sp * 0.6;
+                return col;
+            }
+
+            float3 IceCol(float2 wp, float t, out float a)
+            {
+                float n = VNoise(wp * 2.2) * 0.6 + VNoise(wp * 7.0 + 3.0) * 0.4;
+                float3 col = lerp(float3(0.42, 0.72, 0.92), float3(0.70, 0.90, 1.0), n);
+                // Yumuşak, dağınık parlaklık lekeleri (kullanıcı: "buzlar arasında kesintisiz olan çapraz beyaz çizgi olmasın").
+                float band = smoothstep(0.62, 0.9, VNoise(wp * 1.6 + 9.0));
+                col += band * 0.18;
+                // İç çatlaklar.
+                float cr = 1.0 - saturate(abs(VNoise(wp * 3.1 + 7.0) - 0.5) / 0.03);
+                col = lerp(col, float3(0.95, 1.0, 1.0), cr * 0.55);
+                a = 0.86 + band * 0.1;
+                return col;
+            }
+
+            fixed4 SnowFrag(v2f i, float mode, float vis, float t)
+            {
+                if (mode > 6.5)
+                {
+                    // 2026-12-05 (kullanıcı: "altta beyaz boyadığım gibi yağacak kar"; "kapattığı kadarıyla buz olur"): tahtanın dibinden
+                    // yükselen kar örtüsü. uv.y yüzeye göre hücre (+ yukarı), uv.w buz çizgisine göre hücre; color.r sıradaki katmanın
+                    // donmaya yakınlığı, color.g yerel kar yüksekliği. Yüzey yumuşak dalgalı, kabarık parlak kenarlı; altında taneli beyaz
+                    // kar (taşlar hafifçe seçilir); buz çizgisinin altı saydam buz mavisi (çatlaklı, parıltılı, kırağı sınırlı).
+                    float2 w = i.wp;
+                    float hgt = i.color.g;
+                    if (hgt <= 0.004) return 0;
+                    float nx = VNoise(float2(w.x * 5.0, 2.3)) * 0.6 + VNoise(float2(w.x * 13.0 + t * 0.15, 6.1)) * 0.4;
+                    float surf = (nx - 0.5) * 0.12 * saturate(hgt * 3.0);
+                    float y = i.uv.y - surf;
+                    float a = smoothstep(0.015, -0.015, y) * smoothstep(-hgt - 0.02, -hgt + 0.03, i.uv.y);
+                    if (a <= 0.001) return 0;
+                    float d = -y; // yüzeyden derinlik (hücre)
+                    float3 col = SnowCol(w, t);
+                    // İnce tabakalar (yağış katları) ve derinlikle hafif mavi gölge.
+                    float strata = VNoise(float2(w.x * 1.5, (w.y + surf) * 9.0)) ;
+                    col *= 0.93 + 0.07 * strata;
+                    col = lerp(col, col * float3(0.82, 0.89, 1.0), saturate(d / 2.5) * 0.6);
+                    // Kabarık yüzey kenarı: parlak beyaz sırt, hemen altında yumuşak gölge.
+                    col = lerp(col, float3(1, 1, 1), smoothstep(0.07, 0.0, d) * 0.85);
+                    col *= 1.0 - smoothstep(0.06, 0.13, d) * smoothstep(0.3, 0.13, d) * 0.1;
+                    float alpha = lerp(0.99, 0.9, smoothstep(0.08, 0.6, d));
+                    // Donmaya yaklaşan kar (buz çizgisinin hemen üstü) buz mavisine döner ve nabız gibi parlar.
+                    float iy = i.uv.w;
+                    float warm = i.color.r;
+                    float ia;
+                    float3 ice = IceCol(w * 1.3, t, ia);
+                    float nearIce = smoothstep(0.35, 0.0, iy) * smoothstep(0.25, 1.0, warm);
+                    col = lerp(col, ice, nearIce * 0.65);
+                    col += nearIce * smoothstep(0.8, 1.0, warm) * (0.5 + 0.5 * sin(t * 9.0)) * float3(0.06, 0.1, 0.16);
+                    // Buz: saydam camgöbeği, çatlaklar, üst sınırda kırağı.
+                    float iceK = smoothstep(0.02, -0.02, iy + (nx - 0.5) * 0.05);
+                    float3 ib = ice;
+                    float cr = 1.0 - saturate(abs(VNoise(w * 3.3 + 5.0) - 0.5) / 0.03);
+                    ib = lerp(ib, float3(0.96, 1.0, 1.0), cr * 0.5);
+                    ib = lerp(ib, float3(0.95, 0.99, 1.0), smoothstep(0.08, 0.0, -iy) * 0.7);
+                    col = lerp(col, ib, iceK);
+                    alpha = lerp(alpha, 0.72 + cr * 0.15, iceK);
+                    a *= alpha * vis;
+                    return fixed4(col * a, a);
+                }
+                if (mode > 5.5)
+                {
+                    // 2026-12-05 (kullanıcı: "kar … direkt taşların üst yüzeyine yağacak"; "kar en alta yağacak"): taşın üst kenarına
+                    // yığılan kar. uv.x -1…1 taş genişliği, uv.y taşın üst kenarından hücre birimi (+ yukarı, - taşın yüzüne doğru).
+                    // color.r kar miktarı: kenarın üstünde yuvarlak tümsek büyür, taşın yüzünden aşağı dalgalı bir örtü iner. color.g
+                    // yaşlanma: buz mavisine döner, çatlak, donmaya yakın nabız.
+                    float amt = i.color.r, age = i.color.g;
+                    float x = i.uv.x, y = i.uv.y;
+                    float2 w = i.wp;
+                    float nx = VNoise(float2(w.x * 6.0, 1.7)) * 0.6 + VNoise(float2(w.x * 15.0, 4.3)) * 0.4;
+                    // Yanlarda yuvarlanan tümsek ve yüze inen örtü.
+                    float side = saturate(1.0 - pow(abs(x), 5.0));
+                    float mound = amt * (0.09 + 0.12 * side) * (0.8 + 0.4 * nx) * smoothstep(1.02, 0.85, abs(x));
+                    float drape = amt * (0.12 + 0.3 * amt) * (0.75 + 0.5 * nx) * smoothstep(1.0, 0.8, abs(x));
+                    float top = mound, bot = -drape;
+                    float a = smoothstep(top + 0.012, top - 0.012, y) * smoothstep(bot - 0.02, bot + 0.02, y) * smoothstep(1.04, 0.96, abs(x));
+                    if (a <= 0.001 || amt <= 0.003) return 0;
+                    // Işık: tümsek tepesi parlak beyaz, örtünün alt kenarı mavi gölge, ortası taneli beyaz.
+                    float k = saturate((y - bot) / max(0.02, top - bot)); // 0 alt kenar … 1 tepe
+                    float3 col = SnowCol(w, t);
+                    col = lerp(col * float3(0.78, 0.86, 0.98), col, smoothstep(0.0, 0.35, k));
+                    col = lerp(col, float3(1, 1, 1), smoothstep(0.75, 1.0, k) * 0.6);
+                    col *= 0.92 + 0.1 * (1.0 - abs(x));
+                    float ia;
+                    float3 ice = IceCol(w, t, ia);
+                    float aged = smoothstep(0.3, 1.0, age);
+                    col = lerp(col, ice, aged * 0.7);
+                    float cr = 1.0 - saturate(abs(VNoise(w * 5.0 + 2.0) - 0.5) / 0.035);
+                    col = lerp(col, float3(0.3, 0.55, 0.85), cr * smoothstep(0.6, 1.0, age) * 0.45);
+                    col += smoothstep(0.85, 1.0, age) * (0.5 + 0.5 * sin(t * 9.0)) * float3(0.08, 0.12, 0.18);
+                    a *= 0.98 * vis;
+                    return fixed4(col * a, a);
+                }
+                if (mode > 4.5)
+                {
+                    // Kar tanesi: yumuşak yuvarlak, parlak çekirdek, hafif altı kollu ışıltı.
+                    float2 p = i.uv.xy * 2.0 - 1.0;
+                    float r = length(p);
+                    float th = atan2(p.y, p.x) + i.uv.w * 6.0 + t * (i.uv.w - 0.5) * 2.0;
+                    float star = pow(abs(cos(th * 3.0)), 12.0) * smoothstep(1.0, 0.3, r) * 0.5;
+                    float a = saturate(smoothstep(0.85, 0.2, r) + star) * vis;
+                    float3 col = lerp(float3(0.86, 0.93, 1.0), float3(1, 1, 1), smoothstep(0.6, 0.0, r));
+                    return fixed4(col * a, a);
+                }
+                if (mode < 3.5) return 0;
+                float2 uv = i.uv.xy;
+                float ty = _Field_TexelSize.y;
+                float4 fld = tex2D(_Field, uv);
+                float rock = smoothstep(0.35, 0.65, fld.b);
+                float m = smoothstep(0.3, 0.5, fld.r);
+                if (m <= 0.001 && rock <= 0.001) return 0;
+                float age = 1.0 - fld.a;
+                float3 col = SnowCol(i.wp, t);
+                // Yüzey sırtı: parlak beyaz kenar; yamaç gölgesi (sol üstten ışık, sağ yamaç mavimsi).
+                float4 up1 = tex2D(_Field, uv + float2(0, ty * 0.5));
+                float dry1 = (1.0 - smoothstep(0.3, 0.5, up1.r)) * step(0.5, up1.g);
+                float l = tex2D(_Field, uv + float2(-_Field_TexelSize.x, ty)).r, r = tex2D(_Field, uv + float2(_Field_TexelSize.x, ty)).r;
+                col *= 1.0 + (l - r) * 0.1;
+                col = lerp(col, float3(0.72, 0.82, 0.97), saturate((r - l) * 0.6));
+                col = lerp(col, float3(1, 1, 1), dry1 * 0.8);
+                // Yaşlanma: sıkışıp buz mavisine döner, çatlaklar belirir, sonunda nabız gibi parlar (donmak üzere).
+                float aged = smoothstep(0.35, 1.0, age);
+                float ia;
+                float3 ice = IceCol(i.wp, t, ia);
+                col = lerp(col, ice, aged * 0.75);
+                float cr = 1.0 - saturate(abs(VNoise(i.wp * 4.0 + 2.0) - 0.5) / 0.035);
+                col = lerp(col, float3(0.3, 0.55, 0.85), cr * smoothstep(0.6, 1.0, age) * 0.5);
+                col += smoothstep(0.85, 1.0, age) * (0.5 + 0.5 * sin(t * 9.0)) * float3(0.1, 0.15, 0.2);
+                float a = m * lerp(0.98, 0.9, aged);
+                // Buz bloğu.
+                float3 ib = IceCol(i.wp + 1.7, t, ia);
+                float og = fld.g;
+                float frost = smoothstep(0.97, 0.6, og) * 0.6;
+                ib = lerp(ib, float3(0.95, 0.99, 1.0), frost);
+                col = lerp(col, ib, rock);
+                a = lerp(a, ia, rock);
+                a = max(a * m, rock * ia);
+                a *= vis;
+                return fixed4(col * a, a);
+            }
+
             fixed4 frag (v2f i) : SV_Target
             {
                 float t = _Time.y;
                 float mode = i.uv.z;
                 float vis = i.color.a * _Fade;
+                if (_Kind > 3.5) return SnowFrag(i, mode, vis, t);
                 if (_Kind > 2.5) return LavaFrag(i, mode, vis, t);
                 if (_Kind > 1.5) return GravelFrag(i, mode, vis, t);
                 if (_Kind > 0.5) return SandFrag(i, mode, vis, t);

@@ -34,7 +34,7 @@ namespace KatKat.UI
         private static Texture2D SandGradient()
         {
             if (_sandGrad != null) return _sandGrad;
-            const int W = 96, H = 64;
+            const int W = 256, H = 160;
             _sandGrad = new Texture2D(W, H, TextureFormat.RGBA32, false) { name = "TankSand", wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave };
             for (int y = 0; y < H; y++)
                 for (int x = 0; x < W; x++)
@@ -42,8 +42,12 @@ namespace KatKat.UI
                     float k = y / (H - 1f);
                     var c = Color.Lerp(SandDark, SandMid, Mathf.Sqrt(k));
                     // Hafif yatay katmanlar.
-                    c = Color.Lerp(c, SandLight, 0.12f * (0.5f + 0.5f * Mathf.Sin(y * 0.55f + Mathf.Sin(x * 0.11f) * 1.5f)));
-                    _sandGrad.SetPixel(x, y, Grainy(c, x / 2, y / 2, 1, 0.08f));
+                    c = Color.Lerp(c, SandLight, 0.12f * (0.5f + 0.5f * Mathf.Sin(y * 0.2f + Mathf.Sin(x * 0.04f) * 1.5f)));
+                    // 2026-12-05 premium (kullanıcı: "görsel sorunlarını düzelt"): iri piksel kareler yerine ince tane ve yumuşak benek.
+                    float mott = TileNoise(x, y, 16f, W / 16, H / 16, 5) * 0.6f + TileNoise(x, y, 6.4f, 40, 25, 6) * 0.4f;
+                    c *= 0.94f + 0.1f * mott;
+                    c.a = 1f;
+                    _sandGrad.SetPixel(x, y, Grainy(c, x, y, 1, 0.07f));
                 }
             _sandGrad.Apply(false, true);
             return _sandGrad;

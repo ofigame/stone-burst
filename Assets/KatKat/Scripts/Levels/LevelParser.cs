@@ -53,6 +53,8 @@ namespace KatKat.Levels
             d.DropIceShape = OptStr(o, "dropIceShape");
             if (o.ContainsKey("dropWater")) d.DropWater = Int(o, "dropWater", where);
             d.DropFlow = OptStr(o, "dropFlow");
+            if (o.ContainsKey("dropSnowFreeze")) d.DropSnowFreeze = Int(o, "dropSnowFreeze", where);
+            if (o.ContainsKey("dropSnowRate")) d.DropSnowRate = Int(o, "dropSnowRate", where);
             if (o.ContainsKey("dropWaterTank")) d.DropWaterTank = Int(o, "dropWaterTank", where);
             if (o.TryGetValue("dropColors", out var dc) && dc is List<object> dcl)
                 foreach (var c in dcl) d.DropColors.Add(c as string ?? throw new FormatException($"{where}: dropColors elemanı metin olmalı"));

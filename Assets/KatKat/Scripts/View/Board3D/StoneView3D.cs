@@ -29,8 +29,14 @@ namespace KatKat.Board3D
         /// Yüksekliğe göre derinlik tonu (1: tam parlak) ve ayardaki malzeme değerleri (pürüzsüzlük, metalik, kendi renginde ışıma).
         /// Ortak malzeme korunur (özellik bloğu); ayar değişince oyun içinde hemen görünür.
         /// </summary>
+        /// <summary>2026-12-05 sürpriz taş: gövde gümüş-lila, üstte soru işaretli kapak (BoardRenderer3D.SetMysteryStone).</summary>
+        public bool Mystery;
+        public Renderer MysteryCap;
+        public float LastShade = 1f;
+
         public void SetShade(float v, BoardVisualSettings s)
         {
+            LastShade = v;
             if (_renderer == null)
             {
                 _renderer = _visual.GetComponent<MeshRenderer>();
@@ -54,10 +60,10 @@ namespace KatKat.Board3D
             // 2026-12-04 smart mesh taşlarda dokusuz, renk malzemede.
             for (int i = 0; i < _base.Length; i++)
             {
-                var c = _base[i];
+                var c = Mystery ? KatKat.View.MysteryArt.Body : _base[i];
                 _mpb.Clear();
                 _mpb.SetColor(ColorId, new UnityEngine.Color(c.r * v, c.g * v, c.b * v, 1f));
-                var e = _emit[i];
+                var e = Mystery ? new UnityEngine.Color(0.06f, 0.05f, 0.09f) : _emit[i];
                 _mpb.SetColor(EmissionId, new UnityEngine.Color(e.r * v, e.g * v, e.b * v, 1f));
                 _mpb.SetFloat(GlossId, _gloss[i]);
                 _mpb.SetFloat(MetalId, _metal[i]);

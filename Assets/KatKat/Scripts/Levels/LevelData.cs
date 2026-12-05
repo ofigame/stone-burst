@@ -44,6 +44,8 @@ namespace KatKat.Levels
         public int DropWater, DropWaterTank;
         /// <summary>2026-12-05 musluktan gelen malzeme ("water", "sand", "gravel", "lava"; boş → su).</summary>
         public string DropFlow;
+        /// <summary>2026-12-05 kar bölümü: donma süresi (sn) ve püskürtme hızı (yüzde hücre/sn); 0 → varsayılan.</summary>
+        public int DropSnowFreeze, DropSnowRate;
         public readonly List<string> DropColors = new List<string>();
         /// <summary>v12 deneme: oyuncuya gösterilen kurallar ("exact", "protect", "noSpecials", "scarce"). v14: "chainOnly" kaldırıldı, doğrulayıcı reddeder.</summary>
         public readonly List<string> Rules = new List<string>();

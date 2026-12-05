@@ -1353,7 +1353,8 @@ namespace KatKat.View
             int k = r.SwapLayer;
             var pa = a.transform.TransformPoint(a.FaceCenterLocal(k));
             var bridge = KatKat.Board3D.Board3DBridge.Instance;
-            bool openFloor = KatKat.Board3D.Board3DBridge.IsOn && bridge.Renderer.OpenFloor;
+            // 2026-12-05 blok indirme kaydırma: 3D taşlar kendi kayma animasyonunu oynatır (BoardRenderer3D.SwapStones); düz çip yok.
+            bool openFloor = KatKat.Board3D.Board3DBridge.IsOn && (bridge.Renderer.OpenFloor || bridge.Renderer.SwapAnimating);
             int targetLayer = openFloor ? b.Layers.Count - 1 : k;
             var pb = b.transform.TransformPoint(b.FaceCenterLocal(targetLayer));
             SetLayerColor(a, k, r.SwapToColor);

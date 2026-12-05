@@ -39,10 +39,11 @@ namespace KatKat.UI
 
             _waterGoal = new GoalState { Type = GoalType.FillWater, Amount = goal, Progress = 0 };
             _waterChip = GoalChip.CreateDrop(_dropGoals, _waterGoal, DropGoalSize);
-            _waterChip.HideCount();
+            if (kind != DropFlowKind.Snow) _waterChip.HideCount();
             if (kind == DropFlowKind.Sand) _waterChip.SetIcon(SandIcon());
             if (kind == DropFlowKind.Gravel) _waterChip.SetIcon(GravelIcon());
             if (kind == DropFlowKind.Lava) _waterChip.SetIcon(LavaIcon());
+            if (kind == DropFlowKind.Snow) _waterChip.SetIcon(SnowIcon());
             _waterChip.Root.anchorMin = _waterChip.Root.anchorMax = new Vector2(0.5f, 0.5f);
             _waterChip.Root.pivot = new Vector2(0.5f, 0.5f);
             _waterChip.Root.anchoredPosition = Vector2.zero;
@@ -69,7 +70,7 @@ namespace KatKat.UI
             var body = UiFactory.Rect("Body", _tankFill);
             UiFactory.Stretch(body);
             var bodyImg = body.gameObject.AddComponent<RawImage>();
-            bodyImg.texture = kind == DropFlowKind.Sand ? SandGradient() : kind == DropFlowKind.Gravel ? GravelBody() : kind == DropFlowKind.Lava ? LavaBody() : WaterGradient();
+            bodyImg.texture = kind == DropFlowKind.Sand ? SandGradient() : kind == DropFlowKind.Gravel ? GravelBody() : kind == DropFlowKind.Lava ? LavaBody() : kind == DropFlowKind.Snow ? SnowBody() : WaterGradient();
             bodyImg.raycastTarget = false;
             _tankWave = UiFactory.Rect("Wave", _tankFill);
             _tankWave.anchorMin = new Vector2(0f, 1f);
@@ -78,7 +79,7 @@ namespace KatKat.UI
             _tankWave.sizeDelta = new Vector2(0f, 16f);
             _tankWave.anchoredPosition = new Vector2(0f, -6f);
             _tankWaveImg = _tankWave.gameObject.AddComponent<RawImage>();
-            _tankWaveImg.texture = kind == DropFlowKind.Sand ? SandTop() : kind == DropFlowKind.Gravel ? GravelTop() : kind == DropFlowKind.Lava ? LavaTop() : WaterWave();
+            _tankWaveImg.texture = kind == DropFlowKind.Sand ? SandTop() : kind == DropFlowKind.Gravel ? GravelTop() : kind == DropFlowKind.Lava ? LavaTop() : kind == DropFlowKind.Snow ? SnowTop() : WaterWave();
             _tankWaveImg.raycastTarget = false;
             for (int i = 0; i < _tankBubbles.Length; i++)
             {
@@ -121,10 +122,22 @@ namespace KatKat.UI
         {
             if (_waterChip == null || _tank == null) return;
             _waterChip.Tick(dt);
+            // Kar bölümü: donma kutusu görev kutularıyla tek sıra, ortalı (en sağda).
+            if (_flowKind == DropFlowKind.Snow)
+            {
+                int n = 0;
+                foreach (var c in _chips) if (c != null && c.Root != null && c.Root.parent == _dropGoals) n++;
+                int k = 0, all = n + 1;
+                float step = DropGoalSize + DropGoalGap;
+                foreach (var c in _chips)
+                    if (c != null && c.Root != null && c.Root.parent == _dropGoals)
+                        c.Root.anchoredPosition = new Vector2((k++ - (all - 1) * 0.5f) * step, 0f);
+                _waterChip.Root.anchoredPosition = new Vector2((n - (all - 1) * 0.5f) * step, 0f);
+            }
             _tankShown = Mathf.MoveTowards(_tankShown, _tankLevel, dt * 0.6f);
             SizeTank();
             float t = Time.unscaledTime;
-            _tankWaveImg.uvRect = new Rect(_flowKind == DropFlowKind.Sand || _flowKind == DropFlowKind.Gravel ? 0f : _flowKind == DropFlowKind.Lava ? t * 0.08f % 1f : t * 0.35f % 1f, 0f, 2f, 1f);
+            _tankWaveImg.uvRect = new Rect(_flowKind == DropFlowKind.Sand || _flowKind == DropFlowKind.Gravel || _flowKind == DropFlowKind.Snow ? 0f : _flowKind == DropFlowKind.Lava ? t * 0.08f % 1f : t * 0.35f % 1f, 0f, 2f, 1f);
             float fh = _tankFill.rect.height;
             for (int i = 0; i < _tankBubbles.Length; i++)
             {

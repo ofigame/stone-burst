@@ -17,6 +17,10 @@ namespace KatKat.Core
         public bool MatchTopLines;
         /// <summary>2026-12-04 blok indirme testi (TrialType "drop3d"): hamleden sonra taşlar aşağı oturur, hamlesizlik kaybettirmez.</summary>
         public bool DropMode;
+        /// <summary>2026-12-05 kar bölümü (kullanıcı: "roket ve prizmada buzu çözsün"): özel taş buzlu taşı da kırar; etki alanındaki hücreler
+        /// DropSpecialArea'ya yazılır (oyun oradaki kar ve buzu çözer, sonra listeyi boşaltır).</summary>
+        public bool DropSpecialMeltsIce;
+        public readonly System.Collections.Generic.List<int> DropSpecialArea = new System.Collections.Generic.List<int>();
         /// <summary>
         /// 2026-12-04 blok indirme iki aşama (kullanıcı: "Bloklar tamamen inene kadar patlatma olmayacak ... bir sıra en üste varırsa
         /// diğer boşluklar rasgele dolacak hızlıca. Ardından hamle sayısı sınırlı olacak. oyuncu grupları patlatmaya başlayacak"):
@@ -88,6 +92,7 @@ namespace KatKat.Core
                 RollSlotFull = RollSlotFull,
                 SpecialsEnabled = SpecialsEnabled,
                 RowRocketsOnly = RowRocketsOnly,
+                DropSpecialMeltsIce = DropSpecialMeltsIce,
                 TrayLimit = TrayLimit,
                 MatchTopLines = MatchTopLines,
                 DropMode = DropMode,

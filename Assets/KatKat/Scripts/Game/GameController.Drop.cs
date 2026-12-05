@@ -54,6 +54,8 @@ namespace KatKat.Game
             public float P, L, V, Scale = 1f;
             public LayerColor C;
             public bool Piece;
+            /// <summary>Sürpriz taş (GameController.DropSwap).</summary>
+            public bool Mystery;
             public float RowF => Y + P;
         }
 
@@ -82,6 +84,7 @@ namespace KatKat.Game
             _dropHeld = false;
             _dropQueued = false;
             _dropFast = false;
+            _dropSettled = false;
             DropBlocks.DeferSettle = Drop3DActive;
             KatKat.View.BoosterFxConfig.RocketSlow = Drop3DActive ? DropRocketSlow : 1f;
             KatKat.View.BoosterFxConfig.RocketSize = Drop3DActive ? DropRocketSize : 1f;
@@ -109,11 +112,12 @@ namespace KatKat.Game
             if (_level != null && _level.Id != null && _level.Id.StartsWith("drop_")) int.TryParse(_level.Id.Substring(5), out lv);
             DropLimitColors(lv);
             _dropSame = Mathf.Lerp(DropSameEasy, DropSameHard, Mathf.Clamp01((lv - 1) / 9f));
+            DropStartRows();
             // İlk blok pencerede hazır bekler, kısa süre sonra şişerek çıkar.
-            _dropNext = DropBlocks.Make(_dropRng, _dropPalette, _dropSame);
+            _dropNext = DropMake();
             _nextBuilt = NextTotal;
             _nextBuildT = 0f;
-            _hud.SetDropNext(_dropNext.Cells, _dropNext.Colors, _nextBuilt);
+            _hud.SetDropNext(_dropNext.Cells, _dropNext.Colors, _nextBuilt, _dropNext.MysteryMask);
             _dropWait = 0.7f;
             DropProgress(false);
             DropWaterBegin();
@@ -195,7 +199,8 @@ namespace KatKat.Game
             var s = _session.State;
             if (!s.DropFilled || s.DropTotal <= 0 || _loose.Count > 0 || _iceFlying > 0) return true;
             float p = DropClearedNow;
-            bool over = (s.MovesLeft <= 0 || !GroupFinder.HasValidGroup(s.Board)) && s.Tray.Count == 0;
+            // 2026-12-05 kaydırma oyunu: hamle kalmadı ya da kaydırmayla grup kurulamıyor (tepside özel taş yoksa).
+            bool over = (s.MovesLeft <= 0 || !(DropSwapMode ? DropHasSwap(s.Board) : GroupFinder.HasValidGroup(s.Board))) && s.Tray.Count == 0;
             // Su bölümü: görev su tahliyesi (taşların hepsi bitse de su akıp bitene kadar beklenir).
             var wj = DropWaterJudge(over, Time.deltaTime);
             if (wj.HasValue) return wj.Value;
@@ -226,7 +231,7 @@ namespace KatKat.Game
             int built = Mathf.Min(NextTotal, Mathf.FloorToInt(_nextBuildT / step));
             if (built == _nextBuilt) return;
             _nextBuilt = built;
-            _hud.SetDropNext(_dropNext.Cells, _dropNext.Colors, _nextBuilt);
+            _hud.SetDropNext(_dropNext.Cells, _dropNext.Colors, _nextBuilt, _dropNext.MysteryMask);
         }
 
         /// <summary>Testler ve yakalama: sabit tohum (null: zamana göre).</summary>
@@ -243,6 +248,7 @@ namespace KatKat.Game
             if (CurrentPhase != Phase.Idle) return;
             if (!DropSim(Mathf.Min(dt, 0.05f))) return;
             DropShow();
+            if (DropAutoPop()) return;
             DropJudge();
         }
 
@@ -314,18 +320,18 @@ namespace KatKat.Game
         private bool DropSpawn()
         {
             var s = _session.State;
-            var p = _dropNext ?? DropBlocks.Make(_dropRng, _dropPalette, _dropSame);
+            var p = _dropNext ?? DropMake();
             if (!DropBlocks.PlaceCentered(s.Board, p)) return false;
             // Bekleyen blok pencereden şişerek çıkar; yerine yenisi üretilmeye başlar.
             _hud.DropNextEmerge();
-            _dropNext = DropBlocks.Make(_dropRng, _dropPalette, _dropSame);
+            _dropNext = DropMake();
             _nextBuilt = 0;
             _nextBuildT = 0f;
-            if (_dropNext != null) _hud.SetDropNext(_dropNext.Cells, _dropNext.Colors, 0);
+            if (_dropNext != null) _hud.SetDropNext(_dropNext.Cells, _dropNext.Colors, 0, _dropNext.MysteryMask);
             float v = 1f / DropInterval;
             for (int k = 0; k < DropBlocks.Layers; k++)
                 for (int i = 0; i < p.Count; i++)
-                    _loose.Add(new Loose { X = p.Column + p.Dx(i), Y = p.Dy(i), K = k, L = k, V = v, C = p.Colors[k][i], Piece = true });
+                    _loose.Add(new Loose { X = p.Column + p.Dx(i), Y = p.Dy(i), K = k, L = k, V = v, C = p.Colors[k][i], Piece = true, Mystery = p.IsMystery(i) });
             _pieceLeft = p.Count * DropBlocks.Layers;
             _dropCount++;
             _dropFast = false;
@@ -377,7 +383,7 @@ namespace KatKat.Game
             var s = _session.State;
             if (o.Y < 0) { _loose.Remove(o); return; } // sütun dolu: tahtanın üstünde kalan taş atılır
             var ls = s.Board[o.X, o.Y].Layers;
-            if (ls.Count < DropBlocks.Layers) ls.Add(o.C);
+            if (ls.Count < DropBlocks.Layers) { ls.Add(o.C); s.Board[o.X, o.Y].Mystery = o.Mystery; }
             _loose.Remove(o);
             _dropDirty = true;
             DropSnowLanded(o.X, o.Y);
@@ -406,7 +412,8 @@ namespace KatKat.Game
                     int from = DropBlocks.Occupied(b, x, y + 1, 0) ? (DropBlocks.Occupied(b, x, y + 1, 1) ? ls.Count : 1) : 0;
                     if (from >= ls.Count) continue;
                     for (int k = from; k < ls.Count; k++)
-                        _loose.Add(new Loose { X = x, Y = y, K = k, L = k, V = 0f, C = ls[k] });
+                        _loose.Add(new Loose { X = x, Y = y, K = k, L = k, V = 0f, C = ls[k], Mystery = b[x, y].Mystery });
+                    b[x, y].Mystery = false;
                     ls.RemoveRange(from, ls.Count - from);
                     br?.QuietCell(x, y);
                     any = true;
@@ -454,6 +461,8 @@ namespace KatKat.Game
                 _dropQueued = false;
                 if (Time.unscaledTime - _dropQueuedAt < 1.5f) DropTapAt(_dropQueuedScreen);
             }
+            if (DropSwapMode) { _dropHeld = false; return DropSwapInput(); }
+            _swHeld = false;
             if (!_dropHeld)
             {
                 if (!TryGetPress(out var sp)) return true;
@@ -636,8 +645,9 @@ namespace KatKat.Game
             _dropView.Clear();
             if (Drop3DActive && _session != null)
                 foreach (var o in _loose)
-                    _dropView.Add(new BoardRenderer3D.FallingStone { Row = o.RowF, Column = o.X, Layer = o.L, Scale = o.Scale, Color = o.C });
+                    _dropView.Add(new BoardRenderer3D.FallingStone { Row = o.RowF, Column = o.X, Layer = o.L, Scale = o.Scale, Color = o.C, Mystery = o.Mystery });
             r.SetFalling(_dropView);
+            if (Drop3DActive && _session != null) r.SyncMystery(_session.State.Board);
         }
 
         private void DropWin()
@@ -671,7 +681,7 @@ namespace KatKat.Game
             {
                 new HudView.PanelButton(Loc.T("btn.retry"), UiIcon.Restart, true, Restart),
             };
-            _hud.ShowPanel(Loc.T("lose.drop.title"), Loc.T(_water != null ? (_water.Kind == DropFlowKind.Sand ? "lose.drop.sand" : _water.Kind == DropFlowKind.Gravel ? "lose.drop.gravel" : _water.Kind == DropFlowKind.Lava ? "lose.drop.lava" : "lose.drop.water") : DropIceLeft > 0 && DropGoalsDone ? "lose.drop.ice" : "lose.drop.body"), buttons.ToArray());
+            _hud.ShowPanel(Loc.T("lose.drop.title"), Loc.T(_water != null ? (_water.Kind == DropFlowKind.Sand ? "lose.drop.sand" : _water.Kind == DropFlowKind.Gravel ? "lose.drop.gravel" : _water.Kind == DropFlowKind.Lava ? "lose.drop.lava" : _water.Kind == DropFlowKind.Snow ? "lose.drop.snow" : "lose.drop.water") : DropIceLeft > 0 && DropGoalsDone ? "lose.drop.ice" : "lose.drop.body"), buttons.ToArray());
         }
 
         /// <summary>Testler: n iniş aralığı kadar fiziği oyun akışı koşulları olmadan ilerletir (kayıp/kazançta durur).</summary>

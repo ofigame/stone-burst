@@ -82,11 +82,12 @@ namespace KatKat.Board3D
             _waterMr.sharedMaterial.SetFloat("_Cell", cx * Mathf.Abs(GridRoot.lossyScale.x));
             // 2026-12-05 kum: aynı ağ, gölgelendiricide taneli opak kum (dalga, baloncuk, ışık hüzmesi yok).
             bool sand = w.Kind != DropFlowKind.Water; // dalış köpüğü yalnız suda
-            _waterMr.sharedMaterial.SetFloat("_Kind", w.Kind == DropFlowKind.Sand ? 1f : w.Kind == DropFlowKind.Gravel ? 2f : w.Kind == DropFlowKind.Lava ? 3f : 0f);
+            _waterMr.sharedMaterial.SetFloat("_Kind", w.Kind == DropFlowKind.Sand ? 1f : w.Kind == DropFlowKind.Gravel ? 2f : w.Kind == DropFlowKind.Lava ? 3f : w.Kind == DropFlowKind.Snow ? 4f : 0f);
             _wv.Clear(); _wuv.Clear(); _wc.Clear(); _wt.Clear();
 
             // Gövde: ince ağ suyu dokuya yazılır, tahta boyunca tek yüzey çizilir; gölgelendirici dokuyu yumuşak süzer (hücre sınırı
             // yok, yüzey kıvrılarak eğimlenir).
+            MarkAir(w);
             FillWaterTex(w);
             float gx = _cols * cx * 0.5f, gz = _rows * cz * 0.5f;
             {
@@ -115,6 +116,10 @@ namespace KatKat.Board3D
                 pxMin = Mathf.Min(pxMin, x); pxMax = Mathf.Max(pxMax, x);
             }
             float fallA = Mathf.Clamp01(sum);
+            // Akıntının ucu yukarıdan iner (DropWater.PourHead): yere değene dek akıntı havada biter, altı boş kalır.
+            float headZ = _rows * cz * 0.5f - w.PourHead * cz / DropWater.R;
+            bool falling = w.PourLand >= 0 && w.PourHead < w.PourLand;
+            if (z1 != float.MinValue && headZ > z1) z1 = headZ;
             if (fallA > 0.01f)
             {
                 // 2026-12-05 (kullanıcı: "su akışı sadece musluktan olacak"): akıntı hep musluğun tam altından (tahta ortası) iner,
@@ -142,19 +147,21 @@ namespace KatKat.Board3D
                     xc = Mathf.Clamp(0f, colL + wd * 0.5f, colR - wd * 0.5f);
                     xl = xc - wd * 0.5f; xr = xc + wd * 0.5f;
                 }
-                if (zTop - z1 > 0.02f && w.Kind != DropFlowKind.Gravel)
+                if (zTop - z1 > 0.02f && w.Kind != DropFlowKind.Gravel && w.Kind != DropFlowKind.Snow)
                 {
                     // 2026-12-05 (kullanıcı: "musluk yuvarlağının içinden gür şekilde akmalı"): akıntı vananın ağzından gür ve tam opak çıkar;
                     // ışık hüzmesi gibi açılmadan, dik ve aynı kalınlıkta iner (kullanıcı: "direkt doğru olarak aşağı inmeli").
-                    Stream(xl, xr, xl, xr, zTop, z1 - 0.06f * cz, y0 + 0.012f, cz, fallA, fallA * 0.92f);
+                    Stream(xl, xr, xl, xr, zTop, z1 - (falling ? 0f : 0.06f * cz), y0 + 0.012f, cz, fallA, falling ? fallA * 0.5f : fallA * 0.92f);
                 }
                 // Dalış (kullanıcı: "suyun değdiği yerde yuvarlak halka oluşturuyor … hata gibi duruyor. Akan su temas ettiği birikmiş
                 // suyun içine hücum edip o alanı tazyikli yapacak"): halka yok; akıntı birikmiş suya dalar, altında aşağı itilen ve
                 // genişleyerek sönen köpüklü, kaynayan bir sütun; yüzeyde düzensiz çalkantı (shader mod 2). Sütun altta taş ya da dipte biter.
                 float depth = Mathf.Min(1.6f * cz, PlungeDepth(w, zx, cz));
-                if (!sand && depth > 0.05f * cz) Foam(xc, Mathf.Max(colL, xc - 0.58f * cx), Mathf.Min(colR, xc + 0.58f * cx), 0.58f * cx, z1 + 0.1f * cz, depth + 0.1f * cz, y0 + 0.014f, fallA);
+                if (!sand && !falling && depth > 0.05f * cz) Foam(xc, Mathf.Max(colL, xc - 0.58f * cx), Mathf.Min(colR, xc + 0.58f * cx), 0.58f * cx, z1 + 0.1f * cz, depth + 0.1f * cz, y0 + 0.014f, fallA);
             }
+            Airborne(w, cx, cz, y0);
             if (w.Kind == DropFlowKind.Gravel) Pebbles(w, dt, fallA, cx, cz, gridHalf, y0);
+            else if (w.Kind == DropFlowKind.Snow) { _pebs.Clear(); SnowCaps(cx, cz, y0, gridHalf); SnowFlights(cx, cz, gridHalf); }
             else _pebs.Clear();
             // Tahliye: sütunun dibinden aşağı akan su.
             for (int x = 0; x < _cols; x++)
@@ -234,6 +241,71 @@ namespace KatKat.Board3D
             }
         }
 
+        // 2026-12-05 kar (kullanıcı: "altta beyaz boyadığım gibi yağacak kar"): tahtanın dibinden yükselen kar örtüsü, taşların önünde
+        // sütun sütun; yüzey komşu sütunlara yumuşak eğimle bağlanır. Altta buza dönmüş kısım (buz çizgisi), üstünde taze kar.
+        /// <summary>Sütun başına kar yüksekliği, buz yüksekliği (hücre) ve sıradaki katmanın donmaya yakınlığı (0–1); oyun doldurur.</summary>
+        public float[] SnowH, SnowIce, SnowWarm;
+        /// <summary>Havadaki kar taneleri: x sütun, y kimlik (0–1), z ilerleme (0 ağız … 1 kar yüzeyine kondu), w 1 gerçek tane.</summary>
+        public readonly List<Vector4> SnowFlightList = new List<Vector4>();
+
+        private void SnowCaps(float cx, float cz, float y0, float gridHalf)
+        {
+            if (SnowH == null || SnowH.Length != _cols) return;
+            float zb = -gridHalf, y = DropBlocks.Layers * S.LayerStep + 0.02f;
+            const float over = 0.35f; // yüzey dalgası ve köpük payı (hücre)
+            float Edge(float[] a, int c, int d) => c + d < 0 || c + d >= _cols ? a[c] : 0.5f * (a[c] + a[c + d]);
+            for (int c = 0; c < _cols; c++)
+            {
+                float hc = SnowH[c];
+                if (hc <= 0.01f && Edge(SnowH, c, -1) <= 0.01f && Edge(SnowH, c, 1) <= 0.01f) continue;
+                var p = CellLocal(0, c);
+                float xl = p.x - 0.5f * cx, xr = p.x + 0.5f * cx;
+                if (c == 0) xl += 0.5f * S.CellGap;
+                if (c == _cols - 1) xr -= 0.5f * S.CellGap;
+                // İki yarım: sol kenar → orta → sağ kenar (kenarda komşu ortalaması).
+                for (int half = 0; half < 2; half++)
+                {
+                    float x0 = half == 0 ? xl : p.x, x1 = half == 0 ? p.x : xr;
+                    float h0 = half == 0 ? Edge(SnowH, c, -1) : hc, h1 = half == 0 ? hc : Edge(SnowH, c, 1);
+                    float i0 = half == 0 ? Edge(SnowIce, c, -1) : SnowIce[c], i1 = half == 0 ? SnowIce[c] : Edge(SnowIce, c, 1);
+                    float w0 = half == 0 ? Edge(SnowWarm, c, -1) : SnowWarm[c], w1 = half == 0 ? SnowWarm[c] : Edge(SnowWarm, c, 1);
+                    int b = _wv.Count;
+                    // uv.y: yüzeye göre hücre (+ yukarı); uv.w: buz çizgisine göre hücre. Renk r: ısınma, g: yerel kar yüksekliği.
+                    _wv.Add(new Vector3(x0, y, zb)); _wuv.Add(new Vector4(0f, -h0, 7f, -i0)); _wc.Add(new Color(w0, h0, 0f, 1f));
+                    _wv.Add(new Vector3(x1, y, zb)); _wuv.Add(new Vector4(0f, -h1, 7f, -i1)); _wc.Add(new Color(w1, h1, 0f, 1f));
+                    _wv.Add(new Vector3(x0, y, zb + (h0 + over) * cz)); _wuv.Add(new Vector4(0f, over, 7f, h0 + over - i0)); _wc.Add(new Color(w0, h0, 0f, 1f));
+                    _wv.Add(new Vector3(x1, y, zb + (h1 + over) * cz)); _wuv.Add(new Vector4(0f, over, 7f, h1 + over - i1)); _wc.Add(new Color(w1, h1, 0f, 1f));
+                    _wt.Add(b); _wt.Add(b + 2); _wt.Add(b + 3);
+                    _wt.Add(b); _wt.Add(b + 3); _wt.Add(b + 1);
+                }
+            }
+        }
+
+        // 2026-12-05 kar (kullanıcı: "suyun aktığı ağız kar püskürtecek"): taneler vana ağzından yelpaze gibi açılır (yana savrulur,
+        // salınarak iner) ve sütununun kar yüzeyine konup söner.
+        private void SnowFlights(float cx, float cz, float gridHalf)
+        {
+            float zTop = gridHalf + WellPad * 0.5f;
+            float y = DropBlocks.Layers * S.LayerStep + 0.03f;
+            foreach (var f in SnowFlightList)
+            {
+                int c = Mathf.Clamp((int)f.x, 0, _cols - 1);
+                float id = f.y, pr = Mathf.Clamp01(f.z);
+                var to = CellLocal(0, c);
+                to.x += (Mathf.Repeat(id * 7.31f, 1f) - 0.5f) * 0.9f * cx;
+                float hs = SnowH != null && SnowH.Length == _cols ? SnowH[c] : 0f;
+                to.z = -gridHalf + hs * cz + 0.06f * cz;
+                float px = Mathf.Min(1f, pr * 1.8f);
+                float ex = 1f - (1f - px) * (1f - px);
+                float ez = Mathf.Pow(pr, 1.3f);
+                float x = Mathf.Lerp(0f, to.x, ex) + Mathf.Sin(pr * 9f + id * 30f) * 0.14f * cx * (1f - pr);
+                float z = Mathf.Lerp(zTop, to.z, ez);
+                float sz = Mathf.Lerp(0.14f, 0.3f, id) * cx * Mathf.Lerp(0.7f, 1f, Mathf.Min(1f, pr * 4f));
+                float a = Mathf.Min(1f, pr * 8f) * (1f - Mathf.Clamp01((pr - 0.9f) / 0.1f) * 0.85f);
+                Quad(x, z, sz * 0.5f, sz * 0.5f, y, 5f, id, a);
+            }
+        }
+
         /// <summary>Dökülen akıntının bittiği yer: sütun ortasındaki ince sütunda ilk su yüzeyi, yoksa ilk kapalı parçanın üstü ya da
         /// tahtanın dibi.</summary>
         private float PourEnd(DropWater w, int x, float cz, float gridHalf)
@@ -266,6 +338,91 @@ namespace KatKat.Board3D
             return n * cz / R;
         }
 
+        /// <summary>Havadaki parça: açık, dolu değil altı açık ve dolmamış (düşüyor). Alan dokusunda çizilmez (kesik çizgi görünüyordu).</summary>
+        private static bool InAir(DropWater w, int i)
+        {
+            int b = i + w.FW;
+            if (b >= w.Fine.Length || w.Fine[i] <= 1e-3f) return false;
+            int R = DropWater.R, cols = w.W;
+            int fx = i % w.FW, fy = i / w.FW;
+            return w.Open[(fy / R) * cols + fx / R] && w.Open[((fy + 1) / R) * cols + fx / R] && w.Fine[b] < 0.98f;
+        }
+
+        // 2026-12-05 (kullanıcı: "yukarıdan gelmiyor da direkt alanlar boyanıyor gibi … tepeden aşağıya dağılması sorunlu"): havada
+        // düşen malzeme alan dokusunda değil, ince sütun başına kesintisiz akıntı şeridi olarak çizilir (yamaçtan dökülen kum ince bir
+        // akıntıyla iner, patlayan taşın üstündeki yığın bütün halde düşer); çakılda tek tek taneler.
+        private bool[] _air = new bool[0];
+
+        /// <summary>Havada çizilecek parçalar: en az <see cref="MinAirRun"/> parça uzunluğunda düşen dizi (kısa düşüşler alan dokusunda
+        /// kalır; yayılan suyun kenarında tarak dişi görünmesin). Çakılda her düşen tane.</summary>
+        private void MarkAir(DropWater w)
+        {
+            if (_air.Length != w.Fine.Length) _air = new bool[w.Fine.Length];
+            System.Array.Clear(_air, 0, _air.Length);
+            int min = w.Kind == DropFlowKind.Gravel || w.Kind == DropFlowKind.Snow ? 1 : MinAirRun;
+            for (int fx = 0; fx < w.FW; fx++)
+            {
+                int fy = 0;
+                while (fy < w.FH)
+                {
+                    if (!InAir(w, fy * w.FW + fx)) { fy++; continue; }
+                    int a = fy;
+                    while (fy < w.FH && InAir(w, fy * w.FW + fx)) fy++;
+                    if (fy - a < min) continue;
+                    for (int k = a; k < fy; k++) _air[k * w.FW + fx] = true;
+                }
+            }
+        }
+
+        private const int MinAirRun = 3;
+
+        private void Airborne(DropWater w, float cx, float cz, float y0)
+        {
+            int R = DropWater.R;
+            float step = cz / R, sx = cx / R;
+            float top = _rows * cz * 0.5f, left = -_cols * cx * 0.5f;
+            for (int fx = 0; fx < w.FW; fx++)
+            {
+                int fy = 0;
+                while (fy < w.FH)
+                {
+                    if (!_air[fy * w.FW + fx]) { fy++; continue; }
+                    int a = fy; float sum = 0f;
+                    while (fy < w.FH && _air[fy * w.FW + fx]) { sum += w.Fine[fy * w.FW + fx]; fy++; }
+                    float avg = sum / (fy - a);
+                    float xc = left + (fx + 0.5f) * sx;
+                    if (w.Kind == DropFlowKind.Gravel || w.Kind == DropFlowKind.Snow)
+                    {
+                        bool snowy = w.Kind == DropFlowKind.Snow;
+                        for (int k = a; k < fy; k++)
+                        {
+                            float v = w.Fine[k * w.FW + fx];
+                            if (v < 0.25f) continue;
+                            float id = Mathf.Repeat(fx * 0.618f + k * 0.37f, 1f);
+                            float sz = sx * Mathf.Lerp(0.9f, 1.25f, id) * Mathf.Sqrt(v) * (snowy ? 1.4f : 1f);
+                            Quad(xc, top - (k + 0.5f) * step, sz * 0.5f, sz * 0.45f, y0 + 0.016f, 5f, id, 1f);
+                        }
+                        continue;
+                    }
+                    // Yan yana düşen ince sütunların şeritleri kaynaşır (boşluksuz perde); azken ince bir sızıntı.
+                    float wd = sx * Mathf.Lerp(0.7f, 1.5f, Mathf.Clamp01(avg * 1.6f));
+                    Stream(xc - wd * 0.5f, xc + wd * 0.5f, xc - wd * 0.5f, xc + wd * 0.5f, top - a * step + 0.2f * step, top - fy * step - 0.6f * step, y0 + 0.011f, cz, 1f, 1f);
+                }
+            }
+        }
+
+        private void Quad(float x, float z, float hx, float hz, float y, float mode, float id, float a)
+        {
+            int b = _wv.Count;
+            var c = new Color(1f, 1f, 1f, a);
+            _wv.Add(new Vector3(x - hx, y, z - hz)); _wuv.Add(new Vector4(0f, 0f, mode, id)); _wc.Add(c);
+            _wv.Add(new Vector3(x + hx, y, z - hz)); _wuv.Add(new Vector4(1f, 0f, mode, id)); _wc.Add(c);
+            _wv.Add(new Vector3(x - hx, y, z + hz)); _wuv.Add(new Vector4(0f, 1f, mode, id)); _wc.Add(c);
+            _wv.Add(new Vector3(x + hx, y, z + hz)); _wuv.Add(new Vector4(1f, 1f, mode, id)); _wc.Add(c);
+            _wt.Add(b); _wt.Add(b + 2); _wt.Add(b + 3);
+            _wt.Add(b); _wt.Add(b + 3); _wt.Add(b + 1);
+        }
+
         private Texture2D _waterTex;
         private Color32[] _waterPx;
 
@@ -288,7 +445,7 @@ namespace KatKat.Board3D
                 for (int fx = 0; fx < w.FW; fx++)
                 {
                     bool op = w.Open[(fy / R) * _cols + fx / R];
-                    float v = w.Fine[fy * w.FW + fx];
+                    float v = _air[fy * w.FW + fx] ? 0f : w.Fine[fy * w.FW + fx];
                     if (!op)
                         for (int dy = -1; dy <= 1; dy++)
                             for (int dx = -1; dx <= 1; dx++)

@@ -175,21 +175,21 @@ namespace KatKat.Tests
         }
 
         /// <summary>
-        /// 2026-12-04 blok indirme iki aşama (kullanıcı: "Bloklar tamamen inene kadar patlatma olmayacak ... bir sıra en üste varırsa
-        /// diğer boşluklar rasgele dolacak hızlıca. Ardından hamle sayısı sınırlı olacak"): dizmede dokunuş patlatmaz ve hamle
-        /// harcamaz; tepeye varınca tahta tamamen dolar; patlatmada her dokunuş bir hamle, yüzde artar.
+        /// 2026-12-04 blok indirme iki aşama; 2026-12-05 kaydırma oyunu (kullanıcı: "blokları yine indirecek oyuncu. Ve tüm taşlar tahtaya
+        /// indiğinde grup olan taşlar patlayacak. Kalanlar ise kaydırma ile oynanmaya devam edilecek"; "inen bloklarda taşlardan biri
+        /// sürpriz bağımsız bir taş olacak"; "vananın açılması otomatik grupların patlaması sonrasında açılacak"): dizmede dokunuş patlatmaz
+        /// ve hamle harcamaz; tahta dolunca gruplar kendiliğinden patlar, sürpriz taşlar grup kurmayan renge bürünür, vana sonra açılır;
+        /// geçerli kaydırma bir hamle harcar ve taş patlatır.
         /// </summary>
         [UnityTest]
-        public IEnumerator Drop_TwoPhases_FillThenPopWithMoves()
+        public IEnumerator Drop_TwoPhases_FillThenAutoPopThenSwap()
         {
             Vr1Proto.Override = true;
             GameController.DropSeedOverride = 7;
-            _gc.StartV1(0);
+            _gc.StartV1(1);
             yield return null;
             _gc.Hud.HideRuleCard(false);
             var s = _gc.Session.State;
-            int limit = _gc.CurrentLevel.MoveLimit;
-            Assert.AreEqual(limit, s.MovesLeft);
             _gc.DropStepsForTest(4);
             var b = s.Board;
             var g0 = KatKat.Core.GroupFinder.AllComponents(b).Find(c => c.Count >= 3);
@@ -198,70 +198,69 @@ namespace KatKat.Tests
                 _gc.OnCellPressed(b.X(g0[0]), b.Y(g0[0]));
                 Assert.AreEqual(GameController.Phase.Idle, _gc.CurrentPhase, "dizmede patlatma yok");
             }
+            int moves = s.MovesLeft;
             for (int i = 0; i < 400 && !s.DropFilled && s.Status == KatKat.Core.GameStatus.Idle; i++) _gc.DropStepsForTest(4);
             Assert.IsTrue(s.DropFilled, "tepeye varınca dizme biter");
-            Assert.AreEqual(limit, s.MovesLeft, "dizme hamle harcamaz");
-            _gc.DropSettleForTest();
-            for (int i = 0; i < 20 && s.DropTotal <= 0 && s.Status == KatKat.Core.GameStatus.Idle; i++) _gc.DropStepsForTest(2);
-            Assert.Greater(s.DropTotal, 0, "patlatma aşaması başladı");
-            for (int y = 0; y < b.Height; y++)
-                for (int x = 0; x < b.Width; x++)
-                    Assert.AreEqual(1, b[x, y].Layers.Count, $"boşluklar doldu ({x},{y})");
-            var g = KatKat.Core.GroupFinder.AllComponents(b).Find(c => c.Count >= 3);
-            Assert.IsNotNull(g, "dolu tahtada grup var");
-            _gc.OnCellPressed(b.X(g[0]), b.Y(g[0]));
-            Assert.AreEqual(limit - 1, s.MovesLeft, "patlatma bir hamle");
+            Assert.AreEqual(moves, s.MovesLeft, "dizme hamle harcamaz");
+            int mystery = 0;
+            for (int i = 0; i < b.Count; i++) if (b[i].Mystery && b[i].Layers.Count > 0) mystery++;
+            Assert.Greater(mystery, 0, "inen bloklarda sürpriz taş var");
+            Assert.IsFalse(_gc.DropWaterState.Started, "vana kendiliğinden patlamalardan önce açılmaz");
             float t0 = Time.realtimeSinceStartup;
-            while (_gc.CurrentPhase != GameController.Phase.Idle && Time.realtimeSinceStartup - t0 < 8f) yield return null;
-            _gc.DropSettleForTest();
-            Assert.Greater(_gc.Hud.DropProgressShown, 0f, "temizlenen yüzde artar");
-            Assert.IsFalse(KatKat.Core.DropBlocks.Settle(b.Clone()), "patlamadan sonra havada taş yok");
+            while (!_gc.DropSettled && s.Status == KatKat.Core.GameStatus.Idle && Time.realtimeSinceStartup - t0 < 60f) yield return null;
+            Assert.IsTrue(_gc.DropSettled, "kendiliğinden patlamalar biter");
+            Assert.AreEqual(moves, s.MovesLeft, "kendiliğinden patlama hamle harcamaz");
+            for (int i = 0; i < b.Count; i++) Assert.IsFalse(b[i].Mystery && b[i].Layers.Count > 0, "sürpriz taşlar büründü");
+            yield return null;
+            yield return null;
+            Assert.IsTrue(_gc.DropWaterState.Started, "vana açıldı");
+            // Kendiliğinden patlamalar dinince geçerli bir kaydırma bul ve yap.
+            t0 = Time.realtimeSinceStartup;
+            while ((_gc.CurrentPhase != GameController.Phase.Idle || _gc.DropLooseCount > 0 || KatKat.Core.GroupFinder.HasValidGroup(b)) && Time.realtimeSinceStartup - t0 < 20f) yield return null;
+            int sx = -1, sy = -1;
+            for (int y = b.Height - 1; y >= 0 && sx < 0; y--)
+                for (int x = 0; x + 1 < b.Width && sx < 0; x++)
+                    if (KatKat.Core.RulesEngine.ValidateSwapFast(b, x, y, x + 1, y)) { sx = x; sy = y; }
+            if (sx >= 0)
+            {
+                int stones = KatKat.Core.DropBlocks.Stones(b);
+                int m0 = s.MovesLeft;
+                _gc.DropSwapTry(sx, sy, 0);
+                Assert.AreEqual(m0 - 1, s.MovesLeft, "kaydırma bir hamle");
+                Assert.Less(KatKat.Core.DropBlocks.Stones(b), stones, "kaydırmayla grup patlar");
+            }
             GameController.DropSeedOverride = null;
         }
-
         /// <summary>
-        /// 2026-12-05 blok indirme buz makinesi (kullanıcı: "blokları dizme işi yarıya geldiğinde alttan 3 satırı buz makinası çıkacak ve
-        /// donduracak ... buzlara tıklanmayacak"): 1. bölümde dizme yarıyı geçince alt 3 satırın taşları donar; buzlu taşa dokunuş hamle
-        /// harcamaz; buz kalırken bölüm kazanılmaz.
+        /// 2026-12-05 kar bölümü (kullanıcı: "Su bölümündeki mekanizma olacak. ve suyun aktığı ağız kar püskürtecek"; "altta beyaz boyadığım
+        /// gibi yağacak kar"): 1. bölümde vana açılınca kar alttan birikir; sürpriz taşlar büründükten sonra başlar.
         /// </summary>
         [UnityTest]
-        public IEnumerator Drop_IceFreezesBottomRows_AndBlocksTaps()
+        public IEnumerator Drop_SnowRisesFromBottom()
         {
             Vr1Proto.Override = true;
-            GameController.DropSeedOverride = 7;
+            GameController.DropSeedOverride = 3;
             _gc.StartV1(0);
             yield return null;
             _gc.Hud.HideRuleCard(false);
             var s = _gc.Session.State;
             var b = s.Board;
-            for (int i = 0; i < 400 && !_gc.DropIceFrozen && !s.DropFilled && s.Status == KatKat.Core.GameStatus.Idle; i++) _gc.DropStepsForTest(4);
-            Assert.IsTrue(_gc.DropIceFrozen, "dizme yarıyı geçince buz makinesi çalışır");
-            Assert.IsFalse(s.DropFilled, "buz dizme bitmeden gelir");
-            // 2026-12-05: kar köşe makinelerinden süzülerek düşer; yağış bitene dek akış sürer.
-            Assert.IsTrue(_gc.DropSnowBusy, "kar yağışı başladı");
-            for (int i = 0; i < 200 && _gc.DropSnowBusy && !s.DropFilled; i++) _gc.DropStepsForTest(1);
-            for (int y = 0; y < b.Height; y++)
-                for (int x = 0; x < b.Width; x++)
-                {
-                    var c = b[x, y];
-                    bool bottom = GameController.DropIceMask(_gc.DropIceShapeNow, x, b.Height - 1 - y, b.Width, 3, _gc.DropIceSeedNow);
-                    if (!bottom) Assert.AreEqual(0, c.IceHitsRemaining, $"yalnız buz biçimindeki hücreler ({x},{y})");
-                    else if (c.Layers.Count > 0) Assert.Greater(c.IceHitsRemaining, 0, $"alt satır taşı donar ({x},{y})");
-                    else if (!s.DropFilled) Assert.IsTrue(_gc.DropSnowPendingAt(x, y), $"boş alt hücrede kar taşını bekler ({x},{y})");
-                }
+            Assert.AreEqual(KatKat.Core.DropFlowKind.Snow, _gc.DropWaterState.Kind);
             for (int i = 0; i < 400 && !s.DropFilled && s.Status == KatKat.Core.GameStatus.Idle; i++) _gc.DropStepsForTest(4);
-            _gc.DropSettleForTest();
-            for (int i = 0; i < 20 && s.DropTotal <= 0 && s.Status == KatKat.Core.GameStatus.Idle; i++) _gc.DropStepsForTest(2);
-            Assert.Greater(_gc.DropIceLeft, 0);
-            int iced = -1;
-            for (int i = 0; i < b.Count && iced < 0; i++) if (b[i].IceHitsRemaining > 0) iced = i;
-            int moves = s.MovesLeft;
-            _gc.OnCellPressed(b.X(iced), b.Y(iced));
-            Assert.AreEqual(moves, s.MovesLeft, "buzlu taşa dokunuş hamle harcamaz");
-            Assert.Greater(b[iced].Layers.Count, 0, "buzlu taş patlamaz");
+            float t0 = Time.realtimeSinceStartup;
+            while (!_gc.DropSettled && s.Status == KatKat.Core.GameStatus.Idle && Time.realtimeSinceStartup - t0 < 60f) yield return null;
+            if (s.Status != KatKat.Core.GameStatus.Idle) { GameController.DropSeedOverride = null; yield break; } // görevler kendiliğinden bitti
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 4f && s.Status == KatKat.Core.GameStatus.Idle) yield return null;
+            if (s.Status != KatKat.Core.GameStatus.Idle) { GameController.DropSeedOverride = null; yield break; }
+            float snow = 0f;
+            for (int x = 0; x < b.Width; x++) snow += _gc.DropSnowAt(x, b.Height - 1);
+            Assert.Greater(snow, 0.05f, "kar alttan birikir");
+            float top = 0f;
+            for (int x = 0; x < b.Width; x++) top += _gc.DropSnowAt(x, 0);
+            Assert.AreEqual(0f, top, 1e-3f, "kar tepeden başlamaz");
             GameController.DropSeedOverride = null;
         }
-
         /// <summary>2026-12-04 blok indirme: tahtadaki her taşa dokunuş arayüze takılmadan doğru hücreye ulaşır.</summary>
         [UnityTest]
         public IEnumerator Drop_EveryStoneTapReachesItsCell()

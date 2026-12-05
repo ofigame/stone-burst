@@ -157,20 +157,42 @@ namespace KatKat.Tests
 
         /// <summary>2026-12-05 (kullanıcı: "testteki 1. 5. ve 10. bölümü buzlu yap"): yalnız bu üç bölümde buz; kalınlık artar.</summary>
         [Test]
-        public void DropIce_Levels1_5_10()
+        public void DropSnow_Levels1_5_10()
         {
+            // 2026-12-05 kar bölümü (kullanıcı: "karbölümünü şöyle yapalım. Su bölümündeki mekanizma olacak"): 1/5/10 kar akışı, buz
+            // satırı yok; donma süresi 10/8/7 sn, görevler korunur.
             for (int i = 1; i <= KatKat.Game.GameController.DropCount; i++)
             {
                 string id = $"drop_{i:00}";
                 string path = System.IO.Path.Combine(UnityEngine.Application.dataPath, "KatKat/Resources/Test3D", id + ".json");
                 var d = KatKat.Levels.LevelParser.Parse(System.IO.File.ReadAllText(path), id);
                 bool want = i == 1 || i == 5 || i == 10;
-                Assert.AreEqual(want, d.DropIce != null, id);
+                Assert.IsNull(d.DropIce, id + " buz satırı yok");
+                Assert.AreEqual(want, d.DropFlow == "snow", id);
                 if (!want) continue;
-                Assert.AreEqual(3, d.DropIce.Length, id + " alttan 3 satır");
-                foreach (int h in d.DropIce) Assert.That(h, Is.InRange(1, 3), id);
-                Assert.AreEqual(i == 1 ? "stairs" : i == 5 ? "pyramid" : "scatter", d.DropIceShape, id);
+                Assert.AreEqual(i == 1 ? 10 : i == 5 ? 8 : 7, d.DropSnowFreeze, id + " donma süresi");
+                Assert.Greater(d.Goals.Count, 0, id + " görevler");
             }
+        }
+
+        /// <summary>2026-12-05 kaydırma: hızlı takas denetimi kopyalı denetimle aynı; sürpriz taş seçilemez ve gruba girmez.</summary>
+        [Test]
+        public void DropSwap_FastValidateAndMystery()
+        {
+            var b = new BoardState(3, 2);
+            LayerColor A = LayerColor.Coral, B = LayerColor.Purple;
+            LayerColor[,] g = { { A, B, A }, { B, A, B } };
+            for (int y = 0; y < 2; y++)
+                for (int x = 0; x < 3; x++) { b[x, y].Active = true; b[x, y].Layers.Add(g[y, x]); }
+            // (1,0) B ile (1,1) A yer değişince üst satır A A A olur.
+            Assert.IsTrue(RulesEngine.ValidateSwapFast(b, 1, 0, 1, 1));
+            Assert.AreEqual(RejectReason.None, RulesEngine.ValidateSwap(b, Command.Swap(1, 0, 1), out _));
+            Assert.AreEqual(B, b[1, 0].Top, "hızlı denetim tahtayı geri alır");
+            Assert.IsFalse(RulesEngine.ValidateSwapFast(b, 0, 0, 0, 1), "grup kurmayan takas");
+            b[1, 1].Mystery = true;
+            Assert.IsFalse(b[1, 1].IsSelectable, "sürpriz taş seçilemez");
+            Assert.IsFalse(RulesEngine.ValidateSwapFast(b, 1, 0, 1, 1), "sürpriz taşla takas yok");
+            Assert.IsTrue(b[1, 1].Clone().Mystery);
         }
 
         /// <summary>2026-12-05 buz biçimleri: merdiven, piramit, dağınık (8 kolon, 3 satır).</summary>
@@ -262,11 +284,11 @@ namespace KatKat.Tests
                 string path = System.IO.Path.Combine(UnityEngine.Application.dataPath, "KatKat/Resources/Test3D", id + ".json");
                 var d = KatKat.Levels.LevelParser.Parse(System.IO.File.ReadAllText(path), id);
                 // 2026-12-05 akış türleri: 2/6/9 su, 3 kum, 4 çakıl, 7/8 lav; görev yalnız akış.
-                string kind = i == 3 ? "sand" : i == 4 ? "gravel" : i == 7 || i == 8 ? "lava" : i == 2 || i == 6 || i == 9 ? "" : null;
+                string kind = i == 3 ? "sand" : i == 4 ? "gravel" : i == 7 || i == 8 ? "lava" : i == 2 || i == 6 || i == 9 ? "" : "snow";
                 bool want = kind != null;
                 Assert.AreEqual(want, d.DropWater > 0, id);
                 if (!want) continue;
-                Assert.AreEqual(0, d.Goals.Count, id + " görev yalnız akış");
+                if (kind != "snow") Assert.AreEqual(0, d.Goals.Count, id + " görev yalnız akış");
                 Assert.AreEqual(kind, d.DropFlow ?? "", id + " akış türü");
             }
         }
