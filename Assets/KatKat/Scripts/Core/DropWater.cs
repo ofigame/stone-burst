@@ -150,7 +150,9 @@ namespace KatKat.Core
                         for (int sx = 0; sx < R; sx++) o[(y * R + sy) * FW + x * R + sx] = op;
                 }
 
-            // 1) Taş gelen parçanın suyu: aynı ince sütunda üstteki ilk açık parçalara itilir; sığmayan tanka döner.
+            // 1) Taş gelen parçanın suyu yerinden itilir. 2026-12-06 (kullanıcı: "taşlar patlatıldığında yeniden konumlama olduğunda
+            // … piksel piksel yukarı çıkıyorlar taşların arasına giriyorlar"): su taşların içinden uzağa atlamaz; önce aynı ince sırada
+            // bitişik açık parçalara (yandaki havuz), sonra en çok taşın boyu kadar (iki hücre) yukarıya; sığmayan tanka döner.
             for (int y = 0; y < FH; y++)
                 for (int x = 0; x < FW; x++)
                 {
@@ -158,7 +160,26 @@ namespace KatKat.Core
                     if (o[i] || f[i] <= 0f) continue;
                     float w = f[i];
                     f[i] = 0f;
-                    for (int u = y - 1; u >= 0 && w > 0f; u--)
+                    for (int d = 1; d <= 3 * R && w > 0f; d++)
+                    {
+                        bool any = false;
+                        for (int sgn = -1; sgn <= 1 && w > 0f; sgn += 2)
+                        {
+                            int nx = x + sgn * d;
+                            if (nx < 0 || nx >= FW) continue;
+                            // yalnız bitişik açık parça zinciri (arada başka hücrenin kapalı parçası varsa o yön kapanır)
+                            bool path = true;
+                            for (int e = 1; e <= d && path; e++) path = o[y * FW + x + sgn * e] || (x + sgn * e) / R == x / R; // kendi hücresinin parçaları geçilir
+                            if (!path) continue;
+                            any = true;
+                            int j = y * FW + nx;
+                            if (!o[j]) continue;
+                            float m = Math.Min(1f - f[j], w);
+                            f[j] += m; w -= m;
+                        }
+                        if (!any) break;
+                    }
+                    for (int u = y - 1; u >= 0 && u >= y - 2 * R && w > 0f; u--)
                     {
                         int j = u * FW + x;
                         if (!o[j]) continue;

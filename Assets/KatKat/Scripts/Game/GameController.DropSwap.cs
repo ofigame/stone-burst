@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using KatKat.Board3D;
 using KatKat.Core;
 using KatKat.UI;
+using KatKat.View;
 using UnityEngine;
 
 namespace KatKat.Game
@@ -66,7 +67,7 @@ namespace KatKat.Game
             var group = new List<int> { b.Index(x, y) };
             int moves = _session.State.MovesLeft;
             OnCellPressed(x, y);
-            if (_session.State.MovesLeft < moves) { DropAfterPop(group); DropRefillMark(); }
+            if (_session.State.MovesLeft < moves) { DropAfterPop(group); DropChainStart(); }
         }
 
         /// <summary>Kaydırma (0 sağ, 1 aşağı, 2 sol, 3 yukarı). Testler doğrudan çağırabilir.</summary>
@@ -87,35 +88,66 @@ namespace KatKat.Game
                 // önce sürüklendiği hücreye kayar, varınca patlar; geçersizde sallanır.
                 if (rend != null && st.DropLineMatch)
                 {
-                    if (RulesEngine.ValidateSpecialDrag(b, Command.Swap(x, y, dir)) != RejectReason.None)
+                    if (RulesEngine.ValidateSpecialDrag(b, Command.Swap(x, y, dir), true) != RejectReason.None)
                     {
                         _board.ShakeCells(new[] { new Coord(x, y) });
                         _sound.Play(Sfx.Invalid);
                         return;
                     }
-                    if (rend.MoveSpecial(b.Index(x, y), nx, ny, SpecialSlideTime, () =>
+                    int ia = b.Index(x, y), ib = b.Index(nx, ny);
+                    if (b[nx, ny].HasSpecial && b[nx, ny].Layers.Count == 0)
+                    {
+                        // 2026-12-06 (kullanıcı: "Oyuncu onları birbirine sürüklediğinde ikisi de yükselsin ve çarpışıp; … ve tahta altındaki
+                        // alana roket versinler eğer boşsa"): iki özel taş yükselip çarpışır, varınca birleşim ateşlenir, yuvaya roket.
+                        _sound.Play(Sfx.Peel, 0, 0.7f);
+                        Haptics.Light();
+                        if (rend.CollideSpecials(ia, ib, DropCollideTime, () =>
+                            {
+                                _specialMoving = false;
+                                if (_session == null || _session.State != st || !b[x, y].HasSpecial || !b[nx, ny].HasSpecial) return;
+                                int mv = st.MovesLeft;
+                                OnSwap(x, y, dir);
+                                if (st.MovesLeft < mv) { DropAfterPop(g); DropChainStart(); DropGrantTrayRocket(new Coord(nx, ny)); }
+                            }))
+                        {
+                            _specialMoving = true;
+                            return;
+                        }
+                    }
+                    else if (b[nx, ny].Layers.Count > 0 && b[x, y].Layers.Count == 0 && rend.HasSpecialView(ia))
+                    {
+                        // 2026-12-06 (kullanıcı: "Prizmayı sürüklediğimde sürüklediğim taş ile yer değiştirsin. Bunu mutlaka yapsın"): özel
+                        // taş ile taş aynı anda yer değiştirir (taş özel taşın eski hücresine kayar); özel taş varınca yeni hücresinden
+                        // ateşlenir. Yer değiştirdiği taş özel taşın etkisinden korunur, yerinde kalır.
+                        var a = b[x, y];
+                        var t = b[nx, ny];
+                        a.Layers.AddRange(t.Layers);
+                        t.Layers.Clear();
+                        a.Mystery = t.Mystery; t.Mystery = false;
+                        t.Special = a.Special; t.SpecialColor = a.SpecialColor;
+                        a.Special = SpecialKind.None;
+                        rend.MoveStoneViews(ny, nx, y, x);
+                        _board.Sync(st);
+                        _specialMoving = true;
+                        rend.ShiftSpecial(ia, ib, SpecialSlideTime * 1.6f, () =>
+                        {
+                            _specialMoving = false;
+                            if (_session == null || _session.State != st || !b[nx, ny].HasSpecial) return;
+                            int mv = st.MovesLeft;
+                            RulesEngine.DropSpareCell = ia;
+                            try { OnSwap(nx, ny, (dir + 2) % 4); }
+                            finally { RulesEngine.DropSpareCell = -1; }
+                            if (st.MovesLeft < mv) { DropAfterPop(g); DropChainStart(); }
+                        });
+                        return;
+                    }
+                    else if (rend.MoveSpecial(ia, nx, ny, SpecialSlideTime, () =>
                         {
                             _specialMoving = false;
                             if (_session == null || _session.State != st || !b[x, y].HasSpecial) return;
                             int mv = st.MovesLeft;
-                            // 2026-12-06 (kullanıcı: "prizmayı patlatmak için sürüklediğimde sürüklediğim yerde kalsın"): taşlı hücreye
-                            // sürüklenen özel taş orada kalır, oradaki taş onun eski yerine geçer; etki varılan hücreden çıkar.
-                            if (!b[nx, ny].HasSpecial && b[nx, ny].Layers.Count > 0 && b[x, y].Layers.Count == 0)
-                            {
-                                var a = b[x, y];
-                                var t = b[nx, ny];
-                                a.Layers.AddRange(t.Layers);
-                                t.Layers.Clear();
-                                a.Mystery = t.Mystery; t.Mystery = false;
-                                t.Special = a.Special; t.SpecialColor = a.SpecialColor;
-                                a.Special = SpecialKind.None;
-                                rend.MoveStoneViews(ny, nx, y, x);
-                                rend.ShiftSpecial(b.Index(x, y), b.Index(nx, ny), 0f);
-                                _board.Sync(st);
-                                OnSwap(nx, ny, (dir + 2) % 4);
-                            }
-                            else OnSwap(x, y, dir);
-                            if (st.MovesLeft < mv) { DropAfterPop(g); DropRefillMark(); }
+                            OnSwap(x, y, dir);
+                            if (st.MovesLeft < mv) { DropAfterPop(g); DropChainStart(); }
                         }))
                     {
                         _specialMoving = true;
@@ -123,7 +155,7 @@ namespace KatKat.Game
                     }
                 }
                 OnSwap(x, y, dir);
-                if (st.MovesLeft < moves) { DropAfterPop(g); DropRefillMark(); }
+                if (st.MovesLeft < moves) { DropAfterPop(g); DropChainStart(); }
                 return;
             }
             var why = RulesEngine.ValidateSwap(b, Command.Swap(x, y, dir), out _, st.DropLineMatch);
@@ -144,14 +176,96 @@ namespace KatKat.Game
                 var g = new List<int>();
                 if (_lastResult != null) foreach (var c in _lastResult.TappedGroup) g.Add(b.Index(c.X, c.Y));
                 DropAfterPop(g);
-                DropRefillMark();
+                DropChainStart();
             }
             else rend?.SwapStones(y, x, ny, nx, true); // kabul edilmedi (ör. hamle bitti): taşlar geri
+        }
+
+        /// <summary>
+        /// 2026-12-06 (kullanıcı: "Roket ile prizma veya roket ile roket veya prizma ile prizma yan yana veya alt alta geldiğinde otomatik
+        /// patlamasın. Oyuncu onları birbirine sürüklediğinde …"): yanında (kenar komşusu) başka özel taş olan roket kendiliğinden ateşlenmez.
+        /// </summary>
+        private static bool DropSpecialNeighbor(BoardState b, int i)
+        {
+            int x = b.X(i), y = b.Y(i);
+            for (int d = 0; d < 4; d++)
+            {
+                int nx = x + (d == 0 ? 1 : d == 1 ? -1 : 0), ny = y + (d == 2 ? 1 : d == 3 ? -1 : 0);
+                if (b.InBounds(nx, ny) && b[nx, ny].Active && b[nx, ny].HasSpecial && b[nx, ny].Layers.Count == 0) return true;
+            }
+            return false;
+        }
+
+        // ---- Art arda patlama: tahta altındaki roket yuvasına roket ------------------------------------------------------------
+
+        /// <summary>
+        /// 2026-12-06 (kullanıcı: "Tahtanın alt kısmındaki roket alanımızda 2 yer olsun. Üst üste 3 patlama olduğunda yatay roket versin"):
+        /// oyuncu hamlesiyle başlayan zincirde her <see cref="DropChainRocketAt"/>. patlamada (hamle + kendiliğinden patlamalar) yuvada yer
+        /// varsa yatay roket.
+        /// </summary>
+        public const int DropChainRocketAt = 3;
+        private int _dropChain;
+        public int DropChainCount => _dropChain;
+
+        private void DropChainStart() => _dropChain = 1;
+
+        private void DropChainPop()
+        {
+            if (_dropChain <= 0) return;
+            _dropChain++;
+            if (_dropChain % DropChainRocketAt == 0) DropGrantTrayRocket(_lastResult != null && _lastResult.TappedGroup.Count > 0 ? _lastResult.TappedGroup[0] : (Coord?)null);
+        }
+
+        /// <summary>Yuvada yer varsa yatay roket ekler (patlama noktasından yuvaya uçar). Eklediyse true.</summary>
+        private bool DropGrantTrayRocket(Coord? from)
+        {
+            var s = _session.State;
+            if (s.Tray.Count >= s.TrayLimit) return false;
+            s.Tray.Add(SpecialKind.RocketRow);
+            int slot = s.Tray.Count - 1;
+            var sprite = SpecialArt.For(SpecialKind.RocketRow);
+            Vector3 to = _hud.TraySlotPosition(slot);
+            if (from.HasValue && Board3DBridge.IsOn && sprite != null && !KatKat.UI.Motion.Reduced)
+            {
+                // Simge yuvaya uçarken yuva boş görünür; varınca dolar.
+                _hud.SetTray(s.Tray.GetRange(0, slot), _traySlot);
+                var p0 = Board3DBridge.Instance.CellWorld(from.Value.X, from.Value.Y);
+                float cell = _board.WorldCell;
+                var st = s;
+                _board.Booster.FlyIcon(sprite, 0f, p0, to, 520f, cell * 0.7f, cell * 0.9f, 0.6f, 1.2f, 80f, SpecialArt.RowTint, true, () =>
+                {
+                    if (_session == null || _session.State != st) return;
+                    _hud.SetTray(st.Tray, _traySlot);
+                    _hud.PulseTray();
+                    _sound.Play(Sfx.Peel, 0, 0.9f);
+                });
+            }
+            else { _hud.SetTray(s.Tray, _traySlot); _hud.PulseTray(); }
+            return true;
+        }
+
+        /// <summary>Prizma nefesinin ikinci tepe noktası: bitişik taşlara zararsız kısa kıvılcım (yalnız görüntü).</summary>
+        private void DropPrismSpark(int row, int col)
+        {
+            if (!Drop3DActive || _session == null || KatKat.UI.Motion.Reduced || !Board3DBridge.IsOn || _specialMoving) return;
+            var b = _session.State.Board;
+            if (!b.InBounds(col, row) || b[col, row].Special != SpecialKind.Rainbow || b[col, row].Layers.Count > 0) return;
+            var br = Board3DBridge.Instance;
+            var p0 = br.CellWorld(col, row);
+            for (int d = 0; d < 4; d++)
+            {
+                int x = col + (d == 0 ? 1 : d == 1 ? -1 : 0), y = row + (d == 2 ? 1 : d == 3 ? -1 : 0);
+                if (!b.InBounds(x, y) || !b[x, y].Active || b[x, y].Layers.Count == 0) continue;
+                var hc = Color.HSVToRGB(Random.value, 0.35f, 1f);
+                _board.BoltBetween(p0, br.CellWorld(x, y), new Color(hc.r, hc.g, hc.b, 0.9f), 40f, Random.Range(1, 99999), null);
+            }
         }
 
         private bool _specialMoving;
         /// <summary>Sürüklenen özel taşın komşu hücreye kayma süresi (sn).</summary>
         public const float SpecialSlideTime = 0.16f;
+        /// <summary>İki özel taşın yükselip çarpışma süresi (sn).</summary>
+        public const float DropCollideTime = 0.42f;
 
         private void DropAfterPop(List<int> group)
         {
@@ -188,7 +302,7 @@ namespace KatKat.Game
             {
                 int rk = -1;
                 for (int i = 0; i < b.Count; i++)
-                    if (b[i].Active && b[i].Layers.Count == 0 && b[i].Special.IsRocket() && (rk < 0 || b.Y(i) >= b.Y(rk))) rk = i;
+                    if (b[i].Active && b[i].Layers.Count == 0 && b[i].Special.IsRocket() && !DropSpecialNeighbor(b, i) && (rk < 0 || b.Y(i) >= b.Y(rk))) rk = i;
                 if (rk >= 0 && DropFreePress(b.X(rk), b.Y(rk)))
                 {
                     DropAfterPop(new List<int> { rk });
@@ -209,7 +323,7 @@ namespace KatKat.Game
                 bool myst = false;
                 for (int i = 0; i < b.Count && !myst; i++) myst = b[i].Mystery && b[i].Layers.Count > 0;
                 if (myst) { DropReveal(); return true; }
-                return DropRefillTick();
+                return false;
             }
             // 2026-12-06 (kullanıcı: "tek roketin oluşumu sırasında otomatik bir patlama daha olursa çift roket olur"): bekleyen tek
             // roket, ardından gelen kendiliğinden patlamada çift rokete döner ve ikinci yarım roketi bir kasaya gönderir.
@@ -218,6 +332,7 @@ namespace KatKat.Game
             int c = best[0];
             if (!DropFreePress(b.X(c), b.Y(c))) return false;
             DropAfterPop(best);
+            DropChainPop();
             foreach (int i in waiting)
             {
                 if (b[i].Special != SpecialKind.RocketRow || b[i].Layers.Count > 0) continue;

@@ -451,7 +451,8 @@ namespace KatKat.UI
         /// <summary>Blok indirmede roket/prizma yuvası sayısı (kullanıcı 2026-12-05: "roket ve prizma alanı 4 değil 2 tane olsun").</summary>
         /// 2026-12-06 (kullanıcı: "özel taş yuvası kalksın. Daha sonra güçlendiriciler için açarız"): kaydırma oyununda yuva yok; özel taş
         /// tahtada durur.
-        public static int DropSlotCount => KatKat.Game.GameController.DropSwapPlay ? 0 : 2;
+        // 2026-12-06 (kullanıcı: "Tahtanın alt kısmındaki roket alanımızda 2 yer olsun"): kaydırma oyununda da iki yuva.
+        public static int DropSlotCount => 2;
         private static readonly float[] DropSlotXs2 = { -90f, 90f };
         private readonly Image[] _dropSockets = new Image[LevelState.TrayCapacity];
         private static readonly Color DropSocketColor = new Color32(0x16, 0x0B, 0x2E, 0xB8);

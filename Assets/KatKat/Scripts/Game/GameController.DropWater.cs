@@ -337,6 +337,31 @@ namespace KatKat.Game
                 if (KatKat.Levels.ColorIds.TryParse(id, out var c) && !_dropPalette.Contains(c)) _dropPalette.Add(c);
         }
 
+        private bool[] _wReserved;
+
+        /// <summary>Sütunda yukarıda düşecek taşın (buzsuz tahta taşı, taşsız özel taş ya da serbest taş) altındaki boş hücreler.</summary>
+        private bool[] DropWaterReserved(BoardState b, bool[] blocked)
+        {
+            int w = b.Width, h = b.Height;
+            if (_wReserved == null || _wReserved.Length != w * h) _wReserved = new bool[w * h];
+            var res = _wReserved;
+            System.Array.Clear(res, 0, res.Length);
+            for (int x = 0; x < w; x++)
+            {
+                bool faller = false;
+                for (int y = 0; y < h; y++)
+                {
+                    var c = b[x, y];
+                    int i = y * w + x;
+                    if (!c.Active || c.Crate > 0) { faller = false; continue; }
+                    if (blocked[i]) { faller = true; continue; }
+                    if (c.Layers.Count > 0 || c.HasSpecial) { faller = c.IceHitsRemaining <= 0; continue; }
+                    if (faller) res[i] = true;
+                }
+            }
+            return res;
+        }
+
         /// <summary>Su adımı (patlatma aşamasında; ilk taş patlayınca akış başlar).</summary>
         private void DropWaterTick(float dt)
         {
@@ -358,9 +383,15 @@ namespace KatKat.Game
                 if (o.Y >= 0 && o.Y < h) blocked[o.Y * w + o.X] = true;
                 if (o.P > 0f && o.Y + 1 >= 0 && o.Y + 1 < h) blocked[(o.Y + 1) * w + o.X] = true;
             }
+            // 2026-12-06 (kullanıcı: "taşlar patlatıldığında yeniden konumlama olduğunda çok büyük görsel hatalar oluşuyor … taşların
+            // arasına giriyorlar"): üstünde düşecek taş (tahtada desteksiz ya da serbest) bulunan boş hücreye malzeme girmez; taş oraya
+            // inecek. İçinde zaten malzeme olan hücre açık kalır (havuzun içine inen taş malzemeyi yana/üste iter).
+            var reserved = DropWaterReserved(b, blocked);
             DropRefillSplash(b);
             int drainedBefore = DropWaterLeft;
-            _water.Step(dt, (x, y) => b[x, y].Active && b[x, y].Layers.Count == 0 && !DropBlocks.Solid(b[x, y]) && !blocked[y * w + x]);
+            var cellW = _water.Cell;
+            _water.Step(dt, (x, y) => b[x, y].Active && b[x, y].Layers.Count == 0 && !DropBlocks.Solid(b[x, y]) && !blocked[y * w + x]
+                && (!reserved[y * w + x] || cellW[y * w + x] > 0.02f));
             // Lav soğudu: hücre kara taş olur (etkin değil: lav, taş ve blok giremez; zemin yerinde kalır, kara taşı lav çizer).
             bool froze = false;
             foreach (int i in _water.NewRocks)

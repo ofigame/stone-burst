@@ -337,10 +337,13 @@ namespace KatKat.Tests
                 var d = make();
                 d[0, 0].Layers.Clear(); d[0, 0].Special = SpecialKind.Rainbow;
                 d[1, 0].Layers.Clear(); d[1, 0].Special = SpecialKind.Rainbow;
-                d[5, 3].Crate = 2;
+                d[4, 3].Crate = 2; // öbür rengin (mor) taşı üstünde
                 Assert.IsTrue(RulesEngine.TryApply(state(d), Command.Swap(0, 0, 0)).Accepted, "prizma + prizma");
-                Assert.AreEqual(0, DropBlocks.Stones(d), "bütün taşlar gitti");
-                Assert.AreEqual(0, d[5, 3].Crate, "çelik kasa da kırıldı");
+                // 2026-12-06 (kullanıcı: "prizma ile prizma çarpıştığında tahtadaki bir rengin bütün taşlarını patlatsın o renk tahtada
+                // en çok olan taş olsun"): açıkta en çok mercan (11, mor 10 + kasa altında 1) biter; öbür renk yerinde, kasa yalnız yan patlamadan vuruş alır.
+                Assert.AreEqual(0, count(d, A), "en çok olan renk bitti");
+                Assert.AreEqual(11, count(d, B), "öbür renk yerinde");
+                Assert.AreEqual(1, d[4, 3].Crate, "kasa kırılmaz, yanındaki patlamadan bir vuruş");
             }
             finally { DropBlocks.DeferSettle = defer; }
         }
@@ -441,6 +444,97 @@ namespace KatKat.Tests
                 if (kind != "snow") Assert.AreEqual(0, d.Goals.Count, id + " görev yalnız akış");
                 Assert.AreEqual(kind, d.DropFlow ?? "", id + " akış türü");
             }
+        }
+
+        private static LevelState SwapLevel(BoardState b) =>
+            new LevelState { Board = b, MovesLeft = 10, DropMode = true, DropFilled = true, DropTotal = b.Count, DropLineMatch = true, SpecialsEnabled = true, RowRocketsOnly = true, TrayLimit = 0 };
+
+        /// <summary>Eşleşmesiz dolgu: 4 renk, satırda ardışık, sütunda iki adım kayık (3'lü sıra ve 2x2 kare yok).</summary>
+        private static BoardState Plain(int w, int h)
+        {
+            var cs = new[] { LayerColor.Coral, LayerColor.Purple, LayerColor.Blue, LayerColor.Yellow };
+            var b = Board(w, h);
+            for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) b[x, y].Layers.Add(cs[(x + 2 * y) % 4]);
+            return b;
+        }
+
+        [Test]
+        public void DropSwap_DifferentColorL_NoSpecial()
+        {
+            // 2026-12-06 (kullanıcı: "Farklı renklerde 3'lü L olunca da prizma veriyor. Tek renk L oluşturduğunda vermeli").
+            LayerColor R = LayerColor.Coral, B = LayerColor.Blue, C = LayerColor.Purple, D = LayerColor.Yellow;
+            var b = Board(4, 4);
+            LayerColor[,] g = { { R, R, B, D }, { D, C, R, C }, { C, D, B, D }, { D, C, B, C } };
+            for (int y = 0; y < 4; y++) for (int x = 0; x < 4; x++) b[x, y].Layers.Add(g[y, x]);
+            var s = SwapLevel(b);
+            bool defer = DropBlocks.DeferSettle;
+            DropBlocks.DeferSettle = true;
+            try
+            {
+                Assert.IsTrue(RulesEngine.TryApply(s, Command.Swap(2, 0, 1)).Accepted, "kırmızı yatay 3 + mavi dikey 3");
+                for (int i = 0; i < b.Count; i++) Assert.IsFalse(b[i].HasSpecial, "iki renkli L özel taş vermez");
+                Assert.AreEqual(0, b[0, 0].Layers.Count);
+                Assert.AreEqual(0, b[2, 3].Layers.Count);
+            }
+            finally { DropBlocks.DeferSettle = defer; }
+        }
+
+        [Test]
+        public void DropSwap_SpecialCollisions()
+        {
+            bool defer = DropBlocks.DeferSettle;
+            DropBlocks.DeferSettle = true;
+            try
+            {
+                // Roket + prizma: çarpışma (2,2); satır 1-3 ve sütun 2 ile kaynağın sütunu 1 temizlenir.
+                var b = Plain(6, 6);
+                b[1, 2].Layers.Clear(); b[1, 2].Special = SpecialKind.RocketRow;
+                b[2, 2].Layers.Clear(); b[2, 2].Special = SpecialKind.Rainbow; b[2, 2].SpecialColor = LayerColor.Coral;
+                var r = RulesEngine.TryApply(SwapLevel(b), Command.Swap(1, 2, 0));
+                Assert.IsTrue(r.Accepted, "roket prizmaya");
+                for (int y = 0; y < 6; y++)
+                    for (int x = 0; x < 6; x++)
+                    {
+                        bool hit = (y >= 1 && y <= 3) || x == 1 || x == 2;
+                        Assert.AreEqual(hit ? 0 : 1, b[x, y].Layers.Count, $"roket+prizma ({x},{y})");
+                        Assert.IsFalse(b[x, y].HasSpecial);
+                    }
+                // Roket + roket: çarpışma satırı ve altı (2 yatay sıra).
+                b = Plain(6, 6);
+                b[1, 2].Layers.Clear(); b[1, 2].Special = SpecialKind.RocketRow;
+                b[2, 2].Layers.Clear(); b[2, 2].Special = SpecialKind.RocketRow;
+                Assert.IsTrue(RulesEngine.TryApply(SwapLevel(b), Command.Swap(1, 2, 0)).Accepted, "roket rokete");
+                for (int y = 0; y < 6; y++)
+                    for (int x = 0; x < 6; x++)
+                        Assert.AreEqual(y == 2 || y == 3 ? 0 : 1, b[x, y].Layers.Count, $"roket+roket ({x},{y})");
+                // Prizma + prizma: tahtada en çok olan rengin bütün taşları (diğer renkler kalır).
+                b = Plain(6, 6);
+                b[0, 0].Layers[0] = LayerColor.Blue; // mavi en çok
+                b[1, 2].Layers.Clear(); b[1, 2].Special = SpecialKind.Rainbow; b[1, 2].SpecialColor = LayerColor.Coral;
+                b[2, 2].Layers.Clear(); b[2, 2].Special = SpecialKind.Rainbow; b[2, 2].SpecialColor = LayerColor.Coral;
+                int others = 0;
+                for (int i = 0; i < b.Count; i++) if (b[i].Layers.Count > 0 && b[i].Top != LayerColor.Blue) others++;
+                Assert.IsTrue(RulesEngine.TryApply(SwapLevel(b), Command.Swap(1, 2, 0)).Accepted, "prizma prizmaya");
+                int left = 0;
+                for (int i = 0; i < b.Count; i++)
+                {
+                    if (b[i].Layers.Count == 0) continue;
+                    Assert.AreNotEqual(LayerColor.Blue, b[i].Top, "en çok olan renk bitti");
+                    left++;
+                }
+                Assert.AreEqual(others, left, "diğer renkler yerinde");
+                // Dokunuş: yandaki özel taşla birleşmez (roket tek başına ateşlenir).
+                b = Plain(6, 6);
+                b[1, 4].Layers.Clear(); b[1, 4].Special = SpecialKind.RocketRow;
+                b[1, 5].Layers.Clear(); b[1, 5].Special = SpecialKind.RocketRow;
+                var t = RulesEngine.TryApply(SwapLevel(b), Command.Tap(1, 4));
+                Assert.IsTrue(t.Accepted);
+                Assert.AreEqual(SpecialKind.None, t.Waves[0].ComboWith);
+                Assert.IsFalse(t.Waves[0].MergedFrom.HasValue, "dokunuşta birleşim yok");
+                Assert.AreEqual(SpecialKind.RocketRow, b[1, 5].Special, "alttaki roket yerinde");
+                Assert.AreEqual(1, b[0, 3].Layers.Count, "yalnız roketin satırı");
+            }
+            finally { DropBlocks.DeferSettle = defer; }
         }
     }
 }

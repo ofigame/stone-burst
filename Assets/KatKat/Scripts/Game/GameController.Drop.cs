@@ -99,6 +99,8 @@ namespace KatKat.Game
             _hud.DropHeader = Drop3DActive && _session != null;
             if (!Drop3DActive || _session == null) { DropWaterBegin(); return; }
             _session.State.TrayLimit = HudView.DropSlotCount;
+            _dropChain = 0;
+            if (Board3DBridge.IsOn) Board3DBridge.Instance.Renderer.PrismSpark = DropPrismSpark;
             _dropRng = new System.Random(DropSeedOverride ?? System.Environment.TickCount);
             // Renkler: hedef renkleri + açılış tahtasındaki renkler.
             _dropPalette.Clear();
@@ -208,6 +210,8 @@ namespace KatKat.Game
             float p = DropClearedNow;
             // 2026-12-05 kaydırma oyunu: hamle kalmadı ya da kaydırmayla grup kurulamıyor (tepside özel taş yoksa).
             bool over = (s.MovesLeft <= 0 || !(DropSwapMode ? DropHasSwap(s.Board) : GroupFinder.HasValidGroup(s.Board))) && s.Tray.Count == 0;
+            // 2026-12-06: alt taraf (her sütunda en çok iki taş) kilitlendiyse kapsülden yeni blok (bkz. DropRefillTry).
+            if (over && DropRefillTry()) return true;
             // Su bölümü: görev su tahliyesi (taşların hepsi bitse de su akıp bitene kadar beklenir).
             var wj = DropWaterJudge(over, Time.deltaTime);
             if (wj.HasValue) return wj.Value;
@@ -480,7 +484,7 @@ namespace KatKat.Game
         /// <summary>İnen bloğu hızlı indirir (dizme aşamasında, havada blok varken).</summary>
         public bool DropFastDrop()
         {
-            if (_dropFast || _pieceLeft <= 0 || _session == null || _session.State.DropFilled) return false;
+            if (_dropFast || _pieceLeft <= 0 || _session == null || (_session.State.DropFilled && !DropRefillFalling)) return false;
             _dropFast = true;
             _sound.Play(Sfx.Peel, 0, 0.5f);
             Haptics.Light();
@@ -505,7 +509,7 @@ namespace KatKat.Game
                 _dropQueued = false;
                 if (Time.unscaledTime - _dropQueuedAt < 1.5f) DropTapAt(_dropQueuedScreen);
             }
-            if (DropSwapMode) { _dropHeld = false; return DropSwapInput(); }
+            if (DropSwapMode && !DropRefillFalling) { _dropHeld = false; return DropSwapInput(); }
             _swHeld = false;
             if (!_dropHeld)
             {
@@ -551,7 +555,7 @@ namespace KatKat.Game
             // 2026-12-04 (kullanıcı: "Bloklar tamamen inene kadar patlatma olmayacak"): dizme aşamasında her dokunuş bloğu döndürür;
             // patlatma aşamasında (dolum bitince) yalnız gruba dokunuş patlatır.
             var st = _session.State;
-            if (!st.DropFilled) { if (DropRotate()) { DropShow(); _sound.Play(Sfx.Peel, 0, 0.35f); Haptics.Light(); } return; }
+            if (!st.DropFilled || DropRefillFalling) { if (DropRotate()) { DropShow(); _sound.Play(Sfx.Peel, 0, 0.35f); Haptics.Light(); } return; }
             if (st.DropTotal <= 0) return;
             var w0 = _cam.ScreenToWorldPoint(screen);
             if (!_board.TryCellAt(w0, out int cx, out int cy) || GroupFinder.Component(st.Board, cx, cy).Count < GroupFinder.MinGroup) return;

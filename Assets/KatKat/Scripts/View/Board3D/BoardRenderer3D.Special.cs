@@ -13,7 +13,19 @@ namespace KatKat.Board3D
     /// </summary>
     public sealed partial class BoardRenderer3D
     {
-        private sealed class SpecialView { public Transform Root; public MeshRenderer Glow; public MeshRenderer[] Icons; public SpecialKind Kind; public float T; public Vector3 MoveTo, MoveFrom; public float MoveT = -1f, MoveDur; public System.Action MoveDone; }
+        private sealed class SpecialView { public Transform Root; public MeshRenderer Glow; public MeshRenderer[] Icons; public SpecialKind Kind; public float T; public Vector3 MoveTo, MoveFrom; public float MoveT = -1f, MoveDur; public System.Action MoveDone;
+            /// <summary>Çarpışma: yükselme/yaklaşma süresi, hedef (yerel), büyüme; ve prizma kıvılcımı için büyüme sayacı.</summary>
+            public float HitT = -1f, HitDur; public Vector3 HitTo; public System.Action HitDone; public float Boost = 1f; public int Peaks = -1; }
+
+        /// <summary>
+        /// 2026-12-06 (kullanıcı: "Prizma durduğu yerde bitişiğindeki taşlara elektrik versin ara ara, art arda değil … Elektriği büyüdüğü
+        /// anda verecek. Her büyüdüğünde değil ikinci büyümelerde"): prizma nefesinin her ikinci tepe noktasında (satır, sütun) bildirilir;
+        /// oyun bitişik taşlara zararsız kıvılcım çizer.
+        /// </summary>
+        public System.Action<int, int> PrismSpark;
+
+        /// <summary>Nefes periyodu (sn); simge her periyotta bir kez en büyük hâline varır.</summary>
+        public const float BreathPeriod = 1.1f;
         private readonly Dictionary<int, SpecialView> _specials = new Dictionary<int, SpecialView>();
         private static Texture2D[] _glowFrames;
         private const int GlowFrames = 16;
@@ -78,7 +90,7 @@ namespace KatKat.Board3D
             float w = sprite.textureRect.width, h = sprite.textureRect.height, longest = Mathf.Max(w, h);
             bool twin = v.Icons.Length > 1;
             // Nefes: %80 → %94 (hücreyi taşmaz).
-            float k = Mathf.Lerp(0.8f, 0.94f, pulse) * (twin ? 0.62f : 1f);
+            float k = Mathf.Lerp(0.8f, 0.94f, pulse) * (twin ? 0.62f : 1f) * v.Boost;
             float cell = Mathf.Min(s.CellSizeX, s.CellSizeZ);
             float sx = cell * k * w / longest, sz = cell * k * h / longest;
             // 2026-12-06 (kullanıcı: "Roketler belirgin olsun diye kalınlaştıralım"): roketin ince kenarı 1,7 kat (hücreyi taşmaz).
@@ -116,7 +128,10 @@ namespace KatKat.Board3D
         /// Özel taşın görünümünü başka hücreye aktarır (model taşındı): görünüm yerinden kayarak yeni hücreye iner. 2026-12-06 (kullanıcı:
         /// "prizma oluştuğu yerde altı boş olsa bile aşağı inmiyor"; "sürüklediğimde sürüklediğim yerde kalsın").
         /// </summary>
-        public void ShiftSpecial(int from, int to, float dur)
+        public void ShiftSpecial(int from, int to, float dur) => ShiftSpecial(from, to, dur, null);
+
+        /// <summary><see cref="ShiftSpecial(int,int,float)"/>; kayış bitince <paramref name="done"/>.</summary>
+        public void ShiftSpecial(int from, int to, float dur, System.Action done)
         {
             if (from == to || !_specials.TryGetValue(from, out var v) || v.Root == null) return;
             if (to < 0 || to >= _cellRoots.Length || _cellRoots[to] == null) return;
@@ -124,12 +139,35 @@ namespace KatKat.Board3D
             _specials.Remove(from);
             _specials[to] = v;
             v.Root.SetParent(_cellRoots[to], true);
-            v.MoveDone = null;
+            v.MoveDone = dur > 0f ? done : null;
             v.MoveFrom = v.Root.localPosition;
             v.MoveTo = Vector3.zero;
             v.MoveDur = Mathf.Max(0.01f, dur);
             v.MoveT = dur > 0f ? 0f : -1f;
-            if (dur <= 0f) v.Root.localPosition = Vector3.zero;
+            if (dur <= 0f) { v.Root.localPosition = Vector3.zero; done?.Invoke(); }
+        }
+
+        /// <summary>Hücrede çizilen özel taş var mı.</summary>
+        public bool HasSpecialView(int index) => _specials.TryGetValue(index, out var v) && v != null && v.Root != null;
+
+        /// <summary>
+        /// 2026-12-06 (kullanıcı: "Oyuncu onları birbirine sürüklediğinde ikisi de yükselsin ve çarpışsın"): iki özel taş büyüyerek
+        /// yükselir, sonra aradaki sınırda çarpışır; varınca <paramref name="done"/> (bir kez). Çizilmiyorsa false.
+        /// </summary>
+        public bool CollideSpecials(int a, int b, float dur, System.Action done)
+        {
+            if (!_specials.TryGetValue(a, out var va) || va.Root == null || !_specials.TryGetValue(b, out var vb) || vb.Root == null) return false;
+            if (va.HitT >= 0f || vb.HitT >= 0f || va.MoveT >= 0f || vb.MoveT >= 0f) return false;
+            var pa = _cellRoots[a].position;
+            var pb = _cellRoots[b].position;
+            var mid = (pa + pb) * 0.5f;
+            va.HitTo = va.Root.parent.InverseTransformPoint(Vector3.Lerp(pa, mid, 0.7f));
+            vb.HitTo = vb.Root.parent.InverseTransformPoint(Vector3.Lerp(pb, mid, 0.7f));
+            va.HitT = vb.HitT = 0f;
+            va.HitDur = vb.HitDur = Mathf.Max(0.05f, dur);
+            va.HitDone = done;
+            vb.HitDone = null;
+            return true;
         }
 
         private void SpecialTick(float dt)
@@ -150,8 +188,33 @@ namespace KatKat.Board3D
                     v.Root.localPosition = new Vector3(p.x, 0f, p.z);
                     if (v.MoveT >= v.MoveDur && v.MoveDone != null) { fire += v.MoveDone; v.MoveDone = null; }
                 }
+                if (v.HitT >= 0f)
+                {
+                    // Önce büyüyerek yükselir (%45), sonra aradaki sınıra hızlanarak çarpar.
+                    v.HitT += dt;
+                    float u = Mathf.Clamp01(v.HitT / v.HitDur);
+                    float rise = Mathf.Clamp01(u / 0.45f);
+                    rise = rise * rise * (3f - 2f * rise);
+                    float go = Mathf.Clamp01((u - 0.45f) / 0.55f);
+                    go = go * go;
+                    v.Boost = 1f + 0.4f * rise;
+                    var hp = v.HitTo * go;
+                    v.Root.localPosition = new Vector3(hp.x, S.StoneHeight * 0.9f * rise, hp.z);
+                    if (u >= 1f && v.HitDone != null) { fire += v.HitDone; v.HitDone = null; }
+                }
                 v.T += dt;
-                float pulse = 0.5f + 0.5f * Mathf.Sin(v.T * Mathf.PI * 2f / 1.1f);
+                float pulse = 0.5f + 0.5f * Mathf.Sin(v.T * Mathf.PI * 2f / BreathPeriod);
+                if (v.Kind == SpecialKind.Rainbow && v.HitT < 0f && v.MoveT < 0f && PrismSpark != null)
+                {
+                    // Tepe noktası: sin = 1 → T ≡ çeyrek periyot.
+                    int peaks = Mathf.FloorToInt((v.T - BreathPeriod * 0.25f) / BreathPeriod);
+                    if (v.Peaks < 0) v.Peaks = peaks;
+                    else if (peaks > v.Peaks)
+                    {
+                        v.Peaks = peaks;
+                        if ((peaks & 1) == 0) { int key = kv.Key; var spark = PrismSpark; fire += () => spark(key / _cols, key % _cols); }
+                    }
+                }
                 SpecialPose(v, pulse);
                 // Parıltı: çapraz ışık şeridi kareden geçer (1,4 sn), arada yumuşak nabız.
                 int f = Mathf.FloorToInt((v.T % 1.4f) / 1.4f * GlowFrames) % GlowFrames;

@@ -7,112 +7,106 @@ using UnityEngine;
 namespace KatKat.Game
 {
     /// <summary>
-    /// 2026-12-06 kaydırma aşamasında yeni blok (kullanıcı: "taşları patlattığımızda üstten yeni taş gelmediği için kısır kalıyor dikeyde
-    /// azalan taşlar"; "her patlamadan sonra blok insin fakat iniş en başlarda olmamalı ve bir sınırı da olmalı. Bence inmeye başlama anı
-    /// en az bir alan tek satıra düşerse"): bir sütunun dolu hücresi (taş ya da kasa) tek satıra (ya da sıfıra) inince iniş açılır; o
-    /// andan sonra oyuncunun patlattığı her hamleden sonra, tahta oturunca kapsülden bir blok en alçak sütunların üstüne düşer. Bölümde
-    /// en çok <see cref="DropRefillLimit"/> blok; bitince kapsül boş kalır.
-    /// <para>Akışlı bölümde (su, kum, çakıl, lav) düşen bloğun taşları girdikleri hücredeki malzemeyi sıçratır (kullanıcı: "blok yerine
-    /// oturduğunda o alandaki dolu olan şeyi efektle yerinden sıçratsın"): malzeme tahtadan atılır, tahliye edilmiş sayılır.</para>
+    /// 2026-12-06 kaydırma aşamasında yeni blok. İlk biçim (her patlamadan sonra blok) kullanıcı isteğiyle kaldırıldı: "Tek satıra
+    /// gelindiğinde blok iniyor fakat sürekli blok indiği için dibe ulaşamıyorum … Blok indirmeyi iptal edelim. Onun yerine en çok iki
+    /// satırda alt taraf kitlenirse blok gelsin. Blok gelmesi patlamalar animasyonlar bittikten sonra gelsin … Blok yavaş gelsin normal
+    /// blok inme gibi. Oyuncu istediği yere götürebilsin."
+    /// <para>Kural: kaydırmayla grup kurulamıyor, tepside ve tahtada özel taş yok, her sütunda en çok <see cref="DropRefillRows"/> taş kaldı
+    /// ve görevler bitmedi; bütün patlama/uçuş/kaydırma görüntüleri bitip tahta <see cref="DropRefillWait"/> sn durgun kalınca kapsülden
+    /// normal blok iner (dizme aşamasındaki hızla; oyuncu sağa sola götürür, döndürür, aşağı kaydırıp hızlandırır). Bölümde en çok
+    /// <see cref="DropRefillLimit"/> blok; bitince eski kural (kayıp/kazanç).</para>
+    /// <para>Akışlı bölümde (su, kum, çakıl, lav) inen taşlar girdikleri hücredeki malzemeyi efektle sıçratır.</para>
     /// </summary>
     public sealed partial class GameController
     {
         /// <summary>Bölümde inebilecek blok sayısı: tahta genişliği kadar (7–11).</summary>
         public static int DropRefillLimit(int width) => Mathf.Max(1, width);
 
-        /// <summary>Bir sütunun dolu hücresi bu sayıya inince iniş başlar.</summary>
-        public const int DropRefillThinRows = 1;
+        /// <summary>Kilitlenme sayılması için her sütunda kalabilecek en çok taş.</summary>
+        public const int DropRefillRows = 2;
 
-        private bool _refillOn, _refillPending;
+        /// <summary>Tahta durgun kaldıktan sonra blok gelmeden önceki bekleme (sn).</summary>
+        public const float DropRefillWait = 0.6f;
+
         private int _refillLeft;
+        private float _refillWaitT;
+        private bool _refillToast;
 
-        public bool DropRefillOn => _refillOn;
         public int DropRefillLeft => _refillLeft;
+
+        /// <summary>Patlatma aşamasında kapsülden inen blok havada mı (girdi kaydırma yerine bloğu yönlendirir).</summary>
+        public bool DropRefillFalling => _pieceLeft > 0 && _session != null && _session.State.DropFilled;
 
         private void DropRefillBegin()
         {
-            _refillOn = false;
-            _refillPending = false;
+            _refillWaitT = 0f;
+            _refillToast = false;
             _refillLeft = _session != null ? DropRefillLimit(_session.State.Board.Width) : 0;
         }
 
-        /// <summary>Oyuncunun hamlesi patladı: tahta oturunca blok iner (iniş açıksa).</summary>
-        private void DropRefillMark()
-        {
-            if (DropSwapMode) _refillPending = true;
-        }
-
-        /// <summary>Bir sütunda dolu hücre (taş ya da kasa) tek satıra indi mi.</summary>
-        public static bool DropRefillThin(BoardState b)
+        /// <summary>Her sütunda en çok <see cref="DropRefillRows"/> taş mı kaldı (alt taraf kilitli sayılabilir).</summary>
+        public static bool DropRefillLow(BoardState b)
         {
             for (int x = 0; x < b.Width; x++)
             {
-                int act = 0, full = 0;
-                for (int y = 0; y < b.Height; y++)
-                {
-                    var c = b[x, y];
-                    if (!c.Active) continue;
-                    act++;
-                    if (c.Layers.Count > 0 || DropBlocks.Solid(c)) full++;
-                }
-                if (act > DropRefillThinRows && full <= DropRefillThinRows) return true;
+                int n = 0;
+                for (int y = 0; y < b.Height; y++) if (b[x, y].Active && b[x, y].Layers.Count > 0) n++;
+                if (n > DropRefillRows) return false;
             }
-            return false;
-        }
-
-        /// <summary>Tahta oturdu (patlama yok): bekleyen hamle varsa blok bırakır. Bıraktıysa true.</summary>
-        private bool DropRefillTick()
-        {
-            if (!_refillPending) return false;
-            _refillPending = false;
-            var s = _session.State;
-            var b = s.Board;
-            if (!_refillOn)
-            {
-                if (!DropRefillThin(b)) return false;
-                _refillOn = true;
-                _hud.ShowToast(Loc.T("drop.refill.start"));
-            }
-            if (_refillLeft <= 0) return false;
-            var p = _dropNext ?? DropMake();
-            if (p == null) return false;
-            // Hücreler (sütun, satır; büyük satır aşağıda). Blok sığmazsa taşları en alçak açık sütun dizisine sıkıştırarak indirir.
-            var xs = new List<int>();
-            var ys = new List<int>();
-            if (DropRefillColumn(b, p))
-                for (int i = 0; i < p.Count; i++) { xs.Add(p.Column + p.Dx(i)); ys.Add(p.Dy(i)); }
-            else
-            {
-                int start = -1, len = 0, bestH = int.MaxValue;
-                for (int c = 0; c < b.Width; )
-                {
-                    if (!b[c, 0].Active || DropBlocks.Occupied(b, c, 0, 0)) { c++; continue; }
-                    int e = c, h = 0;
-                    while (e < b.Width && b[e, 0].Active && !DropBlocks.Occupied(b, e, 0, 0)) { h = Mathf.Max(h, DropRefillHeight(b, e)); e++; }
-                    if (h < bestH || h == bestH && e - c > len) { start = c; len = e - c; bestH = h; }
-                    c = e;
-                }
-                if (start < 0) return false;
-                int off = Mathf.Max(0, (len - p.Count) / 2);
-                for (int i = 0; i < p.Count; i++) { xs.Add(start + Mathf.Min(len - 1, off + i % len)); ys.Add(-(i / len)); }
-            }
-            _refillLeft--;
-            _hud.DropNextEmerge();
-            _dropNext = _refillLeft > 0 ? DropMake() : null;
-            if (_dropNext != null) { _nextBuilt = NextTotal; _hud.SetDropNext(_dropNext.Cells, _dropNext.Colors, _nextBuilt, _dropNext.MysteryMask); }
-            int top = int.MinValue;
-            foreach (int y in ys) top = Mathf.Max(top, y);
-            for (int i = 0; i < p.Count; i++)
-                _loose.Add(new Loose { X = xs[i], Y = ys[i] - top - 1, K = 0, L = 0, V = 1f / DropInterval, C = p.Colors[0][i], Mystery = p.IsMystery(i), Refill = true });
-            _sound.Play(Sfx.Peel, 0, 0.6f);
             return true;
         }
 
-        private static int DropRefillHeight(BoardState b, int x)
+        /// <summary>
+        /// Yargıdan önce: tahta kilitliyse (çağıran: kaydırma yok, tepsi boş) ve blok inebilecekse bekler ya da bloğu bırakır; true dönerse
+        /// yargı ertelenir.
+        /// </summary>
+        private bool DropRefillTry()
         {
-            int h = 0;
-            for (int y = 0; y < b.Height; y++) if (b[x, y].Active && (b[x, y].Layers.Count > 0 || DropBlocks.Solid(b[x, y]))) h++;
-            return h;
+            var s = _session.State;
+            if (!DropSwapMode || s.MovesLeft <= 0 || _refillLeft <= 0 || !DropRefillLow(s.Board) || DropRefillGoalsDone()) { _refillWaitT = 0f; return false; }
+            // Patlamalar, kasa/buz uçuşları, kaydırma ve özel taş kayışı bitmeden blok gelmez.
+            bool busy = CurrentPhase != Phase.Idle || _loose.Count > 0 || _crateStrikes > 0 || _iceFlying > 0 || _specialMoving
+                || (Board3DBridge.IsOn && (Board3DBridge.Instance.Renderer.SwapAnimating || Board3DBridge.Instance.Renderer.CrateBusy));
+            if (busy) { _refillWaitT = 0f; return true; }
+            _refillWaitT += Time.deltaTime;
+            if (_refillWaitT < DropRefillWait) return true;
+            _refillWaitT = 0f;
+            return DropRefillSpawn();
+        }
+
+        /// <summary>Görevler (ya da akış) zaten tamam mı: öyleyse blok gelmez, yargı kazanç verir.</summary>
+        private bool DropRefillGoalsDone()
+        {
+            var s = _session.State;
+            if (_water != null) return _water.Kind == DropFlowKind.Snow ? DropGoalsDone : _water.Done;
+            return (s.Goals.Count > 0 ? DropGoalsDone : DropBlocks.StarsFor(DropClearedNow) >= 1) && DropIceLeft == 0;
+        }
+
+        /// <summary>Kapsülden normal blok: dizme aşamasındaki gibi tepeden yavaş iner, oyuncu yönlendirir.</summary>
+        private bool DropRefillSpawn()
+        {
+            var s = _session.State;
+            var b = s.Board;
+            var p = DropMake();
+            if (p == null) return false;
+            if (!DropBlocks.PlaceCentered(b, p) && !DropRefillColumn(b, p)) return false;
+            _refillLeft--;
+            _hud.SetDropNext(p.Cells, p.Colors, NextTotal, p.MysteryMask);
+            _hud.DropNextEmerge();
+            float v = 1f / DropInterval;
+            int n = 0;
+            for (int k = 0; k < DropBlocks.Layers; k++)
+                for (int i = 0; i < p.Count; i++)
+                {
+                    _loose.Add(new Loose { X = p.Column + p.Dx(i), Y = p.Dy(i), K = k, L = k, V = v, C = p.Colors[k][i], Piece = true, Mystery = p.IsMystery(i), Refill = true });
+                    n++;
+                }
+            _pieceLeft = n;
+            _dropFast = false;
+            s.DropTotal += n; // yüzde: yeni taşlar da temizlenecek taş
+            if (!_refillToast) { _refillToast = true; _hud.ShowToast(Loc.T("drop.refill.start"), 3f); }
+            _sound.Play(Sfx.Peel, 0, 0.6f);
+            return true;
         }
 
         /// <summary>Bloğun ineceği sütun: kapladığı sütunların en yükseği en alçak olan yer (eşitse ortaya yakın).</summary>

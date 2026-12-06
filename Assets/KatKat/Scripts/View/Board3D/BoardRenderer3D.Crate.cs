@@ -24,6 +24,9 @@ namespace KatKat.Board3D
 
         /// <summary>Bu hücrenin bir sonraki kasa vuruşu hemen görünür (yarım roket/prizma şimşeği vardı).</summary>
         public void CrateHitNow(int index) => _crateNow.Add(index);
+
+        /// <summary>Gecikmeli kasa kırılışı bekliyor mu.</summary>
+        public bool CrateBusy { get { foreach (var kv in _crates) if (kv.Value.Pending >= 0) return true; return false; } }
         private readonly Dictionary<int, CrateView> _crates = new Dictionary<int, CrateView>();
 
         private sealed class Shard { public Transform T; public MeshRenderer R; public Vector3 V; public float Spin, Age, Life, Grow, Size; }

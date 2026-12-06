@@ -1456,6 +1456,15 @@ namespace KatKat.View
             // 2026-11-26 roket tarifi: taş roket kendisine vardığında patlar (kırılma anı PeelSequence.BreakAt; ortak patlamada
             // BlastSettings.SpecialBurstAtMs).
             float brk = BlastOn ? cfg.Blast.SpecialBurstAtMs : PeelSequence.BreakAt;
+            if (w.ComboRows.Count > 0 || w.ComboCols.Count > 0)
+            {
+                // Roket + prizma: hücre, kendi satırında/sütununda koşan rokete vardığında patlar.
+                float d = float.MaxValue;
+                if (w.ComboRows.Contains(y)) d = Mathf.Abs(dx);
+                if (w.ComboCols.Contains(x)) d = Mathf.Min(d, Mathf.Abs(dy));
+                if (d == float.MaxValue) d = Mathf.Abs(dx) + Mathf.Abs(dy);
+                return SpecialLead + 120f + d * RocketCellMs;
+            }
             if (NewRocket(w))
             {
                 float d = w.Fired.IsRowRocket() ? Mathf.Abs(dx) : Mathf.Abs(dy);
@@ -1608,7 +1617,7 @@ namespace KatKat.View
         private static float Rise3DMs => KatKat.Board3D.Board3DBridge.IsOn ? 110f : 0f;
 
         /// <summary>Yeni roket sunumu: tek, çift ya da birleşen roket (eski çapraz ikili ve gökkuşağı birleşimleri hariç).</summary>
-        private static bool NewRocket(PeelWave w) => w.Fired.IsRocket() && w.ComboWith == SpecialKind.None;
+        private static bool NewRocket(PeelWave w) => w.Fired.IsRocket() && w.ComboWith == SpecialKind.None && w.ComboRows.Count == 0;
         /// <summary>Yeni Altın Rulo sunumu: tek Altın Rulo (birleşimler eski sunumda).</summary>
         private static bool NewRainbow(PeelWave w) => w.Fired == SpecialKind.Rainbow && w.ComboWith == SpecialKind.None;
 
@@ -1796,6 +1805,31 @@ namespace KatKat.View
             bool aRain = w.Fired == SpecialKind.Rainbow, bRain = w.ComboWith == SpecialKind.Rainbow;
             bool combo = w.ComboWith != SpecialKind.None;
 
+            if (w.ComboRows.Count > 0 || w.ComboCols.Count > 0)
+            {
+                // 2026-12-06 blok indirme roket + prizma: çarpışma noktasında altın-gökkuşağı parlama; her satırda iki yana, her sütunda
+                // yukarı-aşağı roket koşar (hücre roket varınca patlar, bkz. SpecialDelay).
+                Flash(src, new Color(1f, 0.95f, 1f, 1f), 3.4f);
+                ShakeBoard(0.04f, 420f);
+                At(120f, () =>
+                {
+                    foreach (int r in w.ComboRows)
+                    {
+                        var s = StackAt(w.FiredAt.X, r);
+                        if (s == null) continue;
+                        Travel(s, w.FiredAt.X, r, -1, 0);
+                        Travel(s, w.FiredAt.X, r, 1, 0);
+                    }
+                    foreach (int c in w.ComboCols)
+                    {
+                        var s = StackAt(c, w.FiredAt.Y);
+                        if (s == null) continue;
+                        Travel(s, c, w.FiredAt.Y, 0, -1);
+                        Travel(s, c, w.FiredAt.Y, 0, 1);
+                    }
+                });
+                return;
+            }
             if (combo && (aRain != bRain))
             {
                 // Rulo + gökkuşağı: renkteki yığınlar sırayla rokete dönüşür (mantıkla aynı sıra: satır, sütun, ...).
