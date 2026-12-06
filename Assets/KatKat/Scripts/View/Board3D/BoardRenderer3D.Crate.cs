@@ -12,7 +12,18 @@ namespace KatKat.Board3D
     /// </summary>
     public sealed partial class BoardRenderer3D
     {
-        private sealed class CrateView { public Transform Root; public MeshRenderer Top, Face, Shadow; public int Hits; public float Shake = -1f; }
+        private sealed class CrateView { public Transform Root; public MeshRenderer Top, Face, Shadow; public int Hits; public float Shake = -1f; public int Pending = -1; public float Wait; }
+
+        /// <summary>
+        /// 2026-12-06 (kullanıcı: "kasa yanında olan patlamada ise taş ile tamamen aynı anda değil de önce grup taş sonra kasa patlayacak";
+        /// "Gruptan gelen roket parçası kasaya düştüğünde patlayacak"): kasa vuruşu görünümde bu kadar sn sonra (grup taşları önce patlar).
+        /// Uçan parçanın vuruşu (<see cref="CrateHitNow"/>) beklemez.
+        /// </summary>
+        public static float CrateHitDelay = 0.38f;
+        private readonly HashSet<int> _crateNow = new HashSet<int>();
+
+        /// <summary>Bu hücrenin bir sonraki kasa vuruşu hemen görünür (yarım roket/prizma şimşeği vardı).</summary>
+        public void CrateHitNow(int index) => _crateNow.Add(index);
         private readonly Dictionary<int, CrateView> _crates = new Dictionary<int, CrateView>();
 
         private sealed class Shard { public Transform T; public MeshRenderer R; public Vector3 V; public float Spin, Age, Life, Grow, Size; }
@@ -54,19 +65,19 @@ namespace KatKat.Board3D
                         _crates[i] = v;
                         continue;
                     }
-                    if (want == v.Hits) continue;
-                    if (want < v.Hits) CrateBurst(i, v.Hits, want);
-                    v.Hits = want;
-                    if (want <= 0)
+                    if (v.Pending >= 0)
                     {
-                        if (v.Root != null) Destroy(v.Root.gameObject);
-                        _crates.Remove(i);
+                        // Gecikmeli vuruş bekliyor: yeni değer beklenene yazılır; parça vardıysa hemen.
+                        v.Pending = want;
+                        if (_crateNow.Remove(i)) v.Wait = 0f;
                         continue;
                     }
-                    v.Top.sharedMaterial = CrateMat(want);
-                    v.Face.sharedMaterial = Mat(9000010 + want, CrateFaceTex(want), 3016);
-                    v.Shake = 0f;
+                    if (want == v.Hits) { _crateNow.Remove(i); continue; }
+                    if (want < v.Hits && !_crateNow.Remove(i) && CrateHitDelay > 0f) { v.Pending = want; v.Wait = CrateHitDelay; continue; }
+                    CrateApply(i, v, want);
                 }
+            foreach (int k in _crateDead) _crates.Remove(k);
+            _crateDead.Clear();
             // Ön yüz yalnız altında kasa olmayan kasada görünür (alttaki kasa onu örter).
             foreach (var kv in _crates)
             {
@@ -195,6 +206,65 @@ namespace KatKat.Board3D
                 }
         }
 
+        private static readonly Dictionary<int, Texture2D> _splashTex = new Dictionary<int, Texture2D>();
+
+        /// <summary>
+        /// 2026-12-06 (kullanıcı: "kum su lav ve çakıl bölümlerinde blok yerine oturduğunda o alandaki dolu olan şeyi efektle yerinden
+        /// sıçratsın"): hücredeki malzeme damla/tane olarak yukarı ve yanlara sıçrar, düşerek söner. <paramref name="amount"/> 0–1.
+        /// </summary>
+        public void FlowSplash(int row, int col, Color color, float amount)
+        {
+            int i = row * _cols + col;
+            if (i < 0 || i >= _cellRoots.Length || _cellRoots[i] == null) return;
+            var s = S;
+            var root = _cellRoots[i];
+            float cell = s.CellSizeX;
+            int key = Mathf.RoundToInt(color.r * 31f) * 1024 + Mathf.RoundToInt(color.g * 31f) * 32 + Mathf.RoundToInt(color.b * 31f);
+            var mat = Mat(9400000 + key, BlobTex(key, color), 3195);
+            var fl = Quad(root.parent, "SplashFlash", s.StoneHeight * 2.05f, Vector3.one * cell);
+            fl.transform.localPosition = root.localPosition + new Vector3(0f, s.StoneHeight * 2.05f, 0f);
+            fl.sharedMaterial = mat;
+            Fade(fl, 0.9f);
+            _shards.Add(new Shard { T = fl.transform, R = fl, V = Vector3.zero, Life = 0.3f, Grow = 1.2f, Size = cell * 0.9f });
+            int n = 6 + Mathf.RoundToInt(10f * Mathf.Clamp01(amount));
+            for (int k = 0; k < n; k++)
+            {
+                float size = cell * Random.Range(0.14f, 0.3f);
+                var q = Quad(root.parent, "Splash", s.StoneHeight * 2.1f + k * 0.002f, Vector3.one * size);
+                q.transform.localPosition = root.localPosition + new Vector3(Random.Range(-0.35f, 0.35f) * cell, s.StoneHeight * 2.1f + k * 0.002f, Random.Range(-0.35f, 0.35f) * cell);
+                q.sharedMaterial = mat;
+                Fade(q, 1f);
+                float ang = Random.Range(0f, Mathf.PI * 2f);
+                // Ekranda yukarı (+z) fırlar, yanlara saçılır, yerçekimiyle düşer.
+                var v = new Vector3(Mathf.Cos(ang) * Random.Range(1.2f, 2.8f), 0f, Mathf.Abs(Mathf.Sin(ang)) * Random.Range(2.5f, 4.5f) + 1.5f) * cell;
+                _shards.Add(new Shard { T = q.transform, R = q, V = v, Spin = Random.Range(-200f, 200f), Life = Random.Range(0.55f, 0.85f), Size = size });
+            }
+        }
+
+        /// <summary>Malzeme renginde yumuşak kenarlı damla (önceden çarpılmış).</summary>
+        private static Texture2D BlobTex(int key, Color col)
+        {
+            if (_splashTex.TryGetValue(key, out var have) && have != null) return have;
+            const int n = 48;
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { name = "SplashBlob", hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[n * n];
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float u = (x + 0.5f) / n * 2f - 1f, v = (y + 0.5f) / n * 2f - 1f;
+                    float d = Mathf.Sqrt(u * u + v * v);
+                    float a = Mathf.Clamp01((1f - d) * 3f);
+                    // Üst-sol parlama: damla hacimli görünsün.
+                    float hi = Mathf.Clamp01(1f - Mathf.Sqrt((u + 0.35f) * (u + 0.35f) + (v - 0.35f) * (v - 0.35f)) * 2.2f);
+                    var c = Color.Lerp(col, Color.white, hi * 0.6f);
+                    px[y * n + x] = new Color(c.r * a, c.g * a, c.b * a, a);
+                }
+            t.SetPixels32(px);
+            t.Apply(false, true);
+            _splashTex[key] = t;
+            return t;
+        }
+
         private static Texture2D _crateFlash;
 
         /// <summary>Sıcak beyaz yuvarlak parlama (önceden çarpılmış).</summary>
@@ -219,8 +289,36 @@ namespace KatKat.Board3D
             return _crateFlash = t;
         }
 
+        private readonly List<int> _crateDead = new List<int>();
+
+        /// <summary>Kasa görünümüne vuruş: kırılma parçaları; sıfırsa kasa kalkar (sözlükten <see cref="_crateDead"/> ile çıkar).</summary>
+        private void CrateApply(int i, CrateView v, int want)
+        {
+            if (want < v.Hits) CrateBurst(i, v.Hits, want);
+            v.Hits = want;
+            v.Pending = -1;
+            if (want <= 0)
+            {
+                if (v.Root != null) Destroy(v.Root.gameObject);
+                _crateDead.Add(i);
+                return;
+            }
+            v.Top.sharedMaterial = CrateMat(want);
+            v.Face.sharedMaterial = Mat(9000010 + want, CrateFaceTex(want), 3016);
+            v.Shake = 0f;
+        }
+
         private void CrateTick(float dt)
         {
+            foreach (var kv in _crates)
+            {
+                var pv = kv.Value;
+                if (pv.Pending < 0) continue;
+                pv.Wait -= dt;
+                if (pv.Wait <= 0f) CrateApply(kv.Key, pv, pv.Pending);
+            }
+            foreach (int k in _crateDead) _crates.Remove(k);
+            _crateDead.Clear();
             foreach (var kv in _crates)
             {
                 var v = kv.Value;
@@ -263,6 +361,8 @@ namespace KatKat.Board3D
         {
             foreach (var kv in _crates) if (kv.Value.Root != null) Destroy(kv.Value.Root.gameObject);
             _crates.Clear();
+            _crateNow.Clear();
+            _crateDead.Clear();
             foreach (var sh in _shards) if (sh.T != null) Destroy(sh.T.gameObject);
             _shards.Clear();
         }

@@ -66,7 +66,7 @@ namespace KatKat.Game
             var group = new List<int> { b.Index(x, y) };
             int moves = _session.State.MovesLeft;
             OnCellPressed(x, y);
-            if (_session.State.MovesLeft < moves) DropAfterPop(group);
+            if (_session.State.MovesLeft < moves) { DropAfterPop(group); DropRefillMark(); }
         }
 
         /// <summary>Kaydırma (0 sağ, 1 aşağı, 2 sol, 3 yukarı). Testler doğrudan çağırabilir.</summary>
@@ -98,8 +98,24 @@ namespace KatKat.Game
                             _specialMoving = false;
                             if (_session == null || _session.State != st || !b[x, y].HasSpecial) return;
                             int mv = st.MovesLeft;
-                            OnSwap(x, y, dir);
-                            if (st.MovesLeft < mv) DropAfterPop(g);
+                            // 2026-12-06 (kullanıcı: "prizmayı patlatmak için sürüklediğimde sürüklediğim yerde kalsın"): taşlı hücreye
+                            // sürüklenen özel taş orada kalır, oradaki taş onun eski yerine geçer; etki varılan hücreden çıkar.
+                            if (!b[nx, ny].HasSpecial && b[nx, ny].Layers.Count > 0 && b[x, y].Layers.Count == 0)
+                            {
+                                var a = b[x, y];
+                                var t = b[nx, ny];
+                                a.Layers.AddRange(t.Layers);
+                                t.Layers.Clear();
+                                a.Mystery = t.Mystery; t.Mystery = false;
+                                t.Special = a.Special; t.SpecialColor = a.SpecialColor;
+                                a.Special = SpecialKind.None;
+                                rend.MoveStoneViews(ny, nx, y, x);
+                                rend.ShiftSpecial(b.Index(x, y), b.Index(nx, ny), 0f);
+                                _board.Sync(st);
+                                OnSwap(nx, ny, (dir + 2) % 4);
+                            }
+                            else OnSwap(x, y, dir);
+                            if (st.MovesLeft < mv) { DropAfterPop(g); DropRefillMark(); }
                         }))
                     {
                         _specialMoving = true;
@@ -107,7 +123,7 @@ namespace KatKat.Game
                     }
                 }
                 OnSwap(x, y, dir);
-                if (st.MovesLeft < moves) DropAfterPop(g);
+                if (st.MovesLeft < moves) { DropAfterPop(g); DropRefillMark(); }
                 return;
             }
             var why = RulesEngine.ValidateSwap(b, Command.Swap(x, y, dir), out _, st.DropLineMatch);
@@ -128,6 +144,7 @@ namespace KatKat.Game
                 var g = new List<int>();
                 if (_lastResult != null) foreach (var c in _lastResult.TappedGroup) g.Add(b.Index(c.X, c.Y));
                 DropAfterPop(g);
+                DropRefillMark();
             }
             else rend?.SwapStones(y, x, ny, nx, true); // kabul edilmedi (ör. hamle bitti): taşlar geri
         }
@@ -153,6 +170,7 @@ namespace KatKat.Game
             if (s.DropTotal <= 0 || _loose.Count > 0 || _iceFlying > 0 || CurrentPhase != Phase.Idle) return false;
             if (Board3DBridge.IsOn && Board3DBridge.Instance.Renderer.SwapAnimating) return true;
             if (_specialMoving) return true;
+            if (DropSpecialsSettle(s.Board)) return true;
             if (s.DropFilled && !_dropGoalsSet) DropSetGoals();
             var b = s.Board;
             List<int> best = null;
@@ -187,7 +205,11 @@ namespace KatKat.Game
                     DropSetGoals(true);
                     return true;
                 }
-                return false;
+                // Yeni bloğun sürpriz taşları oturunca bürünür (görev sayısı değişmez).
+                bool myst = false;
+                for (int i = 0; i < b.Count && !myst; i++) myst = b[i].Mystery && b[i].Layers.Count > 0;
+                if (myst) { DropReveal(); return true; }
+                return DropRefillTick();
             }
             // 2026-12-06 (kullanıcı: "tek roketin oluşumu sırasında otomatik bir patlama daha olursa çift roket olur"): bekleyen tek
             // roket, ardından gelen kendiliğinden patlamada çift rokete döner ve ikinci yarım roketi bir kasaya gönderir.

@@ -369,6 +369,23 @@ namespace KatKat.Core
             return t;
         }
 
+        /// <summary>Yeni blok taşı hücreye girdi: malzeme sıçrayıp tahtadan atılır (tahliye edilmiş sayılır). Hücre birimiyle miktar.</summary>
+        public float SplashCell(int cx, int cy)
+        {
+            float gone = 0f;
+            for (int sy = 0; sy < R; sy++)
+                for (int sx = 0; sx < R; sx++)
+                {
+                    int j = (cy * R + sy) * FW + cx * R + sx;
+                    gone += Fine[j]; Fine[j] = 0f;
+                }
+            gone *= Unit;
+            Drained += gone;
+            Cell[cy * W + cx] = 0f;
+            Still[cy * W + cx] = 0f;
+            return gone;
+        }
+
         /// <summary>Hücrenin karını siler (patlama dağıttı); silinen miktar tanka döner.</summary>
         public float ClearCell(int cx, int cy)
         {

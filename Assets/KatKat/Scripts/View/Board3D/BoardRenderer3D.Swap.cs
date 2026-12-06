@@ -55,6 +55,33 @@ namespace KatKat.Board3D
             }
         }
 
+        /// <summary>Bir hücrenin taş görünümlerini boş komşu hücreye kaydırır (özel taş sürüklenince taş onun yerine geçer).</summary>
+        public void MoveStoneViews(int ra, int ca, int rb, int cb)
+        {
+            if (_rows <= 0) return;
+            int ia = ra * _cols + ca, ib = rb * _cols + cb;
+            if (ia < 0 || ib < 0 || ia >= _cells.Length || ib >= _cells.Length) return;
+            var la = _cells[ia];
+            var lb = _cells[ib];
+            if (la.Count == 0 || lb.Count > 0) return;
+            SwapFinish();
+            Vector3 d = _cellRoots[ib].localPosition - _cellRoots[ia].localPosition;
+            var s = S;
+            for (int k = 0; k < la.Count; k++)
+            {
+                var st = la[k];
+                lb.Add(st);
+                st.transform.SetParent(_cellRoots[ib], false);
+                var rest = new Vector3(0f, k * s.LayerStep, 0f);
+                st.transform.localPosition = rest - d;
+                st.Place(rb, cb, k, st.Color);
+                _swaps.Add(new SwapAnim { Stone = st, Offset = -d, Rest = rest, Dur = SwapTime, Sign = 1f });
+            }
+            la.Clear();
+            UpdateContact(ia);
+            UpdateContact(ib);
+        }
+
         public bool SwapAnimating => _swaps.Count > 0;
 
         private void SwapTick(float dt)

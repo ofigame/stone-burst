@@ -204,7 +204,7 @@ namespace KatKat.Game
                 if (prism)
                 {
                     // 2026-12-06: prizma kendisi uçmaz; hücresinden kasaya altın şimşek çakar, kısa gecikmeyle vurur.
-                    _board.BoltBetween(p0, p1, trail, 140f + n * 60f, 4001 + target * 131 + n, () => DropCrateHit(target));
+                    _board.BoltBetween(p0, p1, trail, 420f + n * 90f, 4001 + target * 131 + n, () => DropCrateHit(target));
                     _sound.Play(Sfx.Peel, 0, 0.5f);
                     continue;
                 }
@@ -222,6 +222,7 @@ namespace KatKat.Game
             if (_session == null) return;
             var b = _session.State.Board;
             if (target < 0 || target >= b.Count || b[target].Crate <= 0) return;
+            if (Board3DBridge.IsOn) Board3DBridge.Instance.Renderer?.CrateHitNow(target);
             b[target].Crate--;
             _session.State.Score += Scoring.CoverHit;
             _sound.Play(Sfx.Peel, 0, 0.8f);

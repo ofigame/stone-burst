@@ -13,7 +13,7 @@ namespace KatKat.Board3D
     /// </summary>
     public sealed partial class BoardRenderer3D
     {
-        private sealed class SpecialView { public Transform Root; public MeshRenderer Glow; public MeshRenderer[] Icons; public SpecialKind Kind; public float T; public Vector3 MoveTo; public float MoveT = -1f, MoveDur; public System.Action MoveDone; }
+        private sealed class SpecialView { public Transform Root; public MeshRenderer Glow; public MeshRenderer[] Icons; public SpecialKind Kind; public float T; public Vector3 MoveTo, MoveFrom; public float MoveT = -1f, MoveDur; public System.Action MoveDone; }
         private readonly Dictionary<int, SpecialView> _specials = new Dictionary<int, SpecialView>();
         private static Texture2D[] _glowFrames;
         private const int GlowFrames = 16;
@@ -105,10 +105,31 @@ namespace KatKat.Board3D
             int j = toRow * _cols + toCol;
             if (j < 0 || j >= _cellRoots.Length || _cellRoots[j] == null) return false;
             v.MoveTo = v.Root.parent.InverseTransformPoint(_cellRoots[j].position);
+            v.MoveFrom = v.Root.localPosition;
             v.MoveT = 0f;
             v.MoveDur = Mathf.Max(0.01f, dur);
             v.MoveDone = done;
             return true;
+        }
+
+        /// <summary>
+        /// Özel taşın görünümünü başka hücreye aktarır (model taşındı): görünüm yerinden kayarak yeni hücreye iner. 2026-12-06 (kullanıcı:
+        /// "prizma oluştuğu yerde altı boş olsa bile aşağı inmiyor"; "sürüklediğimde sürüklediğim yerde kalsın").
+        /// </summary>
+        public void ShiftSpecial(int from, int to, float dur)
+        {
+            if (from == to || !_specials.TryGetValue(from, out var v) || v.Root == null) return;
+            if (to < 0 || to >= _cellRoots.Length || _cellRoots[to] == null) return;
+            if (_specials.TryGetValue(to, out var old) && old != null && old != v && old.Root != null) Destroy(old.Root.gameObject);
+            _specials.Remove(from);
+            _specials[to] = v;
+            v.Root.SetParent(_cellRoots[to], true);
+            v.MoveDone = null;
+            v.MoveFrom = v.Root.localPosition;
+            v.MoveTo = Vector3.zero;
+            v.MoveDur = Mathf.Max(0.01f, dur);
+            v.MoveT = dur > 0f ? 0f : -1f;
+            if (dur <= 0f) v.Root.localPosition = Vector3.zero;
         }
 
         private void SpecialTick(float dt)
@@ -125,8 +146,8 @@ namespace KatKat.Board3D
                     v.MoveT += dt;
                     float u = Mathf.Clamp01(v.MoveT / v.MoveDur);
                     u = u * u * (3f - 2f * u);
-                    var to = v.MoveTo;
-                    v.Root.localPosition = new Vector3(to.x * u, 0f, to.z * u);
+                    var p = Vector3.LerpUnclamped(v.MoveFrom, v.MoveTo, u);
+                    v.Root.localPosition = new Vector3(p.x, 0f, p.z);
                     if (v.MoveT >= v.MoveDur && v.MoveDone != null) { fire += v.MoveDone; v.MoveDone = null; }
                 }
                 v.T += dt;

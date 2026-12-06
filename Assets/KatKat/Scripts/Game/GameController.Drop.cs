@@ -56,6 +56,8 @@ namespace KatKat.Game
             public bool Piece;
             /// <summary>Sürpriz taş (GameController.DropSwap).</summary>
             public bool Mystery;
+            /// <summary>Kaydırma aşamasında kapsülden inen yeni bloğun taşı (GameController.DropRefill).</summary>
+            public bool Refill;
             public float RowF => Y + P;
         }
 
@@ -87,6 +89,7 @@ namespace KatKat.Game
             _dropSettled = false;
             _dropGoalsSet = false;
             _specialMoving = false;
+            DropRefillBegin();
             if (_session != null) _session.State.DropLineMatch = DropSwapPlay && Drop3DActive;
             DropBlocks.DeferSettle = Drop3DActive;
             KatKat.View.BoosterFxConfig.RocketSlow = Drop3DActive ? DropRocketSlow : 1f;
@@ -412,6 +415,7 @@ namespace KatKat.Game
                 for (int x = 0; x < b.Width; x++)
                 {
                     var ls = b[x, y].Layers;
+                    if (ls.Count == 0 && DropSpecialFall(b, br, x, y)) { any = true; continue; }
                     if (!b[x, y].Active || ls.Count == 0 || !b.InBounds(x, y + 1) || !b[x, y + 1].Active) continue;
                     if (b[x, y].IceHitsRemaining > 0 || b[x, y].Crate > 0) continue; // donmuş taş ve kasa yerinde kalır
                     int from = DropBlocks.Occupied(b, x, y + 1, 0) ? (DropBlocks.Occupied(b, x, y + 1, 1) ? ls.Count : 1) : 0;
@@ -425,6 +429,41 @@ namespace KatKat.Game
                 }
             if (any) DropShow();
             if (_session.State.DropFilled) DropProgress(true); // patlatma aşaması: temizlenen yüzde
+        }
+
+        /// <summary>
+        /// 2026-12-06 (kullanıcı: "prizma oluştuğu yerde altı boş olsa bile aşağı inmiyor. aşağıya doğru konumlansın"): taşsız hücrede
+        /// duran özel taş, altı boşsa sütunda inebileceği en alt hücreye (altına düşmekte olan taşlar hesaba katılarak) kayar.
+        /// </summary>
+        private bool DropSpecialFall(BoardState b, Board3DBridge br, int x, int y)
+        {
+            var c = b[x, y];
+            if (!c.Active || !c.HasSpecial || c.Crate > 0 || c.IceHitsRemaining > 0) return false;
+            int ty = y;
+            while (b.InBounds(x, ty + 1) && b[x, ty + 1].Active && !DropBlocks.Occupied(b, x, ty + 1, 0)) ty++;
+            if (ty == y) return false;
+            // Altında hâlâ düşen taş varsa beklenir (taşların içinden geçmesin); taşlar oturunca DropSpecialsSettle indirir.
+            foreach (var l in _loose) if (l.X == x && l.Y >= y) return false;
+            var t = b[x, ty];
+            t.Special = c.Special; t.SpecialColor = c.SpecialColor;
+            c.Special = SpecialKind.None;
+            br?.Renderer?.ShiftSpecial(b.Index(x, y), b.Index(x, ty), 0.08f + 0.06f * (ty - y));
+            return true;
+        }
+
+        /// <summary>Taşlar oturduktan sonra altı boş kalan özel taş varsa indirir (üstündeki taşlar da düşer).</summary>
+        private bool DropSpecialsSettle(BoardState b)
+        {
+            for (int y = b.Height - 2; y >= 0; y--)
+                for (int x = 0; x < b.Width; x++)
+                {
+                    var c = b[x, y];
+                    if (c.Layers.Count > 0 || !c.Active || !c.HasSpecial || c.Crate > 0 || c.IceHitsRemaining > 0) continue;
+                    if (!b[x, y + 1].Active || DropBlocks.Occupied(b, x, y + 1, 0)) continue;
+                    DropLoosen();
+                    return true;
+                }
+            return false;
         }
 
         // ---- Girdi: sürükleyerek yönlendirme, bırakınca patlatma ----------------------------------------------------
