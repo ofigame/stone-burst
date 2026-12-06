@@ -55,7 +55,8 @@ namespace KatKat.Game
                 for (int i = 0; i < sb.Count; i++) if (sb[i].Active) act++;
                 _snowLimit = Mathf.Max(4, Mathf.RoundToInt(act * SnowLoseShare));
             }
-            _hud.DropWaterShow(kind == DropFlowKind.Snow ? _snowLimit : goal, kind);
+            // Görev kutusu %80 hedefi gösterir (DropWater.DoneShare).
+            _hud.DropWaterShow(kind == DropFlowKind.Snow ? _snowLimit : goal <= 0 ? goal : Mathf.Max(1, Mathf.CeilToInt(goal * DropWater.DoneShare - DropWater.DoneSlack)), kind);
             if (goal <= 0 || _session == null) return;
             var b = _session.State.Board;
             int tank = _level.DropWaterTank > 0 ? _level.DropWaterTank : Mathf.CeilToInt(goal * TankScale);
@@ -278,7 +279,7 @@ namespace KatKat.Game
                         KatKat.View.SnowFx.Puff(p, DropCellWorld());
                     }
                 }
-                if (melted) _sound.Play(Sfx.Peel, 0, 0.6f);
+                if (melted) _sound.PlayStonePop(0.6f);
             }
             // Yaşlanma ve donma.
             for (int x = 0; x < w; x++)

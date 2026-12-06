@@ -128,6 +128,7 @@ namespace KatKat.Game
                         t.Special = a.Special; t.SpecialColor = a.SpecialColor;
                         a.Special = SpecialKind.None;
                         rend.MoveStoneViews(ny, nx, y, x);
+                        _sound.PlayV18("stone-swap");
                         _board.Sync(st);
                         _specialMoving = true;
                         rend.ShiftSpecial(ia, ib, SpecialSlideTime * 1.6f, () =>
@@ -161,7 +162,7 @@ namespace KatKat.Game
             if (why != RejectReason.None)
             {
                 bool bounce = why == RejectReason.SwapNoMatch || why == RejectReason.SameColor;
-                if (bounce) rend?.SwapStones(y, x, ny, nx, false);
+                if (bounce) { rend?.SwapStones(y, x, ny, nx, false); _sound.PlayV18("stone-swap"); }
                 else _board.ShakeCells(new[] { new Coord(x, y) });
                 _sound.Play(Sfx.Invalid);
                 Haptics.Light();
@@ -169,6 +170,8 @@ namespace KatKat.Game
                 return;
             }
             rend?.SwapStones(y, x, ny, nx, true);
+            // 2026-12-06 (kullanıcı: "taşın yerini değiştirirken de bir ses çıksın … kiremitleri birbirine sürtüyormuş gibi"): V18 stone-swap.
+            _sound.PlayV18("stone-swap");
             OnSwap(x, y, dir);
             if (st.MovesLeft < moves)
             {

@@ -23,6 +23,8 @@ namespace KatKat.Core
         public const int RainbowGroupSize = 8;
         /// <summary>2026-12-06 blok indirme kaydırma: tek prizmanın patlattığı en çok taş (en yakından).</summary>
         public const int DropPrismMax = 8;
+        /// <summary>2026-12-06: blok indirmede prizma en yakın <see cref="DropPrismMax"/> taşla sınırlı mı (kullanıcı: "prizma tüm rengi yok etsin" → false).</summary>
+        public static bool DropPrismLimited = false;
 
         /// <summary>2026-11-26 (kullanıcı: "Roket ve altın rulolar tıkladığımız taşın olduğu yere konacak ve 4 dibinde olan taşlardan birine sürüklediğimiz zaman o renkteki taşları patlatacak altın rulo. roket ise zaten o taştan yatayda veya dikeyde patlayacak. çift rokette getirelim. Çift roket 2 satır veya sütunu yok edecek. roketler veya altın rulolar. Tuzaklı bombaları imha edecekler"): 7'lik grup çift roket.</summary>
         public const int DoubleRocketGroupSize = 7;
@@ -906,9 +908,9 @@ namespace KatKat.Core
                     else if (aRain)
                     {
                         ColorCells(p.Color, area);
-                        // 2026-12-06 blok indirme kaydırma (kullanıcı: "Bir prizma patlaması ile neredeyse oyun bitecek seviyeye gelmesin"):
-                        // prizma o renkten yalnız kendisine en yakın DropPrismMax taşı patlatır.
-                        if (_state.DropLineMatch && !p.AllColor && area.Count > DropPrismMax)
+                        // 2026-12-06 blok indirme kaydırma: önce "en yakın DropPrismMax taş" sınırı vardı; aynı gün kullanıcı "prizma tüm
+                        // rengi yok etsin" dedi — sınır kapalı (DropPrismLimited = false). Geri açmak için true.
+                        if (DropPrismLimited && _state.DropLineMatch && !p.AllColor && area.Count > DropPrismMax)
                         {
                             area.Sort((u, v) =>
                             {

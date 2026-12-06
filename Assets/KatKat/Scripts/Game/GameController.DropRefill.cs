@@ -108,7 +108,7 @@ namespace KatKat.Game
             _dropFast = false;
             s.DropTotal += n; // yüzde: yeni taşlar da temizlenecek taş
             if (!_refillToast) { _refillToast = true; _hud.ShowToast(Loc.T("drop.refill.start"), 3f); }
-            _sound.Play(Sfx.Peel, 0, 0.6f);
+            // 2026-12-06: blok çıkma sesi yok
             return true;
         }
 

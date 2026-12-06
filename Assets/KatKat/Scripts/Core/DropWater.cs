@@ -126,10 +126,16 @@ namespace KatKat.Core
         public bool Draining { get { foreach (var d in DrainCol) if (d > 0f) return true; return false; } }
         /// <summary>Görev bitti mi: tahliye edilen, hedefin <see cref="DoneSlack"/> yakınında (düz yüzeyde kalan ince su artığı
         /// görevi bitmez kılmasın).</summary>
-        public bool Done => (!Endless || Reached) && Drained >= Goal - DoneSlack;
+        /// 2026-12-06 (kullanıcı: "bazen çok az su biryerlerde kaldığında bölüm tamamlanmıyor o nedenle su kum çakıl lavın %80 i
+        /// boşaldığında başarılı olsun"): hedef toplamın <see cref="DoneShare"/> kadarı.
+        public bool Done => (!Endless || Reached) && Drained >= Need - DoneSlack;
         public const float DoneSlack = 0.2f;
+        /// <summary>Görevin tamamlandığı boşaltma oranı.</summary>
+        public const float DoneShare = 0.8f;
+        /// <summary>Görev için boşaltılması gereken miktar (hücre birimi).</summary>
+        public float Need => Goal * DoneShare;
         /// <summary>Kalan görev (yukarı yuvarlanmış birim).</summary>
-        public int GoalLeft => Math.Max(0, (int)Math.Ceiling(Goal - Drained - DoneSlack));
+        public int GoalLeft => Math.Max(0, (int)Math.Ceiling(Need - Drained - DoneSlack));
         /// <summary>Tahtadaki toplam su (hücre birimi).</summary>
         public float OnBoard { get { float t = 0f; foreach (var w in Fine) t += w; return t * Unit; } }
 
@@ -317,6 +323,8 @@ namespace KatKat.Core
             float drain = DrainRate * R * dt; // kar: 0 (gider yok)
             // Çakıl gidere topak topak düşer: 0,5 sn'lik döngünün üçte birinde üç kat hızla (ortalama aynı).
             if (Kind == DropFlowKind.Gravel) { _clump = (_clump + dt) % 0.5f; drain *= _clump < 0.5f / 3f ? 3f : 0f; }
+            // 2026-12-06 (kullanıcı: "kırmızı çizdiğim alana değen tüm su, kum, lav, çakıl ortadaki giderden akar gider"): alt sıraya değen
+            // her parça boşalır; görüntüde akıntı yalnız ortadaki giderden iner (BoardRenderer3D.Water).
             for (int x = 0; x < FW; x++)
             {
                 int i = (FH - 1) * FW + x;

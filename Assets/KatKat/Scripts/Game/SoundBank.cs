@@ -24,6 +24,7 @@ namespace KatKat.Game
             {
                 _enabled = value;
                 if (!value && _sources != null) foreach (var s in _sources) s.Stop();
+                if (!value && _pulse != null) { _pulse.Stop(); _pulse.volume = 0f; }
                 if (!value) ClearSerial();
             }
         }
@@ -167,6 +168,91 @@ namespace KatKat.Game
             return true;
         }
 
+        // ---- V18 (kullanıcı 2026-12-06, Masaüstü/yeni sesler → docs/varliklar/sesler/v18_kaynak): blok indirme sesleri ------------
+        // block-land: blok tamamen oturunca (tuğla yerine oturur); stone-break: taş kırılışı; win-jingle / lose-jingle: bölüm sonu;
+        // end-pulse: oyun sona yaklaşınca sakin ritim döngüsü (oyunda müzik yok). Kaynaklar kırpıldı (baştaki/sondaki sessizlik).
+        private static readonly System.Collections.Generic.Dictionary<string, float> V18Gain = new System.Collections.Generic.Dictionary<string, float>
+        {
+            ["block-land"] = 0.6f, ["stone-break"] = 0.9f, ["win-jingle"] = 0.75f, ["lose-jingle"] = 0.7f, ["crate-break"] = 0.7f, ["crate-armor"] = 0.6f, ["stone-swap"] = 0.7f,
+        };
+        private readonly System.Collections.Generic.Dictionary<string, AudioClip> _v18 = new System.Collections.Generic.Dictionary<string, AudioClip>();
+
+        private AudioClip V18(string name)
+        {
+            if (!_v18.TryGetValue(name, out var clip))
+            {
+                clip = KatKat.View.Res.Load<AudioClip>("Audio/V18/" + name);
+                if (clip != null && clip.loadState == AudioDataLoadState.Unloaded) clip.LoadAudioData();
+                _v18[name] = clip;
+            }
+            return clip;
+        }
+
+        /// <summary>V18 sesi (yoksa false).</summary>
+        public bool PlayV18(string name, float semitones = 0f, float volume = 1f)
+        {
+            var clip = V18(name);
+            if (clip == null) return false;
+            PlayClip(clip, Mathf.Pow(2f, semitones / 12f), volume * (V18Gain.TryGetValue(name, out var g) ? g : 1f));
+            return true;
+        }
+
+        /// <summary>2026-12-06 (kullanıcı: "stone-pop sesi sadece buz çözülürken olsun"): true dönerken genel pop (Sfx.Peel) susar
+        /// (blok indirme 3D); buz çözülmesi <see cref="PlayStonePop"/> ile çalar.</summary>
+        public System.Func<bool> PeelMuted;
+
+        /// <summary>Buz çözülme sesi: stone-pop doğrudan.</summary>
+        public void PlayStonePop(float volume = 1f)
+        {
+            if (!Enabled || _pop == null) return;
+            PlayClip(_pop, 1f, volume * (_pop.name == "stone-pop" ? PopGain : 1f));
+        }
+
+        /// <summary>Taş kırılışı: aynı anda çok taş kırılınca sesler üst üste yığılmasın (en az <see cref="BreakGap"/> sn arayla).</summary>
+        public const float BreakGap = 0.07f;
+        private float _lastBreak = -1f;
+        public bool PlayBreak(float volume = 1f)
+        {
+            if (Time.unscaledTime - _lastBreak < BreakGap) return false;
+            _lastBreak = Time.unscaledTime;
+            return PlayV18("stone-break", UnityEngine.Random.Range(-0.6f, 0.6f), volume);
+        }
+
+        // Sona doğru ritim (end-pulse): ayrı döngü kaynağı; 0 kapalı, 1 sakin, 2 yoğun (aynı tempo, daha belirgin).
+        public const float PulseCalm = 0.32f, PulseIntense = 0.55f, PulseFadeSec = 1.2f;
+        private AudioSource _pulse;
+        private float _pulseTarget;
+        public int PulseLevel { get; private set; }
+        public float PulseVolume => _pulse != null ? _pulse.volume : 0f;
+
+        public void SetPulse(int level)
+        {
+            level = Mathf.Clamp(level, 0, 2);
+            PulseLevel = level;
+            _pulseTarget = level == 0 ? 0f : (level == 1 ? PulseCalm : PulseIntense) * MasterGain;
+            if (level == 0 || !_enabled) return;
+            if (_pulse == null)
+            {
+                var clip = V18("end-pulse");
+                if (clip == null) return;
+                _pulse = gameObject.AddComponent<AudioSource>();
+                _pulse.playOnAwake = false;
+                _pulse.loop = true;
+                _pulse.spatialBlend = 0f;
+                _pulse.clip = clip;
+                _pulse.volume = 0f;
+            }
+            if (!_pulse.isPlaying) { _pulse.volume = 0f; _pulse.Play(); }
+        }
+
+        private void StepPulse(float dt)
+        {
+            if (_pulse == null || !_pulse.isPlaying) return;
+            float target = _enabled ? _pulseTarget : 0f;
+            _pulse.volume = Mathf.MoveTowards(_pulse.volume, target, PulseIntense * MasterGain * dt / PulseFadeSec);
+            if (target <= 0f && _pulse.volume <= 0.0001f) _pulse.Stop();
+        }
+
         // ---- Sıralı kanal (kullanıcı 2026-11-23: "taşların hedefe gitme sesleri üst üste biniyor. sesler tane tane seri şekilde bir ses
         // net olarak duyulacak şekilde akmalı. Üst üste bindiğinde farklı bir ses oluşuyor") ---------------------------------------
         // Varış sesleri kuyruğa girer ve en az SerialGap arayla tek tek çalar; yeni ses başlarken öncekinin kuyruğu kısa sürede
@@ -233,6 +319,7 @@ namespace KatKat.Game
         private void Update()
         {
             PumpSerial(SerialNow);
+            StepPulse(Time.unscaledDeltaTime);
             if (_fading != null)
             {
                 _fading.volume = Mathf.Max(0f, _fading.volume - _fadeVol * Time.unscaledDeltaTime / SerialFade);
@@ -365,6 +452,7 @@ namespace KatKat.Game
         public void Play(Sfx sfx, int pitchStep = 0, float volume = 1f)
         {
             if (!Enabled) return;
+            if (sfx == Sfx.Peel && PeelMuted != null && PeelMuted()) return;
             // v10 WAV'lar: soyulma pop'u ve dört vuruşlu zincir (perde yükseltmesi uygulanmaz).
             if (sfx == Sfx.Tap && UiJustClicked) return; // V17 düğme sesi aynı dokunuşta çaldı
             if (sfx == Sfx.Tap && PlayV17("ui-button", 0f, volume)) return; // 2026-11-22: genel "tık" artık V17 düğme sesi

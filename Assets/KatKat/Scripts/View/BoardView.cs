@@ -1056,15 +1056,23 @@ namespace KatKat.View
                         int bci = ci;
                         float due = _clock + (charged ? launch : start) + delay;
                         bool hasStar = cp.StarCollected;
-                        At((charged ? launch : start) + delay, () =>
+                        int w3 = special ? Wave3DKind(w) : 0;
+                        float w3Hold = w3 != 0 ? delay : 0f;
+                        At((charged ? launch : start) + delay - w3Hold, () =>
                         {
                             var stack = StackAt(bc.X, bc.Y);
                             if (stack.Layers.Count == 0) { Debug.LogError($"[KatKat] Görünüm mantıktan ayrıştı: ({bc.X},{bc.Y}) boş"); return; }
                             var args = new StoneBlast.Args
                             {
                                 BurstAt = charged ? PeelSequence.ChargeMs : burstAt, Charge = charged, Tapped = bci == bplan.Origin && w.Kind == WaveKind.Tap && w.Index == 0 && !special,
-                                Special = special, Tier = bplan.Tier, Nudge = bplan.Nudge[bci], LateMs = Mathf.Max(0f, _clock - due),
+                                Special = special, Tier = bplan.Tier, Nudge = bplan.Nudge[bci], LateMs = Mathf.Max(0f, _clock - (due - w3Hold)),
                             };
+                            if (w3 != 0)
+                            {
+                                args.BurstAt += w3Hold;
+                                args.RiseMs = Wave3DRiseMs;
+                                args.Lift = w3 == 1 ? Wave3DRocketLift : Wave3DPrismLift;
+                            }
                             if (bplan.Flights.TryGetValue(bci, out var fp)) { args.HasFlight = true; args.Flight = fp; }
                             Blast.Play(stack, args);
                         });
@@ -1456,6 +1464,8 @@ namespace KatKat.View
             // 2026-11-26 roket tarifi: taş roket kendisine vardığında patlar (kırılma anı PeelSequence.BreakAt; ortak patlamada
             // BlastSettings.SpecialBurstAtMs).
             float brk = BlastOn ? cfg.Blast.SpecialBurstAtMs : PeelSequence.BreakAt;
+            int wk = Wave3DKind(w);
+            if (wk != 0) return Wave3DDelay(w, wk, x, y);
             if (w.ComboRows.Count > 0 || w.ComboCols.Count > 0)
             {
                 // Roket + prizma: hücre, kendi satırında/sütununda koşan rokete vardığında patlar.
@@ -1620,6 +1630,46 @@ namespace KatKat.View
         private static bool NewRocket(PeelWave w) => w.Fired.IsRocket() && w.ComboWith == SpecialKind.None && w.ComboRows.Count == 0;
         /// <summary>Yeni Altın Rulo sunumu: tek Altın Rulo (birleşimler eski sunumda).</summary>
         private static bool NewRainbow(PeelWave w) => w.Fired == SpecialKind.Rainbow && w.ComboWith == SpecialKind.None;
+
+        // ---- 2026-12-06 3D tahtada roket / prizma kırılışı --------------------------------------------------------------
+        // Kullanıcı: "rokette taşlar yuvadan havaya yükselecek ama bir kısmı hala içeride olacak. Sonra sağdan sola meksika dalgası
+        // gibi sırayla kırılacaklar. prizma kullanıldığında ise yine taşlar bir miktar yuvadan yükselecek. ve kırılacaklar."
+        // Gerçek 3D tahtada tek roket ya da tek prizma: alandaki bütün taşlar aynı anda yuvadan kısmen yükselir (Wave3DRiseMs),
+        // sonra roket sağdan sola sütun sütun, prizma kaynağa yakından uzağa halka halka kırılır.
+
+        /// <summary>Taşların hep birlikte yükselme süresi (ms).</summary>
+        public const float Wave3DRiseMs = 280f;
+        /// <summary>Roket dalgasında iki sütun arası, prizmada iki halka arası (ms).</summary>
+        public const float Wave3DRocketStepMs = 70f, Wave3DPrismStepMs = 55f;
+        /// <summary>Yükselme payı (tam kalkış 1): roket yarı yarıya yuvada kalır, prizma biraz daha az kalkar.</summary>
+        public const float Wave3DRocketLift = 0.5f, Wave3DPrismLift = 0.4f;
+
+        /// <summary>0 yok, 1 roket dalgası, 2 prizma.</summary>
+        private static int Wave3DKind(PeelWave w)
+        {
+            if (!KatKat.Board3D.Board3DBridge.IsOn || w == null) return 0;
+            if (NewRocket(w)) return 1;
+            if (NewRainbow(w)) return 2;
+            return 0;
+        }
+
+        private PeelWave _w3Wave;
+        private int _w3Max;
+
+        private float Wave3DDelay(PeelWave w, int kind, int x, int y)
+        {
+            if (kind == 1)
+            {
+                if (_w3Wave != w)
+                {
+                    _w3Wave = w; _w3Max = 0;
+                    foreach (var c in w.Cells) _w3Max = Mathf.Max(_w3Max, c.X);
+                }
+                return Wave3DRiseMs + Mathf.Max(0, _w3Max - x) * Wave3DRocketStepMs;
+            }
+            int d = Mathf.Abs(x - w.FiredAt.X) + Mathf.Abs(y - w.FiredAt.Y);
+            return Wave3DRiseMs + Mathf.Max(0, d - 1) * Wave3DPrismStepMs;
+        }
 
         private PeelWave _rbWave;
         private readonly Dictionary<int, int> _rbRank = new Dictionary<int, int>();

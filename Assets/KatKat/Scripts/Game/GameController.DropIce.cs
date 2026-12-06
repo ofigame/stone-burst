@@ -239,7 +239,7 @@ namespace KatKat.Game
                 var near = to + new Vector3(((float)_dropRng.NextDouble() - 0.5f) * c * 2.2f, ((float)_dropRng.NextDouble() - 0.3f) * c * 1.5f, 0f);
                 KatKat.View.SnowFlake.Launch(from, near, c * (0.16f + 0.12f * (float)_dropRng.NextDouble()), SnowFlight * (0.85f + 0.3f * (float)_dropRng.NextDouble()), null, seed * 97 + j);
             }
-            if (seed % 3 == 0) _sound.Play(Sfx.Peel, 0, 0.25f);
+            if (seed % 3 == 0) _sound.PlayStonePop(0.25f);
         }
 
         /// <summary>Kar tanesi hücreye kondu: taş varsa donar, yoksa kar yığını taşını bekler.</summary>

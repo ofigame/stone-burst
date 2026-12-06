@@ -32,7 +32,7 @@ namespace KatKat.Game
         /// </summary>
         /// <remarks>2026-12-06 (kullanıcı: "7 kolonlu kolay ... orta ... zor bölüm ... Bu mantığı diğer bölümlere de yay. Test bölüm
         /// sayısını bu mantığa göre kaç bölüm oluyorsa o kadar olsun"): 7–11 kolonun her birinde kolay, orta, zor (5 × 3 = 15).</remarks>
-        public const int DropCount = 15;
+        public const int DropCount = 17; // 2026-12-06: 16 ve 17 yılan bölümleri
 
         private static string V1Path(int i) => $"Test3D/drop_{i + 1:00}";
 
@@ -61,7 +61,8 @@ namespace KatKat.Game
             _trialIndex = i;
             _v1Slot = i;
             _menu.Hide();
-            _music.Leave();
+            // 2026-12-06 (kullanıcı: "oyun oynanırken ana müziğimi kullanmayalım"): blok indirme bölümünde müzik yok; sona doğru ritim çalar.
+            if (d.Id != null && d.Id.StartsWith("drop_")) _music.Silence(); else _music.Leave();
             _hud.HidePanel();
             _levelIndex = i;
             _nextKind = SessionKind.Custom;
@@ -84,7 +85,8 @@ namespace KatKat.Game
             if (!_save.Data.meta.trialDone.Contains(_level.Id + "#v1")) { _save.Data.meta.trialDone.Add(_level.Id + "#v1"); _save.Save(); }
             TourOnWon();
             if (_silentWin) return;
-            _sound.PlayReward();
+            _sound.SetPulse(0);
+            if (!(Drop3DActive && _sound.PlayV18("win-jingle"))) _sound.PlayReward();
             Haptics.Medium();
             int slot = _v1Slot;
             bool hasNext = slot + 1 < PilotCount;

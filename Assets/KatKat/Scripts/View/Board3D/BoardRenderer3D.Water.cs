@@ -163,14 +163,16 @@ namespace KatKat.Board3D
             if (w.Kind == DropFlowKind.Gravel) Pebbles(w, dt, fallA, cx, cz, gridHalf, y0);
             else if (w.Kind == DropFlowKind.Snow) { _pebs.Clear(); SnowCaps(cx, cz, y0, gridHalf); SnowFlights(cx, cz, gridHalf); }
             else _pebs.Clear();
-            // Tahliye: sütunun dibinden aşağı akan su.
-            for (int x = 0; x < _cols; x++)
+            // Tahliye: yalnız gider ağzından (alt kenarın ortası) aşağı akan tek akıntı (2026-12-06 kullanıcı: "su sadece tahliye alanından
+            // dışarı çıkacak"; önceden her sütunun dibinden ayrı akıntı iniyordu).
+            float drainMax = 0f;
+            for (int x = 0; x < _cols; x++) drainMax = Mathf.Max(drainMax, _drainS[x]);
+            if (drainMax > 0.01f && w.Kind != DropFlowKind.Gravel)
             {
-                if (_drainS[x] <= 0.01f || w.Kind == DropFlowKind.Gravel) continue;
-                float xc = (x - (_cols - 1) * 0.5f) * cx;
-                float wt = 0.62f * cx * _drainS[x], wb = 0.4f * cx * _drainS[x];
+                float xc = 0f, ds = drainMax;
+                float wt = 0.62f * cx * ds, wb = 0.4f * cx * ds;
                 float zTop = -gridHalf + 0.05f * cz, zBot = -gridHalf - 0.6f * cz;
-                Stream(xc - wt * 0.5f, xc + wt * 0.5f, xc - wb * 0.5f, xc + wb * 0.5f, zTop, zBot, y0 + 0.012f, cz, _drainS[x] * 0.9f, 0f);
+                Stream(xc - wt * 0.5f, xc + wt * 0.5f, xc - wb * 0.5f, xc + wb * 0.5f, zTop, zBot, y0 + 0.012f, cz, ds * 0.9f, 0f);
             }
 
             _waterMesh.Clear();
@@ -206,8 +208,8 @@ namespace KatKat.Board3D
                 while (_pebDrainAcc[x] >= 1f)
                 {
                     _pebDrainAcc[x] -= 1f;
-                    float xc = (x - (_cols - 1) * 0.5f) * cx;
-                    _pebs.Add(new Peb { X = xc + Random.Range(-0.28f, 0.28f) * cx, Z = -gridHalf + Random.Range(0.05f, 0.3f) * cz, V = Random.Range(0.4f, 1.2f) * cz,
+                    float xc = 0f; // 2026-12-06: çakıl da yalnız gider ağzından (alt kenarın ortası) düşer
+                    _pebs.Add(new Peb { X = xc + Random.Range(-0.2f, 0.2f) * cx, Z = -gridHalf + Random.Range(0.05f, 0.3f) * cz, V = Random.Range(0.4f, 1.2f) * cz,
                         Vx = Random.Range(-0.1f, 0.1f) * cx, S = Random.Range(0.3f, 0.42f) * cx, Asp = Random.Range(0.75f, 1f), Id = Random.value, A = 1f, Drain = true });
                 }
             }

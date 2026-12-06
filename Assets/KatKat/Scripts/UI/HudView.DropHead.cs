@@ -360,6 +360,7 @@ namespace KatKat.UI
             {
                 _dropLedge.gameObject.SetActive(false);
                 if (_rig != null) _rig.gameObject.SetActive(false);
+                if (_snakeRoot != null) _snakeRoot.gameObject.SetActive(false);
                 return;
             }
             var root = (RectTransform)transform;
@@ -390,6 +391,7 @@ namespace KatKat.UI
                 if (_dropGoals != null) _dropGoals.anchoredPosition = new Vector2(0f, -(DropGoalsTop + DropGoalsH * 0.5f) - drop * 0.5f);
             }
             LayoutWaterRig(br, Local);
+            LayoutSnake(br, Local);
             if (_skillBar != null)
             {
                 // Tam orta: kuyunun alt kenarı ile taş döşemenin üst kenarı (görselin üstünden %26; üstteki kristal uçları sayılmaz).
@@ -471,7 +473,7 @@ namespace KatKat.UI
             _trayRoot.anchoredPosition = Vector2.zero;
             _trayRoot.sizeDelta = new Vector2(RefWidth, TraySlot + 24f);
             _bottomScale = DropSlotScale;
-            var xs = DropSlotCount == 2 ? DropSlotXs2 : DropSlotXs;
+            var xs = DropSlotCount == 2 ? (_snakeCage ? DropSlotXsSnake : DropSlotXs2) : DropSlotXs;
             for (int i = 0; i < LevelState.TrayCapacity; i++)
             {
                 if (i >= xs.Length || i >= DropSlotCount) { _traySlots[i].gameObject.SetActive(false); continue; }

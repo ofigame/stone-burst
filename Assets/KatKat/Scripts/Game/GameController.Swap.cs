@@ -110,7 +110,9 @@ namespace KatKat.Game
             _hintActive = false;
             HintAfterCommand();
             _hint.Hide();
-            _sound.Play(Sfx.Tap);
+            // 2026-12-06 (kullanıcı: "taşlar grup olduğunda mevcuttaki tıklama sesi olacak"): blok indirmede kaydırmayla kurulan grup,
+            // ana oyunda gruba dokunuştaki tek jöle sesini (grubun rengi tonunda) çalar.
+            if (Drop3DActive) PlayTapPop(r); else _sound.Play(Sfx.Tap);
             Haptics.Light();
             HeartOnMove();
             TourOnAccepted(r);

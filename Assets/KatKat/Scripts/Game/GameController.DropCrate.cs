@@ -39,6 +39,7 @@ namespace KatKat.Game
             _crateNoSnow = false;
             _crateIncoming.Clear();
             if (!DropSwapPlay) return;
+            if (_level != null && _level.DropSnake > 0) { DropStartRows(); return; } // yılan bölümünde kasa dizilimi seçimi yok
             if (DropCrateLayoutOverride.HasValue) { DropCrateApply(DropCrateLayoutOverride.Value, lv); return; }
             _cratePicking = true;
             // Seçim beklerken bölüm dosyasının açılış taşları görünmesin.
@@ -214,6 +215,14 @@ namespace KatKat.Game
             }
         }
 
+        /// <summary>2026-12-06: 3D kasa vuruş aldığında ses — kırılınca ahşap kırılma, çelik zırh düşüp ahşaba dönünce metal çınlama.</summary>
+        private void DropHookCrateSound() => KatKat.Board3D.BoardRenderer3D.CrateBroke = (from, to) =>
+        {
+            if (_sound == null) return;
+            string clip = to <= 0 ? "crate-break" : "crate-armor";
+            if (!_sound.PlayV18(clip)) _sound.Play(Sfx.Peel, 0, 0.8f);
+        };
+
         /// <summary>Uçan yarım roket/prizma kasaya vardı: bir vuruş; kırıldıysa üstündeki taşlar düşer.</summary>
         private void DropCrateHit(int target)
         {
@@ -225,7 +234,7 @@ namespace KatKat.Game
             if (Board3DBridge.IsOn) Board3DBridge.Instance.Renderer?.CrateHitNow(target);
             b[target].Crate--;
             _session.State.Score += Scoring.CoverHit;
-            _sound.Play(Sfx.Peel, 0, 0.8f);
+            if (!Board3DBridge.IsOn) _sound.Play(Sfx.Peel, 0, 0.8f); // 3D'de ses kasa görünümü kırılınca (DropHookCrateSound)
             Haptics.Light();
             if (b[target].Crate <= 0) DropLoosen();
         }

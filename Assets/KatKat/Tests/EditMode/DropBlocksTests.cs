@@ -69,6 +69,26 @@ namespace KatKat.Tests
         }
 
         /// <summary>2026-12-04 Test listesi: 10 blok indirme bölümü, kolon 7'den 11'e artar, oyun içi denetimden geçer.</summary>
+        /// <summary>Akış/kar bölümleri; ardından 2026-12-06 yılan bölümleri (16 engelsiz, 17 engelli).</summary>
+        private const int MainDropLevels = 15;
+
+        /// <summary>2026-12-06 yılan bölümleri: 16 engelsiz, 17 engelli; akış yok, renk görevi var, mama hedefi.</summary>
+        [Test]
+        public void DropLevels_Snake()
+        {
+            Assert.AreEqual(17, KatKat.Game.GameController.DropCount);
+            for (int i = 16; i <= 17; i++)
+            {
+                string id = $"drop_{i:00}";
+                string path = System.IO.Path.Combine(UnityEngine.Application.dataPath, "KatKat/Resources/Test3D", id + ".json");
+                var d = KatKat.Levels.LevelParser.Parse(System.IO.File.ReadAllText(path), id);
+                Assert.AreEqual(i - 15, d.DropSnake, id + " yılan türü");
+                Assert.Greater(d.DropSnakeFood, 0, id + " mama hedefi");
+                Assert.AreEqual(0, d.DropWater, id + " akış yok");
+                Assert.Greater(d.Goals.Count, 0, id + " renk görevi");
+            }
+        }
+
         [Test]
         public void DropLevels_ColumnsGrow_7To11_AndValidate()
         {
@@ -79,10 +99,13 @@ namespace KatKat.Tests
                 string path = System.IO.Path.Combine(UnityEngine.Application.dataPath, "KatKat/Resources/Test3D", id + ".json");
                 var d = KatKat.Levels.LevelParser.Parse(System.IO.File.ReadAllText(path), id);
                 d.TrialType = "drop3d";
-                Assert.GreaterOrEqual(d.Width, prev, id + " kolon artar");
-                prev = d.Width;
-                if (i == 1) Assert.AreEqual(7, d.Width);
-                if (i == KatKat.Game.GameController.DropCount) Assert.AreEqual(11, d.Width);
+                if (i <= MainDropLevels)
+                {
+                    Assert.GreaterOrEqual(d.Width, prev, id + " kolon artar");
+                    prev = d.Width;
+                    if (i == 1) Assert.AreEqual(7, d.Width);
+                    if (i == MainDropLevels) Assert.AreEqual(11, d.Width);
+                }
                 var errors = KatKat.Levels.LevelValidator.ValidateStatic(d, KatKat.Levels.LevelValidator.ScopeFor(d));
                 Assert.IsEmpty(errors, id + ": " + string.Join("; ", errors));
                 var s = KatKat.Levels.LevelLoader.ToState(d);
@@ -168,6 +191,7 @@ namespace KatKat.Tests
                 string id = $"drop_{i:00}";
                 string path = System.IO.Path.Combine(UnityEngine.Application.dataPath, "KatKat/Resources/Test3D", id + ".json");
                 var d = KatKat.Levels.LevelParser.Parse(System.IO.File.ReadAllText(path), id);
+                if (i > MainDropLevels) continue;
                 int tier = KatKat.Game.GameController.DropTier(i);
                 Assert.AreEqual((i - 1) % 3, tier, id);
                 Assert.AreEqual(7 + (i - 1) / 3, d.Width, id + " kolon");
@@ -335,9 +359,9 @@ namespace KatKat.Tests
             {
                 var b = make();
                 b[0, 0].Layers.Clear(); b[0, 0].Special = SpecialKind.Rainbow;
-                int before = count(b, B);
+                Assert.Greater(count(b, B), 8, "kurulumda 8den çok mor");
                 Assert.IsTrue(RulesEngine.TryApply(state(b), Command.Swap(0, 0, 0)).Accepted, "prizma taşa sürüklenir");
-                Assert.AreEqual(before - RulesEngine.DropPrismMax, count(b, B), "yalnız en yakın 8 taş");
+                Assert.AreEqual(0, count(b, B), "prizma o rengin tamamını kırar"); // 2026-12-06 kullanıcı: "prizma tüm rengi yok etsin"
                 Assert.AreEqual(11, count(b, A), "başka renk dokunulmaz");
 
                 var d = make();
@@ -442,6 +466,7 @@ namespace KatKat.Tests
                 string id = $"drop_{i:00}";
                 string path = System.IO.Path.Combine(UnityEngine.Application.dataPath, "KatKat/Resources/Test3D", id + ".json");
                 var d = KatKat.Levels.LevelParser.Parse(System.IO.File.ReadAllText(path), id);
+                if (i > MainDropLevels) { Assert.AreEqual(0, d.DropWater, id + " yılan bölümünde akış yok"); continue; }
                 // 2026-12-06 akış türleri (15 bölüm): 7 kolon kar, 8 su, 9 kum, 10 çakıl, 11 kolon lav, lav, kar; görev yalnız akış.
                 string kind = i <= 3 || i == 15 ? "snow" : i <= 6 ? "" : i <= 9 ? "sand" : i <= 12 ? "gravel" : "lava";
                 bool want = kind != null;

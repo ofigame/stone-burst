@@ -25,6 +25,10 @@ namespace KatKat.Board3D
         /// <summary>Bu hücrenin bir sonraki kasa vuruşu hemen görünür (yarım roket/prizma şimşeği vardı).</summary>
         public void CrateHitNow(int index) => _crateNow.Add(index);
 
+        /// <summary>2026-12-06 (kullanıcı: "kasa kırılma sesi … ve çelik kasadan normal kasaya geçiş sesi"): kasa görünümü vuruş aldığı an
+        /// (önceki, yeni vuruş sayısı); ses buradan çalınır.</summary>
+        public static System.Action<int, int> CrateBroke;
+
         /// <summary>Gecikmeli kasa kırılışı bekliyor mu.</summary>
         public bool CrateBusy { get { foreach (var kv in _crates) if (kv.Value.Pending >= 0) return true; return false; } }
         private readonly Dictionary<int, CrateView> _crates = new Dictionary<int, CrateView>();
@@ -178,6 +182,7 @@ namespace KatKat.Board3D
         /// </summary>
         private void CrateBurst(int i, int from, int to)
         {
+            CrateBroke?.Invoke(from, to);
             var s = S;
             var root = _cellRoots[i];
             var list = new List<Texture2D>();

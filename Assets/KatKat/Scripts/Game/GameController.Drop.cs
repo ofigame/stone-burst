@@ -41,6 +41,8 @@ namespace KatKat.Game
         /// "bloğu kaydırma çok hassas olmasın daha kontrollü sağa sola kaydırılsın"; önce 0,45'te başlar, yarım sütunda kayardı).
         /// </summary>
         public const float DropSteerStep = 1.2f, DropSteerStart = 0.6f;
+        /// <summary>2026-12-06: aşağı kaydırma kilidinin eşiği ve yana gidişle kilidin açılma eşiği (sütun).</summary>
+        public const float DropDownLock = 0.55f, DropSteerUnlock = 1.0f;
 
         /// <summary>Serbest (patlama sonrası) taşların yerçekimi (satır/sn²), en yüksek hızı (satır/sn), kat inişi (kat/sn), bloklar arası bekleme (sn).</summary>
         public const float DropGravity = 40f, DropMaxSpeed = 14f, DropLayerSpeed = 6f, DropSpawnDelay = 0.2f;
@@ -69,7 +71,7 @@ namespace KatKat.Game
         private DropBlocks.Piece _dropNext;
         private int _nextBuilt;
         private int _dropCount, _pieceLeft;
-        private bool _dropLost, _dropDirty;
+        private bool _dropLost, _dropDirty, _pieceTouched;
 
         private bool Drop3DActive => _v1Test && _level?.TrialType == "drop3d";
 
@@ -100,6 +102,8 @@ namespace KatKat.Game
             if (!Drop3DActive || _session == null) { DropWaterBegin(); return; }
             _session.State.TrayLimit = HudView.DropSlotCount;
             _dropChain = 0;
+            DropHookBreakSound();
+            DropHookCrateSound();
             if (Board3DBridge.IsOn) Board3DBridge.Instance.Renderer.PrismSpark = DropPrismSpark;
             _dropRng = new System.Random(DropSeedOverride ?? System.Environment.TickCount);
             // Renkler: hedef renkleri + açılış tahtasındaki renkler.
@@ -131,6 +135,7 @@ namespace KatKat.Game
             _dropWait = 0.7f;
             DropProgress(false);
             DropWaterBegin();
+            DropSnakeReset();
         }
 
         private int NextTotal => _dropNext == null ? 0 : _dropNext.Count * DropBlocks.Layers;
@@ -219,6 +224,15 @@ namespace KatKat.Game
             var wj = DropWaterJudge(over, Time.deltaTime);
             if (wj.HasValue) return wj.Value;
             if (p >= 0.999f) { DropWin(); return false; }
+            // 2026-12-06 (kullanıcı: "görev yerine geldiğinde bölüm bitsin otomatik patlamalara geçsin ardından sonraki bölüm"): görevler
+            // (ve buz) bitince tahta tıkanmayı beklemeden bölüm kazanılır; kutlama kalan hamleleri otomatik patlatır, sonra zafer kartı.
+            if (s.Goals.Count > 0 && DropGoalsDone && DropIceLeft == 0)
+            {
+                // Yılan bölümü: renk görevi bitince kazanç yerine kafes açılır, mama görevi başlar (GameController.DropSnake).
+                if (DropSnakeKind > 0) { DropSnakeBegin(); return false; }
+                DropWin();
+                return false;
+            }
             if (!over) return true;
             // 2026-12-05 (kullanıcı: "tüm buzu çözmek zorunlu olacak").
             bool ok = (s.Goals.Count > 0 ? DropGoalsDone : DropBlocks.StarsFor(p) >= 1) && DropIceLeft == 0;
@@ -257,6 +271,8 @@ namespace KatKat.Game
             var s = _session.State;
             if (s.Status != GameStatus.Idle) return;
             if (_hud.PanelOpen || _menu.IsOpen || _hud.RuleCardOpen || _celebrating) return;
+            // Yılan aşaması: taşlar donuk; yalnız yılan ilerler.
+            if (_snakeOn || _snakeWon) { if (CurrentPhase == Phase.Idle) DropSnakeTick(dt); return; }
             // Patlama oynarken de taşlar iner (akış durmaz); tahtaya oturma ve yeni blok patlama bitince.
             if (CurrentPhase == Phase.Animating) { DropSim(Mathf.Min(dt, 0.05f), false); DropShow(); return; }
             if (CurrentPhase != Phase.Idle) return;
@@ -326,7 +342,8 @@ namespace KatKat.Game
             {
                 _dropDirty = false;
                 _board.Sync(s);
-                _sound.Play(Sfx.Peel, 0, 0.45f);
+                if (!_pieceTouched) _sound.Play(Sfx.Peel, 0, 0.45f);
+                _pieceTouched = false;
                 Haptics.Light();
             }
             return true;
@@ -339,6 +356,7 @@ namespace KatKat.Game
             if (!DropBlocks.PlaceCentered(s.Board, p)) return false;
             // Bekleyen blok pencereden şişerek çıkar; yerine yenisi üretilmeye başlar.
             _hud.DropNextEmerge();
+            // 2026-12-06 (kullanıcı: "blok çıkma sesi olmasın"): blok pencereden çıkarken ses yok (yalnız yerine oturunca).
             _dropNext = DropMake();
             _nextBuilt = 0;
             _nextBuildT = 0f;
@@ -403,7 +421,10 @@ namespace KatKat.Game
             _dropDirty = true;
             DropSnowLanded(o.X, o.Y);
             if (!o.Piece) return;
+            _pieceTouched = true; // bloğun taşları otururken jöle sesi çalmaz; blok bütünüyle oturunca tuğla sesi
             if (--_pieceLeft > 0) return;
+            // 2026-12-06 (kullanıcı: "Blokların yerine oturmasında kullanacağımız ses … sanki bir tuğla yerine oturmuş gibi").
+            if (!_sound.PlayV18("block-land")) _sound.Play(Sfx.Peel, 0, 0.45f);
             // Blok tamamen oturdu: bir taş en üst sıraya vardıysa dizme biter, boşluklar dolar.
             _dropWait = DropSpawnDelay;
             DropIceCheck();
@@ -507,6 +528,7 @@ namespace KatKat.Game
                 _dropHeld = false;
                 return false;
             }
+            if (_snakeOn || _snakeWon) return DropSnakeInput();
             if (_dropQueued && CurrentPhase == Phase.Idle)
             {
                 _dropQueued = false;
@@ -533,7 +555,11 @@ namespace KatKat.Game
             // 2026-12-05 (kullanıcı: "aşağı hızlı insin diye ekranda kaydırma yaptığımda … blok sağa sola hareket edebiliyor. aşağı kaydırma
             // hareketimizde bloğun sağa sola kaymasını engelleyelim"): hareket önce aşağı yönlüyse (yana kaymadan) ya da hızlı indirme
             // başladıysa o dokunuşta blok yana kaymaz; parmağın yana sapması yok sayılır.
-            if (!_dropSteer && dy > 0.3f && dy > Mathf.Abs(dx) * 1.3f) _dropDownSwipe = true;
+            // 2026-12-06 (kullanıcı: "blokları sağa sola kaydırmada sorun var kaymıyor bazen. parmağı aşağı hareket algılıyor olabilir mi"):
+            // yana kaydırırken parmağın doğal aşağı sapması dokunuşu kilitliyordu. Kilit artık belirgin aşağı harekette (DropDownLock
+            // sütun, yatayın iki katı); hızlı indirme başlamadıysa parmak sonradan belirgin yana giderse (DropSteerUnlock) kilit açılır.
+            if (!_dropSteer && dy > DropDownLock && dy > Mathf.Abs(dx) * 2f) _dropDownSwipe = true;
+            if (_dropDownSwipe && !_dropFast && Mathf.Abs(dx) > DropSteerUnlock && Mathf.Abs(dx) > dy * 0.6f) { _dropDownSwipe = false; _dropSteer = false; }
             if (dy > DropFastStart && dy > Mathf.Abs(dx) * 1.3f && DropFastDrop()) { _dropSteer = true; _dropDownSwipe = true; } // aşağı kaydırma: hızlı indir
             if (!_dropSteer && !_dropDownSwipe && Mathf.Abs(dx) > DropSteerStart && _pieceLeft > 0) _dropSteer = true;
             if (_dropDownSwipe) _dropSteer = true; // dokunuş döndürme sayılmaz
@@ -558,7 +584,7 @@ namespace KatKat.Game
             // 2026-12-04 (kullanıcı: "Bloklar tamamen inene kadar patlatma olmayacak"): dizme aşamasında her dokunuş bloğu döndürür;
             // patlatma aşamasında (dolum bitince) yalnız gruba dokunuş patlatır.
             var st = _session.State;
-            if (!st.DropFilled || DropRefillFalling) { if (DropRotate()) { DropShow(); _sound.Play(Sfx.Peel, 0, 0.35f); Haptics.Light(); } return; }
+            if (!st.DropFilled || DropRefillFalling) { if (DropRotate()) { DropShow(); Haptics.Light(); } return; } // 2026-12-06 (kullanıcı: "blok çevirirken" grup sesi çıkmasın): döndürmede ses yok
             if (st.DropTotal <= 0) return;
             var w0 = _cam.ScreenToWorldPoint(screen);
             if (!_board.TryCellAt(w0, out int cx, out int cy) || GroupFinder.Component(st.Board, cx, cy).Count < GroupFinder.MinGroup) return;

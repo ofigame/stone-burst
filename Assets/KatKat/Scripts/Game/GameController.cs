@@ -505,6 +505,7 @@ namespace KatKat.Game
             OutcomeTick(Time.unscaledDeltaTime);
             TimedTick(Time.unscaledDeltaTime);
             DropTick(Time.deltaTime); // 2026-12-04 blok indirme testi
+            DropPulseTick(Time.unscaledDeltaTime); // 2026-12-06 sona doğru ritim
             HintTick();
             TrialTickPress();
             IdleHintTick(Time.unscaledDeltaTime);
@@ -1295,7 +1296,8 @@ namespace KatKat.Game
 
         private void ShowLost(GameStatus status)
         {
-            _sound.Play(Sfx.Lose);
+            _sound.SetPulse(0);
+            if (!(Drop3DActive && _sound.PlayV18("lose-jingle"))) _sound.Play(Sfx.Lose);
             OutcomeFinish(false);
             EndPlaceOffer();
             if (_sessionKind == KatKat.Meta.SessionKind.Daily) { ShowDailyLost(status); return; }

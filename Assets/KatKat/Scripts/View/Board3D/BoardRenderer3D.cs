@@ -346,6 +346,22 @@ namespace KatKat.Board3D
             new Color32(244, 150, 119, 255), new Color32(201, 90, 113, 255), new Color32(106, 54, 95, 255), new Color32(28, 15, 56, 255),
         };
 
+        /// <summary>Kuyu zemini rengi (yılan kafesi aynı renkte).</summary>
+        public static Color WellFloor => FrameC[FrameC.Length - 1];
+        /// <summary>Çerçeve bandı rengi (0 dış kenar … 1 iç kenar).</summary>
+        public static Color WellBandColor(float t) => FrameColor(t);
+
+        private float _wellNotch, _wellNotchBuilt = -1f;
+        /// <summary>
+        /// 2026-12-06 yılan bölümü: kuyunun alt kenarının ortasında bu yarı genişlikte (hücre) çerçeve çizilmez; altındaki kafes tahtaya
+        /// kenarsız bağlanır (kullanıcı: "kafes ile tahta arasında sınır border olmayacak sanki tahtanın parçası gibi olacak").
+        /// </summary>
+        public float WellNotchCells
+        {
+            get => _wellNotch;
+            set { if (Mathf.Approximately(_wellNotch, value)) return; _wellNotch = Mathf.Max(0f, value); if (_rows > 0) LayoutWell(); }
+        }
+
         private static Color FrameColor(float t)
         {
             for (int i = 1; i < FrameT.Length; i++)
@@ -403,12 +419,13 @@ namespace KatKat.Board3D
             _wellRim.transform.localRotation = Quaternion.identity;
             _wellRim.transform.localScale = new Vector3(w, 1f, d);
             int tw = Mathf.RoundToInt(w / s.CellSizeX * px), th = Mathf.RoundToInt(d / s.CellSizeZ * px);
-            if (_wellTex == null || _wellTex.width != tw || _wellTex.height != th)
+            if (_wellTex == null || _wellTex.width != tw || _wellTex.height != th || _wellNotchBuilt != _wellNotch)
             {
                 if (_wellTex != null) { if (Application.isPlaying) Destroy(_wellTex); else DestroyImmediate(_wellTex); }
                 _wellTex = new Texture2D(tw, th, TextureFormat.RGBA32, false) { name = "Well", hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp };
                 if (_wellRimTex != null) { if (Application.isPlaying) Destroy(_wellRimTex); else DestroyImmediate(_wellRimTex); }
                 _wellRimTex = new Texture2D(tw, th, TextureFormat.RGBA32, false) { name = "WellRim", hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp };
+                _wellNotchBuilt = _wellNotch;
                 var p = new Color32[tw * th];
                 var rp = new Color32[tw * th];
                 float padPx = WellPad / s.CellSizeX * px, band = padPx * 1.15f, radius = px * 0.42f;
@@ -423,6 +440,8 @@ namespace KatKat.Board3D
                     float inner = ex < radius && ey < radius
                         ? radius - Mathf.Sqrt((radius - ex) * (radius - ex) + (radius - ey) * (radius - ey))
                         : Mathf.Min(ex, ey); // 0 = dış kenar
+                    // Yılan kafesi: alt kenarın ortası açık (çerçeve yok, zemin kafese akar).
+                    if (_wellNotch > 0f && Mathf.Abs(fx - tw * 0.5f) < _wellNotch * px && fy < th * 0.5f) inner = Mathf.Min(ex, th - fy);
                     Color c; float a = 1f;
                     if (inner <= 0f) { p[y * tw + x] = default; continue; }
                     if (inner < band) { c = FrameColor(inner / band); a = Mathf.Clamp01(inner / 1.2f); }
