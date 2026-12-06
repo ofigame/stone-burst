@@ -65,6 +65,8 @@ namespace KatKat.Game
             {
                 _snowFreeze = _level.DropSnowFreeze > 0 ? _level.DropSnowFreeze : 8f;
                 if (_level.DropSnowRate > 0) _water.InflowRate = _level.DropSnowRate / 100f;
+                // 2026-12-06 (kullanıcı: "Kar yağışında altta kar birikimi daha yavaş olsun"): yağış hızı SnowRateScale ile yavaş.
+                _water.InflowRate *= SnowRateScale;
                 _snowH = new float[b.Width];
                 _snowAgeL = new float[b.Width * b.Height * SnowSub];
                 _snowIced = new bool[b.Count];
@@ -88,6 +90,9 @@ namespace KatKat.Game
         /// </summary>
         public const float SnowLoseShare = 0.4f;
         private int _snowLimit;
+
+        /// <summary>Kar yağış hızı çarpanı (bölüm hızının bu kadarı; dipte kar yavaş birikir).</summary>
+        public const float SnowRateScale = 0.6f;
 
         /// <summary>Kar bölümünde buz (buz hücresi + donmuş taş) sayısı.</summary>
         public int DropSnowFrozen

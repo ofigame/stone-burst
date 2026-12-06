@@ -37,6 +37,7 @@ namespace KatKat.Game
             _crateStrikes = 0;
             _crateSeen = null;
             _crateNoSnow = false;
+            _crateIncoming.Clear();
             if (!DropSwapPlay) return;
             if (DropCrateLayoutOverride.HasValue) { DropCrateApply(DropCrateLayoutOverride.Value, lv); return; }
             _cratePicking = true;
@@ -67,8 +68,8 @@ namespace KatKat.Game
                 {
                     int y = b.Height - 1 - k;
                     if (y < 0 || !b[x, y].Active) continue;
-                    // Zırh seviyeye göre: 1–3 ahşap, 4–7 alttaki iki sıra çelik, 8+ hepsi çelik.
-                    bool steel = lv >= 8 || lv >= 4 && k < 2;
+                    // Zırh kolon sayısına göre (15 bölüm): 7–8 kolon ahşap, 9–10 kolon alttaki iki sıra çelik, 11 kolon hepsi çelik.
+                    bool steel = lv >= 13 || lv >= 7 && k < 2;
                     b[x, y].Crate = steel ? 2 : 1;
                     b[x, y].Layers.Add(CrateStone(b, x, y));
                 }
@@ -94,7 +95,7 @@ namespace KatKat.Game
         public static int CrateFloorRows(int w) => Mathf.Max(1, w / 2 - 2);
 
         /// <summary>Bu bölümden itibaren kasalı bölümde de kar yağabilir (ileri seviye).</summary>
-        public const int CrateSnowLevel = 10;
+        public const int CrateSnowLevel = 13;
 
         private bool _crateNoSnow;
         public bool DropCrateNoSnow => _crateNoSnow;
@@ -125,6 +126,13 @@ namespace KatKat.Game
 
         /// <summary>Sütundaki kasa yüksekliği (tahta genişliğine göre).</summary>
         public static int CrateHeight(int layout, int x, int w)
+        {
+            // 2026-12-06 (kullanıcı: "7 kolonlu bölümde kasa satır sayısı -1 olsun"): 7 ve daha dar tahtada her sütun bir sıra alçak.
+            int h = CrateHeightRaw(layout, x, w);
+            return w <= 7 ? Mathf.Max(0, h - 1) : h;
+        }
+
+        private static int CrateHeightRaw(int layout, int x, int w)
         {
             int H = CrateMaxHeight(w);
             float mid = (w - 1) * 0.5f;

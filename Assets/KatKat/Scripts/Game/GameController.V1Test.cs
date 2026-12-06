@@ -30,7 +30,9 @@ namespace KatKat.Game
         /// (Resources/Test3D/drop_NN, TrialType "drop3d", GameController.Drop). Eski katmanlı yapı, 3D tahta, eşleştirme ve kristal
         /// kazısı bölümleri listeden çıktı (dosyaları yerinde).
         /// </summary>
-        public const int DropCount = 10;
+        /// <remarks>2026-12-06 (kullanıcı: "7 kolonlu kolay ... orta ... zor bölüm ... Bu mantığı diğer bölümlere de yay. Test bölüm
+        /// sayısını bu mantığa göre kaç bölüm oluyorsa o kadar olsun"): 7–11 kolonun her birinde kolay, orta, zor (5 × 3 = 15).</remarks>
+        public const int DropCount = 15;
 
         private static string V1Path(int i) => $"Test3D/drop_{i + 1:00}";
 

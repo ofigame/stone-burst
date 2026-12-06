@@ -86,6 +86,7 @@ namespace KatKat.Game
             _dropFast = false;
             _dropSettled = false;
             _dropGoalsSet = false;
+            _specialMoving = false;
             if (_session != null) _session.State.DropLineMatch = DropSwapPlay && Drop3DActive;
             DropBlocks.DeferSettle = Drop3DActive;
             KatKat.View.BoosterFxConfig.RocketSlow = Drop3DActive ? DropRocketSlow : 1f;
@@ -113,7 +114,8 @@ namespace KatKat.Game
             int lv = 1;
             if (_level != null && _level.Id != null && _level.Id.StartsWith("drop_")) int.TryParse(_level.Id.Substring(5), out lv);
             DropLimitColors(lv);
-            _dropSame = Mathf.Lerp(DropSameEasy, DropSameHard, Mathf.Clamp01((lv - 1) / 9f));
+            _dropTier = DropTier(lv);
+            _dropSame = Mathf.Lerp(DropSameEasy, DropSameHard, Mathf.Clamp01((lv - 1) / (DropCount - 1f)));
             DropCrateBegin(lv);
             // İlk blok pencerede hazır bekler, kısa süre sonra şişerek çıkar.
             _dropNext = DropMake();
@@ -612,6 +614,20 @@ namespace KatKat.Game
         /// 3: turkuaz-inci-mavi …). Görev renkleri her zaman içindedir. Açılış tahtasında dışarıda kalan renkteki taşlar bölümün renklerine
         /// çevrilir. "dropColors" veren bölüm kendi renklerini korur.
         /// </summary>
+        /// <summary>Bölümün seviyesi: her kolon sayısında üç bölüm, 0 kolay, 1 orta, 2 zor.</summary>
+        public static int DropTier(int lv) => (Mathf.Max(1, lv) - 1) % 3;
+
+        /// <summary>
+        /// Görev taşı oranı (tahta yerleşince o renkteki taşların bu kadarı): kolay %60, orta %70, zor %65 (zorda sürpriz taş da var).
+        /// </summary>
+        public static float DropGoalShareFor(int tier) => tier <= 0 ? 0.6f : tier == 1 ? 0.7f : 0.65f;
+
+        /// <summary>Blokta sürpriz (soru işaretli) taş yalnız zor bölümde.</summary>
+        public static bool DropTierMystery(int tier) => tier >= 2;
+
+        private int _dropTier;
+        public int DropLevelTier => _dropTier;
+
         private void DropLimitColors(int lv)
         {
             if (_level != null && _level.DropColors.Count > 0) return;

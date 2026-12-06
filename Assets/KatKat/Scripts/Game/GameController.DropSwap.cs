@@ -207,9 +207,6 @@ namespace KatKat.Game
 
         private bool _dropGoalsSet;
 
-        /// <summary>Görev renginden tahtada bulunup toplanması gereken pay.</summary>
-        public const float DropGoalShare = 0.9f;
-
         /// <summary>
         /// 2026-12-06 (kullanıcı: "Görev çok çabuk tamamlanıyor görev sayıları çok az. Öylebir ayarla ki neredeyse tüm tahta boşalmaya
         /// yakın olsun. Görev sayılarını tüm tahta yerleştiği anda belirle"): dolum bitip bütün taşlar oturunca, ilk kendiliğinden
@@ -232,7 +229,7 @@ namespace KatKat.Game
                     if (!c.Active || c.Mystery) continue;
                     foreach (var l in c.Layers) if (l == g.Color) n++;
                 }
-                int want = Mathf.Max(1, Mathf.RoundToInt(n * DropGoalShare)) + g.Progress;
+                int want = Mathf.Max(1, Mathf.RoundToInt(n * DropGoalShareFor(_dropTier))) + g.Progress;
                 // Sürpriz taşlar bürününce (kendiliğinden patlamalardan sonra) o renge dönenler de sayıya eklenir; sayı hiç azalmaz.
                 g.Amount = afterReveal ? Mathf.Max(g.Amount, want) : want;
                 any = true;
@@ -309,8 +306,8 @@ namespace KatKat.Game
             // kalan taşlar birbirinden farklı renk (renk sayısı yetmezse sırayla döner, yan yana aynı renk gelmez).
             if (p != null && DropSwapPlay && p.Count > 0)
             {
-                int a = _dropRng.Next(p.Count);
-                p.MysteryMask = 1 << a;
+                // 2026-12-06: sürpriz taş yalnız zor bölümde (kolay ve orta bölümde blokta soru işareti yok).
+                p.MysteryMask = DropTierMystery(_dropTier) ? 1 << _dropRng.Next(p.Count) : 0;
                 if (_dropPalette.Count > 0)
                     for (int k = 0; k < p.Colors.Length; k++)
                     {

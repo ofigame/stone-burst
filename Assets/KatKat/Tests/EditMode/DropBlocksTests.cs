@@ -155,24 +155,33 @@ namespace KatKat.Tests
             }
         }
 
-        /// <summary>2026-12-05 (kullanıcı: "testteki 1. 5. ve 10. bölümü buzlu yap"): yalnız bu üç bölümde buz; kalınlık artar.</summary>
+        /// <summary>
+        /// 2026-12-06 (kullanıcı: "7 kolonlu kolay bölümde blokta soru işareti olmasın. Görev taşı 1 tane olsun ve %60 ... orta %70 ... zor
+        /// blokta soru işareti ve görev taşı %65"): 15 bölüm, 7–11 kolonun her birinde kolay/orta/zor. Renk görevi yalnız kar
+        /// bölümlerinde (1–3 ve 15): kolay 1, orta ve zor 2 renk.
+        /// </summary>
         [Test]
-        public void DropSnow_Levels1_5_10()
+        public void DropLevels_TiersAndSnow()
         {
-            // 2026-12-05 kar bölümü (kullanıcı: "karbölümünü şöyle yapalım. Su bölümündeki mekanizma olacak"): 1/5/10 kar akışı, buz
-            // satırı yok; donma süresi 10/8/7 sn, görevler korunur.
             for (int i = 1; i <= KatKat.Game.GameController.DropCount; i++)
             {
                 string id = $"drop_{i:00}";
                 string path = System.IO.Path.Combine(UnityEngine.Application.dataPath, "KatKat/Resources/Test3D", id + ".json");
                 var d = KatKat.Levels.LevelParser.Parse(System.IO.File.ReadAllText(path), id);
-                bool want = i == 1 || i == 5 || i == 10;
+                int tier = KatKat.Game.GameController.DropTier(i);
+                Assert.AreEqual((i - 1) % 3, tier, id);
+                Assert.AreEqual(7 + (i - 1) / 3, d.Width, id + " kolon");
+                bool snow = i <= 3 || i == 15;
                 Assert.IsNull(d.DropIce, id + " buz satırı yok");
-                Assert.AreEqual(want, d.DropFlow == "snow", id);
-                if (!want) continue;
-                Assert.AreEqual(i == 1 ? 10 : i == 5 ? 8 : 7, d.DropSnowFreeze, id + " donma süresi");
-                Assert.Greater(d.Goals.Count, 0, id + " görevler");
+                Assert.AreEqual(snow, d.DropFlow == "snow", id);
+                Assert.AreEqual(snow ? (tier == 0 ? 1 : 2) : 0, d.Goals.Count, id + " görev taşı sayısı");
             }
+            Assert.AreEqual(0.6f, KatKat.Game.GameController.DropGoalShareFor(0), 1e-4f);
+            Assert.AreEqual(0.7f, KatKat.Game.GameController.DropGoalShareFor(1), 1e-4f);
+            Assert.AreEqual(0.65f, KatKat.Game.GameController.DropGoalShareFor(2), 1e-4f);
+            Assert.IsFalse(KatKat.Game.GameController.DropTierMystery(0));
+            Assert.IsFalse(KatKat.Game.GameController.DropTierMystery(1));
+            Assert.IsTrue(KatKat.Game.GameController.DropTierMystery(2));
         }
 
         /// <summary>2026-12-05 kaydırma: hızlı takas denetimi kopyalı denetimle aynı; sürpriz taş seçilemez ve gruba girmez.</summary>
@@ -274,6 +283,8 @@ namespace KatKat.Tests
             }
             finally { DropBlocks.DeferSettle = defer; }
             Assert.AreEqual(5, KatKat.Game.GameController.CrateHeight(1, 0, 9));
+            Assert.AreEqual(4, KatKat.Game.GameController.CrateHeight(1, 0, 7), "7 kolonda bir sıra alçak");
+            Assert.AreEqual(0, KatKat.Game.GameController.CrateHeight(1, 3, 7), "7 kolon V ortası boş");
             Assert.AreEqual(1, KatKat.Game.GameController.CrateHeight(1, 4, 9));
             Assert.AreEqual(3, KatKat.Game.GameController.CrateHeight(4, 4, 9), "piramit tepesi");
             // 10 kolon en yüksek 7, 12 kolon 9 satır.
@@ -403,15 +414,15 @@ namespace KatKat.Tests
         }
 
         [Test]
-        public void DropWater_Levels2_6_9()
+        public void DropWater_FlowKinds()
         {
             for (int i = 1; i <= KatKat.Game.GameController.DropCount; i++)
             {
                 string id = $"drop_{i:00}";
                 string path = System.IO.Path.Combine(UnityEngine.Application.dataPath, "KatKat/Resources/Test3D", id + ".json");
                 var d = KatKat.Levels.LevelParser.Parse(System.IO.File.ReadAllText(path), id);
-                // 2026-12-05 akış türleri: 2/6/9 su, 3 kum, 4 çakıl, 7/8 lav; görev yalnız akış.
-                string kind = i == 3 ? "sand" : i == 4 ? "gravel" : i == 7 || i == 8 ? "lava" : i == 2 || i == 6 || i == 9 ? "" : "snow";
+                // 2026-12-06 akış türleri (15 bölüm): 7 kolon kar, 8 su, 9 kum, 10 çakıl, 11 kolon lav, lav, kar; görev yalnız akış.
+                string kind = i <= 3 || i == 15 ? "snow" : i <= 6 ? "" : i <= 9 ? "sand" : i <= 12 ? "gravel" : "lava";
                 bool want = kind != null;
                 Assert.AreEqual(want, d.DropWater > 0, id);
                 if (!want) continue;

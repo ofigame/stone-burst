@@ -1343,6 +1343,15 @@ namespace KatKat.Game
             EndPlaceOffer();
             _hud.HidePanel();
             _session.Restart();
+            if (Board3DActive)
+            {
+                // 2026-12-06 (kullanıcı: "Bölümler tekrarlanınca mutlaka sıfırlansın bir öncekinden kalıntılar kalmasın"; kar bölümünde buz
+                // izleri kalıyordu): 3D tahta, buz kapakları, kar yığınları, kasa/özel taş görüntüleri ve bekleyen efektler bölüm
+                // açılışındaki gibi baştan kurulur.
+                _board.CompleteImmediately();
+                KatKat.Board3D.Board3DBridge.Enter(_board, _cam, _session.State);
+                _board.Build(_session.State, _hud.BoardWorldRect(_cam));
+            }
             ResetPaidHint(); // vr1 P0: yeniden başlatma yeni denemedir (ipucu hakkı ve bedeli denemeye bağlı)
             EarlyHelpReset(); // 2026-11-30: bedava +5 hamle denemede bir kez
             TourOnRestart();
@@ -1351,6 +1360,7 @@ namespace KatKat.Game
             TimedBegin(); // süreli bölüm: süre baştan (2026-11-23 hata: süre bitince "yeniden dene" sonrası süre durmuş kalıyordu)
             RivalRestart(); // 2026-12-03 rakip yarışı
             ResyncAll();
+            if (Drop3DActive) _hud.SetGoalAmounts(_session.State.Goals); // görev rozetinde önceki denemenin sayısı kalmasın
         }
 
         private void ResyncAll()
