@@ -13,7 +13,7 @@ namespace KatKat.Game
     /// gidecek ve 1 kasa kıracak, çift roket çıkınca 2 kasa kıracak. prizma çıkınca rasgele 3 kasaya prizma efektiyle gidecek"; "tek vuruş
     /// verecek"; "Normal kasayla başlar, seviye ilerler alt zırh üst normal olur, seviye daha da ilerler komple zırh kasa olur").
     /// <para>Bölüm, tahtanın dibinde kasa dizilimiyle başlar (V vadisi, sola/sağa yaslı merdiven, piramit); test bölümlerinde açılışta
-    /// seçilir. Kasa düşmez; yanında patlama ya da roket satırı bir vuruş verir (motor). Roket/prizma doğunca yarım roket/prizma rastgele
+    /// seçilir. Altı boşalan kasa aşağı iner (2026-12-06); yanında patlama ya da roket satırı bir vuruş verir (motor). Roket/prizma doğunca yarım roket/prizma rastgele
     /// kasalara uçar ve varınca bir vuruş verir.</para>
     /// </summary>
     public sealed partial class GameController

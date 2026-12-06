@@ -12,7 +12,7 @@ namespace KatKat.Board3D
     /// </summary>
     public sealed partial class BoardRenderer3D
     {
-        private sealed class CrateView { public Transform Root; public MeshRenderer Top, Face, Shadow; public int Hits; public float Shake = -1f; public int Pending = -1; public float Wait; }
+        private sealed class CrateView { public Transform Root; public MeshRenderer Top, Face, Shadow; public int Hits; public float Shake = -1f; public int Pending = -1; public float Wait; public Vector3 MoveFrom; public float MoveT = -1f, MoveDur; }
 
         /// <summary>
         /// 2026-12-06 (kullanıcı: "kasa yanında olan patlamada ise taş ile tamamen aynı anda değil de önce grup taş sonra kasa patlayacak";
@@ -52,6 +52,25 @@ namespace KatKat.Board3D
         }
 
         private Material CrateMat(int hits) => Mat(9000000 + hits, _crateTex[Mathf.Clamp(hits, 1, 2)], 3020);
+
+        /// <summary>
+        /// 2026-12-06 (kullanıcı: "Kasaların altı boşaldığında kasalar aşağıya doğru konumlansın"): kasa görünümü başka hücreye kayar
+        /// (yumuşak iniş; varınca küçük sarsıntı).
+        /// </summary>
+        public void ShiftCrate(int from, int to, float dur)
+        {
+            if (from == to || !_crates.TryGetValue(from, out var v) || v.Root == null) return;
+            if (to < 0 || to >= _cellRoots.Length || _cellRoots[to] == null) return;
+            if (_crates.TryGetValue(to, out var old) && old != null && old != v && old.Root != null) Destroy(old.Root.gameObject);
+            _crates.Remove(from);
+            _crates[to] = v;
+            v.Root.SetParent(_cellRoots[to], true);
+            var s = S;
+            if (v.Top != null) { var p = v.Top.transform.localPosition; p.y = s.StoneHeight + 0.012f + (to / _cols) * 0.0008f; v.Top.transform.localPosition = p; }
+            v.MoveFrom = v.Root.localPosition;
+            v.MoveDur = Mathf.Max(0.01f, dur);
+            v.MoveT = 0f;
+        }
 
         /// <summary>Tahtadaki kasaları modelle eşler; vuruş azaldıysa kırılma efekti.</summary>
         public void SyncCrates(BoardState b)
@@ -327,6 +346,15 @@ namespace KatKat.Board3D
             }
             foreach (int k in _crateDead) _crates.Remove(k);
             _crateDead.Clear();
+            foreach (var kv in _crates)
+            {
+                var v = kv.Value;
+                if (v.MoveT < 0f || v.Root == null) continue;
+                v.MoveT += dt;
+                float mu = Mathf.Clamp01(v.MoveT / v.MoveDur);
+                v.Root.localPosition = Vector3.LerpUnclamped(v.MoveFrom, Vector3.zero, mu * mu); // yerçekimiyle hızlanarak iner
+                if (mu >= 1f) { v.MoveT = -1f; v.Root.localPosition = Vector3.zero; v.Shake = 0f; }
+            }
             foreach (var kv in _crates)
             {
                 var v = kv.Value;

@@ -443,6 +443,7 @@ namespace KatKat.Game
                 for (int x = 0; x < b.Width; x++)
                 {
                     var ls = b[x, y].Layers;
+                    if (DropCrateFall(b, br, x, y)) { any = true; continue; }
                     if (ls.Count == 0 && DropSpecialFall(b, br, x, y)) { any = true; continue; }
                     if (!b[x, y].Active || ls.Count == 0 || !b.InBounds(x, y + 1) || !b[x, y + 1].Active) continue;
                     if (b[x, y].IceHitsRemaining > 0 || b[x, y].Crate > 0) continue; // donmuş taş ve kasa yerinde kalır
@@ -479,6 +480,26 @@ namespace KatKat.Game
             return true;
         }
 
+        /// <summary>
+        /// 2026-12-06 (kullanıcı: "Kasaların altı boşaldığında kasalar aşağıya doğru konumlansın"): altı boş kasa (içindeki taşla) sütunda
+        /// inebileceği en alt hücreye kayar; altına düşmekte olan taş varsa bekler. Yılan bölümünün sabit engelleri inmez.
+        /// </summary>
+        private bool DropCrateFall(BoardState b, Board3DBridge br, int x, int y)
+        {
+            var c = b[x, y];
+            if (!c.Active || c.Crate <= 0 || c.IceHitsRemaining > 0 || _snakeOn || _snakeWon) return false;
+            int ty = y;
+            while (b.InBounds(x, ty + 1) && b[x, ty + 1].Active && !DropBlocks.Occupied(b, x, ty + 1, 0) && !b[x, ty + 1].HasSpecial) ty++;
+            if (ty == y) return false;
+            foreach (var l in _loose) if (l.X == x && l.Y >= y) return false;
+            var t = b[x, ty];
+            t.Crate = c.Crate; c.Crate = 0;
+            t.Layers.Clear(); t.Layers.AddRange(c.Layers); c.Layers.Clear();
+            t.Mystery = c.Mystery; c.Mystery = false;
+            br?.Renderer?.ShiftCrate(b.Index(x, y), b.Index(x, ty), 0.1f + 0.07f * (ty - y));
+            return true;
+        }
+
         /// <summary>Taşlar oturduktan sonra altı boş kalan özel taş varsa indirir (üstündeki taşlar da düşer).</summary>
         private bool DropSpecialsSettle(BoardState b)
         {
@@ -486,8 +507,9 @@ namespace KatKat.Game
                 for (int x = 0; x < b.Width; x++)
                 {
                     var c = b[x, y];
-                    if (c.Layers.Count > 0 || !c.Active || !c.HasSpecial || c.Crate > 0 || c.IceHitsRemaining > 0) continue;
-                    if (!b[x, y + 1].Active || DropBlocks.Occupied(b, x, y + 1, 0)) continue;
+                    bool crate = c.Active && c.Crate > 0 && c.IceHitsRemaining <= 0 && !_snakeOn && !_snakeWon;
+                    if (!crate && (c.Layers.Count > 0 || !c.Active || !c.HasSpecial || c.Crate > 0 || c.IceHitsRemaining > 0)) continue;
+                    if (!b[x, y + 1].Active || DropBlocks.Occupied(b, x, y + 1, 0) || crate && b[x, y + 1].HasSpecial) continue;
                     DropLoosen();
                     return true;
                 }
