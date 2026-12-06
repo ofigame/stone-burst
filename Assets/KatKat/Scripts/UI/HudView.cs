@@ -1323,6 +1323,16 @@ namespace KatKat.UI
             c.Set(v, pulse);
         }
 
+        /// <summary>2026-12-06 blok indirme kaydırma: görev sayıları tahta dolunca belirlenir; kartlar yeni sayıyı nabızla gösterir.</summary>
+        public void SetGoalAmounts(IList<GoalState> goals)
+        {
+            for (int i = 0; i < goals.Count && i < _chips.Count; i++)
+            {
+                _chips[i].Goal.Amount = goals[i].Amount;
+                _chips[i].Set(goals[i].Progress, true);
+            }
+        }
+
         public void SetGoalsImmediate(IList<GoalState> goals)
         {
             for (int i = 0; i < goals.Count && i < _chips.Count; i++) _chips[i].Set(goals[i].Progress, false);

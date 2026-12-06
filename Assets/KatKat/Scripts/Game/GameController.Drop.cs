@@ -85,6 +85,7 @@ namespace KatKat.Game
             _dropQueued = false;
             _dropFast = false;
             _dropSettled = false;
+            _dropGoalsSet = false;
             if (_session != null) _session.State.DropLineMatch = DropSwapPlay && Drop3DActive;
             DropBlocks.DeferSettle = Drop3DActive;
             KatKat.View.BoosterFxConfig.RocketSlow = Drop3DActive ? DropRocketSlow : 1f;

@@ -125,6 +125,7 @@ namespace KatKat.Game
             var s = _session.State;
             if (s.DropTotal <= 0 || _loose.Count > 0 || _iceFlying > 0 || CurrentPhase != Phase.Idle) return false;
             if (Board3DBridge.IsOn && Board3DBridge.Instance.Renderer.SwapAnimating) return true;
+            if (s.DropFilled && !_dropGoalsSet) DropSetGoals();
             var b = s.Board;
             List<int> best = null;
             int bestY = -1;
@@ -142,6 +143,7 @@ namespace KatKat.Game
                 {
                     _dropSettled = true;
                     DropReveal();
+                    DropSetGoals(true);
                     return true;
                 }
                 // 2026-12-06 (kullanıcı: "roket kendiliğinden patlasın ama taşlar yeni konumlarını aldıktan sonra"): taşlar oturunca
@@ -168,6 +170,41 @@ namespace KatKat.Game
                 DropCrateLaunch(i, SpecialKind.RocketRow, 1);
             }
             return true;
+        }
+
+        private bool _dropGoalsSet;
+
+        /// <summary>Görev renginden tahtada bulunup toplanması gereken pay.</summary>
+        public const float DropGoalShare = 0.9f;
+
+        /// <summary>
+        /// 2026-12-06 (kullanıcı: "Görev çok çabuk tamamlanıyor görev sayıları çok az. Öylebir ayarla ki neredeyse tüm tahta boşalmaya
+        /// yakın olsun. Görev sayılarını tüm tahta yerleştiği anda belirle"): dolum bitip bütün taşlar oturunca, ilk kendiliğinden
+        /// patlamadan önce her renk görevinin sayısı tahtadaki o renk taşların (kasa altındakiler dahil, sürpriz taş hariç) %90'ı olur.
+        /// </summary>
+        private void DropSetGoals(bool afterReveal = false)
+        {
+            _dropGoalsSet = true;
+            if (!DropSwapPlay) return;
+            var s = _session.State;
+            var b = s.Board;
+            bool any = false;
+            foreach (var g in s.Goals)
+            {
+                if (g.Type != GoalType.CollectColor) continue;
+                int n = 0;
+                for (int i = 0; i < b.Count; i++)
+                {
+                    var c = b[i];
+                    if (!c.Active || c.Mystery) continue;
+                    foreach (var l in c.Layers) if (l == g.Color) n++;
+                }
+                int want = Mathf.Max(1, Mathf.RoundToInt(n * DropGoalShare)) + g.Progress;
+                // Sürpriz taşlar bürününce (kendiliğinden patlamalardan sonra) o renge dönenler de sayıya eklenir; sayı hiç azalmaz.
+                g.Amount = afterReveal ? Mathf.Max(g.Amount, want) : want;
+                any = true;
+            }
+            if (any) _hud.SetGoalAmounts(s.Goals);
         }
 
         /// <summary>Hamle harcamadan dokunuş (kendiliğinden patlama, roket ateşi). Patladıysa true.</summary>
