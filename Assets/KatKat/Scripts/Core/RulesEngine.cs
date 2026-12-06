@@ -1223,8 +1223,10 @@ namespace KatKat.Core
                     // düz 4'lü sıra yatay roket, 5+ sıra prizma; tepsiye gitmez, kaydırılan taşın hücresinde durur (taşsız, düşmez).
                     if (!_state.SpecialsEnabled || group == null) return;
                     int run = LineMatch.LongestRun(_board, group);
-                    if (run < 4) return;
-                    var dk = run >= 5 ? SpecialKind.Rainbow : SpecialKind.RocketRow;
+                    // 3+3 L/T kesişen sıralar da prizma.
+                    bool cross = LineMatch.Crossing(_board, group);
+                    if (run < 4 && !cross) return;
+                    var dk = run >= 5 || cross ? SpecialKind.Rainbow : SpecialKind.RocketRow;
                     var dc = _board[tapped];
                     if (dc.Layers.Count > 0 || dc.HasSpecial) return;
                     dc.Special = dk;

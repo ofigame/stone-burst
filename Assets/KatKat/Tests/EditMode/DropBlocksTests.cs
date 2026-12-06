@@ -282,6 +282,18 @@ namespace KatKat.Tests
                 Assert.AreEqual(SpecialKind.Rainbow, p[2, 0].Special, "5'li sıra prizma");
             }
             finally { DropBlocks.DeferSettle = defer; }
+            // 2026-12-06 (kullanıcı: "Birde 3 e 3 L şeklinde de prizma vermeli"): yatay 3'lü ile dikey 3'lü köşede birleşince prizma.
+            var lb = new BoardState(4, 3);
+            LayerColor[,] lh = { { A, A, C, B }, { A, B, A, D }, { A, D, B, D } };
+            for (int y = 0; y < 3; y++) for (int x = 0; x < 4; x++) { lb[x, y].Active = true; lb[x, y].Layers.Add(lh[y, x]); }
+            var ls = new LevelState { Board = lb, MovesLeft = 10, DropMode = true, DropFilled = true, DropTotal = 12, DropLineMatch = true, SpecialsEnabled = true, RowRocketsOnly = true, TrayLimit = 0 };
+            DropBlocks.DeferSettle = true;
+            try
+            {
+                Assert.IsTrue(RulesEngine.TryApply(ls, Command.Swap(2, 0, 1)).Accepted);
+                Assert.AreEqual(SpecialKind.Rainbow, lb[2, 0].Special, "3+3 L prizma");
+            }
+            finally { DropBlocks.DeferSettle = defer; }
             Assert.AreEqual(5, KatKat.Game.GameController.CrateHeight(1, 0, 9));
             Assert.AreEqual(4, KatKat.Game.GameController.CrateHeight(1, 0, 7), "7 kolonda bir sıra alçak");
             Assert.AreEqual(0, KatKat.Game.GameController.CrateHeight(1, 3, 7), "7 kolon V ortası boş");

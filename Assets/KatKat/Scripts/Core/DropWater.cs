@@ -42,6 +42,9 @@ namespace KatKat.Core
 
         /// <summary>Hızlar hücre biriminde: dökülme ve sütun başına tahliye (birim/sn), düşme ve yayılma katsayıları.</summary>
         public float InflowRate = 1.8f, DrainRate = 2.6f, FallRate = 9f, SpreadRate = 7f;
+
+        /// <summary>Akışın tahtada bıraktığı malzeme çarpanı (kar: yağış hızlı, birikim yavaş). Tanktan da bu kadar düşer.</summary>
+        public float Deposit = 1f;
         /// <summary>2026-12-05 (kullanıcı: "yukarıdan gelmiyor da direkt alanlar boyanıyor gibi"): düşüş hızı (hücre/sn). Düşen malzeme
         /// parça parça bölünmeden bütün halde iner (ince ağda her geçişte bir sıra, tam miktar); dökülen malzeme de musluk akıntısının ucu
         /// yere değince, yüzeye bırakılır (üst sıraya değil).</summary>
@@ -195,7 +198,7 @@ namespace KatKat.Core
                     PourLand = land;
                     if (PourHead >= land)
                     {
-                        float each = Math.Min(Tank, InflowRate * dt) / Unit / n;
+                        float each = Math.Min(Tank, InflowRate * Deposit * dt) / Unit / n;
                         for (int x = 0; x < FW; x++)
                         {
                             if (!o[x] || f[x] >= 1f - Eps || Math.Abs(x + 0.5f - mid) > band) continue;

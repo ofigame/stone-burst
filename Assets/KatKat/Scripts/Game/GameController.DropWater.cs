@@ -65,8 +65,9 @@ namespace KatKat.Game
             {
                 _snowFreeze = _level.DropSnowFreeze > 0 ? _level.DropSnowFreeze : 8f;
                 if (_level.DropSnowRate > 0) _water.InflowRate = _level.DropSnowRate / 100f;
-                // 2026-12-06 (kullanıcı: "Kar yağışında altta kar birikimi daha yavaş olsun"): yağış hızı SnowRateScale ile yavaş.
-                _water.InflowRate *= SnowRateScale;
+                // 2026-12-06 (kullanıcı: "Kar yağışı yavaş olmasın birikmesi yavaş olacak"): yağış (tane sayısı, akış) tam hızda;
+                // her tanenin ve akışın dipte bıraktığı kar SnowRateScale kadar.
+                _water.Deposit = SnowRateScale;
                 _snowH = new float[b.Width];
                 _snowAgeL = new float[b.Width * b.Height * SnowSub];
                 _snowIced = new bool[b.Count];
@@ -91,7 +92,7 @@ namespace KatKat.Game
         public const float SnowLoseShare = 0.4f;
         private int _snowLimit;
 
-        /// <summary>Kar yağış hızı çarpanı (bölüm hızının bu kadarı; dipte kar yavaş birikir).</summary>
+        /// <summary>Kar birikim çarpanı: yağış tam hızda, dipte biriken kar bu kadar (yavaş birikir).</summary>
         public const float SnowRateScale = 0.6f;
 
         /// <summary>Kar bölümünde buz (buz hücresi + donmuş taş) sayısı.</summary>
@@ -230,7 +231,7 @@ namespace KatKat.Game
             if (_water.Started)
             {
                 _flakeAcc += _water.InflowRate * SnowSub / SnowFlake * dt;
-                while (_flakeAcc >= 1f) { _flakeAcc -= 1f; SnowLaunch(b, SnowTarget(b), SnowFlake); }
+                while (_flakeAcc >= 1f) { _flakeAcc -= 1f; SnowLaunch(b, SnowTarget(b), SnowFlake * _water.Deposit); }
                 // Süs taneleri (yoğun yağış görünümü; kar eklemez).
                 _decoAcc += 20f * dt;
                 while (_decoAcc >= 1f) { _decoAcc -= 1f; SnowLaunch(b, _dropRng.Next(w), 0f); }

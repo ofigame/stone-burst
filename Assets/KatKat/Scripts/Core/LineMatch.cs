@@ -81,6 +81,27 @@ namespace KatKat.Core
             return best;
         }
 
+        /// <summary>
+        /// 2026-12-06 (kullanıcı: "Birde 3 e 3 L şeklinde de prizma vermeli"): grupta bir hücreden hem yatay hem dikey 3+ sıra geçiyor mu
+        /// (L, T ya da artı biçimi; yalnız grubun hücrelerine bakar).
+        /// </summary>
+        public static bool Crossing(BoardState b, List<int> group)
+        {
+            var set = new HashSet<int>(group);
+            foreach (int i in group)
+            {
+                int x = b.X(i), y = b.Y(i);
+                int h = 1, v = 1;
+                for (int k = 1; x + k < b.Width && set.Contains(i + k); k++) h++;
+                for (int k = 1; x - k >= 0 && set.Contains(i - k); k++) h++;
+                if (h < 3) continue;
+                for (int k = 1; y + k < b.Height && set.Contains(i + k * b.Width); k++) v++;
+                for (int k = 1; y - k >= 0 && set.Contains(i - k * b.Width); k++) v++;
+                if (v >= 3) return true;
+            }
+            return false;
+        }
+
         public static bool Any(BoardState b)
         {
             var m = Marks(b);
