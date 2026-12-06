@@ -1,0 +1,223 @@
+using System.Collections.Generic;
+using KatKat.Core;
+using UnityEngine;
+
+namespace KatKat.Board3D
+{
+    /// <summary>
+    /// 2026-12-06 blok indirme kasası (kullanıcı: "taşların yerine konan ve yakınındaki patlama ile kırılan bir kasa"; "ilk verdiğim kasa
+    /// tek seferde kırılan kasa olsun ... 2 seferde kırılan kasa tasarımını farklı yapalım"; "Çelik kasa parçalarına normal kasa parçalarını
+    /// ekle"; çelik ilk vuruşta ahşaba döner): taşsız hücrede taş yüksekliğinde kasa kapağı. Vuruşta kasa sarsılır; çelik → ahşap geçişinde
+    /// çelik parçalar, kırılınca ahşap parçalar (ve çelikten gelen kırık bant) saçılıp düşerek söner.
+    /// </summary>
+    public sealed partial class BoardRenderer3D
+    {
+        private sealed class CrateView { public Transform Root; public MeshRenderer Top, Face, Shadow; public int Hits; public float Shake = -1f; }
+        private readonly Dictionary<int, CrateView> _crates = new Dictionary<int, CrateView>();
+
+        private sealed class Shard { public Transform T; public MeshRenderer R; public Vector3 V; public float Spin, Age, Life; }
+        private readonly List<Shard> _shards = new List<Shard>();
+
+        private static Texture2D[] _crateTex, _woodPieces, _steelPieces;
+
+        private static void LoadCrateArt()
+        {
+            if (_crateTex != null) return;
+            _crateTex = new[] { null, Resources.Load<Texture2D>("Test/Crate/CrateWood"), Resources.Load<Texture2D>("Test/Crate/CrateSteel") };
+            _woodPieces = new Texture2D[6];
+            _steelPieces = new Texture2D[6];
+            for (int i = 0; i < 6; i++)
+            {
+                _woodPieces[i] = Resources.Load<Texture2D>("Test/Crate/WoodPiece" + i);
+                _steelPieces[i] = Resources.Load<Texture2D>("Test/Crate/SteelPiece" + i);
+            }
+        }
+
+        private Material CrateMat(int hits) => Mat(9000000 + hits, _crateTex[Mathf.Clamp(hits, 1, 2)], 3020);
+
+        /// <summary>Tahtadaki kasaları modelle eşler; vuruş azaldıysa kırılma efekti.</summary>
+        public void SyncCrates(BoardState b)
+        {
+            if (_rows <= 0 || b == null || b.Width != _cols || b.Height != _rows) return;
+            LoadCrateArt();
+            if (_crateTex[1] == null) return;
+            for (int r = 0; r < _rows; r++)
+                for (int c = 0; c < _cols; c++)
+                {
+                    int i = r * _cols + c;
+                    int want = b[c, r].Active ? b[c, r].Crate : 0;
+                    _crates.TryGetValue(i, out var v);
+                    if (v == null && want <= 0) continue;
+                    if (v == null)
+                    {
+                        v = MakeCrate(i, want);
+                        _crates[i] = v;
+                        continue;
+                    }
+                    if (want == v.Hits) continue;
+                    if (want < v.Hits) CrateBurst(i, v.Hits, want);
+                    v.Hits = want;
+                    if (want <= 0)
+                    {
+                        if (v.Root != null) Destroy(v.Root.gameObject);
+                        _crates.Remove(i);
+                        continue;
+                    }
+                    v.Top.sharedMaterial = CrateMat(want);
+                    v.Face.sharedMaterial = Mat(9000010 + want, CrateFaceTex(want), 3016);
+                    v.Shake = 0f;
+                }
+            // Ön yüz yalnız altında kasa olmayan kasada görünür (alttaki kasa onu örter).
+            foreach (var kv in _crates)
+            {
+                int r = kv.Key / _cols, c = kv.Key % _cols;
+                bool below = r + 1 < _rows && b[c, r + 1].Active && b[c, r + 1].Crate > 0;
+                if (kv.Value.Face != null) kv.Value.Face.enabled = !below;
+            }
+        }
+
+        /// <summary>
+        /// 2026-12-06 (kullanıcı: "Kasalar taşlardan daha yüksekteymiş gibi olsun"): tepeden bakışta yükseklik hissi için kapak taş
+        /// kapağından yukarıda, biraz büyük; altında (ekranda aşağıda) koyu ön yüz şeridi ve yumuşak gölge alttaki taşın üstüne düşer.
+        /// </summary>
+        private CrateView MakeCrate(int i, int hits)
+        {
+            var s = S;
+            var root = new GameObject("CrateRoot").transform;
+            root.SetParent(_cellRoots[i], false);
+            var v = new CrateView { Root = root, Hits = hits };
+            float face = s.CellSizeZ * CrateFace;
+            // Sağ-alta düşen yumuşak gölge: komşu taşın üstüne düşer, kasa kapakları (sıra 3020) onu örter.
+            v.Shadow = Quad(root, "CrateShadow", s.StoneHeight + 0.004f, new Vector3(s.CellSizeX * 1.3f, 1f, s.CellSizeZ * 1.3f));
+            v.Shadow.transform.localPosition = new Vector3(s.CellSizeX * 0.2f, s.StoneHeight + 0.004f, -s.CellSizeZ * 0.24f);
+            v.Shadow.sharedMaterial = Mat(9000020, CrateShadowTex(), 3012);
+            Fade(v.Shadow, 1f);
+            v.Face = Quad(root, "CrateFace", s.StoneHeight + 0.008f, new Vector3(s.StoneWidth * 1.06f, 1f, face));
+            v.Face.transform.localPosition = new Vector3(0f, s.StoneHeight + 0.008f, -(s.StoneDepth * 0.53f + face * 0.5f) + s.CellSizeZ * CrateLift);
+            v.Face.sharedMaterial = Mat(9000010 + hits, CrateFaceTex(hits), 3016);
+            Fade(v.Face, 1f);
+            // Alt sıradaki kasa (öndeki) üsttekinin kapağını örtsün: satır arttıkça biraz daha yüksek.
+            float ty = s.StoneHeight + 0.012f + (i / _cols) * 0.0008f;
+            v.Top = Quad(root, "Crate", ty, new Vector3(s.StoneWidth * 1.08f, 1f, s.StoneDepth * 1.08f));
+            v.Top.transform.localPosition = new Vector3(0f, ty, s.CellSizeZ * CrateLift);
+            v.Top.sharedMaterial = CrateMat(hits);
+            Fade(v.Top, 1f);
+            return v;
+        }
+
+        private const float CrateFace = 0.2f, CrateLift = 0.1f;
+        private static Texture2D[] _crateFaces = new Texture2D[3];
+        private static Texture2D _crateShadow;
+
+        /// <summary>Ön yüz şeridi (önceden çarpılmış): ahşapta koyu kahve tahta, çelikte koyu gri bant ve perçinler; alta doğru kararır.</summary>
+        private static Texture2D CrateFaceTex(int hits)
+        {
+            hits = Mathf.Clamp(hits, 1, 2);
+            if (_crateFaces[hits] != null) return _crateFaces[hits];
+            const int W = 128, H = 32;
+            var t = new Texture2D(W, H, TextureFormat.RGBA32, false) { name = "CrateFace" + hits, hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[W * H];
+            bool steel = hits >= 2;
+            var top = steel ? new Color(0.42f, 0.43f, 0.47f) : new Color(0.62f, 0.34f, 0.12f);
+            var bot = steel ? new Color(0.16f, 0.17f, 0.2f) : new Color(0.27f, 0.13f, 0.04f);
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    float v = y / (float)(H - 1); // 0 alt, 1 üst
+                    var c = Color.Lerp(bot, top, v);
+                    if (!steel) { float grain = Mathf.PerlinNoise(x * 0.08f, y * 0.6f); c *= 0.85f + 0.25f * grain; if (x % 42 < 2) c *= 0.6f; }
+                    else { float rx = (x % 32) - 16f, ry = y - H * 0.5f; if (rx * rx + ry * ry < 9f) c = Color.Lerp(c, new Color(0.75f, 0.76f, 0.8f), 0.8f); }
+                    if (y >= H - 2) c = Color.Lerp(c, Color.white, 0.25f); // üst kenar ışığı
+                    float ex = Mathf.Min(x, W - 1 - x) / 4f, ey = y / 3f;
+                    float a = Mathf.Clamp01(Mathf.Min(ex, ey));
+                    px[y * W + x] = new Color(c.r * a, c.g * a, c.b * a, a);
+                }
+            t.SetPixels32(px);
+            t.Apply(false, true);
+            return _crateFaces[hits] = t;
+        }
+
+        private static Texture2D CrateShadowTex()
+        {
+            if (_crateShadow != null) return _crateShadow;
+            const int W = 64, H = 64;
+            var t = new Texture2D(W, H, TextureFormat.RGBA32, false) { name = "CrateShadow", hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[W * H];
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    // Yumuşak kenarlı kare (iç 0,74; kenara doğru söner).
+                    float u = Mathf.Abs((x + 0.5f) / W * 2f - 1f), v = Mathf.Abs((y + 0.5f) / H * 2f - 1f);
+                    float d = Mathf.Max(u, v);
+                    float a = 0.8f * (1f - Mathf.SmoothStep(0.6f, 1f, d));
+                    px[y * W + x] = new Color(0f, 0f, 0f, a);
+                }
+            t.SetPixels32(px);
+            t.Apply(false, true);
+            return _crateShadow = t;
+        }
+
+        /// <summary>Kasa kırılma parçaları: çelik → ahşap geçişinde çelik parçalar; kırılınca ahşap (çelikten tek seferde kırıldıysa ikisi).</summary>
+        private void CrateBurst(int i, int from, int to)
+        {
+            var s = S;
+            var root = _cellRoots[i];
+            var list = new List<Texture2D>();
+            if (from >= 2) list.AddRange(_steelPieces);
+            if (to <= 0) list.AddRange(_woodPieces);
+            Vector3 down = Vector3.back; // ekranın altı (satır artınca z azalır)
+            float cell = s.CellSizeX;
+            for (int k = 0; k < list.Count; k++)
+            {
+                if (list[k] == null) continue;
+                var q = Quad(root.parent, "Shard", s.StoneHeight * 2.2f + k * 0.002f, Vector3.one * cell * 0.42f);
+                q.transform.localPosition = root.localPosition + new Vector3(Random.Range(-0.25f, 0.25f) * cell, s.StoneHeight * 2.2f + k * 0.002f, Random.Range(-0.25f, 0.25f) * cell);
+                q.transform.localRotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
+                q.sharedMaterial = Mat(9100000 + (list[k].name.GetHashCode() & 0xFFFF), list[k], 3200);
+                Fade(q, 1f);
+                float ang = Random.Range(0f, Mathf.PI * 2f);
+                var v = new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * Random.Range(1.6f, 3.2f) * cell - down * Random.Range(1.5f, 2.6f) * cell;
+                _shards.Add(new Shard { T = q.transform, R = q, V = v, Spin = Random.Range(-540f, 540f), Life = Random.Range(0.55f, 0.8f) });
+            }
+        }
+
+        private void CrateTick(float dt)
+        {
+            foreach (var kv in _crates)
+            {
+                var v = kv.Value;
+                if (v.Shake < 0f || v.Root == null) continue;
+                v.Shake += dt;
+                const float D = 0.3f;
+                float u = Mathf.Clamp01(v.Shake / D);
+                float k = 1f + Mathf.Sin(u * Mathf.PI) * 0.14f;
+                var s = S;
+                v.Root.localScale = new Vector3(k, 1f, k);
+                v.Root.localRotation = Quaternion.Euler(0f, Mathf.Sin(u * Mathf.PI * 3f) * 7f * (1f - u), 0f);
+                if (u >= 1f) v.Shake = -1f;
+            }
+            if (_shards.Count == 0) return;
+            float grav = S.CellSizeX * 9f;
+            for (int k = _shards.Count - 1; k >= 0; k--)
+            {
+                var sh = _shards[k];
+                sh.Age += dt;
+                if (sh.T == null) { _shards.RemoveAt(k); continue; }
+                sh.V += Vector3.back * grav * dt;
+                sh.T.localPosition += sh.V * dt;
+                sh.T.localRotation *= Quaternion.Euler(0f, sh.Spin * dt, 0f);
+                float u = sh.Age / sh.Life;
+                Fade(sh.R, u < 0.6f ? 1f : Mathf.Clamp01(1f - (u - 0.6f) / 0.4f));
+                if (u >= 1f) { Destroy(sh.T.gameObject); _shards.RemoveAt(k); }
+            }
+        }
+
+        private void CrateClear()
+        {
+            foreach (var kv in _crates) if (kv.Value.Root != null) Destroy(kv.Value.Root.gameObject);
+            _crates.Clear();
+            foreach (var sh in _shards) if (sh.T != null) Destroy(sh.T.gameObject);
+            _shards.Clear();
+        }
+    }
+}

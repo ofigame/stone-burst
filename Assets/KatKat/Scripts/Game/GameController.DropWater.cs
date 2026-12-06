@@ -340,7 +340,7 @@ namespace KatKat.Game
                 if (o.P > 0f && o.Y + 1 >= 0 && o.Y + 1 < h) blocked[(o.Y + 1) * w + o.X] = true;
             }
             int drainedBefore = DropWaterLeft;
-            _water.Step(dt, (x, y) => b[x, y].Active && b[x, y].Layers.Count == 0 && !blocked[y * w + x]);
+            _water.Step(dt, (x, y) => b[x, y].Active && b[x, y].Layers.Count == 0 && !DropBlocks.Solid(b[x, y]) && !blocked[y * w + x]);
             // Lav soğudu: hücre kara taş olur (etkin değil: lav, taş ve blok giremez; zemin yerinde kalır, kara taşı lav çizer).
             bool froze = false;
             foreach (int i in _water.NewRocks)

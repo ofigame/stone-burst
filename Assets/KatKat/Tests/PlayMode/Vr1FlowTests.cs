@@ -26,6 +26,7 @@ namespace KatKat.Tests
         {
             GameController.RequestedLevel = -1;
             GameController.ToursOverride = false;
+            GameController.DropCrateLayoutOverride = 0; // kasa seçim kartı açılmasın (kasasız, iki hazır sıra)
             GameController.SaveDirectoryOverride = Path.Combine(Application.temporaryCachePath, "katkat_vr1_test");
             if (Directory.Exists(GameController.SaveDirectoryOverride)) Directory.Delete(GameController.SaveDirectoryOverride, true);
             yield return SceneManager.LoadSceneAsync("Game", LoadSceneMode.Single);
@@ -38,6 +39,7 @@ namespace KatKat.Tests
         public void TearDown()
         {
             Vr1Proto.Override = null;
+            GameController.DropCrateLayoutOverride = null;
             KatKat.UI.Vr2.Enabled = true;
             GameController.ToursOverride = null;
         }
@@ -235,6 +237,32 @@ namespace KatKat.Tests
         /// 2026-12-05 kar bölümü (kullanıcı: "Su bölümündeki mekanizma olacak. ve suyun aktığı ağız kar püskürtecek"; "altta beyaz boyadığım
         /// gibi yağacak kar"): 1. bölümde vana açılınca kar alttan birikir; sürpriz taşlar büründükten sonra başlar.
         /// </summary>
+        /// <summary>
+        /// 2026-12-06 kasa dizilimi (kullanıcı: V vadisi 5,4,3,2,1,…; "seviye ilerler alt zırh üst normal olur"): 5. bölümde V vadisi, alt
+        /// iki sıra çelik; her kasanın altında taş; dolumda taşlar kasaların üstüne oturur.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Drop_CratesValleyAndFill()
+        {
+            Vr1Proto.Override = true;
+            GameController.DropSeedOverride = 5;
+            GameController.DropCrateLayoutOverride = 1;
+            _gc.StartV1(4);
+            yield return null;
+            _gc.Hud.HideRuleCard(false);
+            var s = _gc.Session.State;
+            var b = s.Board;
+            int crates = 0, steel = 0, want = 0, wantSteel = 0;
+            for (int x = 0; x < b.Width; x++) { int h = GameController.CrateHeight(1, x, b.Width); want += h; wantSteel += Mathf.Min(h, 2); }
+            for (int i = 0; i < b.Count; i++) { if (b[i].Crate > 0) crates++; if (b[i].Crate == 2) steel++; }
+            Assert.AreEqual(want, crates, "V vadisi");
+            Assert.AreEqual(wantSteel, steel, "alt iki sıra çelik");
+            Assert.AreEqual(crates, KatKat.Core.DropBlocks.Stones(b), "hazır taş sırası yok; her kasanın altında bir taş");
+            for (int i = 0; i < 400 && !s.DropFilled && s.Status == KatKat.Core.GameStatus.Idle; i++) _gc.DropStepsForTest(4);
+            for (int i = 0; i < b.Count; i++) if (b[i].Crate > 0) Assert.AreEqual(1, b[i].Layers.Count, "kasanın altında tek taş; üstüne taş binmez");
+            GameController.DropSeedOverride = null;
+        }
+
         [UnityTest]
         public IEnumerator Drop_SnowRisesFromBottom()
         {

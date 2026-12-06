@@ -113,6 +113,7 @@ namespace KatKat.Game
         {
             DropIceAfterPop(group);
             DropLavaAfterPop(group);
+            DropCrateAfterPop();
         }
 
         /// <summary>
@@ -134,22 +135,52 @@ namespace KatKat.Game
                 foreach (int i in g) my = Mathf.Max(my, b.Y(i));
                 if (my > bestY) { best = g; bestY = my; }
             }
+            if (_crateStrikes > 0) return true; // kasaya uçan yarım roket/prizma varmadan sıradaki patlama yok
             if (best == null)
             {
-                if (_dropSettled) return false;
-                _dropSettled = true;
-                DropReveal();
+                if (!_dropSettled)
+                {
+                    _dropSettled = true;
+                    DropReveal();
+                    return true;
+                }
+                // 2026-12-06 (kullanıcı: "roket kendiliğinden patlasın ama taşlar yeni konumlarını aldıktan sonra"): taşlar oturunca
+                // tahtadaki roket (en alttaki önce) kendiliğinden ateşlenir.
+                int rk = -1;
+                for (int i = 0; i < b.Count; i++)
+                    if (b[i].Active && b[i].Layers.Count == 0 && b[i].Special.IsRocket() && (rk < 0 || b.Y(i) >= b.Y(rk))) rk = i;
+                if (rk < 0) return false;
+                if (!DropFreePress(b.X(rk), b.Y(rk))) return false;
+                DropAfterPop(new List<int> { rk });
                 return true;
             }
-            int c = best[0], moves = s.MovesLeft;
-            s.MovesLeft = moves + 1; // kendiliğinden patlama hamle harcamaz
-            OnCellPressed(b.X(c), b.Y(c));
+            // 2026-12-06 (kullanıcı: "tek roketin oluşumu sırasında otomatik bir patlama daha olursa çift roket olur"): bekleyen tek
+            // roket, ardından gelen kendiliğinden patlamada çift rokete döner ve ikinci yarım roketi bir kasaya gönderir.
+            var waiting = new List<int>();
+            for (int i = 0; i < b.Count; i++) if (b[i].Layers.Count == 0 && b[i].Special == SpecialKind.RocketRow) waiting.Add(i);
+            int c = best[0];
+            if (!DropFreePress(b.X(c), b.Y(c))) return false;
+            DropAfterPop(best);
+            foreach (int i in waiting)
+            {
+                if (b[i].Special != SpecialKind.RocketRow || b[i].Layers.Count > 0) continue;
+                b[i].Special = SpecialKind.RocketRow2;
+                DropCrateLaunch(i, SpecialKind.RocketRow, 1);
+            }
+            return true;
+        }
+
+        /// <summary>Hamle harcamadan dokunuş (kendiliğinden patlama, roket ateşi). Patladıysa true.</summary>
+        private bool DropFreePress(int x, int y)
+        {
+            var s = _session.State;
+            int moves = s.MovesLeft;
+            s.MovesLeft = moves + 1;
+            OnCellPressed(x, y);
             bool popped = s.MovesLeft <= moves;
             s.MovesLeft = moves;
-            if (!popped) return false;
-            _hud.SetMoves(moves);
-            DropAfterPop(best);
-            return true;
+            if (popped) _hud.SetMoves(moves);
+            return popped;
         }
 
         /// <summary>

@@ -57,6 +57,30 @@ namespace KatKat.Core
             return all;
         }
 
+        /// <summary>Gruptaki en uzun düz (yatay ya da dikey) sıra; yalnız grubun hücrelerine bakar (taşlar kalkmış olabilir).</summary>
+        public static int LongestRun(BoardState b, List<int> group)
+        {
+            var set = new HashSet<int>(group);
+            int best = 0;
+            foreach (int i in group)
+            {
+                int x = b.X(i), y = b.Y(i);
+                if (!(x > 0 && set.Contains(i - 1)))
+                {
+                    int n = 1;
+                    while (x + n < b.Width && set.Contains(i + n)) n++;
+                    if (n > best) best = n;
+                }
+                if (!(y > 0 && set.Contains(i - b.Width)))
+                {
+                    int n = 1;
+                    while (y + n < b.Height && set.Contains(i + n * b.Width)) n++;
+                    if (n > best) best = n;
+                }
+            }
+            return best;
+        }
+
         public static bool Any(BoardState b)
         {
             var m = Marks(b);

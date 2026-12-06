@@ -518,6 +518,8 @@ namespace KatKat.Board3D
             IceTick(Time.deltaTime);
             SwapTick(Time.deltaTime);
             RevealTick(Time.deltaTime);
+            CrateTick(Time.deltaTime);
+            SpecialTick(Time.deltaTime);
             if (_rows > 0 && s.LayoutHash() != _layoutHash) { Relayout(); FitCamera(); }
             else if (_rows > 0 && s.ViewHash() != _viewHash) FitCamera();
             if (_anims.Count == 0) return;
@@ -1330,6 +1332,8 @@ namespace KatKat.Board3D
             _cells = new List<StoneView3D>[0];
             _cellRoots = new Transform[0];
             IceClear();
+            CrateClear();
+            SpecialClear();
             ClearWater();
         }
     }

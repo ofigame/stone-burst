@@ -370,6 +370,7 @@ namespace KatKat.Board3D
                     if (sv == null) continue;
                     Mirror(y, x, sv.Layers);
                 }
+            if (_state != null && _state.DropMode) { _renderer.SyncCrates(_state.Board); _renderer.SyncSpecials(_state.Board); }
         }
 
         public void SyncCell(int x, int y, StackView stack) => Mirror(y, x, stack.Layers);

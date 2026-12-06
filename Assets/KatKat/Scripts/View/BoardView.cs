@@ -1847,6 +1847,7 @@ namespace KatKat.View
             {
                 // Tek gökkuşağı ya da gökkuşağı + gökkuşağı: kaynakta büyüyen ışık halkası; ikilide bütün tahtaya yayılır.
                 Expand(src, combo ? Mathf.Max(_width, _height) * 1.4f : 3.2f, combo ? 900f : 520f);
+                if (combo && aRain && bRain) PrismStorm(w, src);
                 // Sarsıntı taşların patladığı anda (PopShake, 2026-11-21).
                 // Kullanıcı (2026-11-08): "patlayacak olan tüm renklere yıldırım gibi ağ fırlatılsın". Kaynaktan her hedef
                 // taşa titreşen bir yıldırım; o taş soyulana kadar yanar (ikili gökkuşağında bütün tahta ışıkla gider).
@@ -2288,6 +2289,48 @@ namespace KatKat.View
                     new Color(c.r, c.g, c.b, 1f), new Color(c.r, c.g, c.b, 0f), drag: 1.5f, rot: R(0f, 45f), rotVel: R(-120f, 120f));
             }
             ImpactBurst(pos, new Color(1f, 0.85f, 0.4f), 1.2f, order + 2);
+        }
+
+        /// <summary>
+        /// 2026-12-06 (kullanıcı: "İki prizma birbirine sürüklenirse tüm tahtayı görsel şölenle temizlesin"): kaynaktan uzağa doğru
+        /// bütün hücrelerde sırayla gökkuşağı renginde parlama ve kıvılcım, üç ardışık gökkuşağı halkası ve uzun sarsıntı.
+        /// </summary>
+        private void PrismStorm(PeelWave w, StackView src)
+        {
+            if (src == null) return;
+            ShakeBoard(0.05f, 900f);
+            Flash(src, Color.white, 4f);
+            if (KatKat.UI.Motion.Reduced) return;
+            var pos = src.transform.position + src.TopFaceLocal;
+            int order = PeelDirector.PeelSortingOrder + 1100;
+            float big = WorldPitch * Mathf.Max(_width, _height) * 1.6f;
+            for (int k = 0; k < 3; k++)
+            {
+                var rc = Color.HSVToRGB(k / 3f, 0.6f, 1f);
+                Particles.Emit(FxKit.Ring, true, order, pos, Vector3.zero, 0.9f + k * 0.15f, WorldPitch * 0.3f, big, new Color(rc.r, rc.g, rc.b, 0.95f), new Color(rc.r, rc.g, rc.b, 0f), delay: k * 0.18f);
+            }
+            int fx = w.FiredAt.X, fy = w.FiredAt.Y;
+            for (int y = 0; y < _height; y++)
+                for (int x = 0; x < _width; x++)
+                {
+                    var s = StackAt(x, y);
+                    if (s == null) continue;
+                    float d = Mathf.Sqrt((x - fx) * (x - fx) + (y - fy) * (y - fy));
+                    var hc = Color.HSVToRGB(Mathf.Repeat(d * 0.09f + (x + y) * 0.03f, 1f), 0.6f, 1f);
+                    var col = new Color(hc.r, hc.g, hc.b, 0.95f);
+                    At(60f + d * 55f, () =>
+                    {
+                        var p = s.transform.position + s.TopFaceLocal;
+                        Particles.Emit(FxKit.Glow, true, order - 2, p, Vector3.zero, 0.45f, WorldPitch * 0.6f, WorldPitch * 1.6f, col, new Color(col.r, col.g, col.b, 0f));
+                        for (int j = 0; j < 3; j++)
+                        {
+                            float a = R(0f, Mathf.PI * 2f);
+                            var dir = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f);
+                            Particles.Emit(FxKit.Star, true, order + 1, p, dir * WorldPitch * R(1.2f, 2.4f), R(0.45f, 0.7f), WorldPitch * 0.36f, WorldPitch * 0.06f,
+                                Color.Lerp(col, Color.white, 0.35f), new Color(col.r, col.g, col.b, 0f), drag: 2f, rot: R(0f, 45f), rotVel: R(-200f, 200f));
+                        }
+                    });
+                }
         }
 
         private float _shakeAmp, _shakeDur, _shakeTime;

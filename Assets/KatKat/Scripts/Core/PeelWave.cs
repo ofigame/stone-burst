@@ -12,6 +12,8 @@ namespace KatKat.Core
         public readonly List<ClipHit> ClipHits = new List<ClipHit>();
         /// <summary>Bu dalganın verdiği buz hasarları; ataşla aynı kural, buz başına en çok bir.</summary>
         public readonly List<ClipHit> IceHits = new List<ClipHit>();
+        /// <summary>2026-12-06 blok indirme kasası: vuruş alan kasalar (Remaining: kalan vuruş; 0 kırıldı).</summary>
+        public readonly List<ClipHit> CrateHits = new List<ClipHit>();
         /// <summary>Renk kilidi sayaç düşüşleri (dalgada kaldırılan ilgili renk katmanı kadar, sıfırda durur).</summary>
         public readonly List<LockHit> LockHits = new List<LockHit>();
         /// <summary>Bu dalgada açılan zarflar; her biri bir zarf toplar (y, sonra x sırasında).</summary>

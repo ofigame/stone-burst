@@ -62,6 +62,10 @@ namespace KatKat.Core
         /// <summary>2026-12-05 blok indirme sürpriz taşı (kullanıcı: "inen bloklarda taşlardan biri sürpriz bağımsız bir taş olacak"):
         /// gruba girmez, kaydırılamaz; ilk patlamalar bitince komşularıyla grup kurmayan bir renge bürünür (oyun açar).</summary>
         public bool Mystery;
+        /// <summary>2026-12-06 blok indirme kasası (kullanıcı: "taşların yerine konan ve yakınındaki patlama ile kırılan bir kasa"): kalan
+        /// vuruş (1 ahşap, 2 çelik; çelik ilk vuruşta ahşaba döner). Kasanın altında taş vardır (kullanıcı: "Kasaların altında taş olacak
+        /// kırılınca taş ortaya çıkacak"); kasa düşmez, kırılınca taş açılır.</summary>
+        public int Crate;
 
         public static int Bit(LayerColor c) => 1 << (int)c;
 
@@ -69,7 +73,7 @@ namespace KatKat.Core
         public bool IsRotatable => HasRotor && Active && !HasCover && !HasSpecial && Layers.Count >= 2;
 
         public bool IsEmpty => Layers.Count == 0;
-        public bool HasCover => ClipHitsRemaining > 0 || IceHitsRemaining > 0 || LockRemaining > 0 || HasEnvelope || SpongeNeed != 0 || LinkHits > 0 || Moss || Gravel;
+        public bool HasCover => ClipHitsRemaining > 0 || IceHitsRemaining > 0 || LockRemaining > 0 || HasEnvelope || SpongeNeed != 0 || LinkHits > 0 || Moss || Gravel || Crate > 0;
         public bool IsSelectable => Active && Layers.Count > 0 && !HasCover && !HasSpecial && !Mystery;
         public LayerColor Top => Layers[Layers.Count - 1];
 
@@ -82,7 +86,7 @@ namespace KatKat.Core
                 HasEnvelope = HasEnvelope, EnvelopeColor = EnvelopeColor, HasRotor = HasRotor,
                 Special = Special, SpecialColor = SpecialColor,
                 SpongeNeed = SpongeNeed, SpongeHave = SpongeHave, LinkId = LinkId, LinkHits = LinkHits,
-                ButtonGate = ButtonGate, GateId = GateId, Protected = Protected, Area = Area, Moss = Moss, Gravel = Gravel, Quiet = Quiet, Mystery = Mystery,
+                ButtonGate = ButtonGate, GateId = GateId, Protected = Protected, Area = Area, Moss = Moss, Gravel = Gravel, Quiet = Quiet, Mystery = Mystery, Crate = Crate,
             };
             c.Layers.AddRange(Layers);
             c.GateLayers.AddRange(GateLayers);
@@ -96,7 +100,7 @@ namespace KatKat.Core
                 || HasEnvelope != o.HasEnvelope || (HasEnvelope && EnvelopeColor != o.EnvelopeColor) || HasRotor != o.HasRotor
                 || Special != o.Special || (Special == SpecialKind.Rainbow && SpecialColor != o.SpecialColor)
                 || SpongeNeed != o.SpongeNeed || SpongeHave != o.SpongeHave || LinkId != o.LinkId || LinkHits != o.LinkHits
-                || ButtonGate != o.ButtonGate || GateId != o.GateId || Protected != o.Protected || Area != o.Area || Moss != o.Moss || Gravel != o.Gravel || Mystery != o.Mystery || Quiet != o.Quiet || GateLayers.Count != o.GateLayers.Count) return false;
+                || ButtonGate != o.ButtonGate || GateId != o.GateId || Protected != o.Protected || Area != o.Area || Moss != o.Moss || Gravel != o.Gravel || Mystery != o.Mystery || Crate != o.Crate || Quiet != o.Quiet || GateLayers.Count != o.GateLayers.Count) return false;
             for (int i = 0; i < GateLayers.Count; i++) if (GateLayers[i] != o.GateLayers[i]) return false;
             if (Layers.Count != o.Layers.Count) return false;
             for (int i = 0; i < Layers.Count; i++) if (Layers[i] != o.Layers[i]) return false;

@@ -81,7 +81,10 @@ namespace KatKat.Core
         }
 
         /// <summary>Hücrede k. kat dolu mu (kat 2 yalnız kat 1 doluyken var olur).</summary>
-        public static bool Occupied(BoardState b, int x, int y, int k) => b[x, y].Active && b[x, y].Layers.Count > k;
+        public static bool Occupied(BoardState b, int x, int y, int k) => b[x, y].Active && (b[x, y].Layers.Count > k || k == 0 && Solid(b[x, y]));
+
+        /// <summary>Dolu sayılan ve düşmeyen hücre: kasa (altında taş) ya da taşsız hücrede duran özel taş.</summary>
+        public static bool Solid(CellState c) => c.Crate > 0 || c.HasSpecial && c.Layers.Count == 0;
 
         public static bool Fits(BoardState b, Piece p, int k, int row)
         {
@@ -229,7 +232,7 @@ namespace KatKat.Core
                     for (int x = 0; x < b.Width; x++)
                         for (int y = b.Height - 2; y >= 0; y--)
                             // 2026-12-05 blok indirme buzu: donmuş taş yerinde kalır (buz çözülünce düşer).
-                            if (g[k][y, x] != null && g[k][y + 1, x] == null && b[x, y + 1].Active && b[x, y].IceHitsRemaining <= 0)
+                            if (g[k][y, x] != null && g[k][y + 1, x] == null && b[x, y + 1].Active && !Solid(b[x, y + 1]) && b[x, y].IceHitsRemaining <= 0 && b[x, y].Crate <= 0)
                             {
                                 g[k][y + 1, x] = g[k][y, x];
                                 g[k][y, x] = null;

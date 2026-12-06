@@ -229,6 +229,99 @@ namespace KatKat.Tests
             Assert.IsTrue(RulesEngine.ValidateSwapFast(s, 1, 0, 2, 0), "bitişik kuralda L geçerdi");
         }
 
+        /// <summary>
+        /// 2026-12-06 kasa ve tahta özel taşı: düz 4'lü sıra kaydırılan hücrede yatay roket bırakır (tepsiye gitmez), 5'li sıra prizma;
+        /// yandaki ahşap kasa kırılır ve altındaki taş açılır, çelik kasa ahşaba döner; kasalı taş seçilemez.
+        /// </summary>
+        [Test]
+        public void DropCrate_HitsAndBoardSpecials()
+        {
+            LayerColor A = LayerColor.Coral, B = LayerColor.Purple, C = LayerColor.Blue, D = LayerColor.Yellow;
+            var b = new BoardState(5, 3);
+            LayerColor?[,] g = { { C, D, C, D, C }, { A, A, B, A, D }, { B, D, A, B, D } };
+            for (int y = 0; y < 3; y++)
+                for (int x = 0; x < 5; x++) { b[x, y].Active = true; if (g[y, x].HasValue) b[x, y].Layers.Add(g[y, x].Value); }
+            b[0, 2].Crate = 1;
+            b[3, 2].Crate = 2;
+            Assert.IsTrue(DropBlocks.Occupied(b, 0, 2, 0), "kasa dolu sayılır");
+            Assert.IsFalse(b[0, 2].IsSelectable);
+            var s = new LevelState { Board = b, MovesLeft = 10, DropMode = true, DropFilled = true, DropTotal = 12, DropLineMatch = true, SpecialsEnabled = true, RowRocketsOnly = true, TrayLimit = 0 };
+            bool defer = DropBlocks.DeferSettle;
+            DropBlocks.DeferSettle = true;
+            try
+            {
+                var r = RulesEngine.TryApply(s, Command.Swap(2, 1, 1)); // (2,1) B ile (2,2) A: orta satır A A A A
+                Assert.IsTrue(r.Accepted, "4'lü sıra");
+                Assert.AreEqual(SpecialKind.RocketRow, b[2, 1].Special, "roket kaydırılan hücrede");
+                Assert.AreEqual(0, b[2, 1].Layers.Count, "roket hücresinde taş yok");
+                Assert.AreEqual(0, s.Tray.Count, "tepsiye gitmez");
+                Assert.AreEqual(0, b[0, 2].Crate, "yandaki ahşap kasa kırıldı");
+                Assert.AreEqual(1, b[0, 2].Layers.Count, "kasanın altındaki taş açıldı");
+                Assert.IsTrue(b[0, 2].IsSelectable);
+                Assert.AreEqual(1, b[3, 2].Crate, "çelik kasa ahşaba döndü");
+                Assert.IsTrue(DropBlocks.Occupied(b, 2, 1, 0), "tahtadaki özel taş dolu sayılır");
+            }
+            finally { DropBlocks.DeferSettle = defer; }
+            var p = new BoardState(5, 2);
+            LayerColor[,] h = { { A, A, B, A, A }, { C, D, A, D, C } };
+            for (int y = 0; y < 2; y++) for (int x = 0; x < 5; x++) { p[x, y].Active = true; p[x, y].Layers.Add(h[y, x]); }
+            var ps = new LevelState { Board = p, MovesLeft = 10, DropMode = true, DropFilled = true, DropTotal = 10, DropLineMatch = true, SpecialsEnabled = true, RowRocketsOnly = true, TrayLimit = 0 };
+            DropBlocks.DeferSettle = true;
+            try
+            {
+                Assert.IsTrue(RulesEngine.TryApply(ps, Command.Swap(2, 0, 1)).Accepted);
+                Assert.AreEqual(SpecialKind.Rainbow, p[2, 0].Special, "5'li sıra prizma");
+            }
+            finally { DropBlocks.DeferSettle = defer; }
+            Assert.AreEqual(5, KatKat.Game.GameController.CrateHeight(1, 0, 9));
+            Assert.AreEqual(1, KatKat.Game.GameController.CrateHeight(1, 4, 9));
+            Assert.AreEqual(3, KatKat.Game.GameController.CrateHeight(4, 4, 9), "piramit tepesi");
+            // 10 kolon en yüksek 7, 12 kolon 9 satır.
+            foreach (var (w, top) in new[] { (10, 7), (12, 9) })
+                for (int layout = 1; layout <= 4; layout++)
+                {
+                    int max = 0;
+                    for (int x = 0; x < w; x++) max = System.Math.Max(max, KatKat.Game.GameController.CrateHeight(layout, x, w));
+                    Assert.AreEqual(top, max, w + " kolon, dizilim " + layout);
+                }
+            Assert.AreEqual(1, KatKat.Game.GameController.CrateHeight(1, 4, 10), "V ortası 1");
+        }
+
+        /// <summary>2026-12-06 kaydırma prizması: tek prizma en yakın 8 taşı patlatır; iki prizma tahtayı (kasalar dahil) temizler.</summary>
+        [Test]
+        public void DropPrism_LimitAndDouble()
+        {
+            LayerColor A = LayerColor.Coral, B = LayerColor.Purple;
+            System.Func<BoardState> make = () =>
+            {
+                var bb = new BoardState(6, 4);
+                for (int y = 0; y < 4; y++) for (int x = 0; x < 6; x++) { bb[x, y].Active = true; bb[x, y].Layers.Add((x + y) % 2 == 0 ? A : B); }
+                return bb;
+            };
+            System.Func<BoardState, LevelState> state = bb => new LevelState { Board = bb, MovesLeft = 10, DropMode = true, DropFilled = true, DropTotal = 24, DropLineMatch = true, SpecialsEnabled = true, RowRocketsOnly = true, TrayLimit = 0 };
+            System.Func<BoardState, LayerColor, int> count = (bb, c) => { int n = 0; for (int i = 0; i < bb.Count; i++) if (bb[i].Layers.Count > 0 && bb[i].Top == c) n++; return n; };
+            bool defer = DropBlocks.DeferSettle;
+            DropBlocks.DeferSettle = true;
+            try
+            {
+                var b = make();
+                b[0, 0].Layers.Clear(); b[0, 0].Special = SpecialKind.Rainbow;
+                int before = count(b, B);
+                Assert.IsTrue(RulesEngine.TryApply(state(b), Command.Swap(0, 0, 0)).Accepted, "prizma taşa sürüklenir");
+                Assert.AreEqual(before - RulesEngine.DropPrismMax, count(b, B), "yalnız en yakın 8 taş");
+                Assert.AreEqual(11, count(b, A), "başka renk dokunulmaz");
+
+                var d = make();
+                d[0, 0].Layers.Clear(); d[0, 0].Special = SpecialKind.Rainbow;
+                d[1, 0].Layers.Clear(); d[1, 0].Special = SpecialKind.Rainbow;
+                d[5, 3].Crate = 2;
+                Assert.IsTrue(RulesEngine.TryApply(state(d), Command.Swap(0, 0, 0)).Accepted, "prizma + prizma");
+                Assert.AreEqual(0, DropBlocks.Stones(d), "bütün taşlar gitti");
+                Assert.AreEqual(0, d[5, 3].Crate, "çelik kasa da kırıldı");
+            }
+            finally { DropBlocks.DeferSettle = defer; }
+        }
+
         /// <summary>2026-12-05 buz biçimleri: merdiven, piramit, dağınık (8 kolon, 3 satır).</summary>
         [Test]
         public void DropIce_Shapes()

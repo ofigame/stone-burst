@@ -21,6 +21,8 @@ namespace KatKat.Core
         /// Özel taşlar kapalı bölümde (saf) çakıl varsa her 4+ grup Kürek verir.</summary>
         public const int ShovelGroupSize = 4;
         public const int RainbowGroupSize = 8;
+        /// <summary>2026-12-06 blok indirme kaydırma: tek prizmanın patlattığı en çok taş (en yakından).</summary>
+        public const int DropPrismMax = 8;
         /// <summary>2026-11-26 (kullanıcı: "Roket ve altın rulolar tıkladığımız taşın olduğu yere konacak ve 4 dibinde olan taşlardan birine sürüklediğimiz zaman o renkteki taşları patlatacak altın rulo. roket ise zaten o taştan yatayda veya dikeyde patlayacak. çift rokette getirelim. Çift roket 2 satır veya sütunu yok edecek. roketler veya altın rulolar. Tuzaklı bombaları imha edecekler"): 7'lik grup çift roket.</summary>
         public const int DoubleRocketGroupSize = 7;
         /// <summary>2026-11-21 (kullanıcı: "bir alanda belli sürede patlatma yapılmaz ise orası çakıl olur"; hamle sayısı, çakıla
@@ -872,7 +874,21 @@ namespace KatKat.Core
                     else if (p.Kind == SpecialKind.RocketColumn) Column(x, area);
                     else if (p.Kind == SpecialKind.RocketRow2) { Row(y, area); Row(y + 1 < _board.Height ? y + 1 : y - 1, area); }
                     else if (p.Kind == SpecialKind.RocketColumn2) { Column(x, area); Column(x + 1 < _board.Width ? x + 1 : x - 1, area); }
-                    else if (aRain) ColorCells(p.Color, area);
+                    else if (aRain)
+                    {
+                        ColorCells(p.Color, area);
+                        // 2026-12-06 blok indirme kaydırma (kullanıcı: "Bir prizma patlaması ile neredeyse oyun bitecek seviyeye gelmesin"):
+                        // prizma o renkten yalnız kendisine en yakın DropPrismMax taşı patlatır.
+                        if (_state.DropLineMatch && area.Count > DropPrismMax)
+                        {
+                            area.Sort((u, v) =>
+                            {
+                                int du = Math.Abs(_board.X(u) - x) + Math.Abs(_board.Y(u) - y), dv = Math.Abs(_board.X(v) - x) + Math.Abs(_board.Y(v) - y);
+                                return du != dv ? du.CompareTo(dv) : u.CompareTo(v);
+                            });
+                            area.RemoveRange(DropPrismMax, area.Count - DropPrismMax);
+                        }
+                    }
                     else if (p.Kind == SpecialKind.Bomb) area.AddRange(BombArea(_board, x, y));
                 }
                 else if (aRocket && bRocket)
@@ -883,6 +899,15 @@ namespace KatKat.Core
                 else if (aRain && bRain)
                 {
                     for (int i = 0; i < _board.Count; i++) area.Add(i);
+                    // 2026-12-06 (kullanıcı: "İki prizma birbirine sürüklenirse tüm tahtayı görsel şölenle temizlesin"): blok indirmede
+                    // kasalar da tek seferde kırılır, altlarındaki taş aynı dalgada patlar.
+                    if (_state.DropLineMatch)
+                        for (int i = 0; i < _board.Count; i++)
+                        {
+                            if (_board[i].Crate <= 0) continue;
+                            _board[i].Crate = 0;
+                            _state.Score += Scoring.CoverHit;
+                        }
                 }
                 else
                 {
@@ -1029,11 +1054,14 @@ namespace KatKat.Core
                 var iceHits = new List<int>();
                 var lockHits = new List<int>();
                 var envelopes = new List<int>();
+                var crateHits = new List<int>();
                 for (int i = 0; i < board.Count; i++)
                 {
                     var c = board[i];
                     bool d = _direct[i];
                     if (d) pw.DirectHits.Add(new Coord(board.X(i), board.Y(i)));
+                    // 2026-12-06 kasa: yanında patlama (her dalga) ya da doğrudan vuruş (roket) dalga başına bir vuruş.
+                    if (c.Crate > 0 && (d || NextToPeeled(board, i, _peeled))) { crateHits.Add(i); continue; }
                     if (c.ClipHitsRemaining > 0 && (d || NextToPeeled(board, i, _peeled))) clipHits.Add(i);
                     else if (c.IceHitsRemaining > 0 && (_state.DropMode ? (kind == WaveKind.Tap && NextToPeeled(board, i, _peeled)) || (d && _state.DropSpecialMeltsIce) : d || NextToPeeled(board, i, _peeled))) iceHits.Add(i);
                     else if (c.LockRemaining > 0 && (d || removedByColor[(int)c.LockColor] > 0)) lockHits.Add(i);
@@ -1060,6 +1088,12 @@ namespace KatKat.Core
                     AddEnvelope(_state);
                     score += Scoring.Envelope;
                     pw.EnvelopeOpens.Add(new Coord(board.X(i), board.Y(i)));
+                }
+                foreach (var i in crateHits)
+                {
+                    board[i].Crate--;
+                    score += Scoring.CoverHit;
+                    pw.CrateHits.Add(new ClipHit(board.X(i), board.Y(i), board[i].Crate));
                 }
                 foreach (var i in clipHits)
                 {
@@ -1183,6 +1217,26 @@ namespace KatKat.Core
 
             private void Create(List<int> group, int tapped, PeelWave pw)
             {
+                if (_state.DropLineMatch)
+                {
+                    // 2026-12-06 (kullanıcı: önerim "4'lü sıra roket, 5'li sıra prizma"; "roket ve prizma oluştuğu noktada hücrede dursun"):
+                    // düz 4'lü sıra yatay roket, 5+ sıra prizma; tepsiye gitmez, kaydırılan taşın hücresinde durur (taşsız, düşmez).
+                    if (!_state.SpecialsEnabled || group == null) return;
+                    int run = LineMatch.LongestRun(_board, group);
+                    if (run < 4) return;
+                    var dk = run >= 5 ? SpecialKind.Rainbow : SpecialKind.RocketRow;
+                    var dc = _board[tapped];
+                    if (dc.Layers.Count > 0 || dc.HasSpecial) return;
+                    dc.Special = dk;
+                    dc.SpecialColor = _removedColor[tapped];
+                    int pts = dk == SpecialKind.Rainbow ? Scoring.RainbowCreated : Scoring.RocketCreated;
+                    _state.Score += pts;
+                    pw.Score += pts;
+                    _result.SpecialCreated = dk;
+                    _result.SpecialCreatedAt = new Coord(_board.X(tapped), _board.Y(tapped));
+                    _result.SpecialCreatedColor = dc.SpecialColor;
+                    return;
+                }
                 if (_state.MatchTopLines)
                 {
                     if (!_state.SpecialsEnabled || group.Count < 4) return;

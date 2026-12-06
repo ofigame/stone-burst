@@ -449,7 +449,9 @@ namespace KatKat.UI
         private const float DropSlotScale = 0.72f;
         private static readonly float[] DropSlotXs = { -201f, -67f, 67f, 201f };
         /// <summary>Blok indirmede roket/prizma yuvası sayısı (kullanıcı 2026-12-05: "roket ve prizma alanı 4 değil 2 tane olsun").</summary>
-        public const int DropSlotCount = 2;
+        /// 2026-12-06 (kullanıcı: "özel taş yuvası kalksın. Daha sonra güçlendiriciler için açarız"): kaydırma oyununda yuva yok; özel taş
+        /// tahtada durur.
+        public static int DropSlotCount => KatKat.Game.GameController.DropSwapPlay ? 0 : 2;
         private static readonly float[] DropSlotXs2 = { -90f, 90f };
         private readonly Image[] _dropSockets = new Image[LevelState.TrayCapacity];
         private static readonly Color DropSocketColor = new Color32(0x16, 0x0B, 0x2E, 0xB8);
@@ -462,7 +464,7 @@ namespace KatKat.UI
         private void LayoutDropTray()
         {
             if (_trayRoot == null || _skillBar == null) return;
-            for (int i = 0; i < _dropSockets.Length; i++) if (_dropSockets[i] != null) _dropSockets[i].gameObject.SetActive(_dropOn);
+            for (int i = 0; i < _dropSockets.Length; i++) if (_dropSockets[i] != null) _dropSockets[i].gameObject.SetActive(_dropOn && i < DropSlotCount);
             if (!_dropOn) return;
             _trayRoot.anchorMin = _trayRoot.anchorMax = new Vector2(0.5f, 0.5f);
             _trayRoot.anchoredPosition = Vector2.zero;

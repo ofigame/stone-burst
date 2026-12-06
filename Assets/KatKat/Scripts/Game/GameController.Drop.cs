@@ -113,7 +113,7 @@ namespace KatKat.Game
             if (_level != null && _level.Id != null && _level.Id.StartsWith("drop_")) int.TryParse(_level.Id.Substring(5), out lv);
             DropLimitColors(lv);
             _dropSame = Mathf.Lerp(DropSameEasy, DropSameHard, Mathf.Clamp01((lv - 1) / 9f));
-            DropStartRows();
+            DropCrateBegin(lv);
             // İlk blok pencerede hazır bekler, kısa süre sonra şişerek çıkar.
             _dropNext = DropMake();
             _nextBuilt = NextTotal;
@@ -158,7 +158,7 @@ namespace KatKat.Game
                     if (b[x, y].Active && b[x, y].Layers.Count > 0) fin[x, y] = b[x, y].Layers[b[x, y].Layers.Count - 1];
             var empties = new int[b.Width];
             for (int x = 0; x < b.Width; x++)
-                for (int y = 0; y < b.Height; y++) if (b[x, y].Active && b[x, y].Layers.Count == 0 && !LooseAt(x, y, 0, null)) empties[x]++;
+                for (int y = 0; y < b.Height; y++) if (b[x, y].Active && b[x, y].Layers.Count == 0 && !DropBlocks.Solid(b[x, y]) && !LooseAt(x, y, 0, null)) empties[x]++;
             var pool = new List<LayerColor>();
             for (int x = 0; x < b.Width; x++)
             {
@@ -258,6 +258,7 @@ namespace KatKat.Game
         private bool DropSim(float dt, bool canLand = true)
         {
             var s = _session.State;
+            if (_cratePicking) return true; // kasa dizilimi seçilene dek bloklar inmez
             DropSnowTick(dt);
             DropWaterTick(dt);
             DropBuildTick(dt);
@@ -409,7 +410,7 @@ namespace KatKat.Game
                 {
                     var ls = b[x, y].Layers;
                     if (!b[x, y].Active || ls.Count == 0 || !b.InBounds(x, y + 1) || !b[x, y + 1].Active) continue;
-                    if (b[x, y].IceHitsRemaining > 0) continue; // donmuş taş yerinde kalır (buz çözülünce düşer)
+                    if (b[x, y].IceHitsRemaining > 0 || b[x, y].Crate > 0) continue; // donmuş taş ve kasa yerinde kalır
                     int from = DropBlocks.Occupied(b, x, y + 1, 0) ? (DropBlocks.Occupied(b, x, y + 1, 1) ? ls.Count : 1) : 0;
                     if (from >= ls.Count) continue;
                     for (int k = from; k < ls.Count; k++)
