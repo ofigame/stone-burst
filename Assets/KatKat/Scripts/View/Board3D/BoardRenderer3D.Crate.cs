@@ -15,7 +15,7 @@ namespace KatKat.Board3D
         private sealed class CrateView { public Transform Root; public MeshRenderer Top, Face, Shadow; public int Hits; public float Shake = -1f; }
         private readonly Dictionary<int, CrateView> _crates = new Dictionary<int, CrateView>();
 
-        private sealed class Shard { public Transform T; public MeshRenderer R; public Vector3 V; public float Spin, Age, Life; }
+        private sealed class Shard { public Transform T; public MeshRenderer R; public Vector3 V; public float Spin, Age, Life, Grow, Size; }
         private readonly List<Shard> _shards = new List<Shard>();
 
         private static Texture2D[] _crateTex, _woodPieces, _steelPieces;
@@ -149,7 +149,7 @@ namespace KatKat.Board3D
                     // Yumuşak kenarlı kare (iç 0,74; kenara doğru söner).
                     float u = Mathf.Abs((x + 0.5f) / W * 2f - 1f), v = Mathf.Abs((y + 0.5f) / H * 2f - 1f);
                     float d = Mathf.Max(u, v);
-                    float a = 0.8f * (1f - Mathf.SmoothStep(0.6f, 1f, d));
+                    float a = 0.8f * (1f - Edge(0.6f, 1f, d));
                     px[y * W + x] = new Color(0f, 0f, 0f, a);
                 }
             t.SetPixels32(px);
@@ -157,7 +157,11 @@ namespace KatKat.Board3D
             return _crateShadow = t;
         }
 
-        /// <summary>Kasa kırılma parçaları: çelik → ahşap geçişinde çelik parçalar; kırılınca ahşap (çelikten tek seferde kırıldıysa ikisi).</summary>
+        /// <summary>
+        /// Kasa kırılma parçaları: çelik → ahşap geçişinde çelik parçalar; kırılınca ahşap (çelikten tek seferde kırıldıysa ikisi).
+        /// 2026-12-06 (kullanıcı: "Kasaların parçalanması çok sönük görünmüyor bile, daha belirgin ve parçalar daha büyük olsun"): her
+        /// parça iki kez, hücrenin %55–85'i boyunda, daha hızlı ve uzun uçar; vuruşta büyüyüp sönen sıcak parlama.
+        /// </summary>
         private void CrateBurst(int i, int from, int to)
         {
             var s = S;
@@ -167,18 +171,52 @@ namespace KatKat.Board3D
             if (to <= 0) list.AddRange(_woodPieces);
             Vector3 down = Vector3.back; // ekranın altı (satır artınca z azalır)
             float cell = s.CellSizeX;
-            for (int k = 0; k < list.Count; k++)
-            {
-                if (list[k] == null) continue;
-                var q = Quad(root.parent, "Shard", s.StoneHeight * 2.2f + k * 0.002f, Vector3.one * cell * 0.42f);
-                q.transform.localPosition = root.localPosition + new Vector3(Random.Range(-0.25f, 0.25f) * cell, s.StoneHeight * 2.2f + k * 0.002f, Random.Range(-0.25f, 0.25f) * cell);
-                q.transform.localRotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
-                q.sharedMaterial = Mat(9100000 + (list[k].name.GetHashCode() & 0xFFFF), list[k], 3200);
-                Fade(q, 1f);
-                float ang = Random.Range(0f, Mathf.PI * 2f);
-                var v = new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * Random.Range(1.6f, 3.2f) * cell - down * Random.Range(1.5f, 2.6f) * cell;
-                _shards.Add(new Shard { T = q.transform, R = q, V = v, Spin = Random.Range(-540f, 540f), Life = Random.Range(0.55f, 0.8f) });
-            }
+            // Parlama: hücrede büyüyerek söner.
+            var fl = Quad(root.parent, "CrateFlash", s.StoneHeight * 2.1f, Vector3.one * cell);
+            fl.transform.localPosition = root.localPosition + new Vector3(0f, s.StoneHeight * 2.1f, s.CellSizeZ * CrateLift);
+            fl.sharedMaterial = Mat(9000030, CrateFlashTex(), 3190);
+            Fade(fl, 1f);
+            _shards.Add(new Shard { T = fl.transform, R = fl, V = Vector3.zero, Life = 0.35f, Grow = 1.6f, Size = cell * (to <= 0 ? 1.5f : 1.1f) });
+            int n = 0;
+            for (int rep = 0; rep < 2; rep++)
+                for (int k = 0; k < list.Count; k++)
+                {
+                    if (list[k] == null) continue;
+                    n++;
+                    float size = cell * Random.Range(0.55f, 0.85f) * (rep == 0 ? 1f : 0.75f);
+                    var q = Quad(root.parent, "Shard", s.StoneHeight * 2.2f + n * 0.002f, Vector3.one * size);
+                    q.transform.localPosition = root.localPosition + new Vector3(Random.Range(-0.3f, 0.3f) * cell, s.StoneHeight * 2.2f + n * 0.002f, Random.Range(-0.3f, 0.3f) * cell);
+                    q.transform.localRotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
+                    q.sharedMaterial = Mat(9100000 + (list[k].name.GetHashCode() & 0xFFFF), list[k], 3200);
+                    Fade(q, 1f);
+                    float ang = Random.Range(0f, Mathf.PI * 2f);
+                    var v = new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * Random.Range(2.4f, 4.6f) * cell - down * Random.Range(2.2f, 3.6f) * cell;
+                    _shards.Add(new Shard { T = q.transform, R = q, V = v, Spin = Random.Range(-600f, 600f), Life = Random.Range(0.85f, 1.25f), Size = size });
+                }
+        }
+
+        private static Texture2D _crateFlash;
+
+        /// <summary>Sıcak beyaz yuvarlak parlama (önceden çarpılmış).</summary>
+        private static Texture2D CrateFlashTex()
+        {
+            if (_crateFlash != null) return _crateFlash;
+            const int n = 64;
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { name = "CrateFlash", hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[n * n];
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float u = (x + 0.5f) / n * 2f - 1f, v = (y + 0.5f) / n * 2f - 1f;
+                    float d = Mathf.Sqrt(u * u + v * v);
+                    float a = Mathf.Clamp01(1f - d) ;
+                    a = a * a * 0.95f;
+                    var c = Color.Lerp(new Color(1f, 0.75f, 0.35f), Color.white, Mathf.Clamp01(1f - d * 1.6f));
+                    px[y * n + x] = new Color(c.r * a, c.g * a, c.b * a, a);
+                }
+            t.SetPixels32(px);
+            t.Apply(false, true);
+            return _crateFlash = t;
         }
 
         private void CrateTick(float dt)
@@ -190,7 +228,7 @@ namespace KatKat.Board3D
                 v.Shake += dt;
                 const float D = 0.3f;
                 float u = Mathf.Clamp01(v.Shake / D);
-                float k = 1f + Mathf.Sin(u * Mathf.PI) * 0.14f;
+                float k = 1f + Mathf.Sin(u * Mathf.PI) * 0.2f;
                 var s = S;
                 v.Root.localScale = new Vector3(k, 1f, k);
                 v.Root.localRotation = Quaternion.Euler(0f, Mathf.Sin(u * Mathf.PI * 3f) * 7f * (1f - u), 0f);
@@ -203,11 +241,20 @@ namespace KatKat.Board3D
                 var sh = _shards[k];
                 sh.Age += dt;
                 if (sh.T == null) { _shards.RemoveAt(k); continue; }
-                sh.V += Vector3.back * grav * dt;
-                sh.T.localPosition += sh.V * dt;
-                sh.T.localRotation *= Quaternion.Euler(0f, sh.Spin * dt, 0f);
                 float u = sh.Age / sh.Life;
-                Fade(sh.R, u < 0.6f ? 1f : Mathf.Clamp01(1f - (u - 0.6f) / 0.4f));
+                if (sh.Grow > 0f)
+                {
+                    // Parlama: büyüyüp söner.
+                    sh.T.localScale = Vector3.one * sh.Size * (1f + sh.Grow * u);
+                    Fade(sh.R, Mathf.Clamp01(1f - u));
+                }
+                else
+                {
+                    sh.V += Vector3.back * grav * dt;
+                    sh.T.localPosition += sh.V * dt;
+                    sh.T.localRotation *= Quaternion.Euler(0f, sh.Spin * dt, 0f);
+                    Fade(sh.R, u < 0.7f ? 1f : Mathf.Clamp01(1f - (u - 0.7f) / 0.3f));
+                }
                 if (u >= 1f) { Destroy(sh.T.gameObject); _shards.RemoveAt(k); }
             }
         }

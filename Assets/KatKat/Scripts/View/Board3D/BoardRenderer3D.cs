@@ -433,9 +433,10 @@ namespace KatKat.Board3D
                         // 2026-12-05 (kullanıcı: "hücre çizgilerini daha ince ve sönük yap"): ~1 px, yumuşak kenarlı, zemine yarı karışık.
                         if (gx > 0.02f && gy > 0.02f && gx < _cols - 0.02f && gy < _rows - 0.02f)
                         {
-                            float lw = Mathf.Max(Mathf.Clamp01(0.55f - Mathf.Abs(gx - Mathf.Round(gx)) * px),
-                                                 Mathf.Clamp01(0.55f - Mathf.Abs(gy - Mathf.Round(gy)) * px));
-                            if (lw > 0f) c = Color.Lerp(bg, line, lw * 0.45f);
+                            // 2026-12-06 (kullanıcı: "Tahta hücrelerinin çizgilerini biraz daha belirgin yap"): ~1,5 px, daha koyu karışım.
+                            float lw = Mathf.Max(Mathf.Clamp01(0.8f - Mathf.Abs(gx - Mathf.Round(gx)) * px),
+                                                 Mathf.Clamp01(0.8f - Mathf.Abs(gy - Mathf.Round(gy)) * px));
+                            if (lw > 0f) c = Color.Lerp(bg, line, lw * 0.75f);
                         }
                     }
                     p[y * tw + x] = new Color32((byte)(c.r * a * 255f), (byte)(c.g * a * 255f), (byte)(c.b * a * 255f), (byte)(a * 255f));

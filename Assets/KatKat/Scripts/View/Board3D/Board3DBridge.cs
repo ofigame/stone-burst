@@ -348,8 +348,15 @@ namespace KatKat.Board3D
 
         // ---- Aynalama ------------------------------------------------------------------------------------------------
 
+        /// <summary>
+        /// 2026-12-06 (kullanıcı: "Bazen kasa şeklini seçiyorum kasa görsel olarak giydirilmiyor"): yeniden başlatma oturumun durumunu
+        /// yenisiyle değiştirir; köprü güncel durumu buradan alır (eski durumda kalıp kasaları/özel taşları eski tahtadan çizmesin).
+        /// </summary>
+        public static System.Func<LevelState> StateSource;
+
         private void LateUpdate()
         {
+            if (StateSource != null) { var ns = StateSource(); if (ns != null) _state = ns; }
             if (!_on || _board == null || _renderer == null) return;
             bool visible = _board.isActiveAndEnabled;
             _renderer.BoardCamera.enabled = visible;

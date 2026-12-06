@@ -36,6 +36,7 @@ namespace KatKat.Game
             _cratePicking = false;
             _crateStrikes = 0;
             _crateSeen = null;
+            _crateNoSnow = false;
             if (!DropSwapPlay) return;
             if (DropCrateLayoutOverride.HasValue) { DropCrateApply(DropCrateLayoutOverride.Value, lv); return; }
             _cratePicking = true;
@@ -51,6 +52,12 @@ namespace KatKat.Game
         {
             var b = _session.State.Board;
             if (layout <= 0) { DropStartRows(); return; }
+            // Kasalı bölümde kar yağmaz; CrateSnowLevel ve sonrasında (ileri seviye) kar kasayla birlikte olabilir.
+            if (lv < CrateSnowLevel && _level != null && FlowKind(_level.DropFlow) == DropFlowKind.Snow && !_crateNoSnow)
+            {
+                _crateNoSnow = true;
+                DropWaterBegin();
+            }
             for (int i = 0; i < b.Count; i++) { b[i].Layers.Clear(); b[i].Mystery = false; b[i].Crate = 0; }
             int w = b.Width;
             for (int x = 0; x < w; x++)
@@ -66,18 +73,45 @@ namespace KatKat.Game
                     b[x, y].Layers.Add(CrateStone(b, x, y));
                 }
             }
+            // 2026-12-06 (kullanıcı: "8 kolonlu tahtada boşta kalan en alt 2 sırayı taş yap. 10 kolonlu tahtada ... 3 sıra ... 12 kolonda
+            // 4 satır ... kasada olsa boşta olsa en alttaki belirttiğim sayıdaki satırlarda boş olanları taş doldur"): dipteki
+            // CrateFloorRows satırın kasasız boş hücrelerine sıra kurmayan taş.
+            int rows = CrateFloorRows(w);
+            for (int k = 0; k < rows; k++)
+            {
+                int y = b.Height - 1 - k;
+                if (y < 0) break;
+                for (int x = 0; x < w; x++)
+                {
+                    if (!b[x, y].Active || b[x, y].Crate > 0 || b[x, y].Layers.Count > 0) continue;
+                    b[x, y].Layers.Add(CrateStone(b, x, y));
+                }
+            }
             _board.Sync(_session.State);
         }
 
-        /// <summary>Kasanın altındaki taş: sol ve alt komşusundan farklı renk (açılınca hemen sıra kurmasın).</summary>
+        /// <summary>Dipte taşla doldurulan satır sayısı: 8 kolon 2, 10 kolon 3, 12 kolon 4 (en az 1).</summary>
+        public static int CrateFloorRows(int w) => Mathf.Max(1, w / 2 - 2);
+
+        /// <summary>Bu bölümden itibaren kasalı bölümde de kar yağabilir (ileri seviye).</summary>
+        public const int CrateSnowLevel = 10;
+
+        private bool _crateNoSnow;
+        public bool DropCrateNoSnow => _crateNoSnow;
+
+        /// <summary>Kasanın altındaki ya da dipteki taş: dört komşusundan farklı renk (açılınca hemen sıra kurmasın).</summary>
         private LayerColor CrateStone(BoardState b, int x, int y)
         {
             var pool = new List<LayerColor>();
             foreach (var c in _dropPalette)
             {
-                if (x > 0 && b[x - 1, y].Layers.Count > 0 && b[x - 1, y].Top == c) continue;
-                if (y + 1 < b.Height && b[x, y + 1].Layers.Count > 0 && b[x, y + 1].Top == c) continue;
-                pool.Add(c);
+                bool clash = false;
+                for (int d = 0; d < 4 && !clash; d++)
+                {
+                    int nx = x + (d == 0 ? 1 : d == 1 ? -1 : 0), ny = y + (d == 2 ? 1 : d == 3 ? -1 : 0);
+                    clash = b.InBounds(nx, ny) && b[nx, ny].Layers.Count > 0 && b[nx, ny].Top == c;
+                }
+                if (!clash) pool.Add(c);
             }
             if (pool.Count == 0) pool.AddRange(_dropPalette);
             return pool[_dropRng.Next(pool.Count)];
@@ -157,8 +191,16 @@ namespace KatKat.Game
                 var sprite = prism ? SpecialArt.For(SpecialKind.Rainbow) : SpecialArt.HasV11 ? SpecialArt.Half(SpecialKind.RocketRow, 1) : SpecialArt.For(SpecialKind.RocketRow);
                 float ang = prism ? 0f : Mathf.Atan2(p1.y - p0.y, p1.x - p0.x) * Mathf.Rad2Deg;
                 Color trail = prism ? new Color(1f, 0.85f, 0.45f, 1f) : SpecialArt.RowTint;
-                float ms = 520f + Vector2.Distance(p0, p1) / Mathf.Max(1e-4f, cell) * 35f + n * 90f;
-                _board.Booster.FlyIcon(sprite, ang, p0, p1, ms, cell * 0.55f, cell * 0.75f, prism ? 1.2f : 0.6f, prism ? 1.35f : 1.15f, 60f, trail, true,
+                // 2026-12-06 (kullanıcı: "Prizmadan kasalara gidiş aşırı yavaş ve sanki oyun kasılıyormuş gibi oluyor"): kısa ve hızlı uçuş.
+                float ms = 260f + Vector2.Distance(p0, p1) / Mathf.Max(1e-4f, cell) * 14f + n * 50f;
+                if (prism)
+                {
+                    // 2026-12-06: prizma kendisi uçmaz; hücresinden kasaya altın şimşek çakar, kısa gecikmeyle vurur.
+                    _board.BoltBetween(p0, p1, trail, 140f + n * 60f, 4001 + target * 131 + n, () => DropCrateHit(target));
+                    _sound.Play(Sfx.Peel, 0, 0.5f);
+                    continue;
+                }
+                _board.Booster.FlyIcon(sprite, ang, p0, p1, ms, cell * 0.55f, cell * 0.75f, 0.6f, 1.15f, 60f, trail, true,
                     () => DropCrateHit(target));
                 _sound.Play(Sfx.Peel, 0, 0.5f);
             }

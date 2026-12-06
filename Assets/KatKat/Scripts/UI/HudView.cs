@@ -1536,7 +1536,9 @@ namespace KatKat.UI
             var canvasRef = UiAspect.CanvasRef(cam.aspect);
             float refH = canvasRef.y, refW = canvasRef.x;
             var n = UiAspect.Column(SafeAreaFitter.CurrentNormalizedRaw(), cam.aspect);
-            float left = n.xMin * refW + 16f, right = n.xMax * refW - 16f;
+            // 2026-12-06 blok indirme (kullanıcı: "Tahta genişliği ise full ekran olsun. Yanlardan full ekran"): yan boşluk yok.
+            float side = DropHeader ? 0f : 16f;
+            float left = n.xMin * refW + side, right = n.xMax * refW - side;
             // Hedef kartı ile tahta arasında güç bandı (2026-11-20; bilgi metinleri artık açılır pencere, yer ayırmaz).
             float bottom = n.yMin * refH + _boardBottom, top = n.yMax * refH - TopReserve - ExtraTopReserve;
             float k = cam.orthographicSize * 2f / refH;

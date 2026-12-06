@@ -432,6 +432,7 @@ namespace KatKat.Game
             _hud.DropHeader = Drop3DActive; // 2026-12-04 blok indirme üst alanı (tahta alanı buna göre)
             RivalReserve(); // 2026-12-03 rakip yarışı şeridi
             // 2026-12-04 gerçek 3D tahta: yalnız Test listesindeki 3D bölümler (düzen 3D izdüşümünü kullanır; ana bölümler 2B).
+            KatKat.Board3D.Board3DBridge.StateSource = () => _session?.State;
             if (Board3DActive) KatKat.Board3D.Board3DBridge.Enter(_board, _cam, _session.State); else KatKat.Board3D.Board3DBridge.Exit();
             _board.Build(_session.State, _hud.BoardWorldRect(_cam));
             RivalBegin(); // 2026-12-03 rakip yarışı

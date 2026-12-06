@@ -13,7 +13,7 @@ namespace KatKat.Board3D
     /// </summary>
     public sealed partial class BoardRenderer3D
     {
-        private sealed class SpecialView { public Transform Root; public MeshRenderer Glow; public MeshRenderer[] Icons; public SpecialKind Kind; public float T; }
+        private sealed class SpecialView { public Transform Root; public MeshRenderer Glow; public MeshRenderer[] Icons; public SpecialKind Kind; public float T; public Vector3 MoveTo; public float MoveT = -1f, MoveDur; public System.Action MoveDone; }
         private readonly Dictionary<int, SpecialView> _specials = new Dictionary<int, SpecialView>();
         private static Texture2D[] _glowFrames;
         private const int GlowFrames = 16;
@@ -51,7 +51,7 @@ namespace KatKat.Board3D
             var v = new SpecialView { Root = root, Kind = kind, T = Random.Range(0f, 1f) };
             // 2026-12-06 (kullanıcı: "Prizma ve roketin altında taş olmayacak taş yerine onlar olacak"): ışıltı taş kapağı gibi durmasın; hücre
             // zemininde ışıyan kare, simge taşın yerinde.
-            v.Glow = Quad(root, "SpecialGlow", 0.012f, new Vector3(s.CellSizeX * 1.0f, 1f, s.CellSizeZ * 1.0f));
+            v.Glow = Quad(root, "SpecialGlow", s.StoneHeight * 0.2f, new Vector3(s.CellSizeX * 1.0f, 1f, s.CellSizeZ * 1.0f));
             Fade(v.Glow, 1f);
             int n = kind.IsDoubleRocket() ? 2 : 1;
             v.Icons = new MeshRenderer[n];
@@ -95,14 +95,40 @@ namespace KatKat.Board3D
             }
         }
 
+        /// <summary>
+        /// 2026-12-06 sürükleme: hücredeki özel taşı (simge ve parıltı) komşu hücreye kaydırır; varınca <paramref name="done"/>.
+        /// Hücrede çizilen özel taş yoksa false (çağıran hemen işler).
+        /// </summary>
+        public bool MoveSpecial(int index, int toCol, int toRow, float dur, System.Action done)
+        {
+            if (!_specials.TryGetValue(index, out var v) || v.Root == null || v.MoveT >= 0f) return false;
+            int j = toRow * _cols + toCol;
+            if (j < 0 || j >= _cellRoots.Length || _cellRoots[j] == null) return false;
+            v.MoveTo = v.Root.parent.InverseTransformPoint(_cellRoots[j].position);
+            v.MoveT = 0f;
+            v.MoveDur = Mathf.Max(0.01f, dur);
+            v.MoveDone = done;
+            return true;
+        }
+
         private void SpecialTick(float dt)
         {
             if (_specials.Count == 0) return;
             if (_glowFrames == null) BuildGlowFrames();
+            System.Action fire = null;
             foreach (var kv in _specials)
             {
                 var v = kv.Value;
                 if (v.Root == null) continue;
+                if (v.MoveT >= 0f)
+                {
+                    v.MoveT += dt;
+                    float u = Mathf.Clamp01(v.MoveT / v.MoveDur);
+                    u = u * u * (3f - 2f * u);
+                    var to = v.MoveTo;
+                    v.Root.localPosition = new Vector3(to.x * u, 0f, to.z * u);
+                    if (v.MoveT >= v.MoveDur && v.MoveDone != null) { fire += v.MoveDone; v.MoveDone = null; }
+                }
                 v.T += dt;
                 float pulse = 0.5f + 0.5f * Mathf.Sin(v.T * Mathf.PI * 2f / 1.1f);
                 SpecialPose(v, pulse);
@@ -111,6 +137,7 @@ namespace KatKat.Board3D
                 v.Glow.sharedMaterial = Mat(9300000 + f, _glowFrames[f], 3025);
                 Fade(v.Glow, 0.75f + 0.25f * pulse);
             }
+            fire?.Invoke();
         }
 
         private Mesh SpriteMesh(Sprite sp)
@@ -143,17 +170,14 @@ namespace KatKat.Board3D
                         float u = (x + 0.5f) / n * 2f - 1f, v = (y + 0.5f) / n * 2f - 1f;
                         // 2026-12-06 (kullanıcı: "altına halka şeklinde ışıltı yapmışsın ama hücrenin kendisi ışıltı olacak"): hücre karesinin
                         // tamamı ışıyan dolu kare; ortası sıcak beyaz, kenara doğru altın, yumuşak kenar; üstünden çapraz ışık şeridi geçer.
-                        float qx = Mathf.Abs(u) - 0.8f, qy = Mathf.Abs(v) - 0.8f;
-                        float box = new Vector2(Mathf.Max(qx, 0f), Mathf.Max(qy, 0f)).magnitude + Mathf.Min(Mathf.Max(qx, qy), 0f) - 0.14f;
-                        float inside = Mathf.Clamp01(-box * 30f);
-                        float center = 1f - Mathf.Clamp01(Mathf.Max(Mathf.Abs(u), Mathf.Abs(v)));
-                        // Zeminde ışıyan hücre: kenarda parlak altın çerçeve ışığı, içe doğru yumuşak sönen sıcak ışık (taş kapağı gibi
-                        // dolu ve opak değil).
-                        float edge = Mathf.Clamp01(1f - Mathf.Abs(box + 0.05f) * 9f);
-                        float fill = inside * (0.28f + 0.22f * (1f - center));
+                        // 2026-12-06 (kullanıcı: "Prizmanın hücresini ışıltılı yaparken kare çizgide yapmışsın onu yapma border olmayacak"):
+                        // çerçeve çizgisi yok; hücre karesi ortadan kenara yumuşakça sönen sıcak ışık, üstünden çapraz ışık şeridi geçer.
+                        float m = Mathf.Max(Mathf.Abs(u), Mathf.Abs(v));
+                        float inside = 1f - Edge(0.55f, 1f, m);
+                        float center = 1f - Mathf.Clamp01(m);
                         float sheen = Mathf.Exp(-Mathf.Pow((u + v) * 0.5f - band, 2f) / 0.025f) * inside;
-                        float a = Mathf.Clamp01(fill + edge * 0.75f + sheen * 0.35f);
-                        var c = Color.Lerp(new Color(1f, 0.62f, 0.15f), new Color(1f, 0.9f, 0.55f), Mathf.Clamp01(edge + center * 0.5f));
+                        float a = Mathf.Clamp01(inside * (0.62f + 0.33f * center) + sheen * 0.4f);
+                        var c = Color.Lerp(new Color(1f, 0.62f, 0.15f), new Color(1f, 0.92f, 0.6f), Mathf.Clamp01(center * 1.3f));
                         c = Color.Lerp(c, Color.white, Mathf.Clamp01(sheen * 0.9f));
                         px[y * n + x] = new Color(c.r * a, c.g * a, c.b * a, a);
                     }
@@ -161,6 +185,13 @@ namespace KatKat.Board3D
                 t.Apply(false, true);
                 _glowFrames[f] = t;
             }
+        }
+
+        /// <summary>GLSL smoothstep: x, e0 → e1 aralığında 0 → 1 yumuşak geçiş.</summary>
+        private static float Edge(float e0, float e1, float x)
+        {
+            float t = Mathf.Clamp01((x - e0) / (e1 - e0));
+            return t * t * (3f - 2f * t);
         }
 
         private void SpecialClear()

@@ -23,6 +23,12 @@ namespace KatKat.UI
         private static Texture2D _waterGrad, _waterWaveTex, _waterStreamTex;
 
         /// <summary>Su bölümü HUD'unu kurar (<paramref name="goal"/> ≤ 0: kaldırır).</summary>
+        /// <summary>Hamle sınırsız ama akış yok (kasalı bölümde kapanan kar): sağ üst hamle sayacı gizli.</summary>
+        public void DropHideMoves()
+        {
+            if (_dropCounter != null) _dropCounter.transform.parent.gameObject.SetActive(false);
+        }
+
         public void DropWaterShow(int goal, DropFlowKind kind = DropFlowKind.Water)
         {
             _flowKind = kind;

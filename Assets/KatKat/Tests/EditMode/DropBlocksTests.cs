@@ -68,9 +68,9 @@ namespace KatKat.Tests
             Assert.AreEqual(GameStatus.Idle, RulesEngine.Evaluate(s));
         }
 
-        /// <summary>2026-12-04 Test listesi: 10 blok indirme bölümü, kolon 8'den 12'ye artar, oyun içi denetimden geçer.</summary>
+        /// <summary>2026-12-04 Test listesi: 10 blok indirme bölümü, kolon 7'den 11'e artar, oyun içi denetimden geçer.</summary>
         [Test]
-        public void DropLevels_ColumnsGrow_8To12_AndValidate()
+        public void DropLevels_ColumnsGrow_7To11_AndValidate()
         {
             int prev = 0;
             for (int i = 1; i <= KatKat.Game.GameController.DropCount; i++)
@@ -81,8 +81,8 @@ namespace KatKat.Tests
                 d.TrialType = "drop3d";
                 Assert.GreaterOrEqual(d.Width, prev, id + " kolon artar");
                 prev = d.Width;
-                if (i == 1) Assert.AreEqual(8, d.Width);
-                if (i == KatKat.Game.GameController.DropCount) Assert.AreEqual(12, d.Width);
+                if (i == 1) Assert.AreEqual(7, d.Width);
+                if (i == KatKat.Game.GameController.DropCount) Assert.AreEqual(11, d.Width);
                 var errors = KatKat.Levels.LevelValidator.ValidateStatic(d, KatKat.Levels.LevelValidator.ScopeFor(d));
                 Assert.IsEmpty(errors, id + ": " + string.Join("; ", errors));
                 var s = KatKat.Levels.LevelLoader.ToState(d);

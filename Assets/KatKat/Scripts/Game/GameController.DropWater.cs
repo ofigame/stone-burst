@@ -34,6 +34,19 @@ namespace KatKat.Game
             int goal = Drop3DActive && _level != null ? _level.DropWater : 0;
             var kind = goal > 0 && _level != null ? FlowKind(_level.DropFlow) : DropFlowKind.Water;
             _snowLimit = 0;
+            if (kind == DropFlowKind.Snow && _crateNoSnow && _session != null)
+            {
+                // 2026-12-06 (kullanıcı: "kasa olan bölümlerde kar yağışı olmayacak ancak ileri seviye bölümlerde olabilir"): kar yok,
+                // hamle yine sınırsız (renk görevleri tahtaya göre).
+                _hud.DropWaterShow(0, DropFlowKind.Water);
+                _hud.DropHideMoves();
+                var s0 = _session.State;
+                s0.MovesLeft = KatKat.Levels.LevelLoader.UnlimitedMoves;
+                s0.RowRocketsOnly = true;
+                s0.DropSpecialMeltsIce = false;
+                s0.DropSpecialArea.Clear();
+                return;
+            }
             if (kind == DropFlowKind.Snow && _session != null)
             {
                 // Kar: görev kutusu donma sınırını gösterir (etkin hücrelerin SnowLoseShare'i buz olunca kayıp).
@@ -366,6 +379,7 @@ namespace KatKat.Game
                 else _sound.Play(Sfx.ClipOpen, 0, 0.45f);
                 Haptics.Light();
             }
+            DropWaterRest(dt);
             var r = Board3DBridge.IsOn ? Board3DBridge.Instance.Renderer : null;
             if (_water.Kind == DropFlowKind.Snow) SnowCapsTick(dt, b, r);
             r?.SetWater(_water);
@@ -374,6 +388,30 @@ namespace KatKat.Game
             float tank0 = Mathf.Max(1f, _water.TankCap);
             _hud.SetDropWater(DropWaterLeft, _water.Tank / tank0, pouring, false, _water.Draining);
             if (_water.Kind != DropFlowKind.Snow && DropWaterLeft < drainedBefore) Haptics.Light();
+        }
+
+        private float _waterRest;
+
+        /// <summary>Kalıntı sınırı: tahtada en çok bu kadar (hücre birimi; görevin %10'u ya da 1 hücre) kaldıysa ve akış durduysa silinir.</summary>
+        public const float WaterRestShare = 0.1f, WaterRestMin = 1f, WaterRestWait = 1.2f;
+
+        /// <summary>
+        /// 2026-12-06 (kullanıcı: "Kumlu lavlı çakıllı bölümlerde tüm kum lav veya çakıl boşalıyor ama bir taşın üzerinde çok az kalıyor
+        /// ve bölüm geçilmesi imkansız hale geliyor"): tank boşaldı, malzeme kıpırdamıyor ve tahtada az kalmışsa (taş çıkıntısında
+        /// sıkışan artık) <see cref="WaterRestWait"/> sn sonra kalan malzeme tahliye edilmiş sayılır ve silinir.
+        /// </summary>
+        private void DropWaterRest(float dt)
+        {
+            var w = _water;
+            bool idle = w.Kind != DropFlowKind.Snow && w.Started && (!w.Endless || w.Reached) && w.Tank <= 1e-3f && !w.Moving && !w.Done;
+            float on = idle ? w.OnBoard : 0f;
+            if (!idle || on <= 0f || on > Mathf.Max(WaterRestMin, w.Goal * WaterRestShare)) { _waterRest = 0f; return; }
+            _waterRest += dt;
+            if (_waterRest < WaterRestWait) return;
+            _waterRest = 0f;
+            w.SweepRest();
+            _sound.Play(Sfx.Peel, 0, 0.6f);
+            Haptics.Light();
         }
 
         /// <summary>

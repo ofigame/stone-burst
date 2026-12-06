@@ -352,6 +352,20 @@ namespace KatKat.Core
         }
         private float _sprayT;
 
+        /// <summary>
+        /// 2026-12-06 (kullanıcı: "tüm kum lav veya çakıl boşalıyor ama bir taşın üzerinde çok az kalıyor ve bölüm geçilmesi imkansız
+        /// hale geliyor"): tahtada kalan bütün malzemeyi tahliye edilmiş sayıp siler; silinen miktarı döndürür.
+        /// </summary>
+        public float SweepRest()
+        {
+            float t = 0f;
+            for (int i = 0; i < Fine.Length; i++) { t += Fine[i]; Fine[i] = 0f; }
+            Array.Clear(Cell, 0, Cell.Length);
+            t *= Unit;
+            Drained += t;
+            return t;
+        }
+
         /// <summary>Hücrenin karını siler (patlama dağıttı); silinen miktar tanka döner.</summary>
         public float ClearCell(int cx, int cy)
         {

@@ -528,6 +528,9 @@ namespace KatKat.View
                 _special.transform.localScale *= TwinScale;
                 _special2.transform.localScale = _special.transform.localScale;
             }
+            // 2026-12-06 (kullanıcı: "Sanki üst üste prizma var hücrede"): gerçek 3D tahtada özel taşı 3D çizer; 2B işaret gizli.
+            _special.forceRenderingOff = Hidden3D;
+            if (_special2 != null) _special2.forceRenderingOff = Hidden3D;
         }
 
         /// <summary>Boşta özel taş: hafif nefes (ölçek) ve gökkuşağında yavaş dönüş; oyuncunun gözü takılsın.</summary>

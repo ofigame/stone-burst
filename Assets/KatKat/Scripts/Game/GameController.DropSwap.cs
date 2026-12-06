@@ -72,7 +72,7 @@ namespace KatKat.Game
         /// <summary>Kaydırma (0 sağ, 1 aşağı, 2 sol, 3 yukarı). Testler doğrudan çağırabilir.</summary>
         public void DropSwapTry(int x, int y, int dir)
         {
-            if (_session == null || CurrentPhase != Phase.Idle || _loose.Count > 0) return;
+            if (_session == null || CurrentPhase != Phase.Idle || _loose.Count > 0 || _specialMoving) return;
             var st = _session.State;
             var b = st.Board;
             int nx = x + (dir == 0 ? 1 : dir == 2 ? -1 : 0), ny = y + (dir == 1 ? 1 : dir == 3 ? -1 : 0);
@@ -83,6 +83,29 @@ namespace KatKat.Game
             {
                 // Özel taş sürüklemesi (Altın Rulo / çift roket): eski kural.
                 var g = new List<int> { b.Index(x, y), b.Index(nx, ny) };
+                // 2026-12-06 (kullanıcı: "prizmayı sürüklediğimde görüntü olarak yerinden hareket etmiyor"): geçerli sürüklemede özel taş
+                // önce sürüklendiği hücreye kayar, varınca patlar; geçersizde sallanır.
+                if (rend != null && st.DropLineMatch)
+                {
+                    if (RulesEngine.ValidateSpecialDrag(b, Command.Swap(x, y, dir)) != RejectReason.None)
+                    {
+                        _board.ShakeCells(new[] { new Coord(x, y) });
+                        _sound.Play(Sfx.Invalid);
+                        return;
+                    }
+                    if (rend.MoveSpecial(b.Index(x, y), nx, ny, SpecialSlideTime, () =>
+                        {
+                            _specialMoving = false;
+                            if (_session == null || _session.State != st || !b[x, y].HasSpecial) return;
+                            int mv = st.MovesLeft;
+                            OnSwap(x, y, dir);
+                            if (st.MovesLeft < mv) DropAfterPop(g);
+                        }))
+                    {
+                        _specialMoving = true;
+                        return;
+                    }
+                }
                 OnSwap(x, y, dir);
                 if (st.MovesLeft < moves) DropAfterPop(g);
                 return;
@@ -109,6 +132,10 @@ namespace KatKat.Game
             else rend?.SwapStones(y, x, ny, nx, true); // kabul edilmedi (ör. hamle bitti): taşlar geri
         }
 
+        private bool _specialMoving;
+        /// <summary>Sürüklenen özel taşın komşu hücreye kayma süresi (sn).</summary>
+        public const float SpecialSlideTime = 0.16f;
+
         private void DropAfterPop(List<int> group)
         {
             DropIceAfterPop(group);
@@ -125,6 +152,7 @@ namespace KatKat.Game
             var s = _session.State;
             if (s.DropTotal <= 0 || _loose.Count > 0 || _iceFlying > 0 || CurrentPhase != Phase.Idle) return false;
             if (Board3DBridge.IsOn && Board3DBridge.Instance.Renderer.SwapAnimating) return true;
+            if (_specialMoving) return true;
             if (s.DropFilled && !_dropGoalsSet) DropSetGoals();
             var b = s.Board;
             List<int> best = null;
@@ -136,6 +164,19 @@ namespace KatKat.Game
                 foreach (int i in g) my = Mathf.Max(my, b.Y(i));
                 if (my > bestY) { best = g; bestY = my; }
             }
+            // 2026-12-06 (kullanıcı: "roket kendiliğinden patlasın ama taşlar yeni konumlarını aldıktan sonra"; sonra "Roket oluştuğu
+            // çalışsın, diğer patlamaları beklemesin"): taşlar oturur oturmaz tahtadaki roket (en alttaki önce) sıradaki kendiliğinden
+            // patlamalardan ve kasaya uçan yarım roketten önce ateşlenir.
+            {
+                int rk = -1;
+                for (int i = 0; i < b.Count; i++)
+                    if (b[i].Active && b[i].Layers.Count == 0 && b[i].Special.IsRocket() && (rk < 0 || b.Y(i) >= b.Y(rk))) rk = i;
+                if (rk >= 0 && DropFreePress(b.X(rk), b.Y(rk)))
+                {
+                    DropAfterPop(new List<int> { rk });
+                    return true;
+                }
+            }
             if (_crateStrikes > 0) return true; // kasaya uçan yarım roket/prizma varmadan sıradaki patlama yok
             if (best == null)
             {
@@ -146,15 +187,7 @@ namespace KatKat.Game
                     DropSetGoals(true);
                     return true;
                 }
-                // 2026-12-06 (kullanıcı: "roket kendiliğinden patlasın ama taşlar yeni konumlarını aldıktan sonra"): taşlar oturunca
-                // tahtadaki roket (en alttaki önce) kendiliğinden ateşlenir.
-                int rk = -1;
-                for (int i = 0; i < b.Count; i++)
-                    if (b[i].Active && b[i].Layers.Count == 0 && b[i].Special.IsRocket() && (rk < 0 || b.Y(i) >= b.Y(rk))) rk = i;
-                if (rk < 0) return false;
-                if (!DropFreePress(b.X(rk), b.Y(rk))) return false;
-                DropAfterPop(new List<int> { rk });
-                return true;
+                return false;
             }
             // 2026-12-06 (kullanıcı: "tek roketin oluşumu sırasında otomatik bir patlama daha olursa çift roket olur"): bekleyen tek
             // roket, ardından gelen kendiliğinden patlamada çift rokete döner ve ikinci yarım roketi bir kasaya gönderir.
@@ -268,16 +301,29 @@ namespace KatKat.Game
             if (any) _board.Sync(_session.State);
         }
 
-        /// <summary>Sıradaki blok; kaydırma oyununda bir taşı sürpriz taş (2026-12-05).</summary>
+        /// <summary>Sıradaki blok; kaydırma oyununda bir taşı sürpriz taş.</summary>
         private DropBlocks.Piece DropMake()
         {
             var p = DropBlocks.Make(_dropRng, _dropPalette, _dropSame);
-            // 2026-12-05 (kullanıcı: "inen blokların 2 taşı süpriz taş olacak").
+            // 2026-12-06 (kullanıcı: "Bloklarda 2 değil 1 soru işaretli taş olsun. Diğer taşlarda aynı renkte olmasın"): tek sürpriz taş;
+            // kalan taşlar birbirinden farklı renk (renk sayısı yetmezse sırayla döner, yan yana aynı renk gelmez).
             if (p != null && DropSwapPlay && p.Count > 0)
             {
                 int a = _dropRng.Next(p.Count);
                 p.MysteryMask = 1 << a;
-                if (p.Count > 1) { int c = _dropRng.Next(p.Count - 1); if (c >= a) c++; p.MysteryMask |= 1 << c; }
+                if (_dropPalette.Count > 0)
+                    for (int k = 0; k < p.Colors.Length; k++)
+                    {
+                        if (p.Colors[k] == null) continue;
+                        var order = new List<LayerColor>(_dropPalette);
+                        for (int i = order.Count - 1; i > 0; i--) { int j = _dropRng.Next(i + 1); var t = order[i]; order[i] = order[j]; order[j] = t; }
+                        int n = 0;
+                        for (int i = 0; i < p.Count; i++)
+                        {
+                            if (p.IsMystery(i)) continue;
+                            p.Colors[k][i] = order[n++ % order.Count];
+                        }
+                    }
             }
             return p;
         }

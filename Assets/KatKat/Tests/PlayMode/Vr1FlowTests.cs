@@ -89,7 +89,7 @@ namespace KatKat.Tests
         [UnityTest]
         public IEnumerator TestList_StackLevels_ThickView_MainUntouched()
         {
-            // 2026-12-04: liste yalnız blok indirme (10 bölüm, 8→12 kolon).
+            // 2026-12-04: liste yalnız blok indirme (10 bölüm, 7→11 kolon).
             Assert.AreEqual(10, GameController.PilotCount);
             Vr1Proto.Override = false;
             _gc.ShowLevels();
@@ -100,8 +100,8 @@ namespace KatKat.Tests
             yield return null;
             Assert.IsNotNull(Find("PilotButton"));
             _gc.ShowPilots();
-            Assert.AreEqual(8, _gc.Trial(0).Width, "ilk bölüm 8 kolon");
-            Assert.AreEqual(12, _gc.Trial(9).Width, "10. bölüm 12 kolon");
+            Assert.AreEqual(7, _gc.Trial(0).Width, "ilk bölüm 7 kolon");
+            Assert.AreEqual(11, _gc.Trial(9).Width, "10. bölüm 11 kolon");
             for (int i = 1; i < GameController.PilotCount; i++) Assert.GreaterOrEqual(_gc.Trial(i).Width, _gc.Trial(i - 1).Width, "kolon artar");
             GameController.DropSeedOverride = 3;
             _gc.StartV1(0);
@@ -257,10 +257,22 @@ namespace KatKat.Tests
             for (int i = 0; i < b.Count; i++) { if (b[i].Crate > 0) crates++; if (b[i].Crate == 2) steel++; }
             Assert.AreEqual(want, crates, "V vadisi");
             Assert.AreEqual(wantSteel, steel, "alt iki sıra çelik");
-            Assert.AreEqual(crates, KatKat.Core.DropBlocks.Stones(b), "hazır taş sırası yok; her kasanın altında bir taş");
+            // Her kasanın altında bir taş; dipteki CrateFloorRows satırın boş hücreleri de taşla dolu (kasada olsa boşta olsa).
+            int floor = GameController.CrateFloorRows(b.Width), extra = 0;
+            for (int x = 0; x < b.Width; x++) extra += Mathf.Max(0, floor - GameController.CrateHeight(1, x, b.Width));
+            Assert.AreEqual(crates + extra, KatKat.Core.DropBlocks.Stones(b), "kasa altı + dip satır taşları");
+            for (int k = 0; k < floor; k++)
+                for (int x = 0; x < b.Width; x++) Assert.AreEqual(1, b[x, b.Height - 1 - k].Layers.Count, "dip satırlarda boş hücre yok");
+            Assert.IsFalse(KatKat.Core.LineMatch.Any(b), "dip taşları sıra kurmaz");
             for (int i = 0; i < 400 && !s.DropFilled && s.Status == KatKat.Core.GameStatus.Idle; i++) _gc.DropStepsForTest(4);
             for (int i = 0; i < b.Count; i++) if (b[i].Crate > 0) Assert.AreEqual(1, b[i].Layers.Count, "kasanın altında tek taş; üstüne taş binmez");
+            // 2026-12-06: kasalı bölümde (10. bölümden önce) kar yağmaz; drop_05 kar bölümüdür.
+            Assert.AreEqual("snow", _gc.CurrentLevel.DropFlow);
+            Assert.IsTrue(_gc.DropCrateNoSnow, "kasalı bölümde kar kapalı");
+            Assert.IsFalse(_gc.DropWaterOn, "kar akışı yok");
+            Assert.Greater(s.MovesLeft, 1000, "hamle yine sınırsız");
             GameController.DropSeedOverride = null;
+            GameController.DropCrateLayoutOverride = null;
         }
 
         [UnityTest]
@@ -268,6 +280,7 @@ namespace KatKat.Tests
         {
             Vr1Proto.Override = true;
             GameController.DropSeedOverride = 3;
+            GameController.DropCrateLayoutOverride = 0; // kasasız: kar açık
             _gc.StartV1(0);
             yield return null;
             _gc.Hud.HideRuleCard(false);

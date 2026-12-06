@@ -2295,6 +2295,17 @@ namespace KatKat.View
         /// 2026-12-06 (kullanıcı: "İki prizma birbirine sürüklenirse tüm tahtayı görsel şölenle temizlesin"): kaynaktan uzağa doğru
         /// bütün hücrelerde sırayla gökkuşağı renginde parlama ve kıvılcım, üç ardışık gökkuşağı halkası ve uzun sarsıntı.
         /// </summary>
+        /// <summary>
+        /// 2026-12-06 (kullanıcı: "Kasaya uçan prizmanın görseli olmasın ışını şimşeği olsun"): iki dünya noktası arasında renkli şimşek;
+        /// <paramref name="ms"/> sonra <paramref name="done"/> çağrılır (şimşek kısa süre daha söner).
+        /// </summary>
+        public void BoltBetween(Vector3 from, Vector3 to, Color color, float ms, int seed, Action done)
+        {
+            var bolt = LightningBolt.Create(transform, from, to, _pitch, PeelDirector.PeelSortingOrder + 1000, seed, color);
+            _fx.Add(new Fx { Kind = FxKind.Bolt, T = bolt.transform, Bolt = bolt, Owned = true, Dur = ms + 220f });
+            if (done != null) At(ms, done);
+        }
+
         private void PrismStorm(PeelWave w, StackView src)
         {
             if (src == null) return;
