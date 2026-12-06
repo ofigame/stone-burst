@@ -12,7 +12,8 @@ namespace KatKat.Game
     /// Engel tahtada taş görevi bittikten sonra çıkacak. tahtada taş görevi bittiğinde kalan taşlar oldukları yerde duracaklar").
     /// <para>Kafes tahtanın alt kenarının ortasında (HUD, HudView.DropSnake). Renk görevi bitince taşlar donar (blok, patlama, yerçekimi
     /// durur), engelli bölümde çelik kasalar belirir, kapı açılır; yılan ortadaki sütundan yukarı kendisi çıkar, sonra oyuncu kaydırarak
-    /// yönlendirir. Yılan durmadan ilerler; önü kapalıysa (taş, kasa, duvar, kendi gövdesi) durur ve yeni yön bekler (ölmez). Boş
+    /// yönlendirir. Yılan durmadan ilerler; taşı kırıp geçer, kasa engeline, tahta kenarına ya da kendi gövdesine çarparsa kısa bir bekleme
+    /// payından sonra yanar (iki hak; ikincisinde bölüm kaybedilir). Zor bölümde dokunulmazlık yemi yanmayı bir süre önler. Boş
     /// hücrelerde aynı anda <see cref="SnakeFoodOnBoard"/> yıldız mama; her mamada bir boy uzar. Mama hedefi dolunca bölüm kazanılır.</para>
     /// </summary>
     public sealed partial class GameController
@@ -26,13 +27,27 @@ namespace KatKat.Game
         /// <summary>Yılanın başlangıç boyu (kafeste kıvrık).</summary>
         public const int SnakeStartLength = 3;
         /// <summary>Kaydırmanın yön sayılması için en az yol (sütun).</summary>
-        public const float SnakeSwipeMin = 0.35f;
+        public const float SnakeSwipeMin = 0.22f;
+        /// <summary>Yanacağı yere çarpınca bekleme payı (adım); bu sürede yön verilirse kurtulur.</summary>
+        public const float SnakeGraceSteps = 0.75f;
+        /// <summary>Adımın bu payında verilen yön adımı yeniden yapar (anında dönüş).</summary>
+        public const float SnakeTurnWindow = 0.45f;
+        /// <summary>Toplam hak (biri yedek), yanma efekti süresi, dokunulmazlık süresi (sn).</summary>
+        public const int SnakeLives = 2;
+        public const float SnakeBurnSec = 0.9f, SnakeShieldSec = 6f;
+        /// <summary>Dokunulmazlık yemi her bu kadar mamada bir çıkar.</summary>
+        public const int SnakeShieldEvery = 4;
 
         private bool _snakeOn;
         private float _snakeT, _snakeDoor, _snakeWake;
         private readonly List<Vector2Int> _snake = new List<Vector2Int>();
         private readonly List<Vector2Int> _snakePrev = new List<Vector2Int>();
         private readonly List<Vector2Int> _snakeFood = new List<Vector2Int>();
+        private readonly List<Vector2Int> _snakeShieldFood = new List<Vector2Int>();
+        private int _snakeLives;
+        private float _snakeBurn = -1f, _snakeShield;
+        private bool _snakeGrace, _snakeLastPlain;
+        private Vector2Int _snakePrevDir = new Vector2Int(0, -1);
         private Vector2Int _snakeDir = new Vector2Int(0, -1), _snakeWant = new Vector2Int(0, -1);
         private int _snakeEaten, _snakeTarget;
         private bool _snakeBlocked, _snakeHeld, _snakeTurned, _snakeWon;
@@ -47,6 +62,12 @@ namespace KatKat.Game
         public int DropSnakeTarget => _snakeTarget;
         public IReadOnlyList<Vector2Int> DropSnakeBody => _snake;
         public IReadOnlyList<Vector2Int> DropSnakeFoodCells => _snakeFood;
+        public IReadOnlyList<Vector2Int> DropSnakeShieldCells => _snakeShieldFood;
+        public int DropSnakeLivesLeft => _snakeLives;
+        /// <summary>Yılan iki kez yandı (kayıp kartı yılana özel mesaj gösterir).</summary>
+        private bool SnakeBurnedOut => _level != null && _level.DropSnake > 0 && _snakeLives <= 0;
+        public bool DropSnakeShielded => _snakeShield > 0f;
+        public bool DropSnakeBurning => _snakeBurn >= 0f;
 
         /// <summary>Kafesin ve yılanın çıkış sütunu (tahtanın ortası).</summary>
         private int SnakeExitX => _session.State.Board.Width / 2;
@@ -57,6 +78,12 @@ namespace KatKat.Game
             _snakeOn = false;
             _snakeWon = false;
             _snakeFood.Clear();
+            _snakeShieldFood.Clear();
+            _snakeLives = SnakeLives;
+            _snakeBurn = -1f;
+            _snakeShield = 0f;
+            _snakeGrace = false;
+            _snakeLastPlain = false;
             _snake.Clear();
             _snakePrev.Clear();
             _snakeEaten = 0;
@@ -95,8 +122,9 @@ namespace KatKat.Game
             if (exit.Layers.Count > 0 || exit.Crate > 0) { exit.Layers.Clear(); exit.Mystery = false; exit.Crate = 0; }
             if (DropSnakeKind >= 2) DropSnakeObstacles();
             _board.Sync(s);
-            for (int i = 0; i < SnakeFoodOnBoard; i++) DropSnakeSpawnFood();
+            for (int i = 0; i < SnakeFoodOnBoard; i++) DropSnakeSpawnFood(_snakeFood);
             _hud.DropSnakeGoal(_snakeTarget);
+            _hud.DropSnakeLives(_snakeLives - 1);
             _hud.ShowToast(KatKat.UI.Loc.T("drop.snake.open"), 2.5f);
             _sound.Play(Sfx.ClipOpen);
             Haptics.Medium();
@@ -140,7 +168,7 @@ namespace KatKat.Game
         }
 
         /// <summary>Yeni mama: başa yolu açık boş hücre (en az üç adım uzakta tercih); yoksa herhangi bir boş hücre.</summary>
-        private void DropSnakeSpawnFood()
+        private void DropSnakeSpawnFood(List<Vector2Int> into)
         {
             var b = _session.State.Board;
             var head = _snake[0];
@@ -155,7 +183,7 @@ namespace KatKat.Game
             {
                 var p = q.Dequeue();
                 int d = dist[p.y * b.Width + p.x];
-                bool food = _snakeFood.Contains(p);
+                bool food = _snakeFood.Contains(p) || _snakeShieldFood.Contains(p);
                 if (p != head && !food && SnakeFree(p.x, p.y, false)) (d >= 3 ? far : near).Add(p);
                 foreach (var o in Dirs4)
                 {
@@ -170,10 +198,10 @@ namespace KatKat.Game
             {
                 for (int y = 0; y < b.Height; y++)
                     for (int x = 0; x < b.Width; x++)
-                        if (SnakeFree(x, y, false) && !_snakeFood.Contains(new Vector2Int(x, y))) pick.Add(new Vector2Int(x, y));
+                        if (SnakeFree(x, y, false) && !_snakeFood.Contains(new Vector2Int(x, y)) && !_snakeShieldFood.Contains(new Vector2Int(x, y))) pick.Add(new Vector2Int(x, y));
             }
             if (pick.Count == 0) return;
-            _snakeFood.Add(pick[_snakeRng.Next(pick.Count)]);
+            into.Add(pick[_snakeRng.Next(pick.Count)]);
         }
 
         private static readonly Vector2Int[] Dirs4 = { new Vector2Int(1, 0), new Vector2Int(-1, 0), new Vector2Int(0, 1), new Vector2Int(0, -1) };
@@ -188,9 +216,23 @@ namespace KatKat.Game
                 DropSnakeShowNow();
                 return;
             }
+            if (_snakeBurn >= 0f)
+            {
+                // Yanma: yılan kararıp söner; sonra yedek hakla kafesten yeniden çıkar ya da bölüm kaybedilir.
+                _snakeBurn += dt;
+                if (_snakeBurn >= SnakeBurnSec)
+                {
+                    _snakeBurn = -1f;
+                    if (_snakeLives <= 0) { _snakeOn = false; DropSnakeShowNow(); DropLose(); return; }
+                    SnakeRespawn();
+                }
+                DropSnakeShowNow();
+                return;
+            }
             if (_snakeWake < SnakeWakeSec) { _snakeWake += dt; DropSnakeShowNow(); return; }
+            if (_snakeShield > 0f) _snakeShield = Mathf.Max(0f, _snakeShield - dt);
             _snakeT += dt / SnakeStepSec;
-            while (_snakeT >= 1f && !_snakeWon)
+            while (_snakeT >= 1f && !_snakeWon && _snakeOn && _snakeBurn < 0f)
             {
                 _snakeT -= 1f;
                 DropSnakeStep();
@@ -208,28 +250,76 @@ namespace KatKat.Game
             }
         }
 
+        /// <summary>Önündeki hücre: 0 boş, 1 taş (kırılır), 2 yakar (tahta kenarı, kasa engeli, kendi gövdesi).</summary>
+        private int SnakeHit(Vector2Int p)
+        {
+            var b = _session.State.Board;
+            if (!b.InBounds(p.x, p.y)) return 2;
+            var c = b[p.x, p.y];
+            if (!c.Active || c.Crate > 0) return 2;
+            // Kuyruk ucu bu adımda kalkar (mama yenmiyorsa), oraya girilebilir.
+            for (int i = 0; i < _snake.Count - 1; i++) if (_snake[i] == p) return 2;
+            if (c.Layers.Count > 0 || c.HasSpecial || c.IceHitsRemaining > 0) return 1;
+            return 0;
+        }
+
         private void DropSnakeStep()
         {
             var b = _session.State.Board;
-            _snakePrev.Clear();
-            _snakePrev.AddRange(_snake);
+            _snakeLastPlain = false;
+            _snakePrevDir = _snakeDir;
             if (SnakeLeaving) _snakeWant = new Vector2Int(0, -1);
             // Geri dönüş yok (gövdeye çarpardı).
             if (_snakeWant + _snakeDir != Vector2Int.zero) _snakeDir = _snakeWant;
             var head = _snake[0];
             var next = head + _snakeDir;
             bool eat = _snakeFood.Contains(next);
+            bool shield = _snakeShieldFood.Contains(next);
             bool inCage = next.y >= b.Height && next.x == SnakeExitX && head.y >= b.Height;
-            if (!inCage && !eat && !SnakeFree(next.x, next.y, true) && SnakeTrapped() && SnakeChew(ref next)) { }
-            else if (!inCage && !SnakeFree(next.x, next.y, !eat))
+            bool chew = false;
+            if (!inCage && !eat && !shield)
             {
-                // Önü kapalı: durur, yeni yön bekler (kısa sarsıntı ve ses yalnız ilk çarpışta).
-                if (!_snakeBlocked) { _sound.Play(Sfx.Invalid, 0, 0.5f); Haptics.Light(); }
-                _snakeBlocked = true;
+                int hit = SnakeHit(next);
+                if (hit == 2)
+                {
+                    _snakePrev.Clear();
+                    _snakePrev.AddRange(_snake);
+                    if (_snakeShield > 0f)
+                    {
+                        // Dokunulmaz: yanmaz, önü açılana (yeni yön) dek bekler.
+                        if (!_snakeBlocked) { _sound.Play(Sfx.Invalid, 0, 0.4f); Haptics.Light(); }
+                        _snakeBlocked = true;
+                        return;
+                    }
+                    if (!_snakeGrace)
+                    {
+                        // 2026-12-06 (kullanıcı: "yılan yanacağı yere çarptığında çok az bir tölerans payı olsun, oyuncu manevra yaparsa
+                        // kurtarabilsin"): ilk çarpışta durur ve kısa süre (SnakeGraceSteps adım) yeni yön bekler.
+                        _snakeGrace = true;
+                        _snakeT = Mathf.Min(_snakeT, 1f - SnakeGraceSteps);
+                        Haptics.Light();
+                        return;
+                    }
+                    SnakeCrash();
+                    return;
+                }
+                chew = hit == 1;
+            }
+            _snakeGrace = false;
+            _snakeBlocked = false;
+            _snakePrev.Clear();
+            _snakePrev.AddRange(_snake);
+            if (chew) SnakeChewStone(next);
+            _snake.Insert(0, next);
+            if (shield)
+            {
+                _snakeShieldFood.Remove(next);
+                _snakeShield = SnakeShieldSec;
+                _snake.RemoveAt(_snake.Count - 1);
+                _sound.Play(Sfx.ClipOpen);
+                Haptics.Medium();
                 return;
             }
-            _snakeBlocked = false;
-            _snake.Insert(0, next);
             if (eat)
             {
                 _snakeFood.Remove(next);
@@ -239,50 +329,70 @@ namespace KatKat.Game
                 Haptics.Light();
                 _hud.DropSnakeEat(_snakeEaten, Loc_FoodWorld(next));
                 if (_snakeEaten >= _snakeTarget) { DropSnakeWin(); return; }
-                DropSnakeSpawnFood();
+                DropSnakeSpawnFood(_snakeFood);
+                // Zor bölüm: arada bir dokunulmazlık yemi (aynı anda tek; dokunulmazken çıkmaz).
+                if (_level != null && _level.DropSnakeShield > 0 && _snakeShieldFood.Count == 0 && _snakeShield <= 0f && _snakeEaten % SnakeShieldEvery == 2)
+                    DropSnakeSpawnFood(_snakeShieldFood);
+                return;
             }
-            else _snake.RemoveAt(_snake.Count - 1);
+            _snake.RemoveAt(_snake.Count - 1);
+            _snakeLastPlain = !chew && !inCage;
         }
-
-        /// <summary>Baş hiçbir yöne gidemiyor mu (geri dönüş hariç; mama sayılır).</summary>
-        private bool SnakeTrapped()
-        {
-            var h = _snake[0];
-            foreach (var d in SnakeDirs)
-            {
-                if (d + _snakeDir == Vector2Int.zero && _snake.Count > 1) continue;
-                var p = h + d;
-                if (_snakeFood.Contains(p) || SnakeFree(p.x, p.y, true)) return false;
-            }
-            return true;
-        }
-
-        private static readonly Vector2Int[] SnakeDirs = { new Vector2Int(0, -1), new Vector2Int(1, 0), new Vector2Int(0, 1), new Vector2Int(-1, 0) };
 
         /// <summary>
-        /// Sıkıştı: önündeki (yoksa yanındaki) taşı kemirip yol açar; kasa engeli kemirilmez. Kalan taşlar yılanı sonsuza dek
-        /// kilitlemesin diye.
+        /// 2026-12-06 (kullanıcı: "Yılan taşlara çarptığında kırsın"): önündeki taş (kat kat, özel taş ve buz dahil) yerinde kırılır
+        /// (3D kırılış efekti ve sesi), yılan içinden geçer.
         /// </summary>
-        private bool SnakeChew(ref Vector2Int next)
+        private void SnakeChewStone(Vector2Int p)
+        {
+            var s = _session.State;
+            var c = s.Board[p.x, p.y];
+            var stack = _board.StackAt(p.x, p.y);
+            if (stack != null && _board.Blast != null)
+                for (int k = stack.Layers.Count; k > 0; k--)
+                    _board.Blast.Play(stack, new KatKat.View.StoneBlast.Args { BurstAt = 90f + 40f * (stack.Layers.Count - 1), Tapped = true });
+            bool sync = c.HasSpecial || c.IceHitsRemaining > 0;
+            c.Layers.Clear();
+            c.Mystery = false;
+            c.Special = SpecialKind.None;
+            c.IceHitsRemaining = 0;
+            if (sync) _board.Sync(s);
+            Haptics.Light();
+        }
+
+        /// <summary>Yandı: bir hak gider; yanma efekti biter bitmez yeniden doğar ya da bölüm kaybedilir.</summary>
+        private void SnakeCrash()
+        {
+            _snakeGrace = false;
+            _snakeBlocked = false;
+            _snakeLives--;
+            _snakeBurn = 0f;
+            _snakeShield = 0f;
+            _sound.Play(Sfx.Invalid);
+            if (!_sound.PlayV18("crate-break")) _sound.Play(Sfx.Peel);
+            Haptics.Strong();
+            _hud.DropSnakeLives(Mathf.Max(0, _snakeLives - 1));
+        }
+
+        /// <summary>Yedek hak: yılan baştaki boyuyla kafesten yeniden çıkar; yediği mamalar sayılı kalır.</summary>
+        private void SnakeRespawn()
         {
             var b = _session.State.Board;
-            var h = _snake[0];
-            var order = new[] { _snakeDir, new Vector2Int(-_snakeDir.y, _snakeDir.x), new Vector2Int(_snakeDir.y, -_snakeDir.x) };
-            foreach (var d in order)
-            {
-                var p = h + d;
-                if (!b.InBounds(p.x, p.y)) continue;
-                var c = b[p.x, p.y];
-                if (!c.Active || c.Crate > 0 || c.Layers.Count == 0) continue;
-                c.Layers.Clear(); c.Mystery = false;
-                _board.Sync(_session.State);
-                _sound.PlayBreak();
-                Haptics.Light();
-                _snakeDir = _snakeWant = d;
-                next = p;
-                return true;
-            }
-            return false;
+            int cx = SnakeExitX;
+            _snake.Clear();
+            for (int i = 0; i < SnakeStartLength; i++) _snake.Add(new Vector2Int(cx, b.Height + i));
+            _snakePrev.Clear();
+            _snakePrev.AddRange(_snake);
+            _snakeDir = _snakeWant = _snakePrevDir = new Vector2Int(0, -1);
+            _snakeTurned = false;
+            _snakeWake = 0f;
+            _snakeT = 0f;
+            _snakeLastPlain = false;
+            // Çıkış hücresi açık kalsın (yılan girebilsin).
+            var exit = b[cx, b.Height - 1];
+            if (exit.Layers.Count > 0 || exit.Crate > 0) { exit.Layers.Clear(); exit.Mystery = false; exit.Crate = 0; _board.Sync(_session.State); }
+            _snakeFood.Remove(new Vector2Int(cx, b.Height - 1));
+            _snakeShieldFood.Remove(new Vector2Int(cx, b.Height - 1));
         }
 
         private Vector3 Loc_FoodWorld(Vector2Int c) =>
@@ -320,15 +430,30 @@ namespace KatKat.Game
             return true;
         }
 
-        /// <summary>Yön ver (testler ve girdi). Kafesten çıkarken yok sayılır.</summary>
+        /// <summary>
+        /// Yön ver (testler ve girdi). Kafesten çıkarken yok sayılır. 2026-12-06 (kullanıcı: "Yılan yön almayı biraz gecikmeli
+        /// algılıyor"): adımın ilk <see cref="SnakeTurnWindow"/> payında verilen yön o adımı yeni yönde yeniden yapar (baş hemen döner);
+        /// durmuş ya da çarpmak üzere bekleyen yılan hemen yürür.
+        /// </summary>
         public void DropSnakeTurn(Vector2Int dir)
         {
-            if (!_snakeOn || _snake.Count == 0) return;
+            if (!_snakeOn || _snake.Count == 0 || _snakeBurn >= 0f) return;
             if (dir + _snakeDir == Vector2Int.zero && _snake.Count > 1) return;
             if (_snake[0].y >= _session.State.Board.Height) return; // baş henüz kafeste
+            if (dir == _snakeWant && dir == _snakeDir) return;
             _snakeWant = dir;
             _snakeTurned = true;
-            if (_snakeBlocked) _snakeT = Mathf.Max(_snakeT, 0.85f); // durduysa hemen yürür
+            if (_snakeBlocked || _snakeGrace) { _snakeT = Mathf.Max(_snakeT, 0.999f); return; }
+            if (_snakeLastPlain && _snakeT < SnakeTurnWindow && dir != _snakeDir && dir + _snakePrevDir != Vector2Int.zero
+                && _snakePrev.Count == _snake.Count && _snakeDoor >= 1f && _snakeWake >= SnakeWakeSec)
+            {
+                float keep = _snakeT;
+                _snake.Clear();
+                _snake.AddRange(_snakePrev);
+                _snakeDir = _snakePrevDir;
+                DropSnakeStep();
+                _snakeT = keep;
+            }
         }
 
         /// <summary>Testler: yılan aşamasını hemen başlatır (renk görevi bitmiş sayılır).</summary>
@@ -352,9 +477,10 @@ namespace KatKat.Game
         private void DropSnakeShowNow()
         {
             if (DropSnakeKind <= 0 || _snake.Count == 0) return;
-            float u = _snakeOn && _snakeDoor >= 1f && _snakeWake >= SnakeWakeSec && !_snakeBlocked ? Mathf.Clamp01(_snakeT) : 0f;
+            float u = _snakeOn && _snakeDoor >= 1f && _snakeWake >= SnakeWakeSec && !_snakeBlocked && !_snakeGrace && _snakeBurn < 0f ? Mathf.Clamp01(_snakeT) : 0f;
             if (_snakeWon) u = 0f;
-            _hud.DropSnakeSet(_snake, _snakePrev, u, _snakeDir, _snakeFood, _snakeOn || _snakeWon ? _snakeDoor : 0f);
+            _hud.DropSnakeSet(_snake, _snakePrev, u, _snakeDir, _snakeFood, _snakeOn || _snakeWon ? _snakeDoor : 0f,
+                _snakeBurn >= 0f ? Mathf.Clamp01(_snakeBurn / SnakeBurnSec) : -1f, _snakeShield, _snakeShieldFood, _snakeGrace);
         }
     }
 }

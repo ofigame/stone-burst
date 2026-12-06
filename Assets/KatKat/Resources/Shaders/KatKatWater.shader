@@ -5,7 +5,7 @@
 // 2 köpük, 3 boru, 4 su alanı: xy dokuda konum), w = yüzey dalga genliği (yalnız yüzey köşelerinde) ya da borudaki suyun erişimi. Renk: a = görünürlük.
 Shader "KatKat/Water"
 {
-    Properties { _Cell ("Cell size", Float) = 1 _Fade ("Fade", Float) = 1 _Field ("Field", 2D) = "black" {} _Kind ("Kind", Float) = 0 }
+    Properties { _Cell ("Cell size", Float) = 1 _Fade ("Fade", Float) = 1 _Field ("Field", 2D) = "black" {} _Kind ("Kind", Float) = 0 _Grains ("Grains", 2D) = "clear" {} _GrainGrid ("Grain grid", Float) = 4 _GrainOn ("Grains on", Float) = 0 _WaterTex ("Water surface", 2D) = "gray" {} _WaterTexOn ("Water tex on", Float) = 0 }
     SubShader
     {
         Tags { "Queue" = "Transparent" "RenderType" = "Transparent" "IgnoreProjector" = "True" }
@@ -16,9 +16,10 @@ Shader "KatKat/Water"
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
+            #pragma target 3.5
             #include "UnityCG.cginc"
-            float _Cell, _Fade, _Kind;
-            sampler2D _Field;
+            float _Cell, _Fade, _Kind, _GrainGrid, _GrainOn, _WaterTexOn;
+            sampler2D _Field, _Grains, _WaterTex;
             float4 _Field_TexelSize;
             struct appdata { float4 vertex : POSITION; float4 uv : TEXCOORD0; float4 color : COLOR; };
             struct v2f { float4 pos : SV_POSITION; float4 uv : TEXCOORD0; float2 wp : TEXCOORD1; float4 color : COLOR; };
@@ -90,6 +91,52 @@ Shader "KatKat/Water"
                 return s;
             }
 
+            // 2026-12-06 (kullanıcının ürettiği tane görselleri, Resources/DropHud/Flow): kum, çakıl ve lav ayrı tanelerden çizilir.
+            // _Grains: g x g ızgarada şeffaf zeminli parçalar (kum 4x4, çakıl ve lav 3x3). Dünya ızgarasının her noktasında bir tane:
+            // rastgele kayma, dönüş, boy ve parça; komşu 3x3 tane üst üste bindirilir.
+            float4 GrainTex(float idx, float2 l, float2 gx, float2 gy)
+            {
+                float g = _GrainGrid;
+                float cx = fmod(idx, g), cy = floor(idx / g);
+                float2 uv = float2((cx + 0.5 + l.x * 0.94) / g, 1.0 - (cy + 0.5 - l.y * 0.94) / g);
+                float4 c = tex2Dgrad(_Grains, uv, gx * 0.94 / g, gy * 0.94 / g);
+                c.rgb *= c.a;
+                return c;
+            }
+
+            // p: tane ızgarasında konum; whole > 0.5 ise tane, merkezindeki alan doluysa bütün olarak çizilir.
+            float4 GrainLayer(float2 p, float2 fuv, float N, float scale, float whole)
+            {
+                float2 ip = floor(p);
+                float2 dpx = ddx(p), dpy = ddy(p);
+                float2 texel = _Field_TexelSize.xy * 4.0;
+                float4 acc = 0;
+                float n = _GrainGrid * _GrainGrid;
+                [unroll] for (int j = -1; j <= 1; j++)
+                    [unroll] for (int k = -1; k <= 1; k++)
+                    {
+                        float2 cc = ip + float2(k, j);
+                        float h1 = Hash(cc), h2 = Hash(cc + 7.7), h3 = Hash(cc + 3.3), h4 = Hash(cc + 11.1);
+                        float2 c = cc + 0.5 + (float2(h1, h2) - 0.5) * 0.7;
+                        if (whole > 0.5)
+                        {
+                            float fc = tex2Dlod(_Field, float4(fuv + (c - p) / N * texel, 0, 0)).r;
+                            if (fc < 0.42) continue;
+                        }
+                        float s = scale * (0.8 + 0.4 * h4);
+                        float ang = h3 * 6.2832, cs = cos(ang), sn = sin(ang);
+                        float2 d = (p - c) / s;
+                        float2 l = float2(d.x * cs - d.y * sn, d.x * sn + d.y * cs);
+                        if (abs(l.x) > 0.5 || abs(l.y) > 0.5) continue;
+                        float2 gx = float2(dpx.x * cs - dpx.y * sn, dpx.x * sn + dpx.y * cs) / s;
+                        float2 gy = float2(dpy.x * cs - dpy.y * sn, dpy.x * sn + dpy.y * cs) / s;
+                        float idx = floor(Hash(cc + 19.3) * n * 0.999);
+                        float4 g4 = GrainTex(idx, l, gx, gy);
+                        acc += g4 * (1.0 - acc.a);
+                    }
+                return acc;
+            }
+
             // 2026-12-05 kum (kullanıcı: "su gibi çakıl, kum ve lav yapacağız"): opak, taneli altın sarısı; yüzeyde açık sırt, derine
             // indikçe koyulaşır; akıntı dökülen tanelerden oluşur.
             float3 SandCol(float2 wp, float depth)
@@ -123,6 +170,12 @@ Shader "KatKat/Water"
                     float a = saturate(core + grains * 0.9) * vis;
                     float3 col = SandCol(float2(u * 3.0, v * 2.0 - t * 6.0), 0.6);
                     col *= 0.88 + 0.22 * VNoise(float2(u * 5.0, v * 2.5 - t * 7.0));
+                    if (_GrainOn > 0.5)
+                    {
+                        // Akıntı da aynı tanelerden: aşağı kayarak düşer.
+                        float4 gr = GrainLayer(float2(u * 4.0, (v - t * 6.0) * 10.0), float2(0, 0), 10.0, 1.8, 0.0);
+                        col = gr.rgb + col * float3(0.86, 0.6, 0.27) * (1.0 - gr.a);
+                    }
                     return fixed4(col * a, a);
                 }
                 if (mode < 3.5) return 0;
@@ -142,6 +195,12 @@ Shader "KatKat/Water"
                     }
                 }
                 float3 col = SandCol(i.wp, depth);
+                if (_GrainOn > 0.5)
+                {
+                    // İnce kum taneleri (hücre başına ~10x10), altta koyu kum zemini (taneler arası boşluk).
+                    float4 gr = GrainLayer(i.wp * 12.0, uv, 12.0, 2.1, 0.0);
+                    col = gr.rgb + col * float3(0.86, 0.6, 0.27) * (1.0 - gr.a);
+                }
                 // Yüzey sırtı: açık ince kenar ve hemen altında yumuşak gölge yok, ışıklı bant.
                 float4 up1 = tex2D(_Field, uv + float2(0, ty * 0.5));
                 float dry1 = (1.0 - smoothstep(0.3, 0.5, up1.r)) * step(0.5, up1.g);
@@ -186,6 +245,13 @@ Shader "KatKat/Water"
             fixed4 GravelFrag(v2f i, float mode, float vis, float t)
             {
                 const float N = 3.2; // hücre başına taş
+                if (mode > 4.5 && _GrainOn > 0.5)
+                {
+                    float2 l = i.uv.xy - 0.5;
+                    float idx = floor(i.uv.w * _GrainGrid * _GrainGrid * 0.999);
+                    float4 g4 = GrainTex(idx, l * 0.8, ddx(l) * 0.8, ddy(l) * 0.8);
+                    return g4 * vis;
+                }
                 if (mode > 4.5)
                 {
                     // Düşen tane: yuvarlak kubbe, sol üstten ışık, koyu kenar ve parlak benek.
@@ -218,6 +284,16 @@ Shader "KatKat/Water"
                     return fixed4(col * a, a);
                 }
                 if (mode < 3.5) return 0;
+                if (_GrainOn > 0.5)
+                {
+                    // Çakıl taneleri (hücre başına ~2,6); taneler arası koyu gölge, alan doluysa opak.
+                    float hereG = tex2D(_Field, i.uv.xy).r;
+                    float4 gr = GrainLayer(i.wp * 2.6, i.uv.xy, 2.6, 1.5, 1.0);
+                    float base = smoothstep(0.35, 0.55, hereG);
+                    float at = max(gr.a, base * 0.94);
+                    float3 gcol = gr.rgb + float3(0.13, 0.11, 0.10) * (at - gr.a);
+                    return fixed4(gcol * vis, at * vis);
+                }
                 float2 q = i.wp * N;
                 float2 c1; float id, gap;
                 Voro(q, c1, id, gap);
@@ -289,6 +365,14 @@ Shader "KatKat/Water"
                 float dry1 = (1.0 - smoothstep(0.3, 0.5, up1.r)) * step(0.5, up1.g);
                 heat = saturate(heat + dry1 * 0.35 * (1.0 - cool));
                 float3 col = LavaCol(heat);
+                if (_GrainOn > 0.5)
+                {
+                    // Lav damlaları yavaşça akan akkor zeminin üstünde (hücre başına ~1,8), damarları nabız gibi parlar.
+                    float2 drift = float2(sin(t * 0.35) * 0.15, -t * 0.12);
+                    float4 gr = GrainLayer(i.wp * 1.8 + drift, uv, 1.8, 1.6, 0.0);
+                    gr.rgb *= 0.9 + 0.2 * sin(t * 2.0 + i.wp.x * 1.3);
+                    col = gr.rgb * 0.9 + col * (1.0 - gr.a * 0.9);
+                }
                 float a = m;
                 // Kara taş: koyu bazalt yüzeyi, sönük kızıl çatlaklar.
                 float bn = VNoise(i.wp * 6.0) * 0.6 + VNoise(i.wp * 15.0 + 2.0) * 0.4;
@@ -582,6 +666,15 @@ Shader "KatKat/Water"
                     // Referans: yüzeyde açık turkuaz, derinde koyu deniz mavisi; berrak (zemin çizgileri seçilir).
                     float3 col = lerp(float3(0.30, 0.90, 0.95), float3(0.05, 0.50, 0.76), sqrt(k));
                     float a = lerp(0.62, 0.84, k);
+                    if (_WaterTexOn > 0.5)
+                    {
+                        // 2026-12-06 kullanıcının su yüzeyi görseli: iki katman yavaşça kayar (dalgalanan ışık desenleri), derinlik koyulaşması korunur.
+                        float3 w1 = tex2D(_WaterTex, i.wp * 0.42 + float2(t * 0.025, t * 0.018)).rgb;
+                        float3 w2 = tex2D(_WaterTex, i.wp * 0.31 + float2(-t * 0.018, t * 0.03) + 0.37).rgb;
+                        float3 wt = (w1 + w2) * 0.5;
+                        col = lerp(col, wt * lerp(1.0, 0.62, sqrt(k)), 0.7);
+                        a = lerp(a, 0.86, 0.5);
+                    }
                     // Işık hüzmeleri: yüzeyden aşağı, hafif eğik, yavaşça salınan; derine indikçe söner.
                     float rx = i.wp.x * 1.15 + depth * 0.22;
                     float ray = pow(saturate(0.5 + 0.5 * sin(rx * 2.3 + sin(rx * 0.61 + t * 0.25) * 2.2)), 5.0);

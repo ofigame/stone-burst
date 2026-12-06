@@ -269,6 +269,7 @@ namespace KatKat.Game
         {
             if (!Drop3DActive || _session == null || _dropLost) return;
             var s = _session.State;
+            if (s.Status == GameStatus.Won) { DropWaterSettleTick(Mathf.Min(dt, 0.05f)); return; } // kutlamada kalan akış dibe çöker
             if (s.Status != GameStatus.Idle) return;
             if (_hud.PanelOpen || _menu.IsOpen || _hud.RuleCardOpen || _celebrating) return;
             // Yılan aşaması: taşlar donuk; yalnız yılan ilerler.
@@ -290,6 +291,7 @@ namespace KatKat.Game
             if (_cratePicking) return true; // kasa dizilimi seçilene dek bloklar inmez
             DropSnowTick(dt);
             DropWaterTick(dt);
+            DropWaterFlushTick(dt);
             DropBuildTick(dt);
             if (_loose.Count == 0 && canLand)
             {
@@ -551,6 +553,7 @@ namespace KatKat.Game
                 return false;
             }
             if (_snakeOn || _snakeWon) return DropSnakeInput();
+            if (_waterFlushT >= 0f) { _dropHeld = false; return true; } // %80 sonrası boşaltma: hamle yok
             if (_dropQueued && CurrentPhase == Phase.Idle)
             {
                 _dropQueued = false;
@@ -808,7 +811,7 @@ namespace KatKat.Game
             {
                 new HudView.PanelButton(Loc.T("btn.retry"), UiIcon.Restart, true, Restart),
             };
-            _hud.ShowPanel(Loc.T("lose.drop.title"), Loc.T(_water != null ? (_water.Kind == DropFlowKind.Sand ? "lose.drop.sand" : _water.Kind == DropFlowKind.Gravel ? "lose.drop.gravel" : _water.Kind == DropFlowKind.Lava ? "lose.drop.lava" : _water.Kind == DropFlowKind.Snow ? "lose.drop.snow" : "lose.drop.water") : DropIceLeft > 0 && DropGoalsDone ? "lose.drop.ice" : "lose.drop.body"), buttons.ToArray());
+            _hud.ShowPanel(Loc.T(SnakeBurnedOut ? "lose.drop.snake.title" : "lose.drop.title"), Loc.T(SnakeBurnedOut ? "lose.drop.snake" : _water != null ? (_water.Kind == DropFlowKind.Sand ? "lose.drop.sand" : _water.Kind == DropFlowKind.Gravel ? "lose.drop.gravel" : _water.Kind == DropFlowKind.Lava ? "lose.drop.lava" : _water.Kind == DropFlowKind.Snow ? "lose.drop.snow" : "lose.drop.water") : DropIceLeft > 0 && DropGoalsDone ? "lose.drop.ice" : "lose.drop.body"), buttons.ToArray());
         }
 
         /// <summary>Testler: n iniş aralığı kadar fiziği oyun akışı koşulları olmadan ilerletir (kayıp/kazançta durur).</summary>

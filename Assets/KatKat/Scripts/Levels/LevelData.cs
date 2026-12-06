@@ -46,7 +46,7 @@ namespace KatKat.Levels
         public string DropFlow;
         /// <summary>2026-12-06 yılan bölümü (kullanıcı: "kafeste yılan olacak … kapı tahtadaki görev tamamlanınca açılacak"): 0 yok,
         /// 1 engelsiz, 2 engelli (engeller taş görevi bitince çıkar). <see cref="DropSnakeFood"/> toplanacak mama.</summary>
-        public int DropSnake, DropSnakeFood;
+        public int DropSnake, DropSnakeFood, DropSnakeShield;
         /// <summary>2026-12-05 kar bölümü: donma süresi (sn) ve püskürtme hızı (yüzde hücre/sn); 0 → varsayılan.</summary>
         public int DropSnowFreeze, DropSnowRate;
         public readonly List<string> DropColors = new List<string>();

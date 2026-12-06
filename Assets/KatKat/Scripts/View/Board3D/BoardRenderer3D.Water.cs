@@ -39,6 +39,33 @@ namespace KatKat.Board3D
             _waterLast = -1f;
         }
 
+        // 2026-12-06 kullanıcının ürettiği akış görselleri (Resources/DropHud/Flow): kum, çakıl, lav taneleri ve su yüzeyi.
+        private static Texture2D _sandGrains, _gravelGrains, _lavaBlobs, _waterSurface;
+        private static bool _flowArtLoaded;
+        private DropFlowKind _flowArtKind = (DropFlowKind)(-1);
+
+        private void FlowArt(DropFlowKind kind)
+        {
+            if (_flowArtKind == kind) return;
+            _flowArtKind = kind;
+            if (!_flowArtLoaded)
+            {
+                _flowArtLoaded = true;
+                _sandGrains = Resources.Load<Texture2D>("DropHud/Flow/sand_grains");
+                _gravelGrains = Resources.Load<Texture2D>("DropHud/Flow/gravel_grains");
+                _lavaBlobs = Resources.Load<Texture2D>("DropHud/Flow/lava_blobs");
+                _waterSurface = Resources.Load<Texture2D>("DropHud/Flow/water_surface");
+                if (_waterSurface != null) _waterSurface.wrapMode = TextureWrapMode.Repeat;
+            }
+            var m = _waterMr.sharedMaterial;
+            var g = kind == DropFlowKind.Sand ? _sandGrains : kind == DropFlowKind.Gravel ? _gravelGrains : kind == DropFlowKind.Lava ? _lavaBlobs : null;
+            m.SetTexture("_Grains", g);
+            m.SetFloat("_GrainGrid", kind == DropFlowKind.Sand ? 8f : 3f); // kum: 8x8 ince tane atlası (2026-12-07)
+            m.SetFloat("_GrainOn", g != null ? 1f : 0f);
+            m.SetTexture("_WaterTex", _waterSurface);
+            m.SetFloat("_WaterTexOn", kind == DropFlowKind.Water && _waterSurface != null ? 1f : 0f);
+        }
+
         private void EnsureWater()
         {
             if (_waterMr != null) { if (_waterMr.transform.parent != GridRoot) _waterMr.transform.SetParent(GridRoot, false); return; }
@@ -83,6 +110,7 @@ namespace KatKat.Board3D
             // 2026-12-05 kum: aynı ağ, gölgelendiricide taneli opak kum (dalga, baloncuk, ışık hüzmesi yok).
             bool sand = w.Kind != DropFlowKind.Water; // dalış köpüğü yalnız suda
             _waterMr.sharedMaterial.SetFloat("_Kind", w.Kind == DropFlowKind.Sand ? 1f : w.Kind == DropFlowKind.Gravel ? 2f : w.Kind == DropFlowKind.Lava ? 3f : w.Kind == DropFlowKind.Snow ? 4f : 0f);
+            FlowArt(w.Kind);
             _wv.Clear(); _wuv.Clear(); _wc.Clear(); _wt.Clear();
 
             // Gövde: ince ağ suyu dokuya yazılır, tahta boyunca tek yüzey çizilir; gölgelendirici dokuyu yumuşak süzer (hücre sınırı

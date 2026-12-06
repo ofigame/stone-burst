@@ -15,9 +15,9 @@ namespace KatKat.UI
     public sealed partial class HudView
     {
         /// <summary>Kafesin hücre biriminde genişliği ve yüksekliği.</summary>
-        public const float CageW = 1.5f, CageH = 1.45f;
+        public const float CageW = 2.1f, CageH = 2.1f; // 2026-12-07 (kullanıcı: "kafesi daha geniş ve aşağıya doğru daha uzun yap")
         /// <summary>Kafes açıkken alttaki iki yuvanın yatay konumu (kafese yer açılır).</summary>
-        private static readonly float[] DropSlotXsSnake = { -175f, 175f };
+        private static readonly float[] DropSlotXsSnake = { -215f, 215f }; // geniş kafesin iki yanında
 
         private bool _snakeCage;
         private RectTransform _snakeRoot, _cage, _cageDoor, _cageBars, _snakeBody, _snakeFoodRoot;
@@ -27,6 +27,12 @@ namespace KatKat.UI
         private readonly List<Image> _foodImgs = new List<Image>();
         private Image _snakeHead, _eyeL, _eyeR, _pupilL, _pupilR, _tongue;
         private GoalChip _snakeChip;
+        private Image _snakeHeart, _snakeHeartGone;
+        private readonly List<Image> _shieldImgs = new List<Image>();
+        private readonly List<Image> _shieldHalos = new List<Image>();
+        private readonly List<Vector2Int> _snakeShieldCells = new List<Vector2Int>();
+        private float _snakeBurn01 = -1f, _snakeShieldLeft;
+        private bool _snakeGrace;
 
         // Son durum (her kare yeniden yerleşir).
         private readonly List<Vector2> _snakeCur = new List<Vector2>();
@@ -47,8 +53,13 @@ namespace KatKat.UI
             _snakeCage = on;
             if (_snakeChip != null) { UiFactory.Kill(_snakeChip.Root.gameObject); _snakeChip = null; }
             foreach (var c in _chips) if (c != null && c.Root != null) c.Root.gameObject.SetActive(true);
+            Snake3DKill();
             if (_snakeRoot != null) { Destroy(_snakeRoot.gameObject); _snakeRoot = null; }
-            _snakeSegs.Clear(); _snakeShadows.Clear(); _foodImgs.Clear();
+            _snakeSegs.Clear(); _snakeShadows.Clear(); _foodImgs.Clear(); _shieldImgs.Clear(); _shieldHalos.Clear();
+            _snakeHead = null;
+            if (_snakeHeart != null) UiFactory.Kill(_snakeHeart.transform.parent.gameObject); // eski bölümün kalbi üstte sönük kalmasın
+            _snakeHeart = _snakeHeartGone = null;
+            _snakeShieldCells.Clear(); _snakeBurn01 = -1f; _snakeShieldLeft = 0f; _snakeGrace = false;
             _snakeCur.Clear(); _snakeFoodCells.Clear();
             _snakeDoor = 0f;
             if (KatKat.Board3D.Board3DBridge.IsOn && KatKat.Board3D.Board3DBridge.Instance.Renderer != null)
@@ -157,6 +168,25 @@ namespace KatKat.UI
             _snakeChip.Root.anchorMin = _snakeChip.Root.anchorMax = new Vector2(0.5f, 0.5f);
             _snakeChip.Root.pivot = new Vector2(0.5f, 0.5f);
             _snakeChip.Root.anchoredPosition = Vector2.zero;
+            // Yedek hak: görev kutusunun sağında kalp (yanınca söner).
+            if (_snakeHeart != null) UiFactory.Kill(_snakeHeart.transform.parent.gameObject);
+            var hr = UiFactory.Rect("SnakeLives", _dropGoals);
+            hr.anchorMin = hr.anchorMax = new Vector2(0.5f, 0.5f);
+            hr.sizeDelta = new Vector2(64f, 64f);
+            hr.anchoredPosition = new Vector2(DropGoalSize * 0.5f + 58f, 0f);
+            _snakeHeartGone = UiFactory.Image("HeartGone", hr, MenuView.HeartSprite(), new Color(0.25f, 0.18f, 0.32f, 0.9f));
+            _snakeHeartGone.raycastTarget = false;
+            Stretch(_snakeHeartGone.rectTransform);
+            _snakeHeart = UiFactory.Image("Heart", hr, MenuView.HeartSprite(), Color.white);
+            _snakeHeart.raycastTarget = false;
+            Stretch(_snakeHeart.rectTransform);
+        }
+
+        /// <summary>Yılanın yedek hakkı (0: yok, kalp sönük).</summary>
+        public void DropSnakeLives(int spare)
+        {
+            if (_snakeHeart == null) return;
+            _snakeHeart.gameObject.SetActive(spare > 0);
         }
 
         /// <summary>Yılan mama yedi: görev kutusu sayar.</summary>
@@ -169,8 +199,14 @@ namespace KatKat.UI
         /// Yılan durumu: gövde hücreleri (baş önce; satır dizini aşağı artar, tahtanın altı kafes), önceki adımın hücreleri ve aradaki
         /// ilerleme (0–1), baş yönü, mamalar ve kapının açıklığı (0–1).
         /// </summary>
-        public void DropSnakeSet(IList<Vector2Int> body, IList<Vector2Int> prev, float u, Vector2Int dir, IList<Vector2Int> food, float door)
+        public void DropSnakeSet(IList<Vector2Int> body, IList<Vector2Int> prev, float u, Vector2Int dir, IList<Vector2Int> food, float door,
+            float burn01 = -1f, float shieldLeft = 0f, IList<Vector2Int> shieldFood = null, bool grace = false)
         {
+            _snakeBurn01 = burn01;
+            _snakeShieldLeft = shieldLeft;
+            _snakeGrace = grace;
+            _snakeShieldCells.Clear();
+            if (shieldFood != null) _snakeShieldCells.AddRange(shieldFood);
             _snakeCur.Clear();
             for (int i = 0; i < body.Count; i++)
             {
@@ -236,7 +272,37 @@ namespace KatKat.UI
                 Put(rt, Cell(_snakeFoodCells[i]));
             }
 
-            LayoutSnakeBody(Cell, cs, h, t);
+            // Dokunulmazlık yemi: mavi parlayan yıldız, arkasında nabız gibi büyüyen hale.
+            while (_shieldImgs.Count < _snakeShieldCells.Count)
+            {
+                var halo = UiFactory.Image("ShieldHalo", _snakeFoodRoot, UiArt.Circle, new Color(0.45f, 0.85f, 1f, 0.35f));
+                halo.raycastTarget = false;
+                _shieldHalos.Add(halo);
+                var f = UiFactory.Image("ShieldFood", _snakeFoodRoot, FoodSprite(), new Color(0.55f, 0.9f, 1f, 1f));
+                f.raycastTarget = false;
+                f.preserveAspect = true;
+                _shieldImgs.Add(f);
+            }
+            for (int i = 0; i < _shieldImgs.Count; i++)
+            {
+                bool on = i < _snakeShieldCells.Count;
+                _shieldImgs[i].gameObject.SetActive(on);
+                _shieldHalos[i].gameObject.SetActive(on);
+                if (!on) continue;
+                var p = Cell(_snakeShieldCells[i]);
+                float k = 1f + 0.12f * Mathf.Sin(t * 6f);
+                var rt = _shieldImgs[i].rectTransform;
+                rt.sizeDelta = Vector2.one * cs * 0.72f * k;
+                rt.localRotation = Quaternion.Euler(0f, 0f, t * 90f);
+                Put(rt, p);
+                float hu = Mathf.Repeat(t * 1.2f, 1f);
+                var hrt = _shieldHalos[i].rectTransform;
+                hrt.sizeDelta = Vector2.one * cs * Mathf.Lerp(0.6f, 1.15f, hu);
+                _shieldHalos[i].color = new Color(0.45f, 0.85f, 1f, 0.45f * (1f - hu));
+                Put(hrt, p);
+            }
+
+            LayoutSnakeBody(Cell, cs, w, h, t);
         }
 
         private static void SetAlpha(RectTransform rt, float a)
@@ -247,14 +313,51 @@ namespace KatKat.UI
             }
         }
 
+        /// <summary>Yanma (kor → kömür) ve dokunulmazlık (altın parıltı; bitmeye yakın yanıp söner) rengi.</summary>
+        private Color SnakeTint(Color c, float t, int ring)
+        {
+            if (_snakeBurn01 >= 0f)
+            {
+                float b = _snakeBurn01;
+                var ember = new Color(1f, 0.42f + 0.2f * Mathf.Sin(t * 30f + ring), 0.08f, 1f);
+                var coal = new Color(0.16f, 0.1f, 0.08f, 1f);
+                c = Color.Lerp(c, ember, Mathf.SmoothStep(0f, 1f, b / 0.3f));
+                return Color.Lerp(c, coal, Mathf.SmoothStep(0f, 1f, (b - 0.3f) / 0.35f));
+            }
+            if (_snakeShieldLeft > 0f)
+            {
+                bool blink = _snakeShieldLeft < 1.5f && Mathf.Sin(t * 22f) < 0f;
+                if (blink) return c;
+                var gold = new Color(1f, 0.86f, 0.32f, 1f);
+                return Color.Lerp(c, gold, 0.55f + 0.25f * Mathf.Sin(t * 10f - ring * 0.6f));
+            }
+            return c;
+        }
+
         private static Sprite FoodSprite() =>
             KatKat.View.SpecialArt.V6("tripo/bottom-star") ?? KatKat.View.ProceduralArt.StarSprite;
+
+        // 2026-12-07 kullanıcının yılan görseli (docs/varliklar/gorseller/akis/yılan.png, 2x2): baş, iki gövde pulu, kuyruk.
+        private static Sprite _sHead, _sBody, _sBody2, _sTail;
+        private static bool _sLoaded;
+        private static bool SnakeArt()
+        {
+            if (!_sLoaded)
+            {
+                _sLoaded = true;
+                _sHead = Resources.Load<Sprite>("DropHud/Snake/head");
+                _sBody = Resources.Load<Sprite>("DropHud/Snake/body");
+                _sBody2 = Resources.Load<Sprite>("DropHud/Snake/body2");
+                _sTail = Resources.Load<Sprite>("DropHud/Snake/tail");
+            }
+            return _sHead != null && _sBody != null && _sBody2 != null && _sTail != null;
+        }
 
         /// <summary>
         /// Yılan: her gövde hücresi ve iki hücre arası ara halka (kesintisiz gövde), kuyruğa doğru incelir; baş iri, gözler yöne bakar,
         /// dil arada bir titrer. Kafesin altından taşan (yuvadaki) halkalar gizli.
         /// </summary>
-        private void LayoutSnakeBody(System.Func<Vector2, Vector2> cell, float cs, int h, float t)
+        private void LayoutSnakeBody(System.Func<Vector2, Vector2> cell, float cs, int w, int h, float t)
         {
             var root = (RectTransform)transform;
             void Put(RectTransform rt, Vector2 p) => rt.position = root.TransformPoint(p);
@@ -288,13 +391,37 @@ namespace KatKat.UI
                 return new Vector2(c.x + 0.26f * Mathf.Sin(d * 2.6f), top + d * 0.36f);
             }
             float hideBelow = top + CageH - 0.3f;
+            bool art = SnakeArt();
+            // Yanma: kızarır, kömürleşir, büzülüp söner.
+            float burn = _snakeBurn01;
+            float shrink = burn >= 0f ? 1f - 0.35f * burn : 1f;
+            var bodyGroup = _snakeBody.GetComponent<CanvasGroup>(); // Unity nesnesinde ?? sahte null'ı yakalamaz
+            if (bodyGroup == null) bodyGroup = _snakeBody.gameObject.AddComponent<CanvasGroup>();
+            bodyGroup.alpha = burn >= 0f ? 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 1f, burn)) : 1f;
+            // 3D tek parça yılan (model varsa): halkalar baştan kuyruğa, kafeste kıvrılmış konumlarıyla.
+            {
+                _s3Rings.Clear();
+                for (int r = 0; r < rings; r++)
+                    _s3Rings.Add(Disp((r & 1) == 0 ? _snakeCur[r / 2] : Vector2.Lerp(_snakeCur[r / 2], _snakeCur[r / 2 + 1], 0.5f)));
+                var shake = Vector2.zero;
+                if (_snakeGrace) shake += new Vector2(Mathf.Sin(t * 70f), Mathf.Cos(t * 53f)) * cs * 0.04f;
+                if (burn >= 0f) shake += new Vector2(Mathf.Sin(t * 47f), Mathf.Cos(t * 61f)) * cs * 0.03f * (1f - burn);
+                if (Snake3DLayout(cell, cs, w, h, _s3Rings, hideBelow, shrink, t, shake))
+                {
+                    foreach (var sg in _snakeSegs) sg.gameObject.SetActive(false);
+                    foreach (var sd in _snakeShadows) sd.gameObject.SetActive(false);
+                    if (_snakeHead != null) _snakeHead.gameObject.SetActive(false);
+                    return;
+                }
+            }
+            bodyGroup.blocksRaycasts = false;
             // Çizim sırası kuyruktan başa (baş en üstte).
             int sib = 0;
             for (int r = rings - 1; r >= 0; r--)
             {
                 Vector2 c = Disp((r & 1) == 0 ? _snakeCur[r / 2] : Vector2.Lerp(_snakeCur[r / 2], _snakeCur[r / 2 + 1], 0.5f));
                 float along = rings > 1 ? r / (float)(rings - 1) : 0f;   // 0 baş … 1 kuyruk
-                float size = cs * Mathf.Lerp(0.6f, 0.36f, along * along) * (c.y > top ? 0.85f : 1f);
+                float size = cs * Mathf.Lerp(0.6f, 0.36f, along * along) * (c.y > top ? 0.85f : 1f) * shrink;
                 bool show = c.y < hideBelow;
                 var seg = _snakeSegs[r];
                 var sh = _snakeShadows[r];
@@ -306,9 +433,25 @@ namespace KatKat.UI
                 Put(sh.rectTransform, p + new Vector2(0.05f, -0.07f) * cs);
                 sh.transform.SetSiblingIndex(sib++);
                 if (r == 0) continue;
+                if (art)
+                {
+                    // Görselli gövde: pul başa doğru bakar (görselde yukarı); son halka kuyruk.
+                    var prev = cell(Disp((r & 1) == 0 ? Vector2.Lerp(_snakeCur[r / 2 - 1], _snakeCur[r / 2], 0.5f) : _snakeCur[r / 2]));
+                    var dir = prev - p;
+                    float ang = dir.sqrMagnitude > 1e-6f ? Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f : 0f;
+                    bool tail = r == rings - 1;
+                    seg.sprite = tail ? _sTail : (r & 1) == 0 ? _sBody : _sBody2;
+                    seg.rectTransform.sizeDelta = Vector2.one * size * (tail ? 1.5f : 1.22f);
+                    seg.rectTransform.localRotation = Quaternion.Euler(0f, 0f, ang);
+                    seg.color = SnakeTint(Color.white, t, r);
+                    sh.gameObject.SetActive(false);
+                }
+                else
+                {
                 seg.rectTransform.sizeDelta = Vector2.one * size;
                 // Pullu desen: halkalar sırayla açık/koyu yeşil, karın tarafı açık.
-                seg.color = (r % 4 == 1) ? SnakeBelly : (r % 2 == 0 ? SnakeGreen : Color.Lerp(SnakeGreen, SnakeGreenDark, 0.35f));
+                seg.color = SnakeTint((r % 4 == 1) ? SnakeBelly : (r % 2 == 0 ? SnakeGreen : Color.Lerp(SnakeGreen, SnakeGreenDark, 0.35f)), t, r);
+                }
                 Put(seg.rectTransform, p);
                 seg.transform.SetSiblingIndex(sib++);
             }
@@ -319,7 +462,12 @@ namespace KatKat.UI
             _snakeHead.gameObject.SetActive(headShow);
             if (!headShow) return;
             var hp = cell(hc);
-            float hs = cs * (hc.y > top ? 0.62f : 0.72f);
+            float hs = cs * (hc.y > top ? 0.62f : 0.72f) * shrink;
+            _snakeHead.color = SnakeTint(art ? Color.white : SnakeGreenDark, t, 0);
+            if (art) { _snakeHead.sprite = _sHead; hs *= 1.45f; }
+            // Çarpmak üzere (bekleme payı): baş titrer.
+            if (_snakeGrace) hp += new Vector2(Mathf.Sin(t * 70f), Mathf.Cos(t * 53f)) * cs * 0.04f;
+            if (burn >= 0f) hp += new Vector2(Mathf.Sin(t * 47f), Mathf.Cos(t * 61f)) * cs * 0.03f * (1f - burn);
             var hr = _snakeHead.rectTransform;
             hr.sizeDelta = Vector2.one * hs;
             Put(hr, hp);
@@ -342,6 +490,9 @@ namespace KatKat.UI
             }
             Eye(_eyeL, _pupilL, 1f);
             Eye(_eyeR, _pupilR, -1f);
+            _eyeL.gameObject.SetActive(!art);
+            _eyeR.gameObject.SetActive(!art);
+            if (art) { _tongue.gameObject.SetActive(false); return; } // görselin kendi yüzü var
             // Dil: arada bir dışarı uzanır.
             float flick = Mathf.Clamp01(Mathf.Sin(t * 9f) * 2f - 1.2f) * (Mathf.Repeat(t, 2.2f) < 0.9f ? 1f : 0f);
             var tr = _tongue.rectTransform;

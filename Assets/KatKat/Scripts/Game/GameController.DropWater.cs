@@ -20,6 +20,10 @@ namespace KatKat.Game
         public const float TankScale = 1f;
         private DropWater _water;
         private float _waterSettle;
+        /// <summary>%80 sonrası boşaltma süresi (sn; &lt; 0 yok).</summary>
+        private float _waterFlushT = -1f;
+        /// <summary>Boşaltmada tahliye ve düşüş hızı çarpanı; en uzun süre (sn) — sonra kalan artık süpürülür.</summary>
+        public const float WaterFlushSpeed = 4f;
 
         /// <summary>Su bölümü mü (test: 2, 6, 9).</summary>
         public bool DropWaterOn => _water != null;
@@ -29,6 +33,7 @@ namespace KatKat.Game
         {
             _water = null;
             _waterSettle = 0f;
+            _waterFlushT = -1f;
             var r = Board3DBridge.IsOn ? Board3DBridge.Instance.Renderer : null;
             r?.ClearWater();
             int goal = Drop3DActive && _level != null ? _level.DropWater : 0;
@@ -363,6 +368,39 @@ namespace KatKat.Game
             return res;
         }
 
+        /// <summary>%80'e ulaşıldı: vana kapanır, bölüm hemen kazanılır (kutlama taşları kırar). 2026-12-07 (kullanıcı: "%80 boşaldığında
+        /// var olan taşlar gidecek ve kalan %20 tüm su kum çakıl lav, taşlardan boşalan alanda dibe çökecekler"): akış kutlama boyunca
+        /// sürer (DropWaterSettleTick), kalan malzeme taşlardan boşalan hücrelere çöker ve alt sıradan hızla boşalır.</summary>
+        private void DropWaterFlushStart()
+        {
+            _waterFlushT = 0f;
+            _water.Tank = 0f; // vana kapanır
+            _water.DrainRate *= WaterFlushSpeed;
+            _water.FallSpeed *= 1.5f;
+            _water.SlideRate *= 2f;
+            _water.CoolTime = 0f; // boşalırken lav soğuyup taşa dönmez
+            _dropHeld = false;
+            CancelBoosterMode();
+            if (_session != null && _session.State.Status == GameStatus.Idle) DropWin();
+        }
+
+        /// <summary>Görev, patlamalar sürerken de tamamlanabilir: hamle sonunu beklemeden tahliye başlar.</summary>
+        private void DropWaterFlushTick(float dt)
+        {
+            if (_water == null || _session == null || _waterFlushT >= 0f) return;
+            var st = _session.State;
+            if (_water.Kind == DropFlowKind.Snow || !_water.Done || _dropLost || !st.DropFilled || st.Status != GameStatus.Idle || CurrentPhase == Phase.Ended) return;
+            DropWaterFlushStart();
+        }
+
+        /// <summary>Kazançtan sonra (kutlama sürerken) akış adımı: malzeme taşlardan boşalan hücrelere çöker, alttan boşalır.</summary>
+        private void DropWaterSettleTick(float dt)
+        {
+            if (_water == null || _waterFlushT < 0f || _water.OnBoard < 1e-3f) return;
+            _waterFlushT += dt;
+            DropWaterTick(dt);
+        }
+
         /// <summary>Su adımı (patlatma aşamasında; ilk taş patlayınca akış başlar).</summary>
         private void DropWaterTick(float dt)
         {
@@ -391,8 +429,9 @@ namespace KatKat.Game
             DropRefillSplash(b);
             int drainedBefore = DropWaterLeft;
             var cellW = _water.Cell;
-            _water.Step(dt, (x, y) => b[x, y].Active && b[x, y].Layers.Count == 0 && !DropBlocks.Solid(b[x, y]) && !blocked[y * w + x]
-                && (!reserved[y * w + x] || cellW[y * w + x] > 0.02f));
+                        bool flush = _waterFlushT >= 0f; // kazanç sonrası: düşen taş beklenmez, yalnız taş/kasa dolu hücre kapalı
+            _water.Step(dt, (x, y) => b[x, y].Active && b[x, y].Layers.Count == 0 && !DropBlocks.Solid(b[x, y])
+                && (flush || !blocked[y * w + x] && (!reserved[y * w + x] || cellW[y * w + x] > 0.02f)));
             // Lav soğudu: hücre kara taş olur (etkin değil: lav, taş ve blok giremez; zemin yerinde kalır, kara taşı lav çizer).
             bool froze = false;
             foreach (int i in _water.NewRocks)
@@ -533,7 +572,10 @@ namespace KatKat.Game
                 DropLose();
                 return false;
             }
-            if (_water.Done) { DropWin(); return false; }
+            // 2026-12-06 (kullanıcı: "boşalma yüzdesine ulaşıldığında önce kalan tümü tahtadan boşalsın sonra bölüm kazanılsın"):
+            // görev tamam → vana kapanır, bölüm kazanılır; kalan malzeme kutlamada dibe çöker (DropWaterSettleTick).
+            if (_waterFlushT >= 0f) return true;
+            if (_water.Done) { DropWaterFlushStart(); return true; }
             if (!over) { _waterSettle = 0f; return true; }
             _waterSettle += dt;
             if (_water.Draining || (_water.Moving && _waterSettle < 8f)) return true;

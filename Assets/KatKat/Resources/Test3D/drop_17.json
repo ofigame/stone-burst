@@ -12,7 +12,7 @@
   "rollEnabled": false,
   "startingRoll": false,
   "dropSnake": 2,
-  "snakeFood": 10,
+  "snakeFood": 10, "snakeShield": 1,
   "goals": [
     {
       "type": "collectColor",
