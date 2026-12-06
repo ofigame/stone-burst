@@ -24,11 +24,6 @@ namespace KatKat.Core
         /// <summary>2026-12-06 blok indirme kaydırma: tek prizmanın patlattığı en çok taş (en yakından).</summary>
         public const int DropPrismMax = 8;
 
-        /// <summary>
-        /// 2026-12-06 blok indirme: prizmanın yer değiştirdiği taşın hücresi (oyun sürüklemede kısa süre atar); prizma bu taşı patlatmaz
-        /// (kullanıcı: "Prizmayı sürüklediğimde sürüklediğim taş ile yer değiştirsin"). -1: yok.
-        /// </summary>
-        public static int DropSpareCell = -1;
         /// <summary>2026-11-26 (kullanıcı: "Roket ve altın rulolar tıkladığımız taşın olduğu yere konacak ve 4 dibinde olan taşlardan birine sürüklediğimiz zaman o renkteki taşları patlatacak altın rulo. roket ise zaten o taştan yatayda veya dikeyde patlayacak. çift rokette getirelim. Çift roket 2 satır veya sütunu yok edecek. roketler veya altın rulolar. Tuzaklı bombaları imha edecekler"): 7'lik grup çift roket.</summary>
         public const int DoubleRocketGroupSize = 7;
         /// <summary>2026-11-21 (kullanıcı: "bir alanda belli sürede patlatma yapılmaz ise orası çakıl olur"; hamle sayısı, çakıla
@@ -911,7 +906,6 @@ namespace KatKat.Core
                     else if (aRain)
                     {
                         ColorCells(p.Color, area);
-                        if (_state.DropLineMatch && DropSpareCell >= 0) area.Remove(DropSpareCell);
                         // 2026-12-06 blok indirme kaydırma (kullanıcı: "Bir prizma patlaması ile neredeyse oyun bitecek seviyeye gelmesin"):
                         // prizma o renkten yalnız kendisine en yakın DropPrismMax taşı patlatır.
                         if (_state.DropLineMatch && !p.AllColor && area.Count > DropPrismMax)

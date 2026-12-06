@@ -120,11 +120,15 @@ namespace KatKat.Tests
             var br = KatKat.Board3D.Board3DBridge.Instance;
             yield return null;
             br.SettleForTest();
+            Assert.AreEqual(0f, _gc.Hud.DropProgressShown, 1e-4f, "dizme aşamasında yüzde 0");
+            // 2026-12-06: 3 renkli ilk bölümde dolum sonrası kendiliğinden patlama başlayabilir; karşılaştırma patlama ve düşüşler bitince.
+            float tw = Time.realtimeSinceStartup;
+            while ((_gc.CurrentPhase.ToString() != "Idle" || _gc.DropLooseCount > 0) && Time.realtimeSinceStartup - tw < 15f) yield return null;
+            br.SettleForTest();
             var b3 = _gc.Session.State.Board;
             for (int y = 0; y < b3.Height; y++)
                 for (int x = 0; x < b3.Width; x++)
                     Assert.AreEqual(b3[x, y].Layers.Count, br.Renderer.Height(y, x), $"3D yükseklik ({x},{y})");
-            Assert.AreEqual(0f, _gc.Hud.DropProgressShown, 1e-4f, "dizme aşamasında yüzde 0");
             GameController.DropSeedOverride = null;
             _gc.StartLevel(0);
             yield return null;
@@ -270,7 +274,7 @@ namespace KatKat.Tests
             GameController.DropCrateLayoutOverride = null;
         }
 
-        /// <summary>2026-12-06: kasalı bölümde (13. bölümden önce) kar yağmaz, hamle sınırsız kalır; kolay bölümde sürpriz taş ve tek görev.</summary>
+        /// <summary>2026-12-06: kasalı bölümde (13. bölümden önce) kar yağmaz, hamle sınırsız kalır; kolay bölümde tek görev; ilk bölümlerde blokta sürpriz taş.</summary>
         [UnityTest]
         public IEnumerator Drop_CratesStopSnowBeforeAdvanced()
         {
@@ -288,7 +292,8 @@ namespace KatKat.Tests
             Assert.IsFalse(_gc.DropWaterOn, "kar akışı yok");
             Assert.Greater(s.MovesLeft, 1000, "hamle yine sınırsız");
             for (int i = 0; i < 400 && !s.DropFilled && s.Status == KatKat.Core.GameStatus.Idle; i++) _gc.DropStepsForTest(4);
-            for (int i = 0; i < s.Board.Count; i++) Assert.IsFalse(s.Board[i].Mystery, "kolayda sürpriz taş yok");
+            // 2026-12-06 (kullanıcı: "ilk bölümler 3 renk taş olsun. Bloklardan biri soru işareti olsun"): 1. bölümde blokta sürpriz taş.
+            Assert.IsTrue(GameController.DropLevelMystery(1), "ilk bölümde sürpriz taş");
             GameController.DropSeedOverride = null;
             GameController.DropCrateLayoutOverride = null;
         }

@@ -118,6 +118,7 @@ namespace KatKat.Game
             if (_dropPalette.Count == 0) { _dropPalette.Add(LayerColor.Coral); _dropPalette.Add(LayerColor.Purple); _dropPalette.Add(LayerColor.Blue); }
             int lv = 1;
             if (_level != null && _level.Id != null && _level.Id.StartsWith("drop_")) int.TryParse(_level.Id.Substring(5), out lv);
+            _dropLv = lv;
             DropLimitColors(lv);
             _dropTier = DropTier(lv);
             _dropSame = Mathf.Lerp(DropSameEasy, DropSameHard, Mathf.Clamp01((lv - 1) / (DropCount - 1f)));
@@ -209,9 +210,11 @@ namespace KatKat.Game
             if (!s.DropFilled || s.DropTotal <= 0 || _loose.Count > 0 || _iceFlying > 0) return true;
             float p = DropClearedNow;
             // 2026-12-05 kaydırma oyunu: hamle kalmadı ya da kaydırmayla grup kurulamıyor (tepside özel taş yoksa).
-            bool over = (s.MovesLeft <= 0 || !(DropSwapMode ? DropHasSwap(s.Board) : GroupFinder.HasValidGroup(s.Board))) && s.Tray.Count == 0;
-            // 2026-12-06: alt taraf (her sütunda en çok iki taş) kilitlendiyse kapsülden yeni blok (bkz. DropRefillTry).
-            if (over && DropRefillTry()) return true;
+            bool stuck = s.MovesLeft <= 0 || !(DropSwapMode ? DropHasSwap(s.Board) : GroupFinder.HasValidGroup(s.Board));
+            bool over = stuck && s.Tray.Count == 0;
+            // 2026-12-06: alt taraf (her sütunda en çok iki taş) kilitlendiyse kapsülden yeni blok (bkz. DropRefillTry). Kullanıcı: "Oyun
+            // tıkandığında blok inmiyor" — yuvada roket varken de kaydırma kalmadıysa blok iner (roket sonra da kullanılabilir).
+            if (stuck && DropRefillTry()) return true;
             // Su bölümü: görev su tahliyesi (taşların hepsi bitse de su akıp bitene kadar beklenir).
             var wj = DropWaterJudge(over, Time.deltaTime);
             if (wj.HasValue) return wj.Value;
@@ -668,6 +671,20 @@ namespace KatKat.Game
         /// <summary>Blokta sürpriz (soru işaretli) taş yalnız zor bölümde.</summary>
         public static bool DropTierMystery(int tier) => tier >= 2;
 
+        /// <summary>İlk bölümler: kolon sayısının ilk üçlüsü (7 kolon, 1–3. bölüm).</summary>
+        public const int DropFirstLevels = 3;
+
+        /// <summary>
+        /// 2026-12-06 (kullanıcı: "ilk bölümler 3 renk taş olsun. Bloklardan biri soru işareti olsun"): 1–3. bölümde 3 renk ve her blokta
+        /// bir sürpriz taş; sonraki bölümlerde <see cref="DropMaxColors"/> renk, sürpriz taş yalnız zor bölümde.
+        /// </summary>
+        public static int DropColorsFor(int lv) => lv <= DropFirstLevels ? 3 : DropMaxColors;
+
+        /// <summary>Blokta sürpriz taş var mı (bkz. <see cref="DropColorsFor"/>).</summary>
+        public static bool DropLevelMystery(int lv) => lv <= DropFirstLevels || DropTierMystery(DropTier(lv));
+
+        private int _dropLv = 1;
+
         private int _dropTier;
         public int DropLevelTier => _dropTier;
 
@@ -677,8 +694,8 @@ namespace KatKat.Game
             var keep = new List<LayerColor>();
             var seen = new HashSet<string>();
             foreach (var g in _session.State.Goals)
-                if (g.Type == GoalType.CollectColor && keep.Count < DropMaxColors && seen.Add(BoardRenderer3D.PrefabName(g.Color))) keep.Add(g.Color);
-            for (int k = 0; k < DropColorCycle.Length && keep.Count < DropMaxColors; k++)
+                if (g.Type == GoalType.CollectColor && keep.Count < DropColorsFor(lv) && seen.Add(BoardRenderer3D.PrefabName(g.Color))) keep.Add(g.Color);
+            for (int k = 0; k < DropColorCycle.Length && keep.Count < DropColorsFor(lv); k++)
             {
                 var c = DropColorCycle[(Mathf.Max(1, lv) - 1 + k) % DropColorCycle.Length];
                 if (seen.Add(BoardRenderer3D.PrefabName(c))) keep.Add(c);

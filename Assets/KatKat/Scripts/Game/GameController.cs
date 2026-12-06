@@ -734,6 +734,7 @@ namespace KatKat.Game
         private void Play(MoveResult r)
         {
             _lastResult = r;
+            var playState = _session.State;
             if (_outcome != null && (r.Command.Type == CommandType.UseSpecial || r.RollConsumed)) _outcome.SpecialsUsed++; // ZPE (2026-11-25)
             _hud.BucketQueue(r); // kova kipi: bu hamlenin kovaya giden taşları ve gönderimleri
             WaterCracks(r); // 2026-11-25 su kipi: bombalı yığın tepsiyi yarar
@@ -814,7 +815,9 @@ namespace KatKat.Game
                         _hud.SettleGoal(g, shown[g], changed);
                     }
                 },
-                () => OnPlayFinished());
+                // 2026-12-06: oynatma sürerken başka bölüme geçilirse (Build eski oynatmayı tamamlar) bitiş eski bölümün durumuna
+                // uygulanmaz; aksi halde yeni (farklı boyutlu) tahta eski görünüme yazılıp dizi taşıyordu.
+                () => { if (_session != null && _session.State == playState) OnPlayFinished(); });
         }
 
         /// <summary>

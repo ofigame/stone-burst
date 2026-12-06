@@ -19,8 +19,11 @@ namespace KatKat.Game
     /// </summary>
     public sealed partial class GameController
     {
-        /// <summary>Bölümde inebilecek blok sayısı: tahta genişliği kadar (7–11).</summary>
-        public static int DropRefillLimit(int width) => Mathf.Max(1, width);
+        /// <summary>Bölümde tıkanma sonucu inebilecek en çok blok (kullanıcı: "tıkanma sonucu max 3 blok insin").</summary>
+        public const int DropRefillMax = 3;
+
+        /// <summary>Bölümde inebilecek blok sayısı (genişlikten bağımsız <see cref="DropRefillMax"/>).</summary>
+        public static int DropRefillLimit(int width) => DropRefillMax;
 
         /// <summary>Kilitlenme sayılması için her sütunda kalabilecek en çok taş.</summary>
         public const int DropRefillRows = 2;

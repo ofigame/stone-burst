@@ -208,7 +208,7 @@ namespace KatKat.Game
                     _sound.Play(Sfx.Peel, 0, 0.5f);
                     continue;
                 }
-                _board.Booster.FlyIcon(sprite, ang, p0, p1, ms, cell * 0.55f, cell * 0.75f, 0.6f, 1.15f, 60f, trail, true,
+                _board.Booster.FlyIcon(sprite, ang, p0, p1, ms, cell * 0.55f, cell * 0.75f, 0.6f, 1.15f, DropFlyTrailRate, trail, true,
                     () => DropCrateHit(target));
                 _sound.Play(Sfx.Peel, 0, 0.5f);
             }

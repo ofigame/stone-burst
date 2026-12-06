@@ -118,7 +118,8 @@ namespace KatKat.Game
                     {
                         // 2026-12-06 (kullanıcı: "Prizmayı sürüklediğimde sürüklediğim taş ile yer değiştirsin. Bunu mutlaka yapsın"): özel
                         // taş ile taş aynı anda yer değiştirir (taş özel taşın eski hücresine kayar); özel taş varınca yeni hücresinden
-                        // ateşlenir. Yer değiştirdiği taş özel taşın etkisinden korunur, yerinde kalır.
+                        // ateşlenir. Kullanıcı: "Prizma kaydırılıp patlatıldığında kaydırma yaptığı taşta patlamalı" — yer değiştirdiği taş da patlar
+                        // (prizma o taşın rengini hedefler, taş ona bitişik olduğu için en yakın taşların içindedir).
                         var a = b[x, y];
                         var t = b[nx, ny];
                         a.Layers.AddRange(t.Layers);
@@ -134,9 +135,7 @@ namespace KatKat.Game
                             _specialMoving = false;
                             if (_session == null || _session.State != st || !b[nx, ny].HasSpecial) return;
                             int mv = st.MovesLeft;
-                            RulesEngine.DropSpareCell = ia;
-                            try { OnSwap(nx, ny, (dir + 2) % 4); }
-                            finally { RulesEngine.DropSpareCell = -1; }
+                            OnSwap(nx, ny, (dir + 2) % 4);
                             if (st.MovesLeft < mv) { DropAfterPop(g); DropChainStart(); }
                         });
                         return;
@@ -204,6 +203,13 @@ namespace KatKat.Game
         /// varsa yatay roket.
         /// </summary>
         public const int DropChainRocketAt = 3;
+        /// <summary>Yuvaya uçan roketin süresi (ms).</summary>
+        public const float DropTrayFlyMs = 360f;
+        /// <summary>
+        /// 2026-12-06 (kullanıcı: "alt yuvaya roket giderken çok yavaş gidiyor ve oyun komple yavaşlıyor"): uçan simge izinin ms başına
+        /// parçacık oranı. Eskiden 80 (karede ~1300 parçacık) verilmişti; tepsi uçuşlarıyla aynı ölçek (0.12–0.16).
+        /// </summary>
+        public const float DropFlyTrailRate = 0.14f;
         private int _dropChain;
         public int DropChainCount => _dropChain;
 
@@ -232,7 +238,7 @@ namespace KatKat.Game
                 var p0 = Board3DBridge.Instance.CellWorld(from.Value.X, from.Value.Y);
                 float cell = _board.WorldCell;
                 var st = s;
-                _board.Booster.FlyIcon(sprite, 0f, p0, to, 520f, cell * 0.7f, cell * 0.9f, 0.6f, 1.2f, 80f, SpecialArt.RowTint, true, () =>
+                _board.Booster.FlyIcon(sprite, 0f, p0, to, DropTrayFlyMs, cell * 0.7f, cell * 0.9f, 0.6f, 1.2f, DropFlyTrailRate, SpecialArt.RowTint, true, () =>
                 {
                     if (_session == null || _session.State != st) return;
                     _hud.SetTray(st.Tray, _traySlot);
@@ -443,8 +449,8 @@ namespace KatKat.Game
             // kalan taşlar birbirinden farklı renk (renk sayısı yetmezse sırayla döner, yan yana aynı renk gelmez).
             if (p != null && DropSwapPlay && p.Count > 0)
             {
-                // 2026-12-06: sürpriz taş yalnız zor bölümde (kolay ve orta bölümde blokta soru işareti yok).
-                p.MysteryMask = DropTierMystery(_dropTier) ? 1 << _dropRng.Next(p.Count) : 0;
+                // 2026-12-06: sürpriz taş ilk üç bölümde ve zor bölümlerde (bkz. DropLevelMystery).
+                p.MysteryMask = DropLevelMystery(_dropLv) ? 1 << _dropRng.Next(p.Count) : 0;
                 if (_dropPalette.Count > 0)
                     for (int k = 0; k < p.Colors.Length; k++)
                     {

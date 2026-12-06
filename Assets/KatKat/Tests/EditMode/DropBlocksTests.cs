@@ -182,6 +182,12 @@ namespace KatKat.Tests
             Assert.IsFalse(KatKat.Game.GameController.DropTierMystery(0));
             Assert.IsFalse(KatKat.Game.GameController.DropTierMystery(1));
             Assert.IsTrue(KatKat.Game.GameController.DropTierMystery(2));
+            // 2026-12-06: ilk üç bölüm 3 renk ve blokta sürpriz taş; sonra 4 renk, sürpriz yalnız zorda.
+            for (int lv = 1; lv <= 15; lv++)
+            {
+                Assert.AreEqual(lv <= 3 ? 3 : 4, KatKat.Game.GameController.DropColorsFor(lv), "renk " + lv);
+                Assert.AreEqual(lv <= 3 || lv % 3 == 0, KatKat.Game.GameController.DropLevelMystery(lv), "sürpriz " + lv);
+            }
         }
 
         /// <summary>2026-12-05 kaydırma: hızlı takas denetimi kopyalı denetimle aynı; sürpriz taş seçilemez ve gruba girmez.</summary>
