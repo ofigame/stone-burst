@@ -39,7 +39,7 @@ namespace KatKat.Game
             _crateNoSnow = false;
             _crateIncoming.Clear();
             if (!DropSwapPlay) return;
-            if (_level != null && _level.DropSnake > 0) { DropStartRows(); return; } // yılan bölümünde kasa dizilimi seçimi yok
+            if (_level != null && (_level.DropSnake > 0 || _level.DropWorker > 0)) { DropStartRows(); return; } // yılan bölümünde kasa dizilimi seçimi yok
             if (_level != null && _level.DropMap != null && _level.DropMap.Length > 0) { DropMapApply(_level.DropMap); return; }
             if (_level != null && _level.DropLevel > 0) { DropStartRows(); return; } // ana bölüm: dizilim dosyada, seçim kartı yok
             if (DropCrateLayoutOverride.HasValue) { DropCrateApply(DropCrateLayoutOverride.Value, lv); return; }

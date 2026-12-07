@@ -364,6 +364,7 @@ namespace KatKat.Game
         {
             float beginAt = Time.realtimeSinceStartup; // 2026-12-02 board_ready yükleme süresi
             _level = level;
+            KatKat.View.UiStoneArt.DropStones = Drop3DActive; // taş simgeleri arayüz kurulmadan önce (görev rozetleri)
             var errors = LevelValidator.ValidateStatic(_level, LevelValidator.ScopeFor(_level));
             if (errors.Count > 0)
             {
@@ -457,7 +458,7 @@ namespace KatKat.Game
             _hud.ExtraTopReserve = 0f;
             _hud.NoGoals = Drop3DActive; // 2026-12-04 blok indirme: hedef kartı yerine roket/prizma bandı
             _hud.DropFlowRow = Drop3DActive && _level != null && _level.DropWater > 0; // 2026-12-07: boru sırası yalnız akıtmalı bölümde
-            KatKat.UI.HudView.DropSnakeReserve = DropSnakeKind > 0; // yılan kafesi için alt pay geniş kalır
+            KatKat.UI.HudView.DropSnakeReserve = DropSnakeKind > 0 || DropWorkerKind > 0; // yılan kafesi için alt pay geniş kalır
             _hud.DropHeader = Drop3DActive; // 2026-12-04 blok indirme üst alanı (tahta alanı buna göre)
             if (Drop3DActive) _hud.ApplyDropTheme();
             RivalReserve(); // 2026-12-03 rakip yarışı şeridi

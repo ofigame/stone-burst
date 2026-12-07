@@ -303,6 +303,7 @@ namespace KatKat.Game
                 if (g.Count < GroupFinder.MinGroup) continue;
                 int my = 0;
                 foreach (int i in g) my = Mathf.Max(my, b.Y(i));
+                if (my < DropTopRow) continue; // kayan tahta: görünmeyen satırlardaki grup kırılmaz
                 if (my > bestY) { best = g; bestY = my; }
             }
             // 2026-12-06 (kullanıcı: "roket kendiliğinden patlasın ama taşlar yeni konumlarını aldıktan sonra"; sonra "Roket oluştuğu
@@ -311,7 +312,7 @@ namespace KatKat.Game
             {
                 int rk = -1;
                 for (int i = 0; i < b.Count; i++)
-                    if (b[i].Active && b[i].Layers.Count == 0 && b[i].Special.IsRocket() && !DropSpecialNeighbor(b, i) && (rk < 0 || b.Y(i) >= b.Y(rk))) rk = i;
+                    if (b[i].Active && b[i].Layers.Count == 0 && b[i].Special.IsRocket() && b.Y(i) >= DropTopRow && !DropSpecialNeighbor(b, i) && (rk < 0 || b.Y(i) >= b.Y(rk))) rk = i;
                 if (rk >= 0 && DropFreePress(b.X(rk), b.Y(rk)))
                 {
                     DropAfterPop(new List<int> { rk });
@@ -522,9 +523,10 @@ namespace KatKat.Game
                 var c = b[i];
                 sig = sig * 31 + (c.Active ? 1 + c.Layers.Count * 7 + (c.Layers.Count > 0 ? (int)c.Layers[c.Layers.Count - 1] * 13 : 0) + c.IceHitsRemaining * 101 + (int)c.Special * 211 : 0);
             }
+            sig = sig * 31 + DropTopRow;
             if (sig == _swSig) return _swHas;
             _swSig = sig;
-            _swHas = DropHasSwapScan(b, _session.State.DropLineMatch);
+            _swHas = DropHasSwapScan(b, _session.State.DropLineMatch, DropTopRow);
             return _swHas;
         }
 
@@ -534,11 +536,17 @@ namespace KatKat.Game
         /// <summary>Patlayacak gruplar: sıra/kare kuralında <see cref="LineMatch"/>, değilse bitişik bileşenler.</summary>
         private List<List<int>> DropGroups(BoardState b) => _session.State.DropLineMatch ? LineMatch.Groups(b) : GroupFinder.AllComponents(b);
 
-        private static bool DropHasSwapScan(BoardState b, bool lines)
+        private static bool DropHasSwapScan(BoardState b, bool lines, int minRow = 0)
         {
-            if (lines ? LineMatch.Any(b) : GroupFinder.HasValidGroup(b)) return true;
-            for (int i = 0; i < b.Count; i++) if (b[i].Active && b[i].HasSpecial) return true;
-            for (int y = 0; y < b.Height; y++)
+            if (minRow <= 0) { if (lines ? LineMatch.Any(b) : GroupFinder.HasValidGroup(b)) return true; }
+            else
+                foreach (var g in lines ? LineMatch.Groups(b) : GroupFinder.AllComponents(b))
+                {
+                    if (g.Count < GroupFinder.MinGroup) continue;
+                    foreach (int i in g) if (b.Y(i) >= minRow) return true;
+                }
+            for (int i = 0; i < b.Count; i++) if (b[i].Active && b[i].HasSpecial && b.Y(i) >= minRow) return true;
+            for (int y = minRow; y < b.Height; y++)
                 for (int x = 0; x < b.Width; x++)
                     for (int d = 0; d < 2; d++)
                     {

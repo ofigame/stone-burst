@@ -55,9 +55,11 @@ namespace KatKat.UI
         private static readonly Color CageGoldDark = new Color32(0x9A, 0x62, 0x1E, 0xFF);
 
         /// <summary>Yılan bölümü kafesini kurar ya da kaldırır (bölüm başında).</summary>
-        public void DropSnakeShow(bool on)
+        public void DropSnakeShow(bool on, bool worker = false)
         {
             _snakeCage = on;
+            WorkerKill();
+            _cageWorker = on && worker;
             if (_snakeChip != null) { UiFactory.Kill(_snakeChip.Root.gameObject); _snakeChip = null; }
             foreach (var c in _chips) if (c != null && c.Root != null) c.Root.gameObject.SetActive(true);
             Snake3DKill();
@@ -220,10 +222,21 @@ namespace KatKat.UI
             _snakeShieldCells.Clear();
             if (shieldFood != null) _snakeShieldCells.AddRange(shieldFood);
             _snakeCur.Clear();
+            // 2026-12-07 yandan geçiş: konumlar kesintisiz (sarılmamış) tutulur; tahta dışına taşan kısım karşı kenarda da çizilir.
+            int W = KatKat.Board3D.Board3DBridge.StateSource?.Invoke()?.Board?.Width ?? 0;
             for (int i = 0; i < body.Count; i++)
             {
                 Vector2 a = i < prev.Count ? (Vector2)prev[i] : body[i];
-                _snakeCur.Add(Vector2.Lerp(a, body[i], u));
+                Vector2 c = body[i];
+                if (W > 0) { if (a.x - c.x > 1.5f) a.x -= W; else if (c.x - a.x > 1.5f) a.x += W; }
+                var p = Vector2.Lerp(a, c, u);
+                if (W > 0 && i > 0)
+                {
+                    var q = _snakeCur[i - 1];
+                    while (p.x - q.x > W * 0.5f) p.x -= W;
+                    while (q.x - p.x > W * 0.5f) p.x += W;
+                }
+                _snakeCur.Add(p);
             }
             _snakeHeadDir = dir;
             _snakeFoodCells.Clear();
@@ -316,7 +329,8 @@ namespace KatKat.UI
                 Put(hrt, p);
             }
 
-            LayoutSnakeBody(Cell, cs, w, h, t);
+            if (_cageWorker) LayoutWorker(Cell, cs, w, h, t);
+            else LayoutSnakeBody(Cell, cs, w, h, t);
         }
 
         private static void SetAlpha(RectTransform rt, float a)

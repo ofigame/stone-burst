@@ -310,12 +310,12 @@ namespace KatKat.Board3D
             }
             _refFrame.sharedMaterial.mainTexture = KatKat.View.DropTheme.Texture("frame");
             _refFrame.transform.SetParent(GridRoot, false);
-            _refFrame.transform.localPosition = new Vector3(0f, 0.002f, 0f);
+            _refFrame.transform.localPosition = new Vector3(0f, 0.002f, WindowZ(FixTop)); // kayan tahta: çerçeve ekranda sabit
             _refFrame.transform.localRotation = Quaternion.identity;
             _refFrame.transform.localScale = Vector3.one;
             _refFrame.gameObject.SetActive(true);
             float k = s.CellSizeX / FramePxPerCell;
-            float hw = 0.5f * (_cols * s.CellSizeX - s.CellGap) + RefGap * s.CellSizeX, hd = 0.5f * (_rows * s.CellSizeZ - s.CellGap) + RefGap * s.CellSizeZ;
+            float hw = 0.5f * (_cols * s.CellSizeX - s.CellGap) + RefGap * s.CellSizeX, hd = 0.5f * (VisRows * s.CellSizeZ - s.CellGap) + RefGap * s.CellSizeZ;
             float l = -hw - FrameInL * k, r = hw + FrameInR * k, t = hd + FrameInT * k, b = -hd - FrameInB * k;
             float[] xs = { l, l + FrameSliceL * k, r - FrameSliceR * k, r };
             float[] us = { 0f, FrameSliceL / FrameTexW, 1f - FrameSliceR / FrameTexW, 1f };

@@ -16,7 +16,6 @@ namespace KatKat.UI
         private const int SnakeLayer = 26;
         private static readonly Vector3 SnakeRigOrigin = new Vector3(0f, -800f, 0f);
         private const float SnakeR = 0.19f;        // gövde yarıçapı (hücre); 2026-12-07 kullanıcı: "yılan daha ince olsun" (0.27→0.19)
-        private const float SnakeHeadR = 0.25f;    // baş ölçüsü için yarıçap (gövde incelince baş küçülmedi)
         private const float SnakeHeadScale = 3.5f; // baş genişliği / gövde yarıçapı
         private const float SnakeHeadTilt = 28f;   // yüz, gittiği yöne bu kadar eğilir
 
@@ -26,6 +25,8 @@ namespace KatKat.UI
         private RawImage _s3View;
         private Mesh _s3Mesh;
         private Transform _s3Head;
+        // Yandan geçişte karşı kenarda çizilen kopya (aynı boru ağı, ikinci baş).
+        private Transform _s3TubeGhost, _s3HeadGhost;
         private Material _s3BodyMat, _s3HeadMat;
         private bool _s3Failed;
         private static GameObject _s3HeadPrefab;
@@ -99,9 +100,32 @@ namespace KatKat.UI
             tr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             tr.receiveShadows = false;
 
-            _s3Head = new GameObject("SnakeHead").transform;
-            _s3Head.SetParent(rig.transform, false);
-            var model = Instantiate(_s3HeadPrefab, _s3Head, false);
+            _s3Head = SnakeHeadObj("SnakeHead", rig.transform);
+            _s3HeadGhost = SnakeHeadObj("SnakeHeadGhost", rig.transform);
+            _s3HeadGhost.gameObject.SetActive(false);
+            var ghost = new GameObject("SnakeTubeGhost");
+            ghost.transform.SetParent(rig.transform, false);
+            ghost.layer = SnakeLayer;
+            ghost.AddComponent<MeshFilter>().sharedMesh = _s3Mesh;
+            var gr = ghost.AddComponent<MeshRenderer>();
+            gr.sharedMaterial = _s3BodyMat;
+            gr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            gr.receiveShadows = false;
+            _s3TubeGhost = ghost.transform;
+            ghost.SetActive(false);
+
+            _s3View = UiFactory.Rect("Snake3D", _snakeBody).gameObject.AddComponent<RawImage>();
+            _s3View.raycastTarget = false;
+            return true;
+        }
+
+        private Light[] _s3Lights;
+
+        private Transform SnakeHeadObj(string name, Transform parent)
+        {
+            var head = new GameObject(name).transform;
+            head.SetParent(parent, false);
+            var model = Instantiate(_s3HeadPrefab, head, false);
             model.transform.localPosition = new Vector3(0f, -0.49f, 0f); // modelin ortası (taban y=0, boy ~0,98) tutamağa
             foreach (var r in model.GetComponentsInChildren<Renderer>())
             {
@@ -110,13 +134,8 @@ namespace KatKat.UI
                 r.receiveShadows = false;
             }
             foreach (var t in model.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = SnakeLayer;
-
-            _s3View = UiFactory.Rect("Snake3D", _snakeBody).gameObject.AddComponent<RawImage>();
-            _s3View.raycastTarget = false;
-            return true;
+            return head;
         }
-
-        private Light[] _s3Lights;
 
         private void Snake3DLightsOn(Camera c) { if (c == _s3Cam && _s3Lights != null) foreach (var l in _s3Lights) if (l != null) l.enabled = true; }
 
@@ -140,7 +159,7 @@ namespace KatKat.UI
             Camera.onPostRender -= Snake3DLightsOff;
             _s3Lights = null;
             if (_s3Rig != null) Destroy(_s3Rig);
-            _s3Rig = null; _s3Cam = null; _s3Head = null;
+            _s3Rig = null; _s3Cam = null; _s3Head = null; _s3TubeGhost = null; _s3HeadGhost = null;
             if (_s3Mesh != null) Destroy(_s3Mesh);
             _s3Mesh = null;
             if (_s3BodyMat != null) Destroy(_s3BodyMat);
@@ -162,8 +181,9 @@ namespace KatKat.UI
             if (!Snake3DReady()) return false;
             var root = (RectTransform)transform;
 
-            // Görüntü alanı: tahta + kafes (tuval biriminde).
-            Vector2 a = cell(new Vector2(-0.8f, -0.8f)), b = cell(new Vector2(w - 0.2f, h + CageH + 0.2f));
+            // Görüntü alanı: tahta + kafes (tuval biriminde). Yanlarda tam tahta kenarı: yandan geçen yılan kenarda kesilir, karşı
+            // kenardaki kopyası görünür.
+            Vector2 a = cell(new Vector2(-0.5f, -0.8f)), b = cell(new Vector2(w - 0.5f, h + CageH + 0.2f));
             Vector2 min = Vector2.Min(a, b), max = Vector2.Max(a, b), size = max - min, mid = (min + max) * 0.5f;
             var vr = _s3View.rectTransform;
             vr.anchorMin = vr.anchorMax = new Vector2(0.5f, 0.5f);
@@ -201,7 +221,12 @@ namespace KatKat.UI
             }
             bool any = _s3Pts.Count > 0;
             _s3Head.gameObject.SetActive(any);
-            if (!any) { _s3Mesh.Clear(); return true; }
+            if (!any) { _s3Mesh.Clear(); _s3TubeGhost.gameObject.SetActive(false); _s3HeadGhost.gameObject.SetActive(false); return true; }
+            // Kenardan taşan kısım varsa karşı kenarda kopya.
+            float minX = float.MaxValue, maxX = float.MinValue;
+            for (int i = 0; i < rings.Count && rings[i].y < hideBelow; i++) { minX = Mathf.Min(minX, rings[i].x); maxX = Mathf.Max(maxX, rings[i].x); }
+            float wrapSign = minX < -0.3f ? 1f : maxX > w - 0.7f ? -1f : 0f;
+            Vector2 wrapOff = wrapSign * (cell(new Vector2(w, 0f)) - cell(Vector2.zero)) / cs;
             if (_s3Pts.Count == 1) _s3Pts.Add(_s3Pts[0] + new Vector2(0f, -0.01f));
             for (int it = 0; it < 2; it++) Chaikin(_s3Pts, _s3Tmp);
             Resample(_s3Pts, _s3Tmp, 0.07f);
@@ -217,7 +242,17 @@ namespace KatKat.UI
             _s3Head.localRotation = Quaternion.LookRotation(face, -new Vector3(fwd.x, fwd.y, 0f));
             var hp = _s3Pts[0] + fwd * R * 0.35f + headShake / cs;
             _s3Head.localPosition = new Vector3(hp.x, hp.y, -R * 0.4f);
-            _s3Head.localScale = Vector3.one * SnakeHeadR * shrink * SnakeHeadScale;
+            _s3Head.localScale = Vector3.one * R * SnakeHeadScale; // 2026-12-07 kullanıcı: "kafasınıda küçült gövdesine uygun yap"
+            bool ghostOn = wrapSign != 0f;
+            _s3TubeGhost.gameObject.SetActive(ghostOn);
+            _s3HeadGhost.gameObject.SetActive(ghostOn);
+            if (ghostOn)
+            {
+                _s3TubeGhost.localPosition = new Vector3(wrapOff.x, wrapOff.y, 0f);
+                _s3HeadGhost.localRotation = _s3Head.localRotation;
+                _s3HeadGhost.localPosition = _s3Head.localPosition + new Vector3(wrapOff.x, wrapOff.y, 0f);
+                _s3HeadGhost.localScale = _s3Head.localScale;
+            }
 
             var tint = SnakeTint(Color.white, t, 0);
             if (_snakeParty01 >= 0f) // kutlamada altın parıltı

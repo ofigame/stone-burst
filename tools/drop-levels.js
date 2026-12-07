@@ -63,6 +63,9 @@ const INTRO = {
     75: { flow: 'snow', intro: 'kar' },
     78: { flow: 'snow', crate: 'wood', intro: 'kar+kasa' },
     80: { flow: 'snow', ice: 1, intro: 'kar+buz' },
+    // 2026-12-08 (kullanıcı: "kafeste bekleyen işçimiz olsun ... kasa itme oyunu oynayacak tahtada"): renk görevi bitince işçi kafesten
+    // çıkar, kasaları hedeflere iter. 90'da tanıtım (1 kasa), sonra tarz bloğu olarak gelir.
+    90: { worker: 1, intro: 'işçi' },
 };
 
 // Açılmış özellikler (bölüm numarasına göre).
@@ -91,9 +94,10 @@ const PLANET_FLOW = ['water', 'water', 'water', ['gravel', 'water'], 'sand', 'sn
 const FLOWS = ['water', 'sand', 'gravel', 'lava', 'snow'];
 const WORLD_FLOW_FROM = 141;   // 1–140: tanıtımlar (kum 25, su 35, çakıl 45, lav 60, kar 75) her malzemeyi öğretir
 const planetFlow = (lv, k = 0) => { const m = PLANET_FLOW[Math.floor((lv - 1) / PLANET_LEVELS) % PLANET_FLOW.length]; return Array.isArray(m) ? m[k % m.length] : m; };
-const cat = f => f.snake ? 'snake' : f.flow ? f.flow : 'renk';
+const cat = f => f.snake ? 'snake' : f.worker ? 'worker' : f.flow ? f.flow : 'renk';
 const SCHED_FROM = 83;
-const STYLE_W = [['renk', 34], ['water', 13], ['sand', 13], ['lava', 12], ['snow', 10], ['snake', 12], ['gravel', 6]]; // çakıl seyrek
+const WORKER_FROM = 92;   // işçi tanıtımından (90) sonra blok olarak
+const STYLE_W = [['renk', 34], ['water', 13], ['sand', 13], ['lava', 12], ['snow', 10], ['snake', 12], ['worker', 10], ['gravel', 6]]; // çakıl seyrek
 const STYLE = (() => {
     const out = [];
     for (let lv = 1; lv < SCHED_FROM; lv++) {
@@ -104,7 +108,7 @@ const STYLE = (() => {
     let lv = SCHED_FROM, prev = out[SCHED_FROM - 1];
     while (lv <= 1000) {
         let c;
-        do { let t = r() * 100; c = STYLE_W[0][0]; for (const [n, wgt] of STYLE_W) { if ((t -= wgt) < 0) { c = n; break; } } } while (c === prev);
+        do { let t = r() * 100; c = STYLE_W[0][0]; for (const [n, wgt] of STYLE_W) { if ((t -= wgt) < 0) { c = n; break; } } } while (c === prev || (c === 'worker' && lv < WORKER_FROM));
         const len = c === 'renk' ? 3 + Math.floor(r() * 3) : 3 + Math.floor(r() * 2);
         for (let k = 0; k < len && lv <= 1000; k++) out[lv++] = c;
         prev = c;
@@ -138,6 +142,7 @@ function variant(lv, style, r) {
     const u = unlocked(lv);
     const late = lv >= 500;
     const f = {};
+    if (style === 'worker') { f.worker = 1; return f; }
     if (style === 'snake') {
         f.snake = u.has('snake2') && r() < (lv > 100 ? 0.65 : 0.5) ? 2 : 1;
         if (f.snake === 2 && u.has('shield') && r() < 0.45) f.shield = 1;
@@ -166,14 +171,14 @@ function feature(lv) {
     if (INTRO[lv]) return { ...INTRO[lv] };
     if (lv <= 4) return {};
     // tanıtımdan hemen sonraki bölüm sade: yeni özellik tek başına pekişsin
-    if (INTRO[lv - 1]) { const g = { ...INTRO[lv - 1] }; delete g.intro; delete g.hard; if (!g.snake && !g.crate) g.crate = "wood"; return g; }
+    if (INTRO[lv - 1]) { const g = { ...INTRO[lv - 1] }; delete g.intro; delete g.hard; if (!g.snake && !g.worker && !g.crate) g.crate = "wood"; return g; }
     const f = variant(lv, STYLE[lv], r);
     // 2026-12-07 (kullanıcı: "oyunda hemen hemen heryere kasa koyalım bol koyalım 7 8 tane değil"): yılan bölümleri dışında her bölümde
     // kasa (yılan kasaya çarpınca yanar; yeni malzemenin ilk tanıtım bölümleri INTRO'da kasasız kalır).
-    if (!f.snake && !f.crate) { const u = unlocked(lv); f.crate = u.has("steel") ? pick(r, ["wood", "mix", "steel", "wood"]) : "wood"; }
+    if (!f.snake && !f.worker && !f.crate) { const u = unlocked(lv); f.crate = u.has("steel") ? pick(r, ["wood", "mix", "steel", "wood"]) : "wood"; }
     if (lv % 10 === 0) {
         f.hard = true;
-        if (lv > 100 && !f.snake) {
+        if (lv > 100 && !f.snake && !f.worker) {
             if (!f.flow) { f.crate = pick(r, ['mix', 'steel']); f.ice = r() < 0.5 ? 2 : 1; }
             else if (!f.crate && r() < 0.5) f.crate = pick(r, ['mix', 'steel']);
         }
@@ -308,14 +313,18 @@ function level(lv, opt) {
     let w = width(opt.widthLv || lv), h = HEIGHT[w];
     // 2026-12-07 (kullanıcı: "yılan bölümleri hangi seviyede ise kolon sayısı ona uygun olsun"): seviyenin genişliği; çift ise bir
     // fazlası (tek genişlik: kafes bir sütunun altında, tahtanın tam ortasında). Yükseklik 12 (kafes altta sığsın).
-    if (f.snake) { if (w % 2 === 0) w += w + 1 > 10 ? -1 : 1; }
+    if (f.snake || f.worker) { if (w % 2 === 0) w += w + 1 > 10 ? -1 : 1; }
     h = rowsFor(w, !!f.flow); // akıtmasız bölümde boru sırası yok, tahta daha uzun // 2026-12-07 kullanıcı: "satırda en üst sınıra kadar olsun"
     const id = opt.id || 'drop_' + String(lv).padStart(4, '0');
+    // 2026-12-08 kayan tahta (kullanıcı: "görünen satırın 2 katı olacak toplam satır ... ekran 1 satır aşağıya kayacak"): akış, yılan ve
+    // işçi bölümleri dışında tahta görünen satırın iki katı; dropView görünen satır sayısı (GameController.DropScroll).
+    const scroll = !f.flow && !f.snake && !f.worker;
     const d = {
         schemaVersion: 2, id, title: 'drop_well', trialType: 'drop3d', capabilities: ['specials'],
-        width: w, height: h, moveLimit: 20 + ((opt.widthLv || lv) >= 450 ? 2 : 0) + (f.hard ? -2 : 0), rollEnabled: false, startingRoll: false,
+        width: w, height: scroll ? 2 * h : h, moveLimit: (20 + ((opt.widthLv || lv) >= 450 ? 2 : 0) + (f.hard ? -2 : 0)) * (scroll ? 2 : 1), // kayan tahtada taş iki kat rollEnabled: false, startingRoll: false,
         dropLevel: lv, goals: goalsFor(lv, f, r),
     };
+    if (scroll) d.dropView = h;
     let info = { crateShape: null, iceShape: null };
     if (f.flow) {
         d.dropWater = flowAmount(lv, f, w);
@@ -334,6 +343,12 @@ function level(lv, opt) {
         // bölümünde daha yavaş olsun"): 100. bölüme dek yavaş, 500e dek orta (test bölümleri 16-17: 240 ms), sonra biraz hızlı.
         d.snakeStepMs = lv < 100 ? 320 : lv < 500 ? 240 : 210;
         if (!d.goals.length) d.goals = goalsFor(lv, {}, r);
+    } else if (f.worker) {
+        // İşçi: renk aşaması kasasız (kasalar ikinci aşamada bulmacayla gelir). Kasa sayısı ve çekme (zorluk) seviyeyle artar.
+        d.dropWorker = 1;
+        d.workerCrates = lv < 120 ? 1 : lv < 300 ? 2 : 3;
+        d.workerPulls = clamp(4 + Math.floor((lv - 90) / 60), 4, 14) + (f.hard ? 2 : 0);
+        if (!d.goals.length) d.goals = goalsFor(lv, {}, r);
     } else if (f.crate || f.ice) {
         info = buildMap(lv, f, w, h, r);
         d.dropMap = info.map;
@@ -347,8 +362,8 @@ function level(lv, opt) {
     }
     // Hücreler: hepsi etkin; en alt satır paleti tohumlar (çalışma anında temizlenir).
     d.cells = [];
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++)
-        d.cells.push({ x, y, active: true, layers: y === h - 1 ? [decadePalette(lv)[x % decadePalette(lv).length]] : [] });
+    for (let y = 0; y < d.height; y++) for (let x = 0; x < w; x++)
+        d.cells.push({ x, y, active: true, layers: y === d.height - 1 ? [decadePalette(lv)[x % decadePalette(lv).length]] : [] });
     return { d, f, info };
 }
 
@@ -409,7 +424,7 @@ const rowsOut = ['bolum\tgenislik\tyukseklik\takis\tmiktar\tkasa\tbuz\tyilan\tzo
 for (let lv = 1; lv <= COUNT; lv++) {
     const { d, f, info } = level(lv);
     fs.writeFileSync(path.join(OUT, d.id + '.json'), JSON.stringify(d));
-    rowsOut.push([lv, cat(f), d.width, d.height, f.flow || '', d.dropWater || '', f.crate || '', f.ice || '', f.snake ? f.snake + (f.shield ? '+kalkan' : '') : '',
+    rowsOut.push([lv, cat(f), d.width, d.height, f.flow || '', d.dropWater || '', f.crate || '', f.ice || '', f.snake ? f.snake + (f.shield ? '+kalkan' : '') : f.worker ? 'işçi' : '',
         f.hard ? 'zor' : '', info.crateShape || '', info.iceShape || '', f.intro || ''].join('\t'));
 }
 fs.mkdirSync('Logs', { recursive: true });

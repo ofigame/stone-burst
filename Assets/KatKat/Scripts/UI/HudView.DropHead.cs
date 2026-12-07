@@ -26,7 +26,12 @@ namespace KatKat.UI
         // 2026-12-07 referans görünümü (kullanıcı: "bire bir bunu istiyorum"): görev paneli 178 birim, yuva 138, aralık 40.
         // 2026-12-07 (kullanıcı: "üst kısımda görev alanını daha küçük yapıp tahtayı üste doğru uzatalım"): şerit ~%65 boyda; kazanılan
         // yükseklik tahtaya (tools/drop-levels.js satır sayısı bu paya göre). Sonra ("boşluklar fazla"): şerit çubuğa ve boruya yakın.
-        private const float DropGoalsTop = 132f, DropGoalsH = 100f, DropGoalSize = 92f, DropGoalGap = 28f;
+        private const float DropGoalsTop = 132f, DropGoalsH = 100f, DropGoalSize = 128f, DropGoalGap = 28f;
+        // 2026-12-08 kullanıcı: "görev alanındaki görev nesnelerini biraz büyüt aşağıya doğru büyüt altlarında alan var" (92 → 128):
+        // üst kenar eski yerinde kalır, büyüme aşağı doğru.
+        // Sonra ("görev rozeti tahta ile yıldız çubuğunun tam ortasında olsun"): rozetler şeritte ortalı, şerit çubuk ile tahta arasında.
+        private const float DropBarBottom = 136f;
+        private const float FrameTopClear = 38f; // çerçeve dokusunun üstündeki saydam pay (görünen bant bunun altında başlar) // yıldız çubuğunun alt kenarı (güvenli üstten tuval birimi)
         private const float GoalPanelPad = 48f, GoalPanelH = 118f;
         /// <summary>Üst alanın altı (tahtanın üst kenarı; güvenli üstten tuval birimi) ve üst sıranın merkezi.</summary>
         /// 2026-12-07 (kullanıcı: "üretim merkezi ve aynı zamanda depo olan şeyi küçültelim tahtayı yukarı doğru büyütüp satır sayısını
@@ -39,6 +44,9 @@ namespace KatKat.UI
         // kuyunun üst kenarında, üstte yalnız vananın taşan kısmı kadar pay; ok sırası yok.
         /// <summary>Akıtmalı bölüm mü (boru sırası); değilse yalnız aşağı ok, tahta o kadar yukarı uzar. Tahta kurulmadan önce atanır.</summary>
         public bool DropFlowRow { get; set; }
+
+        /// <summary>Aşağı ok (dizme aşaması); 2026-12-08 kullanıcı: "Blok inme bittikten sonra ok ortadan kalksın".</summary>
+        public bool DropChevronOn { get; set; } = true;
         private float DropHeadBottom => DropGoalsTop + DropGoalsH + (DropFlowRow ? DropPipeRowH : DropArrowRowH);
         private const float DropRowY = 88f; // 2026-12-07 referans: üst sıra merkezi (yıldızlar çubuğun üstüne taşar)
         /// <summary>
@@ -247,7 +255,7 @@ namespace KatKat.UI
             _dropCounter.fontSizeMax = 58;
             _dropCounter.rectTransform.offsetMin = new Vector2(26f, 30f);
             _dropCounter.rectTransform.offsetMax = new Vector2(-26f, -26f);
-            if (_moves != null) _dropCounter.text = _moves.text;
+            _dropCounter.text = _dropLevelNo > 0 ? _dropLevelNo.ToString() : _moves != null ? _moves.text : "0";
 
             // Taş zemin: tuval kökünde en arkada (güvenli alanın altına da uzanır).
             var ledge = UiFactory.Image("DropLedge", transform, LedgeArt(), Color.white);
@@ -303,11 +311,20 @@ namespace KatKat.UI
             return i;
         }
 
-        /// <summary>Kalan blok sayacı (geri tuşunun yerinde); azalınca kısa sekme.</summary>
+        /// <summary>2026-12-08 (kullanıcı: "yıldızın sağındaki sayıyı bölüm numarası yapalım"): ana bölümde rozet bölüm numarasını gösterir
+        /// (0: eski davranış, kalan hamle — günlük bulmaca vb.).</summary>
+        public int DropLevelNo
+        {
+            get => _dropLevelNo;
+            set { _dropLevelNo = value; if (_dropCounter != null && value > 0) _dropCounter.text = value.ToString(); }
+        }
+        private int _dropLevelNo;
+
+        /// <summary>Sağ üst rozet: bölüm numarası (DropLevelNo) ya da kalan hamle; değişince kısa sekme.</summary>
         private void SetDropCounter(int moves)
         {
             if (_dropCounter == null) return;
-            string t = moves.ToString();
+            string t = _dropLevelNo > 0 ? _dropLevelNo.ToString() : moves.ToString();
             if (_dropCounter.text != t && _dropOn) _dropCounterPop = 0f;
             _dropCounter.text = t;
         }
@@ -465,17 +482,23 @@ namespace KatKat.UI
                 // Aşağı ok yalnız akıtmasız bölümde (akıtmalıda vana ve boru kuyunun üstünde).
                 if (_dropChevron != null)
                 {
-                    _dropChevron.parent.gameObject.SetActive(_rig == null);
+                    _dropChevron.parent.gameObject.SetActive(_rig == null && DropChevronOn);
                     // 2026-12-07 (kullanıcı: "oklarıda tahtanın içinde yatayda tam ortaya"; "en üst satırda tam ortaya"): ok tahtanın en üst
                     // satırının merkezinde (ok sırası için üstte pay yok). Ok animasyonu 0…22 aşağı kayar; merkez bu aralığın ortası.
                     var chev = (RectTransform)_dropChevron.parent;
                     chev.pivot = new Vector2(0.5f, 0.5f);
-                    var rowC = Local(br.CellWorld(0, 0));
+                    var rowC = Local(br.TopRowWorld); // kayan tahtada pencerenin üst satırı
                     chev.position = root.TransformPoint(new Vector2(Local(br.WellTopWorld).x, rowC.y + 11f));
                 }
                 // Görev şeridi çubuk ile kapsül arasında dikeyde ortalı (kullanıcı: "Görev taşlarıda bulunduğu alanda dikeyde ortalı
                 // olmalı"): kapsül inince yarısı kadar iner. Taban düzende şerit merkezi (179) çubuk altı (~99) ile kapsül üstü (~258) ortası.
-                if (_dropGoals != null) _dropGoals.anchoredPosition = new Vector2(0f, -(DropGoalsTop + DropGoalsH * 0.5f) - drop * 0.5f);
+                // 2026-12-08 (kullanıcı: "görev rozeti tahta ile yıldız çubuğunun tam ortasında olsun"): şerit merkezi çubuğun alt kenarı
+                // ile çerçevenin üst dış kenarının ortasında.
+                if (_dropGoals != null)
+                {
+                    float boardTop = safeTop - SafeY(Local(br.FrameTopWorld)) + FrameTopClear; // dokunun saydam üst payı düşülür
+                    _dropGoals.anchoredPosition = new Vector2(0f, -0.5f * (DropBarBottom + boardTop));
+                }
             }
             LayoutWaterRig(br, Local);
             LayoutSnake(br, Local);
@@ -492,8 +515,9 @@ namespace KatKat.UI
 
         private void TickDropHead(float dt)
         {
-            if (!_dropOn || _dropHead == null) return;
+            if (!_dropOn || _dropHead == null) { TickDropFinger(dt); return; }
             PlaceDropLedge();
+            TickDropFinger(dt);
             // Çift ok aşağı salınır ve aşağıda söner.
             float u = Time.unscaledTime * 1.6f % 1f;
             _dropChevron.anchoredPosition = new Vector2(0f, -u * 22f);

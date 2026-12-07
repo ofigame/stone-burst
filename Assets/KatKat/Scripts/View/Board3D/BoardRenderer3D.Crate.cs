@@ -12,7 +12,7 @@ namespace KatKat.Board3D
     /// </summary>
     public sealed partial class BoardRenderer3D
     {
-        private sealed class CrateView { public Transform Root; public MeshRenderer Top, Face, Shadow; public int Hits; public float Shake = -1f; public int Pending = -1; public float Wait; public Vector3 MoveFrom; public float MoveT = -1f, MoveDur; }
+        private sealed class CrateView { public Transform Root; public MeshRenderer Top, Face, Shadow; public int Hits; public float Shake = -1f; public int Pending = -1; public float Wait; public Vector3 MoveFrom; public float MoveT = -1f, MoveDur; public bool MoveSmooth; }
 
         /// <summary>
         /// 2026-12-06 (kullanıcı: "kasa yanında olan patlamada ise taş ile tamamen aynı anda değil de önce grup taş sonra kasa patlayacak";
@@ -57,7 +57,8 @@ namespace KatKat.Board3D
         /// 2026-12-06 (kullanıcı: "Kasaların altı boşaldığında kasalar aşağıya doğru konumlansın"): kasa görünümü başka hücreye kayar
         /// (yumuşak iniş; varınca küçük sarsıntı).
         /// </summary>
-        public void ShiftCrate(int from, int to, float dur)
+        /// <param name="smooth">İşçinin itişi: işçinin adımıyla aynı yumuşak eğri (kasa ile işçi birlikte gider, işçi kasaya girmez).</param>
+        public void ShiftCrate(int from, int to, float dur, bool smooth = false)
         {
             if (from == to || !_crates.TryGetValue(from, out var v) || v.Root == null) return;
             if (to < 0 || to >= _cellRoots.Length || _cellRoots[to] == null) return;
@@ -71,6 +72,7 @@ namespace KatKat.Board3D
             v.MoveFrom = v.Root.localPosition;
             v.MoveDur = Mathf.Max(0.01f, dur);
             v.MoveT = 0f;
+            v.MoveSmooth = smooth;
         }
 
         /// <summary>Tahtadaki kasaları modelle eşler; vuruş azaldıysa kırılma efekti.</summary>
@@ -385,7 +387,7 @@ namespace KatKat.Board3D
                 if (v.MoveT < 0f || v.Root == null) continue;
                 v.MoveT += dt;
                 float mu = Mathf.Clamp01(v.MoveT / v.MoveDur);
-                v.Root.localPosition = Vector3.LerpUnclamped(v.MoveFrom, Vector3.zero, mu * mu); // yerçekimiyle hızlanarak iner
+                v.Root.localPosition = Vector3.LerpUnclamped(v.MoveFrom, Vector3.zero, v.MoveSmooth ? Mathf.SmoothStep(0f, 1f, mu) : mu * mu); // yerçekimiyle hızlanarak iner (itişte işçiyle aynı)
                 if (mu >= 1f) { v.MoveT = -1f; v.Root.localPosition = Vector3.zero; v.Shake = 0f; }
             }
             foreach (var kv in _crates)

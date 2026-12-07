@@ -231,7 +231,7 @@ namespace KatKat.Game
                 if (p != head && !food && SnakeFree(p.x, p.y, false)) (d >= 3 ? far : near).Add(p);
                 foreach (var o in Dirs4)
                 {
-                    var n = p + o;
+                    var n = SnakeWrap(p + o);
                     if (!b.InBounds(n.x, n.y) || dist.ContainsKey(n.y * b.Width + n.x) || !SnakeFree(n.x, n.y, false)) continue;
                     dist[n.y * b.Width + n.x] = d + 1;
                     q.Enqueue(n);
@@ -264,7 +264,7 @@ namespace KatKat.Game
                 if (!(p.x == cx && p.y >= b.Height - 2) && SnakeFree(p.x, p.y, false)) cells.Add(p);
                 foreach (var o in Dirs4)
                 {
-                    var n = p + o;
+                    var n = SnakeWrap(p + o);
                     if (!b.InBounds(n.x, n.y) || seen.Contains(n.y * b.Width + n.x) || !b[n.x, n.y].Active || b[n.x, n.y].Crate > 0) continue; // taş kırılarak geçilir
                     seen.Add(n.y * b.Width + n.x);
                     q.Enqueue(n);
@@ -317,7 +317,7 @@ namespace KatKat.Game
                 int Key(Vector2Int p) => p.y * b.Width + p.x;
                 foreach (var o in Dirs4)
                 {
-                    var n = head + o;
+                    var n = SnakeWrap(head + o);
                     if (o + _snakeDir == Vector2Int.zero || SnakeHit(n) == 2 || from.ContainsKey(Key(n))) continue;
                     from[Key(n)] = o;
                     q.Enqueue(n);
@@ -328,7 +328,7 @@ namespace KatKat.Game
                     if (_snakeFood.Contains(p)) { first = from[Key(p)]; break; }
                     foreach (var o in Dirs4)
                     {
-                        var n = p + o;
+                        var n = SnakeWrap(p + o);
                         if (!b.InBounds(n.x, n.y) || from.ContainsKey(Key(n)) || SnakeHit(n) == 2) continue;
                         from[Key(n)] = from[Key(p)];
                         q.Enqueue(n);
@@ -419,9 +419,22 @@ namespace KatKat.Game
             }
         }
 
+        /// <summary>
+        /// 2026-12-07 (kullanıcı: "yılan yana geçtiğinde diğer taraftan çıksın"): tahtanın sağ/sol kenarından çıkan yılan karşı kenardan
+        /// girer (yalnız tahta satırlarında; üst kenar yine yakar, kafes satırları sarılmaz).
+        /// </summary>
+        private Vector2Int SnakeWrap(Vector2Int p)
+        {
+            var b = _session.State.Board;
+            if (p.y < 0 || p.y >= b.Height) return p;
+            int w = b.Width;
+            return new Vector2Int(((p.x % w) + w) % w, p.y);
+        }
+
         /// <summary>Önündeki hücre: 0 boş, 1 taş (kırılır), 2 yakar (tahta kenarı, kasa engeli, kendi gövdesi).</summary>
         private int SnakeHit(Vector2Int p)
         {
+            p = SnakeWrap(p);
             var b = _session.State.Board;
             if (!b.InBounds(p.x, p.y)) return 2;
             var c = b[p.x, p.y];
@@ -443,7 +456,7 @@ namespace KatKat.Game
             // Geri dönüş yok (gövdeye çarpardı).
             if (_snakeWant + _snakeDir != Vector2Int.zero) _snakeDir = _snakeWant;
             var head = _snake[0];
-            var next = head + _snakeDir;
+            var next = SnakeWrap(head + _snakeDir);
             bool eat = _snakeFood.Contains(next);
             bool shield = _snakeShieldFood.Contains(next);
             bool inCage = next.y >= b.Height && next.x == SnakeExitX && head.y >= b.Height;

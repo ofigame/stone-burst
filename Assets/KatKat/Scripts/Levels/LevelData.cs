@@ -49,6 +49,11 @@ namespace KatKat.Levels
         public int DropSnake, DropSnakeFood, DropSnakeShield;
         /// <summary>2026-12-07 yılanın bir hücre ilerleme süresi (ms; 0 → <c>SnakeStepSec</c>). Düşük seviye yavaş, orta seviye 240.</summary>
         public int DropSnakeStepMs;
+        /// <summary>2026-12-08 işçi bölümü (kafesten çıkan işçi kasa iter): 0 yok, 1 var; itilecek kasa sayısı ve kasa başına ters çekiş
+        /// (zorluk; çözüm uzunluğu). 0 → varsayılan (2 kasa, 4 çekiş).</summary>
+        public int DropWorker, DropWorkerCrates, DropWorkerPulls;
+        /// <summary>2026-12-08 kayan tahta: görünen satır sayısı (0: hepsi görünür; tahta bunun iki katı yükseklikte).</summary>
+        public int DropView;
         /// <summary>2026-12-05 kar bölümü: donma süresi (sn) ve püskürtme hızı (yüzde hücre/sn); 0 → varsayılan.</summary>
         public int DropSnowFreeze, DropSnowRate;
         public readonly List<string> DropColors = new List<string>();

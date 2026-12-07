@@ -20,7 +20,8 @@ namespace KatKat.Game
     public sealed partial class GameController
     {
         /// <summary>Bölümde tıkanma sonucu inebilecek en çok blok (kullanıcı: "tıkanma sonucu max 3 blok insin").</summary>
-        public const int DropRefillMax = 3;
+        /// 2026-12-08 kullanıcı: "tıkanmada inen blokları iptal edelim" → 0 (tıkanınca blok gelmez, eski kural: kayıp/kazanç).
+        public const int DropRefillMax = 0;
 
         /// <summary>Bölümde inebilecek blok sayısı (genişlikten bağımsız <see cref="DropRefillMax"/>).</summary>
         public static int DropRefillLimit(int width) => DropRefillMax;
@@ -92,7 +93,7 @@ namespace KatKat.Game
             var b = s.Board;
             var p = DropMake();
             if (p == null) return false;
-            if (!DropBlocks.PlaceCentered(b, p) && !DropRefillColumn(b, p)) return false;
+            if (!DropBlocks.PlaceCentered(b, p, DropTopRow) && !DropRefillColumn(b, p)) return false;
             _refillLeft--;
             _hud.SetDropNext(p.Cells, p.Colors, NextTotal, p.MysteryMask);
             _hud.DropNextEmerge();
@@ -101,7 +102,7 @@ namespace KatKat.Game
             for (int k = 0; k < DropBlocks.Layers; k++)
                 for (int i = 0; i < p.Count; i++)
                 {
-                    _loose.Add(new Loose { X = p.Column + p.Dx(i), Y = p.Dy(i), K = k, L = k, V = v, C = p.Colors[k][i], Piece = true, Mystery = p.IsMystery(i), Refill = true });
+                    _loose.Add(new Loose { X = p.Column + p.Dx(i), Y = DropTopRow + p.Dy(i), K = k, L = k, V = v, C = p.Colors[k][i], Piece = true, Mystery = p.IsMystery(i), Refill = true });
                     n++;
                 }
             _pieceLeft = n;
@@ -126,7 +127,7 @@ namespace KatKat.Game
                 for (int i = 0; i < p.Count && open; i++)
                 {
                     int x = c + p.Dx(i);
-                    if (!b[x, 0].Active || DropBlocks.Occupied(b, x, 0, 0)) { open = false; break; }
+                    if (!b[x, DropTopRow].Active || DropBlocks.Occupied(b, x, DropTopRow, 0)) { open = false; break; }
                     int h = 0;
                     for (int y = 0; y < b.Height; y++) if (b[x, y].Active && (b[x, y].Layers.Count > 0 || DropBlocks.Solid(b[x, y]))) h++;
                     top = Mathf.Max(top, h);

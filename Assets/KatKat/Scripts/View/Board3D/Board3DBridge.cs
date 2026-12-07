@@ -182,6 +182,9 @@ namespace KatKat.Board3D
         /// dörtgenin piksel boyunda kurar. Pencere/ekran boyu değişince de çağrılır (kullanıcı 2026-12-04: "çözünürlüğü kötü" —
         /// doku açılıştaki küçük pencere boyunda kalıyordu).
         /// </summary>
+        /// <summary>Kayan tahta: pencere boyu değişince doku ve kamera yeniden sığdırılır.</summary>
+        public void RefitNow() { if (_area.width > 0f) Refit(true); else _renderer?.FitCamera(); }
+
         private void Refit(bool force)
         {
             var area = _area;
@@ -322,6 +325,12 @@ namespace KatKat.Board3D
 
         /// <summary>Kuyunun üst kenarının ortası (HUD kapsülü buraya iner).</summary>
         public Vector3 WellTopWorld => _board.transform.TransformPoint(ToLocal(_renderer.WellEdgeViewport(true)));
+
+        /// <summary>Çerçevenin üst dış kenarının ortası (görev şeridi bununla yıldız çubuğu arasında ortalanır).</summary>
+        public Vector3 FrameTopWorld => _board.transform.TransformPoint(ToLocal(_renderer.FrameTopViewport()));
+
+        /// <summary>Ekrandaki en üst satırın merkezi (kayan tahtada pencerenin üst satırı; kayma payı yok).</summary>
+        public Vector3 TopRowWorld => _board.transform.TransformPoint(ToLocal(_renderer.TopRowViewport()));
 
         /// <summary>Kuyunun üst/alt kenarında yatay konum (−1 sol köşe … 1 sağ köşe; su boruları ve gider buna oturur).</summary>
         public Vector3 WellEdgeWorld(bool top, float side) => _board.transform.TransformPoint(ToLocal(_renderer.WellEdgeViewport(top, side)));

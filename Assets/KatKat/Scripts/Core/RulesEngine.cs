@@ -443,6 +443,18 @@ namespace KatKat.Core
             return n >= GroupFinder.MinGroup;
         }
 
+        /// <summary>(x,y)'deki taş (nx,ny)'ye kaydırılınca onun kuracağı grup (yer değiştirmeden sonraki konumlarla); kaydırma geçersizse ya da
+        /// grubu taşın kendisi kurmuyorsa null. Tahta değişmez (blok indirme ipucu; kullanıcı çizimi: yalnız kaydırılan taşın grubu).</summary>
+        public static List<int> SwapGroupPreview(BoardState board, int x, int y, int nx, int ny, bool lines = false)
+        {
+            if (!ValidateSwapFast(board, x, y, nx, ny, lines)) return null;
+            int k = board[x, y].Layers.Count - 1;
+            SwapLayers(board, x, y, nx, ny, k);
+            var g = lines ? LineMatch.At(board, nx, ny) : GroupFinder.Component(board, nx, ny);
+            SwapLayers(board, x, y, nx, ny, k);
+            return g != null && g.Count >= GroupFinder.MinGroup ? g : null;
+        }
+
         private static List<int> SwapGroup(BoardState board, int x, int y, int nx, int ny, int k, out int tapped, bool lines = false)
         {
             if (lines)

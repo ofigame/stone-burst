@@ -80,6 +80,7 @@ namespace KatKat.Game
 
         private void DropBegin()
         {
+            KatKat.View.UiStoneArt.DropStones = Drop3DActive; // arayüz taş simgeleri tahtadaki taşlarla aynı
             _loose.Clear();
             DropIceBegin();
             _dropWait = 0f;
@@ -94,6 +95,8 @@ namespace KatKat.Game
             _dropGoalsSet = false;
             _specialMoving = false;
             DropRefillBegin();
+            DropHelpReset();
+            _hud.DropChevronOn = true;
             if (_session != null) _session.State.DropLineMatch = DropSwapPlay && Drop3DActive;
             DropBlocks.DeferSettle = Drop3DActive;
             KatKat.View.BoosterFxConfig.RocketSlow = Drop3DActive ? DropRocketSlow : 1f;
@@ -126,10 +129,12 @@ namespace KatKat.Game
             if (_level != null && _level.DropLevel > 0) lv = _level.DropLevel;
             else if (_level != null && _level.Id != null && _level.Id.StartsWith("drop_")) int.TryParse(_level.Id.Substring(5), out lv);
             _dropLv = lv;
+            _hud.DropLevelNo = _level != null && _level.Id != null && _level.Id.StartsWith("drop_") ? lv : 0; // rozet: bölüm numarası
             DropLimitColors(lv);
             _dropTier = DropTier(lv);
             _dropSame = Mathf.Lerp(DropSameEasy, DropSameHard, Mathf.Clamp01((lv - 1) / (_level != null && _level.DropLevel > 0 ? 99f : DropCount - 1f)));
             DropCrateBegin(lv);
+            DropScrollBegin(); // kayan tahta (dropView)
             // İlk blok pencerede hazır bekler, kısa süre sonra şişerek çıkar.
             _dropNext = DropMake();
             _nextBuilt = NextTotal;
@@ -139,6 +144,7 @@ namespace KatKat.Game
             DropProgress(false);
             DropWaterBegin();
             DropSnakeReset();
+            DropWorkerReset();
         }
 
         private int NextTotal => _dropNext == null ? 0 : _dropNext.Count * DropBlocks.Layers;
@@ -165,6 +171,7 @@ namespace KatKat.Game
             var s = _session.State;
             if (s.DropFilled) return;
             s.DropFilled = true;
+            _hud.DropChevronOn = false; // 2026-12-08 kullanıcı: "Blok inme bittikten sonra ok ortadan kalksın"
             _dropNext = null;
             _hud.DropNextEmerge();
             var b = s.Board;
@@ -234,6 +241,7 @@ namespace KatKat.Game
             {
                 // Yılan bölümü: renk görevi bitince kazanç yerine kafes açılır, mama görevi başlar (GameController.DropSnake).
                 if (DropSnakeKind > 0) { DropSnakeBegin(); return false; }
+                if (DropWorkerKind > 0) { DropWorkerBegin(); return false; } // işçi bölümü: kafes açılır, kasa itme başlar
                 DropWin();
                 return false;
             }
@@ -276,13 +284,17 @@ namespace KatKat.Game
             if (s.Status == GameStatus.Won) { DropWaterSettleTick(Mathf.Min(dt, 0.05f)); return; } // kutlamada kalan akış dibe çöker
             if (s.Status != GameStatus.Idle) return;
             if (_hud.PanelOpen || _menu.IsOpen || _hud.RuleCardOpen || _celebrating) return;
+            DropHelpTick(dt);
+            DropScrollTick(dt);
             // Yılan aşaması: taşlar donuk; yalnız yılan ilerler.
             if (_snakeOn || _snakeWon) { if (CurrentPhase == Phase.Idle) DropSnakeTick(dt); return; }
+            if (_workOn || _workWon) { if (CurrentPhase == Phase.Idle) DropWorkerTick(dt); return; }
             // Patlama oynarken de taşlar iner (akış durmaz); tahtaya oturma ve yeni blok patlama bitince.
             if (CurrentPhase == Phase.Animating) { DropSim(Mathf.Min(dt, 0.05f), false); DropShow(); return; }
             if (CurrentPhase != Phase.Idle) return;
             if (!DropSim(Mathf.Min(dt, 0.05f))) return;
             DropShow();
+            if (DropScrollBusy) return; // pencere dibe dönerken kırılış beklenir
             if (DropAutoPop()) return;
             DropJudge();
         }
@@ -366,7 +378,7 @@ namespace KatKat.Game
         {
             var s = _session.State;
             var p = _dropNext ?? DropMake();
-            if (!DropBlocks.PlaceCentered(s.Board, p)) return false;
+            if (!DropBlocks.PlaceCentered(s.Board, p, DropTopRow)) { if (DropScrollMakeRoom()) { _dropWait = 0.15f; return true; } return false; }
             // Bekleyen blok pencereden şişerek çıkar; yerine yenisi üretilmeye başlar.
             _hud.DropNextEmerge();
             // 2026-12-06 (kullanıcı: "blok çıkma sesi olmasın"): blok pencereden çıkarken ses yok (yalnız yerine oturunca).
@@ -377,7 +389,7 @@ namespace KatKat.Game
             float v = 1f / DropInterval;
             for (int k = 0; k < DropBlocks.Layers; k++)
                 for (int i = 0; i < p.Count; i++)
-                    _loose.Add(new Loose { X = p.Column + p.Dx(i), Y = p.Dy(i), K = k, L = k, V = v, C = p.Colors[k][i], Piece = true, Mystery = p.IsMystery(i) });
+                    _loose.Add(new Loose { X = p.Column + p.Dx(i), Y = DropTopRow + p.Dy(i), K = k, L = k, V = v, C = p.Colors[k][i], Piece = true, Mystery = p.IsMystery(i) });
             _pieceLeft = p.Count * DropBlocks.Layers;
             _dropCount++;
             _dropFast = false;
@@ -517,7 +529,7 @@ namespace KatKat.Game
         private bool DropCrateFall(BoardState b, Board3DBridge br, int x, int y)
         {
             var c = b[x, y];
-            if (!c.Active || c.Crate <= 0 || c.CrateFixed || c.IceHitsRemaining > 0 || _snakeOn || _snakeWon) return false;
+            if (!c.Active || c.Crate <= 0 || c.CrateFixed || c.IceHitsRemaining > 0 || DropPhase2) return false;
             int ty = y;
             while (b.InBounds(x, ty + 1) && b[x, ty + 1].Active && !DropBlocks.Occupied(b, x, ty + 1, 0) && !b[x, ty + 1].HasSpecial) ty++;
             if (ty == y) return false;
@@ -537,7 +549,7 @@ namespace KatKat.Game
                 for (int x = 0; x < b.Width; x++)
                 {
                     var c = b[x, y];
-                    bool crate = c.Active && c.Crate > 0 && !c.CrateFixed && c.IceHitsRemaining <= 0 && !_snakeOn && !_snakeWon;
+                    bool crate = c.Active && c.Crate > 0 && !c.CrateFixed && c.IceHitsRemaining <= 0 && !DropPhase2;
                     if (!crate && (c.Layers.Count > 0 || !c.Active || !c.HasSpecial || c.Crate > 0 || c.IceHitsRemaining > 0)) continue;
                     if (!b[x, y + 1].Active || DropBlocks.Occupied(b, x, y + 1, 0) || crate && b[x, y + 1].HasSpecial) continue;
                     DropLoosen();
@@ -562,6 +574,7 @@ namespace KatKat.Game
         {
             if (_dropFast || _pieceLeft <= 0 || _session == null || (_session.State.DropFilled && !DropRefillFalling)) return false;
             _dropFast = true;
+            _dropFastCount++; // parmak öğretimi (DropHelp)
             _sound.Play(Sfx.Peel, 0, 0.5f);
             Haptics.Light();
             return true;
@@ -581,6 +594,7 @@ namespace KatKat.Game
                 return false;
             }
             if (_snakeOn || _snakeWon) return DropSnakeInput();
+            if (_workOn || _workWon) return DropWorkerInput();
             if (_waterFlushT >= 0f) { _dropHeld = false; return true; } // %80 sonrası boşaltma: hamle yok
             if (_dropQueued && CurrentPhase == Phase.Idle)
             {
@@ -826,6 +840,11 @@ namespace KatKat.Game
                 if (!_snakeOn && !SnakeBurnedOut) DropSnakeBegin();
                 return;
             }
+            if (DropWorkerKind > 0 && !_workWon)
+            {
+                if (!_workOn && !_workLost) DropWorkerBegin();
+                return;
+            }
             var s = _session.State;
             s.Status = GameStatus.Won;
             DropShow();
@@ -852,7 +871,7 @@ namespace KatKat.Game
         private int _dropAdRockets;
         public const int DropAdRocketCount = 2;
 
-        private bool DropAdRocketsOffer => _dropAdRockets < 1 && !SnakeBurnedOut
+        private bool DropAdRocketsOffer => _dropAdRockets < 1 && !SnakeBurnedOut && !WorkerOutOfMoves
             && !(_water != null && _water.Kind == DropFlowKind.Snow && DropSnowFrozen >= _snowLimit)
             && (_sessionKind == KatKat.Meta.SessionKind.Normal || _v1Test);
 
@@ -887,8 +906,8 @@ namespace KatKat.Game
         }
 
         /// <summary>Kayıp kartı: yeterince taş temizlenmedi; reklamla iki roket ya da yeniden oyna.</summary>
-        private string DropLoseTitle => Loc.T(SnakeBurnedOut ? "lose.drop.snake.title" : "lose.drop.title");
-        private string DropLoseBody => Loc.T(SnakeBurnedOut ? "lose.drop.snake" : _water != null ? (_water.Kind == DropFlowKind.Sand ? "lose.drop.sand" : _water.Kind == DropFlowKind.Gravel ? "lose.drop.gravel" : _water.Kind == DropFlowKind.Lava ? "lose.drop.lava" : _water.Kind == DropFlowKind.Snow ? "lose.drop.snow" : "lose.drop.water") : DropIceLeft > 0 && DropGoalsDone ? "lose.drop.ice" : "lose.drop.body");
+        private string DropLoseTitle => Loc.T(SnakeBurnedOut ? "lose.drop.snake.title" : WorkerOutOfMoves ? "lose.drop.worker.title" : "lose.drop.title");
+        private string DropLoseBody => Loc.T(SnakeBurnedOut ? "lose.drop.snake" : WorkerOutOfMoves ? "lose.drop.worker" : _water != null ? (_water.Kind == DropFlowKind.Sand ? "lose.drop.sand" : _water.Kind == DropFlowKind.Gravel ? "lose.drop.gravel" : _water.Kind == DropFlowKind.Lava ? "lose.drop.lava" : _water.Kind == DropFlowKind.Snow ? "lose.drop.snow" : "lose.drop.water") : DropIceLeft > 0 && DropGoalsDone ? "lose.drop.ice" : "lose.drop.body");
 
         private void ShowDropLost()
         {

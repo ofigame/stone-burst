@@ -168,7 +168,7 @@ namespace KatKat.Core
         /// 2026-12-04 (bekleme penceresinin altındaki ok tahtanın ortasını gösterir): blok en üst sırada ortaya en yakın, iki katta da
         /// sığdığı sütuna konur. Hiçbir yere sığmıyorsa false (tahta doldu).
         /// </summary>
-        public static bool PlaceCentered(BoardState b, Piece p)
+        public static bool PlaceCentered(BoardState b, Piece p, int row = 0)
         {
             int w = 0;
             for (int i = 0; i < p.Count; i++) w = Math.Max(w, p.Dx(i) + 1);
@@ -178,7 +178,7 @@ namespace KatKat.Core
             for (int c = 0; c + w <= b.Width; c++)
             {
                 p.Column = c;
-                if (!Fits(b, p, 0, 0) || !Fits(b, p, 1, 0)) continue;
+                if (!Fits(b, p, 0, row) || !Fits(b, p, 1, row)) continue;
                 float d = Math.Abs(c - mid);
                 if (d < bestD) { bestD = d; best = c; }
             }

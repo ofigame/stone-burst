@@ -151,7 +151,7 @@ namespace KatKat.Board3D
         public Vector3 CellLocal(int row, int col)
         {
             var s = S;
-            return new Vector3((col - (_cols - 1) * 0.5f) * s.CellSizeX, 0f, ((_rows - 1) * 0.5f - row) * s.CellSizeZ);
+            return new Vector3((col - (_cols - 1) * 0.5f) * s.CellSizeX, 0f, ((_rows - 1) * 0.5f - row) * s.CellSizeZ + ScrollZ);
         }
 
         /// <summary>Hücrenin en üst taşının üst yüz merkezi (dünya); taş yoksa taban.</summary>
@@ -337,9 +337,9 @@ namespace KatKat.Board3D
         public Vector2 WellEdgeViewport(bool top, float side)
         {
             var s = S;
-            float gridHalf = 0.5f * (_rows * s.CellSizeZ - s.CellGap);
+            float gridHalf = 0.5f * (VisRows * s.CellSizeZ - s.CellGap);
             float halfW = 0.5f * (_cols * s.CellSizeX - s.CellGap) + WellPad;
-            var w = GridRoot.TransformPoint(new Vector3(side * halfW, 0f, (top ? 1f : -1f) * (gridHalf + WellPad)));
+            var w = GridRoot.TransformPoint(new Vector3(side * halfW, 0f, WindowZ(FixTop) + (top ? 1f : -1f) * (gridHalf + WellPad)));
             var v = BoardCamera.WorldToViewportPoint(w);
             return new Vector2(v.x, v.y);
         }
@@ -462,6 +462,8 @@ namespace KatKat.Board3D
             _well.transform.localPosition = new Vector3(0f, -0.0015f, 0f);
             _well.transform.localRotation = Quaternion.identity;
             _well.transform.localScale = new Vector3(w, 1f, d);
+            _wellW = w; _wellD = d;
+            if (Windowed || _wellMesh != null) ClipWell(WindowZ(FixTop));
             _wellRim.transform.SetParent(GridRoot, false);
             _wellRim.gameObject.SetActive(true);
             _wellRim.transform.localPosition = new Vector3(0f, -0.001f, 0f);
@@ -585,9 +587,12 @@ namespace KatKat.Board3D
                 st.SetTop(false, s.StoneLayer);
                 st.SetCrown(true);
                 st.SetShade(CellShade(Mathf.RoundToInt(f.Layer), 1), s);
-                st.transform.localPosition = new Vector3((f.Column - (_cols - 1) * 0.5f) * s.CellSizeX, f.Layer * s.LayerStep, ((_rows - 1) * 0.5f - f.Row) * s.CellSizeZ);
+                st.transform.localPosition = new Vector3((f.Column - (_cols - 1) * 0.5f) * s.CellSizeX, f.Layer * s.LayerStep, ((_rows - 1) * 0.5f - f.Row) * s.CellSizeZ + ScrollZ);
                 st.transform.localScale = Vector3.one * (f.Scale > 0f ? f.Scale : 1f);
                 if (st.Mystery != f.Mystery) SetMysteryStone(st, f.Mystery);
+                _fallRow[st] = f.Row;
+                bool vis = RowVisible(f.Row);
+                if (st.gameObject.activeSelf != vis) st.gameObject.SetActive(vis);
             }
             NaturalFalling(stones);
         }
@@ -656,7 +661,7 @@ namespace KatKat.Board3D
         private float FitPadX => NoSideFrame ? 2f * RefGap : FitPadTopDown;
 
         /// <summary>Dik kamerada kuyunun kenarsız derinliği (ızgara + pay; alt kalın kenar hariç).</summary>
-        public float FitDepth { get { var s = S; return _rows * s.CellSizeZ - s.CellGap + FitPadTopDown * s.CellSizeZ; } }
+        public float FitDepth { get { var s = S; return VisRows * s.CellSizeZ - s.CellGap + FitPadTopDown * s.CellSizeZ; } }
 
         /// <summary>Sığdırma kapsamının en/boy oranı (dik kamerada kuyu; Bridge alta yaslamak için kullanır).</summary>
         public float FitAspect
@@ -665,7 +670,7 @@ namespace KatKat.Board3D
             {
                 var s = S;
                 float p = TopDown ? FitPadTopDown : 1f, pxw = TopDown ? FitPadX : 1f;
-                return (_cols * s.CellSizeX - s.CellGap + pxw * s.CellSizeX) / Mathf.Max(0.01f, _rows * s.CellSizeZ - s.CellGap + p * s.CellSizeZ + (TopDown ? _bottomBorder : 0f));
+                return (_cols * s.CellSizeX - s.CellGap + pxw * s.CellSizeX) / Mathf.Max(0.01f, VisRows * s.CellSizeZ - s.CellGap + p * s.CellSizeZ + (TopDown ? _bottomBorder : 0f));
             }
         }
 
@@ -718,6 +723,7 @@ namespace KatKat.Board3D
             QualitySettings.shadowDistance = distance + bounds.size.magnitude * 0.6f;
             ApplyLights();
             _viewHash = s.ViewHash();
+            ViewFitted();
         }
 
         /// <summary>
@@ -784,8 +790,8 @@ namespace KatKat.Board3D
                 // Blok indirme (dik kamera): yalnız kuyu çerçevesi kadar pay (ekranı kenarlara kadar doldurur).
                 float px = TopDown ? FitPadX * s.CellSizeX : s.CellSizeX, pz = TopDown ? FitPadTopDown * s.CellSizeZ : s.CellSizeZ;
                 float bb = TopDown ? _bottomBorder : 0f;
-                float w = _cols * s.CellSizeX - s.CellGap + px, d = _rows * s.CellSizeZ - s.CellGap + pz + bb;
-                var c0 = GridRoot.position;
+                float w = _cols * s.CellSizeX - s.CellGap + px, d = VisRows * s.CellSizeZ - s.CellGap + pz + bb;
+                var c0 = GridRoot.position + GridRoot.TransformVector(new Vector3(0f, 0f, WindowZ(FixTop))); // kayan tahta: sabit pencere
                 var sc = transform.lossyScale;
                 b = new Bounds(new Vector3(c0.x, c0.y, c0.z - 0.5f * bb * sc.z), new Vector3(w * sc.x, 0.001f, d * sc.z));
             }

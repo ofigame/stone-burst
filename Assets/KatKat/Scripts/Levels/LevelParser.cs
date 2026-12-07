@@ -57,6 +57,10 @@ namespace KatKat.Levels
             if (o.ContainsKey("snakeFood")) d.DropSnakeFood = Int(o, "snakeFood", where);
             if (o.ContainsKey("snakeStepMs")) d.DropSnakeStepMs = Int(o, "snakeStepMs", where);
             if (o.ContainsKey("snakeShield")) d.DropSnakeShield = Int(o, "snakeShield", where);
+            if (o.ContainsKey("dropWorker")) d.DropWorker = Int(o, "dropWorker", where);
+            if (o.ContainsKey("workerCrates")) d.DropWorkerCrates = Int(o, "workerCrates", where);
+            if (o.ContainsKey("workerPulls")) d.DropWorkerPulls = Int(o, "workerPulls", where);
+            if (o.ContainsKey("dropView")) d.DropView = Int(o, "dropView", where);
             if (o.ContainsKey("dropSnowFreeze")) d.DropSnowFreeze = Int(o, "dropSnowFreeze", where);
             if (o.ContainsKey("dropSnowRate")) d.DropSnowRate = Int(o, "dropSnowRate", where);
             if (o.ContainsKey("dropWaterTank")) d.DropWaterTank = Int(o, "dropWaterTank", where);

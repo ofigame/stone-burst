@@ -15,8 +15,29 @@ namespace KatKat.View
 
         public static Sprite Chip(LayerColor color) => Layer(color, true);
 
+        /// <summary>2026-12-08 blok indirme bölümü açık (kullanıcı: "bu taşlarla değiştirelim", docs/varliklar/gorseller/taslar/yeni): arayüzdeki
+        /// taş simgeleri (görev rozeti, sıradaki blok, uçan taşlar) tahtadaki taş görselleriyle aynı (Resources/DropRef/stones).</summary>
+        public static bool DropStones;
+        private static readonly Sprite[] DropChips = new Sprite[LayerColors.Count];
+        private static readonly string[] DropNames = { "coral", "blue", "yellow", "purple", "green", "navy" }; // LayerColor sırası
+
+        /// <summary>Blok indirme taş görseli (sprite); yoksa null.</summary>
+        public static Sprite DropChip(LayerColor color)
+        {
+            int i = (int)color;
+            if (i < 0 || i >= DropNames.Length || i >= DropChips.Length) return null;
+            if (DropChips[i]) return DropChips[i];
+            var tex = Resources.Load<Texture2D>("DropRef/stones/stone_" + DropNames[i]);
+            if (tex == null) return null;
+            var sp = Sprite.Create(tex, new Rect(0f, 0f, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+            sp.name = "KatKat Drop " + color;
+            sp.hideFlags = HideFlags.DontSave;
+            return DropChips[i] = sp;
+        }
+
         public static Sprite Layer(LayerColor color, bool showSymbol)
         {
+            if (DropStones) { var d = DropChip(color); if (d) return d; }
             int index = (int)color + (showSymbol ? 0 : LayerColors.Count);
             if (Chips[index]) return Chips[index];
             var stones = ProceduralArt.StoneAtlas;
