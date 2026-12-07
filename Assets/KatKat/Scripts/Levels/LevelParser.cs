@@ -55,10 +55,18 @@ namespace KatKat.Levels
             d.DropFlow = OptStr(o, "dropFlow");
             if (o.ContainsKey("dropSnake")) d.DropSnake = Int(o, "dropSnake", where);
             if (o.ContainsKey("snakeFood")) d.DropSnakeFood = Int(o, "snakeFood", where);
+            if (o.ContainsKey("snakeStepMs")) d.DropSnakeStepMs = Int(o, "snakeStepMs", where);
             if (o.ContainsKey("snakeShield")) d.DropSnakeShield = Int(o, "snakeShield", where);
             if (o.ContainsKey("dropSnowFreeze")) d.DropSnowFreeze = Int(o, "dropSnowFreeze", where);
             if (o.ContainsKey("dropSnowRate")) d.DropSnowRate = Int(o, "dropSnowRate", where);
             if (o.ContainsKey("dropWaterTank")) d.DropWaterTank = Int(o, "dropWaterTank", where);
+            if (o.ContainsKey("dropLevel")) d.DropLevel = Int(o, "dropLevel", where);
+            if (o.TryGetValue("dropMap", out var dm) && dm != null)
+            {
+                if (!(dm is List<object> dml)) throw new FormatException($"{where}: dropMap dizi olmalı");
+                d.DropMap = new string[dml.Count];
+                for (int i = 0; i < dml.Count; i++) d.DropMap[i] = dml[i] as string ?? throw new FormatException($"{where}: dropMap satırı metin olmalı");
+            }
             if (o.TryGetValue("dropColors", out var dc) && dc is List<object> dcl)
                 foreach (var c in dcl) d.DropColors.Add(c as string ?? throw new FormatException($"{where}: dropColors elemanı metin olmalı"));
             if (o.TryGetValue("rules", out var rules) && rules != null)

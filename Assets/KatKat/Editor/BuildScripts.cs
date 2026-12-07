@@ -224,7 +224,11 @@ namespace KatKat.EditorTools
             string output = CommandLineArg("-customBuildPath") ?? Environment.GetEnvironmentVariable("KATKAT_IOS_OUT");
             // 2026-11-20 test yapısı (kullanıcı: "ios a test yolla ve sınırsız külçem olsun"): iş akışı "-katkatTestGold 1" verirse SB Gold
             // bitmez (KATKAT_TEST_GOLD). GameCI ortam değişkeni aktarmadığı için komut satırı parametresi.
-            if (CommandLineArg("-katkatTestGold") == "1") _extraDefines = new[] { "KATKAT_TEST_GOLD" };
+            var defs = new System.Collections.Generic.List<string>();
+            if (CommandLineArg("-katkatTestGold") == "1") defs.Add("KATKAT_TEST_GOLD");
+            // 2026-12-07 (kullanıcı: "ios yolla ve tüm bölümler açık olsun"): haritadaki bütün bölümler açık deneme yapısı.
+            if (CommandLineArg("-katkatUnlockAll") == "1") defs.Add("KATKAT_UNLOCK_ALL");
+            if (defs.Count > 0) _extraDefines = defs.ToArray();
             try { Build(BuildTarget.iOS, string.IsNullOrEmpty(output) ? "Builds/iOS" : output); }
             finally { _extraDefines = null; }
         }

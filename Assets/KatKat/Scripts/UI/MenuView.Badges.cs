@@ -128,8 +128,8 @@ namespace KatKat.UI
         private void BuildDailyBadge(RectTransform shell)
         {
             var art = BadgeArt("rozet-gunluk");
-            if (art == null || DailyPressed == null || LivePressed == null) return; // canlı maç kapalıysa Günlük alt menüde
-            var b = BadgeButton("DailyButton", shell, art, BadgeSlotY(2), Loc.T("daily.title"), false, 26, () => DailyPressed?.Invoke(), out _, new Color(1f, 0.55f, 0.3f, 1f));
+            if (art == null || DailyPressed == null || !RankInTab) return; // alt menünün ortası boşsa Günlük orada
+            var b = BadgeButton("DailyButton", shell, art, BadgeSlotY(RankInTab ? 1 : 2), Loc.T("daily.title"), false, 26, () => DailyPressed?.Invoke(), out _, new Color(1f, 0.55f, 0.3f, 1f));
             // 2026-11-29 (kullanıcı: "günlük bulmaca çözülmediyse menü butonunda bir bildirim olsun"): bugünkü bulmaca çözülmediyse
             // takvimin sağ üstünde kırmızı nokta (sıralama uyarısıyla aynı), hafifçe nabız atar.
             if (DailyPending != null && DailyPending())

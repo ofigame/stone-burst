@@ -479,6 +479,8 @@ namespace KatKat.Game
         private void TourOnRestart()
         {
             if (_level == null) return;
+            // 2026-12-07: blok indirmede eski öğretici (tepsi/çözüm adımları) yok; yeniden başlatma da kurmaz.
+            if (Drop3DActive || _v1Test || _sessionKind == KatKat.Meta.SessionKind.Daily) { _tourOn = false; HideTour(); return; }
             TourBegin(_levelIndex);
         }
 

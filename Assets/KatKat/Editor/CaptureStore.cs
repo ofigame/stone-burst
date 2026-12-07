@@ -75,8 +75,6 @@ namespace KatKat.EditorTools
             GameController.ToursOverride = false;
             GameController.ClockOverride = new FixedDayClock { DayId = "2026-11-08" };
             GameController.CountryOverride = "TR";
-            bool keepLive = GameController.LiveMatchEnabled;
-            GameController.LiveMatchEnabled = false; // canlı maç mağaza sürümlerinde gösterilmez (2026-11-16)
             try
             {
                 foreach (var dn in devices)
@@ -204,7 +202,6 @@ namespace KatKat.EditorTools
             finally
             {
                 GameController.CountryOverride = null;
-                GameController.LiveMatchEnabled = keepLive;
                 GameController.ToursOverride = null;
                 GameController.ClockOverride = null;
                 GameController.HeartClock = null;

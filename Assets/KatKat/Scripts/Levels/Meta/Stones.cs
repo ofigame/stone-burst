@@ -163,7 +163,7 @@ namespace KatKat.Meta
             if (s == null || c == null) return false;
             switch (s.UnlockType)
             {
-                case StoneUnlock.LevelCompleted: return s.UnlockValue > 0 && c.IsLevelCompleted != null && c.IsLevelCompleted($"level_{s.UnlockValue:000}");
+                case StoneUnlock.LevelCompleted: return s.UnlockValue > 0 && c.IsLevelCompleted != null && (c.IsLevelCompleted($"drop_{s.UnlockValue:0000}") || c.IsLevelCompleted($"level_{s.UnlockValue:000}"));
                 case StoneUnlock.StarsTotal: return s.UnlockValue > 0 && c.TotalStars >= s.UnlockValue;
                 case StoneUnlock.Treasure: return !string.IsNullOrEmpty(s.UnlockKey) && c.HasTreasure != null && c.HasTreasure(s.UnlockKey);
                 case StoneUnlock.WorldCompleted: return !string.IsNullOrEmpty(s.UnlockKey) && c.IsWorldCompleted != null && c.IsWorldCompleted(s.UnlockKey);

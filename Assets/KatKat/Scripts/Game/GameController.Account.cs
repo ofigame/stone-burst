@@ -65,12 +65,37 @@ namespace KatKat.Game
         /// <summary>Girişliyse puanı Sıralama açılmadan yazar (yalnız değiştiyse).</summary>
         private void RankAutoSubmit()
         {
+            if (RankResetIfPending(RankAutoSubmit)) return;
             if (!(Provider is ILeaderboardWriter w) || Account.State != AccountState.SignedIn) return;
             var self = SelfEntry();
             if (self.Score <= 0) return;
             string key = self.Score + "/" + self.Level + "/" + self.Stars + "/" + self.Zpe;
             if (key == _rankSubmitted) return;
             w.Submit(self, ok => { if (ok) _rankSubmitted = key; });
+        }
+
+        private bool _rankResetting;
+
+        /// <summary>
+        /// 2026-12-07 yeni oyun: eski oyundan kalan sıralama kaydı giriş yapılınca sunucudan silinir. Silme sürüyorsa ya da
+        /// başladıysa true (çağıran beklemeli); bitince <paramref name="then"/> çağrılır. Silinemezse sonraki girişte denenir.
+        /// </summary>
+        private bool RankResetIfPending(System.Action then)
+        {
+            if (!_save.Data.rankResetPending) return false;
+            if (_rankResetting) return true;
+            if (!(Provider is ILeaderboardEraser e) || Account.State != AccountState.SignedIn) return true;
+            _rankResetting = true;
+            e.ClearSelf(ok =>
+            {
+                _rankResetting = false;
+                if (!ok) return;
+                _save.Data.rankResetPending = false;
+                _save.Save();
+                _rankSubmitted = null;
+                then?.Invoke();
+            });
+            return true;
         }
 
         /// <summary>Haritaya dönüşte: takvim geldiyse kayıt hatırlatması (bkz. <see cref="RankReminder"/>).</summary>
@@ -210,6 +235,15 @@ namespace KatKat.Game
                 if (!ok) { then?.Invoke(); return; } // bir sonraki girişte/kayıtta yeniden denenir
                 _cloudChecked = true;
                 var cloud = CloudSync.Parse(json);
+                // 2026-12-07: yeni kurulumda buluttaki eski oyun kaydı sıfırlandıysa bilgi kartı ve sıralama silme burada da.
+                if (cloud != null && cloud.rankResetPending && _save.Data.upgradedFrom == 0 && !_save.Data.rankResetPending)
+                {
+                    _save.Data.upgradedFrom = cloud.upgradedFrom;
+                    _save.Data.rankResetPending = true;
+                    _save.Data.newGameNotice = true;
+                    _save.Save();
+                    if (_menu != null && _menu.IsOpen) MaybeShowNewGameNotice();
+                }
                 if (CloudSync.CloudIsAhead(_save.Data, cloud))
                 {
                     _cloudPending = cloud;

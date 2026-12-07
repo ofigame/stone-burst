@@ -12,7 +12,7 @@ namespace KatKat.UI
 
         /// <summary>Başka pencere açık değil (güncelleme penceresi araya girmesin).</summary>
         public bool NoModalShown => !UpdatePromptShown && !DeleteConfirmShown && !NameEditorShown && !IsHeartsCardShown
-            && !NotifyAskShown && !IsDailyShown && !RankReminderShown && !IsZpeShown && !IsTrialListShown && !LiveIntroShown;
+            && !NotifyAskShown && !IsDailyShown && !RankReminderShown && !IsZpeShown && !IsTrialListShown;
 
         /// <summary>Başlık, açıklama, "Güncelle" (mağazayı açar) ve "Sonra".</summary>
         public void ShowUpdatePrompt(Action update)

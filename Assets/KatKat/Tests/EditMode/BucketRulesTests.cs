@@ -140,27 +140,5 @@ namespace KatKat.Tests
             Assert.AreEqual(0, copy.Bucket.Have);
             Assert.IsFalse(copy.ContentEquals(s));
         }
-
-        [Test]
-        public void CatalogBagLevels_AreBucketLevels_ValidAndLoad()
-        {
-            // 2026-11-25: test alanı su bölümlerine geçti; torba bölümleri katalogda (15'ten 8'de bir).
-            var dir = ProductionLevelTests.LevelsDir();
-            for (int n = 15; n <= 95; n += 8)
-            {
-                var d = LevelParser.Parse(File.ReadAllText(Path.Combine(dir, $"level_{n:000}.json")), $"level_{n:000}");
-                Assert.IsEmpty(LevelValidator.ValidateStatic(d, LevelValidator.ScopeFor(d)), d.Id);
-                Assert.Greater(d.Buckets.Count, 0, d.Id + " kovalı");
-                Assert.Greater(d.TimeLimit, 0, d.Id + " süreli");
-                var st = LevelLoader.ToState(d);
-                Assert.IsTrue(st.Bucket.Active, d.Id);
-                int sum = 0;
-                foreach (var g in d.Goals) sum += g.Amount;
-                Assert.GreaterOrEqual(sum, 50, d.Id + " büyük görev");
-                // 2026-11-26 (kullanıcı: "Torba ise tahtanın üst kısmındaki altın ve roket rulolarının yerine gelsin"): torba üst bantta,
-                // tahtada üst oyuk yok.
-                Assert.IsTrue(st.Board[(d.Width - 1) / 2, 0].Active, d.Id + " üstte torba oyuğu yok");
-            }
-        }
     }
 }

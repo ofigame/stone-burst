@@ -83,61 +83,6 @@ namespace KatKat.Tests
             while ((_gc.CurrentPhase == GameController.Phase.Animating || _gc.IsCelebrating) && Time.realtimeSinceStartup < limit) yield return null;
         }
 
-        /// <summary>2026-12-03: Test listesi; düğme yalnız prototip anahtarı açıkken. 2026-12-04: ilk 20 bölüm gerçek 3D tahtada
-        /// (Board3DBridge açık, 3D yükseklikler mantıkla eşit, patlatınca 3D'de de iner), 21.–30. katmanlı yapı kalın taş görünümüyle;
-        /// ana bölümde 3D tahta ve kalın görünüm kapalı.</summary>
-        [UnityTest]
-        public IEnumerator TestList_StackLevels_ThickView_MainUntouched()
-        {
-            // 2026-12-04: liste yalnız blok indirme (15 bölüm, 7→11 kolon, her kolonda kolay/orta/zor).
-            Assert.AreEqual(15, GameController.PilotCount);
-            Vr1Proto.Override = false;
-            _gc.ShowLevels();
-            yield return null;
-            Assert.IsNull(Find("PilotButton"), "anahtar kapalıyken düğme yok");
-            Vr1Proto.Override = true;
-            _gc.ShowLevels();
-            yield return null;
-            Assert.IsNotNull(Find("PilotButton"));
-            _gc.ShowPilots();
-            Assert.AreEqual(7, _gc.Trial(0).Width, "ilk bölüm 7 kolon");
-            Assert.AreEqual(11, _gc.Trial(14).Width, "15. bölüm 11 kolon");
-            for (int i = 1; i < GameController.PilotCount; i++) Assert.GreaterOrEqual(_gc.Trial(i).Width, _gc.Trial(i - 1).Width, "kolon artar");
-            GameController.DropSeedOverride = 3;
-            _gc.StartV1(0);
-            yield return null;
-            Assert.IsTrue(_gc.InV1Test);
-            Assert.AreEqual("drop_01", _gc.CurrentLevel.Id);
-            Assert.IsTrue(_gc.Session.State.DropMode);
-            Assert.IsTrue(_gc.Hud.NoGoals, "hedef kartı yerine güç bandı");
-            Assert.IsTrue(_gc.Hud.TrayVisible, "roket/prizma tepsisi görünür");
-            Assert.IsTrue(KatKat.Board3D.Board3DBridge.IsOn, "blok indirmede gerçek 3D tahta");
-            Assert.IsTrue(KatKat.View.StackView.Hidden3D, "2B taş gövdesi çizilmez");
-            _gc.Hud.HideRuleCard(false);
-            _gc.DropStepsForTest(30);
-            Assert.Greater(_gc.DropBlockCount, 1, "bloklar iner ve oturur");
-            _gc.DropSettleForTest();
-            var br = KatKat.Board3D.Board3DBridge.Instance;
-            yield return null;
-            br.SettleForTest();
-            Assert.AreEqual(0f, _gc.Hud.DropProgressShown, 1e-4f, "dizme aşamasında yüzde 0");
-            // 2026-12-06: 3 renkli ilk bölümde dolum sonrası kendiliğinden patlama başlayabilir; karşılaştırma patlama ve düşüşler bitince.
-            float tw = Time.realtimeSinceStartup;
-            while ((_gc.CurrentPhase.ToString() != "Idle" || _gc.DropLooseCount > 0) && Time.realtimeSinceStartup - tw < 15f) yield return null;
-            br.SettleForTest();
-            var b3 = _gc.Session.State.Board;
-            for (int y = 0; y < b3.Height; y++)
-                for (int x = 0; x < b3.Width; x++)
-                    Assert.AreEqual(b3[x, y].Layers.Count, br.Renderer.Height(y, x), $"3D yükseklik ({x},{y})");
-            GameController.DropSeedOverride = null;
-            _gc.StartLevel(0);
-            yield return null;
-            Assert.IsFalse(_gc.Hud.DropHeader, "ana bölümde eski üst alan");
-            yield return null;
-            Assert.IsFalse(KatKat.View.StackView.Thick, "ana bölümde ince taş");
-            Assert.IsFalse(KatKat.Board3D.Board3DBridge.IsOn, "ana bölümde 3D tahta yok");
-            Assert.IsFalse(KatKat.View.StackView.Hidden3D, "ana bölümde 2B taşlar çizilir");
-        }
 
         /// <summary>
         /// 2026-12-04 blok indirme fiziği: her taş kendi engeline kadar iner (havada taş kalmaz, kat 2 yalnız kat 1 üstünde); blok
@@ -355,114 +300,7 @@ namespace KatKat.Tests
             GameController.DropSeedOverride = null;
         }
 
-        /// <summary>
-        /// 2026-11-23 kova kipi (test bölümleri): kova güç bandının ortasında, tepside iki yuva; kovanın rengindeki grup kovayı
-        /// doldurur (gösterim mantıkla eşit), kovaya dokununca yarım kova gider, yenisi gelir, eksik kısım sıranın sonunda.
-        /// </summary>
-        [UnityTest]
-        public IEnumerator Catalog_BucketLevel_FillsAndSendsBucket()
-        {
-            // 2026-11-25: test alanı su bölümlerine geçti; torba bölümü katalogdan (15. bölüm).
-            _gc.StartLevel(14);
-            yield return null;
-            _gc.Hud.HideRuleCard(false);
-            Assert.AreEqual("level_015", _gc.CurrentLevel.Id);
-            Assert.IsTrue(_gc.BucketLevel, "15. bölüm torbalı");
-            Assert.IsTrue(_gc.Hud.BucketMode);
-            Assert.IsTrue(_gc.TimedActive, "kovalı bölüm süreli");
-            var st = _gc.Session.State;
-            Assert.AreEqual(st.Bucket.Color, _gc.Hud.BucketShownColor);
-            Assert.AreEqual(st.Bucket.Need, _gc.Hud.BucketShownNeed);
-            Assert.AreEqual(0f, _gc.Hud.BucketShownSwell, 0.01f, "torba boş gelir (şişmemiş)");
-            _gc.Board.Director.TimeScale = 10f;
-            // Kovanın renginde bir grup bul ve dokun (kova dolarsa kendisi gider; yarım kalırsa elle gönderilir).
-            var b = st.Board;
-            var color = st.Bucket.Color;
-            int need = st.Bucket.Need;
-            var group = KatKat.Core.GroupFinder.AllComponents(b).FirstOrDefault(g => g.Count >= KatKat.Core.GroupFinder.MinGroup && b[g[0]].Top == color);
-            Assert.IsNotNull(group, "kova renginde grup var");
-            _gc.OnCellPressed(b.X(group[0]), b.Y(group[0]));
-            yield return WaitStable();
-            for (int i = 0; i < 120 && _gc.Hud.BucketBusy; i++) yield return null;
-            _gc.Hud.BucketFinishForTest();
-            st = _gc.Session.State;
-            Assert.AreEqual(st.Bucket.Color, _gc.Hud.BucketShownColor, "gösterim mantıkla eşit (renk)");
-            Assert.AreEqual(st.Bucket.Have, _gc.Hud.BucketShownHave, "gösterim mantıkla eşit (dolum)");
-            if (st.Bucket.Have > 0) Assert.Greater(_gc.Hud.BucketShownSwell, 0f, "taş girince torba şişer");
-            if (st.Bucket.Have > 0 && st.Bucket.Have < st.Bucket.Need)
-            {
-                int have = st.Bucket.Have, queued = st.Bucket.Queue.Count;
-                var sent = st.Bucket.Color;
-                _gc.SendBucket();
-                yield return WaitStable();
-                _gc.Hud.BucketFinishForTest();
-                st = _gc.Session.State;
-                Assert.AreEqual(queued, st.Bucket.Queue.Count, "bir kova çıktı, eksik kısım sona eklendi");
-                Assert.AreEqual(sent, st.Bucket.Queue.Last().Color);
-                Assert.AreEqual(st.Bucket.Color, _gc.Hud.BucketShownColor, "yeni kova görünür");
-                Assert.AreEqual(0, _gc.Hud.BucketShownHave);
-                Assert.AreEqual(have, st.Goals.First(g => g.Color == sent).Progress, "yarım kova teslim edildi");
-            }
-            else Assert.Greater(st.Goals.First(g => g.Color == color).Progress, 0, "dolan kova teslim edildi");
-            Assert.AreEqual(KatKat.Core.GameStatus.Idle, st.Status);
-        }
 
-        /// <summary>
-        /// 2026-11-25 su kipi (test bölümleri): sulu hücrelerin dibinde su; dibine kadar boşalan hücrenin suyu tepsiye dökülür, tepsi
-        /// alttan dolar (gizli sayaç), gösterim mantık ilerlemesine eşitlenir.
-        /// </summary>
-        [UnityTest]
-        public IEnumerator Lab_WaterLevel_DrainsIntoBucket()
-        {
-            Vr1Proto.Override = true;
-            _gc.StartLevel(18); // 2026-12-02: ilk 10da su yok; ilk su bölümü 19
-            yield return null;
-            _gc.Hud.HideRuleCard(false);
-            Assert.AreEqual("level_019", _gc.CurrentLevel.Id);
-            Assert.IsTrue(_gc.WaterLevel, "test bölümü sulu");
-            Assert.AreEqual(0, _gc.Board.WaterShown, "tepsi boş başlar");
-            Assert.IsTrue(_gc.TimedActive, "su bölümü süreli (2026-11-25)");
-            var st = _gc.Session.State;
-            var wetCell = Enumerable.Range(0, st.Board.Count).First(i => st.Board[i].Water > 0);
-            Assert.AreEqual(st.Board[wetCell].Water, _gc.Board.StackAt(st.Board.X(wetCell), st.Board.Y(wetCell)).WaterUnits, "hücre dibinde su");
-            _gc.Board.Director.TimeScale = 10f;
-            var goal = st.Goals.First(g => g.Type == KatKat.Core.GoalType.FillWater);
-            for (int k = 0; k < 30 && st.WaterHave == 0 && goal.Progress == 0 && st.Status == KatKat.Core.GameStatus.Idle; k++)
-            {
-                var b = st.Board;
-                var groups = KatKat.Core.GroupFinder.AllComponents(b).Where(g => g.Count >= KatKat.Core.GroupFinder.MinGroup).ToList();
-                var pick = groups.FirstOrDefault(g => g.Any(i => b[i].Water > 0 && b[i].Layers.Count == 1))
-                    ?? groups.OrderByDescending(g => g.Sum(i => b[i].Water > 0 ? 3 : 1)).FirstOrDefault();
-                Assert.IsNotNull(pick, "oynanacak grup var");
-                _gc.OnCellPressed(b.X(pick[0]), b.Y(pick[0]));
-                yield return WaitStable();
-                st = _gc.Session.State;
-                goal = st.Goals.First(g => g.Type == KatKat.Core.GoalType.FillWater);
-            }
-            // 2026-11-26 kova: su kovaya girer (kapasiteye kadar); görev yalnız "Gönder" ile ilerler.
-            Assert.Greater(st.WaterCap, 0, "kova kapasitesi var");
-            Assert.LessOrEqual(st.WaterCap * 3, goal.Amount, "en az 3 gönderim");
-            Assert.Greater(st.WaterHave, 0, "su kovaya aktı");
-            Assert.AreEqual(0, goal.Progress, "görev gönderimden önce ilerlemez");
-            float limit = Time.realtimeSinceStartup + 4f;
-            while ((_gc.Board.WaterFlying || _gc.Board.WaterShown != st.WaterHave) && Time.realtimeSinceStartup < limit) yield return null;
-            Assert.AreEqual(st.WaterHave, _gc.Board.WaterShown, "kova suyu mantıkla eşit");
-            limit = Time.realtimeSinceStartup + 3f;
-            while (_gc.Board.WaterLevel01 < 0.001f && Time.realtimeSinceStartup < limit) yield return null;
-            Assert.Greater(_gc.Board.WaterLevel01, 0f, "kovada su yükseldi");
-            int sent = st.WaterHave;
-            _gc.SendWaterBucket();
-            yield return WaitStable();
-            st = _gc.Session.State;
-            goal = st.Goals.First(g => g.Type == KatKat.Core.GoalType.FillWater);
-            Assert.AreEqual(sent, goal.Progress, "kovadaki su göreve aktı");
-            Assert.AreEqual(0, st.WaterHave, "kova boşaldı");
-            limit = Time.realtimeSinceStartup + 3f;
-            while (_gc.Hud.WaterBarShown < 0.001f && Time.realtimeSinceStartup < limit) yield return null;
-            Assert.Greater(_gc.Hud.WaterBarShown, 0f, "görev kartı suyla doldu");
-            var bl = _gc.Board.BucketLocal;
-            Assert.Less(bl.y, _gc.Board.CellCenter(0, _gc.Session.State.Board.Height - 1).y, "kova tahtanın alt kısmında");
-        }
 
         /// <summary>C03: taş kazanıldı, uygulama sunumdan önce kapandı → sonraki açılışta vitrin bir kez; taş ikinci kez verilmez.</summary>
         [UnityTest]
@@ -530,32 +368,6 @@ namespace KatKat.Tests
             result(Time.realtimeSinceStartup - t0);
         }
 
-        /// <summary>
-        /// 04 animasyon tablosu (taslak): prototipte hamle oynatması kısalır; motor sonucu aynıdır (süre ZPE karar süresine
-        /// zaten girmez, P0). Ölçüm editörde, cihaz kare süresi değildir.
-        /// </summary>
-        [UnityTest]
-        public IEnumerator AnimationTable_ShorterPlayback_SameResult()
-        {
-            float off = 0f, on = 0f;
-            // 2026-11-26: ortak taş patlaması (StoneBlast) vr1 tablosundan bağımsız ve iki kipte aynı kısa süreli; tablo karşılaştırması
-            // eski soyulma akışıyla ölçülür.
-            var blast = KatKat.View.BoosterFxConfig.Current.Blast;
-            bool was = blast.Enabled;
-            blast.Enabled = false;
-            KatKat.Core.LevelState stateOff, stateOn;
-            try
-            {
-                yield return TimeFirstMove(10, false, t => off = t);
-                stateOff = _gc.Session.State.Clone();
-                yield return TimeFirstMove(10, true, t => on = t);
-                stateOn = _gc.Session.State.Clone();
-            }
-            finally { blast.Enabled = was; }
-            Debug.Log($"[KatKat] vr1 animasyon: ilk hamle eski {off * 1000f:0} ms, prototip {on * 1000f:0} ms");
-            Assert.IsTrue(stateOff.ContentEquals(stateOn), "aynı komut aynı sonuç");
-            Assert.Less(on, off * 0.8f, "prototip oynatma belirgin kısa"); // v14: zincirsiz tek dalga; oran ~0,75 sınırda oynuyordu
-        }
 
         /// <summary>
         /// C05 → v14 (kullanıcı 2026-11-16: "ortası delik tahtaları kaldıralım"): ana katalogda iç boşluklu tahta yok; buzlu

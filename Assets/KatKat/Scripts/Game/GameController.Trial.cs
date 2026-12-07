@@ -47,7 +47,7 @@ namespace KatKat.Game
             _menu.ShowTrials(items, StartV1);
         }
 
-        public static string TrialTitle(LevelData d) => d.TrialType == "line3d" || d.TrialType == "drop3d" ? d.Title : Loc.T("trial.type." + d.TrialType, d.Title);
+        public static string TrialTitle(LevelData d) => d.TrialType == "drop3d" ? Loc.T("board3d.title." + d.Title, d.Title) : d.TrialType == "line3d" ? d.Title : Loc.T("trial.type." + d.TrialType, d.Title);
 
         private List<HudView.RuleLine> RuleLines(LevelData d)
         {

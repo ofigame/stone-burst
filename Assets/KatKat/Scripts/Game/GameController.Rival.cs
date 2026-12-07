@@ -51,7 +51,7 @@ namespace KatKat.Game
 
         /// <summary>Ana oyunda rakip yarışı: 11. bölümden itibaren katalogdaki normal bölüm.</summary>
         private bool RivalMainHere =>
-            !_v1Test && _sessionKind == SessionKind.Normal && _level != null && _levelIndex >= RivalFirstIndex
+            !_v1Test && !Drop3DActive && _sessionKind == SessionKind.Normal && _level != null && _levelIndex >= RivalFirstIndex
             && _levelIndex < _catalog.Count && _catalog.Levels[_levelIndex] == _level;
 
         /// <summary>Tahta kurulmadan: şeride yer.</summary>

@@ -92,7 +92,6 @@ namespace KatKat.UI
             _map = null;
             _dailyModal = null;
             _dailyPrevTab = -1; // yeni sayfa kendi alt menüsünü kurar
-            _livePrevTab = -1; _liveIntro = null; // canlı maç bilgi kartı sayfayla gider
             _tabsHolder = null;
             _zpeModal = null;
             _heroBase = HeroY;
@@ -198,7 +197,7 @@ namespace KatKat.UI
 
 
 
-        public const int TabDaily = 3, TabCollection = 4, TabLive = 5;
+        public const int TabDaily = 3, TabCollection = 4;
 
 
         private static Sprite _calendarIcon;

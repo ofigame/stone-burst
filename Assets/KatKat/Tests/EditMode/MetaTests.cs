@@ -382,23 +382,16 @@ namespace KatKat.Tests
         }
 
         [Test]
-        public void DailyCatalog_SeparateFromMain_SolvedWithoutPower_PowerApplicableAtStart()
+        public void DailyCatalog_DropPuzzles_AllTiersEveryDay_HardTier()
         {
+            // 2026-12-07 (kullanıcı): günlük bulmaca blok indirme; oyuncunun seviye grubunun en zor bölümü.
             var dir = Path.Combine(ResourcesDir(), "Daily");
             var idx = DailyIndex.Parse(File.ReadAllText(Path.Combine(dir, "daily_index.json")));
-            Assert.GreaterOrEqual(idx.Days.Count, 1, "en az bir gün");
-            Assert.AreEqual(8, idx.Tiers.Count, "8 seviye grubu");
-            Assert.IsNotNull(idx.PickFor("2026-11-06", 1));
-
-            // Mekaniklerin ana kataloğda ilk göründüğü bölüm: grup, oyuncunun henüz görmediği mekaniği içermez.
-            var firstSeen = new Dictionary<string, int>();
-            foreach (var f in Directory.GetFiles(ProductionLevelTests.LevelsDir(), "level_*.json").OrderBy(f => LevelValidator.LevelNumber(Path.GetFileNameWithoutExtension(f))))
-            {
-                int n = LevelValidator.LevelNumber(Path.GetFileNameWithoutExtension(f));
-                foreach (var cap in LevelParser.Parse(File.ReadAllText(f), Path.GetFileName(f)).Capabilities)
-                    if (!firstSeen.ContainsKey(cap)) firstSeen[cap] = n;
-            }
-
+            Assert.GreaterOrEqual(idx.Days.Count, 30, "en az 30 gün");
+            Assert.AreEqual(23, idx.Tiers.Count, "23 seviye grubu (1-1000)");
+            Assert.AreEqual(1, idx.Tiers[0].MinLevel);
+            Assert.AreEqual(1000, idx.Tiers[idx.Tiers.Count - 1].MaxLevel);
+            Assert.IsNotNull(idx.PickFor("2026-12-07", 1));
             var seen = new HashSet<string>();
             foreach (var day in idx.Days)
             {
@@ -409,20 +402,13 @@ namespace KatKat.Tests
                     Assert.IsTrue(seen.Add(file), "aynı dosya iki kez: " + file);
                     var path = Path.Combine(dir, file + ".json");
                     Assert.IsTrue(File.Exists(path), file);
-                    var e = ValidationReport.Check(Path.GetFileName(path), File.ReadAllText(path));
-                    Assert.IsEmpty(e.StaticErrors, file + ": " + string.Join(" | ", e.StaticErrors));
-                    Assert.IsTrue(e.Replay.Success, file + ": kayıtlı çözüm (güç kullanmadan) kazanmalı: " + e.Replay.Error);
                     var d = LevelParser.Parse(File.ReadAllText(path), file + ".json");
-                    Assert.IsFalse(d.RollEnabled, file + ": 2026-11-28 günlük bulmaca ana oyun gibi rulosuz");
-                    Assert.IsTrue(StonePowers.CanApply(StonePowers.DailyRoll, LevelLoader.ToState(d)), file);
-                    Assert.IsFalse(File.Exists(Path.Combine(ProductionLevelTests.LevelsDir(), file + ".json")), "ana katalogda değil");
-                    int known = System.Math.Max(10, idx.TierInfo(kv.Key).MinLevel);
-                    foreach (var cap in d.Capabilities)
-                        if (cap != "specials" && firstSeen.TryGetValue(cap, out var first))
-                            Assert.LessOrEqual(first, known, $"{file}: grup {kv.Key} oyuncusu '{cap}' mekaniğini henüz görmedi");
+                    Assert.AreEqual("drop3d", d.TrialType, file);
+                    var t = idx.TierInfo(kv.Key);
+                    Assert.That(d.DropLevel, Is.InRange(t.MinLevel, t.MaxLevel), file + ": grup aralığında");
+                    Assert.AreEqual(2, (d.DropLevel - 1) % 3, file + ": en zor kademe");
                 }
             }
-            Assert.AreEqual(1000, Directory.GetFiles(ProductionLevelTests.LevelsDir(), "level_*.json").Length, "ana 1.000 bölüm");
         }
 
         // ---- v10 P3.4: seviye grupları ------------------------------------------------------------------------

@@ -40,6 +40,8 @@ namespace KatKat.Game
             _crateIncoming.Clear();
             if (!DropSwapPlay) return;
             if (_level != null && _level.DropSnake > 0) { DropStartRows(); return; } // yılan bölümünde kasa dizilimi seçimi yok
+            if (_level != null && _level.DropMap != null && _level.DropMap.Length > 0) { DropMapApply(_level.DropMap); return; }
+            if (_level != null && _level.DropLevel > 0) { DropStartRows(); return; } // ana bölüm: dizilim dosyada, seçim kartı yok
             if (DropCrateLayoutOverride.HasValue) { DropCrateApply(DropCrateLayoutOverride.Value, lv); return; }
             _cratePicking = true;
             // Seçim beklerken bölüm dosyasının açılış taşları görünmesin.
@@ -90,6 +92,35 @@ namespace KatKat.Game
                 }
             }
             _board.Sync(_session.State);
+        }
+
+        /// <summary>2026-12-07 bölüm dosyasındaki dizilim (<see cref="KatKat.Levels.LevelData.DropMap"/>): satırlar tahtanın dibine hizalanır.
+        /// Kasa ve buzlu hücrelere de dört komşusundan farklı renkte taş konur.</summary>
+        private void DropMapApply(string[] map)
+        {
+            var b = _session.State.Board;
+            for (int i = 0; i < b.Count; i++) { b[i].Layers.Clear(); b[i].Mystery = false; b[i].Crate = 0; b[i].CrateFixed = false; b[i].IceHitsRemaining = 0; }
+            int off = b.Height - map.Length;
+            for (int r = map.Length - 1; r >= 0; r--)
+            {
+                int y = off + r;
+                if (y < 0) break;
+                string row = map[r] ?? "";
+                for (int x = 0; x < b.Width && x < row.Length; x++)
+                {
+                    char ch = row[x];
+                    if (ch == '.' || !b[x, y].Active) continue;
+                    if (ch == 'w') b[x, y].Crate = 1;
+                    else if (ch == 's') b[x, y].Crate = 2;
+                    else if (ch == 'W' || ch == 'S') { b[x, y].Crate = ch == 'S' ? 2 : 1; b[x, y].CrateFixed = true; } // ortadaki sabit kasa
+                    else if (ch == 'i') b[x, y].IceHitsRemaining = 1;
+                    else if (ch == 'I') b[x, y].IceHitsRemaining = 2;
+                    b[x, y].Layers.Add(CrateStone(b, x, y));
+                }
+            }
+            _board.Sync(_session.State);
+            DropIceShow();
+            _board.Later(120f, DropIceShow); // 3D tahta kurulumu bitince buz kapakları
         }
 
         /// <summary>Dipte taşla doldurulan satır sayısı: 8 kolon 2, 10 kolon 3, 12 kolon 4 (en az 1).</summary>

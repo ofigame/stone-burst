@@ -12,13 +12,19 @@ namespace KatKat.Save
         /// 1: ilerleme, ayarlar, bölüm başına en iyi yıldız. 2 (v9): yıldızlar normalize edilir (kimlik başına en yüksek
         /// geçerli 1–3), <see cref="meta"/> eklenir (koleksiyon, günlük haklar, ödül günlüğü).
         /// </summary>
-        public const int CurrentVersion = 2;
+        /// 3 (2026-12-07, blok indirme ana oyun): eski oyunun bölüm ilerlemesi, yıldızları ve sıralama puanı silinir
+        /// (bkz. <see cref="SaveService.ResetOldGame"/>); koleksiyon taşları, cüzdan ve satın alımlar kalır.
+        public const int CurrentVersion = 3;
 
         public int saveVersion = CurrentVersion;
         /// <summary>Yükseltmenin yapıldığı eski sürüm (0 = yeni kayıt ya da yükseltme yok). Bir kez yazılır.</summary>
         public int upgradedFrom;
         /// <summary>Açılmış en yüksek bölüm indeksi (0 tabanlı).</summary>
         public int highestUnlocked;
+        /// <summary>v3: eski oyunda ilerlemiş oyuncuya açılışta bir kez "oyun yenilendi" bilgisi gösterilecek.</summary>
+        public bool newGameNotice;
+        /// <summary>v3: sunucudaki eski sıralama kaydı henüz silinmedi (giriş yapılınca silinir).</summary>
+        public bool rankResetPending;
         public List<string> completed = new List<string>();
         public bool sound = true;
         public bool vibration = true;

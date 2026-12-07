@@ -11,7 +11,7 @@ namespace KatKat.View
     /// </summary>
     public static class TrayArt
     {
-        public static bool Enabled = true;
+        public static bool Enabled = false; // 2026-12-07: eski 2D tepsi görselleri silindi (blok indirme 3D tahta)
         private static bool? _ready;
         private static Color32[] _rim, _floor, _socket, _rimOrig, _floorOrig, _socketOrig;
         private static int _rw, _rh, _fw, _fh, _sw, _sh;

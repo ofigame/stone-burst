@@ -34,6 +34,8 @@ namespace KatKat.Game
         public const float SnakeTurnWindow = 0.45f;
         /// <summary>Toplam hak (biri yedek), yanma efekti süresi, dokunulmazlık süresi (sn).</summary>
         public const int SnakeLives = 2;
+        private float SnakeStepNow => _level != null && _level.DropSnakeStepMs > 0 ? _level.DropSnakeStepMs / 1000f : SnakeStepSec;
+
         public const float SnakeBurnSec = 0.9f, SnakeShieldSec = 6f;
         /// <summary>Dokunulmazlık yemi her bu kadar mamada bir çıkar.</summary>
         public const int SnakeShieldEvery = 4;
@@ -231,7 +233,9 @@ namespace KatKat.Game
             }
             if (_snakeWake < SnakeWakeSec) { _snakeWake += dt; DropSnakeShowNow(); return; }
             if (_snakeShield > 0f) _snakeShield = Mathf.Max(0f, _snakeShield - dt);
-            _snakeT += dt / SnakeStepSec;
+            // 2026-12-07 (kullanıcı: "16. ve 17. bölümlerdeki yılanın hızı orta seviye yılan bölümünde olsun. Düşük seviye yılan
+            // bölümünde daha yavaş olsun"): hız bölüm dosyasından (snakeStepMs).
+            _snakeT += dt / SnakeStepNow;
             while (_snakeT >= 1f && !_snakeWon && _snakeOn && _snakeBurn < 0f)
             {
                 _snakeT -= 1f;

@@ -910,14 +910,16 @@ namespace KatKat.UI
                 new TabItem { Label = Loc.T("ui.map"), Icon = Vr1Proto.On && Vr1Proto.NavMap ? Vr1Proto.NavMap : MapIcon(), On = mapOn, Act = mapOn ? null : levels },
                 // 2026-11-22 (kullanıcı: "alt menüden ortada olan günlük bulmacayı kaldıralım canlı maç ile yer değiştirelim"):
                 // ortada Canlı Maç; Günlük Bulmaca haritanın sol sütununda rozet (MenuView.Badges).
-                LivePressed != null
-                    ? new TabItem { Label = Loc.T("live.button"), Icon = BadgeArt("sekme-canli") ?? PremiumArt.Chip(KatKat.Core.LayerColor.Blue), On = active == TabLive, Act = active == TabLive ? null : (Action)(() => LivePressed?.Invoke()) }
+                // 2026-12-07 (kullanıcı: "Canlı maçı kaldır. Canlı maçın menüdeki yere sıralamayı koy"): ortada Sıralama.
+                RankInTab
+                    ? new TabItem { Label = Loc.T("rank.title"), Icon = BadgeArt("rozet-siralama") ?? RankArt("trophy") ?? PremiumArt.Chip(KatKat.Core.LayerColor.Yellow), On = false, Act = () => RankPressed?.Invoke() }
                     : new TabItem { Label = Loc.T("daily.short"), Icon = BadgeArt("sekme-gunluk") ?? (Vr1Proto.On && Vr1Proto.NavDaily ? Vr1Proto.NavDaily : CalendarIcon()), On = active == TabDaily, Act = active == TabDaily ? null : (Action)(() => DailyPressed?.Invoke()) },
                 // 2026-11-20 (kullanıcı: "menüde dükkanı nereye koyalım. Taşları kaldıralım"): Taşlar yerine Mağaza; koleksiyona
                 // haritadaki taş dolum göstergesinden girilir.
                 new TabItem { Label = Loc.T("shop.tab"), Icon = ShopArt("tab-shop") ?? ShellArt("icon-chest") ?? ChestIconTemp(), On = active == TabShop, Act = active == TabShop ? null : (Action)(() => ShopPressed?.Invoke()) },
             };
             BuildTabBarV11(holder, baseY, items);
+            if (RankInTab) RankTabLabel(holder);
         }
 
         /// <summary>

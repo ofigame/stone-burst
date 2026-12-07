@@ -140,8 +140,14 @@ namespace KatKat.Core
         public float OnBoard { get { float t = 0f; foreach (var w in Fine) t += w; return t * Unit; } }
 
         /// <summary>Bir adım; <paramref name="open"/> (x, y): suya açık hücre (etkin, taşsız, düşen taş yok).</summary>
+        /// <summary>2026-12-07 (kullanıcı: "Çakıl kum lav bunlar tahtada yığıldığında tepeden yanlara akış gerçek parçalarla olsun"): son
+        /// adımda yığından yana kayan malzeme (ince ağ: (X,Y) → (Nx, Ny), miktar M); çizim yuvarlanan tane olarak gösterir.</summary>
+        public struct Slide { public int X, Y, Nx, Ny; public float M; }
+        public readonly System.Collections.Generic.List<Slide> Slides = new System.Collections.Generic.List<Slide>();
+
         public void Step(float dt, Func<int, int, bool> open)
         {
+            Slides.Clear();
             Array.Clear(PourCol, 0, W);
             Array.Clear(DrainCol, 0, W);
             if (dt <= 0f) { Moving = false; return; }
@@ -292,6 +298,7 @@ namespace KatKat.Core
                             float m = Math.Min(f[i], 1f - f[dst]);
                             if (m <= 0f) continue;
                             f[i] -= m; f[dst] += m; moved += m * Unit;
+                            Slides.Add(new Slide { X = x, Y = y, Nx = nx, Ny = y + 1, M = m });
                         }
                     }
                 }
@@ -312,6 +319,9 @@ namespace KatKat.Core
                         int src = d > 0f ? a : c;
                         if (!Supported(src, o)) continue;
                         float m = Math.Abs(d) * k;
+                        // Lav yığından yana akar: yüzeydeki (üstü boş) parçadan belirgin akış kaydedilir (çizim için).
+                        if (pass == 0 && Kind == DropFlowKind.Lava && m > 0.015f && (y == 0 || f[src - FW] <= Eps))
+                            Slides.Add(new Slide { X = src == a ? x : x + 1, Y = y, Nx = src == a ? x + 1 : x, Ny = y, M = m * 4f });
                         _delta[src] -= m;
                         _delta[src == a ? c : a] += m;
                         moved += m * Unit;

@@ -85,8 +85,10 @@ namespace KatKat.Tests
             GameController.CountryOverride = "TR";
             Progress(25);
             _gc.ShowLevels();
-            var btn = GameObject.Find("RankButton");
-            Assert.IsNotNull(btn, "haritada sıralama düğmesi");
+            // 2026-12-07: Sıralama alt menünün ortasında (canlı maçın yeri); tabelada dünya sırası.
+            var btn = GameObject.Find(KatKat.UI.Loc.T("rank.title"));
+            Assert.IsNotNull(btn, "alt menüde sıralama sekmesi");
+            Assert.AreEqual("#284", _gc.Menu.RankTabShown, "kupa tabelasında dünya sırası");
             btn.GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
             yield return null;
             Assert.IsTrue(_gc.Menu.IsRankShown);

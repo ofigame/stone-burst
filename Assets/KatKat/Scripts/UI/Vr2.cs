@@ -85,7 +85,6 @@ namespace KatKat.UI
 
         private static int _bgSkin = -1;
         private static Sprite _bg;
-        private static bool? _ready;
 
         /// <summary>VR2 dokuları projede var mı (yoksa ui3 görünümü kalır).</summary>
         public static bool Ready
@@ -93,8 +92,8 @@ namespace KatKat.UI
             get
             {
                 if (!Enabled) return false;
-                if (_ready == null) _ready = Background(0) != null;
-                return _ready.Value;
+                // 2026-12-07: VR2 tam ekran dokuları (eski oyun arka planları) silindi; panel/palet stili koddan, Ready doku aramaz.
+                return true;
             }
         }
 

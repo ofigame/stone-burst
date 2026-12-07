@@ -49,7 +49,7 @@ namespace KatKat.Game
         }
 
         /// <summary>Gerçek 3D tahta yalnız Test listesindeki 3D bölümlerde (ana bölümler 2B kalır).</summary>
-        private bool Board3DActive => _v1Test && _level != null && (_level.TrialType == "board3d" || _level.TrialType == "line3d" || _level.TrialType == "drop3d");
+        private bool Board3DActive => _level != null && (_level.TrialType == "drop3d" || _v1Test && (_level.TrialType == "board3d" || _level.TrialType == "line3d"));
 
         private bool Line3DActive => _v1Test && _level?.TrialType == "line3d";
 

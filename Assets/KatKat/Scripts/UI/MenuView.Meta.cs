@@ -145,6 +145,8 @@ namespace KatKat.UI
             y -= 170f;
 
             // Taş satırı (iç panel).
+            if (DailyStoneLine)
+            {
             var row = UiFactory.Image("Stone", c, UiArt.Box, new Color32(0xF8, 0xEA, 0xD2, 0xFF), true);
             row.raycastTarget = false;
             UiFactory.Place(row.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, y - 82f), new Vector2(680f, 164f));
@@ -156,6 +158,7 @@ namespace KatKat.UI
             UiFactory.Place(stx.rectTransform, new Vector2(0f, 0.5f), new Vector2(180f + 240f, 0f), new Vector2(480f, 140f));
             stx.enableAutoSizing = true; stx.fontSizeMax = 32; stx.fontSizeMin = 18;
             y -= 182f;
+            }
             if (m.BonusToday || (m.Available && !m.Won))
             {
                 var bn = UiFactory.Text("Bonus", c, Loc.T(m.BonusToday ? "daily.bonus.active" : "daily.reward.line"), 28, new Color32(0x2E, 0x8C, 0x3C, 0xFF));
@@ -219,7 +222,7 @@ namespace KatKat.UI
         private void DailyTabsOn()
         {
             if (_tabsHolder == null || _tabsActive == TabDaily) return;
-            if (LivePressed != null) return; // 2026-11-23: Günlük artık alt menüde değil; menü modalın altında (karartılı) kalır
+            if (RankInTab) return; // 2026-11-23: Günlük artık alt menüde değil; menü modalın altında (karartılı) kalır
             _dailyPrevTab = _tabsActive;
             _dailyPrevLevels = _tabsLevels;
             RetargetTabs(TabDaily, _tabsActive == 1 ? (Action)CloseDaily : _tabsLevels, true);

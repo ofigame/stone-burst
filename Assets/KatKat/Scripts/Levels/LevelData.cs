@@ -47,9 +47,16 @@ namespace KatKat.Levels
         /// <summary>2026-12-06 yılan bölümü (kullanıcı: "kafeste yılan olacak … kapı tahtadaki görev tamamlanınca açılacak"): 0 yok,
         /// 1 engelsiz, 2 engelli (engeller taş görevi bitince çıkar). <see cref="DropSnakeFood"/> toplanacak mama.</summary>
         public int DropSnake, DropSnakeFood, DropSnakeShield;
+        /// <summary>2026-12-07 yılanın bir hücre ilerleme süresi (ms; 0 → <c>SnakeStepSec</c>). Düşük seviye yavaş, orta seviye 240.</summary>
+        public int DropSnakeStepMs;
         /// <summary>2026-12-05 kar bölümü: donma süresi (sn) ve püskürtme hızı (yüzde hücre/sn); 0 → varsayılan.</summary>
         public int DropSnowFreeze, DropSnowRate;
         public readonly List<string> DropColors = new List<string>();
+        /// <summary>2026-12-07 ana oyun (1000 bölüm): bölüm sırası (zorluk, renk sayısı, kasa zırhı bundan); 0 → kimlikten (drop_NN).</summary>
+        public int DropLevel;
+        /// <summary>2026-12-07 açılış dizilimi, satırlar yukarıdan aşağı, tahta genişliğinde: "." boş, "o" taş, "w" ahşap kasa, "W"/"S" ortadaki sabit kasa (içinden geçilir),
+        /// "s" çelik kasa, "i" buzlu taş, "I" çift buzlu taş. Varsa kasa seçim kartı açılmaz; üretici (tools/drop-levels.js) yazar.</summary>
+        public string[] DropMap;
         /// <summary>v12 deneme: oyuncuya gösterilen kurallar ("exact", "protect", "noSpecials", "scarce"). v14: "chainOnly" kaldırıldı, doğrulayıcı reddeder.</summary>
         public readonly List<string> Rules = new List<string>();
         public readonly List<GoalData> Goals = new List<GoalData>();

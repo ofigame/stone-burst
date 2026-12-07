@@ -114,6 +114,7 @@ namespace KatKat.Game
         {
             _chestPending = null;
             int n = _levelIndex + 1;
+            if (Drop3DActive) return; // 2026-12-07: sandık güçlendirici verir; blok indirmede güçlendirici yok
             if (!RewardChestEnabled || !EarlyHelp.ChestDue(_save.Data.meta, _sessionKind == SessionKind.Normal && inCatalog, n, completedBefore)) return;
             var got = EarlyHelp.GrantChest(_save.Data.meta, n);
             if (got.Count == 0) return;

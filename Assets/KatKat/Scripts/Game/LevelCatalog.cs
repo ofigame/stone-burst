@@ -7,10 +7,7 @@ using UnityEngine;
 namespace KatKat.Game
 {
     /// <summary>
-    /// Resources/Levels altındaki level_###.json dosyaları, sayısal sırayla.
-    /// E paketi (2026-11-06): açılışta yalnız dosya adları alınır; bölüm ilk istendiğinde ayrıştırılır ve saklanır.
-    /// Ölçüm: 1.000 bölümün hepsini açılışta ayrıştırmak ~600 ms ve +29 MB; 10.000'de ~5,7 sn ve +297 MB.
-    /// Bölüm kimliği dosya adıdır (level_001); <see cref="ParseAll"/> hepsini doğrular (testler).
+    /// Ana bölümler: Resources/Drop/drop_0001…1000.json. Açılışta yalnız adlar kurulur; bölüm ilk istendiğinde ayrıştırılır ve saklanır.
     /// </summary>
     public sealed class LevelCatalog
     {
@@ -29,43 +26,21 @@ namespace KatKat.Game
             Levels = new LazyLevels(this);
         }
 
-        /// <summary>Son yüklemenin kaynağı: "index" (dizin dosyası) ya da "scan" (yedek: bütün metinleri tarama).</summary>
+        /// <summary>Son yüklemenin kaynağı ("drop").</summary>
         public static string LastSource { get; private set; } = "";
+
+        /// <summary>2026-12-07: ana oyun blok indirme bölümleri (Resources/Drop/drop_0001…, tools/drop-levels.js). Eski 1000 bölüm silindi.</summary>
+        public const bool MainDrop = true;
+        public const int MainDropCount = 1000;
+
+        public static string IdFor(int number) => "drop_" + number.ToString("0000");
 
         public static LevelCatalog Load()
         {
-            // v10 P1.6: önce dizin dosyası (açılışta bölüm metni yüklenmez).
-            var idx = KatKat.View.Res.Load<TextAsset>(LevelIndex.ResourcePath);
-            if (idx != null)
-            {
-                try
-                {
-                    var names = LevelIndex.Parse(idx.text);
-                    Resources.UnloadAsset(idx);
-                    LastSource = "index";
-                    return new LevelCatalog(names);
-                }
-                catch (FormatException e)
-                {
-                    Debug.LogError("[KatKat] Bölüm dizini okunamadı, tarama kullanılıyor: " + e.Message);
-                    Resources.UnloadAsset(idx);
-                }
-            }
-            LastSource = "scan";
-            return Scan();
-        }
-
-        /// <summary>Yedek yol: Resources/Levels altındaki bütün metinleri yükleyip adları alır (dizin yoksa ya da bozuksa).</summary>
-        public static LevelCatalog Scan()
-        {
-            var assets = KatKat.View.Res.LoadAll<TextAsset>("Levels");
-            var names = new List<string>(assets.Length);
-            foreach (var a in assets) if (a.name.StartsWith("level_", StringComparison.Ordinal)) names.Add(a.name);
-            // Sayısal sıra: level_1000 metin sırasında level_101'den önce gelirdi (10 000 bölüme hazır).
-            names.Sort(LevelIndex.Compare);
-            // Metinler bellekte tutulmaz: bölüm istenince yeniden yüklenir (Resources önbelleğinden).
-            foreach (var a in assets) Resources.UnloadAsset(a);
-            return new LevelCatalog(names.ToArray());
+            var dn = new string[MainDropCount];
+            for (int i = 0; i < dn.Length; i++) dn[i] = IdFor(i + 1);
+            LastSource = "drop";
+            return new LevelCatalog(dn);
         }
 
         /// <summary>Bölüm kimliği (ayrıştırmadan): dosya adı.</summary>
@@ -90,7 +65,7 @@ namespace KatKat.Game
         {
             if (i < 0 || i >= _names.Length) throw new ArgumentOutOfRangeException(nameof(i));
             if (_parsed.TryGetValue(i, out var d)) return d;
-            var ta = KatKat.View.Res.Load<TextAsset>("Levels/" + _names[i]);
+            var ta = KatKat.View.Res.Load<TextAsset>("Drop/" + _names[i]);
             try
             {
                 d = ta != null ? LevelParser.Parse(ta.text, _names[i] + ".json") : null;

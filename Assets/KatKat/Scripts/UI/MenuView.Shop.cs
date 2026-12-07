@@ -147,6 +147,7 @@ namespace KatKat.UI
             y -= HH + 30f;
 
             // 2) Güçlendiriciler.
+            if (BoostersInShop) {
             y = SectionTitle(content, Loc.T("shop.boosters"), y);
             const float BW = 320f, BH = 470f;
             for (int i = 0; i < ShopCatalog.All.Length; i++)
@@ -156,6 +157,7 @@ namespace KatKat.UI
                     m.Owned != null && i < m.Owned.Length ? m.Owned[i] : 0, m.Ingots, Wallet.Unlocked(b, m.LevelNumber));
             }
             y -= BH + 30f;
+            }
 
             // 3) Külçe paketleri (2×2) — yalnız gerçek para açıkken.
             if (iap) {

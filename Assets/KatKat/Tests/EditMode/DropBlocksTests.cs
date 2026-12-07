@@ -207,9 +207,10 @@ namespace KatKat.Tests
             Assert.IsFalse(KatKat.Game.GameController.DropTierMystery(1));
             Assert.IsTrue(KatKat.Game.GameController.DropTierMystery(2));
             // 2026-12-06: ilk üç bölüm 3 renk ve blokta sürpriz taş; sonra 4 renk, sürpriz yalnız zorda.
+            Assert.AreEqual(5, KatKat.Game.GameController.DropColorsFor(KatKat.Game.GameController.DropFiveColorLevel), "ileri bölüm 5 renk");
             for (int lv = 1; lv <= 15; lv++)
             {
-                Assert.AreEqual(lv <= 3 ? 3 : 4, KatKat.Game.GameController.DropColorsFor(lv), "renk " + lv);
+                Assert.AreEqual(lv <= KatKat.Game.GameController.DropThreeColorLevels ? 3 : lv >= KatKat.Game.GameController.DropFiveColorLevel ? 5 : 4, KatKat.Game.GameController.DropColorsFor(lv), "renk " + lv);
                 Assert.AreEqual(lv <= 3 || lv % 3 == 0, KatKat.Game.GameController.DropLevelMystery(lv), "sürpriz " + lv);
             }
         }

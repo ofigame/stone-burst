@@ -52,6 +52,12 @@ namespace KatKat.Meta
         void Submit(LeaderboardEntry self, Action<bool> done);
     }
 
+    /// <summary>2026-12-07 yeni oyun: oyuncunun eski oyundan kalan sıralama kaydını siler (yalnız kendi kaydı).</summary>
+    public interface ILeaderboardEraser
+    {
+        void ClearSelf(Action<bool> done);
+    }
+
     /// <summary>
     /// Kayıt hatırlatma takvimi (kullanıcı 2026-11-18: "Oyuncunun mutlaka kayıt yaptırması hatırlatılsın"). İlk
     /// hatırlatma sıralamaya girilebilen bölüm sayısında (<see cref="RankScore.MinLevels"/>); "Sonra" denirse sonraki,

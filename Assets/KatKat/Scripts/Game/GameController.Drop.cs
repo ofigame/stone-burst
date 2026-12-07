@@ -73,7 +73,8 @@ namespace KatKat.Game
         private int _dropCount, _pieceLeft;
         private bool _dropLost, _dropDirty, _pieceTouched;
 
-        private bool Drop3DActive => _v1Test && _level?.TrialType == "drop3d";
+        // 2026-12-07 (kullanıcı: "Artık oyunumuz testlerdeki blok indirme olacak"): ana bölümler de blok indirme (Resources/Drop).
+        private bool Drop3DActive => _level?.TrialType == "drop3d";
 
         private float DropInterval => Mathf.Max(DropMinInterval, DropStartInterval - DropSpeedUp * _dropCount);
 
@@ -85,6 +86,7 @@ namespace KatKat.Game
             _dropCount = 0;
             _pieceLeft = 0;
             _dropLost = false;
+            _dropAdRockets = 0;
             _dropHeld = false;
             _dropQueued = false;
             _dropFast = false;
@@ -121,11 +123,12 @@ namespace KatKat.Game
             _dropPalette.RemoveAll(c => !seen.Add(BoardRenderer3D.PrefabName(c)));
             if (_dropPalette.Count == 0) { _dropPalette.Add(LayerColor.Coral); _dropPalette.Add(LayerColor.Purple); _dropPalette.Add(LayerColor.Blue); }
             int lv = 1;
-            if (_level != null && _level.Id != null && _level.Id.StartsWith("drop_")) int.TryParse(_level.Id.Substring(5), out lv);
+            if (_level != null && _level.DropLevel > 0) lv = _level.DropLevel;
+            else if (_level != null && _level.Id != null && _level.Id.StartsWith("drop_")) int.TryParse(_level.Id.Substring(5), out lv);
             _dropLv = lv;
             DropLimitColors(lv);
             _dropTier = DropTier(lv);
-            _dropSame = Mathf.Lerp(DropSameEasy, DropSameHard, Mathf.Clamp01((lv - 1) / (DropCount - 1f)));
+            _dropSame = Mathf.Lerp(DropSameEasy, DropSameHard, Mathf.Clamp01((lv - 1) / (_level != null && _level.DropLevel > 0 ? 99f : DropCount - 1f)));
             DropCrateBegin(lv);
             // İlk blok pencerede hazır bekler, kısa süre sonra şişerek çıkar.
             _dropNext = DropMake();
@@ -300,7 +303,7 @@ namespace KatKat.Game
                 if (s.DropFilled)
                 {
                     // Dolum bitti: patlatma aşaması başlar (taş sayısı yüzdenin tabanı).
-                    if (s.DropTotal <= 0) { DropSnowEnd(); s.DropTotal = Mathf.Max(1, DropBlocks.Stones(s.Board)); DropProgress(false); }
+                    if (s.DropTotal <= 0) { DropSnowEnd(); DropCratesUnfix(s.Board); s.DropTotal = Mathf.Max(1, DropBlocks.Stones(s.Board)); DropProgress(false); }
                 }
                 else if (!DropSpawn()) DropFill(); // blok sığmıyor: tahta dolu sayılır
             }
@@ -317,7 +320,14 @@ namespace KatKat.Game
                 // durur (öndeki taşı boşluk bırakmadan kesintisiz izler).
                 float target = o.RowF + o.V * dt;
                 int rest = o.Y;
-                while (rest + 1 <= Mathf.CeilToInt(target) + 1 && BoardFree(o.X, rest + 1, o.K)) rest++;
+                while (rest + 1 <= Mathf.CeilToInt(target) + 1)
+                {
+                    if (BoardFree(o.X, rest + 1, o.K)) { rest++; continue; }
+                    // 2026-12-07 (kullanıcı: "Kasanın içinden geçer"): ortadaki sabit kasanın içinden geçip altındaki boş hücreye iner.
+                    int exit = o.K == 0 && o.Piece ? FixedCrateExit(o.X, rest + 1) : -1; // yalnız inen blok geçer
+                    if (exit > 0 && BoardFree(o.X, exit, 0)) { rest = exit; continue; }
+                    break;
+                }
                 target = Mathf.Min(target, rest, LooseLimit(o));
                 if (target <= o.RowF + 1e-5f)
                 {
@@ -373,6 +383,22 @@ namespace KatKat.Game
             return true;
         }
 
+        /// <summary>2026-12-07 (kullanıcı: "bu sadece blok inişi için geçerli. Tüm taşlar yerleştiğinde normal kasa gibi ... altlarında hücre
+        /// boşalırsa alta konumlanacak"): dolum bitince ortadaki kasalar normal kasaya döner (üstünde taş durur, altı boşalınca iner).</summary>
+        private static void DropCratesUnfix(BoardState b)
+        {
+            for (int i = 0; i < b.Count; i++) b[i].CrateFixed = false;
+        }
+
+        /// <summary>(x,y)'den başlayan sabit kasa dizisinin altındaki ilk satır; (x,y) sabit kasa değilse -1.</summary>
+        private int FixedCrateExit(int x, int y)
+        {
+            var b = _session.State.Board;
+            if (!b.InBounds(x, y) || b[x, y].Crate <= 0 || !b[x, y].CrateFixed) return -1;
+            while (b.InBounds(x, y) && b[x, y].Crate > 0 && b[x, y].CrateFixed) y++;
+            return b.InBounds(x, y) ? y : -1;
+        }
+
         /// <summary>(x,y) hücresinin k. katı tahtada boş mu (sınır içi, etkin, dolu değil).</summary>
         private bool BoardFree(int x, int y, int k)
         {
@@ -425,6 +451,7 @@ namespace KatKat.Game
             if (!o.Piece) return;
             _pieceTouched = true; // bloğun taşları otururken jöle sesi çalmaz; blok bütünüyle oturunca tuğla sesi
             if (--_pieceLeft > 0) return;
+            HeartOnMove(); // 2026-12-07: oyuncunun yönlendirdiği ilk blok oturunca deneme başlamış sayılır (bırakılırsa can gider)
             // 2026-12-06 (kullanıcı: "Blokların yerine oturmasında kullanacağımız ses … sanki bir tuğla yerine oturmuş gibi").
             if (!_sound.PlayV18("block-land")) _sound.Play(Sfx.Peel, 0, 0.45f);
             // Blok tamamen oturdu: bir taş en üst sıraya vardıysa dizme biter, boşluklar dolar.
@@ -489,7 +516,7 @@ namespace KatKat.Game
         private bool DropCrateFall(BoardState b, Board3DBridge br, int x, int y)
         {
             var c = b[x, y];
-            if (!c.Active || c.Crate <= 0 || c.IceHitsRemaining > 0 || _snakeOn || _snakeWon) return false;
+            if (!c.Active || c.Crate <= 0 || c.CrateFixed || c.IceHitsRemaining > 0 || _snakeOn || _snakeWon) return false;
             int ty = y;
             while (b.InBounds(x, ty + 1) && b[x, ty + 1].Active && !DropBlocks.Occupied(b, x, ty + 1, 0) && !b[x, ty + 1].HasSpecial) ty++;
             if (ty == y) return false;
@@ -509,7 +536,7 @@ namespace KatKat.Game
                 for (int x = 0; x < b.Width; x++)
                 {
                     var c = b[x, y];
-                    bool crate = c.Active && c.Crate > 0 && c.IceHitsRemaining <= 0 && !_snakeOn && !_snakeWon;
+                    bool crate = c.Active && c.Crate > 0 && !c.CrateFixed && c.IceHitsRemaining <= 0 && !_snakeOn && !_snakeWon;
                     if (!crate && (c.Layers.Count > 0 || !c.Active || !c.HasSpecial || c.Crate > 0 || c.IceHitsRemaining > 0)) continue;
                     if (!b[x, y + 1].Active || DropBlocks.Occupied(b, x, y + 1, 0) || crate && b[x, y + 1].HasSpecial) continue;
                     DropLoosen();
@@ -729,7 +756,12 @@ namespace KatKat.Game
         /// 2026-12-06 (kullanıcı: "ilk bölümler 3 renk taş olsun. Bloklardan biri soru işareti olsun"): 1–3. bölümde 3 renk ve her blokta
         /// bir sürpriz taş; sonraki bölümlerde <see cref="DropMaxColors"/> renk, sürpriz taş yalnız zor bölümde.
         /// </summary>
-        public static int DropColorsFor(int lv) => lv <= DropFirstLevels ? 3 : DropMaxColors;
+        /// <summary>2026-12-07 (kullanıcı: "3 taş 25. bölüme kadar olsun soru işaretli bloklar ile zorlaştırırız"): 25. bölüme kadar 3 renk.</summary>
+        public const int DropThreeColorLevels = 25;
+
+        /// <summary>2026-12-07 (kullanıcı: "maks 11 kolon olsun zorluğu 5 taşa çıkararak yaparsın"): bu bölümden itibaren 5 renk.</summary>
+        public const int DropFiveColorLevel = 650;
+        public static int DropColorsFor(int lv) => lv <= DropThreeColorLevels ? 3 : lv >= DropFiveColorLevel ? 5 : DropMaxColors;
 
         /// <summary>Blokta sürpriz taş var mı (bkz. <see cref="DropColorsFor"/>).</summary>
         public static bool DropLevelMystery(int lv) => lv <= DropFirstLevels || DropTierMystery(DropTier(lv));
@@ -804,14 +836,56 @@ namespace KatKat.Game
             _board.Later(450f, () => ShowLost(GameStatus.LostOutOfMoves));
         }
 
-        /// <summary>Kayıp kartı: yeterince taş temizlenmedi; yalnız yeniden oyna.</summary>
+        private int _dropAdRockets;
+        public const int DropAdRocketCount = 2;
+
+        private bool DropAdRocketsOffer => _dropAdRockets < 1 && !SnakeBurnedOut
+            && !(_water != null && _water.Kind == DropFlowKind.Snow && DropSnowFrozen >= _snowLimit)
+            && (_sessionKind == KatKat.Meta.SessionKind.Normal || _v1Test);
+
+        private void OnDropAdRockets()
+        {
+            if (CurrentPhase != Phase.Ended || _session == null || !_dropLost) return;
+            Ads.Show(KatKat.Meta.AdPlacements.ExtraMoves, (o, token) =>
+            {
+                if (o == KatKat.Meta.AdOutcome.Rewarded && _session != null && _dropLost) { DropAdRevive(); return; }
+                if (o == KatKat.Meta.AdOutcome.Failed) _hud.ShowToast(Loc.T("ad.nofill"), 2.4f);
+                if (CurrentPhase == Phase.Ended) _hud.PanelUnlock();
+            });
+        }
+
+        /// <summary>Reklam ödülü: tepsiye iki yatay roket, bölüm kaldığı yerden sürer.</summary>
+        public void DropAdRevive()
+        {
+            var s = _session.State;
+            _dropAdRockets++;
+            s.Tray.Clear();
+            for (int i = 0; i < DropAdRocketCount && s.Tray.Count < Mathf.Max(DropAdRocketCount, s.TrayLimit); i++) s.Tray.Add(SpecialKind.RocketRow);
+            if (s.MovesLeft <= 0) s.MovesLeft = 1;
+            s.Status = GameStatus.Idle;
+            _dropLost = false;
+            OutcomeAssist(KatKat.Meta.AssistFlags.RewardedAd);
+            OutcomeReopen();
+            _hud.HidePanel();
+            _hud.SetTray(s.Tray, _traySlot = -1);
+            _hud.PulseTray();
+            _board.Sync(s);
+            SetPhase(Phase.Idle);
+        }
+
+        /// <summary>Kayıp kartı: yeterince taş temizlenmedi; reklamla iki roket ya da yeniden oyna.</summary>
+        private string DropLoseTitle => Loc.T(SnakeBurnedOut ? "lose.drop.snake.title" : "lose.drop.title");
+        private string DropLoseBody => Loc.T(SnakeBurnedOut ? "lose.drop.snake" : _water != null ? (_water.Kind == DropFlowKind.Sand ? "lose.drop.sand" : _water.Kind == DropFlowKind.Gravel ? "lose.drop.gravel" : _water.Kind == DropFlowKind.Lava ? "lose.drop.lava" : _water.Kind == DropFlowKind.Snow ? "lose.drop.snow" : "lose.drop.water") : DropIceLeft > 0 && DropGoalsDone ? "lose.drop.ice" : "lose.drop.body");
+
         private void ShowDropLost()
         {
-            var buttons = new List<HudView.PanelButton>
-            {
-                new HudView.PanelButton(Loc.T("btn.retry"), UiIcon.Restart, true, Restart),
-            };
-            _hud.ShowPanel(Loc.T(SnakeBurnedOut ? "lose.drop.snake.title" : "lose.drop.title"), Loc.T(SnakeBurnedOut ? "lose.drop.snake" : _water != null ? (_water.Kind == DropFlowKind.Sand ? "lose.drop.sand" : _water.Kind == DropFlowKind.Gravel ? "lose.drop.gravel" : _water.Kind == DropFlowKind.Lava ? "lose.drop.lava" : _water.Kind == DropFlowKind.Snow ? "lose.drop.snow" : "lose.drop.water") : DropIceLeft > 0 && DropGoalsDone ? "lose.drop.ice" : "lose.drop.body"), buttons.ToArray());
+            // 2026-12-07 (kullanıcı: "yanınca reklam ile artı hamleyi kaldıralım reklam ile 2 roket verelim"): kayıpta reklamla iki roket
+            // (tepsiye), bölüm sürer; bölüm başına bir kez. Yılan yanınca ya da kar buz sınırına varınca roket kurtaramaz: teklif yok.
+            bool offer = DropAdRocketsOffer;
+            var buttons = new List<HudView.PanelButton>();
+            if (offer) buttons.Add(new HudView.PanelButton(Loc.T("ad.drop.rockets"), UiIcon.Play, true, OnDropAdRockets, true));
+            buttons.Add(new HudView.PanelButton(Loc.T("btn.retry"), UiIcon.Restart, !offer, Restart));
+            _hud.ShowPanel(DropLoseTitle, DropLoseBody, buttons.ToArray());
         }
 
         /// <summary>Testler: n iniş aralığı kadar fiziği oyun akışı koşulları olmadan ilerletir (kayıp/kazançta durur).</summary>

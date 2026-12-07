@@ -35,7 +35,7 @@ namespace KatKat.Game
         public Coord? CoachTarget => _coachUse is { } u ? new Coord(u.x, u.y) : (Coord?)null;
 
         private int CoachLevel => _levelIndex + 1;
-        private bool CoachOn => CoachEnabled && (ToursOverride ?? !Application.isBatchMode) && MainLevel;
+        private bool CoachOn => CoachEnabled && (ToursOverride ?? !Application.isBatchMode) && MainLevel && !Drop3DActive;
 
         private void CoachReset()
         {

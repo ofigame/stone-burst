@@ -43,7 +43,7 @@ namespace KatKat.EditorTools
                     if (!string.IsNullOrEmpty(only) && only != name) continue;
                     TrailerCapture.Scene(name, (gc, rec) =>
                     {
-                        gc.Menu.LivePressed = null; gc.Menu.PilotPressed = null;
+                        gc.Menu.PilotPressed = null;
                         gc.Menu.ShowLevels(gc.Catalog.Count, cur, i => i < cur, () => { });
                         float y0 = gc.Menu.ScrollYForTest;
                         for (int f = 0; f < Fps * 8; f++) { gc.Menu.Tick(Dt / 1000f); rec(); }
@@ -94,7 +94,7 @@ namespace KatKat.EditorTools
             {
                 TrailerCapture.Scene("s1_harita", (gc, rec) =>
                 {
-                    gc.Menu.LivePressed = null; gc.Menu.PilotPressed = null;
+                    gc.Menu.PilotPressed = null;
                     gc.AddIngotsForTest(350);
                     gc.SaveService.Data.meta.stones.Add("stone_tide");
                     gc.ShowLevels();
@@ -104,7 +104,7 @@ namespace KatKat.EditorTools
                 foreach (var (name, hi) in new[] { ("s1b_liman", 40), ("s1c_vadi", 140) })
                     TrailerCapture.Scene(name, (gc, rec) =>
                     {
-                        gc.Menu.LivePressed = null; gc.Menu.PilotPressed = null;
+                        gc.Menu.PilotPressed = null;
                         gc.SaveService.Data.highestUnlocked = hi;
                         gc.ShowLevels();
                         Hold(gc, rec, 4);

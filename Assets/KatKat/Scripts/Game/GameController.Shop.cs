@@ -155,7 +155,7 @@ namespace KatKat.Game
             _boosterMode = null;
             _recolorPicks.Clear();
             _hud.CloseBoosterOffer();
-            if (_sessionKind == SessionKind.Normal)
+            if (_sessionKind == SessionKind.Normal && !Drop3DActive)
             {
                 var got = Wallet.GrantTrials(Meta, LevelNumberNow);
                 if (got.Count > 0)

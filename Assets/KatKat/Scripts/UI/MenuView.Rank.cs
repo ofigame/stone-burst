@@ -637,8 +637,55 @@ namespace KatKat.UI
         }
 
         /// <summary>Harita: sol sütunda sıralama düğmesi (kupa), altında etiket.</summary>
+        /// <summary>2026-12-07: Sıralama alt menünün ortasında (canlı maçın yeri); haritadaki sıralama rozeti yok.</summary>
+        public static bool RankInTab = true;
+        /// <summary>2026-12-07: blok indirmede güçlendirici kullanılmaz; mağazada satılmaz.</summary>
+        public static bool BoostersInShop = false;
+        /// <summary>2026-12-07: blok indirme günlüğünde koleksiyon taşı gücü yok; günlük kartında taş satırı yok.</summary>
+        public static bool DailyStoneLine = false;
+
+        /// <summary>Oyuncunun son bilinen dünya sırası (0: bilinmiyor / sıralamada değil).</summary>
+        public static int RankTabRank;
+        private TMPro.TextMeshProUGUI _rankTabText;
+
+        /// <summary>
+        /// 2026-12-07 (kullanıcı: "Sıralama kupasındaki mor yazı alanına oyuncunun dünya sırası yazsın"): alt menüdeki
+        /// kupa rozetinin mor tabelasına dünya sırası; sıra yoksa "Sıralama".
+        /// </summary>
+        private void RankTabLabel(RectTransform holder)
+        {
+            _rankTabText = null;
+            var hit = holder.Find(Loc.T("rank.title"));
+            var icon = hit != null ? hit.Find("Icon") as RectTransform : null;
+            if (icon == null || BadgeArt("rozet-siralama") == null) return;
+            var r = icon.rect;
+            float w = r.width > 1f ? r.width : 104f, h = r.height > 1f ? r.height : 104f;
+            var t = UiFactory.Title("RankNo", icon, RankTabString(), 40, Color.white, new Color32(0x3A, 0x14, 0x66, 0xFF));
+            t.raycastTarget = false;
+            t.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+            UiFactory.Place(t.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, h * PlaqueY), new Vector2(w * PlaqueW, h * PlaqueH));
+            FitText(t, 10);
+            _rankTabText = t;
+        }
+
+        private static string RankTabString() =>
+            RankTabRank > 0 ? "#" + RankTabRank.ToString("N0", System.Globalization.CultureInfo.CurrentCulture) : Loc.T("rank.title");
+
+        /// <summary>Sunucudan gelen dünya sırasını tabelaya yazar (menü yeniden kurulmadan).</summary>
+        public void SetRankTab(int rank)
+        {
+            RankTabRank = rank;
+            if (_rankTabText == null) return;
+            _rankTabText.text = RankTabString();
+            FitText(_rankTabText, 10);
+        }
+
+        /// <summary>Testler: tabeladaki yazı (yoksa null).</summary>
+        public string RankTabShown => _rankTabText != null ? _rankTabText.text : null;
+
         private void BuildRankButton(RectTransform shell)
         {
+            if (RankInTab) return;
             var badge = BadgeArt("rozet-siralama");
             if (badge != null)
             {
@@ -726,6 +773,43 @@ namespace KatKat.UI
             if (_remindCard != null) UiFactory.Kill(_remindCard.gameObject);
             _remindCard = null;
         }
+
+        private RectTransform _newGameCard;
+
+        /// <summary>2026-12-07: "Oyun yenilendi" bilgisi (eski oyunun ilerlemesi ve sıralaması sıfırlandı). Tek düğme.</summary>
+        public void ShowNewGameNotice(Action ok)
+        {
+            CloseNewGameNotice();
+            const float W = 860f, H = 720f;
+            Action close = () => { CloseNewGameNotice(); ok?.Invoke(); };
+            var card = U3Modal(_page, "NewGameCard", W, H, null, out var root);
+            _newGameCard = root;
+            var title = U3Text("Title", card, Loc.T("newgame.title"), 50, true, Ui3.Ink);
+            title.textWrappingMode = TMPro.TextWrappingModes.Normal;
+            U3In(title.rectTransform, W, 70f, 46f, 720f, 120f);
+            FitText(title, 26);
+            var cup = RankArt("trophy");
+            if (cup != null)
+            {
+                var ic = UiFactory.Image("Cup", card, cup, Color.white);
+                ic.preserveAspect = true;
+                ic.raycastTarget = false;
+                U3In(ic.rectTransform, W, 360f, 172f, 140f, 140f);
+            }
+            var info = U3Text("Info", card, Loc.T("newgame.body"), 32, false, Ui3.InkSecondary);
+            info.textWrappingMode = TMPro.TextWrappingModes.Normal;
+            U3In(info.rectTransform, W, 60f, 322f, 740f, 220f);
+            FitText(info, 22);
+            Ui1.Button("Ok", card, Loc.T("newgame.go"), true, new Vector2(0.5f, 1f), new Vector2(0f, -(570f + 56f)), new Vector2(748f, 112f), close, null, 42);
+        }
+
+        public void CloseNewGameNotice()
+        {
+            if (_newGameCard != null) UiFactory.Kill(_newGameCard.gameObject);
+            _newGameCard = null;
+        }
+
+        public bool NewGameNoticeShown => _newGameCard != null;
 
         /// <summary>Testler: kayıt hatırlatması açık mı.</summary>
         public bool RankReminderShown => _remindCard != null;

@@ -21,7 +21,7 @@ namespace KatKat.EditorTools
         [Serializable] private sealed class Item { public string name; public int w, h; public int[] border; }
         [Serializable] private sealed class List { public Item[] items; }
 
-        public override uint GetVersion() => 6;
+        public override uint GetVersion() => 7;
 
         private void OnPreprocessTexture()
         {
@@ -56,6 +56,30 @@ namespace KatKat.EditorTools
             settings.spriteMeshType = SpriteMeshType.FullRect;
             settings.spriteBorder = BorderFor(v4 ? SliceJsonV4 : SliceJson, key);
             ti.SetTextureSettings(settings);
+            // 2026-12-07 (kullanıcı: "apk olabildiğince düşük mb olsun ama kaliteden ödün vermeden"): Unity 6.6'da 2'nin kuvveti
+            // olmayan (NPOT) dokuda mipmap açıkken ASTC uygulanmıyor, doku pakete ham RGBA giriyordu (line-curl 7 MB, 28 doku ~53 MB).
+            // NPOT dokularda mipmap kapatılır: 9 dilimli paneller ekranda ~kendi boyutunda çizilir; küçültülerek gösterilen simgeler
+            // ölçülmüş bütçeye (TextureBudget) ya da en çok 256 px'e indirilir, mip'siz bilinear küçültme 2 katı aşmaz.
+            if (!tile && ti.mipmapEnabled)
+            {
+                ti.GetSourceTextureWidthAndHeight(out int sw, out int sh);
+                if (!Mathf.IsPowerOfTwo(sw) || !Mathf.IsPowerOfTwo(sh))
+                {
+                    ti.mipmapEnabled = false;
+                    ti.filterMode = FilterMode.Bilinear;
+                    if (settings.spriteBorder == Vector4.zero && !TextureBudget.TryCap(assetPath, out _) && Mathf.Max(sw, sh) > 256)
+                    {
+                        ti.maxTextureSize = 256;
+                        foreach (var plat in new[] { "Android", "iPhone" })
+                        {
+                            var ps = ti.GetPlatformTextureSettings(plat);
+                            if (!ps.overridden) continue;
+                            ps.maxTextureSize = Mathf.Min(ps.maxTextureSize, 256);
+                            ti.SetPlatformTextureSettings(ps);
+                        }
+                    }
+                }
+            }
         }
 
         private static Vector4 BorderFor(string json, string key)

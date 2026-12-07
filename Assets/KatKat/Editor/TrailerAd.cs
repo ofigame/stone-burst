@@ -77,7 +77,7 @@ namespace KatKat.EditorTools
                 {
                     _dense = false; // 90 fps yakalamada her 3. kare (normal hız)
                     // AppGallery derlemesinde olmayan girişler (canlı maç, pilot/konsept denemeleri) haritada görünmesin.
-                    gc.Menu.LivePressed = null; gc.Menu.PilotPressed = null;
+                    gc.Menu.PilotPressed = null;
                     int cur = 236;
                     gc.Menu.ShowLevels(gc.Catalog.Count, cur, i => i < cur, () => { });
                     float yCur = gc.Menu.ScrollYForTest, yLow = Mathf.Max(0f, yCur - 16000f);

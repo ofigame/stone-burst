@@ -139,40 +139,6 @@ namespace KatKat.Tests
             Assert.AreEqual(GameStatus.Won, _gc.Session.State.Status);
         }
 
-        [UnityTest]
-        public IEnumerator RewardChest_Level3FirstWinOnly_GrantsAndMarks_AnimatesAndCollects()
-        {
-            yield return Load(0);
-            var meta = _gc.SaveService.Data.meta;
-            int movesBefore = meta.boostMoves;
-            yield return Win(2);
-            Assert.IsTrue(_gc.RewardChestShown, "3. bölüm ilk kazanım: sandık");
-            Assert.IsTrue(_gc.Hud.PanelOpen, "zafer kartı altta");
-            Assert.AreEqual(movesBefore + 1, meta.boostMoves, "1 güçlendirici (+3 Hamle)");
-            CollectionAssert.Contains(meta.rewardChests, "3");
-            Assert.AreEqual("moves", _sink.Last("reward_chest")["items"]);
-            Assert.AreEqual(3, _sink.Last("reward_chest")["level_number"]);
-            Assert.IsFalse(_gc.Hud.ChestOpened);
-            _gc.Hud.AdvanceEarlyHelp(KatKat.UI.HudView.ChestShakeEnd + 0.1f);
-            Assert.IsTrue(_gc.Hud.ChestOpened, "sallandıktan sonra açıldı");
-            _gc.Hud.AdvanceEarlyHelp(2f);
-            Assert.AreEqual(1, _gc.Hud.ChestItemsLanded, "ödül yuvasına kondu");
-            _gc.PressChestCollectForTest();
-            Assert.IsFalse(_gc.RewardChestShown);
-            Assert.IsTrue(_gc.Hud.PanelOpen, "zafer kartı açık kalır");
-
-            // Kayıt diske yazıldı.
-            var reread = new KatKat.Save.SaveService(SaveDir);
-            CollectionAssert.Contains(reread.Data.meta.rewardChests, "3");
-
-            // Tekrar oynayınca yeniden verilmez; sandıksız bölüm (4) vermez.
-            yield return Win(2);
-            Assert.IsFalse(_gc.RewardChestShown, "tekrar oyunda sandık yok");
-            Assert.AreEqual(movesBefore + 1, meta.boostMoves);
-            yield return Win(3);
-            Assert.IsFalse(_gc.RewardChestShown, "4. bölümde sandık yok");
-            Assert.AreEqual(1, _sink.Count("reward_chest"));
-        }
 
         // ---- 3) Otomatik ipucu --------------------------------------------------------------------------------------
 
@@ -194,77 +160,10 @@ namespace KatKat.Tests
             Assert.AreEqual(0, _sink.Count("auto_hint"));
         }
 
-        [UnityTest]
-        public IEnumerator AutoHint_NotDuringTutorialTour()
-        {
-            PlayerPrefs.DeleteKey("katkat.tour." + LevelCatalog.Load().IdAt(0)); // önceki testte kazanılan tur yeniden açılsın
-            GameController.ToursOverride = true; // toplu çalıştırmada turlar varsayılan kapalı
-            try
-            {
-                yield return Load(0);
-                yield return WaitStable();
-                Assert.IsTrue(_gc.TourActive, "1. bölümde öğretici tur açık");
-                _gc.AdvanceAutoHintForTest(10f);
-                Assert.IsFalse(_gc.AutoHintVisible, "öğretici tur açıkken otomatik ipucu yok");
-                Assert.AreEqual(0, _sink.Count("auto_hint"));
-            }
-            finally { GameController.ToursOverride = null; }
-        }
 
         // ---- 2026-12-02: ilk 10 bölümde su/torba yok; ilk su (19) ve ilk torba (15) tek seferlik öğretim -----------------
 
-        [UnityTest]
-        public IEnumerator First10_NoWaterOrBag_TwoColorsThenThree_SmallBoards()
-        {
-            var cat = LevelCatalog.Load();
-            for (int i = 0; i < 10; i++)
-            {
-                var d = cat.Levels[i];
-                Assert.IsFalse(d.Goals.Exists(g => g.Type == "fillWater") || d.Buckets.Count > 0, $"{i + 1}. bölüm su/torba değil");
-                Assert.AreEqual(0, d.TimeLimit, $"{i + 1}. bölüm süresiz");
-                var colors = new System.Collections.Generic.HashSet<string>();
-                foreach (var c in d.Cells) foreach (var l in c.Layers) colors.Add(l);
-                Assert.AreEqual(i < 3 ? 2 : 3, colors.Count, $"{i + 1}. bölüm renk sayısı");
-                Assert.LessOrEqual(d.Width * d.Height, i < 5 ? 30 : 42, $"{i + 1}. bölüm tahta");
-            }
-            yield break;
-        }
 
-        /// <summary>İlk torba (15) ve ilk su (19): başta tek bilgi adımı (süre durur), sonra oyun serbest; tüm bölüm oynatılmaz.</summary>
-        [UnityTest]
-        public IEnumerator FeatureTutorial_FirstBagAndWater_InfoThenFreePlay()
-        {
-            GameController.ToursOverride = true;
-            try
-            {
-                foreach (int idx in new[] { 14, 18 })
-                {
-                    PlayerPrefs.DeleteKey("katkat.tour." + LevelCatalog.Load().IdAt(idx));
-                    yield return Load(idx);
-                    yield return WaitStable();
-                    _gc.Hud.HideRuleCard(false);
-                    if (idx == 14) Assert.IsTrue(_gc.BucketLevel, "15. bölüm torba"); else Assert.IsTrue(_gc.WaterLevel, "19. bölüm su");
-                    Assert.IsTrue(_gc.TourActive, "özellik öğretimi");
-                    Assert.IsTrue(_gc.TourInfoShowing, "önce bilgi adımı");
-                    float t0 = _gc.TimeLeft;
-                    yield return new WaitForSeconds(1.2f);
-                    Assert.AreEqual(t0, _gc.TimeLeft, 0.001f, "bilgi adımında süre durur");
-                    _gc.TourTapForCapture();
-                    Assert.IsFalse(_gc.TourInfoShowing);
-                    Assert.IsFalse(_gc.TourOverlayVisible, "bölüm adım adım oynatılmaz");
-                    // Serbest oyun: kayıtlı çözümün ilk dokunuşu dışındaki geçerli bir grup da kabul edilir.
-                    var b = _gc.Session.State.Board;
-                    var groups = KatKat.Core.GroupFinder.AllComponents(b);
-                    var pick = groups.FindLast(g => g.Count >= KatKat.Core.GroupFinder.MinGroup);
-                    Assert.IsNotNull(pick);
-                    int moves = _gc.Session.State.MovesLeft;
-                    _gc.OnCellPressed(b.X(pick[0]), b.Y(pick[0]));
-                    yield return WaitStable();
-                    Assert.Less(_gc.Session.State.MovesLeft, moves, "oyuncunun seçtiği hamle kabul edildi");
-                }
-            }
-            finally { GameController.ToursOverride = null; }
-        }
 
         /// <summary>2026-12-02: özel taş kazanılınca zorunlu kullanım ve hatırlatma yok.</summary>
         [UnityTest]
@@ -289,47 +188,7 @@ namespace KatKat.Tests
 
         // ---- 4) Yeni oyuncu doğrudan 1. bölüme ----------------------------------------------------------------------
 
-        /// <summary>2026-12-01 (kullanıcı: "ilk bölümde öğretici yok"): açılışta doğrudan 1. bölüme girince yönlendirme halkası görünür.</summary>
-        [UnityTest]
-        public IEnumerator Ftue_NewPlayer_Level1ShowsTutorialGuide()
-        {
-            PlayerPrefs.DeleteKey("katkat.tour." + LevelCatalog.Load().IdAt(0));
-            GameController.FtueDirectForce = true;
-            GameController.ToursOverride = true;
-            try
-            {
-                yield return Load(-1);
-                Assert.AreEqual(0, _gc.LevelIndex, "yeni oyuncu: doğrudan 1. bölüm");
-                float limit = Time.realtimeSinceStartup + 5f;
-                while (!_gc.TourOverlayVisible && Time.realtimeSinceStartup < limit) yield return null;
-                Assert.IsTrue(_gc.TourActive, "1. bölümde tur açık");
-                Assert.IsTrue(_gc.TourOverlayVisible, "yönlendirme halkası ekranda");
-            }
-            finally { GameController.ToursOverride = null; }
-        }
 
-        [UnityTest]
-        public IEnumerator Ftue_NewPlayer_OpensLevel1Directly_WinContinueOpensLevel2()
-        {
-            GameController.FtueDirectForce = true;
-            yield return Load(-1);
-            Assert.AreEqual(0, _gc.LevelIndex, "yeni oyuncu: doğrudan 1. bölüm");
-            Assert.AreNotEqual(GameController.Phase.Loading, _gc.CurrentPhase, "bölüm açık (ana sayfa değil)");
-            Assert.IsFalse(_gc.Menu.IsMapShown);
-            Assert.AreEqual(1, _sink.Count("ftue_direct_level"));
-            Assert.AreEqual(1, _sink.Last("ftue_direct_level")["level_number"]);
-
-            _gc.Board.Director.TimeScale = 8f;
-            foreach (var step in _gc.Catalog.Levels[0].Solution) { _gc.PlayStep(step); yield return WaitStable(); }
-            yield return WaitCelebration();
-            Assert.AreEqual(GameStatus.Won, _gc.Session.State.Status);
-            Assert.IsTrue(_gc.Hud.PanelOpen, "zafer kartı");
-            yield return new WaitForSeconds(1f);
-            _gc.Hud.Panel.Press(0); // Devam
-            yield return null;
-            Assert.AreEqual(1, _gc.LevelIndex, "Devam doğrudan 2. bölüm");
-            Assert.IsFalse(_gc.Menu.IsMapShown);
-        }
 
         [UnityTest]
         public IEnumerator Ftue_LeftLevel1Unfinished_ReopensLevel1()

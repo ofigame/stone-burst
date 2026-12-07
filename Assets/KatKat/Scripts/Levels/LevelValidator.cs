@@ -90,7 +90,7 @@ namespace KatKat.Levels
             // 2026-12-04 gerçek 3D tahta test bölümleri: 9x11 tahta (örnek kalp görseli; şeklin çevresinde boş sıra).
             if (d.TrialType == "board3d" && d.Width >= 5 && d.Width <= 9 && d.Height >= 5 && d.Height <= 11) v5Board = true;
             // 2026-12-04 blok indirme testi: uzun kuyu (taşlar sonradan iner).
-            if (d.TrialType == "drop3d" && d.Width >= 6 && d.Width <= 12 && d.Height >= 6 && d.Height <= 18) v5Board = true;
+            if (d.TrialType == "drop3d" && d.Width >= 6 && d.Width <= 14 && d.Height >= 6 && d.Height <= 20) v5Board = true; // 2026-12-07: ileri bölümlerde 14 kolon
             if (!v5Board && (d.Width != d.Height || Array.IndexOf(scope.AllowedSizes, d.Width) < 0))
                 e.Add($"{id}: boyut {d.Width}x{d.Height} kapsam dışında");
             if (d.MoveLimit <= 0) e.Add($"{id}: moveLimit pozitif olmalı");

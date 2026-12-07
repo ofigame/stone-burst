@@ -88,8 +88,50 @@ namespace KatKat.Save
             int from = d.saveVersion <= 0 ? 1 : d.saveVersion;
             int dropped = Meta.ProgressRules.Normalize(d.starIds, d.starCounts);
             if (dropped > 0) Debug.LogWarning($"[KatKat] Kayıt yükseltmesi: {dropped} geçersiz/yinelenen yıldız kaydı ayıklandı.");
+            if (from < 3) ResetOldGame(d);
             d.upgradedFrom = from;
             d.saveVersion = SaveData.CurrentVersion;
+            return true;
+        }
+
+        private static bool IsNewGameId(string id) => id != null && id.StartsWith("drop_", StringComparison.Ordinal);
+
+        /// <summary>
+        /// Kullanıcı 2026-12-07: "Oyuncuların ilerlemesini silelim" — eski oyunun (level_NNN) bölüm ilerlemesi, yıldızları,
+        /// ZPE geçmişi ve sıralama yıldızları silinir; yeni oyunun (drop_NNNN) kayıtları kalır. Koleksiyon taşları, cüzdan,
+        /// satın alımlar ve ayarlar dokunulmaz. Eski oyunda ilerlemiş oyuncuya bilgi kartı ve sunucudaki puanın silinmesi
+        /// işaretlenir. Sonuç: bir şey silindiyse true.
+        /// </summary>
+        public static bool ResetOldGame(SaveData d)
+        {
+            if (d == null) return false;
+            d.completed ??= new System.Collections.Generic.List<string>();
+            d.starIds ??= new System.Collections.Generic.List<string>();
+            d.starCounts ??= new System.Collections.Generic.List<int>();
+            d.meta ??= new Meta.MetaSave();
+            bool had = d.completed.Exists(id => !IsNewGameId(id)) || d.starIds.Exists(id => !IsNewGameId(id));
+            int top = 0;
+            foreach (var id in d.completed)
+                if (IsNewGameId(id) && int.TryParse(id.Substring(5), out int n)) top = Math.Max(top, n);
+            if (!had && d.highestUnlocked > top) had = true;
+            if (!had) return false;
+            d.completed.RemoveAll(id => !IsNewGameId(id));
+            var ids = new System.Collections.Generic.List<string>();
+            var counts = new System.Collections.Generic.List<int>();
+            for (int i = 0; i < d.starIds.Count; i++)
+                if (IsNewGameId(d.starIds[i])) { ids.Add(d.starIds[i]); counts.Add(i < d.starCounts.Count ? d.starCounts[i] : 0); }
+            d.starIds = ids; d.starCounts = counts;
+            d.highestUnlocked = top;
+            var m = d.meta;
+            m.rankStars?.RemoveAll(e => !IsNewGameId(e));
+            m.attemptedLevels?.RemoveAll(e => !IsNewGameId(e));
+            m.zpeHistory?.Clear(); m.zpeSum = 0; m.zpeGames = 0;
+            m.dailyStars = 0;
+            m.rewardChests?.Clear(); m.rivalBeat?.Clear(); m.rivalBest?.Clear();
+            m.mapSeenStars = -1; m.mapSeenLevels = -1;
+            d.newGameNotice = true;
+            d.rankResetPending = true;
+            Debug.Log("[KatKat] Eski oyunun ilerlemesi silindi (yeni oyun).");
             return true;
         }
 

@@ -383,13 +383,17 @@ namespace KatKat.Game
             if (any) _hud.SetGoalAmounts(s.Goals);
         }
 
+        private bool _dropSystemPress;
+
         /// <summary>Hamle harcamadan dokunuş (kendiliğinden patlama, roket ateşi). Patladıysa true.</summary>
         private bool DropFreePress(int x, int y)
         {
             var s = _session.State;
             int moves = s.MovesLeft;
             s.MovesLeft = moves + 1;
-            OnCellPressed(x, y);
+            _dropSystemPress = true;
+            try { OnCellPressed(x, y); }
+            finally { _dropSystemPress = false; }
             bool popped = s.MovesLeft <= moves;
             s.MovesLeft = moves;
             if (popped) _hud.SetMoves(moves);

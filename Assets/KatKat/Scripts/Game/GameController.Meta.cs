@@ -281,7 +281,7 @@ namespace KatKat.Game
         }
 
         private int SessionMoveBonus(LevelData level, SessionKind kind) =>
-            kind == SessionKind.Normal && _daily != null ? _daily.MoveBonusFor(_save.Data.IsCompleted(level.Id)) : 0;
+            kind == SessionKind.Normal && _daily != null && level.DropWater <= 0 ? _daily.MoveBonusFor(_save.Data.IsCompleted(level.Id)) : 0;
 
         /// <summary>Hazine bulma bölümlere bağlı mı? Değilse Gizli Hazineler koleksiyonda gösterilmez.</summary>
         private const bool TreasuresAvailable = false;
@@ -376,7 +376,7 @@ namespace KatKat.Game
         }
 
         private bool DailyPowerReady =>
-            _sessionKind == SessionKind.Daily && _daily != null && _daily.State.attemptOpen && !_daily.State.powerUsed
+            _sessionKind == SessionKind.Daily && !Drop3DActive && _daily != null && _daily.State.attemptOpen && !_daily.State.powerUsed
             && CollectionRules.ActiveStone(_save.Data.meta) != null && _session != null && StonePowers.CanApply(_stones.Find(CollectionRules.ActiveStone(_save.Data.meta))?.PowerId, _session.State);
 
         private void AfterBegin()
@@ -388,16 +388,23 @@ namespace KatKat.Game
             {
                 var s = _session.State;
                 _hud.SetLevel(Loc.Upper(Loc.T("daily.tag")), s.MovesLeft, s.Goals, s.RollEnabled, _daily.State.attemptsUsed);
-                _hud.SetDailyHeader(_daily.State.dayId); // ui1/17
+                if (!Drop3DActive) _hud.SetDailyHeader(_daily.State.dayId); // ui1/17 (2026-12-07: blok indirmede plaka ilerleme çubuğunu örtüyordu)
                 if (HasRules(_level))
                 {
                     // daily-v3 (PLAN.md §6.3): günün türü — kural simgeleri ve her günlükte kural kartı (strateji verilmez).
                     var rules = RuleLines(_level);
                     _hud.SetRuleIcons(rules.Count > 0 ? rules : null);
-                    _hud.ShowRuleCard(MainTypeTitle(_level), Loc.T("trial.intro." + _level.TrialType), rules, null);
+                    // 2026-12-07: blok indirme kural kartı her denemede değil, ilk günlükte bir kez.
+                    var seen = _save.Data.meta.seenTypes;
+                    string seenKey = "daily@" + _level.TrialType;
+                    if (!Drop3DActive || !seen.Contains(seenKey))
+                    {
+                        if (Drop3DActive) { seen.Add(seenKey); _save.Save(); }
+                        _hud.ShowRuleCard(MainTypeTitle(_level), Loc.T("trial.intro." + _level.TrialType), rules, null);
+                    }
                 }
                 SetPhase(Phase.Idle);
-                if (CollectionRules.ActiveStone(_save.Data.meta) != null) _hud.ShowToast(Loc.T("daily.power.hint"), 3f);
+                if (!Drop3DActive && CollectionRules.ActiveStone(_save.Data.meta) != null) _hud.ShowToast(Loc.T("daily.power.hint"), 3f);
             }
             else if (_outcome != null && _outcome.MoveBonus > 0)
                 _hud.ShowToast(Loc.F("daily.bonus.toast", _outcome.MoveBonus), 2.6f);
@@ -414,7 +421,7 @@ namespace KatKat.Game
             if (_hud == null) return;
             Sprite sp = null;
             bool used = false, ready = false;
-            if (_sessionKind == SessionKind.Daily && _daily != null && _session != null && CollectionRules.ActiveStone(_save.Data.meta) is string id)
+            if (_sessionKind == SessionKind.Daily && !Drop3DActive && _daily != null && _session != null && CollectionRules.ActiveStone(_save.Data.meta) is string id)
             {
                 sp = StoneSprite(_stones.Find(id));
                 used = _daily.State.powerUsed;
@@ -474,8 +481,8 @@ namespace KatKat.Game
                 AttemptsAllowed = _daily.AttemptsAllowed,
                 AdFree = FakeAdFree.Owned || _daily.FirstEntryFree, // ilk giriş ücretsiz: düğme "Ücretsiz gir"
                 BonusToday = _daily.HasMoveBonusToday,
-                StoneName = CollectionRules.ActiveStone(_save.Data.meta) is string sid ? Loc.T(_stones.Find(sid)?.NameKey ?? sid) : null,
-                StoneSprite = CollectionRules.ActiveStone(_save.Data.meta) is string sid2 ? StoneSprite(_stones.Find(sid2)) : null,
+                StoneName = LevelCatalog.MainDrop ? null : CollectionRules.ActiveStone(_save.Data.meta) is string sid ? Loc.T(_stones.Find(sid)?.NameKey ?? sid) : null,
+                StoneSprite = LevelCatalog.MainDrop ? null : CollectionRules.ActiveStone(_save.Data.meta) is string sid2 ? StoneSprite(_stones.Find(sid2)) : null,
                 DayId = d.dayId,
                 Tier = _daily.Tier,
                 TierMin = _dailyIndex.TierInfo(_daily.Tier)?.MinLevel ?? 0,
@@ -565,8 +572,9 @@ namespace KatKat.Game
             if (canUndo) buttons.Add(new HudView.PanelButton(Loc.T("btn.undo"), UiIcon.Undo, true, Undo));
             if (canRetry) buttons.Add(new HudView.PanelButton(Loc.T("daily.retry"), UiIcon.Restart, !canUndo, DailyRestart));
             buttons.Add(new HudView.PanelButton(Loc.T("daily.leave"), UiIcon.Menu, !canUndo && !canRetry, LeaveDaily));
-            _hud.ShowPanel(moves ? Loc.T("lose.moves.title") : Loc.T("lose.stuck.title"),
-                canRetry ? Loc.T("daily.lost.retry") : Loc.T("daily.lost.final"), buttons.ToArray());
+            string tail = canRetry ? Loc.T("daily.lost.retry") : Loc.T("daily.lost.final");
+            if (Drop3DActive) { _hud.ShowPanel(DropLoseTitle, DropLoseBody + "\n" + tail, buttons.ToArray()); return; }
+            _hud.ShowPanel(moves ? Loc.T("lose.moves.title") : Loc.T("lose.stuck.title"), tail, buttons.ToArray());
         }
 
         /// <summary>Günlükte yeniden başlatma = açık denemeyi bitirip ücretsiz tekrarı açmak (hak yoksa olmaz).</summary>

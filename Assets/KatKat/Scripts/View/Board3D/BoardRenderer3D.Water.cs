@@ -179,7 +179,10 @@ namespace KatKat.Board3D
                 {
                     // 2026-12-05 (kullanıcı: "musluk yuvarlağının içinden gür şekilde akmalı"): akıntı vananın ağzından gür ve tam opak çıkar;
                     // ışık hüzmesi gibi açılmadan, dik ve aynı kalınlıkta iner (kullanıcı: "direkt doğru olarak aşağı inmeli").
-                    Stream(xl, xr, xl, xr, zTop, z1 - (falling ? 0f : 0.06f * cz), y0 + 0.012f, cz, fallA, falling ? fallA * 0.5f : fallA * 0.92f);
+                    // 2026-12-07 (kullanıcı, işaretli görsel: vananın altında kare parça): akıntının üst ucu vana ağzında (ortada) kalır, alt
+                    // ucu derin sütuna kayar; arayüzdeki ağız parçasıyla birleşik görünür.
+                    float wTop = xr - xl;
+                    Stream(-wTop * 0.5f, wTop * 0.5f, xl, xr, zTop, z1 - (falling ? 0f : 0.06f * cz), y0 + 0.012f, cz, fallA, falling ? fallA * 0.5f : fallA * 0.92f);
                 }
                 // Dalış (kullanıcı: "suyun değdiği yerde yuvarlak halka oluşturuyor … hata gibi duruyor. Akan su temas ettiği birikmiş
                 // suyun içine hücum edip o alanı tazyikli yapacak"): halka yok; akıntı birikmiş suya dalar, altında aşağı itilen ve
@@ -188,6 +191,7 @@ namespace KatKat.Board3D
                 if (!sand && !falling && depth > 0.05f * cz) Foam(xc, Mathf.Max(colL, xc - 0.58f * cx), Mathf.Min(colR, xc + 0.58f * cx), 0.58f * cx, z1 + 0.1f * cz, depth + 0.1f * cz, y0 + 0.014f, fallA);
             }
             Airborne(w, cx, cz, y0);
+            Rollers(w, dt, cx, cz, gridHalf, y0);
             if (w.Kind == DropFlowKind.Gravel) Pebbles(w, dt, fallA, cx, cz, gridHalf, y0);
             else if (w.Kind == DropFlowKind.Snow) { _pebs.Clear(); SnowCaps(cx, cz, y0, gridHalf); SnowFlights(cx, cz, gridHalf); }
             else _pebs.Clear();
@@ -214,6 +218,59 @@ namespace KatKat.Board3D
         // 2026-12-05 çakıl (kullanıcı: "çakıl yukarıdan düşmüyor da olduğu yerde oluşuyormuş gibi görünüyor. ve akan çakıl çakıla
         // benzemiyor"): akıntı şeridi yerine musluk ağzından tek tek yuvarlak çakıl taneleri düşer (yerçekimiyle hızlanır, hafif savrulur,
         // yığının yüzeyine çarpınca yığına katılır); giderde de dipten aşağı tek tek düşer.
+        // 2026-12-07 (kullanıcı: "Çakıl kum lav bunlar tahtada yığıldığında tepeden yanlara akış gerçek parçalarla olsun"): yığının
+        // tepesinden yana kayan malzeme yuvarlanan taneler olarak görünür (DropWater.Slides; taneli kayma ve lavın yana akışı).
+        private struct Roll { public float X0, Z0, X1, Z1, T, Dur, S, Id; }
+        private readonly List<Roll> _rolls = new List<Roll>();
+        private const int RollMax = 220;
+
+        private void Rollers(DropWater w, float dt, float cx, float cz, float gridHalf, float y0)
+        {
+            if (w.Kind == DropFlowKind.Water || w.Kind == DropFlowKind.Snow) { _rolls.Clear(); return; }
+            float fx = cx / DropWater.R, fz = cz / DropWater.R;
+            float x00 = -(_cols * 0.5f) * cx, zTop = gridHalf;
+            bool lava = w.Kind == DropFlowKind.Lava, gravel = w.Kind == DropFlowKind.Gravel;
+            float per = lava ? 2.2f : gravel ? 1.6f : 3f; // ince parça başına tane
+            foreach (var sl in w.Slides)
+            {
+                if (_rolls.Count >= RollMax) break;
+                float want = sl.M * per;
+                int n = (int)want + (Random.value < want - (int)want ? 1 : 0);
+                for (int k = 0; k < n && _rolls.Count < RollMax; k++)
+                {
+                    float jx = Random.Range(-0.4f, 0.4f) * fx, jz = Random.Range(-0.3f, 0.3f) * fz;
+                    _rolls.Add(new Roll
+                    {
+                        X0 = x00 + (sl.X + 0.5f) * fx + jx, Z0 = zTop - (sl.Y + 0.5f) * fz + jz,
+                        X1 = x00 + (sl.Nx + 0.5f) * fx + jx * 0.5f, Z1 = zTop - (sl.Ny + 0.5f) * fz + jz * 0.5f - (lava ? 0f : 0.25f * fz),
+                        T = 0f, Dur = (lava ? 0.32f : gravel ? 0.2f : 0.16f) * Random.Range(0.8f, 1.25f),
+                        S = (lava ? Random.Range(0.16f, 0.24f) : gravel ? Random.Range(0.1f, 0.15f) : Random.Range(0.05f, 0.08f)) * cx,
+                        Id = Random.value,
+                    });
+                }
+            }
+            for (int i = _rolls.Count - 1; i >= 0; i--)
+            {
+                var r = _rolls[i];
+                r.T += dt;
+                if (r.T >= r.Dur) { _rolls.RemoveAt(i); continue; }
+                _rolls[i] = r;
+                float u = r.T / r.Dur;
+                // Yuvarlanma: yana ilerler, sonunda yokuştan aşağı hızlanır; başta ve sonda saydamlaşır (yığına karışır).
+                float px = Mathf.Lerp(r.X0, r.X1, u), pz = Mathf.Lerp(r.Z0, r.Z1, u * u);
+                float a = Mathf.Clamp01(u * 6f) * Mathf.Clamp01((1f - u) * 4f);
+                float h = r.S * 0.5f, y = y0 + 0.017f;
+                int b = _wv.Count;
+                var c = new Color(1f, 1f, 1f, a);
+                _wv.Add(new Vector3(px - h, y, pz - h)); _wuv.Add(new Vector4(0f, 0f, 5f, r.Id)); _wc.Add(c);
+                _wv.Add(new Vector3(px + h, y, pz - h)); _wuv.Add(new Vector4(1f, 0f, 5f, r.Id)); _wc.Add(c);
+                _wv.Add(new Vector3(px - h, y, pz + h)); _wuv.Add(new Vector4(0f, 1f, 5f, r.Id)); _wc.Add(c);
+                _wv.Add(new Vector3(px + h, y, pz + h)); _wuv.Add(new Vector4(1f, 1f, 5f, r.Id)); _wc.Add(c);
+                _wt.Add(b); _wt.Add(b + 2); _wt.Add(b + 3);
+                _wt.Add(b); _wt.Add(b + 3); _wt.Add(b + 1);
+            }
+        }
+
         private struct Peb { public float X, Z, V, Vx, S, Asp, Id, A; public bool Drain; }
         private readonly List<Peb> _pebs = new List<Peb>();
         private float _pebAcc;
@@ -223,22 +280,22 @@ namespace KatKat.Board3D
         {
             if (_pebDrainAcc.Length != _cols) _pebDrainAcc = new float[_cols];
             float zTop = gridHalf + WellPad;
-            _pebAcc += dt * 60f * fallA;
+            _pebAcc += dt * 120f * fallA; // taneler küçüldü (2026-12-07), akış yoğunluğu aynı kalsın
             while (_pebAcc >= 1f)
             {
                 _pebAcc -= 1f;
                 _pebs.Add(new Peb { X = Random.Range(-0.1f, 0.1f) * cx, Z = zTop + Random.Range(0f, 0.15f) * cz, V = Random.Range(0.6f, 1.6f) * cz,
-                    Vx = Random.Range(-0.15f, 0.15f) * cx, S = Random.Range(0.2f, 0.3f) * cx, Asp = Random.Range(0.75f, 1f), Id = Random.value, A = 1f });
+                    Vx = Random.Range(-0.15f, 0.15f) * cx, S = Random.Range(0.11f, 0.17f) * cx, Asp = Random.Range(0.75f, 1f), Id = Random.value, A = 1f });
             }
             for (int x = 0; x < _cols; x++)
             {
-                _pebDrainAcc[x] += dt * 40f * _drainS[x];
+                _pebDrainAcc[x] += dt * 80f * _drainS[x];
                 while (_pebDrainAcc[x] >= 1f)
                 {
                     _pebDrainAcc[x] -= 1f;
                     float xc = 0f; // 2026-12-06: çakıl da yalnız gider ağzından (alt kenarın ortası) düşer
                     _pebs.Add(new Peb { X = xc + Random.Range(-0.2f, 0.2f) * cx, Z = -gridHalf + Random.Range(0.05f, 0.3f) * cz, V = Random.Range(0.4f, 1.2f) * cz,
-                        Vx = Random.Range(-0.1f, 0.1f) * cx, S = Random.Range(0.3f, 0.42f) * cx, Asp = Random.Range(0.75f, 1f), Id = Random.value, A = 1f, Drain = true });
+                        Vx = Random.Range(-0.1f, 0.1f) * cx, S = Random.Range(0.15f, 0.22f) * cx, Asp = Random.Range(0.75f, 1f), Id = Random.value, A = 1f, Drain = true });
                 }
             }
             for (int i = _pebs.Count - 1; i >= 0; i--)
@@ -389,7 +446,7 @@ namespace KatKat.Board3D
         {
             if (_air.Length != w.Fine.Length) _air = new bool[w.Fine.Length];
             System.Array.Clear(_air, 0, _air.Length);
-            int min = w.Kind == DropFlowKind.Gravel || w.Kind == DropFlowKind.Snow ? 1 : MinAirRun;
+            int min = w.Kind == DropFlowKind.Gravel || w.Kind == DropFlowKind.Snow || w.Kind == DropFlowKind.Lava ? 1 : MinAirRun; // lav: tek parça da damla (2026-12-07)
             for (int fx = 0; fx < w.FW; fx++)
             {
                 int fy = 0;
@@ -431,6 +488,20 @@ namespace KatKat.Board3D
                             float id = Mathf.Repeat(fx * 0.618f + k * 0.37f, 1f);
                             float sz = sx * Mathf.Lerp(0.9f, 1.25f, id) * Mathf.Sqrt(v) * (snowy ? 1.4f : 1f);
                             Quad(xc, top - (k + 0.5f) * step, sz * 0.5f, sz * 0.45f, y0 + 0.016f, 5f, id, 1f);
+                        }
+                        continue;
+                    }
+                    if (w.Kind == DropFlowKind.Lava)
+                    {
+                        // 2026-12-07 (kullanıcı, işaretli görsel: "Lavların görünümünde hata var bu lavların yığından kenarlara kayması ile
+                        // oluşuyor"): yığından taşıp düşen lav dikdörtgen şerit (basamak, ince dik sütun) yerine yuvarlak kızgın damlalar.
+                        for (int k = a; k < fy; k++)
+                        {
+                            float v = w.Fine[k * w.FW + fx];
+                            if (v < 0.15f) continue;
+                            float id = Mathf.Repeat(fx * 0.618f + k * 0.37f, 1f);
+                            float sz = sx * Mathf.Lerp(1.15f, 1.5f, id) * Mathf.Sqrt(v);
+                            Quad(xc + (id - 0.5f) * sx * 0.3f, top - (k + 0.5f) * step, sz * 0.5f, sz * 0.5f, y0 + 0.016f, 5f, id, 1f);
                         }
                         continue;
                     }

@@ -41,13 +41,13 @@ namespace KatKat.Board3D
         private static void LoadCrateArt()
         {
             if (_crateTex != null) return;
-            _crateTex = new[] { null, Resources.Load<Texture2D>("Test/Crate/CrateWood"), Resources.Load<Texture2D>("Test/Crate/CrateSteel") };
+            _crateTex = new[] { null, Resources.Load<Texture2D>("DropHud/Crate/CrateWood"), Resources.Load<Texture2D>("DropHud/Crate/CrateSteel") };
             _woodPieces = new Texture2D[6];
             _steelPieces = new Texture2D[6];
             for (int i = 0; i < 6; i++)
             {
-                _woodPieces[i] = Resources.Load<Texture2D>("Test/Crate/WoodPiece" + i);
-                _steelPieces[i] = Resources.Load<Texture2D>("Test/Crate/SteelPiece" + i);
+                _woodPieces[i] = Resources.Load<Texture2D>("DropHud/Crate/WoodPiece" + i);
+                _steelPieces[i] = Resources.Load<Texture2D>("DropHud/Crate/SteelPiece" + i);
             }
         }
 

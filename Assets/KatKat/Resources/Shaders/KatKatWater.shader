@@ -159,6 +159,17 @@ Shader "KatKat/Water"
 
             fixed4 SandFrag(v2f i, float mode, float vis, float t)
             {
+                if (mode > 4.5)
+                {
+                    // 2026-12-07 yığından yuvarlanan kum tanesi: küçük yuvarlak, sol üstten ışık.
+                    float2 p = i.uv.xy * 2.0 - 1.0;
+                    float r = length(p);
+                    float a = smoothstep(1.0, 0.75, r) * vis;
+                    if (a <= 0.001) return 0;
+                    float lit = saturate(0.55 + dot(p, float2(-0.6, 0.6)) * 0.5);
+                    float3 col = SandCol(float2(i.uv.w * 31.0, i.uv.w * 17.0), 0.3) * lerp(0.75, 1.15, lit);
+                    return fixed4(col * a, a);
+                }
                 if (mode < 1.5)
                 {
                     // Gür kum akıntısı: dolu, opak gövde; kenarda dağılan taneler; aşağı akan açık-koyu dokular.
@@ -286,9 +297,9 @@ Shader "KatKat/Water"
                 if (mode < 3.5) return 0;
                 if (_GrainOn > 0.5)
                 {
-                    // Çakıl taneleri (hücre başına ~2,6); taneler arası koyu gölge, alan doluysa opak.
+                    // Çakıl taneleri (hücre başına ~5); taneler arası koyu gölge, alan doluysa opak.
                     float hereG = tex2D(_Field, i.uv.xy).r;
-                    float4 gr = GrainLayer(i.wp * 2.6, i.uv.xy, 2.6, 1.5, 1.0);
+                    float4 gr = GrainLayer(i.wp * 5.0, i.uv.xy, 5.0, 1.5, 1.0); // 2026-12-07 (kullanıcı: "çakıl taneleri çok büyük"): hücre başına ~5 tane
                     float base = smoothstep(0.35, 0.55, hereG);
                     float at = max(gr.a, base * 0.94);
                     float3 gcol = gr.rgb + float3(0.13, 0.11, 0.10) * (at - gr.a);
@@ -342,6 +353,16 @@ Shader "KatKat/Water"
 
             fixed4 LavaFrag(v2f i, float mode, float vis, float t)
             {
+                if (mode > 4.5)
+                {
+                    // 2026-12-07 yığından yana akan lav damlası: kızgın çekirdek, koyulaşan kabuk.
+                    float2 p = i.uv.xy * 2.0 - 1.0;
+                    float r = length(p) * (1.0 + 0.08 * sin(atan2(p.y, p.x) * 3.0 + i.uv.w * 30.0));
+                    float a = smoothstep(1.0, 0.7, r) * vis;
+                    if (a <= 0.001) return 0;
+                    float3 col = LavaCol(saturate(1.0 - r * 0.8 + 0.15 * sin(t * 6.0 + i.uv.w * 20.0)));
+                    return fixed4(col * a, a);
+                }
                 if (mode < 1.5)
                 {
                     float u = i.uv.x, v = i.uv.y;

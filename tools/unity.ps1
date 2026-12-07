@@ -3,7 +3,6 @@
 #   powershell -ExecutionPolicy Bypass -File tools/unity.ps1 test-edit
 #   powershell -ExecutionPolicy Bypass -File tools/unity.ps1 test-play [-All] [-Seed N]   (varsayılan: her 100 bölümden 5, toplam 50)
 #   powershell -ExecutionPolicy Bypass -File tools/unity.ps1 test-play-visible [-Speed 2] [-Filter AllLevels]   (pencereli, izlenebilir)
-#   powershell -ExecutionPolicy Bypass -File tools/unity.ps1 validate-levels
 #   powershell -ExecutionPolicy Bypass -File tools/unity.ps1 build-android
 #   powershell -ExecutionPolicy Bypass -File tools/unity.ps1 build-windows
 # Unity editörü açıkken batch komutları aynı projeyi açamaz; önce editörü kapat.
@@ -40,7 +39,6 @@ switch ($Command) {
         $extra = if ($Filter) { @('-testFilter', $Filter) } else { @() }
         $c = Invoke-Unity (@('-runTests', '-testPlatform', 'PlayMode', '-testResults', "`"$Out\playmode-results.xml`"") + $extra) 'test-play'
     }
-    'validate-levels' { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.LevelValidationMenu.RunBatch') 'validate-levels' }
     'capture'         { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.PeelCapture.CaptureAll') 'capture' }
     'capture-v3'      { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.GameCapture.CaptureVisualV3') 'capture-v3' }
     'capture-v5'      { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.GameCapture.CaptureV5') 'capture-v5' }
@@ -51,8 +49,6 @@ switch ($Command) {
     'capture-bucket' { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureBucket.RunBatch') 'capture-bucket' } # 2026-11-23 kova kipi
     'capture-globe'  { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureGlobe.RunBatch') 'capture-globe' } # 2026-11-28 küre harita
     'capture-water'  { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureWater.RunBatch') 'capture-water' } # 2026-11-25 su kipi
-    'capture-kap'    { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureContainerAudit.RunBatch') 'capture-kap' } # 2026-11-26 kova/torba yerleşim denetimi
-    'audit-kap'      { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.ContainerAudit.RunBatch') 'audit-kap' } # 2026-11-26 kova/torba tüm bölüm denetimi
     'capture-v14' { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureV14.RunBatch') 'capture-v14' }
     'capture-bgtrial' { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureBgTrial.RunBatch') 'capture-bgtrial' }
     'vine-art'        { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.VineArt.RunBatch') 'vine-art' }
@@ -61,8 +57,6 @@ switch ($Command) {
     'capture-loading' { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureLoading.RunBatch') 'capture-loading' } # 2026-11-28 açılış ve zarf yükleme
     'capture-tray'    { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.GameCapture.CaptureTray') 'capture-tray' }
     'capture-mascot'  { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.GameCapture.CaptureMascot') 'capture-mascot' }
-    'live-capture'    { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.LiveMatchTools.CaptureBatch') 'live-capture' }
-    'live-report'     { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.LiveMatchTools.RunBatch') 'live-report' }
     'loc-check'       { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.LocCheck.RunBatch') 'loc-check' }
     'capture-v9-before' { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureV9.Before') 'capture-v9-before' }
     'capture-v9-after'  { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureV9.After') 'capture-v9-after' }
@@ -109,9 +103,6 @@ switch ($Command) {
     'board3d-lab'     { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.Board3DLab.RunBatch') 'board3d-lab' } # 2026-12-04 3D görsel test sahnesi (4 test, KATKAT_LAB_ELEV açı taraması) → Logs/captures/lab
     'board3d-proto'   { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.Board3DCapture.RunBatch') 'board3d-proto' } # 2026-12-04 3D tahta prototipi: sahne + doğrulama + yakalama → Logs/captures/board3d
     'capture-stack'   { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureStack.RunBatch') 'capture-stack' } # 2026-12-03 katmanlı yapı yakalamaları
-    'catalog-bags'    { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.LabLevels.BuildCatalogBags') 'catalog-bags' } # 2026-11-24 15'ten 8'de bir torba bölümü → Resources/Levels
-    'catalog-water'   { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.LabLevels.BuildCatalogWater') 'catalog-water' } # 2026-11-26 19'dan 8'de bir su (kova) bölümü
-    'early-trials'    { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.LabLevels.BuildEarlyTrials') 'early-trials' } # 2026-12-01 2. bölüm su, 5. bölüm torba (kolay)
     'build-android'   { $c = Invoke-Unity @('-quit', '-buildTarget', 'Android', '-executeMethod', 'KatKat.EditorTools.BuildScripts.BuildAndroid') 'build-android' }
     'build-android-acik' { $c = Invoke-Unity @('-quit', '-buildTarget', 'Android', '-executeMethod', 'KatKat.EditorTools.BuildScripts.BuildAndroidUnlockAll') 'build-android-acik' }
     'build-android-notifytest' { $c = Invoke-Unity @('-quit', '-buildTarget', 'Android', '-executeMethod', 'KatKat.EditorTools.BuildScripts.BuildAndroidNotifyTest') 'build-android-notifytest' }

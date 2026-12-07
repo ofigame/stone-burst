@@ -17,6 +17,7 @@ namespace KatKat.EditorTools
         private void OnPreprocessTexture()
         {
             if (!assetPath.StartsWith(Dir, StringComparison.Ordinal)) return;
+            if (assetPath.StartsWith(Dir + "Crate/", StringComparison.Ordinal)) return; // 3D kasa dokuları (eski Test/Crate): kendi ayarları kalır
             var ti = (TextureImporter)assetImporter;
             ti.textureType = TextureImporterType.Sprite;
             ti.spriteImportMode = SpriteImportMode.Single;

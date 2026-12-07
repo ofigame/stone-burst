@@ -56,6 +56,30 @@ namespace KatKat.Game
             });
         }
 
+        private float _rankTabAt = -999f;
+        private int _rankTabScore = -1;
+
+        /// <summary>
+        /// Alt menüdeki kupa tabelası için dünya sırası (2026-12-07). Haritaya her dönüşte değil, en çok dakikada bir
+        /// sorulur (puan değişince hemen); arada son bilinen sıra yazılı kalır.
+        /// </summary>
+        private void RefreshRankTab()
+        {
+            if (!MenuView.RankInTab || _menu == null) return;
+            if (RankResetIfPending(RefreshRankTab)) { _menu.SetRankTab(0); return; }
+            var self = SelfEntry();
+            // Puan değişmediyse (yeni bölüm kazanılmadı) en çok dakikada bir sorulur.
+            if (self.Score == _rankTabScore && Time.realtimeSinceStartup - _rankTabAt < 60f) return;
+            _rankTabAt = Time.realtimeSinceStartup;
+            _rankTabScore = self.Score;
+            if (self.Score <= 0) { _menu.SetRankTab(0); return; }
+            Provider.Fetch(LeaderboardScope.World, DeviceCountry(), self, r =>
+            {
+                int rank = r != null && (r.Status == LeaderboardStatus.Ready || r.Status == LeaderboardStatus.Empty) ? (r.Self ?? self).Rank : MenuView.RankTabRank;
+                if (_menu != null) _menu.SetRankTab(rank);
+            });
+        }
+
         /// <summary>Oyuncunun yerel değerleri (sıra sunucudan). Uygun değilse puan 0 (ekranda "—").</summary>
         private LeaderboardEntry SelfEntry()
         {

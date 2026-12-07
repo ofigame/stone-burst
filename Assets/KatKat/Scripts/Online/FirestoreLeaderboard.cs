@@ -15,7 +15,7 @@ namespace KatKat.Game.Online
     /// (kendinden yüksek puan sayısı + 1) okur. Kurallar ve dizinler: <c>firebase/</c> klasörü.
     /// YALNIZ KATKAT_ONLINE tanımlıyken derlenir. CİHAZDA DENENMEDİ.
     /// </summary>
-    public sealed class FirestoreLeaderboard : ILeaderboardProvider, ILeaderboardWriter
+    public sealed class FirestoreLeaderboard : ILeaderboardProvider, ILeaderboardWriter, ILeaderboardEraser
     {
         public const string Collection = "scores";
         private readonly Func<string> _playerName;
@@ -42,6 +42,14 @@ namespace KatKat.Game.Online
             var user = FirebaseAuth.DefaultInstance.CurrentUser;
             if (user == null || self == null || self.Score <= 0) { done?.Invoke(false); return; }
             FirebaseFirestore.DefaultInstance.Collection(Collection).Document(user.UserId).SetAsync(Doc(self))
+                .ContinueWithOnMainThread(t => done?.Invoke(!t.IsFaulted && !t.IsCanceled));
+        }
+
+        public void ClearSelf(Action<bool> done)
+        {
+            var user = FirebaseAuth.DefaultInstance.CurrentUser;
+            if (user == null) { done?.Invoke(false); return; }
+            FirebaseFirestore.DefaultInstance.Collection(Collection).Document(user.UserId).DeleteAsync()
                 .ContinueWithOnMainThread(t => done?.Invoke(!t.IsFaulted && !t.IsCanceled));
         }
 

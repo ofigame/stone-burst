@@ -12,7 +12,8 @@ namespace KatKat.UI
     /// </summary>
     public sealed partial class HudView
     {
-        private const int SnakeLayer = 30;
+        // 2026-12-07: 26 (30 tahta taşlarının katmanı, BoardVisualSettings.StoneLayer; ışıkları ondan ayırınca taşlar kararıyordu).
+        private const int SnakeLayer = 26;
         private static readonly Vector3 SnakeRigOrigin = new Vector3(0f, -800f, 0f);
         private const float SnakeR = 0.27f;        // gövde yarıçapı (hücre)
         private const float SnakeHeadScale = 3.5f; // baş genişliği / gövde yarıçapı
@@ -75,6 +76,13 @@ namespace KatKat.UI
             foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None))
                 if (l.transform.parent != rig.transform) l.cullingMask &= ~(1 << SnakeLayer);
             fill.color = new Color(0.8f, 0.85f, 1f);
+            // 2026-12-07 (kullanıcı: "Yılan bölümünde blok indirirken tüm tahtadaki taşların ışığı sönmüş gibi karanlıktalar"): yılan
+            // ışıkları sahnede açık kalınca tahtanın ana yönlü ışığı onlardan biri seçiliyor, taşlar kararıyordu. Işıklar yalnız yılan
+            // kamerası çizerken açılır.
+            _s3Lights = new[] { key, fill };
+            key.enabled = fill.enabled = false;
+            Camera.onPreCull -= Snake3DLightsOn; Camera.onPreCull += Snake3DLightsOn;
+            Camera.onPostRender -= Snake3DLightsOff; Camera.onPostRender += Snake3DLightsOff;
 
             _s3BodyMat = new Material(_s3BodySrc);
             _s3HeadMat = new Material(_s3HeadSrc);
@@ -107,6 +115,12 @@ namespace KatKat.UI
             return true;
         }
 
+        private Light[] _s3Lights;
+
+        private void Snake3DLightsOn(Camera c) { if (c == _s3Cam && _s3Lights != null) foreach (var l in _s3Lights) if (l != null) l.enabled = true; }
+
+        private void Snake3DLightsOff(Camera c) { if (c == _s3Cam && _s3Lights != null) foreach (var l in _s3Lights) if (l != null) l.enabled = false; }
+
         private static Light SnakeLight(string name, Transform parent, float intensity, Vector3 dir)
         {
             var l = new GameObject(name).AddComponent<Light>();
@@ -121,6 +135,9 @@ namespace KatKat.UI
 
         private void Snake3DKill()
         {
+            Camera.onPreCull -= Snake3DLightsOn;
+            Camera.onPostRender -= Snake3DLightsOff;
+            _s3Lights = null;
             if (_s3Rig != null) Destroy(_s3Rig);
             _s3Rig = null; _s3Cam = null; _s3Head = null;
             if (_s3Mesh != null) Destroy(_s3Mesh);

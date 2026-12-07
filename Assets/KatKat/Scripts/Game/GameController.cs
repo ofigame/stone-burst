@@ -73,6 +73,7 @@ namespace KatKat.Game
 #endif
             if (_reopenSettings) { _reopenSettings = false; ShowSettings(); }
             else if (requested >= 0) StartLevel(Mathf.Clamp(requested, 0, Mathf.Max(0, _catalog.Count - 1)));
+            else if (_save.Data.newGameNotice) { ShowHome(); MaybeShowNewGameNotice(); } // 2026-12-07 yeni oyun bilgisi
             else if (!TryFtueDirectStart()) ShowHome(); // 2026-12-01: yeni oyuncu doğrudan 1. bölüme
 
             StartCoroutine(UpdateCheckFlow());
@@ -207,7 +208,6 @@ namespace KatKat.Game
             _menu.StonePreviewRequested = id => ShowStone(id, false);
             _menu.ZpePressed = ShowZpeStats;
             _menu.RankPressed = ShowRanking;
-            if (LiveMatchEnabled) _menu.LivePressed = () => _menu.ShowLiveIntro(ShowLive); // 2026-11-22: önce bilgi kartı, "Hazırım" ile maç // canlı maç (Sıralama altındaki giriş); kapalıysa düğme kurulmaz
             _menu.RankTabPressed = scope => ShowRanking(scope);
             _menu.RankRetryPressed = () => ShowRanking(_rankScope);
             FitCamera();
@@ -281,6 +281,22 @@ namespace KatKat.Game
             // Açılan taş: önce kabuk kırılır, vitrin sonra (vr1 P1). Kayıt hatırlatması (2026-11-18) vitrinlerden sonra.
             if (!revealPending) FlushStoneToasts(false, () => { if (_menu.IsMapShown) MaybeRemindSignIn(); });
             CloudRetry();
+            RefreshRankTab();
+        }
+
+        /// <summary>
+        /// 2026-12-07 kullanıcı: eski oyunda ilerlemiş oyuncu güncelleyince oyunun değiştiğini ve bu yüzden ilerlemesinin
+        /// ve sıralamasının sıfırlandığını öğrensin. Bir kez gösterilir; Tamam deyince yeni oyuncu gibi 1. bölüme girer.
+        /// </summary>
+        private void MaybeShowNewGameNotice()
+        {
+            if (!_save.Data.newGameNotice || _menu == null) return;
+            _menu.ShowNewGameNotice(() =>
+            {
+                _save.Data.newGameNotice = false;
+                _save.Save();
+                TryFtueDirectStart();
+            });
         }
 
         private void ShowSettings()
@@ -328,6 +344,7 @@ namespace KatKat.Game
             }
             var level = _catalog.Levels[index];
             if (level == null) { ShowContentError(Loc.T("err.notfound")); return; }
+            if (level.TrialType == "drop3d") _music.Silence(); // blok indirme: oyun müziği yok, sona doğru ritim
             _nextKind = KatKat.Meta.SessionKind.Normal;
             Begin(level, index);
         }
@@ -389,7 +406,7 @@ namespace KatKat.Game
             int vr2 = Vr2SkinOverride ?? Vr2.SkinFor(index);
             // Kullanıcı 2026-11-15: "arkaplan blurlu olsun" → VR2 dokusu da bulanık (BlurredBackdrop: 1/4 boyut, iki geçiş;
             // tema başına bir kez üretilir). Bulanıklaştırma başarısızsa keskin doku kalır.
-            if (Vr2.Ready) { var vbg = Vr2.Background(vr2); background = (Vr2.BlurBackground ? BlurredBackdrop.For(vbg) : null) ?? vbg ?? background; }
+            if (Vr2.Ready && !Drop3DActive) { var vbg = Vr2.Background(vr2); background = (Vr2.BlurBackground ? BlurredBackdrop.For(vbg) : null) ?? vbg ?? background; }
             if (_session.State.CrystalDig) _backdrop.SetDigSand();
             else if (Drop3DActive) _backdrop.SetCave(); // blok indirme yeni tasarımı: mor mağara
             else if (Line3DActive) _backdrop.SetPlainRoom(); // blok indirme: bölümlerdeki arka plan (kullanıcı: "arkaplanı bölümlerdekinden yap")
@@ -397,7 +414,7 @@ namespace KatKat.Game
             _backdrop.Fit(_cam);
             // 2026-11-18: arka plan görselinin parlak noktalarında ara ara ışıltı, yavaş tozlar, şelalede akan su (keskin VR2
             // dokusunda; azaltılmış harekette yok).
-            bool motionOn = Vr2.Ready && !Vr2.BlurBackground && !KatKat.UI.Motion.Reduced && BgMotionEnabled;
+            bool motionOn = Vr2.Ready && !Drop3DActive && !Vr2.BlurBackground && !KatKat.UI.Motion.Reduced && BgMotionEnabled;
             _backdrop.SetMotion(motionOn ? background : null, motionOn ? BgMotion.ForSkin(vr2) : (BgMotion.Profile?)null);
             _board.SetTheme(theme);
             _board.SetVr2Skin(vr2);
@@ -439,7 +456,7 @@ namespace KatKat.Game
             _board.WarmBlast(WarmColors()); // 2026-11-27 açılıştaki ilk hamle takılmasın
             if (_session.State.Bucket != null) _hud.AdvanceBucket(0f); // 2026-11-26: torba yeni tahtaya ilk karede oturur
             Vr1CenterIceBegin(); // vr1 P1 prototipi: ortası boş tahtada buzlu koleksiyon taşı
-            bool normal = _sessionKind != KatKat.Meta.SessionKind.Daily && !_v1Test; // test listesi: öğretici, ipucu ve tür kartı yok
+            bool normal = _sessionKind != KatKat.Meta.SessionKind.Daily && !_v1Test && !Drop3DActive; // test listesi: öğretici, ipucu ve tür kartı yok
             _hud.SetRuleIcons(null);
             _hud.SetDailyHeader(null);
             _hintActive = normal && System.Array.IndexOf(HintLevels, index) >= 0 && _level.Solution.Count > 0 && (_level.Solution[0].Type == "tap" || _level.Solution[0].Type == "rotate");
@@ -501,7 +518,6 @@ namespace KatKat.Game
         {
             if (_cam == null) return;
             UiClickSoundTick();
-            if (_live != null) return; // canlı maç kendi girdisini ve yerleşimini yönetir
             OutcomeTick(Time.unscaledDeltaTime);
             TimedTick(Time.unscaledDeltaTime);
             DropTick(Time.deltaTime); // 2026-12-04 blok indirme testi
@@ -632,8 +648,12 @@ namespace KatKat.Game
             // 2026-11-22 (kullanıcı: "Taşlara patlatmak için bastığım anda tek bir taş sesi gelecek"): dokunuşta tek jöle sesi.
             PlayTapPop(r);
             Haptics.Light();
-            HeartOnMove();
-            TourOnAccepted(r);
+            // 2026-12-07: blok indirmede kendiliğinden kırılış oyuncu hamlesi değil: can tehlikeye girmez, eski öğretici/koç/analitik çalışmaz.
+            if (!_dropSystemPress)
+            {
+                HeartOnMove();
+                TourOnAccepted(r);
+            }
             Play(r);
         }
 
@@ -1279,7 +1299,7 @@ namespace KatKat.Game
             // (StartCustom) ya da son bölümde sahte önizleme yok.
             NextLevelPreviewView.Data? next = null;
             bool inCatalog = _levelIndex < _catalog.Count && _catalog.Levels[_levelIndex] == _level;
-            if (inCatalog)
+            if (inCatalog && !Drop3DActive)
                 next = hasNext
                     ? new NextLevelPreviewView.Data(_catalog.Levels[_levelIndex + 1], ThemeDefinition.ForLevel(_levelIndex + 1), _levelIndex + 2,
                         ThemeDefinition.ForLevel(_levelIndex + 1) != ThemeDefinition.ForLevel(_levelIndex))
@@ -1399,7 +1419,7 @@ namespace KatKat.Game
         {
             if (CurrentPhase == Phase.Animating || _hud.PanelOpen) return;
             if (CurrentPhase == Phase.Targeting) CancelTargeting();
-            _hud.ShowPanel(Loc.T("pause.title"), Loc.F("pause.body", _levelIndex + 1, _session?.State.Score ?? 0),
+            _hud.ShowPanel(Loc.T("pause.title"), _sessionKind == KatKat.Meta.SessionKind.Daily ? Loc.T("daily.title") : Drop3DActive ? Loc.F("pause.level", _levelIndex + 1) : Loc.F("pause.body", _levelIndex + 1, _session?.State.Score ?? 0),
                 new HudView.PanelButton(Loc.T("btn.continue"), UiIcon.Play, true, () => _hud.HidePanel()),
                 new HudView.PanelButton(Loc.T("btn.restart"), UiIcon.Restart, false, Restart),
                 new HudView.PanelButton(Loc.T("btn.levels"), UiIcon.Menu, false, ShowLevels));

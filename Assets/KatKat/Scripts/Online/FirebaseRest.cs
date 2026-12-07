@@ -460,7 +460,7 @@ namespace KatKat.Game.Online
     }
 
     /// <summary>AppGallery sıralaması: Firestore REST ile aynı <c>scores</c> koleksiyonu (Android/iOS ile ortak liste).</summary>
-    public sealed class RestLeaderboard : ILeaderboardProvider, ILeaderboardWriter
+    public sealed class RestLeaderboard : ILeaderboardProvider, ILeaderboardWriter, ILeaderboardEraser
     {
         private readonly RestAccountService _account;
 
@@ -473,6 +473,12 @@ namespace KatKat.Game.Online
             if (_account.State != AccountState.SignedIn || self == null || self.Score <= 0) { done?.Invoke(false); return; }
             string body = FirestoreRestCodec.ScoreCommit(C.ProjectId, C.Uid, Trim(_account.PlayerName), GameController.DeviceCountry() ?? "", self);
             C.Firestore("POST", ":commit", body, (ok, _) => done?.Invoke(ok));
+        }
+
+        public void ClearSelf(Action<bool> done)
+        {
+            if (_account.State != AccountState.SignedIn || string.IsNullOrEmpty(C.Uid)) { done?.Invoke(false); return; }
+            C.Firestore("DELETE", "/scores/" + C.Uid, null, (ok, _) => done?.Invoke(ok));
         }
 
         public void Fetch(LeaderboardScope scope, string country, LeaderboardEntry self, Action<LeaderboardResult> done)

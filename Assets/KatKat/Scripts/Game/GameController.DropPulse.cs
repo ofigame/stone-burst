@@ -55,7 +55,7 @@ namespace KatKat.Game
         private void DropPulseTick(float dt)
         {
             if (_sound == null) return;
-            if (!Drop3DActive || _session == null) { if (_sound.PulseLevel != 0) _sound.SetPulse(0); return; }
+            if (!Drop3DActive || _session == null || (_menu != null && _menu.IsOpen) || CurrentPhase == Phase.Loading) { if (_sound.PulseLevel != 0) _sound.SetPulse(0); return; }
             _pulseCheckT -= dt;
             if (_pulseCheckT > 0f) return;
             _pulseCheckT = 0.25f;

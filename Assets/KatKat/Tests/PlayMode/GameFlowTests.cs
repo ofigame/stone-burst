@@ -170,45 +170,6 @@ namespace KatKat.Tests
             return (-1, -1);
         }
 
-        /// <summary>
-        /// Görsel v3 §6, V10/V12/V20: zafer kartındaki önizleme gerçek sonraki bölümün verisidir; DEVAM'a hızlı iki
-        /// basış tek bölüm yükler; son katalog bölümünde sahte önizleme yok.
-        /// </summary>
-        [UnityTest]
-        public IEnumerator VictoryCard_RealNextPreview_DoublePressLoadsOnce_LastLevelHasNoFakePreview()
-        {
-            _gc.StartLevel(0);
-            _gc.Board.Director.TimeScale = Speed;
-            foreach (var step in _gc.Catalog.Levels[0].Solution)
-            {
-                _gc.PlayStep(step);
-                yield return WaitStable();
-            }
-            yield return WaitCelebration();
-            var panel = _gc.Hud.Panel;
-            Assert.IsNotNull(panel.Preview, "Önizleme kartı");
-            Assert.AreEqual(_gc.Catalog.Levels[1].Id, panel.Preview.LevelId);
-            Assert.Greater(panel.Preview.CellCount, 0);
-            panel.Skip();
-            panel.Press(0);
-            panel.Press(0);
-            yield return null;
-            Assert.AreEqual(1, _gc.LevelIndex, "Çift basış tek yükleme");
-            Assert.AreEqual(GameController.Phase.Idle, _gc.CurrentPhase);
-
-            int last = _gc.Catalog.Count - 1;
-            _gc.StartLevel(last);
-            _gc.Board.Director.TimeScale = Speed;
-            foreach (var step in _gc.Catalog.Levels[last].Solution)
-            {
-                _gc.PlayStep(step);
-                yield return WaitStable();
-            }
-            yield return WaitCelebration();
-            Assert.IsNotNull(_gc.Hud.Panel.Preview);
-            Assert.IsNull(_gc.Hud.Panel.Preview.LevelId, "Son bölümde sonraki bölüm verisi yok");
-            Assert.AreEqual(0, _gc.Hud.Panel.Preview.CellCount);
-        }
 
         /// <summary>Döner taban (M08): düğmenin dokunma alanı hücreden ayrı; tek katmanlı taban hamle harcamaz; dönüş görünümle eşleşir.</summary>
         [UnityTest]
@@ -267,74 +228,7 @@ namespace KatKat.Tests
             if (Speed < 10f) yield return new WaitForSecondsRealtime(0.6f);
         }
 
-        // Bütün katalog gerçek animasyonla oynanır; süre bölüm sayısıyla büyür (300 bölüm 6x hızda ~3 dk'yı aştı).
-        // Üst sınır 3 saat: toplu 10x çalıştırma ~2–3 dk, izleme modunda (1–2x) bütün katalog uzun sürer.
-        [UnityTest, Timeout(10800000)]
-        public IEnumerator AllLevels_RecordedSolutionsWinThroughRealController_AndUnlockNext()
-        {
-            // Kullanıcı (2026-11-08): varsayılan her 100 bölümlük dilimden rastgele 5 bölüm (1000 bölümde 50). Tohum günlüğe
-            // yazılır; aynı tohumla tekrar: KATKAT_PLAY_SEED. Bütün bölümler (mağaza derlemesi öncesi): KATKAT_PLAY_ALL=1 (unity.ps1 -All).
-            // Kurallar 1000 bölümün tamamında CoreTests/LevelLab ile zaten doğrulanıyor; bu test görünüm katmanını sınar.
-            int count = _gc.Catalog.Count;
-            var order = new List<int>();
-            if (System.Environment.GetEnvironmentVariable("KATKAT_PLAY_ALL") == "1")
-                for (int i = 0; i < count; i++) order.Add(i);
-            else
-            {
-                int seed = int.TryParse(System.Environment.GetEnvironmentVariable("KATKAT_PLAY_SEED"), out var s) ? s : System.Environment.TickCount & 0x7FFFFFFF;
-                Debug.Log($"[KatKat] Bölüm örneklemi tohumu: {seed} (tekrar: KATKAT_PLAY_SEED={seed})");
-                var rng = new System.Random(seed);
-                // Kullanıcı (2026-11-08): her 100'lük dilimden rastgele 5 bölüm (1000 bölümde 50).
-                var pick = new SortedSet<int>();
-                for (int start = 0; start < count; start += 100)
-                {
-                    int end = Mathf.Min(count, start + 100);
-                    int want = Mathf.Min(5, end - start);
-                    var block = new SortedSet<int>();
-                    while (block.Count < want) block.Add(start + rng.Next(end - start));
-                    pick.UnionWith(block);
-                }
-                order.AddRange(pick);
-                Debug.Log("[KatKat] Örneklem: " + string.Join(",", order.ConvertAll(i => (i + 1).ToString())));
-            }
-            int expectedUnlocked = 0;
-            foreach (int i in order)
-            {
-                _gc.StartLevel(i);
-                _gc.Board.Director.TimeScale = Speed;
-                foreach (var step in _gc.Catalog.Levels[i].Solution)
-                {
-                    Assert.AreEqual(GameController.Phase.Idle, _gc.CurrentPhase, $"{i + 1}. bölüm");
-                    _gc.PlayStep(step);
-                    yield return WaitStable();
-                    yield return WaitCelebration();
-                    AssertViewMatchesState();
-                }
-                yield return Breather();
-                Assert.AreEqual(GameStatus.Won, _gc.Session.State.Status, $"{i + 1}. bölüm");
-                Assert.AreEqual(GameController.Phase.Ended, _gc.CurrentPhase);
-                Assert.IsTrue(_gc.Hud.PanelOpen, "Kazanma paneli açılmalı");
-                Assert.IsFalse(_gc.Session.CanUndo, "Zafer kaydından sonra geri alma kapalı");
-                Assert.IsTrue(_gc.SaveService.Data.IsCompleted(_gc.Catalog.Levels[i].Id));
-                expectedUnlocked = System.Math.Max(expectedUnlocked, System.Math.Min(i + 1, count - 1));
-                Assert.AreEqual(expectedUnlocked, _gc.SaveService.Data.highestUnlocked, $"{i + 1}. bölüm sonrası açılan");
-            }
-        }
 
-        [UnityTest]
-        public IEnumerator RapidTapsDuringAnimation_OnlyFirstCommandProcessed()
-        {
-            _gc.StartLevel(10);
-            int moves = _gc.Session.State.MovesLeft;
-            var first = FirstStep(10); _gc.OnCellPressed(first.X, first.Y); // v14: 11. bölüm, öğretici dışı; ilk dokunuş özel taş doğurur
-            for (int i = 0; i < 6; i++) _gc.OnCellPressed(i % 4, 3);
-            yield return null;
-            _gc.OnCellPressed(2, 3);
-            Assert.AreEqual(moves - 1, _gc.Session.State.MovesLeft);
-            yield return WaitStable();
-            Assert.AreEqual(moves - 1, _gc.Session.State.MovesLeft, "Animasyon sırasındaki dokunuşlar kuyruğa alınmaz");
-            AssertViewMatchesState();
-        }
 
         /// <summary>
         /// 2026-11-26 (kullanıcı: "Kürek de yukarıya eski yerine gelsin. Kürek tek tek temizlesin ama temizlemeden çakıl yok olmasın"):
@@ -477,69 +371,7 @@ namespace KatKat.Tests
             return (-1, -1);
         }
 
-        /// <summary>2026-11-23 hata: süre bitince "yeniden dene" → tahta boş görünüyor, görünmeyen taşlar patlıyordu; süre de durmuştu.</summary>
-        [UnityTest]
-        public IEnumerator TimeUp_Retry_StonesBackInPlace_TimerRestarts()
-        {
-            _gc.StartLevel(14); // 15. bölüm süreli (2026-11-24: süreli bölümler torba bölümü, 15'ten 8'de bir)
-            yield return null;
-            _gc.Hud.HideRuleCard(false);
-            Assert.IsTrue(_gc.TimedActive, "15. bölüm süreli");
-            float full = _gc.CurrentLevel.TimeLimit;
-            _gc.AdvanceTimeForTest(full + 0.5f);
-            _gc.Board.AdvanceTimedFx(1.7f);
-            Assert.AreEqual(GameStatus.LostOutOfTime, _gc.Session.State.Status);
-            _gc.Restart();
-            yield return null;
-            Assert.AreEqual(GameStatus.Idle, _gc.Session.State.Status);
-            Assert.IsTrue(_gc.TimedActive, "yeniden denemede süre işliyor");
-            Assert.AreEqual(full, _gc.TimeLeft, 1f, "süre baştan"); // aradaki karelerde süre işler
-            var b = _gc.Session.State.Board;
-            for (int y = 0; y < b.Height; y++)
-            for (int x = 0; x < b.Width; x++)
-            {
-                if (!b[x, y].Active) continue;
-                var st = _gc.Board.StackAt(x, y);
-                Assert.IsTrue(st.gameObject.activeSelf);
-                Assert.Less(Vector3.Distance(st.transform.localPosition, _gc.Board.CellCenter(x, y)), 0.001f, $"({x},{y}) taşı yerinde");
-                Assert.AreEqual(Quaternion.identity, st.transform.localRotation);
-            }
-            _gc.AdvanceTimeForTest(1f);
-            Assert.Less(_gc.TimeLeft, full, "süre azalıyor");
-        }
 
-        /// <summary>2026-11-23 (kullanıcı: "eğer 10 saniye içerisinde görev tamamlanırsa uyarı vermeyi kessin"): son 10 saniyede görev
-        /// bitince kalp atışı (ses/titreşim) ve kırmızı uyarı durur.</summary>
-        [UnityTest]
-        public IEnumerator Timed_WinInsideLastTenSeconds_StopsWarning()
-        {
-            _gc.StartLevel(14); // 15. bölüm: süreli torba bölümü
-            yield return null;
-            _gc.Hud.HideRuleCard(false);
-            _gc.Board.Director.TimeScale = Speed;
-            int beats = 0;
-            var sol = _gc.CurrentLevel.Solution;
-            // Çözümün son adımı dışındakiler; sonra son 10 saniyeye atlanır ve son adım (torba gönderimi) görevi bitirir.
-            for (int i = 0; i < sol.Count - 1; i++)
-            {
-                if (_gc.Session.State.Status != GameStatus.Idle) break;
-                _gc.PlayStep(sol[i]);
-                yield return WaitStable();
-            }
-            _gc.AdvanceTimeForTest(_gc.TimeLeft - 8f);
-            yield return null;
-            yield return null;
-            Assert.IsTrue(_gc.Board.HeartbeatOn, "son 10 saniyede kalp atışı");
-            _gc.PlayStep(sol[sol.Count - 1]);
-            yield return WaitStable();
-            Assert.AreEqual(GameStatus.Won, _gc.Session.State.Status, "kayıtlı çözüm süre bitmeden kazanır");
-            yield return null;
-            Assert.IsFalse(_gc.Board.HeartbeatOn, "görev bitti: kalp atışı durdu");
-            _gc.Board.OnBeat += () => beats++;
-            for (int i = 0; i < 30; i++) yield return null;
-            _gc.Board.AdvanceTimedFx(2f);
-            Assert.AreEqual(0, beats, "görev bittikten sonra uyarı atışı yok");
-        }
 
         [Test]
         public void V11_SpecialIcons_SingleSource_CenteredBoxes_HalvesSplit()
@@ -572,152 +404,9 @@ namespace KatKat.Tests
             Assert.AreSame(KatKat.View.SpecialArt.RollIcon, _gc.Hud.RollIconSprite, "rulo yuvası yeni simgeyi kullanır");
         }
 
-        [UnityTest]
-        public IEnumerator Undo_RestoresFullMove_AndRedrawsView()
-        {
-            _gc.StartLevel(2);
-            var before = _gc.Session.State.Clone();
-            var first = FirstStep(2); _gc.OnCellPressed(first.X, first.Y); // kazandırmayan hamle (zafer sonrası geri alma kapalıdır)
-            yield return WaitStable();
-            Assert.IsFalse(_gc.Session.State.ContentEquals(before));
-            _gc.Undo();
-            Assert.IsTrue(_gc.Session.State.ContentEquals(before));
-            Assert.AreEqual(GameController.Phase.Idle, _gc.CurrentPhase);
-            AssertViewMatchesState();
-        }
 
-        /// <summary>2026-11-11 cihaz hatası: kayıp kartında reklam bulunamayınca kart kilitli kalıyordu (bütün düğmeler
-        /// ölü). Gerçek kart düğmesinden basılır: reklam yok/iptal → kart açık, düğmeler yeniden basılabilir, yeniden reklam çalışır.</summary>
-        [UnityTest]
-        public IEnumerator LossCard_AdNoFill_CardStaysUsable()
-        {
-            int lossAt = LossLevel(out var lossPath); // v14: israfla kaybedilen kısa bölüm (eski 4. bölüm "Hangisi Önce?" yerine)
-            _gc.StartLevel(lossAt);
-            yield return PlayPath(lossPath);
-            Assert.AreEqual(GameStatus.LostOutOfMoves, _gc.Session.State.Status);
-            Assert.IsTrue(_gc.ExtraMovesOffered);
-            yield return new WaitForSeconds(1f); // kart açılış animasyonu
 
-            GameController.FakeAds.Next = KatKat.Meta.AdOutcome.Failed;
-            _gc.Hud.Panel.Press(0);
-            yield return null;
-            Assert.AreEqual(GameStatus.LostOutOfMoves, _gc.Session.State.Status, "reklam yok: ödül yok");
-            Assert.IsTrue(_gc.Hud.PanelOpen, "kayıp kartı açık kalır");
-            Assert.IsTrue(_gc.Hud.PanelUnlocked, "kart düğmeleri yeniden basılabilir (kilit kalkar)");
 
-            GameController.FakeAds.Next = KatKat.Meta.AdOutcome.Cancelled;
-            _gc.Hud.Panel.Press(0);
-            yield return null;
-            Assert.IsTrue(_gc.Hud.PanelUnlocked, "iptalde de kilit kalkar");
-
-            GameController.FakeAds.Next = KatKat.Meta.AdOutcome.Rewarded;
-            _gc.Hud.Panel.Press(0);
-            yield return null;
-            Assert.AreEqual(GameStatus.Idle, _gc.Session.State.Status, "yeniden denenen reklam ödülü verdi");
-            Assert.AreEqual(2, _gc.Session.State.MovesLeft, "2026-11-29: reklam +2 hamle");
-        }
-
-        [UnityTest]
-        public IEnumerator V12_LossCard_AdExtraMoves_OncePerLevel_NotCountedInZpe()
-        {
-            int lossAt = LossLevel(out var lossPath); // v14: israfla kaybedilen kısa bölüm (eski 4. bölüm "Hangisi Önce?" yerine)
-            _gc.StartLevel(lossAt);
-            int zpeGamesBefore = /* ZPE v3: kayıtlar geçmiş listesinde; zpeGames v2 toplamıyla dondu */ (_gc.SaveService.Data.meta.zpeHistory?.Count ?? 0);
-            yield return PlayPath(lossPath);
-            Assert.AreEqual(GameStatus.LostOutOfMoves, _gc.Session.State.Status);
-            Assert.IsTrue(_gc.ExtraMovesOffered, "kayıp kartında reklam teklifi (+2 hamle ve 1 taş)");
-            Assert.AreEqual(zpeGamesBefore + 1, (_gc.SaveService.Data.meta.zpeHistory?.Count ?? 0), "kayıp ZPE'ye yazıldı");
-            KatKat.Meta.FakeRewardedAds fake = GameController.FakeAds;
-            fake.Next = KatKat.Meta.AdOutcome.Rewarded;
-            _gc.PressExtraMovesForTest();
-            Assert.AreEqual(GameStatus.Idle, _gc.Session.State.Status, "oturum sürüyor");
-            Assert.AreEqual(2, _gc.Session.State.MovesLeft, "2026-11-29: +2 hamle");
-            Assert.IsTrue(_gc.PlaceOfferActive, "dört taşlık yerleştirme şeridi açık");
-            Assert.IsTrue(_gc.Hud.PlaceRowVisible);
-            Assert.LessOrEqual(_gc.PlaceColors.Count, 4);
-            Assert.Greater(_gc.PlaceColors.Count, 0);
-            // Uygun bir yığına (etkin, örtüsüz, en yüksek yığından alçak) ilk taşı koy.
-            var board = _gc.Session.State.Board;
-            int px = -1, py = -1;
-            for (int y = 0; y < board.Height && px < 0; y++)
-            for (int x = 0; x < board.Width && px < 0; x++)
-            {
-                var c = board[x, y];
-                if (c.Active && !c.HasCover && !c.HasSpecial && !c.Protected && c.Layers.Count < _gc.Board.MaxLayers) { px = x; py = y; }
-            }
-            Assert.GreaterOrEqual(px, 0, "yerleştirilecek yığın var");
-            int layersBefore = board[px, py].Layers.Count;
-            var color = _gc.PlaceColors[0];
-            Assert.IsTrue(_gc.PlaceForTest(0, px, py), "taş kondu, şerit kapandı");
-            Assert.AreEqual(layersBefore + 1, _gc.Session.State.Board[px, py].Layers.Count);
-            Assert.AreEqual(color, _gc.Session.State.Board[px, py].Top);
-            Assert.IsFalse(_gc.Hud.PlaceRowVisible, "diğer taşlar kayboldu");
-            Assert.AreEqual(2, _gc.Session.State.MovesLeft, "yerleştirme hamle harcamaz");
-            Assert.IsTrue(_gc.LastOutcome.Has(KatKat.Meta.AssistFlags.RewardedAd));
-            Assert.AreEqual(zpeGamesBefore, (_gc.SaveService.Data.meta.zpeHistory?.Count ?? 0), "kayıp geri çekildi; reklamlı oturum ZPE'ye girmez");
-            Assert.IsFalse(_gc.Hud.PanelOpen);
-            AssertViewMatchesState();
-            // Bölüm başına bir kez: yeniden kaybedince teklif yok.
-            while (_gc.Session.State.Status == GameStatus.Idle && _gc.Session.State.MovesLeft > 0)
-            {
-                var m = LevelSolver.Moves(_gc.Session.State);
-                if (m.Count == 0) break;
-                _gc.OnCellPressed(m[0].X, m[0].Y);
-                yield return WaitStable();
-                yield return WaitCelebration();
-            }
-            if (_gc.Session.State.Status == GameStatus.LostOutOfMoves) Assert.IsFalse(_gc.ExtraMovesOffered, "ikinci teklif yok");
-            Assert.AreEqual(zpeGamesBefore, (_gc.SaveService.Data.meta.zpeHistory?.Count ?? 0), "reklamlı oturumun sonucu da ZPE'ye girmez");
-        }
-
-        [UnityTest]
-        public IEnumerator Hearts_RestartAfterMoveCostsHeart_EmptyBlocksLevel_AdRefills()
-        {
-            // 2026-11-09 kalp sistemi: 21+ bölümde hamleden sonra yeniden başlatma 1 kalp; kalp yoksa bölüm açılmaz.
-            const long now = 1_800_000_000;
-            GameController.HeartClock = () => now;
-            try
-            {
-                var meta = _gc.SaveService.Data.meta;
-                meta.heartsMissing = 0; meta.heartsStamp = 0;
-                _gc.StartLevel(25);
-                _gc.Hud.HideRuleCard(false);
-                Assert.AreEqual(5, _gc.HeartCount);
-                _gc.Restart();
-                Assert.AreEqual(5, _gc.HeartCount, "hamlesiz yeniden başlatma kalp götürmez");
-                var m = LevelSolver.Moves(_gc.Session.State);
-                Assert.IsNotEmpty(m);
-                _gc.OnCellPressed(m[0].X, m[0].Y);
-                yield return WaitStable();
-                yield return WaitCelebration();
-                Assert.IsTrue(_gc.HeartAtStake);
-                _gc.Restart();
-                Assert.AreEqual(4, _gc.HeartCount, "bırakılan deneme 1 kalp");
-                Assert.IsFalse(_gc.HeartAtStake);
-                // İlk 20 bölüm kalpsiz.
-                _gc.StartLevel(5);
-                var m5 = LevelSolver.Moves(_gc.Session.State);
-                _gc.OnCellPressed(m5[0].X, m5[0].Y);
-                yield return WaitStable();
-                yield return WaitCelebration();
-                _gc.ShowLevels();
-                Assert.AreEqual(4, _gc.HeartCount, "ilk 20 bölüm kalp harcamaz");
-                // Kalp yok: bölüm açılmaz, haritada kalp kartı.
-                meta.heartsMissing = 5; meta.heartsStamp = now;
-                _gc.StartLevel(25);
-                Assert.IsTrue(_gc.Menu.IsOpen, "harita açık kaldı");
-                Assert.IsTrue(_gc.Menu.IsHeartsCardShown, "kalp kartı açık");
-                // 30 dakika sonra 1 kalp.
-                GameController.HeartClock = () => now + KatKat.Meta.Hearts.RegenSeconds;
-                Assert.AreEqual(1, _gc.HeartCount);
-                // Reklam 1 kalp verir (2026-11-26; önce bütün kalpler).
-                GameController.FakeAds.Next = KatKat.Meta.AdOutcome.Rewarded;
-                _gc.RefillHeartsForTest();
-                Assert.AreEqual(2, _gc.HeartCount, "reklam +1 kalp");
-                _gc.Menu.CloseHeartsCard();
-            }
-            finally { GameController.HeartClock = null; }
-        }
 
         [UnityTest]
         public IEnumerator Notify_AskOnceOnFirstHeartsOut_YesEnables_PauseSchedules_ResumeCancels()
@@ -800,71 +489,6 @@ namespace KatKat.Tests
             }
         }
 
-        [UnityTest]
-        public IEnumerator Analytics_LevelEvents_And_ReviewOnlyAfterHappyWin()
-        {
-            // 2026-11-09: oyun olayları (Firebase Analytics) ve uygulama içi puan isteği kuralları.
-            var sink = new RecordingAnalytics();
-            GameAnalytics.Sink = sink;
-            GameController.ReviewRequester = () => { };
-            GameController.ReviewRequestsForTest = 0;
-            const long now = 2_000_000_000L;
-            GameController.ReviewClock = () => now;
-            try
-            {
-                // Kayıp: level_end success=0.
-                int lossAt = LossLevel(out var lossPath); // v14: israfla kaybedilen kısa bölüm (eski 4. bölüm "Hangisi Önce?" yerine)
-                _gc.StartLevel(lossAt);
-                Assert.AreEqual(1, sink.Count("level_start"));
-                Assert.AreEqual(lossAt + 1, sink.Last("level_start")["level_number"]);
-                yield return PlayPath(lossPath);
-                Assert.AreEqual(GameStatus.LostOutOfMoves, _gc.Session.State.Status);
-                Assert.AreEqual(0, sink.Last("level_end")["success"]);
-                Assert.AreEqual(lossAt + 1, sink.Last("level_end")["level_number"]);
-
-                // Kazanım: oyunu tanımış oyuncu (20 bölüm bitmiş), öğreticisiz bölüm 3.
-                for (int i = 0; i < 20; i++) _gc.SaveService.MarkCompleted(_gc.Catalog.IdAt(i), i, _gc.Catalog.Count);
-                _gc.StartLevel(2);
-                _gc.Board.Director.TimeScale = Speed;
-                foreach (var step in _gc.Catalog.Levels[2].Solution) { _gc.PlayStep(step); yield return WaitStable(); }
-                yield return WaitCelebration();
-                var end = sink.Last("level_end");
-                Assert.AreEqual(1, end["success"]);
-                Assert.AreEqual(3, end["level_number"]);
-                Assert.AreEqual("normal", end["kind"]);
-                bool happy = (int)end["stars"] >= 3 && (int)end["assists"] == 0;
-                Assert.AreEqual(0, GameController.ReviewRequestsForTest, "zafer kartı açıkken istenmez");
-                _gc.Hud.Panel.Skip();
-                _gc.Hud.Panel.Press(0);
-                yield return null;
-                Assert.AreEqual(happy ? 1 : 0, GameController.ReviewRequestsForTest, "yalnız yardımsız 3 yıldızda");
-                Assert.AreEqual(happy ? 1 : 0, sink.Count("review_prompt"));
-                Assert.AreEqual(happy ? 1 : 0, _gc.SaveService.Data.meta.reviewAsks);
-                Assert.IsTrue(sink.Properties.ContainsKey("highest_level"));
-
-                // 2026-11-14: pencere gösterilemeyen derlemede (burada editör; cihazda iOS ve Google Play gösterir) hak harcanmaz.
-                if (happy)
-                {
-                    GameController.ReviewRequester = null;
-                    GameController.ReviewClock = () => now + 200L * 86400L; // bekleme süresi dolmuş
-                    _gc.StartLevel(2);
-                    _gc.Board.Director.TimeScale = Speed;
-                    foreach (var step in _gc.Catalog.Levels[2].Solution) { _gc.PlayStep(step); yield return WaitStable(); }
-                    yield return WaitCelebration();
-                    _gc.Hud.Panel.Skip();
-                    _gc.Hud.Panel.Press(0);
-                    yield return null;
-                    Assert.AreEqual(1, _gc.SaveService.Data.meta.reviewAsks, "pencere yoksa sayaç artmaz");
-                    Assert.AreEqual(1, GameController.ReviewRequestsForTest);
-                }
-            }
-            finally
-            {
-                GameAnalytics.Sink = null;
-                GameController.ReviewRequester = null;
-                GameController.ReviewClock = null;
-            }
-        }
 
         /// <summary>Bellekte bulut: giriş her zaman başarılı, kayıtlar sayılır.</summary>
         private sealed class FakeCloudAccount : IAccountService
@@ -949,49 +573,6 @@ namespace KatKat.Tests
             }
         }
 
-        [UnityTest]
-        public IEnumerator RankReminder_ShownAt10_SignInSubmitsScore_DotGone()
-        {
-            // 2026-11-18: kayıtsız oyuncuya eşikte (2026-11-19: 10 bölüm) hatırlatma; "Kayıt ol" → giriş, puan Sıralama açılmadan yazılır.
-            GameController.ClearAccountDeletedForTest();
-            GameController.ClearRemindForTest();
-            GameController.RemindInBatchForTest = true;
-            var keepProvider = GameController.LeaderboardProvider;
-            var writer = new FakeWriter();
-            GameController.LeaderboardProvider = writer;
-            try
-            {
-                var fake = new FakeCloudAccount();
-                _gc.SetAccountForTest(fake);
-                for (int i = 0; i < 9; i++) { _gc.SaveService.MarkCompleted(_gc.Catalog.IdAt(i), i, _gc.Catalog.Count); KatKat.Meta.RankStars.Record(_gc.SaveService.Data.meta, _gc.Catalog.IdAt(i), 3); }
-                _gc.ShowLevels();
-                yield return null;
-                _gc.MaybeRemindSignInForTest();
-                Assert.IsFalse(_gc.Menu.RankReminderShown, "9 bölümde sorulmaz");
-                Assert.IsFalse(_gc.Menu.RankAttentionShown);
-
-                _gc.SaveService.MarkCompleted(_gc.Catalog.IdAt(9), 9, _gc.Catalog.Count);
-                _gc.ShowLevels();
-                yield return null;
-                Assert.IsTrue(_gc.Menu.RankAttentionShown, "kupada uyarı noktası");
-                _gc.MaybeRemindSignInForTest();
-                Assert.IsTrue(_gc.Menu.RankReminderShown, "10 bölümde hatırlatma");
-                GameObject.Find("RankRemindCard").transform.Find("Card/SignIn").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
-                Assert.IsFalse(_gc.Menu.RankReminderShown);
-                Assert.AreEqual(AccountState.SignedIn, fake.State);
-                Assert.AreEqual(1, writer.Submits, "puan Sıralama açılmadan yazıldı");
-                Assert.IsFalse(_gc.Menu.RankAttentionShown, "nokta kalktı");
-
-                _gc.MaybeRemindSignInForTest();
-                Assert.IsFalse(_gc.Menu.RankReminderShown, "girişliye sorulmaz");
-            }
-            finally
-            {
-                GameController.LeaderboardProvider = keepProvider;
-                GameController.RemindInBatchForTest = false;
-                GameController.ClearRemindForTest();
-            }
-        }
 
         [UnityTest]
         public IEnumerator Cloud_AheadRestoresOnMap_NotMidLevel_NeverOverwritesBeforeCheck()
@@ -1096,20 +677,6 @@ namespace KatKat.Tests
             finally { GameController.ClearAccountDeletedForTest(); }
         }
 
-        [UnityTest]
-        public IEnumerator WrongChoice_LosesOutOfMoves_ThenUndoFromLossScreen()
-        {
-            int lossAt = LossLevel(out var lossPath); // v14: israfla kaybedilen kısa bölüm (eski 4. bölüm "Hangisi Önce?" yerine)
-            _gc.StartLevel(lossAt);
-            yield return PlayPath(lossPath);
-            Assert.AreEqual(GameStatus.LostOutOfMoves, _gc.Session.State.Status);
-            Assert.IsTrue(_gc.Hud.PanelOpen);
-            _gc.Undo();
-            Assert.AreEqual(GameStatus.Idle, _gc.Session.State.Status);
-            Assert.AreEqual(1, _gc.Session.State.MovesLeft);
-            Assert.IsFalse(_gc.Hud.PanelOpen);
-            AssertViewMatchesState();
-        }
 
         [UnityTest]
         public IEnumerator InvalidTap_SpendsNoMove()
@@ -1123,20 +690,6 @@ namespace KatKat.Tests
             Assert.AreEqual(GameController.Phase.Idle, _gc.CurrentPhase);
         }
 
-        [UnityTest]
-        public IEnumerator InterruptedAnimation_RedrawsFromLogicalState()
-        {
-            _gc.StartLevel(10);
-            var first = FirstStep(10); _gc.OnCellPressed(first.X, first.Y); // v14: 11. bölüm (öğretici dışı), özel taş doğuran ilk dokunuş
-            // v14: zincirsiz tek dalga batch kipinde bir karede bitebiliyor; animasyon dokunuşla aynı karede kesilir (eski 0,2 sn bekleme).
-            Assert.AreEqual(GameController.Phase.Animating, _gc.CurrentPhase);
-            _gc.Board.CompleteImmediately();
-            if (_gc.IsCelebrating) _gc.SkipCelebration();
-            Assert.AreNotEqual(GameController.Phase.Animating, _gc.CurrentPhase);
-            Assert.IsFalse(_gc.Board.IsPlaying);
-            AssertViewMatchesState();
-            yield return null;
-        }
 
         /// <summary>Bir komutu oyuncu girdisi gibi uygular (tepsi: yuva → hücre; boya ve rulo: PlayStep).</summary>
         private void ApplyAsPlayer(Command c)
@@ -1153,120 +706,8 @@ namespace KatKat.Tests
             }
         }
 
-        /// <summary>
-        /// Kullanıcı (2026-11-09): "ipucunu aldığımda o ipucuna tekrar tekrar bakabilmem lazım". vr1 P0 (01_IPUCU): öneri
-        /// doğrulanmış plandır; başka hamleden sonra aynı hakla ücretsiz yeniden çözülür, düğme reklamsız yeniden gösterir;
-        /// önerilen komut uygulanınca hak biter.
-        /// </summary>
-        [UnityTest]
-        public IEnumerator PaidHint_VerifiedPlan_StaysUntilApplied_OtherMoveReplansFree()
-        {
-            _gc.StartLevel(40);
-            _gc.Board.Director.TimeScale = Speed;
-            yield return WaitStable();
-            var fake = GameController.FakeAds;
-            fake.Next = KatKat.Meta.AdOutcome.Rewarded;
-            int shown = fake.Shown;
-            _gc.PressHintForTest();
-            Assert.IsTrue(_gc.HintPreparing, "plan arka planda hazırlanır");
-            Assert.AreEqual(shown, fake.Shown, "plan hazır olmadan reklam yok");
-            _gc.CompleteHintJobForTest();
-            Assert.IsTrue(_gc.HintConfirmShown, "bedel reklamdan önce onay kartında");
-            Assert.AreEqual(shown, fake.Shown, "onaydan önce reklam yok");
-            _gc.ConfirmHintAdForTest();
-            Assert.AreEqual(shown + 1, fake.Shown, "reklam bir kez");
-            Assert.Greater(_gc.Board.HintGroupMarks + (_gc.PaidHintCommand.Value.Type == CommandType.Tap ? 0 : 1), 0, "dokunuşta grup sınırı");
-            Assert.IsTrue(_gc.PaidHintUsed, "öneri teslim edildi: bedel işlendi");
-            Assert.IsTrue(_gc.PaidHintCommand.HasValue, "ipucu komutu");
-            Assert.IsTrue(_gc.HintRingVisible || _gc.Hud.HintMarkTarget != KatKat.UI.HudView.HintUi.None, "öneri görünür");
 
-            // Planın beklediği sonuca ulaşmayan başka bir dokunuş: plan düşer, aynı hakla ücretsiz yeniden çözülür.
-            var expected = _gc.Session.State.Clone();
-            RulesEngine.TryApply(expected, _gc.PaidHintCommand.Value);
-            string expectedKey = LevelSolver.StateKey(expected);
-            Command? other = null;
-            foreach (var c in LevelSolver.Moves(_gc.Session.State))
-            {
-                if (c.Type != CommandType.Tap) continue;
-                var probe = _gc.Session.State.Clone();
-                if (RulesEngine.TryApply(probe, c).Accepted && !probe.IsTerminal && LevelSolver.StateKey(probe) != expectedKey) { other = c; break; }
-            }
-            Assert.IsTrue(other.HasValue, "ipucu dışında oynanabilir dokunuş");
-            _gc.OnCellPressed(other.Value.X, other.Value.Y);
-            yield return WaitStable();
-            _gc.CompleteHintJobForTest(); _gc.ConfirmHintAdForTest();
-            Assert.AreEqual(GameController.Phase.Idle, _gc.CurrentPhase);
-            Assert.IsFalse(_gc.HintConsumed, "başka hamle hakkı bitirmez");
-            Assert.AreEqual(shown + 1, fake.Shown, "yeniden çözüm reklamsız");
-            if (!_gc.PaidHintCommand.HasValue)
-            {
-                Assert.IsTrue(_gc.HintCreditOpen, "plan bulunamazsa hak durur (tahmin gösterilmez)");
-                yield break;
-            }
-            Assert.IsTrue(_gc.HintRingVisible || _gc.Hud.HintMarkTarget != KatKat.UI.HudView.HintUi.None, "yeni plan görünür");
-            _gc.PressHintForTest();
-            Assert.AreEqual(shown + 1, fake.Shown, "ikinci basışta reklam yok");
 
-            // Önerilen komut uygulanınca hak biter.
-            ApplyAsPlayer(_gc.PaidHintCommand.Value);
-            yield return WaitStable();
-            yield return WaitCelebration();
-            Assert.IsTrue(_gc.HintConsumed, "önerilen komut uygulandı");
-            Assert.IsFalse(_gc.PaidHintCommand.HasValue);
-            Assert.IsTrue(_gc.PaidHintUsed);
-            if (!_gc.Session.State.IsTerminal)
-            {
-                _gc.PressHintForTest();
-                Assert.AreEqual(shown + 1, fake.Shown, "hak bitince yeni reklam yok");
-                Assert.IsFalse(_gc.HintPreparing);
-            }
-        }
-
-        /// <summary>H06: reklam iptal/başarısız → yıldız bedeli, hak ve yardım bayrağı değişmez.</summary>
-        [UnityTest]
-        public IEnumerator PaidHint_AdCancelledOrFailed_ChangesNothing()
-        {
-            _gc.StartLevel(40);
-            _gc.Board.Director.TimeScale = Speed;
-            yield return WaitStable();
-            var fake = GameController.FakeAds;
-            try
-            {
-                foreach (var o in new[] { KatKat.Meta.AdOutcome.Cancelled, KatKat.Meta.AdOutcome.Failed })
-                {
-                    fake.Next = o;
-                    int shown = fake.Shown;
-                    _gc.PressHintForTest();
-                    _gc.CompleteHintJobForTest(); _gc.ConfirmHintAdForTest();
-                    Assert.AreEqual(shown + 1, fake.Shown, o.ToString());
-                    Assert.IsFalse(_gc.PaidHintUsed, o + ": bedel yok");
-                    Assert.IsFalse(_gc.HintCreditOpen, o + ": hak yok");
-                    Assert.IsFalse(_gc.PaidHintCommand.HasValue, o + ": öneri yok");
-                }
-            }
-            finally { fake.Next = KatKat.Meta.AdOutcome.Rewarded; }
-        }
-
-        /// <summary>H07: yinelenen ödül geri çağrısı tek teslim üretir.</summary>
-        [UnityTest]
-        public IEnumerator PaidHint_DuplicateRewardCallback_SingleGrant()
-        {
-            _gc.StartLevel(40);
-            _gc.Board.Director.TimeScale = Speed;
-            yield return WaitStable();
-            var fake = GameController.FakeAds;
-            fake.Next = KatKat.Meta.AdOutcome.Rewarded;
-            fake.DuplicateCallback = true;
-            try
-            {
-                int grants = GameController.HintGrantsForTest;
-                _gc.PressHintForTest();
-                _gc.CompleteHintJobForTest(); _gc.ConfirmHintAdForTest();
-                Assert.AreEqual(grants + 1, GameController.HintGrantsForTest, "tek teslim");
-                Assert.IsTrue(_gc.PaidHintUsed);
-            }
-            finally { fake.DuplicateCallback = false; }
-        }
 
         /// <summary>H04/H06: güvenilir plan bulunamazsa reklam açılmaz; hak, yıldız ve yardım değişmez.</summary>
         [UnityTest]
@@ -1308,23 +749,6 @@ namespace KatKat.Tests
             Assert.Inconclusive("1 düğümle de doğrulanmış yol bulundu (bütün aday bölümlerde)");
         }
 
-        /// <summary>Yeniden başlatma yeni denemedir: ipucu hakkı ve bedeli sıfırlanır (önceden bedel sonraki denemeye taşınıyordu).</summary>
-        [UnityTest]
-        public IEnumerator PaidHint_Restart_ResetsAttempt()
-        {
-            _gc.StartLevel(40);
-            _gc.Board.Director.TimeScale = Speed;
-            yield return WaitStable();
-            GameController.FakeAds.Next = KatKat.Meta.AdOutcome.Rewarded;
-            _gc.PressHintForTest();
-            _gc.CompleteHintJobForTest(); _gc.ConfirmHintAdForTest();
-            Assert.IsTrue(_gc.PaidHintUsed);
-            _gc.Restart();
-            yield return WaitStable();
-            Assert.IsFalse(_gc.PaidHintUsed, "yeni deneme: bedel yok");
-            Assert.IsFalse(_gc.HintCreditOpen);
-            Assert.IsFalse(_gc.PaidHintCommand.HasValue);
-        }
 
         /// <summary>
         /// Kullanıcı (2026-11-09): "geri al ve durdur butonları tıklandığında iç iconları yok oluyor". HUD düğme yüzü

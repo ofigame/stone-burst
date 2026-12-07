@@ -90,18 +90,20 @@ namespace KatKat.Tests
             var s = new SaveService(_dir);
             Assert.AreEqual(SaveData.CurrentVersion, s.Data.saveVersion);
             Assert.AreEqual(1, s.Data.upgradedFrom);
-            Assert.AreEqual(12, s.Data.highestUnlocked);
+            // 2026-12-07 yeni oyun (v3): eski oyunun ilerlemesi ve yıldızları silinir, ayarlar kalır, bilgi kartı işaretlenir.
+            Assert.AreEqual(0, s.Data.highestUnlocked);
             Assert.IsFalse(s.Data.sound);
-            CollectionAssert.AreEqual(new[] { "level_001", "level_002" }, s.Data.completed);
-            Assert.AreEqual(5, s.Data.TotalStars, "kimlik başına en yüksek geçerli yıldız (2+3), 9 atılır");
+            Assert.IsEmpty(s.Data.completed);
+            Assert.AreEqual(0, s.Data.TotalStars);
+            Assert.IsTrue(s.Data.newGameNotice && s.Data.rankResetPending);
             Assert.IsNotNull(s.Data.meta);
             Assert.IsEmpty(s.Data.meta.stones);
-            StringAssert.Contains("\"saveVersion\": 2", File.ReadAllText(path), "yükseltme kalıcı yazıldı");
+            StringAssert.Contains("\"saveVersion\": 3", File.ReadAllText(path), "yükseltme kalıcı yazıldı");
 
             var written = File.ReadAllText(path);
             var r = new SaveService(_dir);
             Assert.AreEqual(1, r.Data.upgradedFrom);
-            Assert.AreEqual(5, r.Data.TotalStars);
+            Assert.AreEqual(0, r.Data.TotalStars);
             Assert.AreEqual(written, File.ReadAllText(path), "ikinci açılışta yükseltme yazılmadı");
         }
 
@@ -227,44 +229,65 @@ namespace KatKat.Tests
             var s = new SaveService(_dir);
             Assert.AreEqual(SaveData.CurrentVersion, s.Data.saveVersion);
             Assert.AreEqual(1, s.Data.upgradedFrom);
-            Assert.AreEqual(120, s.Data.highestUnlocked);
-            Assert.AreEqual(120, s.Data.completed.Count);
-            Assert.IsTrue(s.Data.IsCompleted("level_001") && s.Data.IsCompleted("level_120"));
-            Assert.IsFalse(s.Data.IsCompleted("level_121"));
+            Assert.AreEqual(0, s.Data.highestUnlocked, "2026-12-07 yeni oyun: eski ilerleme silindi");
+            Assert.AreEqual(0, s.Data.completed.Count);
             Assert.IsFalse(s.Data.sound);
             Assert.IsTrue(s.Data.vibration);
-            Assert.AreEqual(3, s.Data.StarsFor("level_005"), "yinelenen kayıtta en iyi yıldız");
-            Assert.AreEqual(0, s.Data.StarsFor("level_200"), "geçersiz yıldız (9) atıldı");
-            Assert.AreEqual(240, s.Data.TotalStars);
+            Assert.AreEqual(0, s.Data.TotalStars);
+            Assert.IsTrue(s.Data.newGameNotice);
             Assert.IsNotNull(s.Data.meta);
             Assert.IsEmpty(s.Data.meta.stones, "taş yükseltmede verilmez; oyun açılışta kuralı uygular");
             Assert.AreEqual(original, File.ReadAllText(s.PreUpgradePath(1)), "yükseltme öncesi kopya birebir");
 
             var written = File.ReadAllText(Path.Combine(_dir, SaveService.FileName));
             var r = new SaveService(_dir);
-            Assert.AreEqual(240, r.Data.TotalStars);
-            Assert.AreEqual(120, r.Data.completed.Count);
+            Assert.AreEqual(0, r.Data.TotalStars);
+            Assert.AreEqual(0, r.Data.completed.Count);
             Assert.AreEqual(written, File.ReadAllText(Path.Combine(_dir, SaveService.FileName)), "ikinci açılış dosyayı değiştirmedi");
         }
 
-        /// <summary>v10 P0.3: v9 dönemi (v2, günlük grup alanı öncesi) örnek kayıt olduğu gibi açılır; yükseltme ve kopya yok.</summary>
+        /// <summary>2026-12-07: v2 kayıtta yeni oyunun (drop_) ilerlemesi kalır, eski (level_) silinir.</summary>
+        [Test]
+        public void V2Save_KeepsDropProgress_DropsOldLevels()
+        {
+            Directory.CreateDirectory(_dir);
+            File.WriteAllText(Path.Combine(_dir, SaveService.FileName), "{\"saveVersion\":2,\"highestUnlocked\":40,\"completed\":[\"level_001\",\"drop_0001\",\"drop_0002\"]," +
+                "\"starIds\":[\"level_001\",\"drop_0001\",\"drop_0002\"],\"starCounts\":[3,2,1],\"meta\":{\"stones\":[\"stone_tide\"],\"ingots\":75,\"noAds\":true}}");
+            var s = new SaveService(_dir);
+            CollectionAssert.AreEqual(new[] { "drop_0001", "drop_0002" }, s.Data.completed);
+            Assert.AreEqual(2, s.Data.highestUnlocked, "sıradaki bölüm drop_0003");
+            Assert.AreEqual(3, s.Data.TotalStars);
+            CollectionAssert.AreEqual(new[] { "stone_tide" }, s.Data.meta.stones, "koleksiyon kalır");
+            Assert.AreEqual(75, s.Data.meta.ingots, "cüzdan kalır");
+            Assert.IsTrue(s.Data.meta.noAds, "satın alım kalır");
+            Assert.IsTrue(s.Data.newGameNotice);
+
+            Directory.Delete(_dir, true);
+            Directory.CreateDirectory(_dir);
+            var fresh = new SaveService(_dir);
+            Assert.IsFalse(fresh.Data.newGameNotice || fresh.Data.rankResetPending, "yeni kurulumda bilgi kartı yok");
+        }
+
+        /// <summary>v9 dönemi (v2) örnek kayıt: 2026-12-07 yeni oyunla v3'e yükselir; eski ilerleme silinir, koleksiyon,
+        /// günlük ve ayarlar kalır; yükseltme öncesi kopya alınır.</summary>
         [Test]
         public void SampleV2_LoadsAsIs_AndRoundTrips()
         {
             Fixture("save_v2_sample.json");
             var s = new SaveService(_dir);
-            Assert.AreEqual(2, s.Data.saveVersion);
-            Assert.AreEqual(1, s.Data.upgradedFrom);
-            Assert.IsFalse(File.Exists(s.PreUpgradePath(2)) || File.Exists(s.PreUpgradePath(1)), "yükseltme olmadı, kopya yok");
-            Assert.AreEqual(37, s.Data.highestUnlocked);
-            Assert.AreEqual(12, s.Data.completed.Count);
+            Assert.AreEqual(SaveData.CurrentVersion, s.Data.saveVersion);
+            Assert.AreEqual(2, s.Data.upgradedFrom);
+            Assert.IsTrue(File.Exists(s.PreUpgradePath(2)), "yükseltme öncesi kopya");
+            Assert.AreEqual(0, s.Data.highestUnlocked);
+            Assert.AreEqual(0, s.Data.completed.Count);
             Assert.IsTrue(s.Data.sound);
             Assert.IsFalse(s.Data.vibration);
-            Assert.AreEqual(29, s.Data.TotalStars);
+            Assert.AreEqual(0, s.Data.TotalStars);
+            Assert.IsTrue(s.Data.newGameNotice && s.Data.rankResetPending);
             var m = s.Data.meta;
             CollectionAssert.AreEqual(new[] { "stone_tide" }, m.stones);
             Assert.AreEqual("stone_tide", m.selectedStone);
-            Assert.AreEqual(3, m.attemptedLevels.Count);
+            Assert.AreEqual(0, m.attemptedLevels.Count, "eski bölüm denemeleri silindi");
             Assert.AreEqual("2026-11-05", m.daily.dayId);
             Assert.AreEqual("daily_001", m.daily.challengeId);
             Assert.AreEqual("daily-v1", m.daily.contentVersion);
@@ -278,7 +301,7 @@ namespace KatKat.Tests
             // Yazıp yeniden açınca hiçbir alan kaybolmaz.
             s.Save();
             var r = new SaveService(_dir);
-            Assert.AreEqual(29, r.Data.TotalStars);
+            Assert.AreEqual(0, r.Data.TotalStars);
             Assert.AreEqual(JsonUtility.ToJson(s.Data), JsonUtility.ToJson(r.Data), "gidiş-dönüş kayıpsız");
         }
     }
