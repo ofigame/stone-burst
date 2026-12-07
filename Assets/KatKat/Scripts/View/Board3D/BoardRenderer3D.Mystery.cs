@@ -15,17 +15,20 @@ namespace KatKat.Board3D
 
         public void SetMysteryStone(StoneView3D st, bool on)
         {
-            if (st == null || st.Mystery == on && (!on || st.MysteryCap != null && st.MysteryCap.enabled)) return;
+            if (st == null || st.Mystery == on && (!on || NaturalGems || st.MysteryCap != null && st.MysteryCap.enabled)) return;
             st.Mystery = on;
             var s = S;
-            if (on && st.MysteryCap == null)
+            // 2026-12-07 (kullanıcı: "soru işaretini kaldır onun yerine boş hücre olsun. ama işlevi soru işaretiyle aynı olacak"): doğal
+            // taşlarda kapak yok; sürpriz taş taşsız boş platform olarak görünür (NaturalMystery), bürünme aynı.
+            if (on && !NaturalGems && st.MysteryCap == null)
             {
                 st.MysteryCap = Quad(st.transform, "Mystery", s.StoneHeight + 0.035f, new Vector3(s.StoneWidth * 1.02f, 1f, s.StoneDepth * 1.02f));
                 if (_mysteryMat == null) _mysteryMat = Mat(777, KatKat.View.MysteryArt.Tex(true), 3030);
                 st.MysteryCap.sharedMaterial = _mysteryMat;
                 Fade(st.MysteryCap, 1f);
             }
-            if (st.MysteryCap != null) st.MysteryCap.enabled = on;
+            if (st.MysteryCap != null) st.MysteryCap.enabled = on && !NaturalGems;
+            NaturalMystery(st);
             st.SetShade(st.LastShade, s);
         }
 

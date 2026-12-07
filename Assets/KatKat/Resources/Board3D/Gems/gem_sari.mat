@@ -1,0 +1,73 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: gem_sari
+  m_Shader: {fileID: 4800000, guid: 1454a3d36e367d84b9ff3a97802496b0, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: 1cf4f67cb5bb51940a9ff58a91caf172, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MainTex:
+        m_Texture: {fileID: 2800000, guid: ca12d943a167f804ca3a0b9e6e0cdf01, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _BubbleScale: 7
+    - _Bubbles: 0.8
+    - _BumpScale: 1
+    - _Clear: 0.5
+    - _CoreBias: 1.3
+    - _Depth: 0.22
+    - _FacetCount: 26
+    - _Facets: 0
+    - _FleckScale: 6
+    - _Flecks: 0
+    - _Gloss: 260
+    - _Glow: 1.2
+    - _InnerDark: 0.35
+    - _InnerDarkScale: 2.2
+    - _Rim: 0.3
+    - _Seed: 0
+    - _Sheen: 0.6
+    - _Spec: 2.2
+    - _TexColor: 0
+    - _TexGain: 1
+    - _TexLum: 0.647
+    - _TexMix: 0.8
+    - _VeinScale: 1.6
+    - _Veins: 0.75
+    - _WhiteVein: 0
+    - _Window: 1
+    m_Colors:
+    - _CoreColor: {r: 1, g: 0.8, b: 0.16, a: 1}
+    - _EdgeColor: {r: 0.46, g: 0.08, b: 0, a: 1}
+    - _FleckColor: {r: 1, g: 0.78, b: 0.25, a: 1}
+    - _GlowColor: {r: 1, g: 0.92, b: 0.35, a: 1}
+    - _InnerColor: {r: 1, g: 0.58, b: 0.03, a: 1}
+    - _InnerDarkColor: {r: 0.36, g: 0.12, b: 0, a: 1}
+    - _LightDir: {r: -0.45, g: 0.75, b: -0.5, a: 0}
+    - _MidColor: {r: 0.95, g: 0.45, b: 0.02, a: 1}
+    - _VeinColor: {r: 0.55, g: 0.18, b: 0.02, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

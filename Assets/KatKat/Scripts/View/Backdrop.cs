@@ -95,6 +95,16 @@ namespace KatKat.View
         /// <summary>2026-12-04 blok indirme yeni tasarımı: mor mağara (ham görselin alt parçası), filtresiz, oran korunarak kaplar.
         /// 2026-12-07 (kullanıcı: "taş zemin ve arkaplan geçişli renk olan görseli bulunduğu bölümdeki dünyanın konseptinde renklendir"):
         /// dünyanın rengi (cave_coast mavi, cave_garden yeşil, cave_desert kehribar); yoksa mor.</summary>
+        /// <summary>2026-12-07 blok indirme referans görünümü (kullanıcı: "bire bir bunu istiyorum"; arka plan her dünyada mor):
+        /// Resources/DropRef/bg, örtüsüz. Yoksa eski mağara.</summary>
+        public void SetDropRef()
+        {
+            var bg = Resources.Load<Sprite>("DropRef/bg");
+            if (bg == null) { SetCave(); return; }
+            SetSprite(bg);
+            _dim.enabled = false;
+        }
+
         public void SetCave(string world = null)
         {
             var cave = (world != null ? Resources.Load<Sprite>("DropHud/cave_" + world) : null) ?? Resources.Load<Sprite>("DropHud/cave");

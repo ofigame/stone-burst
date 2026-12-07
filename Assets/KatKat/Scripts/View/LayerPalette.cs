@@ -8,12 +8,12 @@ namespace KatKat.View
     {
         private static readonly Color32[] Front =
         {
-            new Color32(0xF4, 0x68, 0x60, 0xFF), // coral
-            new Color32(0x16, 0xAF, 0xA9, 0xFF), // blue
-            new Color32(0xF2, 0xEE, 0xE8, 0xFF), // yellow
+            new Color32(0xE0, 0x1E, 0x3C, 0xFF), // coral (2026-12-07 doğal taş: yakut)
+            new Color32(0x1C, 0xA0, 0x58, 0xFF), // blue (malahit)
+            new Color32(0xF7, 0xA8, 0x1E, 0xFF), // yellow (kehribar)
             new Color32(0xA3, 0x62, 0xD8, 0xFF), // purple
             new Color32(0x3C, 0xC8, 0x3A, 0xFF), // green (yaprak)
-            new Color32(0x1E, 0x5F, 0xE0, 0xFF), // navy (yıldız): koyu mavi, turkuaz blue ile karışmaz
+            new Color32(0x2A, 0x3C, 0xD8, 0xFF), // navy (lapis)
         };
 
         public static Color32 FrontColor(LayerColor c) => Front[(int)c];
@@ -26,12 +26,12 @@ namespace KatKat.View
         /// </summary>
         private static readonly Color32[] Rim =
         {
-            new Color32(0xF2, 0x4E, 0x3E, 0xFF), // coral: canlı mercan-kırmızı
-            new Color32(0x0E, 0xB8, 0xB0, 0xFF), // blue: parlak turkuaz
-            new Color32(0xDD, 0xB3, 0x7E, 0xFF), // yellow (krem): sıcak bej
+            new Color32(0xC0, 0x10, 0x2C, 0xFF), // coral (yakut)
+            new Color32(0x12, 0x80, 0x44, 0xFF), // blue (malahit)
+            new Color32(0xD8, 0x80, 0x10, 0xFF), // yellow (kehribar)
             new Color32(0x9B, 0x4C, 0xE0, 0xFF), // purple: doygun mor
             new Color32(0x2C, 0xB0, 0x2A, 0xFF), // green: doygun yaprak yeşili
-            new Color32(0x17, 0x4C, 0xD2, 0xFF), // navy: derin lacivert-mavi
+            new Color32(0x1C, 0x28, 0xB0, 0xFF), // navy (lapis)
         };
 
         public static Color32 RimColor(LayerColor c) => Rim[(int)c];

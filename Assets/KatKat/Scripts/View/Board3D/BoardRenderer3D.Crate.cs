@@ -125,9 +125,10 @@ namespace KatKat.Board3D
             root.SetParent(_cellRoots[i], false);
             var v = new CrateView { Root = root, Hits = hits };
             float face = s.CellSizeZ * CrateFace;
-            // Sağ-alta düşen yumuşak gölge: komşu taşın üstüne düşer, kasa kapakları (sıra 3020) onu örter.
+            // 2026-12-07 (kullanıcı: "kasaların gölgeleri sağ ve üst kısımlara düşecek"): sağ-üste düşen yumuşak gölge; komşu taşın
+            // üstüne düşer, kasa kapakları (sıra 3020) onu örter.
             v.Shadow = Quad(root, "CrateShadow", s.StoneHeight + 0.004f, new Vector3(s.CellSizeX * 1.3f, 1f, s.CellSizeZ * 1.3f));
-            v.Shadow.transform.localPosition = new Vector3(s.CellSizeX * 0.2f, s.StoneHeight + 0.004f, -s.CellSizeZ * 0.24f);
+            v.Shadow.transform.localPosition = new Vector3(s.CellSizeX * 0.08f, s.StoneHeight + 0.004f, s.CellSizeZ * 0.24f);
             v.Shadow.sharedMaterial = Mat(9000020, CrateShadowTex(), 3012);
             Fade(v.Shadow, 1f);
             FitCrateShadow(v, i);
@@ -177,14 +178,14 @@ namespace KatKat.Board3D
         }
 
         /// <summary>
-        /// 2026-12-07 (kullanıcı: "tahta içersindekilerin gölgesi tahta dışına çıkmamalı"): sağ-alta kayık gölge kartı en sağ sütunda ve
-        /// en alt sırada kuyunun iç kenarında kesilir (kart o yönde kısalır; gölge çerçeveye ve arka plana taşmaz).
+        /// 2026-12-07 (kullanıcı: "tahta içersindekilerin gölgesi tahta dışına çıkmamalı"): sağ-üste kayık gölge kartı en sağ sütunda ve
+        /// en üst sırada kuyunun iç kenarında kesilir (kart o yönde kısalır; gölge çerçeveye ve arka plana taşmaz).
         /// </summary>
         private void FitCrateShadow(CrateView v, int i)
         {
             if (v == null || v.Shadow == null || _cols <= 0) return;
             var s = S;
-            float half = 0.65f, ox = 0.2f, oz = -0.24f;                       // hücre birimi: 1,3 kart, sağa 0,2, aşağı 0,24
+            float half = 0.65f, ox = 0.08f, oz = 0.24f;                       // hücre birimi: 1,3 kart, sağa 0,08 (kullanıcı: "biraz sola"), yukarı 0,24
             float minX = ox - half, maxX = ox + half, minZ = oz - half, maxZ = oz + half;
             float edgeX = 0.5f + (WellPad - WellBand) / s.CellSizeX, edgeZ = 0.5f + (WellPad - WellBand) / s.CellSizeZ;
             if (i % _cols == _cols - 1) maxX = Mathf.Min(maxX, edgeX);
@@ -208,7 +209,8 @@ namespace KatKat.Board3D
                     // Yumuşak kenarlı kare (iç 0,74; kenara doğru söner).
                     float u = Mathf.Abs((x + 0.5f) / W * 2f - 1f), v = Mathf.Abs((y + 0.5f) / H * 2f - 1f);
                     float d = Mathf.Max(u, v);
-                    float a = 0.8f * (1f - Edge(0.6f, 1f, d));
+                    // 2026-12-07 (kullanıcı: "kasa gölgelerini biraz yumuşat çok koyular"): daha açık, kenarı daha geniş söner.
+                    float a = 0.45f * (1f - Edge(0.35f, 1f, d));
                     px[y * W + x] = new Color(0f, 0f, 0f, a);
                 }
             t.SetPixels32(px);

@@ -174,7 +174,7 @@ namespace KatKat.UI
             _snakeChip.Root.anchoredPosition = Vector2.zero;
             // Görev simgesi tahtadaki yemle aynı (dünyanın malzeme parçası).
             var chipIcon = _snakeChip.Icon != null ? _snakeChip.Icon.GetComponent<Image>() : null;
-            if (chipIcon != null) { chipIcon.sprite = FoodSprite(); chipIcon.preserveAspect = true; chipIcon.rectTransform.localScale = Vector3.one * 1.45f; } // görselde ışıltı payı var
+            if (chipIcon != null) { chipIcon.sprite = FoodSprite(); chipIcon.preserveAspect = true; chipIcon.rectTransform.localScale = Vector3.one * 1.45f; _snakeChip.IconBase = 1.45f; } // görselde ışıltı payı var
             // Yedek hak: görev kutusunun sağında kalp (yanınca söner).
             if (_snakeHeart != null) UiFactory.Kill(_snakeHeart.transform.parent.gameObject);
             var hr = UiFactory.Rect("SnakeLives", _dropGoals);

@@ -23,27 +23,44 @@ namespace KatKat.UI
         /// Görev alanı (2026-12-05, kullanıcı: "Yıldız ile blok üreticisi arasındaki boşluğu. Hedef taş görevi alanı yapalım"): üst
         /// sıranın altından başlayan şeridin yüksekliği, kutu boyu ve aralığı. Kapsül bu kadar aşağıda.
         /// </summary>
-        private const float DropGoalsTop = 104f, DropGoalsH = 150f, DropGoalSize = 128f, DropGoalGap = 30f;
+        // 2026-12-07 referans görünümü (kullanıcı: "bire bir bunu istiyorum"): görev paneli 178 birim, yuva 138, aralık 40.
+        private const float DropGoalsTop = 158f, DropGoalsH = 186f, DropGoalSize = 138f, DropGoalGap = 40f;
+        private const float GoalPanelPad = 71f, GoalPanelH = 178f;
         /// <summary>Üst alanın altı (tahtanın üst kenarı; güvenli üstten tuval birimi) ve üst sıranın merkezi.</summary>
         /// 2026-12-07 (kullanıcı: "üretim merkezi ve aynı zamanda depo olan şeyi küçültelim tahtayı yukarı doğru büyütüp satır sayısını
         /// arttıralım"): kapsül CapScale ölçeğinde; kazanılan yükseklik tahtaya gider.
         private const float CapScale = 0.75f;
-        private const float DropHeadBottom = (280f - 178f * (1f - CapScale)) * DropK + DropGoalsH, DropRowY = 52f * DropK;
+        /// 2026-12-07 (kullanıcının çizdiği ekran: "üretim merkezini kaldır. tahtaya akıtan vana ve boru kalsın. akıtma olmayan bölümlerde
+        /// ise aşağı ok olsun"): kapsül gizli; görev şeridinin altında yalnız boru sırası (vana üstü kuyunun üst kenarından ~105 birim).
+        private const float DropPipeRowH = 105f, DropArrowRowH = 70f;
+        /// <summary>Akıtmalı bölüm mü (boru sırası); değilse yalnız aşağı ok, tahta o kadar yukarı uzar. Tahta kurulmadan önce atanır.</summary>
+        public bool DropFlowRow { get; set; }
+        private float DropHeadBottom => DropGoalsTop + DropGoalsH + (DropFlowRow ? DropPipeRowH : DropArrowRowH);
+        private const float DropRowY = 88f; // 2026-12-07 referans: üst sıra merkezi (yıldızlar çubuğun üstüne taşar)
         /// <summary>
         /// Taş zemin görselinin oranı (gezegen zeminleri 1600 × 320). 2026-12-07 (kullanıcı: "taş zemin ince uzun duruyor. kalınlaştıralım
         /// ve sağdan soldan ekrana ful olsun ... alttada boşluk olmasın"): ekran genişliğinde, alt kenarı ekranın altına oturur.
         /// </summary>
-        private const float LedgeAspect = 320f / 1600f, LedgeFloorTop = 0.40f;
+        // 2026-12-07 referans görünümü: alt taban (Resources/DropRef/base, 886 × 230; uçlarda kristalli kaideler, 9 dilim) ekran
+        // genişliğinde, kaideler referanstaki boyda; döşeme üstü görselin üstünden %43 aşağıda.
+        private const float LedgeAspect = 250f / 1080f, LedgeFloorTop = 0.43f;
         /// <summary>Roket/prizma yuva sırasının yüksekliği (kuyu ile taş zemin arası; yuvalar bunun tam ortasında).</summary>
-        private const float DropSlotRowH = 140f;
+        /// 2026-12-07 (kullanıcı: "alttaki taş zemin ile tahta arasındaki roket alanını tam sığdıralım, roket alanı ile taş zemin ve tahta
+        /// arasına az boşluk koyalım"): yuva çapı ~95 (TraySlot × 1,08 × 0,72), üstte ve altta ~15 birim; zeminin döşeme üstü görselin
+        /// üstünden %40 aşağıda olduğu için o pay (216 × 0,4) bu sıraya dahildir.
+        private const float DropSlotRowTight = 125f - 1080f * LedgeAspect * LedgeFloorTop;
+        /// <summary>Yılan bölümünde kafes tahtanın altına sarktığı için eski geniş sıra (140) korunur.</summary>
+        public static bool DropSnakeReserve;
+        private static float DropSlotRowH => DropSnakeReserve ? 140f : DropSlotRowTight;
 
         /// <summary>
         /// Kuyunun altında her ekranda aynı pay (tuval birimi): yuva sırası + taş zeminin ekranda görünen boyu (zemin genişliği
         /// ekran genişliği 1080, altta boşluk yok). 3D köprü kuyuyu bunun üstüne yaslar.
         /// </summary>
-        public const float DropBottomReserve = DropSlotRowH + 1080f * LedgeAspect;
+        public static float DropBottomReserve => DropSlotRowH + 1080f * LedgeAspect;
 
         private RectTransform _dropGoals;
+        private Image _dropGoalPanel;
         private RectTransform _dropHead, _dropFill, _dropStones, _dropChevron, _dropFillTrack, _dropLedge, _dropFeeder;
         private Text _dropPct, _dropCounter;
         private readonly Image[] _dropStars = new Image[3];
@@ -64,10 +81,12 @@ namespace KatKat.UI
         private float _dropLeaveT = 1f;
 
         private static Sprite DropArt(string n) => Resources.Load<Sprite>("DropHud/" + n);
+        /// <summary>2026-12-07 referans görünümü parçaları (Resources/DropRef; Editor/DropRefImporter).</summary>
+        private static Sprite RefArt(string n) => Resources.Load<Sprite>("DropRef/" + n);
 
         private string _dropWorld;
         private Image _dropLedgeImg;
-        private Sprite LedgeArt() => (_dropWorld != null ? DropArt("ledge_" + _dropWorld) : null) ?? DropArt("ledge");
+        private Sprite LedgeArt() => RefArt("base") ?? (_dropWorld != null ? DropArt("ledge_" + _dropWorld) : null) ?? DropArt("ledge");
 
         /// <summary>Taş zemin bölümün dünyasının renginde (küre haritanın gezegeni; ThemeDefinition.PlanetId, bkz. Backdrop.SetCave).</summary>
         public void SetDropWorld(string world)
@@ -107,7 +126,7 @@ namespace KatKat.UI
             var head = UiFactory.Rect("DropHead", _safe);
             head.anchorMin = head.anchorMax = new Vector2(0.5f, 1f);
             head.pivot = new Vector2(0.5f, 1f);
-            head.sizeDelta = new Vector2(RefWidth, DropHeadBottom);
+            head.sizeDelta = new Vector2(RefWidth, DropGoalsTop + DropGoalsH + DropPipeRowH);
             head.anchoredPosition = Vector2.zero;
             if (_head != null) head.SetSiblingIndex(_head.GetSiblingIndex() + 1);
             _dropHead = head;
@@ -118,6 +137,7 @@ namespace KatKat.UI
             UiFactory.Stretch(_dropFeeder);
             var cap = Img("Capsule", _dropFeeder, DropArt("capsule"), new Vector2(0f, -104f * DropK + 10f - DropGoalsH), new Vector2(672f, 178f) * DropK);
             cap.rectTransform.localScale = Vector3.one * CapScale;
+            cap.gameObject.SetActive(false); // üretim merkezi kaldırıldı (önizleme taşları içinde gizli kalır)
             _dropStones = UiFactory.Rect("Next", cap.transform);
             _dropStones.anchorMin = _dropStones.anchorMax = new Vector2(0.5f, 1f);
             _dropStones.pivot = new Vector2(0.5f, 0.5f);
@@ -127,9 +147,9 @@ namespace KatKat.UI
             var chev = UiFactory.Rect("ChevronBase", _dropFeeder);
             chev.anchorMin = chev.anchorMax = new Vector2(0.5f, 1f);
             chev.pivot = new Vector2(0.5f, 1f);
-            chev.anchoredPosition = new Vector2((476f - 476.5f) * DropK, -(104f + 180f * CapScale) * DropK + 10f - DropGoalsH);
-            chev.sizeDelta = new Vector2(116f, 54f) * DropK;
-            _dropChevron = Img("Chevron", chev, DropArt("chevron2"), Vector2.zero, new Vector2(116f, 54f) * DropK).rectTransform;
+            chev.anchoredPosition = new Vector2(0f, -(DropHeadBottom - 54f * DropK - 18f));
+            chev.sizeDelta = new Vector2(66f, 60f);
+            _dropChevron = Img("Chevron", chev, RefArt("chevron") ?? DropArt("chevron2"), Vector2.zero, new Vector2(66f, 60f)).rectTransform;
 
             // Görev şeridi: çubuk ile kapsül arasında (kutular BuildDropGoals'ta).
             _dropGoals = UiFactory.Rect("DropGoals", head);
@@ -138,77 +158,68 @@ namespace KatKat.UI
             _dropGoals.anchoredPosition = new Vector2(0f, -(DropGoalsTop + DropGoalsH * 0.5f));
             _dropGoals.sizeDelta = new Vector2(RefWidth, DropGoalsH);
 
-            // Tamamlanma çubuğu (ham görsel x 184–768, y 24–94); oluk x 248–757, y 38–80.
-            var bar = UiFactory.Image("Bar", head, DropArt("bar2"), Color.white, true);
+            // 2026-12-07 referans görünümü: altın çerçeveli mor çubuk (Resources/DropRef/bar, 638 × 140, görsel pikseli = tuval birimi),
+            // oluk x 26–611, y 53–109; üç yıldız çubuğun üst kenarında (referanstaki yerlerinde), yanınca parlar.
+            var bar = UiFactory.Image("Bar", head, RefArt("bar"), Color.white);
             bar.raycastTarget = false;
-            bar.pixelsPerUnitMultiplier = 1f / DropK;
             var brt = bar.rectTransform;
-            brt.anchorMin = brt.anchorMax = new Vector2(0f, 1f);
-            brt.pivot = new Vector2(0f, 0.5f);
-            float bx = 166f * DropK, bw = (800f - 166f) * DropK;
-            brt.anchoredPosition = new Vector2(bx, -DropRowY);
-            brt.sizeDelta = new Vector2(bw, 70f * DropK);
+            brt.anchorMin = brt.anchorMax = new Vector2(0.5f, 1f);
+            brt.pivot = new Vector2(0.5f, 0.5f);
+            brt.sizeDelta = new Vector2(638f, 140f);
+            brt.anchoredPosition = new Vector2(0f, -DropRowY + 11.5f);
             _dropFillTrack = UiFactory.Rect("Track", brt);
-            _dropFillTrack.anchorMin = Vector2.zero;
-            _dropFillTrack.anchorMax = Vector2.one;
-            _dropFillTrack.offsetMin = new Vector2(64f, 16f) * DropK;
-            _dropFillTrack.offsetMax = new Vector2(-11f, -16f) * DropK;
-            var green = UiFactory.Image("Fill", _dropFillTrack, DropArt("fill"), Color.white, true);
-            green.pixelsPerUnitMultiplier = 1f / DropK;
-            _dropFill = green.rectTransform;
+            _dropFillTrack.anchorMin = _dropFillTrack.anchorMax = new Vector2(0f, 1f);
+            _dropFillTrack.pivot = new Vector2(0f, 1f);
+            _dropFillTrack.anchoredPosition = new Vector2(32f, -58f);
+            _dropFillTrack.sizeDelta = new Vector2(573f, 46f);
+            var fill = UiFactory.Image("Fill", _dropFillTrack, RefArt("fill"), Color.white, true);
+            fill.raycastTarget = false;
+            fill.pixelsPerUnitMultiplier = 44f / 46f;
+            _dropFill = fill.rectTransform;
             _dropFill.anchorMin = new Vector2(0f, 0f);
             _dropFill.anchorMax = new Vector2(0f, 1f);
             _dropFill.pivot = new Vector2(0f, 0.5f);
-            _dropFill.offsetMin = new Vector2(0f, -2f * DropK);
-            _dropFill.offsetMax = new Vector2(0f, 2f * DropK);
-            _dropPct = UiFactory.Title("Pct", _dropFillTrack, "0%", 40, Color.white, new Color32(0x24, 0x14, 0x40, 0xFF));
+            _dropFill.offsetMin = Vector2.zero;
+            _dropFill.offsetMax = Vector2.zero;
+            _dropPct = UiFactory.Title("Pct", _dropFillTrack, "0%", 42, Color.white, new Color32(0x2A, 0x08, 0x4A, 0xFF));
             _dropPct.raycastTarget = false;
             _dropPct.alignment = TMPro.TextAlignmentOptions.Center;
-            _dropPct.rectTransform.anchorMin = new Vector2(0.3f, 0f);
-            _dropPct.rectTransform.anchorMax = new Vector2(0.6f, 1f);
-            _dropPct.rectTransform.offsetMin = new Vector2(0f, -6f);
-            _dropPct.rectTransform.offsetMax = new Vector2(0f, 6f);
-            // Yıldızlar: 1. soldaki büyük yıldız (sönükken gri örtü), 2. ve 3. olukta 2/3 ve sağ uçta.
+            UiFactory.Stretch(_dropPct.rectTransform);
+            _dropPct.rectTransform.offsetMin = new Vector2(0f, -8f);
+            _dropPct.rectTransform.offsetMax = new Vector2(0f, 8f);
+            float[] starX = { 152f, 362f, 497f }, starW = { 108f, 98f, 98f };
             for (int i = 0; i < 3; i++)
             {
-                var s = UiFactory.Image("Star" + i, i == 0 ? brt : _dropFillTrack, DropArt("star_off"), Color.white);
-                s.preserveAspect = true;
-                var srt = s.rectTransform;
-                if (i == 0)
-                {
-                    srt.anchorMin = srt.anchorMax = new Vector2(0f, 0.5f);
-                    srt.anchoredPosition = new Vector2((216f - 184f) * DropK, 0f);
-                    srt.sizeDelta = new Vector2(58f, 62f) * DropK * 1.3f;
-                }
-                else
-                {
-                    srt.anchorMin = srt.anchorMax = new Vector2(i == 1 ? 0.7f : 0.95f, 0.5f);
-                    srt.anchoredPosition = Vector2.zero;
-                    srt.sizeDelta = new Vector2(58f, 62f) * DropK;
-                }
-                _dropStars[i] = s;
+                var st = UiFactory.Image("Star" + i, brt, RefArt("star" + i), Color.white);
+                st.raycastTarget = false;
+                var srt = st.rectTransform;
+                srt.anchorMin = srt.anchorMax = new Vector2(0f, 1f);
+                srt.pivot = new Vector2(0.5f, 0.5f);
+                srt.anchoredPosition = new Vector2(starX[i] + starW[i] * 0.5f, -37.5f);
+                srt.sizeDelta = new Vector2(starW[i], 75f);
+                _dropStars[i] = st;
             }
 
             // Duraklat (x 42–136, y 17–113) ve kalan blok sayacı (geri tuşunun yerinde).
-            var pause = Img("Pause", head, DropArt("pause"), Vector2.zero, new Vector2(94f, 96f) * DropK);
+            var pause = Img("Pause", head, RefArt("pause") ?? DropArt("pause"), Vector2.zero, new Vector2(123f, 123f));
             pause.raycastTarget = true; // önceki sürümde kapalıydı: düğme tıklanmıyordu
             pause.rectTransform.anchorMin = pause.rectTransform.anchorMax = new Vector2(0f, 1f);
             pause.rectTransform.pivot = new Vector2(0.5f, 0.5f);
-            pause.rectTransform.anchoredPosition = new Vector2(89f * DropK - 18f, -DropRowY);
+            pause.rectTransform.anchoredPosition = new Vector2(92f, -DropRowY);
             pause.gameObject.AddComponent<Button>().onClick.AddListener(() => PausePressed?.Invoke());
-            var counter = Img("Counter", head, DropArt("counter"), Vector2.zero, new Vector2(96f, 98f) * DropK);
+            var counter = Img("Counter", head, RefArt("moves") ?? DropArt("counter"), Vector2.zero, new Vector2(135f, 138f));
             counter.rectTransform.anchorMin = counter.rectTransform.anchorMax = new Vector2(1f, 1f);
             counter.rectTransform.pivot = new Vector2(0.5f, 0.5f);
-            counter.rectTransform.anchoredPosition = new Vector2(-(89f * DropK - 18f), -DropRowY);
-            _dropCounter = UiFactory.Title("Count", counter.transform, "0", 50, Color.white, new Color32(0x0A, 0x3C, 0x3E, 0xFF));
+            counter.rectTransform.anchoredPosition = new Vector2(-92f, -DropRowY);
+            _dropCounter = UiFactory.Title("Count", counter.transform, "0", 58, Color.white, new Color32(0x2A, 0x08, 0x4A, 0xFF));
             _dropCounter.raycastTarget = false;
             _dropCounter.alignment = TMPro.TextAlignmentOptions.Center;
             UiFactory.Stretch(_dropCounter.rectTransform);
             _dropCounter.enableAutoSizing = true;
             _dropCounter.fontSizeMin = 26;
-            _dropCounter.fontSizeMax = 50;
-            _dropCounter.rectTransform.offsetMin = new Vector2(16f, 14f);
-            _dropCounter.rectTransform.offsetMax = new Vector2(-16f, -14f);
+            _dropCounter.fontSizeMax = 58;
+            _dropCounter.rectTransform.offsetMin = new Vector2(26f, 30f);
+            _dropCounter.rectTransform.offsetMax = new Vector2(-26f, -26f);
             if (_moves != null) _dropCounter.text = _moves.text;
 
             // Taş zemin: tuval kökünde en arkada (güvenli alanın altına da uzanır).
@@ -227,6 +238,21 @@ namespace KatKat.UI
         private void BuildDropGoals(IList<GoalState> goals)
         {
             int n = goals.Count;
+            // 2026-12-07 referans görünümü: yuvalar altın kapaklı mor panelde (Resources/DropRef/goalpanel, 9 dilim).
+            if (_dropGoalPanel == null && RefArt("goalpanel") != null)
+            {
+                _dropGoalPanel = UiFactory.Image("Panel", _dropGoals, RefArt("goalpanel"), Color.white, true);
+                _dropGoalPanel.raycastTarget = false;
+                _dropGoalPanel.pixelsPerUnitMultiplier = 200f / GoalPanelH;
+                _dropGoalPanel.rectTransform.anchorMin = _dropGoalPanel.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+                _dropGoalPanel.rectTransform.SetAsFirstSibling();
+            }
+            if (_dropGoalPanel != null)
+            {
+                _dropGoalPanel.gameObject.SetActive(n > 0);
+                _dropGoalPanel.rectTransform.sizeDelta = new Vector2(n * DropGoalSize + (n - 1) * DropGoalGap + 2f * GoalPanelPad, GoalPanelH);
+                _dropGoalPanel.rectTransform.anchoredPosition = Vector2.zero;
+            }
             for (int i = 0; i < n; i++)
             {
                 var c = GoalChip.CreateDrop(_dropGoals, goals[i], DropGoalSize);
@@ -267,13 +293,11 @@ namespace KatKat.UI
             SizeDropFill();
             _dropPct.text = Mathf.RoundToInt(p * 100f) + "%";
             int lit = p >= 0.999f ? 3 : p >= 2f / 3f ? 2 : p >= 1f / 3f ? 1 : 0;
-            var on = DropArt("star_on");
             for (int i = 0; i < 3; i++)
             {
                 bool l = i < lit;
-                // Soldaki büyük yıldız çubuğun kendi altın yıldızı: yanınca gri örtü kalkar.
-                if (i == 0) _dropStars[0].enabled = !l;
-                else _dropStars[i].sprite = l ? on : DropArt("star_off");
+                // Sönük yıldız koyu mor tonda; yanınca kendi altın renginde.
+                _dropStars[i].color = l ? Color.white : new Color(0.80f, 0.74f, 0.88f, 1f);
                 if (animate && l && i >= _dropStarsLit) _dropStarPop[i] = 0f;
             }
             _dropStarsLit = lit;
@@ -283,7 +307,7 @@ namespace KatKat.UI
         {
             float w = _dropFillTrack.rect.width;
             if (w <= 0f) w = 500f;
-            float minW = 40f * DropK;
+            float minW = 44f;
             _dropFill.gameObject.SetActive(_dropFillP > 0f);
             _dropFill.sizeDelta = new Vector2(Mathf.Max(minW, w * _dropFillP), _dropFill.sizeDelta.y);
         }
@@ -397,13 +421,25 @@ namespace KatKat.UI
             float ledgeTop = rr.yMin + h;
             _dropLedge.gameObject.SetActive(true);
             _dropLedge.sizeDelta = new Vector2(w, h);
+            // Referans tabanı 9 dilim: kaideler yükseklikle orantılı, aradaki şerit uzar.
+            if (_dropLedgeImg != null && _dropLedgeImg.sprite != null && _dropLedgeImg.sprite.border.x > 0f)
+            {
+                _dropLedgeImg.type = Image.Type.Sliced;
+                _dropLedgeImg.pixelsPerUnitMultiplier = _dropLedgeImg.sprite.rect.height / Mathf.Max(1f, h);
+            }
             _dropLedge.anchoredPosition = new Vector2(0f, ledgeTop);
             float SafeY(Vector2 rootLocal) => _safe.InverseTransformPoint(root.TransformPoint(rootLocal)).y;
             float safeTop = _safe.rect.yMax;
             if (_dropFeeder != null)
             {
-                float drop = Mathf.Max(0f, safeTop - SafeY(Local(br.WellTopWorld)) - DropHeadBottom - WaterRigLift);
+                float drop = Mathf.Max(0f, safeTop - SafeY(Local(br.WellTopWorld)) - DropHeadBottom);
                 _dropFeeder.anchoredPosition = new Vector2(0f, -drop);
+                // Aşağı ok yalnız akıtmasız bölümde (akıtmalıda vana ve boru kuyunun üstünde).
+                if (_dropChevron != null)
+                {
+                    _dropChevron.parent.gameObject.SetActive(_rig == null);
+                    ((RectTransform)_dropChevron.parent).anchoredPosition = new Vector2(0f, -(DropHeadBottom - 54f * DropK - 8f));
+                }
                 // Görev şeridi çubuk ile kapsül arasında dikeyde ortalı (kullanıcı: "Görev taşlarıda bulunduğu alanda dikeyde ortalı
                 // olmalı"): kapsül inince yarısı kadar iner. Taban düzende şerit merkezi (179) çubuk altı (~99) ile kapsül üstü (~258) ortası.
                 if (_dropGoals != null) _dropGoals.anchoredPosition = new Vector2(0f, -(DropGoalsTop + DropGoalsH * 0.5f) - drop * 0.5f);
@@ -413,7 +449,10 @@ namespace KatKat.UI
             if (_skillBar != null)
             {
                 // Tam orta: kuyunun alt kenarı ile taş döşemenin üst kenarı (görselin üstünden ~%40; uçlardaki gezegen süsleri sayılmaz).
-                float c = SafeY(new Vector2(0f, (bottom.y + ledgeTop - h * LedgeFloorTop) * 0.5f));
+                float mid = (bottom.y + ledgeTop - h * LedgeFloorTop) * 0.5f;
+                // Geniş tuvalde (tablet/yatay) taban yükselir; yuvalar tahtanın alt sırasına binmesin (dokunuş taşa gitsin).
+                mid = Mathf.Min(mid, bottom.y - TraySlot * DropSlotScale * 0.5f - 8f);
+                float c = SafeY(new Vector2(0f, mid));
                 _skillBar.anchoredPosition = new Vector2(0f, -(safeTop - c) + _skillBar.sizeDelta.y * 0.5f);
             }
         }
@@ -473,7 +512,7 @@ namespace KatKat.UI
         /// tahtada durur.
         // 2026-12-06 (kullanıcı: "Tahtanın alt kısmındaki roket alanımızda 2 yer olsun"): kaydırma oyununda da iki yuva.
         public static int DropSlotCount => 2;
-        private static readonly float[] DropSlotXs2 = { -90f, 90f };
+        private static readonly float[] DropSlotXs2 = { -105f, 105f };
         private readonly Image[] _dropSockets = new Image[LevelState.TrayCapacity];
         private static readonly Color DropSocketColor = new Color32(0x16, 0x0B, 0x2E, 0xB8);
 
@@ -502,7 +541,7 @@ namespace KatKat.UI
                 if (_dropSockets[i] == null)
                 {
                     // 2026-12-05 (kullanıcı: "o yuvalar ana oyundaki gibi düz koyu renk olmalı kabartı olmayacak"): düz koyu daire.
-                    var sock = UiFactory.Image("DropSocket", srt, UiArt.Circle, DropSocketColor);
+                    var sock = UiFactory.Image("DropSocket", srt, RefArt("socket") ?? UiArt.Circle, RefArt("socket") != null ? Color.white : DropSocketColor);
                     sock.raycastTarget = false;
                     UiFactory.Place(sock.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(TraySlot, TraySlot) * 1.08f);
                     sock.transform.SetAsFirstSibling();

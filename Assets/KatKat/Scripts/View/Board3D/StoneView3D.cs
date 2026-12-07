@@ -34,6 +34,18 @@ namespace KatKat.Board3D
         public Renderer MysteryCap;
         public float LastShade = 1f;
 
+        /// <summary>
+        /// 2026-12-07 doğal taş (BoardRenderer3D.Natural): Visual altında taş modeli (Gem) ve kalın platform (Platform); eski kare ağ
+        /// gizlenir. PlatformKey platform ağının seçimi (komşuya göre kalınlık ve dama tonu), -1 yeniden seçilir.
+        /// </summary>
+        public Transform Gem, Platform, Shadow;
+        public Vector3 GemScale = Vector3.one;
+        public Vector2 ShadowBase, ShadowCell = Vector2.one;
+        public MeshFilter PlatformFilter;
+        public int PlatformKey = -1;
+        public Vector2 SwayPhase;
+        public Quaternion GemYaw = Quaternion.identity;
+
         public void SetShade(float v, BoardVisualSettings s)
         {
             LastShade = v;

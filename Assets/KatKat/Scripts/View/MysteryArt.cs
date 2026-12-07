@@ -39,6 +39,15 @@ namespace KatKat.View
                     c = Color.Lerp(c, new Color(1f, 1f, 1f), Mathf.Clamp01(1f - Mathf.Abs(edge - 0.07f) / 0.03f) * 0.45f * Mathf.Clamp01(v + 0.6f));
                     c = Color.Lerp(c, new Color(0.30f, 0.22f, 0.52f), Mathf.Clamp01(1f - edge / 0.035f) * 0.7f);
                     // Soru işareti: yay + kuyruk + nokta.
+                    // 2026-12-07: önizleme simgesi (düz doku) soru işaretsiz, beyaz boş platform; tahtada sürpriz taş boş platform.
+                    if (!premultiplied)
+                    {
+                        c = Color.Lerp(new Color(0.86f, 0.84f, 0.93f), new Color(1f, 1f, 1f), Mathf.SmoothStep(0f, 1f, (v + 1f) * 0.5f));
+                        c = Color.Lerp(c, new Color(0.62f, 0.58f, 0.76f), Mathf.Clamp01(1f - edge / 0.035f) * 0.6f);
+                        c.a = a;
+                        t.SetPixel(x, y, c);
+                        continue;
+                    }
                     float q = Question(u, v * 1.05f + 0.02f);
                     float qa = Mathf.Clamp01(-q * 60f + 0.5f);
                     if (qa > 0f)

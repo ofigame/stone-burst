@@ -30,6 +30,14 @@ namespace KatKat.UI
         private float _focus;
         public const float FocusScale = 1.3f;
         private float _flash = 1f;
+        /// <summary>
+        /// 2026-12-07 blok indirme (kullanıcı: "görev alanında ise görev taşları veya diğerleri görevle ilgili işlem olduğunda büyüyüp
+        /// küçülsünler"): görevle ilgili her olayda (varış, sayaç artışı, tamamlanma) bütün kutu kısa süre büyüyüp yerine oturur.
+        /// </summary>
+        private bool _boxPop;
+        private float _boxT = 1f;
+        /// <summary>Simgenin taban ölçeği (yılan görevindeki ışıltılı yem görseli 1,45).</summary>
+        public float IconBase = 1f;
 
         public static GoalChip Create(RectTransform parent, GoalState goal, bool compact = false, bool divider = false)
         {
@@ -157,17 +165,22 @@ namespace KatKat.UI
         /// </summary>
         public static GoalChip CreateDrop(RectTransform parent, GoalState goal, float size)
         {
-            var c = new GoalChip { Goal = goal.Clone(), _remaining = true };
+            var c = new GoalChip { Goal = goal.Clone(), _remaining = true, _boxPop = true };
             c.Root = UiFactory.Rect("DropGoal", parent);
             c.Root.sizeDelta = new Vector2(size, size);
             int h = Mathf.RoundToInt(size);
-            var bg = UiFactory.Image("Bg", c.Root, Ui3.Rounded(size * 0.2f, new Color32(0x3A, 0x22, 0x6A, 0xFF), new Color32(0x1C, 0x0F, 0x38, 0xFF),
+            // 2026-12-07 referans görünümü: ince altın kenarlı koyu mor yuva (Resources/DropRef/goalslot), panelin içinde.
+            var slot = Resources.Load<Sprite>("DropRef/goalslot");
+            var bg = UiFactory.Image("Bg", c.Root, slot != null ? slot : Ui3.Rounded(size * 0.2f, new Color32(0x3A, 0x22, 0x6A, 0xFF), new Color32(0x1C, 0x0F, 0x38, 0xFF),
                 4f, new Color32(0xFF, 0xA8, 0x82, 0xFF), 2f, new Color32(0x6E, 0x42, 0x9E, 0xFF), h), Color.white, true);
             bg.raycastTarget = false;
             UiFactory.Stretch(bg.rectTransform);
+            if (slot == null)
+            {
             var halo = bg.gameObject.AddComponent<Shadow>();
             halo.effectColor = new Color(1f, 0.45f, 0.7f, 0.35f);
             halo.effectDistance = new Vector2(0f, -4f);
+            }
 
             float iconSize = size * 0.72f;
             c._glow = UiFactory.Image("Glow", c.Root, PremiumArt.Get("fx_glow") ?? UiArt.Circle, new Color(1f, 0.95f, 0.75f, 0f));
@@ -181,12 +194,15 @@ namespace KatKat.UI
             UiFactory.Place(c._sparkle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(iconSize * 0.3f, iconSize * 0.3f), Vector2.one * 46f);
 
             float bs = size * 0.48f;
-            var badge = UiFactory.Image("Count", c.Root, Resources.Load<Sprite>("DropHud/counter") ?? UiArt.Circle, Color.white);
+            // Sayı rozeti: referanstaki gibi yuvanın sağ alt köşesine binen altın kenarlı mor hap.
+            var pill = Resources.Load<Sprite>("DropRef/goalbadge");
+            var badge = UiFactory.Image("Count", c.Root, pill ?? Resources.Load<Sprite>("DropHud/counter") ?? UiArt.Circle, Color.white);
             badge.raycastTarget = false;
             badge.preserveAspect = true;
-            UiFactory.Place(badge.rectTransform, new Vector2(1f, 0f), new Vector2(-bs * 0.18f, bs * 0.18f), Vector2.one * bs);
+            if (pill != null) UiFactory.Place(badge.rectTransform, new Vector2(1f, 0f), new Vector2(-size * 0.17f, size * 0.15f), new Vector2(size * 0.5f, size * 0.38f));
+            else UiFactory.Place(badge.rectTransform, new Vector2(1f, 0f), new Vector2(-bs * 0.18f, bs * 0.18f), Vector2.one * bs);
             c._badge = badge.gameObject;
-            c._count = UiFactory.Title("N", badge.transform, "", 34, Color.white, new Color32(0x0A, 0x3C, 0x3E, 0xFF));
+            c._count = UiFactory.Title("N", badge.transform, "", 34, Color.white, pill != null ? new Color32(0x2A, 0x08, 0x4A, 0xFF) : new Color32(0x0A, 0x3C, 0x3E, 0xFF));
             c._count.raycastTarget = false;
             c._count.alignment = TMPro.TextAlignmentOptions.Center;
             UiFactory.Stretch(c._count.rectTransform);
@@ -250,6 +266,7 @@ namespace KatKat.UI
             if (_badge != null) _badge.SetActive(progress < Goal.Amount && !_noCount);
             if (pulse)
             {
+                _boxT = 0f;
                 _pulse = 1f;
                 _flash = 0f;
                 _countPulse = 1f;
@@ -269,6 +286,7 @@ namespace KatKat.UI
             _punchT = 0f;
             _punchMs = Mathf.Max(60f, ms);
             _countPulse = 1f;
+            _boxT = 0f;
             if (_flash >= 1f || complete) _flash = 0f;
             if (complete && _check != null) { if (_checkBase < 0f) _checkBase = _check.localScale.x; _checkPop = 0f; }
         }
@@ -309,7 +327,13 @@ namespace KatKat.UI
             {
                 float f = _focus * _focus * (3f - 2f * _focus);
                 float s = Mathf.Lerp(1f, FocusScale, f) * (1f + 0.22f * Mathf.Sin(_pulse * Mathf.PI)) * PunchScale();
-                Icon.localScale = new Vector3(s, s, 1f);
+                Icon.localScale = new Vector3(s * IconBase, s * IconBase, 1f);
+            }
+            if (_boxPop && Root != null && (_boxT < 1f || Root.localScale.x != 1f))
+            {
+                _boxT = Mathf.Min(1f, _boxT + dt / 0.34f);
+                float u = _boxT, k = u < 0.4f ? 1f + 0.2f * Mathf.Sin(u / 0.4f * Mathf.PI * 0.5f) : 1f + 0.2f * Mathf.Cos((u - 0.4f) / 0.6f * Mathf.PI * 0.5f);
+                Root.localScale = new Vector3(k, k, 1f);
             }
             if (_flash < 1f)
             {

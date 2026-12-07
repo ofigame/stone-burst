@@ -1675,6 +1675,7 @@ namespace KatKat.UI
             TickEarlyHelp(Time.unscaledDeltaTime); // 2026-11-30 bedava hamle kartı, ödül sandığı
             TickBoosterFx(Time.unscaledDeltaTime);
             foreach (var c in _chips) c.Tick(Time.unscaledDeltaTime);
+            _snakeChip?.Tick(Time.unscaledDeltaTime); // 2026-12-07: yılan görev kutusu da yem yenince büyüyüp küçülür
             TickBottomButtons(Time.unscaledDeltaTime);
             TickTray(Time.unscaledDeltaTime);
             TickTrayFx(Time.unscaledDeltaTime); // 2026-11-26 sürükleme hayaleti, yuva varışı, seçili yuva

@@ -237,6 +237,7 @@ namespace KatKat.Board3D
                 if (st.Count == 1) below.SetShade(CellShade(0, 1), S);
                 _anims.Add(new Anim { Stone = below, T = 0f, Pop = false });
             }
+            NaturalDetach(top);
             top.transform.SetParent(FlyRoot, true);
             SetLayer(top.gameObject, FlyLayer);
             var mr = top.Visual.GetComponent<MeshRenderer>();
@@ -311,7 +312,10 @@ namespace KatKat.Board3D
         /// <summary>Kuyu payı (ızgara dışı; çerçeve bu payın içine çizilir).</summary>
         // 2026-12-07 (kullanıcı: "tahta çerçevesinden içe az boşluk verelim taşlar bordera kadar dayanmasın"): pay 0,15 → 0,24;
         // çerçeve bandı eski kalınlıkta (WellBand), aradaki ince şerit zemin rengi.
-        private const float WellPad = 0.24f, WellBand = 0.15f;
+        // 2026-12-07 (kullanıcı: "dış çerçevede radius olmasın ve içe doğru boşluk vermesin"): pay = bant, köşeler keskin.
+        // 2026-12-07 referans görünümü: pay, altın çerçevenin görünen kalınlığı kadar (RefPad); bant = pay − iç boşluk.
+        private float WellPad => NaturalGems ? RefPad : 0.15f;
+        private float WellBand => NaturalGems ? RefPad - RefGap : 0.15f;
 
         // Alt kenar (kullanıcı: "alttaki borderı kaldır. referanstaki taş zemini koy"): çizilmez; yalnız sığdırmada yer ayrılır, taş
         // zemini HUD kuyunun alt kenarına koyar.
@@ -345,7 +349,9 @@ namespace KatKat.Board3D
         private static readonly Color[] FrameC =
         {
             new Color32(150, 70, 140, 255), new Color32(189, 91, 130, 255), new Color32(243, 180, 144, 255), new Color32(255, 229, 170, 255),
-            new Color32(244, 150, 119, 255), new Color32(201, 90, 113, 255), new Color32(106, 54, 95, 255), new Color32(28, 15, 56, 255),
+            new Color32(244, 150, 119, 255), new Color32(201, 90, 113, 255), new Color32(106, 54, 95, 255),
+            // 2026-12-07 (kullanıcı: "tahta içini açık temalı renklerle yap, platformları da ona uygun"): kuyu zemini açık lila (eski 28,15,56).
+            new Color32(214, 205, 234, 255),
         };
 
         /// <summary>Kuyu zemini rengi (yılan kafesi aynı renkte).</summary>
@@ -414,6 +420,7 @@ namespace KatKat.Board3D
         {
             if (!TopDown || _rows <= 0)
             {
+                if (_refFrame != null) _refFrame.gameObject.SetActive(false);
                 if (_well != null) _well.gameObject.SetActive(false);
                 if (_wellRim != null) _wellRim.gameObject.SetActive(false);
                 return;
@@ -459,6 +466,15 @@ namespace KatKat.Board3D
             _wellRim.transform.localPosition = new Vector3(0f, -0.001f, 0f);
             _wellRim.transform.localRotation = Quaternion.identity;
             _wellRim.transform.localScale = new Vector3(w, 1f, d);
+            if (NaturalGems)
+            {
+                // 2026-12-07 referans görünümü: mor hücreli zemin ve altın çerçeve (BoardRenderer3D.Natural).
+                _wellRim.gameObject.SetActive(false);
+                RefFloor(w, d);
+                LayoutRefFrame();
+                return;
+            }
+            if (_refFrame != null) _refFrame.gameObject.SetActive(false);
             int tw = Mathf.RoundToInt(w / s.CellSizeX * px), th = Mathf.RoundToInt(d / s.CellSizeZ * px);
             if (_wellTex == null || _wellTex.width != tw || _wellTex.height != th || _wellNotchBuilt != _wellNotch || _builtTint != _rimTint)
             {
@@ -470,9 +486,9 @@ namespace KatKat.Board3D
                 _builtTint = _rimTint;
                 var p = new Color32[tw * th];
                 var rp = new Color32[tw * th];
-                float padPx = WellPad / s.CellSizeX * px, band = WellBand / s.CellSizeX * px * 1.15f, radius = px * 0.42f;
+                float padPx = WellPad / s.CellSizeX * px, band = WellBand / s.CellSizeX * px * (NaturalGems ? 1f : 1.15f), radius = 0f; // doğal taşta bant ızgaraya taşmaz (platform kenarla bitişik)
                 var bg = FrameC[FrameC.Length - 1];
-                var line = new Color32(70, 41, 109, 255);
+                var line = new Color32(205, 196, 228, 255); // 2026-12-07 kullanıcı: "tahta çizgileri çok sönük olsun" (zemin 214,205,234)
                 for (int y = 0; y < th; y++)
                 for (int x = 0; x < tw; x++)
                 {
@@ -492,6 +508,7 @@ namespace KatKat.Board3D
                         c = bg;
                         float gx = (x - padPx) / px, gy = (y - padPx) / px;
                         // 2026-12-05 (kullanıcı: "hücre çizgilerini daha ince ve sönük yap"): ~1 px, yumuşak kenarlı, zemine yarı karışık.
+                        // 2026-12-07 doğal taşlar (kullanıcı: "Tahtanın içine de hücre çizgileri koy"): çizgiler boş hücrelerde görünür.
                         if (gx > 0.02f && gy > 0.02f && gx < _cols - 0.02f && gy < _rows - 0.02f)
                         {
                             // 2026-12-06 (kullanıcı: "Tahta hücrelerinin çizgilerini biraz daha belirgin yap"): ~1,5 px, daha koyu karışım.
@@ -510,7 +527,15 @@ namespace KatKat.Board3D
                         float sa = Mathf.Max(Mathf.Max(Wall(dT, px * 0.55f, 0.62f), Wall(dB, px * 0.12f, 0.3f)),
                                              Mathf.Max(Wall(dL, px * 0.26f, 0.45f), Wall(dR, px * 0.26f, 0.45f)));
                         if (_wellNotch > 0f && Mathf.Abs(fx - tw * 0.5f) < _wellNotch * px && fy < th * 0.5f) sa = Mathf.Max(Wall(dL, px * 0.26f, 0.45f), Wall(dR, px * 0.26f, 0.45f));
-                        if (sa > 0.003f) rp[y * tw + x] = new Color32(0, 0, 0, (byte)(Mathf.Clamp01(sa) * 255f));
+                        // 2026-12-07 doğal taşlar (kullanıcı: "tahta çerçevesinin bitişiğinde platformlu taş yoksa iç gölde derinlik olsun
+                        // fakat taş platform varsa direk kenar ile aynı seviye olsun"): gölge kuyu zeminine basılır; platform üstünü örter,
+                        // yalnız boş hücrelerde görünür.
+                        if (sa > 0.003f && NaturalGems)
+                        {
+                            float k = 1f - Mathf.Clamp01(sa);
+                            p[y * tw + x] = new Color32((byte)(c.r * k * 255f), (byte)(c.g * k * 255f), (byte)(c.b * k * 255f), 255);
+                        }
+                        else if (sa > 0.003f) rp[y * tw + x] = new Color32(0, 0, 0, (byte)(Mathf.Clamp01(sa) * 255f));
                     }
                     if (inner < band)
                     {
@@ -563,6 +588,7 @@ namespace KatKat.Board3D
                 st.transform.localScale = Vector3.one * (f.Scale > 0f ? f.Scale : 1f);
                 if (st.Mystery != f.Mystery) SetMysteryStone(st, f.Mystery);
             }
+            NaturalFalling(stones);
         }
 
         /// <summary>Animasyonları anında bitirir (yakalama ve test).</summary>
@@ -622,7 +648,7 @@ namespace KatKat.Board3D
         /// ve taşların dünya sınır köşelerinin kamera uzayındaki kapsamından; tahta ekranın BoardViewport alanının ortasına kaydırılır.
         /// Taş patladıkça yeniden yakınlaşmaz (yalnız kurulumda ve ayar değişince).
         /// </summary>
-        private const float FitPadTopDown = 0.48f; // 2 x WellPad
+        private float FitPadTopDown => 2f * WellPad;
 
         /// <summary>Dik kamerada kuyunun kenarsız derinliği (ızgara + pay; alt kalın kenar hariç).</summary>
         public float FitDepth { get { var s = S; return _rows * s.CellSizeZ - s.CellGap + FitPadTopDown * s.CellSizeZ; } }
@@ -1004,7 +1030,8 @@ namespace KatKat.Board3D
             var c = root.Find("Contact");
             if (c == null) return;
             int h = _cells[i].Count;
-            c.gameObject.SetActive(h > 0);
+            // 2026-12-07 referans görünümü: karonun kendi gölgesi var; eski temas gölgesi alt sıradaki karoları karartıyordu.
+            c.gameObject.SetActive(h > 0 && !NaturalGems);
             if (!S.SoftShadows || h == 0) return;
             // Örnek görsel: yığının altından aşağıya (kameraya) ve hafif sağa taşan, komşularla birleşen yumuşak düz gölge; yükseldikçe
             // biraz büyür ve uzar (taşın şeklini almaz).
@@ -1378,6 +1405,7 @@ namespace KatKat.Board3D
             st.Place(0, 0, 0, c);
             SetLayer(st.gameObject, S.StoneLayer);
             st.gameObject.SetActive(true);
+            EnsureNatural(st, c);
             return st;
         }
 
