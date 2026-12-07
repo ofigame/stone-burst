@@ -22,8 +22,8 @@ namespace KatKat.Board3D
         private const float PlatTop = 0.06f;      // karo yüzü (ızgara birimi; taş tabanı)
         /// <summary>Karo gövdesi (hücre oranı; aradaki boşluk referanstaki gibi).</summary>
         private const float TileBody = 0.955f;
-        /// <summary>Taş karonun üstünde referanstaki gibi büyük (karonun ~%75i).</summary>
-        private const float GemOnTile = 1.15f;
+        /// <summary>Taş karonun üstünde (2026-12-07 kullanıcı: "taşları bulundukları platforma göre biraz küçük yap": 1,15 → 1,0; karonun ~%65i).</summary>
+        private const float GemOnTile = 1.0f;
         /// <summary>Karo görselinde gövde ve görsel boyu (piksel; Resources/DropRef/tile_*): gövde 148 × 152, görsel 164 × 172, gövde
         /// sol üstü (8, 6).</summary>
         private const float TileTexW = 164f, TileTexH = 172f, TileBodyW = 148f, TileBodyH = 152f, TileBodyTop = 6f;
