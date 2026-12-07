@@ -81,7 +81,9 @@ namespace KatKat.Core
         }
 
         public int Stars => DropMode && DropTotal > 0
-            ? (Status == GameStatus.Won ? System.Math.Max(1, DropBlocks.StarsFor(DropBlocks.Cleared(this))) : 0)
+            // 2026-12-07 (kullanıcı: "başarılı bir şekilde bitiriyorsam mantıken tam yıldız almalıyım"): kazanılan blok indirme bölümü
+            // temizlenen orandan bağımsız 3 yıldız.
+            ? (Status == GameStatus.Won ? 3 : 0)
             : Scoring.Stars(Status == GameStatus.Won, Score, StarThresholds);
 
         public LevelState Clone()

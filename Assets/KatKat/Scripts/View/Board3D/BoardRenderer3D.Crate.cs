@@ -67,6 +67,7 @@ namespace KatKat.Board3D
             v.Root.SetParent(_cellRoots[to], true);
             var s = S;
             if (v.Top != null) { var p = v.Top.transform.localPosition; p.y = s.StoneHeight + 0.012f + (to / _cols) * 0.0008f; v.Top.transform.localPosition = p; }
+            FitCrateShadow(v, to);
             v.MoveFrom = v.Root.localPosition;
             v.MoveDur = Mathf.Max(0.01f, dur);
             v.MoveT = 0f;
@@ -129,6 +130,7 @@ namespace KatKat.Board3D
             v.Shadow.transform.localPosition = new Vector3(s.CellSizeX * 0.2f, s.StoneHeight + 0.004f, -s.CellSizeZ * 0.24f);
             v.Shadow.sharedMaterial = Mat(9000020, CrateShadowTex(), 3012);
             Fade(v.Shadow, 1f);
+            FitCrateShadow(v, i);
             v.Face = Quad(root, "CrateFace", s.StoneHeight + 0.008f, new Vector3(s.StoneWidth * 1.06f, 1f, face));
             v.Face.transform.localPosition = new Vector3(0f, s.StoneHeight + 0.008f, -(s.StoneDepth * 0.53f + face * 0.5f) + s.CellSizeZ * CrateLift);
             v.Face.sharedMaterial = Mat(9000010 + hits, CrateFaceTex(hits), 3016);
@@ -172,6 +174,26 @@ namespace KatKat.Board3D
             t.SetPixels32(px);
             t.Apply(false, true);
             return _crateFaces[hits] = t;
+        }
+
+        /// <summary>
+        /// 2026-12-07 (kullanıcı: "tahta içersindekilerin gölgesi tahta dışına çıkmamalı"): sağ-alta kayık gölge kartı en sağ sütunda ve
+        /// en alt sırada kuyunun iç kenarında kesilir (kart o yönde kısalır; gölge çerçeveye ve arka plana taşmaz).
+        /// </summary>
+        private void FitCrateShadow(CrateView v, int i)
+        {
+            if (v == null || v.Shadow == null || _cols <= 0) return;
+            var s = S;
+            float half = 0.65f, ox = 0.2f, oz = -0.24f;                       // hücre birimi: 1,3 kart, sağa 0,2, aşağı 0,24
+            float minX = ox - half, maxX = ox + half, minZ = oz - half, maxZ = oz + half;
+            float edgeX = 0.5f + (WellPad - WellBand) / s.CellSizeX, edgeZ = 0.5f + (WellPad - WellBand) / s.CellSizeZ;
+            if (i % _cols == _cols - 1) maxX = Mathf.Min(maxX, edgeX);
+            if (i % _cols == 0) minX = Mathf.Max(minX, -edgeX);
+            if (i / _cols == _rows - 1) minZ = Mathf.Max(minZ, -edgeZ);
+            if (i / _cols == 0) maxZ = Mathf.Min(maxZ, edgeZ);
+            var tr = v.Shadow.transform;
+            tr.localScale = new Vector3((maxX - minX) * s.CellSizeX, 1f, (maxZ - minZ) * s.CellSizeZ);
+            tr.localPosition = new Vector3((minX + maxX) * 0.5f * s.CellSizeX, tr.localPosition.y, (minZ + maxZ) * 0.5f * s.CellSizeZ);
         }
 
         private static Texture2D CrateShadowTex()

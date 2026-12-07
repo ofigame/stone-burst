@@ -144,7 +144,8 @@ namespace KatKat.Game
         private int NextTotal => _dropNext == null ? 0 : _dropNext.Count * DropBlocks.Layers;
 
         /// <summary>Tamamlanma: patlatma aşamasında temizlenen taş oranı (havadaki taşlar kalan sayılır); dizme aşamasında 0.</summary>
-        private void DropProgress(bool animate) => _hud.SetDropProgress(DropClearedNow, animate);
+        // Kazanılan bölümde çubuk tam dolar, üç yıldız yanar (kutlamadaki otomatik kırılışlar sırasında da öyle kalır).
+        private void DropProgress(bool animate) => _hud.SetDropProgress(_session.State.Status == GameStatus.Won ? 1f : DropClearedNow, animate);
 
         private float DropClearedNow
         {
@@ -730,7 +731,11 @@ namespace KatKat.Game
 
         /// <summary>Bölümdeki en çok renk sayısı.</summary>
         public const int DropMaxColors = 4; // 2026-12-06 (kullanıcı: "taş çeşidini 4 e çıkartalım")
-        private static readonly LayerColor[] DropColorCycle = { LayerColor.Coral, LayerColor.Purple, LayerColor.Blue, LayerColor.Yellow, LayerColor.Navy };
+        // 2026-12-07 (kullanıcı: "İlk 10 bölümün taş renkleri turkuaz mor kırmızı olsun. Renkler hep 10 bölüm devam etsin"): renk penceresi
+        // bölümden bölüme değil 10'luktan 10'luğa kayar. Sıra: 1–10 mor-turkuaz-kırmızı, 11–20 turkuaz-kırmızı-mavi, 21–30 kırmızı-mavi-inci …
+        // (tools/drop-levels.js COLORS ile aynı sıra).
+        private static readonly LayerColor[] DropColorCycle = { LayerColor.Purple, LayerColor.Blue, LayerColor.Coral, LayerColor.Navy, LayerColor.Yellow };
+        public static int DropColorDecade(int lv) => (Mathf.Max(1, lv) - 1) / 10;
 
         /// <summary>
         /// 2026-12-05 (kullanıcı: "5 rengi de kullanalım ama bölüm içerisinde 3 renk olsun max. Böyle deneyelim bakalım"): bölümde en çok
@@ -757,10 +762,10 @@ namespace KatKat.Game
         /// bir sürpriz taş; sonraki bölümlerde <see cref="DropMaxColors"/> renk, sürpriz taş yalnız zor bölümde.
         /// </summary>
         /// <summary>2026-12-07 (kullanıcı: "3 taş 25. bölüme kadar olsun soru işaretli bloklar ile zorlaştırırız"): 25. bölüme kadar 3 renk.</summary>
-        public const int DropThreeColorLevels = 25;
+        public const int DropThreeColorLevels = 30; // 10'luk renk grubu bölünmesin diye 25 → 30
 
         /// <summary>2026-12-07 (kullanıcı: "maks 11 kolon olsun zorluğu 5 taşa çıkararak yaparsın"): bu bölümden itibaren 5 renk.</summary>
-        public const int DropFiveColorLevel = 650;
+        public const int DropFiveColorLevel = 651; // 10'luk başı
         public static int DropColorsFor(int lv) => lv <= DropThreeColorLevels ? 3 : lv >= DropFiveColorLevel ? 5 : DropMaxColors;
 
         /// <summary>Blokta sürpriz taş var mı (bkz. <see cref="DropColorsFor"/>).</summary>
@@ -780,7 +785,7 @@ namespace KatKat.Game
                 if (g.Type == GoalType.CollectColor && keep.Count < DropColorsFor(lv) && seen.Add(BoardRenderer3D.PrefabName(g.Color))) keep.Add(g.Color);
             for (int k = 0; k < DropColorCycle.Length && keep.Count < DropColorsFor(lv); k++)
             {
-                var c = DropColorCycle[(Mathf.Max(1, lv) - 1 + k) % DropColorCycle.Length];
+                var c = DropColorCycle[(DropColorDecade(lv) + k) % DropColorCycle.Length];
                 if (seen.Add(BoardRenderer3D.PrefabName(c))) keep.Add(c);
             }
             _dropPalette.Clear();
@@ -817,6 +822,7 @@ namespace KatKat.Game
             var s = _session.State;
             s.Status = GameStatus.Won;
             DropShow();
+            DropProgress(true); // kazanınca çubuk tam, üç yıldız yanar
             _session.MarkVictoryRecorded();
             SetPhase(Phase.Ended);
             _celebrationScore = s.Score;

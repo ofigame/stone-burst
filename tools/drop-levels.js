@@ -9,7 +9,10 @@ const path = require('path');
 
 const COUNT = +(process.argv[2] || 1000);
 const OUT = process.argv[3] || 'Assets/KatKat/Resources/Drop';
-const COLORS = ['coral', 'purple', 'blue', 'yellow', 'navy'];
+// Renk sırası oyundaki DropColorCycle ile aynı; pencere 10'lukta bir kayar (1–10 mor-turkuaz-kırmızı, 11–20 turkuaz-kırmızı-mavi …).
+const COLORS = ['purple', 'blue', 'coral', 'navy', 'yellow'];
+const colorCount = lv => lv <= 30 ? 3 : lv >= 651 ? 5 : 4;
+const decadePalette = lv => { const d = Math.floor((lv - 1) / 10), out = []; for (let k = 0; k < colorCount(lv); k++) out.push(COLORS[(d + k) % COLORS.length]); return out; };
 
 // Tekrarlanabilir rastgele (bölüm numarasından).
 function rng(seed) { let s = (seed * 2654435761) >>> 0; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
@@ -24,7 +27,8 @@ function width(lv) {
     if (lv <= 449) return 10;
     return 11; // 2026-12-07 (kullanıcı: "maks 11 kolon olsun zorluğu 5 taşa çıkararak yaparsın"): 650'den sonra 5 renk
 }
-const HEIGHT = { 7: 10, 8: 12, 9: 13, 10: 15, 11: 16, 12: 17, 13: 18, 14: 20 };
+// 2026-12-07 (kullanıcı: "tahtayı yukarı doğru büyütüp satır sayısını arttıralım"): her genişlikte 2 satır fazla (yılan da aynı yükseklikte).
+const HEIGHT = { 7: 12, 8: 14, 9: 15, 10: 17, 11: 18, 12: 19, 13: 20, 14: 22 };
 
 // ---------- Takvim: her bölümün özelliği ----------
 // f: { crate: 0 yok | 'wood' | 'steel' | 'mix', ice: 0|1|2 (1 tek, 2 çift katlı da olur), flow: null|'water'|'sand'|'gravel'|'lava'|'snow',
@@ -68,20 +72,80 @@ function unlocked(lv) {
     return u;
 }
 
-// Ara bölüm: açılmış özelliklerden alıştırma. Akış/yılan 3 bölümde bir, gerisi renk+kasa/buz.
-function practice(lv, r) {
+// ---------- Tarz blokları ----------
+// 2026-12-07 (kullanıcı: "Bölümler bir o tarz bir bu tarz olmasın bir tarza geldiğinde en az 3 bölüm o tarzda olsun"): her bölümün
+// tarzı (renk = kasa/buz/yalnız renk, su, kum, çakıl, lav, kar, yılan) blok blok gelir; bir blok en az 3 bölüm sürer.
+// 1–82: tarz, son tanıtımın tarzıdır (tanıtım aralıkları 5'lik). 83+: 3–5 bölümlük bloklar, art arda aynı tarz gelmez.
+// Küre haritanın 9 gezegeni (ThemeDefinition.PlanetIds sırası, 70'er bölüm): tepe, bahce (Papatya Köyü), ada, sehir, col, bulut,
+// neon, kizil, ay. Dizi = sırayla dönüşümlü (çakıl seyrek kalsın diye şehir ve neonda su ile).
+const PLANET_LEVELS = 70;
+const PLANET_FLOW = ['water', 'water', 'water', ['gravel', 'water'], 'sand', 'snow', ['gravel', 'water'], 'lava', 'gravel'];
+const FLOWS = ['water', 'sand', 'gravel', 'lava', 'snow'];
+const WORLD_FLOW_FROM = 141;   // 1–140: tanıtımlar (kum 25, su 35, çakıl 45, lav 60, kar 75) her malzemeyi öğretir
+const planetFlow = (lv, k = 0) => { const m = PLANET_FLOW[Math.floor((lv - 1) / PLANET_LEVELS) % PLANET_FLOW.length]; return Array.isArray(m) ? m[k % m.length] : m; };
+const cat = f => f.snake ? 'snake' : f.flow ? f.flow : 'renk';
+const SCHED_FROM = 83;
+const STYLE_W = [['renk', 34], ['water', 13], ['sand', 13], ['lava', 12], ['snow', 10], ['snake', 12], ['gravel', 6]]; // çakıl seyrek
+const STYLE = (() => {
+    const out = [];
+    for (let lv = 1; lv < SCHED_FROM; lv++) {
+        let k = 0; for (const key of Object.keys(INTRO)) if (+key <= lv) k = Math.max(k, +key);
+        out[lv] = k ? cat(INTRO[k]) : 'renk';
+    }
+    const r = rng(90210);
+    let lv = SCHED_FROM, prev = out[SCHED_FROM - 1];
+    while (lv <= 1000) {
+        let c;
+        do { let t = r() * 100; c = STYLE_W[0][0]; for (const [n, wgt] of STYLE_W) { if ((t -= wgt) < 0) { c = n; break; } } } while (c === prev);
+        const len = c === 'renk' ? 3 + Math.floor(r() * 3) : 3 + Math.floor(r() * 2);
+        for (let k = 0; k < len && lv <= 1000; k++) out[lv++] = c;
+        prev = c;
+    }
+    // 2026-12-07 (kullanıcı: "akan bölümlerde su, kum, lav, çakıl dünyaya göre olsun. mesela kızıl gezegende lav aksın"):
+    // WORLD_FLOW_FROM'dan sonra akış bloğunun malzemesi, bloğun başladığı gezegenin malzemesidir (planetFlow).
+    for (let a = WORLD_FLOW_FROM, k = 0; a <= 1000;) {
+        let b = a; while (b + 1 <= 1000 && out[b + 1] === out[a]) b++;
+        if (FLOWS.includes(out[a])) {
+            // Blok gezegen sınırını aşarsa: iki parça da en az 3 bölümse sınırda bölünür, değilse çoğunluğun gezegeni.
+            const edge = Math.floor((a - 1) / PLANET_LEVELS) * PLANET_LEVELS + PLANET_LEVELS + 1;   // sonraki gezegenin ilk bölümü
+            const kk = k++;
+            if (edge <= b && edge - a >= 3 && b - edge + 1 >= 3) {
+                for (let x = a; x < edge; x++) out[x] = planetFlow(a, kk);
+                for (let x = edge; x <= b; x++) out[x] = planetFlow(edge, kk);
+            } else {
+                const m = planetFlow(edge <= b && b - edge + 1 > edge - a ? edge : a, kk);
+                for (let x = a; x <= b; x++) out[x] = m;
+            }
+        }
+        a = b + 1;
+    }
+    // Sondaki blok 3'ten kısa kalırsa öncekine katılır.
+    let n = 0; for (let x = 1000; x > 0 && out[x] === out[1000]; x--) n++;
+    if (n < 3) for (let x = 1000; x > 1000 - n; x--) out[x] = out[1000 - n];
+    return out;
+})();
+
+// Blok içindeki bölüm: tarz sabit, kasa/buz/yılan türü değişir.
+function variant(lv, style, r) {
     const u = unlocked(lv);
+    const late = lv >= 500;
     const f = {};
-    const flows = ['water', 'sand', 'gravel', 'lava', 'snow'].filter(x => u.has(x));
-    const roll = r();
-    if (flows.length && roll < 0.4) {
-        // çakıl seyrek: 8'de bir civarı (levels-logic-not-random)
-        let fl = pick(r, flows);
-        if (fl === 'gravel' && r() < 0.5) fl = pick(r, flows);
-        f.flow = fl;
-    } else if (u.has('snake1') && roll < 0.5) {
-        f.snake = u.has('snake2') && r() < 0.5 ? 2 : 1;
-        if (f.snake === 2 && u.has('shield') && r() < 0.4) f.shield = 1;
+    if (style === 'snake') {
+        f.snake = u.has('snake2') && r() < (lv > 100 ? 0.65 : 0.5) ? 2 : 1;
+        if (f.snake === 2 && u.has('shield') && r() < 0.45) f.shield = 1;
+        return f;
+    }
+    if (style !== 'renk') {
+        f.flow = style;
+        if (u.has('wood') && r() < 0.45) f.crate = u.has('steel') && lv > 100 ? pick(r, ['wood', 'mix', 'steel']) : 'wood';
+        else if (u.has('ice') && r() < 0.35) f.ice = 1;
+        return f;
+    }
+    if (lv > 100) {
+        if (r() < 0.2) return f; // dinlenme: yalnız renk görevi
+        f.crate = pick(r, ['wood', 'mix', 'steel', 'mix']);
+        if (r() < 0.5) f.ice = r() < (late ? 0.5 : 0.25) ? 2 : 1;
+        if (r() < 0.15) delete f.crate;
         return f;
     }
     if (u.has('wood') && r() < 0.6) f.crate = u.has('steel') ? pick(r, ['wood', 'mix', 'steel']) : 'wood';
@@ -89,56 +153,20 @@ function practice(lv, r) {
     return f;
 }
 
-// 100 sonrası 10'luk döngü.
-function cycle(lv, r) {
-    const slot = lv % 10; // 1..9, 0
-    const late = lv >= 500;
-    const f = {};
-    switch (slot) {
-        case 1: return f; // dinlenme: yalnız renk görevi
-        case 2: case 3: case 4: case 7:
-            f.crate = pick(r, ['wood', 'mix', 'steel', 'mix']);
-            if (r() < 0.5) f.ice = r() < (late ? 0.5 : 0.25) ? 2 : 1;
-            if (slot === 3 && r() < 0.4) delete f.crate;
-            return f;
-        case 5:
-            f.flow = r() < 0.5 ? 'water' : 'sand';
-            if (r() < 0.5) f.crate = pick(r, ['wood', 'mix']);
-            else if (r() < 0.4) f.ice = 1;
-            return f;
-        case 6:
-            f.snake = r() < 0.35 ? 1 : 2;
-            if (f.snake === 2 && r() < 0.5) f.shield = 1;
-            return f;
-        case 8:
-            // çakıl ya da lav; çakıl seyrek (her 10'luğun 8'inde yarı yarıya değil, 3'te 1)
-            f.flow = r() < 0.33 ? 'gravel' : 'lava';
-            if (r() < 0.4) f.crate = pick(r, ['wood', 'steel']);
-            return f;
-        case 9:
-            f.flow = 'snow';
-            if (r() < 0.5) f.crate = pick(r, ['wood', 'mix']);
-            else if (r() < 0.5) f.ice = 1;
-            return f;
-        case 0:
-            f.hard = true;
-            f.crate = pick(r, ['mix', 'steel']);
-            f.ice = r() < 0.5 ? 2 : 1;
-            if (r() < 0.4) f.flow = pick(r, ['water', 'sand', 'lava', 'snow']);
-            return f;
-    }
-    return f;
-}
-
 function feature(lv) {
     const r = rng(lv * 7 + 3);
     if (INTRO[lv]) return { ...INTRO[lv] };
     if (lv <= 4) return {};
-    if (lv > 100) return cycle(lv, r);
-    const f = practice(lv, r);
-    if (lv % 10 === 0 || lv === 90 || lv === 100) f.hard = true;
-    // 1–4 ve tanıtımdan hemen sonraki bölüm sade: yeni özellik tek başına pekişsin
+    // tanıtımdan hemen sonraki bölüm sade: yeni özellik tek başına pekişsin
     if (INTRO[lv - 1]) { const g = { ...INTRO[lv - 1] }; delete g.intro; delete g.hard; return g; }
+    const f = variant(lv, STYLE[lv], r);
+    if (lv % 10 === 0) {
+        f.hard = true;
+        if (lv > 100 && !f.snake) {
+            if (!f.flow) { f.crate = pick(r, ['mix', 'steel']); f.ice = r() < 0.5 ? 2 : 1; }
+            else if (!f.crate && r() < 0.5) f.crate = pick(r, ['mix', 'steel']);
+        }
+    }
     return f;
 }
 
@@ -250,20 +278,23 @@ function goalsFor(lv, f, r) {
     if (f.flow && f.flow !== 'snow') return [];             // su/kum/çakıl/lav: yalnız akış görevi
     const tier = (lv - 1) % 3;
     const n = tier === 0 && !f.hard ? 1 : 2;
-    const start = (lv - 1) % COLORS.length;
-    const ncol = lv <= 25 ? 3 : lv >= 650 ? 5 : 4;
-    const pal = []; for (let k = 0; k < ncol; k++) pal.push(COLORS[(start + k) % COLORS.length]);
+    const pal = decadePalette(lv);
     const out = [];
     while (out.length < n) { const c = pick(r, pal); if (!out.includes(c)) out.push(c); }
     return out.map(c => ({ type: 'collectColor', color: c, amount: 8 }));
 }
+
+const SHOWCASE = new Set([]); // 2026-12-07: 10'luk renk kuralı geldi; mağaza görselinin renkleri çekimde verilir (bölüm dosyası 10'luğun renklerini korur)
+const SHOWCASE_COLORS = ['blue', 'coral', 'navy'];
 
 function level(lv, opt) {
     opt = opt || {};
     const r = rng(opt.seed != null ? opt.seed : lv * 131 + 17);
     const f = opt.f || feature(lv);
     let w = width(opt.widthLv || lv), h = HEIGHT[w];
-    if (f.snake) { w = Math.min(w, 9); h = 12; }          // yılan kafesi 9x12 tahtaya göre
+    // 2026-12-07 (kullanıcı: "yılan bölümleri hangi seviyede ise kolon sayısı ona uygun olsun"): seviyenin genişliği; çift ise bir
+    // fazlası (tek genişlik: kafes bir sütunun altında, tahtanın tam ortasında). Yükseklik 12 (kafes altta sığsın).
+    if (f.snake) { if (w % 2 === 0) w += 1; h = HEIGHT[w]; } // 2026-12-07 kullanıcı: "satırda en üst sınıra kadar olsun"
     const id = opt.id || 'drop_' + String(lv).padStart(4, '0');
     const d = {
         schemaVersion: 2, id, title: 'drop_well', trialType: 'drop3d', capabilities: ['specials'],
@@ -291,10 +322,17 @@ function level(lv, opt) {
         info = buildMap(lv, f, w, h, r);
         d.dropMap = info.map;
     }
+    // Mağaza görsellerinin bölümleri (2026-12-07, kullanıcı: "Ekran görüntülerini aldığın bölümlerde taş renkleri turkuaz kırmızı ve mavi
+    // olsun"): blue = turkuaz, coral = kırmızı, navy = mavi taş modeli.
+    if (SHOWCASE.has(lv) && !opt.id) {
+        d.dropColors = SHOWCASE_COLORS.slice();
+        const used = [];
+        for (const g of d.goals) { const c = SHOWCASE_COLORS.find(x => !used.includes(x) && (x === g.color || !SHOWCASE_COLORS.includes(g.color))); g.color = c; used.push(c); }
+    }
     // Hücreler: hepsi etkin; en alt satır paleti tohumlar (çalışma anında temizlenir).
     d.cells = [];
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++)
-        d.cells.push({ x, y, active: true, layers: y === h - 1 ? [COLORS[(x + lv) % COLORS.length]] : [] });
+        d.cells.push({ x, y, active: true, layers: y === h - 1 ? [decadePalette(lv)[x % decadePalette(lv).length]] : [] });
     return { d, f, info };
 }
 
@@ -309,14 +347,17 @@ const DAILY_TIERS = (() => {
     return t.map(([min, max], i) => ({ tier: i + 1, minLevel: min, maxLevel: max }));
 })();
 
-function dailyFeature(day, t, r) {
+function dailyFeature(day, t, r, lv) {
     const u = unlocked(t.minLevel);
     const opts = [{}];                                         // yalnız renk (en zor ayarla)
     if (u.has('wood')) opts.push({ crate: u.has('steel') ? 'mix' : 'wood' });
     if (u.has('ice')) opts.push({ ice: t.minLevel >= 30 ? 2 : 1 });
     if (u.has('wood') && u.has('ice')) opts.push({ crate: u.has('steel') ? pick(r, ['mix', 'steel']) : 'wood', ice: 1 });
-    for (const fl of ['water', 'sand', 'lava', 'snow']) if (u.has(fl)) opts.push({ flow: fl });
-    if (u.has('gravel') && day % 8 === 0) opts.push({ flow: 'gravel' });   // çakıl seyrek
+    if (lv >= WORLD_FLOW_FROM) opts.push({ flow: planetFlow(lv, day) });   // gezegenin malzemesi
+    else {
+        for (const fl of ['water', 'sand', 'lava', 'snow']) if (u.has(fl)) opts.push({ flow: fl });
+        if (u.has('gravel') && day % 8 === 0) opts.push({ flow: 'gravel' });   // çakıl seyrek
+    }
     if (u.has('snake1')) opts.push({ snake: u.has('snake2') ? 2 : 1, shield: u.has('shield') ? 1 : 0 });
     const f = { ...opts[(day * 7 + t.tier * 3) % opts.length] };
     f.hard = true;
@@ -325,14 +366,14 @@ function dailyFeature(day, t, r) {
 
 function writeDaily(outDir) {
     fs.mkdirSync(outDir, { recursive: true });
-    for (const n of fs.readdirSync(outDir)) if (/^daily_dd+_td+.json(.meta)?$/.test(n) && !n.endsWith('.meta')) fs.unlinkSync(path.join(outDir, n));
+    for (const n of fs.readdirSync(outDir)) if (/^daily_d\d+_t\d+\.json$/.test(n) && !n.endsWith('.meta')) fs.unlinkSync(path.join(outDir, n));
     const days = [];
     for (let day = 1; day <= DAILY_DAYS; day++) {
         const levels = {};
         for (const t of DAILY_TIERS) {
             const r = rng(day * 1009 + t.tier * 31);
-            const f = dailyFeature(day, t, r);
             let lv = t.maxLevel - (t.maxLevel % 3); if (lv < 3) lv = 3;   // zor kademe: (lv-1)%3 == 2
+            const f = dailyFeature(day, t, r, lv);
             const id = 'daily_d' + String(day).padStart(3, '0') + '_t' + t.tier;
             const { d } = level(lv, { f, id, seed: day * 7919 + t.tier * 104729, widthLv: t.minLevel });
             fs.writeFileSync(path.join(outDir, id + '.json'), JSON.stringify(d));
@@ -352,7 +393,7 @@ const rowsOut = ['bolum\tgenislik\tyukseklik\takis\tmiktar\tkasa\tbuz\tyilan\tzo
 for (let lv = 1; lv <= COUNT; lv++) {
     const { d, f, info } = level(lv);
     fs.writeFileSync(path.join(OUT, d.id + '.json'), JSON.stringify(d));
-    rowsOut.push([lv, d.width, d.height, f.flow || '', d.dropWater || '', f.crate || '', f.ice || '', f.snake ? f.snake + (f.shield ? '+kalkan' : '') : '',
+    rowsOut.push([lv, cat(f), d.width, d.height, f.flow || '', d.dropWater || '', f.crate || '', f.ice || '', f.snake ? f.snake + (f.shield ? '+kalkan' : '') : '',
         f.hard ? 'zor' : '', info.crateShape || '', info.iceShape || '', f.intro || ''].join('\t'));
 }
 fs.mkdirSync('Logs', { recursive: true });

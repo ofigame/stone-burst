@@ -71,6 +71,23 @@ namespace KatKat.View
         /// </summary>
         public static ThemeDefinition ForLevel(int levelIndex) => All[Mathf.Max(0, levelIndex) / 100 % All.Length];
 
+        /// <summary>
+        /// 2026-12-07 (kullanıcı: arka plan ve taş zemin dünyaya göre): küre haritanın 9 gezegeni, haritadaki sırayla
+        /// (MenuView.Globe GlobeOrder: her gezegen 10 karo x 7 bölüm = 70 bölüm). Blok indirmede stüdyo arka planı
+        /// (DropHud/cave_<id>) ve taş zemin (DropHud/ledge_<id>) bu kimlikle seçilir.
+        /// </summary>
+        public static readonly string[] PlanetIds = { "tepe", "bahce", "ada", "sehir", "col", "bulut", "neon", "kizil", "ay" };
+        public const int PlanetLevels = 70;
+        /// <summary>Gezegenin stüdyo arka planının orta rengi (cave_<id> görselinden ölçüldü); tahta çerçevesi bu renkle gömülü görünür.</summary>
+        public static readonly Color32[] PlanetTints =
+        {
+            new Color32(142, 217, 3, 255), new Color32(166, 186, 5, 255), new Color32(13, 215, 249, 255), new Color32(224, 159, 220, 255),
+            new Color32(255, 181, 74, 255), new Color32(216, 182, 255, 255), new Color32(141, 77, 245, 255), new Color32(227, 50, 33, 255),
+            new Color32(103, 124, 205, 255),
+        };
+        public static Color PlanetTint(int levelIndex) => PlanetTints[Mathf.Max(0, levelIndex) / PlanetLevels % PlanetTints.Length];
+        public static string PlanetId(int levelIndex) => PlanetIds[Mathf.Max(0, levelIndex) / PlanetLevels % PlanetIds.Length];
+
         /// <summary>Bölge numarası (0 tabanlı): her 100 bölüm bir bölge.</summary>
         public const int RegionSize = 100;
         public static int RegionOf(int levelIndex) => Mathf.Max(0, levelIndex) / RegionSize;

@@ -309,7 +309,9 @@ namespace KatKat.Board3D
         private MeshRenderer _wellRim;
         private Texture2D _wellRimTex;
         /// <summary>Kuyu payı (ızgara dışı; çerçeve bu payın içine çizilir).</summary>
-        private const float WellPad = 0.15f;
+        // 2026-12-07 (kullanıcı: "tahta çerçevesinden içe az boşluk verelim taşlar bordera kadar dayanmasın"): pay 0,15 → 0,24;
+        // çerçeve bandı eski kalınlıkta (WellBand), aradaki ince şerit zemin rengi.
+        private const float WellPad = 0.24f, WellBand = 0.15f;
 
         // Alt kenar (kullanıcı: "alttaki borderı kaldır. referanstaki taş zemini koy"): çizilmez; yalnız sığdırmada yer ayrılır, taş
         // zemini HUD kuyunun alt kenarına koyar.
@@ -362,8 +364,47 @@ namespace KatKat.Board3D
             set { if (Mathf.Approximately(_wellNotch, value)) return; _wellNotch = Mathf.Max(0f, value); if (_rows > 0) LayoutWell(); }
         }
 
+        // 2026-12-07 (kullanıcı: "tahtanın çerçevesini arkaplan rengine göre yapalım. Tahta arkaplanın içine gömülü gibi görünsün"):
+        // gezegen rengi verilince bant dış kenarda arka planın rengiyle başlar (kenar arka plana karışır), ince aydınlık bir dudaktan
+        // sonra içe doğru koyulaşan bir duvar gibi zemine iner: tahta arka plana oyulmuş bir çukur gibi görünür.
+        private static Color? _rimTint;
+        private static readonly float[] TintT = { 0f, 0.22f, 0.4f, 0.62f, 0.82f, 1f };
+        private static readonly float[] TintV = { 1f, 1.12f, 0.78f, 0.5f, 0.3f, -1f };
+
+        private Color? _builtTint;
+
+        /// <summary>
+        /// Kuyu çerçevesinin rengi (gezegenin arka plan rengi); null eski turuncu-pembe çerçeve. Tahta henüz kurulmadıysa da saklanır,
+        /// kuyu ilk çizildiğinde bu renkle çizilir.
+        /// </summary>
+        public static Color? WellTint
+        {
+            get => _rimTint;
+            set
+            {
+                _rimTint = value;
+                var r = Board3DBridge.Instance != null ? Board3DBridge.Instance.Renderer : null;
+                if (r != null && r._rows > 0 && r._well != null) r.LayoutWell();
+            }
+        }
+
+        /// <summary>Kuyu duvarının iç gölgesi: duvardan d uzaklıkta (piksel), w genişliğinde, en çok a koyuluğunda yumuşak sönüm.</summary>
+        private static float Wall(float d, float w, float a)
+        {
+            if (d < 0f || d >= w) return d < 0f ? a : 0f;
+            float k = 1f - d / w;
+            return a * k * k;
+        }
+
         private static Color FrameColor(float t)
         {
+            if (_rimTint.HasValue)
+            {
+                Color Tone(int i) => TintV[i] < 0f ? FrameC[FrameC.Length - 1] : new Color(Mathf.Clamp01(_rimTint.Value.r * TintV[i]), Mathf.Clamp01(_rimTint.Value.g * TintV[i]), Mathf.Clamp01(_rimTint.Value.b * TintV[i]), 1f);
+                for (int i = 1; i < TintT.Length; i++)
+                    if (t <= TintT[i]) return Color.Lerp(Tone(i - 1), Tone(i), (t - TintT[i - 1]) / (TintT[i] - TintT[i - 1]));
+                return FrameC[FrameC.Length - 1];
+            }
             for (int i = 1; i < FrameT.Length; i++)
                 if (t <= FrameT[i]) return Color.Lerp(FrameC[i - 1], FrameC[i], (t - FrameT[i - 1]) / (FrameT[i] - FrameT[i - 1]));
             return FrameC[FrameC.Length - 1];
@@ -419,16 +460,17 @@ namespace KatKat.Board3D
             _wellRim.transform.localRotation = Quaternion.identity;
             _wellRim.transform.localScale = new Vector3(w, 1f, d);
             int tw = Mathf.RoundToInt(w / s.CellSizeX * px), th = Mathf.RoundToInt(d / s.CellSizeZ * px);
-            if (_wellTex == null || _wellTex.width != tw || _wellTex.height != th || _wellNotchBuilt != _wellNotch)
+            if (_wellTex == null || _wellTex.width != tw || _wellTex.height != th || _wellNotchBuilt != _wellNotch || _builtTint != _rimTint)
             {
                 if (_wellTex != null) { if (Application.isPlaying) Destroy(_wellTex); else DestroyImmediate(_wellTex); }
                 _wellTex = new Texture2D(tw, th, TextureFormat.RGBA32, false) { name = "Well", hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp };
                 if (_wellRimTex != null) { if (Application.isPlaying) Destroy(_wellRimTex); else DestroyImmediate(_wellRimTex); }
                 _wellRimTex = new Texture2D(tw, th, TextureFormat.RGBA32, false) { name = "WellRim", hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp };
                 _wellNotchBuilt = _wellNotch;
+                _builtTint = _rimTint;
                 var p = new Color32[tw * th];
                 var rp = new Color32[tw * th];
-                float padPx = WellPad / s.CellSizeX * px, band = padPx * 1.15f, radius = px * 0.42f;
+                float padPx = WellPad / s.CellSizeX * px, band = WellBand / s.CellSizeX * px * 1.15f, radius = px * 0.42f;
                 var bg = FrameC[FrameC.Length - 1];
                 var line = new Color32(70, 41, 109, 255);
                 for (int y = 0; y < th; y++)
@@ -459,12 +501,16 @@ namespace KatKat.Board3D
                         }
                     }
                     p[y * tw + x] = new Color32((byte)(c.r * a * 255f), (byte)(c.g * a * 255f), (byte)(c.b * a * 255f), (byte)(a * 255f));
-                    if (inner >= band && inner < band + px * 0.14f)
+                    if (inner >= band)
                     {
-                        // Çerçevenin iç gölgesi: kenar taşları çerçevenin altına gömülü görünür.
-                        float sa = 0.5f * (1f - (inner - band) / (px * 0.14f));
-                        sa *= sa * 2f;
-                        rp[y * tw + x] = new Color32(0, 0, 0, (byte)(Mathf.Clamp01(sa) * 255f));
+                        // 2026-12-07 (kullanıcı: "taşlar kasalar tahtanın içindeymiş gibi yani tahtaya iç derinlik verebilir miyiz"): kuyu
+                        // duvarlarının iç gölgesi; ışık yukarıdan geldiği için üst duvar en geniş ve koyu gölgeyi, yanlar daha incesini,
+                        // alt duvar en azını düşürür. Taşların ve kasaların üstüne çizilir: hepsi kutunun içinde görünür.
+                        float dT = (th - fy) - band, dB = fy - band, dL = fx - band, dR = (tw - fx) - band;
+                        float sa = Mathf.Max(Mathf.Max(Wall(dT, px * 0.55f, 0.62f), Wall(dB, px * 0.12f, 0.3f)),
+                                             Mathf.Max(Wall(dL, px * 0.26f, 0.45f), Wall(dR, px * 0.26f, 0.45f)));
+                        if (_wellNotch > 0f && Mathf.Abs(fx - tw * 0.5f) < _wellNotch * px && fy < th * 0.5f) sa = Mathf.Max(Wall(dL, px * 0.26f, 0.45f), Wall(dR, px * 0.26f, 0.45f));
+                        if (sa > 0.003f) rp[y * tw + x] = new Color32(0, 0, 0, (byte)(Mathf.Clamp01(sa) * 255f));
                     }
                     if (inner < band)
                     {
@@ -576,7 +622,7 @@ namespace KatKat.Board3D
         /// ve taşların dünya sınır köşelerinin kamera uzayındaki kapsamından; tahta ekranın BoardViewport alanının ortasına kaydırılır.
         /// Taş patladıkça yeniden yakınlaşmaz (yalnız kurulumda ve ayar değişince).
         /// </summary>
-        private const float FitPadTopDown = 0.3f;
+        private const float FitPadTopDown = 0.48f; // 2 x WellPad
 
         /// <summary>Dik kamerada kuyunun kenarsız derinliği (ızgara + pay; alt kalın kenar hariç).</summary>
         public float FitDepth { get { var s = S; return _rows * s.CellSizeZ - s.CellGap + FitPadTopDown * s.CellSizeZ; } }
@@ -1149,6 +1195,10 @@ namespace KatKat.Board3D
             // Taş tabanının hemen altında; gölge öne/yana taşabilsin diye taş alanından geniş.
             t.localPosition = new Vector3(0f, GridRoot.localPosition.y - 0.001f, GridRoot.localPosition.z);
             t.localScale = new Vector3(innerW + 3f * s.CellSizeX, 1f, innerD + 3f * s.CellSizeZ);
+            // 2026-12-07 (kullanıcı: "tahta içersindekilerin gölgesi tahta dışına çıkmamalı"): blok indirmede gölge zemini kuyunun
+            // içiyle sınırlı (çerçevenin iç kenarı); dışarıdaki arka plana gölge düşmez.
+            if (TopDown && _cols > 0)
+                t.localScale = new Vector3(_cols * s.CellSizeX - s.CellGap + 2f * (WellPad - WellBand), 1f, _rows * s.CellSizeZ - s.CellGap + 2f * (WellPad - WellBand));
         }
 
         private IEnumerable<Renderer> HiddenInReflection()

@@ -12,6 +12,9 @@ namespace KatKat.View
     {
         public const int SortingOrder = -100;
         /// <summary>Siyah filtrenin opaklığı (0 = filtre yok).</summary>
+        /// <summary>2026-12-07 (kullanıcı: "arkaplana koyu filtre koyalım biraz koyu olsun arkaplanlar. Taş zemin koyu olmasın"):
+        /// blok indirmenin stüdyo arka planı üstündeki siyah örtü (taş zemin arayüzde, örtünün dışında).</summary>
+        public const float CaveDim = 0.35f;
         public const float DimAlpha = 0.48f; // önce 0,35; kullanıcı 2026-11-18 "biraz daha koyu olsun"
         private SpriteRenderer _sr, _dim;
         private static Sprite _white, _plainRoom, _digSand;
@@ -89,13 +92,16 @@ namespace KatKat.View
             _dim.enabled = false;
         }
 
-        /// <summary>2026-12-04 blok indirme yeni tasarımı: mor mağara (ham görselin alt parçası), filtresiz, oran korunarak kaplar.</summary>
-        public void SetCave()
+        /// <summary>2026-12-04 blok indirme yeni tasarımı: mor mağara (ham görselin alt parçası), filtresiz, oran korunarak kaplar.
+        /// 2026-12-07 (kullanıcı: "taş zemin ve arkaplan geçişli renk olan görseli bulunduğu bölümdeki dünyanın konseptinde renklendir"):
+        /// dünyanın rengi (cave_coast mavi, cave_garden yeşil, cave_desert kehribar); yoksa mor.</summary>
+        public void SetCave(string world = null)
         {
-            var cave = Resources.Load<Sprite>("DropHud/cave");
+            var cave = (world != null ? Resources.Load<Sprite>("DropHud/cave_" + world) : null) ?? Resources.Load<Sprite>("DropHud/cave");
             if (cave == null) return;
             SetSprite(cave);
-            _dim.enabled = false;
+            _dim.color = new Color(0f, 0f, 0f, CaveDim);
+            _dim.enabled = true;
         }
 
         public void SetSprite(Sprite sprite)
@@ -104,6 +110,7 @@ namespace KatKat.View
             _sr.enabled = sprite != null;
             if (_dim != null)
             {
+                _dim.color = new Color(0f, 0f, 0f, DimAlpha);
                 _dim.enabled = sprite != null && DimAlpha > 0f;
                 if (sprite != null)
                 {

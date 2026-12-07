@@ -408,7 +408,15 @@ namespace KatKat.Game
             // tema başına bir kez üretilir). Bulanıklaştırma başarısızsa keskin doku kalır.
             if (Vr2.Ready && !Drop3DActive) { var vbg = Vr2.Background(vr2); background = (Vr2.BlurBackground ? BlurredBackdrop.For(vbg) : null) ?? vbg ?? background; }
             if (_session.State.CrystalDig) _backdrop.SetDigSand();
-            else if (Drop3DActive) _backdrop.SetCave(); // blok indirme yeni tasarımı: mor mağara
+            else if (Drop3DActive)
+            {
+                // Arka plan, taş zemin ve tahta çerçevesi bölümün gezegenine göre (günlük bulmacada dropLevel'in gezegeni).
+                int planetLv = _level != null && _level.DropLevel > 0 ? _level.DropLevel - 1 : 0;
+                var world = ThemeDefinition.PlanetId(planetLv);
+                KatKat.Board3D.BoardRenderer3D.WellTint = ThemeDefinition.PlanetTint(planetLv) * (1f - Backdrop.CaveDim); // koyu örtüyle aynı ton
+                _backdrop.SetCave(world);
+                _hud.SetDropWorld(world);
+            }
             else if (Line3DActive) _backdrop.SetPlainRoom(); // blok indirme: bölümlerdeki arka plan (kullanıcı: "arkaplanı bölümlerdekinden yap")
             else _backdrop.SetSprite(background ?? PremiumArt.Background(index));
             _backdrop.Fit(_cam);

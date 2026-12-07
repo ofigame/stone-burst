@@ -25,19 +25,23 @@ namespace KatKat.UI
         /// </summary>
         private const float DropGoalsTop = 104f, DropGoalsH = 150f, DropGoalSize = 128f, DropGoalGap = 30f;
         /// <summary>Üst alanın altı (tahtanın üst kenarı; güvenli üstten tuval birimi) ve üst sıranın merkezi.</summary>
-        private const float DropHeadBottom = 280f * DropK + DropGoalsH, DropRowY = 52f * DropK;
+        /// 2026-12-07 (kullanıcı: "üretim merkezi ve aynı zamanda depo olan şeyi küçültelim tahtayı yukarı doğru büyütüp satır sayısını
+        /// arttıralım"): kapsül CapScale ölçeğinde; kazanılan yükseklik tahtaya gider.
+        private const float CapScale = 0.75f;
+        private const float DropHeadBottom = (280f - 178f * (1f - CapScale)) * DropK + DropGoalsH, DropRowY = 52f * DropK;
         /// <summary>
-        /// Taş zemin görselinin oranı (909 × 109; üstteki çerçeve parçası 2026-12-05'te kırpıldı) ve ekranın altından taşma payı.
+        /// Taş zemin görselinin oranı (gezegen zeminleri 1600 × 320). 2026-12-07 (kullanıcı: "taş zemin ince uzun duruyor. kalınlaştıralım
+        /// ve sağdan soldan ekrana ful olsun ... alttada boşluk olmasın"): ekran genişliğinde, alt kenarı ekranın altına oturur.
         /// </summary>
-        private const float LedgeAspect = 109f / 909f, LedgeSink = 10f, LedgeFloorTop = 0.26f;
+        private const float LedgeAspect = 320f / 1600f, LedgeFloorTop = 0.40f;
         /// <summary>Roket/prizma yuva sırasının yüksekliği (kuyu ile taş zemin arası; yuvalar bunun tam ortasında).</summary>
         private const float DropSlotRowH = 140f;
 
         /// <summary>
         /// Kuyunun altında her ekranda aynı pay (tuval birimi): yuva sırası + taş zeminin ekranda görünen boyu (zemin genişliği
-        /// 1080 + 24). 3D köprü kuyuyu bunun üstüne yaslar.
+        /// ekran genişliği 1080, altta boşluk yok). 3D köprü kuyuyu bunun üstüne yaslar.
         /// </summary>
-        public const float DropBottomReserve = DropSlotRowH + (1080f + 24f) * LedgeAspect - LedgeSink;
+        public const float DropBottomReserve = DropSlotRowH + 1080f * LedgeAspect;
 
         private RectTransform _dropGoals;
         private RectTransform _dropHead, _dropFill, _dropStones, _dropChevron, _dropFillTrack, _dropLedge, _dropFeeder;
@@ -60,6 +64,17 @@ namespace KatKat.UI
         private float _dropLeaveT = 1f;
 
         private static Sprite DropArt(string n) => Resources.Load<Sprite>("DropHud/" + n);
+
+        private string _dropWorld;
+        private Image _dropLedgeImg;
+        private Sprite LedgeArt() => (_dropWorld != null ? DropArt("ledge_" + _dropWorld) : null) ?? DropArt("ledge");
+
+        /// <summary>Taş zemin bölümün dünyasının renginde (küre haritanın gezegeni; ThemeDefinition.PlanetId, bkz. Backdrop.SetCave).</summary>
+        public void SetDropWorld(string world)
+        {
+            _dropWorld = world;
+            if (_dropLedgeImg != null) _dropLedgeImg.sprite = LedgeArt();
+        }
 
         /// <summary>Blok indirme ekranı açık mı (eski başlık, geri al, hedef kartı gizlenir).</summary>
         public bool DropHeader
@@ -102,6 +117,7 @@ namespace KatKat.UI
             _dropFeeder = UiFactory.Rect("Feeder", head);
             UiFactory.Stretch(_dropFeeder);
             var cap = Img("Capsule", _dropFeeder, DropArt("capsule"), new Vector2(0f, -104f * DropK + 10f - DropGoalsH), new Vector2(672f, 178f) * DropK);
+            cap.rectTransform.localScale = Vector3.one * CapScale;
             _dropStones = UiFactory.Rect("Next", cap.transform);
             _dropStones.anchorMin = _dropStones.anchorMax = new Vector2(0.5f, 1f);
             _dropStones.pivot = new Vector2(0.5f, 0.5f);
@@ -111,7 +127,7 @@ namespace KatKat.UI
             var chev = UiFactory.Rect("ChevronBase", _dropFeeder);
             chev.anchorMin = chev.anchorMax = new Vector2(0.5f, 1f);
             chev.pivot = new Vector2(0.5f, 1f);
-            chev.anchoredPosition = new Vector2((476f - 476.5f) * DropK, -284f * DropK + 10f - DropGoalsH);
+            chev.anchoredPosition = new Vector2((476f - 476.5f) * DropK, -(104f + 180f * CapScale) * DropK + 10f - DropGoalsH);
             chev.sizeDelta = new Vector2(116f, 54f) * DropK;
             _dropChevron = Img("Chevron", chev, DropArt("chevron2"), Vector2.zero, new Vector2(116f, 54f) * DropK).rectTransform;
 
@@ -196,7 +212,8 @@ namespace KatKat.UI
             if (_moves != null) _dropCounter.text = _moves.text;
 
             // Taş zemin: tuval kökünde en arkada (güvenli alanın altına da uzanır).
-            var ledge = UiFactory.Image("DropLedge", transform, DropArt("ledge"), Color.white);
+            var ledge = UiFactory.Image("DropLedge", transform, LedgeArt(), Color.white);
+            _dropLedgeImg = ledge;
             ledge.raycastTarget = false;
             _dropLedge = ledge.rectTransform;
             _dropLedge.SetAsFirstSibling();
@@ -371,12 +388,13 @@ namespace KatKat.UI
                 return new Vector2(rr.xMin + v.x * rr.width, rr.yMin + v.y * rr.height);
             }
             var bottom = Local(br.WellBottomWorld);
-            float w = rr.width + 24f, h = w * LedgeAspect;
+            float w = rr.width, h = w * LedgeAspect;
             // 2026-12-05 (kullanıcı: "roket ve prizma yuvaları taş zemin ile tahta arasında boşlukta olmalı"): taş zemin ekranın altına
             // oturur; yuvalar kuyunun alt kenarı ile zeminin tam ortasında (kuyu DropBottomReserve payının üstünde).
             // Zemin kuyuya göre: yatay ekranda/geniş tuvalde zemin büyüse de yuva sırası kuyunun altında sabit kalır (telefonda bu
-            // nokta zaten ekranın altından LedgeSink kadar taşan zemin üstüdür; DropBottomReserve).
-            float ledgeTop = bottom.y - DropSlotRowH;
+            // nokta zemin üstüdür; DropBottomReserve).
+            // Zeminin alt kenarı ekranın altında (boşluk yok, kırpılma yok); yuvalar kuyu ile zemin arasında.
+            float ledgeTop = rr.yMin + h;
             _dropLedge.gameObject.SetActive(true);
             _dropLedge.sizeDelta = new Vector2(w, h);
             _dropLedge.anchoredPosition = new Vector2(0f, ledgeTop);
@@ -394,7 +412,7 @@ namespace KatKat.UI
             LayoutSnake(br, Local);
             if (_skillBar != null)
             {
-                // Tam orta: kuyunun alt kenarı ile taş döşemenin üst kenarı (görselin üstünden %26; üstteki kristal uçları sayılmaz).
+                // Tam orta: kuyunun alt kenarı ile taş döşemenin üst kenarı (görselin üstünden ~%40; uçlardaki gezegen süsleri sayılmaz).
                 float c = SafeY(new Vector2(0f, (bottom.y + ledgeTop - h * LedgeFloorTop) * 0.5f));
                 _skillBar.anchoredPosition = new Vector2(0f, -(safeTop - c) + _skillBar.sizeDelta.y * 0.5f);
             }
