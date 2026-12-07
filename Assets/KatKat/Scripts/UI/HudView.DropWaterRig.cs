@@ -26,7 +26,7 @@ namespace KatKat.UI
         /// arasında mesafe olsun musluk ağzı tahtanın biraz içinde olur"): camın altı ile tahta arasında ~24 birim boşluk, vananın ağzı
         /// tahtaya ~25 birim girer.</summary>
         /// 2026-12-07: kapsül kalkınca boru sırası görev şeridinin altına sığsın diye 42 (vananın üstü kuyudan ~105; DropPipeRowH).
-        private const float PipeLift = 42f;
+        private const float PipeLift = 0f; // 2026-12-07 (kullanıcı: "boruyu tam bordera oturtalım"): eksen kuyunun üst kenarında
 
         private RectTransform _rig;
         private RectTransform _bendTopL, _bendTopR, _vertL, _vertR, _bendBotL, _bendBotR, _glassL, _glassR, _valve, _drain;

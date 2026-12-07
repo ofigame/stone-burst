@@ -15,26 +15,10 @@ namespace KatKat.View
 
         public static Sprite Chip(LayerColor color) => Layer(color, true);
 
-        /// <summary>Renk → doğal taş adı (BoardRenderer3D.GemKind ile aynı eşleme).</summary>
-        private static string GemIconName(LayerColor c)
-        {
-            switch (c)
-            {
-                case LayerColor.Coral: return "kirmizi";
-                case LayerColor.Navy: return "mavi";
-                case LayerColor.Purple: return "mor";
-                case LayerColor.Yellow: return "sari";
-                default: return "yesil";
-            }
-        }
-
         public static Sprite Layer(LayerColor color, bool showSymbol)
         {
             int index = (int)color + (showSymbol ? 0 : LayerColors.Count);
             if (Chips[index]) return Chips[index];
-            // 2026-12-07 doğal taşlar: hedef çipi ve uçan simge tahtadaki taşın tepeden görünüşü (NaturalGemBuild üretir).
-            var gem = KatKat.View.Res.Load<Sprite>("Board3D/Gems/icon_" + GemIconName(color));
-            if (gem != null) return Chips[index] = gem;
             var stones = ProceduralArt.StoneAtlas;
             // Atlasta bu rengin hücresi yoksa (eski 2x2 atlas) koddan çizilen yola düşülür.
             if (stones != null && ProceduralArt.StoneAtlasHas(color))

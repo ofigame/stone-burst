@@ -83,6 +83,11 @@ namespace KatKat.Board3D
             cam.backgroundColor = new Color(0f, 0f, 0f, 0f);
             cam.cullingMask = (1 << _renderer.Settings.StoneLayer) | (1 << BoardRenderer3D.FloorLayer);
             cam.allowMSAA = true;
+            // 2026-12-07 (iOS #100 kasma): HDR ara tamponu (RGBA16F, dokunun 2 katı bellek) gereksiz; doku zaten 8 bit.
+            cam.allowHDR = false;
+            if (_mainCam != null) _mainCam.allowHDR = false;
+            // Yumuşak parçacık her kamerada tam ekran derinlik dokusu ister (üst kalite seviyelerinde açık).
+            QualitySettings.softParticles = false;
             cam.enabled = true;
             _renderer.ViewportOverride = new Rect(0f, 0f, 1f, 1f);
             StackView.Thick = false;
@@ -205,7 +210,9 @@ namespace KatKat.Board3D
             if (!force && rect == _rect && px == _px && _rt != null) return;
             _rect = rect;
             _px = px;
-            int supersample = _renderer.OpenFloor && Mathf.Max(w, h) <= SystemInfo.maxTextureSize / 2 ? 2 : 1;
+            // 2026-12-07 (iOS #100 "aşırı kasıyor"): telefonda 2 kat süper örnekleme (1170×2532 ekranda 2340×5064 doku + MSAA) dolum
+            // hızını boğuyordu; blok indirme düz görsellerden oluştuğu için ekran çözünürlüğü + 4x MSAA yeterli.
+            int supersample = _renderer.OpenFloor && !_renderer.TopDown && !Application.isMobilePlatform && Mathf.Max(w, h) <= SystemInfo.maxTextureSize / 2 ? 2 : 1;
             int renderWidth = w * supersample, renderHeight = h * supersample;
             if (_rt == null || _rt.width != renderWidth || _rt.height != renderHeight)
             {

@@ -335,6 +335,26 @@ namespace KatKat.Game
             id == "sand" ? DropFlowKind.Sand : id == "gravel" ? DropFlowKind.Gravel : id == "lava" ? DropFlowKind.Lava : id == "snow" ? DropFlowKind.Snow : DropFlowKind.Water;
 
         /// <summary>Su bölümünde taş renkleri görevden değil "dropColors"tan.</summary>
+        /// <summary>Editör ve testte telefon eğimi yerine kullanılır (Input.acceleration gibi: yerçekimi yönü, x sağ, y yukarı).</summary>
+        public static Vector3? DropTiltOverride;
+        private float _dropTilt;
+
+        /// <summary>
+        /// 2026-12-07 (kullanıcı: "akan şeyler telefona verilen eğime göre konumlansın"): ivmeölçerden yerçekiminin ekrandaki yönü;
+        /// yüzey ona dik (telefon sağa yatınca malzeme sağda toplanır). Yumuşak izler; azaltılmış harekette ve ivmeölçersiz cihazda düz.
+        /// </summary>
+        private float DropTilt(float dt)
+        {
+            Vector3 a = DropTiltOverride ?? (SystemInfo.supportsAccelerometer ? Input.acceleration : Vector3.zero);
+            float want = 0f;
+            if (!KatKat.UI.Motion.Reduced && a.sqrMagnitude > 0.01f)
+                want = Mathf.Clamp(a.x / Mathf.Max(0.35f, -a.y), -0.9f, 0.9f);
+            if (Mathf.Abs(want) < 0.04f) want = 0f; // elde tutarken titreme suyu oynatmasın
+            _dropTilt = Mathf.Lerp(_dropTilt, want, 1f - Mathf.Exp(-4f * dt));
+            if (Mathf.Abs(_dropTilt) < 0.01f) _dropTilt = 0f;
+            return _dropTilt;
+        }
+
         private void DropWaterPalette()
         {
             if (_level == null || _level.DropColors.Count == 0) return;
@@ -429,6 +449,7 @@ namespace KatKat.Game
             DropRefillSplash(b);
             int drainedBefore = DropWaterLeft;
             var cellW = _water.Cell;
+            _water.Tilt = DropTilt(dt);
                         bool flush = _waterFlushT >= 0f; // kazanç sonrası: düşen taş beklenmez, yalnız taş/kasa dolu hücre kapalı
             _water.Step(dt, (x, y) => b[x, y].Active && b[x, y].Layers.Count == 0 && !DropBlocks.Solid(b[x, y])
                 && (flush || !blocked[y * w + x] && (!reserved[y * w + x] || cellW[y * w + x] > 0.02f)));

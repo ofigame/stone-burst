@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using KatKat.Core;
 using UnityEngine;
 
@@ -28,45 +28,31 @@ namespace KatKat.Board3D
         /// sol üstü (8, 6).</summary>
         private const float TileTexW = 164f, TileTexH = 172f, TileBodyW = 148f, TileBodyH = 152f, TileBodyTop = 6f;
 
-        private static Mesh[] _gemMeshes;
-        private static Material[] _gemMats;
         private static Material _tileMat, _tileQMat, _gemBlobMat;
         private static Texture2D _gemBlobTex;
-        private static readonly string[] GemNames = { "kirmizi", "mavi", "mor", "sari", "yesil" };
-        private static readonly int SeedId = Shader.PropertyToID("_Seed");
+        /// <summary>Taş görselinin karo gövdesine oranı: karonun düz üst yüzü gövdenin ~%84'ü; taş onun içinde kenara az pay bırakır.</summary>
+        private const float StoneOnTop = 0.8f;
+        private static readonly string[] StoneNames = { "coral", "blue", "yellow", "purple", "green", "navy" }; // LayerColor sırası
+        private static readonly Material[] _stoneMats = new Material[6];
 
-        /// <summary>Renk → tür: yakut, lapis, ametist, kehribar, malahit (turkuaz ve yeşil).</summary>
-        private static int GemKind(LayerColor c)
+        /// <summary>Renk → saten taş malzemesi (düz alfa, karo ve gölgenin üstünde).</summary>
+        private static Material StoneMat(LayerColor c)
         {
-            switch (c)
-            {
-                case LayerColor.Coral: return 0;
-                case LayerColor.Navy: return 1;
-                case LayerColor.Purple: return 2;
-                case LayerColor.Yellow: return 3;
-                default: return 4;
-            }
-        }
-
-        private static bool LoadGems()
-        {
-            if (_gemMeshes != null) return _gemMeshes[0] != null;
-            _gemMeshes = new Mesh[GemNames.Length];
-            _gemMats = new Material[GemNames.Length];
-            for (int k = 0; k < GemNames.Length; k++)
-            {
-                _gemMeshes[k] = Resources.Load<Mesh>("Board3D/Gems/gem_" + GemNames[k]);
-                _gemMats[k] = Resources.Load<Material>("Board3D/Gems/gem_" + GemNames[k]);
-            }
-            if (_gemMeshes[0] == null) Debug.LogWarning("[Board3D] doğal taş ağları yok (KatKat/Doğal taşları üret)");
-            return _gemMeshes[0] != null;
+            int i = Mathf.Clamp((int)c, 0, StoneNames.Length - 1);
+            if (_stoneMats[i] != null) return _stoneMats[i];
+            var tex = Resources.Load<Texture2D>("DropRef/stones/stone_" + StoneNames[i]);
+            if (tex == null) { Debug.LogWarning("[Board3D] taş görseli yok: " + StoneNames[i]); return null; }
+            var m = new Material(Resources.Load<Shader>("Shaders/KatKatTile")) { name = "Stone_" + StoneNames[i], hideFlags = HideFlags.DontSave, mainTexture = tex };
+            m.SetFloat("_ZTest", (float)UnityEngine.Rendering.CompareFunction.LessEqual);
+            m.renderQueue = 2497; // karo (2490) ve taş gölgesinin (2495) üstünde
+            return _stoneMats[i] = m;
         }
 
         /// <summary>Spawn sonrası: dik kamerada doğal taş parçalarını kurar/gösterir, değilse eski kare taşı gösterir.</summary>
         private void EnsureNatural(StoneView3D st, LayerColor c)
         {
             var vr = st.Visual != null ? st.Visual.GetComponent<MeshRenderer>() : null;
-            if (!NaturalGems || !LoadGems())
+            if (!NaturalGems || StoneMat(c) == null)
             {
                 if (vr != null) vr.enabled = true;
                 if (st.Gem != null) st.Gem.parent.gameObject.SetActive(false);
@@ -104,31 +90,28 @@ namespace KatKat.Board3D
                 blob.transform.localScale = new Vector3(0.8f * s.StoneWidth, 1f, 0.8f * s.StoneDepth);
                 st.Shadow = blob.transform;
                 st.ShadowBase = new Vector2(0.8f * s.StoneWidth, 0.8f * s.StoneDepth);
+                // 2026-12-07 (kullanıcı: "şuan yayında olan versiyondaki taşların png lerini o düzlüğe oturt"): taş, karonun düz üst
+                // yüzüne oturan düz saten taş görseli (Resources/DropRef/stones; docs/varliklar/gorseller/taslar).
                 var gem = new GameObject("Gem");
                 gem.transform.SetParent(nat, false);
-                gem.transform.localPosition = new Vector3(0f, PlatTop, 0f);
-                gem.transform.localScale = Vector3.one * s.StoneWidth * GemOnTile;
-                st.GemScale = Vector3.one * s.StoneWidth * GemOnTile;
+                gem.transform.localPosition = new Vector3(0f, PlatTop + 0.004f, 0f);
+                st.GemScale = new Vector3(StoneOnTop * bw, 1f, StoneOnTop * bh);
+                gem.transform.localScale = st.GemScale;
                 st.ShadowCell = new Vector2(s.CellSizeX, s.CellSizeZ);
-                gem.AddComponent<MeshFilter>();
+                gem.AddComponent<MeshFilter>().sharedMesh = QuadMesh();
                 var gr = gem.AddComponent<MeshRenderer>();
                 gr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 gr.receiveShadows = false;
                 st.Gem = gem.transform;
-                st.GemYaw = Quaternion.Euler(0f, Random.Range(-15f, 15f), 0f);
+                st.GemYaw = Quaternion.identity;
                 st.SwayPhase = new Vector2(Random.Range(0f, 6.28f), Random.Range(0f, 6.28f));
-                var mpb = new MaterialPropertyBlock();
-                mpb.SetFloat(SeedId, Random.Range(0f, 50f));
-                gr.SetPropertyBlock(mpb);
                 SetLayer(nat.gameObject, st.gameObject.layer);
             }
             // Visual ölçeği (taş boyu) geri alınır: Nat içi ızgara biriminde.
             var nt = st.Gem.parent;
             nt.gameObject.SetActive(true);
             nt.localScale = new Vector3(1f / Mathf.Max(1e-4f, s.StoneWidth), 1f / Mathf.Max(1e-4f, s.StoneHeight), 1f / Mathf.Max(1e-4f, s.StoneDepth));
-            int k = GemKind(c);
-            st.Gem.GetComponent<MeshFilter>().sharedMesh = _gemMeshes[k];
-            st.Gem.GetComponent<MeshRenderer>().sharedMaterial = _gemMats[k];
+            st.Gem.GetComponent<MeshRenderer>().sharedMaterial = StoneMat(c);
             st.Platform.gameObject.SetActive(true);
             NaturalMystery(st);
         }
@@ -190,12 +173,13 @@ namespace KatKat.Board3D
             var p = st.SwayPhase;
             // 2026-12-07 (kullanıcı: "taşlar bulundukları zeminde hareketli olacaklar"): taş karosunun üstünde belirgin yalpalar, sağa
             // sola döner ve karo içinde küçük bir daire çizerek kayar (karodan taşmaz); her taşın evresi ayrı.
-            st.Gem.localRotation = Quaternion.Euler(Mathf.Sin(t * 1.7f + p.x) * 7f, Mathf.Sin(t * 0.9f + p.y) * 10f, Mathf.Sin(t * 2.1f + p.y) * 6f) * st.GemYaw;
-            float dx = Mathf.Sin(t * 1.3f + p.y * 1.7f) * 0.035f, dz = Mathf.Cos(t * 1.1f + p.x * 1.4f) * 0.03f;
-            st.Gem.localPosition = new Vector3(dx * st.ShadowCell.x, PlatTop, dz * st.ShadowCell.y);
+            // Düz saten taş (karonun üst yüzünde): yalnız düzlem içinde hafif döner ve kayar, üst yüzden taşmaz.
+            st.Gem.localRotation = Quaternion.Euler(0f, Mathf.Sin(t * 0.9f + p.y) * 4f, 0f) * st.GemYaw;
+            float dx = Mathf.Sin(t * 1.3f + p.y * 1.7f) * 0.018f, dz = Mathf.Cos(t * 1.1f + p.x * 1.4f) * 0.015f;
+            st.Gem.localPosition = new Vector3(dx * st.ShadowCell.x, PlatTop + 0.004f, dz * st.ShadowCell.y);
             // Süzülme (0 alçak, 1 yüksek): yukarıdan bakışta taş büyür, gölge sağ alta uzaklaşır ve küçülür.
             float h = 0.5f + 0.5f * Mathf.Sin(t * 2.2f + p.x * 1.3f);
-            st.Gem.localScale = st.GemScale * (1f + 0.07f * h);
+            st.Gem.localScale = new Vector3(st.GemScale.x * (1f + 0.04f * h), 1f, st.GemScale.z * (1f + 0.04f * h));
             if (st.Shadow != null)
             {
                 float o = ShadowOff * (0.7f + 0.6f * h);
@@ -259,11 +243,12 @@ namespace KatKat.Board3D
             _refFloorKey = key;
             var p = new Color32[tw * th];
             float pad = WellPad / s.CellSizeX * px, gap = RefGap * px;
+            float padX = 0.5f * (w - (_cols * s.CellSizeX - s.CellGap)) / s.CellSizeX * px; // yan payı (yan çerçevesiz zeminde geniş)
             var cell = new Color(146f / 255f, 104f / 255f, 214f / 255f);
             var cellTop = new Color(154f / 255f, 113f / 255f, 222f / 255f);
             var line = new Color(116f / 255f, 72f / 255f, 188f / 255f);
             var hi = new Color(170f / 255f, 132f / 255f, 234f / 255f);
-            float inL = pad - gap, inR = tw - pad + gap, inB = pad - gap, inT = th - pad + gap;
+            float inL = NoSideFrame ? -1f : padX - gap, inR = NoSideFrame ? tw + 1f : tw - padX + gap, inB = pad - gap, inT = th - pad + gap;
             for (int y = 0; y < th; y++)
             for (int x = 0; x < tw; x++)
             {
@@ -272,7 +257,7 @@ namespace KatKat.Board3D
                 bool notchCol = _wellNotch > 0f && Mathf.Abs(fx - tw * 0.5f) < _wellNotch * px;
                 if (fx < inL || fx > inR || (fy < inB && !notchCol) || fy > inT) continue; // çerçeve ve dışı saydam
                 Color c = line;
-                float gx = (fx - pad) / px, gy = (fy - pad) / px;
+                float gx = (fx - padX) / px, gy = (fy - pad) / px;
                 if (gx > 0f && gy > 0f && gx < _cols && gy < _rows)
                 {
                     float ux = gx - Mathf.Floor(gx), uy = gy - Mathf.Floor(gy);
@@ -290,7 +275,7 @@ namespace KatKat.Board3D
                 }
                 // Çerçevenin altından düşen iç gölge: üstte geniş, yanlarda ince.
                 float dT = inT - fy, dL = fx - inL, dR = inR - fx, dB = fy - inB;
-                float sh = Mathf.Max(Mathf.Max(Wall(dT, px * 0.38f, 0.42f), notchCol ? 0f : Wall(dB, px * 0.12f, 0.2f)), Mathf.Max(Wall(dL, px * 0.2f, 0.32f), Wall(dR, px * 0.2f, 0.32f)));
+                float sh = Mathf.Max(Mathf.Max(Wall(dT, px * 0.38f, 0.42f), notchCol ? 0f : Wall(dB, px * 0.12f, 0.2f)), NoSideFrame ? 0f : Mathf.Max(Wall(dL, px * 0.2f, 0.32f), Wall(dR, px * 0.2f, 0.32f)));
                 var dark = new Color(0.20f, 0.04f, 0.36f);
                 c = Color.Lerp(c, dark, sh);
                 p[y * tw + x] = new Color32((byte)(c.r * 255f), (byte)(c.g * 255f), (byte)(c.b * 255f), 255);
@@ -341,9 +326,12 @@ namespace KatKat.Board3D
             }
             // 2026-12-06 yılan bölümü: alt kenarın ortası açık (kafes tahtaya çerçevesiz bağlanır; WellNotchCells).
             float notch = _wellNotch * s.CellSizeX;
+            // Yan çerçeve yok: üst ve alt bant (orta dilim) ekranın iki kenarını aşacak kadar uzar.
+            if (NoSideFrame) { xs[0] = xs[1] = l - 2f * s.CellSizeX; xs[2] = xs[3] = r + 2f * s.CellSizeX; }
             for (int j = 0; j < 3; j++) for (int i = 0; i < 3; i++)
             {
-                if (i == 1 && j == 1) continue; // orta dilim (tahta içi) çizilmez
+                if (i == 1 && j == 1) continue;
+                if (NoSideFrame && i != 1) continue; // orta dilim (tahta içi) çizilmez
                 if (j == 2 && i == 1 && notch > 0f)
                 {
                     float Uat(float x) => Mathf.Lerp(us[1], us[2], (x - xs[1]) / (xs[2] - xs[1]));

@@ -90,6 +90,10 @@ namespace KatKat.Board3D
             EnsureWater();
             if (_waterMr == null) return;
             _waterMr.gameObject.SetActive(true);
+            // 2026-12-07 (kullanıcı: "akan şeyler karonun sınırında durmalı. şuan karo üstündeki taşa kadar geliyor su"): referans
+            // görünümünde akış zeminin (2480) üstünde, karoların (2490) altında; karo ve taş onu örter, akış boş hücrelerde ve karo
+            // aralarında görünür. Eski görünümde tahtanın üstünde (3030).
+            _waterMr.sharedMaterial.renderQueue = NaturalGems ? 2485 : 3030;
             float now = Time.time;
             float dt = _waterLast < 0f ? 0f : Mathf.Clamp(now - _waterLast, 0f, 0.1f);
             _waterLast = now;

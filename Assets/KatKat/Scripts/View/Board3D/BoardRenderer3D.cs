@@ -457,7 +457,8 @@ namespace KatKat.Board3D
             }
             _well.transform.SetParent(GridRoot, false);
             _well.gameObject.SetActive(true);
-            float w = _cols * s.CellSizeX - s.CellGap + 2f * WellPad, d = _rows * s.CellSizeZ - s.CellGap + 2f * WellPad;
+            // Yan çerçeve yoksa zemin ekranın iki kenarını aşar (arka plan şeridi görünmez).
+            float w = _cols * s.CellSizeX - s.CellGap + 2f * WellPad + (NoSideFrame ? 6f * s.CellSizeX : 0f), d = _rows * s.CellSizeZ - s.CellGap + 2f * WellPad;
             _well.transform.localPosition = new Vector3(0f, -0.0015f, 0f);
             _well.transform.localRotation = Quaternion.identity;
             _well.transform.localScale = new Vector3(w, 1f, d);
@@ -649,6 +650,10 @@ namespace KatKat.Board3D
         /// Taş patladıkça yeniden yakınlaşmaz (yalnız kurulumda ve ayar değişince).
         /// </summary>
         private float FitPadTopDown => 2f * WellPad;
+        /// <summary>2026-12-07 (kullanıcı: "yanlarda border olmasın ve full ekran olsun tahta"): referans görünümünde yan çerçeve yok;
+        /// yatay sığdırmada yalnız ızgara ile ekran kenarı arası ince pay.</summary>
+        private bool NoSideFrame => TopDown && NaturalGems;
+        private float FitPadX => NoSideFrame ? 2f * RefGap : FitPadTopDown;
 
         /// <summary>Dik kamerada kuyunun kenarsız derinliği (ızgara + pay; alt kalın kenar hariç).</summary>
         public float FitDepth { get { var s = S; return _rows * s.CellSizeZ - s.CellGap + FitPadTopDown * s.CellSizeZ; } }
@@ -659,8 +664,8 @@ namespace KatKat.Board3D
             get
             {
                 var s = S;
-                float p = TopDown ? FitPadTopDown : 1f;
-                return (_cols * s.CellSizeX - s.CellGap + p * s.CellSizeX) / Mathf.Max(0.01f, _rows * s.CellSizeZ - s.CellGap + p * s.CellSizeZ + (TopDown ? _bottomBorder : 0f));
+                float p = TopDown ? FitPadTopDown : 1f, pxw = TopDown ? FitPadX : 1f;
+                return (_cols * s.CellSizeX - s.CellGap + pxw * s.CellSizeX) / Mathf.Max(0.01f, _rows * s.CellSizeZ - s.CellGap + p * s.CellSizeZ + (TopDown ? _bottomBorder : 0f));
             }
         }
 
@@ -777,7 +782,7 @@ namespace KatKat.Board3D
             {
                 // Tepsi yok: taş alanı (yarım hücre pay; gölge ve uçan taşlar için).
                 // Blok indirme (dik kamera): yalnız kuyu çerçevesi kadar pay (ekranı kenarlara kadar doldurur).
-                float px = TopDown ? FitPadTopDown * s.CellSizeX : s.CellSizeX, pz = TopDown ? FitPadTopDown * s.CellSizeZ : s.CellSizeZ;
+                float px = TopDown ? FitPadX * s.CellSizeX : s.CellSizeX, pz = TopDown ? FitPadTopDown * s.CellSizeZ : s.CellSizeZ;
                 float bb = TopDown ? _bottomBorder : 0f;
                 float w = _cols * s.CellSizeX - s.CellGap + px, d = _rows * s.CellSizeZ - s.CellGap + pz + bb;
                 var c0 = GridRoot.position;
@@ -1314,6 +1319,9 @@ namespace KatKat.Board3D
             _key.shadowStrength = s.ShadowStrength;
             // 2026-12-04 (kullanıcı: "taşların üstüne gölge atmışsın" + örnek kalp görseli): gerçek zamanlı gölge yok; zeminde yumuşak leke.
             _key.shadows = s.SoftShadows ? LightShadows.None : LightShadows.Soft;
+            // 2026-12-07 (kullanıcı: iOS #100 "aşırı kasıyor"): blok indirmede taş, kasa ve gölgeler düz görsel; gerçek zamanlı gölge
+            // her karede tam ekran derinlik dokusu ve gölge toplayıcı çizdiriyordu (görünür katkısı yok).
+            if (TopDown && NaturalGems) _key.shadows = LightShadows.None;
             _key.shadowBias = s.ShadowBias;
             _key.shadowNormalBias = s.ShadowNormalBias;
             RenderSettings.ambientSkyColor = s.AmbientSky;

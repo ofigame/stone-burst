@@ -132,20 +132,29 @@ namespace KatKat.Board3D
             v.Shadow.sharedMaterial = Mat(9000020, CrateShadowTex(), 3012);
             Fade(v.Shadow, 1f);
             FitCrateShadow(v, i);
-            v.Face = Quad(root, "CrateFace", s.StoneHeight + 0.008f, new Vector3(s.StoneWidth * 1.06f, 1f, face));
-            v.Face.transform.localPosition = new Vector3(0f, s.StoneHeight + 0.008f, -(s.StoneDepth * 0.53f + face * 0.5f) + s.CellSizeZ * CrateLift);
-            v.Face.sharedMaterial = Mat(9000010 + hits, CrateFaceTex(hits), 3016);
-            Fade(v.Face, 1f);
+            // 2026-12-07 (kullanıcı: "kasaların alt kısmında bir parça var"): referans kasa görseli kendi derinliğini taşıdığı için
+            // altındaki koyu ön yüz şeridi artık yalnız NaturalGems dışı (eski) görünümde çizilir.
+            if (!NaturalGems)
+            {
+                v.Face = Quad(root, "CrateFace", s.StoneHeight + 0.008f, new Vector3(s.StoneWidth * 1.06f, 1f, face));
+                v.Face.transform.localPosition = new Vector3(0f, s.StoneHeight + 0.008f, -(s.StoneDepth * 0.53f + face * 0.5f) + s.CellSizeZ * CrateLift);
+                v.Face.sharedMaterial = Mat(9000010 + hits, CrateFaceTex(hits), 3016);
+                Fade(v.Face, 1f);
+            }
             // Alt sıradaki kasa (öndeki) üsttekinin kapağını örtsün: satır arttıkça biraz daha yüksek.
             float ty = s.StoneHeight + 0.012f + (i / _cols) * 0.0008f;
-            v.Top = Quad(root, "Crate", ty, new Vector3(s.StoneWidth * 1.08f, 1f, s.StoneDepth * 1.08f));
-            v.Top.transform.localPosition = new Vector3(0f, ty, s.CellSizeZ * CrateLift);
+            // 2026-12-07 (kullanıcı: "kasalar hücrelerden çok daha büyükler"): referans görünümünde kasa beyaz karo boyunda ve hücresinde
+            // ortalı (yukarı kaydırma yok).
+            var size = NaturalGems ? new Vector3(TileBody * s.CellSizeX, 1f, TileBody * s.CellSizeZ) : new Vector3(s.StoneWidth * 1.08f, 1f, s.StoneDepth * 1.08f);
+            v.Top = Quad(root, "Crate", ty, size);
+            v.Top.transform.localPosition = new Vector3(0f, ty, s.CellSizeZ * Lift);
             v.Top.sharedMaterial = CrateMat(hits);
             Fade(v.Top, 1f);
             return v;
         }
 
         private const float CrateFace = 0.2f, CrateLift = 0.1f;
+        private float Lift => NaturalGems ? 0f : CrateLift;
         private static Texture2D[] _crateFaces = new Texture2D[3];
         private static Texture2D _crateShadow;
 
@@ -235,7 +244,7 @@ namespace KatKat.Board3D
             float cell = s.CellSizeX;
             // Parlama: hücrede büyüyerek söner.
             var fl = Quad(root.parent, "CrateFlash", s.StoneHeight * 2.1f, Vector3.one * cell);
-            fl.transform.localPosition = root.localPosition + new Vector3(0f, s.StoneHeight * 2.1f, s.CellSizeZ * CrateLift);
+            fl.transform.localPosition = root.localPosition + new Vector3(0f, s.StoneHeight * 2.1f, s.CellSizeZ * Lift);
             fl.sharedMaterial = Mat(9000030, CrateFlashTex(), 3190);
             Fade(fl, 1f);
             _shards.Add(new Shard { T = fl.transform, R = fl, V = Vector3.zero, Life = 0.35f, Grow = 1.6f, Size = cell * (to <= 0 ? 1.5f : 1.1f) });
@@ -355,7 +364,7 @@ namespace KatKat.Board3D
                 return;
             }
             v.Top.sharedMaterial = CrateMat(want);
-            v.Face.sharedMaterial = Mat(9000010 + want, CrateFaceTex(want), 3016);
+            if (v.Face != null) v.Face.sharedMaterial = Mat(9000010 + want, CrateFaceTex(want), 3016);
             v.Shake = 0f;
         }
 

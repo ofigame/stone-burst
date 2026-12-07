@@ -3,7 +3,7 @@
 // Takvim (kullanıcı): 5 kasa, 10 buz, 15 buz+kasa, 20 ahşap+çelik kasa, 25 kasasız kum, 28 kasalı kum; devamı önerilen takvim
 // (memory: drop-1000-levels-plan). 25. bölüme dek 3 renk (oyun kodu), kar en son (75). 100 sonrası 10'luk döngü.
 // Kasa ve buz dizilimleri burada tasarlanır ("Kasa buz dizlimini sen belirle buzlarda kasa gibi çeşit çeşit dizilsin").
-// Çok ileri bölümlerde 14 kolona dek çıkar; ortadaki kasaların içinden blok geçer (kullanıcı: "Kasanın içinden geçer").
+// İleri bölümlerde en çok 10 kolon; ortadaki kasaların içinden blok geçer (kullanıcı: "Kasanın içinden geçer").
 const fs = require('fs');
 const path = require('path');
 
@@ -24,11 +24,19 @@ function width(lv) {
     if (lv <= 24) return 7;
     if (lv <= 99) return 8;
     if (lv <= 249) return 9;
-    if (lv <= 449) return 10;
-    return 11; // 2026-12-07 (kullanıcı: "maks 11 kolon olsun zorluğu 5 taşa çıkararak yaparsın"): 650'den sonra 5 renk
+    // 2026-12-07 (kullanıcı: "max 10 kolon olacak"): 250. bölümden sonra hep 10 kolon; zorluk renk sayısıyla (650 sonrası 5 renk).
+    return 10;
 }
-// 2026-12-07 (kullanıcı: "tahtayı yukarı doğru büyütüp satır sayısını arttıralım"): her genişlikte 2 satır fazla (yılan da aynı yükseklikte).
-const HEIGHT = { 7: 12, 8: 14, 9: 15, 10: 17, 11: 18, 12: 19, 13: 20, 14: 22 };
+// 2026-12-07 (kullanıcı: "kolonlar 7 8 9 10 olacak ... Bu kolonları tam ekrana yayacak şekilde ölçeklendir"; "üst kısımda görev alanını
+// daha küçük yapıp tahtayı üste doğru uzatalım"; "satır eksiltmek gerekiyorsa üstten eksilteceğiz alt kısım sabit olacak"): tahta ekran
+// genişliğini doldurur, alttan sabit; 1080×2340 ekranda (19,5:9) o hücre boyuyla sığan satır sayısı. Tahta yüksekliği = 2340 − üst pay
+// (HudView.DropHeadBottom: 132 + 100 + ok 10 / boru 60) − alt pay (HudView.DropBottomReserve ≈ 270). Hücre: 1080 / (kolon + 0,18);
+// dikeyde çerçeve payı 1,24 hücre, 0,05 güvenlik.
+function rowsFor(w, flow) {
+    const avail = 2340 - (132 + 100 + (flow ? 60 : 10)) - 270;
+    return Math.floor(avail * (w + 0.18) / 1080 - 1.24 - 0.05);
+}
+const HEIGHT = { 7: rowsFor(7, true), 8: rowsFor(8, true), 9: rowsFor(9, true), 10: rowsFor(10, true) };
 
 // ---------- Takvim: her bölümün özelliği ----------
 // f: { crate: 0 yok | 'wood' | 'steel' | 'mix', ice: 0|1|2 (1 tek, 2 çift katlı da olur), flow: null|'water'|'sand'|'gravel'|'lava'|'snow',
@@ -227,7 +235,7 @@ function buildMap(lv, f, w, h, r) {
             }
         }
         // Çok ileri bölüm (800+, 11 kolon): tahtanın ortasında da kasa adası; blok içinden geçer, altı doldurulur.
-        if (lv >= 800 && w >= 11) {
+        if (lv >= 800 && w >= 10) {
             // Ada (2026-12-07, kullanıcı: "Ortadaki kasa adası 2 ye 2 olsun daha ileri seviyede ise 3 e 3"): 800+ bölümde 2x2, 900+ 3x3;
             const n = lv >= 900 ? 3 : 2;
             const x0 = Math.floor((w - n) / 2);
@@ -294,11 +302,12 @@ function level(lv, opt) {
     let w = width(opt.widthLv || lv), h = HEIGHT[w];
     // 2026-12-07 (kullanıcı: "yılan bölümleri hangi seviyede ise kolon sayısı ona uygun olsun"): seviyenin genişliği; çift ise bir
     // fazlası (tek genişlik: kafes bir sütunun altında, tahtanın tam ortasında). Yükseklik 12 (kafes altta sığsın).
-    if (f.snake) { if (w % 2 === 0) w += 1; h = HEIGHT[w]; } // 2026-12-07 kullanıcı: "satırda en üst sınıra kadar olsun"
+    if (f.snake) { if (w % 2 === 0) w += w + 1 > 10 ? -1 : 1; }
+    h = rowsFor(w, !!f.flow); // akıtmasız bölümde boru sırası yok, tahta daha uzun // 2026-12-07 kullanıcı: "satırda en üst sınıra kadar olsun"
     const id = opt.id || 'drop_' + String(lv).padStart(4, '0');
     const d = {
         schemaVersion: 2, id, title: 'drop_well', trialType: 'drop3d', capabilities: ['specials'],
-        width: w, height: h, moveLimit: 20 + (w >= 11 ? 2 : 0) + (f.hard ? -2 : 0), rollEnabled: false, startingRoll: false,
+        width: w, height: h, moveLimit: 20 + ((opt.widthLv || lv) >= 450 ? 2 : 0) + (f.hard ? -2 : 0), rollEnabled: false, startingRoll: false,
         dropLevel: lv, goals: goalsFor(lv, f, r),
     };
     let info = { crateShape: null, iceShape: null };

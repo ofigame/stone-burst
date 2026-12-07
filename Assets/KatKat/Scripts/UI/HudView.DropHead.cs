@@ -24,15 +24,19 @@ namespace KatKat.UI
         /// sıranın altından başlayan şeridin yüksekliği, kutu boyu ve aralığı. Kapsül bu kadar aşağıda.
         /// </summary>
         // 2026-12-07 referans görünümü (kullanıcı: "bire bir bunu istiyorum"): görev paneli 178 birim, yuva 138, aralık 40.
-        private const float DropGoalsTop = 158f, DropGoalsH = 186f, DropGoalSize = 138f, DropGoalGap = 40f;
-        private const float GoalPanelPad = 71f, GoalPanelH = 178f;
+        // 2026-12-07 (kullanıcı: "üst kısımda görev alanını daha küçük yapıp tahtayı üste doğru uzatalım"): şerit ~%65 boyda; kazanılan
+        // yükseklik tahtaya (tools/drop-levels.js satır sayısı bu paya göre). Sonra ("boşluklar fazla"): şerit çubuğa ve boruya yakın.
+        private const float DropGoalsTop = 132f, DropGoalsH = 100f, DropGoalSize = 92f, DropGoalGap = 28f;
+        private const float GoalPanelPad = 48f, GoalPanelH = 118f;
         /// <summary>Üst alanın altı (tahtanın üst kenarı; güvenli üstten tuval birimi) ve üst sıranın merkezi.</summary>
         /// 2026-12-07 (kullanıcı: "üretim merkezi ve aynı zamanda depo olan şeyi küçültelim tahtayı yukarı doğru büyütüp satır sayısını
         /// arttıralım"): kapsül CapScale ölçeğinde; kazanılan yükseklik tahtaya gider.
         private const float CapScale = 0.75f;
         /// 2026-12-07 (kullanıcının çizdiği ekran: "üretim merkezini kaldır. tahtaya akıtan vana ve boru kalsın. akıtma olmayan bölümlerde
         /// ise aşağı ok olsun"): kapsül gizli; görev şeridinin altında yalnız boru sırası (vana üstü kuyunun üst kenarından ~105 birim).
-        private const float DropPipeRowH = 105f, DropArrowRowH = 70f;
+        private const float DropPipeRowH = 60f, DropArrowRowH = 10f;
+        // 2026-12-07 (kullanıcı: "boruyu tam bordera oturtalım yukarıdan alan açmaya da gerek kalmaz"; ok tahtanın içinde): boru ekseni
+        // kuyunun üst kenarında, üstte yalnız vananın taşan kısmı kadar pay; ok sırası yok.
         /// <summary>Akıtmalı bölüm mü (boru sırası); değilse yalnız aşağı ok, tahta o kadar yukarı uzar. Tahta kurulmadan önce atanır.</summary>
         public bool DropFlowRow { get; set; }
         private float DropHeadBottom => DropGoalsTop + DropGoalsH + (DropFlowRow ? DropPipeRowH : DropArrowRowH);
@@ -49,9 +53,10 @@ namespace KatKat.UI
         /// arasına az boşluk koyalım"): yuva çapı ~95 (TraySlot × 1,08 × 0,72), üstte ve altta ~15 birim; zeminin döşeme üstü görselin
         /// üstünden %40 aşağıda olduğu için o pay (216 × 0,4) bu sıraya dahildir.
         private const float DropSlotRowTight = 125f - 1080f * LedgeAspect * LedgeFloorTop;
-        /// <summary>Yılan bölümünde kafes tahtanın altına sarktığı için eski geniş sıra (140) korunur.</summary>
+        /// <summary>Yılan bölümü işareti (yuva dizilimi için). 2026-12-07 (kullanıcı: "tahtanın alt kısmı mutlaka bu ölçüde olacak. eğer
+        /// kafes gelirse aşağıya doğru sarksın taş zeminin üstüne taşabilir"): alt pay her bölümde aynı; kafes zeminin üstüne sarkar.</summary>
         public static bool DropSnakeReserve;
-        private static float DropSlotRowH => DropSnakeReserve ? 140f : DropSlotRowTight;
+        private static float DropSlotRowH => DropSlotRowTight;
 
         /// <summary>
         /// Kuyunun altında her ekranda aynı pay (tuval birimi): yuva sırası + taş zeminin ekranda görünen boyu (zemin genişliği
@@ -438,7 +443,12 @@ namespace KatKat.UI
                 if (_dropChevron != null)
                 {
                     _dropChevron.parent.gameObject.SetActive(_rig == null);
-                    ((RectTransform)_dropChevron.parent).anchoredPosition = new Vector2(0f, -(DropHeadBottom - 54f * DropK - 8f));
+                    // 2026-12-07 (kullanıcı: "oklarıda tahtanın içinde yatayda tam ortaya"; "en üst satırda tam ortaya"): ok tahtanın en üst
+                    // satırının merkezinde (ok sırası için üstte pay yok). Ok animasyonu 0…22 aşağı kayar; merkez bu aralığın ortası.
+                    var chev = (RectTransform)_dropChevron.parent;
+                    chev.pivot = new Vector2(0.5f, 0.5f);
+                    var rowC = Local(br.CellWorld(0, 0));
+                    chev.position = root.TransformPoint(new Vector2(Local(br.WellTopWorld).x, rowC.y + 11f));
                 }
                 // Görev şeridi çubuk ile kapsül arasında dikeyde ortalı (kullanıcı: "Görev taşlarıda bulunduğu alanda dikeyde ortalı
                 // olmalı"): kapsül inince yarısı kadar iner. Taban düzende şerit merkezi (179) çubuk altı (~99) ile kapsül üstü (~258) ortası.

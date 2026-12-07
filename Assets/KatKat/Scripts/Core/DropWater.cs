@@ -62,6 +62,13 @@ namespace KatKat.Core
         public bool Granular;
         public int SlideDrop = 1;
         public float SlideRate = 6f;
+        /// <summary>
+        /// 2026-12-07 (kullanıcı: "akan şeyler telefona verilen eğime göre konumlansın"): yerçekiminin ekrandaki yan bileşeni; yüzeyin
+        /// ekrandaki eğimi (ince ağda parça/parça, + sağ taraf aşağıda: malzeme sağda toplanır, yüzey sağda yükselir). 0: düz.
+        /// Sıvı (su, lav) eşitlenirken komşu parçalar arasında bu kadar fark kalana dek yokuş aşağı akar; taneli malzeme yokuş yukarı
+        /// zor, yokuş aşağı kolay kayar.
+        /// </summary>
+        public float Tilt;
         private bool _flip;
         /// <summary>Lav: dolu (≥ yarım) hücre bu kadar saniye kıpırdamazsa soğur (0: soğuma yok).</summary>
         public float CoolTime;
@@ -217,8 +224,26 @@ namespace KatKat.Core
                 // ağzın altı taşla kapalı ya da doluysa su başka yerden girmez, akış durur.
                 float mid = FW * 0.5f;
                 float band = Kind == DropFlowKind.Snow ? R * 1.5f : R * 0.5f;
+                // 2026-12-07 (kullanıcı: "musluktan akanda eğime göre davransın"): ağız açıksa akıntı yerçekimi yönünde çapraz iner
+                // (her ince sırada Tilt kadar yana); taşa, dolu parçaya ya da kenara değdiği yere dökülür.
+                bool mouth = false;
+                for (int x = 0; x < FW && !mouth; x++) mouth = o[x] && f[x] < 1f - Eps && Math.Abs(x + 0.5f - mid) <= band;
+                if (mouth && Tilt != 0f && Kind != DropFlowKind.Snow)
+                {
+                    float px = mid;
+                    for (int y = 0; y + 1 < FH; y++)
+                    {
+                        float nx = mid + Tilt * (y + 1);
+                        int xi = (int)Math.Floor(nx);
+                        if (xi < 0 || xi >= FW) break;
+                        int j = (y + 1) * FW + xi;
+                        if (!o[j] || f[j] >= 1f - Eps) break;
+                        px = nx;
+                    }
+                    mid = Math.Max(band, Math.Min(FW - band, px));
+                }
                 int n = 0, land = -1;
-                for (int x = 0; x < FW; x++)
+                for (int x = 0; x < FW && mouth; x++)
                 {
                     if (!o[x] || f[x] >= 1f - Eps || Math.Abs(x + 0.5f - mid) > band) continue;
                     n++;
@@ -287,13 +312,30 @@ namespace KatKat.Core
                         if (!o[i] || f[i] <= Eps || !Supported(i, o)) continue;
                         for (int sd = 0; sd < 2 && f[i] > Eps; sd++)
                         {
-                            int nx = x + (((sd == 0) ^ _flip) ? -1 : 1);
+                            int dir = ((sd == 0) ^ _flip) ? -1 : 1;
+                            int nx = x + dir;
                             if (nx < 0 || nx >= FW) continue;
                             int side = y * FW + nx;
                             if (!o[side] || f[side] >= 1f - Eps) continue;
+                            // Eğim: yokuş aşağı daha az düşüşle, yokuş yukarı daha çok düşüşle kayar (yığın aşağı yana yaslanır).
+                            int tiltSteps = (int)Math.Round(Math.Abs(Tilt) * 3f);
+                            bool downhill = Tilt * dir > 0f;
+                            int drop = Tilt == 0f ? SlideDrop : downhill ? Math.Max(1, SlideDrop - tiltSteps) : SlideDrop + tiltSteps;
+                            if (y + drop > FH - 1) continue;
+                            // Güçlü eğimde yüzeydeki tane yokuş aşağı yana da yürür (yanı destekliyse; dibe ya da duvara yığılır).
+                            if (downhill && Math.Abs(Tilt) > 0.35f && (y == 0 || f[i - FW] <= Eps) && Supported(side, o))
+                            {
+                                float mh = Math.Min(f[i], 1f - f[side]) * Math.Min(1f, Math.Abs(Tilt));
+                                if (mh > Eps)
+                                {
+                                    f[i] -= mh; f[side] += mh; moved += mh * Unit;
+                                    Slides.Add(new Slide { X = x, Y = y, Nx = nx, Ny = y, M = mh });
+                                    continue;
+                                }
+                            }
                             bool ok = true;
-                            for (int d = 1; d <= SlideDrop && ok; d++) ok = o[(y + d) * FW + nx];
-                            if (!ok || f[(y + SlideDrop) * FW + nx] >= 1f - Eps) continue;
+                            for (int d = 1; d <= drop && ok; d++) ok = o[(y + d) * FW + nx];
+                            if (!ok || f[(y + drop) * FW + nx] >= 1f - Eps) continue;
                             int dst = (y + 1) * FW + nx;
                             float m = Math.Min(f[i], 1f - f[dst]);
                             if (m <= 0f) continue;
@@ -314,20 +356,27 @@ namespace KatKat.Core
                     {
                         int a = y * FW + x, c = a + 1;
                         if (!o[a] || !o[c]) continue;
-                        float d = f[a] - f[c];
+                        // Eğim: sağ aşağıdayken (Tilt > 0) su, sağdaki parça Tilt kadar dolu olana dek sağa akar.
+                        float d = f[a] - f[c] + Tilt;
                         if (Math.Abs(d) < Eps) continue;
-                        int src = d > 0f ? a : c;
-                        if (!Supported(src, o)) continue;
-                        float m = Math.Abs(d) * k;
+                        int src = d > 0f ? a : c, dst = src == a ? c : a;
+                        if (f[src] <= Eps || !Supported(src, o)) continue;
+                        // Olmayan su taşınmaz, dolu parçaya su girmez (iki yana akış toplamı ≤ 0,9: kütle korunur).
+                        float m = Math.Min(Math.Abs(d) * k, Math.Min(f[src], 1f - f[dst]) * 0.45f);
+                        if (m <= 0f) continue;
                         // Lav yığından yana akar: yüzeydeki (üstü boş) parçadan belirgin akış kaydedilir (çizim için).
                         if (pass == 0 && Kind == DropFlowKind.Lava && m > 0.015f && (y == 0 || f[src - FW] <= Eps))
                             Slides.Add(new Slide { X = src == a ? x : x + 1, Y = y, Nx = src == a ? x + 1 : x, Ny = y, M = m * 4f });
                         _delta[src] -= m;
-                        _delta[src == a ? c : a] += m;
+                        _delta[dst] += m;
                         moved += m * Unit;
                     }
                 for (int i = 0; i < f.Length; i++) f[i] = Clamp01(f[i] + _delta[i]);
             }
+
+            // 4c) Eğimde birleşik kaplar (2026-12-07, kullanıcı: "akan şeyler telefona verilen eğime göre konumlansın"): sıvı (su, lav)
+            // aynı havuzdaki komşu sütunlar arasında yüzey eğime dik olana dek üstten üste taşınır (basınç: yokuş aşağı yan yükselir).
+            if (!Granular && Tilt != 0f) moved += TiltLevel(o);
 
             // 5) Tahliye: en alt sıradaki açık parçalar (sütun dibe kadar açık).
             float drain = DrainRate * R * dt; // kar: 0 (gider yok)
@@ -382,6 +431,88 @@ namespace KatKat.Core
                     if (Reached) Goal = Math.Max(Drained, Goal - gone);
                     NewRocks.Add(i);
                 }
+        }
+
+        /// <summary>Sütunun desteklenen su yüzeyi: en üstteki suyun ince sırası (altı kapalı, dolu ya da dip); yoksa -1. Seviye = alttan
+        /// yükseklik + yüzey parçasının doluluğu.</summary>
+        private int SurfaceRow(int x, bool[] o, out float level)
+        {
+            level = 0f;
+            var f = Fine;
+            int y = 0;
+            while (y < FH && f[y * FW + x] <= Eps) y++;
+            if (y >= FH || !o[y * FW + x] || !Supported(y * FW + x, o)) return -1;
+            level = (FH - 1 - y) + f[y * FW + x];
+            return y;
+        }
+
+        /// <summary>Eğimde komşu sütun çiftleri: aynı havuzdaysa (alçak yüzeyin sırasında ikisi de su ve açık) fazlalık yüksek yandan alçak
+        /// yana üstten taşınır; hedef sağ sütunun seviyesi = sol + Tilt. Taşınan miktar (hücre birimi).</summary>
+        private float TiltLevel(bool[] o)
+        {
+            var f = Fine;
+            float moved = 0f;
+            _flip = !_flip;
+            for (int xi = 0; xi + 1 < FW; xi++)
+            {
+                int a = _flip ? xi : FW - 2 - xi, b = a + 1;
+                int ya = SurfaceRow(a, o, out float la), yb = SurfaceRow(b, o, out float lb);
+                if (ya < 0 && yb < 0) continue;
+                // Biri boşsa: dolu yanın yüzey sırasında boş yan açık ve altı destekliyse yine akar (havuzun kenarı).
+                int r = Math.Max(ya, yb);
+                if (ya < 0 || yb < 0)
+                {
+                    int src0 = ya < 0 ? b : a, dst0 = ya < 0 ? a : b, ys = Math.Max(ya, yb);
+                    int jd = ys * FW + dst0;
+                    if (!o[jd] || !Supported(jd, o)) continue;
+                    if (ya < 0) la = (FH - 1 - ys); else lb = (FH - 1 - ys);
+                    r = ys;
+                }
+                else
+                {
+                    int ja = r * FW + a, jb = r * FW + b;
+                    if (!o[ja] || !o[jb] || f[ja] <= Eps || f[jb] <= Eps) continue;
+                }
+                float ex = (la + Tilt - lb) * 0.5f; // > 0: sol fazla
+                if (Math.Abs(ex) < 0.02f) continue;
+                int src = ex > 0f ? a : b, dst = ex > 0f ? b : a;
+                float m = Math.Min(Math.Abs(ex) * 0.35f, 0.5f);
+                m = Take(src, m, o);
+                float left = Put(dst, m, o);
+                if (left > 0f) Tank += Put(src, left, o) * Unit; // sığmayan geri (o da sığmazsa tanka: kayıp yok)
+                moved += (m - left) * Unit;
+            }
+            return moved;
+        }
+
+        /// <summary>Sütunun en üstündeki sudan en çok <paramref name="m"/> alır; alınan miktar.</summary>
+        private float Take(int x, float m, bool[] o)
+        {
+            var f = Fine;
+            float got = 0f;
+            for (int y = 0; y < FH && got < m; y++)
+            {
+                int j = y * FW + x;
+                if (f[j] <= Eps) continue;
+                if (!o[j]) break;
+                float t = Math.Min(f[j], m - got);
+                f[j] -= t; got += t;
+            }
+            return got;
+        }
+
+        /// <summary>Sütunun yüzeyine (en derin desteklenen boş yerden yukarı) <paramref name="m"/> koyar; sığmayan miktar.</summary>
+        private float Put(int x, float m, bool[] o)
+        {
+            var f = Fine;
+            for (int y = Landing(x, o); y >= 0 && m > 0f; y--)
+            {
+                int j = y * FW + x;
+                if (!o[j]) break;
+                float a = Math.Min(m, 1f - f[j]);
+                f[j] += a; m -= a;
+            }
+            return m;
         }
 
         /// <summary>Kar yelpazesi: ince sütunun payı (ortada çok, kenara doğru azalır; zamanla dalgalanır, kar savrulur gibi).</summary>
