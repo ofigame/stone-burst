@@ -99,7 +99,7 @@ namespace KatKat.View
         /// Resources/DropRef/bg, örtüsüz. Yoksa eski mağara.</summary>
         public void SetDropRef()
         {
-            var bg = Resources.Load<Sprite>("DropRef/bg");
+            var bg = DropTheme.Sprite("bg"); // 2026-12-07: 10 bölümde bir tema
             if (bg == null) { SetCave(); return; }
             SetSprite(bg);
             _dim.enabled = false;

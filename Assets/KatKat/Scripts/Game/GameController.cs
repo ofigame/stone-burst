@@ -414,7 +414,9 @@ namespace KatKat.Game
                 int planetLv = _level != null && _level.DropLevel > 0 ? _level.DropLevel - 1 : 0;
                 var world = ThemeDefinition.PlanetId(planetLv);
                 KatKat.Board3D.BoardRenderer3D.WellTint = ThemeDefinition.PlanetTint(planetLv) * (1f - Backdrop.CaveDim); // koyu örtüyle aynı ton
-                _backdrop.SetDropRef(); // 2026-12-07 referans görünümü: her dünyada mor arka plan
+                // 2026-12-07 (kullanıcı: "bu temalar 10 bölümde bir değişecek"): 1–10 mor, 11–20 sonraki tema … (KatKat.View.DropTheme).
+                KatKat.View.DropTheme.SetLevel(planetLv + 1);
+                _backdrop.SetDropRef();
                 _hud.SetDropWorld(world);
             }
             else if (Line3DActive) _backdrop.SetPlainRoom(); // blok indirme: bölümlerdeki arka plan (kullanıcı: "arkaplanı bölümlerdekinden yap")
@@ -457,6 +459,7 @@ namespace KatKat.Game
             _hud.DropFlowRow = Drop3DActive && _level != null && _level.DropWater > 0; // 2026-12-07: boru sırası yalnız akıtmalı bölümde
             KatKat.UI.HudView.DropSnakeReserve = DropSnakeKind > 0; // yılan kafesi için alt pay geniş kalır
             _hud.DropHeader = Drop3DActive; // 2026-12-04 blok indirme üst alanı (tahta alanı buna göre)
+            if (Drop3DActive) _hud.ApplyDropTheme();
             RivalReserve(); // 2026-12-03 rakip yarışı şeridi
             // 2026-12-04 gerçek 3D tahta: yalnız Test listesindeki 3D bölümler (düzen 3D izdüşümünü kullanır; ana bölümler 2B).
             KatKat.Board3D.Board3DBridge.StateSource = () => _session?.State;

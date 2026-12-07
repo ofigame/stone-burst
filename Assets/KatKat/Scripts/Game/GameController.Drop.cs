@@ -819,6 +819,13 @@ namespace KatKat.Game
 
         private void DropWin()
         {
+            // 2026-12-07 (kullanıcı: "yılan kafesi olmasına rağmen yılan çıkmadan bölüm başarılı oldu"): yılan bölümünde kazanç yalnız
+            // yılanın mama görevinden gelir; tahta temizlenince ya da başka bir yoldan gelen kazanç yerine kafes açılır.
+            if (DropSnakeKind > 0 && !_snakeWon)
+            {
+                if (!_snakeOn && !SnakeBurnedOut) DropSnakeBegin();
+                return;
+            }
             var s = _session.State;
             s.Status = GameStatus.Won;
             DropShow();

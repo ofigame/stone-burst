@@ -15,7 +15,8 @@ namespace KatKat.UI
         // 2026-12-07: 26 (30 tahta taşlarının katmanı, BoardVisualSettings.StoneLayer; ışıkları ondan ayırınca taşlar kararıyordu).
         private const int SnakeLayer = 26;
         private static readonly Vector3 SnakeRigOrigin = new Vector3(0f, -800f, 0f);
-        private const float SnakeR = 0.27f;        // gövde yarıçapı (hücre)
+        private const float SnakeR = 0.19f;        // gövde yarıçapı (hücre); 2026-12-07 kullanıcı: "yılan daha ince olsun" (0.27→0.19)
+        private const float SnakeHeadR = 0.25f;    // baş ölçüsü için yarıçap (gövde incelince baş küçülmedi)
         private const float SnakeHeadScale = 3.5f; // baş genişliği / gövde yarıçapı
         private const float SnakeHeadTilt = 28f;   // yüz, gittiği yöne bu kadar eğilir
 
@@ -216,9 +217,11 @@ namespace KatKat.UI
             _s3Head.localRotation = Quaternion.LookRotation(face, -new Vector3(fwd.x, fwd.y, 0f));
             var hp = _s3Pts[0] + fwd * R * 0.35f + headShake / cs;
             _s3Head.localPosition = new Vector3(hp.x, hp.y, -R * 0.4f);
-            _s3Head.localScale = Vector3.one * R * SnakeHeadScale;
+            _s3Head.localScale = Vector3.one * SnakeHeadR * shrink * SnakeHeadScale;
 
             var tint = SnakeTint(Color.white, t, 0);
+            if (_snakeParty01 >= 0f) // kutlamada altın parıltı
+                tint = Color.Lerp(tint, new Color(1f, 0.86f, 0.35f), 0.55f * Mathf.Sin(Mathf.PI * _snakeParty01) * (0.5f + 0.5f * Mathf.Sin(t * 14f)));
             _s3BodyMat.color = tint;
             _s3HeadMat.color = tint;
             return true;
@@ -279,7 +282,7 @@ namespace KatKat.UI
             for (int i = 1; i < n; i++) total += Vector2.Distance(p[i - 1], p[i]);
             float taper = tailTip ? Mathf.Clamp(total * 0.4f, 0.35f, 1.4f) : 0.25f;
             float tipR = tailTip ? 0f : 0.55f;
-            float vScale = 1f / (SnakeR * 5.5f);
+            float vScale = 1f / (0.27f * 5.5f); // pul boyu inceltmeden önceki gibi
             var up = new Vector3(0f, 0f, -1f);
             float s = 0f;
             for (int i = 0; i < n; i++)

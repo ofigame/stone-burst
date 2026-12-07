@@ -1,0 +1,23 @@
+{
+ "name": "turuncu",
+ "hue": 9,
+ "floorCell": "#e36f5b",
+ "floorCellTop": "#eb7864",
+ "floorLine": "#ca4f3a",
+ "floorHi": "#f68a78",
+ "floorShadow": "#660f00",
+ "outline": "#520007",
+ "frame": {
+  "texW": 631,
+  "texH": 831,
+  "inL": 75,
+  "inT": 89,
+  "inR": 90,
+  "inB": 73,
+  "sliceL": 219,
+  "sliceR": 219,
+  "sliceT": 211,
+  "sliceB": 78,
+  "pxPerCell": 125.5
+ }
+}

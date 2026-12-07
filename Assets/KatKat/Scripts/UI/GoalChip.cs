@@ -170,7 +170,7 @@ namespace KatKat.UI
             c.Root.sizeDelta = new Vector2(size, size);
             int h = Mathf.RoundToInt(size);
             // 2026-12-07 referans görünümü: ince altın kenarlı koyu mor yuva (Resources/DropRef/goalslot), panelin içinde.
-            var slot = Resources.Load<Sprite>("DropRef/goalslot");
+            var slot = KatKat.View.DropTheme.Sprite("goalslot");
             var bg = UiFactory.Image("Bg", c.Root, slot != null ? slot : Ui3.Rounded(size * 0.2f, new Color32(0x3A, 0x22, 0x6A, 0xFF), new Color32(0x1C, 0x0F, 0x38, 0xFF),
                 4f, new Color32(0xFF, 0xA8, 0x82, 0xFF), 2f, new Color32(0x6E, 0x42, 0x9E, 0xFF), h), Color.white, true);
             bg.raycastTarget = false;
@@ -195,7 +195,7 @@ namespace KatKat.UI
 
             float bs = size * 0.48f;
             // Sayı rozeti: referanstaki gibi yuvanın sağ alt köşesine binen altın kenarlı mor hap.
-            var pill = Resources.Load<Sprite>("DropRef/goalbadge");
+            var pill = KatKat.View.DropTheme.Sprite("goalbadge");
             var badge = UiFactory.Image("Count", c.Root, pill ?? Resources.Load<Sprite>("DropHud/counter") ?? UiArt.Circle, Color.white);
             badge.raycastTarget = false;
             badge.preserveAspect = true;

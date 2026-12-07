@@ -87,7 +87,7 @@ namespace KatKat.UI
 
         private static Sprite DropArt(string n) => Resources.Load<Sprite>("DropHud/" + n);
         /// <summary>2026-12-07 referans görünümü parçaları (Resources/DropRef; Editor/DropRefImporter).</summary>
-        private static Sprite RefArt(string n) => Resources.Load<Sprite>("DropRef/" + n);
+        private static Sprite RefArt(string n) => KatKat.View.DropTheme.Sprite(n); // 2026-12-07: 10 bölümde bir tema (DropTheme)
 
         private string _dropWorld;
         private Image _dropLedgeImg;
@@ -123,6 +123,24 @@ namespace KatKat.UI
                 LayoutBottom();
                 PlaceSkillBar();
             }
+        }
+
+        private Image _dropBarImg, _dropFillImg, _dropPauseImg, _dropCounterImg;
+
+        /// <summary>2026-12-07 (kullanıcı: "bu temalar 10 bölümde bir değişecek"): bölüm başında temanın görselleri ve yazı kenar rengi
+        /// (KatKat.View.DropTheme). Düzen aynı kalır.</summary>
+        public void ApplyDropTheme()
+        {
+            void Set(Image i, string n) { if (i == null) return; var sp = RefArt(n); if (sp != null) i.sprite = sp; }
+            Set(_dropBarImg, "bar"); Set(_dropFillImg, "fill"); Set(_dropPauseImg, "pause"); Set(_dropCounterImg, "moves");
+            for (int i = 0; i < _dropStars.Length; i++) Set(_dropStars[i], "star" + i);
+            if (_dropChevron != null) Set(_dropChevron.GetComponent<Image>(), "chevron");
+            Set(_dropGoalPanel, "goalpanel");
+            for (int i = 0; i < _dropSockets.Length; i++) Set(_dropSockets[i], "socket");
+            if (_dropLedgeImg != null) _dropLedgeImg.sprite = LedgeArt();
+            var o = KatKat.View.DropTheme.Current.Outline;
+            if (_dropPct != null) UiTypography.StyleTitle(_dropPct, o);
+            if (_dropCounter != null) UiTypography.StyleTitle(_dropCounter, o);
         }
 
         private void BuildDropHead()
@@ -166,6 +184,7 @@ namespace KatKat.UI
             // 2026-12-07 referans görünümü: altın çerçeveli mor çubuk (Resources/DropRef/bar, 638 × 140, görsel pikseli = tuval birimi),
             // oluk x 26–611, y 53–109; üç yıldız çubuğun üst kenarında (referanstaki yerlerinde), yanınca parlar.
             var bar = UiFactory.Image("Bar", head, RefArt("bar"), Color.white);
+            _dropBarImg = bar;
             bar.raycastTarget = false;
             var brt = bar.rectTransform;
             brt.anchorMin = brt.anchorMax = new Vector2(0.5f, 1f);
@@ -178,6 +197,7 @@ namespace KatKat.UI
             _dropFillTrack.anchoredPosition = new Vector2(32f, -58f);
             _dropFillTrack.sizeDelta = new Vector2(573f, 46f);
             var fill = UiFactory.Image("Fill", _dropFillTrack, RefArt("fill"), Color.white, true);
+            _dropFillImg = fill;
             fill.raycastTarget = false;
             fill.pixelsPerUnitMultiplier = 44f / 46f;
             _dropFill = fill.rectTransform;
@@ -207,12 +227,14 @@ namespace KatKat.UI
 
             // Duraklat (x 42–136, y 17–113) ve kalan blok sayacı (geri tuşunun yerinde).
             var pause = Img("Pause", head, RefArt("pause") ?? DropArt("pause"), Vector2.zero, new Vector2(123f, 123f));
+            _dropPauseImg = pause;
             pause.raycastTarget = true; // önceki sürümde kapalıydı: düğme tıklanmıyordu
             pause.rectTransform.anchorMin = pause.rectTransform.anchorMax = new Vector2(0f, 1f);
             pause.rectTransform.pivot = new Vector2(0.5f, 0.5f);
             pause.rectTransform.anchoredPosition = new Vector2(92f, -DropRowY);
             pause.gameObject.AddComponent<Button>().onClick.AddListener(() => PausePressed?.Invoke());
             var counter = Img("Counter", head, RefArt("moves") ?? DropArt("counter"), Vector2.zero, new Vector2(135f, 138f));
+            _dropCounterImg = counter;
             counter.rectTransform.anchorMin = counter.rectTransform.anchorMax = new Vector2(1f, 1f);
             counter.rectTransform.pivot = new Vector2(0.5f, 0.5f);
             counter.rectTransform.anchoredPosition = new Vector2(-92f, -DropRowY);
@@ -254,7 +276,8 @@ namespace KatKat.UI
             }
             if (_dropGoalPanel != null)
             {
-                _dropGoalPanel.gameObject.SetActive(n > 0);
+                // 2026-12-07 (kullanıcı: "görev alanındaki çerçeveyi kaldıralım sadece görev taşı ve dış ince bireysel çerçevesi kalsın").
+                _dropGoalPanel.gameObject.SetActive(false);
                 _dropGoalPanel.rectTransform.sizeDelta = new Vector2(n * DropGoalSize + (n - 1) * DropGoalGap + 2f * GoalPanelPad, GoalPanelH);
                 _dropGoalPanel.rectTransform.anchoredPosition = Vector2.zero;
             }

@@ -11,12 +11,14 @@ namespace KatKat.EditorTools
     public sealed class DropRefImporter : AssetPostprocessor
     {
         private const string Dir = "Assets/KatKat/Resources/DropRef/";
+        /// <summary>2026-12-07: diğer temalar (tools/drop-theme.js) aynı ayarlarla.</summary>
+        private const string ThemesDir = "Assets/KatKat/Resources/DropThemes/";
 
-        public override uint GetVersion() => 1;
+        public override uint GetVersion() => 2;
 
         private void OnPreprocessTexture()
         {
-            if (!assetPath.StartsWith(Dir, StringComparison.Ordinal)) return;
+            if (!assetPath.StartsWith(Dir, StringComparison.Ordinal) && !assetPath.StartsWith(ThemesDir, StringComparison.Ordinal)) return;
             var ti = (TextureImporter)assetImporter;
             ti.textureType = TextureImporterType.Sprite;
             ti.spriteImportMode = SpriteImportMode.Single;

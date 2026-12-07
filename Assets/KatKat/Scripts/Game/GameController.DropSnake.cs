@@ -76,6 +76,23 @@ namespace KatKat.Game
         private Vector2 _snakePress;
         private System.Random _snakeRng;
 
+        /// <summary>
+        /// 2026-12-07 (kullanıcı: "yılan kontrolünde sorunlar var yılan kontrolünü kusursuz yap"): yön kuyruğu. Bir adım içinde art arda
+        /// verilen yönler (ör. yukarı sonra sola) kaybolmaz, sırayla uygulanır; kafesten çıkarken verilen yön de saklanır, baş tahtaya
+        /// girince uygulanır.
+        /// </summary>
+        private readonly List<Vector2Int> _snakeQueue = new List<Vector2Int>();
+        public const int SnakeQueueMax = 2;
+
+        /// <summary>
+        /// 2026-12-07 (kullanıcı: "son kalan yemini aldığında görev bitince yılanın otomatik gezmesinden önce yılan şişsin kutlama yapsın
+        /// sonra otomatik toplasın kalanları"): hedef dolunca yılan durur, şişip söner (kutlama), sonra kalanları kendisi toplar.
+        /// </summary>
+        public const float SnakePartySec = 1.4f;
+        private float _snakeParty = -1f;
+        /// <summary>Kutlama sürüyor mu (testler).</summary>
+        public bool DropSnakeParty => _snakeParty >= 0f;
+
         /// <summary>Bu bölüm yılan bölümü mü (0 değil: 1 engelsiz, 2 engelli).</summary>
         public int DropSnakeKind => Drop3DActive && _level != null ? _level.DropSnake : 0;
         /// <summary>Yılan aşaması sürüyor mu (testler).</summary>
@@ -102,6 +119,8 @@ namespace KatKat.Game
             _snakeAuto = false;
             _snakeCoast = 0;
             _snakeSlow = 1f;
+            _snakeQueue.Clear();
+            _snakeParty = -1f;
             _snakeFood.Clear();
             _snakeShieldFood.Clear();
             _snakeLives = SnakeLives;
@@ -270,6 +289,8 @@ namespace KatKat.Game
         private void SnakeAutoStart()
         {
             _snakeAuto = true;
+            _snakeQueue.Clear();
+            _snakeParty = -1f;
             _snakeHeld = false;
             _snakeGrace = false;
             _snakeBlocked = false;
@@ -368,11 +389,19 @@ namespace KatKat.Game
                 return;
             }
             if (_snakeWake < SnakeWakeSec) { _snakeWake += dt; DropSnakeShowNow(); return; }
+            if (_snakeParty >= 0f)
+            {
+                // Kutlama: yılan yerinde şişip söner; bitince kalan mamaları kendisi toplar.
+                _snakeParty += dt;
+                if (_snakeParty >= SnakePartySec) { SnakeAutoStart(); _snakeT = 0f; }
+                DropSnakeShowNow();
+                return;
+            }
             if (_snakeShield > 0f) _snakeShield = Mathf.Max(0f, _snakeShield - dt);
             // 2026-12-07 (kullanıcı: "16. ve 17. bölümlerdeki yılanın hızı orta seviye yılan bölümünde olsun. Düşük seviye yılan
             // bölümünde daha yavaş olsun"): hız bölüm dosyasından (snakeStepMs).
             _snakeT += dt / SnakeStepNow;
-            while (_snakeT >= 1f && !_snakeWon && _snakeOn && _snakeBurn < 0f)
+            while (_snakeT >= 1f && !_snakeWon && _snakeOn && _snakeBurn < 0f && _snakeParty < 0f)
             {
                 _snakeT -= 1f;
                 DropSnakeStep();
@@ -408,8 +437,9 @@ namespace KatKat.Game
             var b = _session.State.Board;
             _snakeLastPlain = false;
             _snakePrevDir = _snakeDir;
-            if (SnakeLeaving) _snakeWant = new Vector2Int(0, -1);
-            else if (_snakeAuto && !SnakeAutoSteer()) return;
+            if (_snake[0].y >= b.Height || SnakeLeaving) _snakeWant = new Vector2Int(0, -1); // kafesten çıkarken düz yukarı (kuyruk bekler)
+            else if (_snakeAuto) { if (!SnakeAutoSteer()) return; }
+            else if (_snakeQueue.Count > 0) { _snakeWant = _snakeQueue[0]; _snakeQueue.RemoveAt(0); }
             // Geri dönüş yok (gövdeye çarpardı).
             if (_snakeWant + _snakeDir != Vector2Int.zero) _snakeDir = _snakeWant;
             var head = _snake[0];
@@ -470,7 +500,22 @@ namespace KatKat.Game
                 _sound.Play(Sfx.Star);
                 Haptics.Light();
                 _hud.DropSnakeEat(Mathf.Min(_snakeEaten, _snakeTarget), Loc_FoodWorld(next));
-                if (_snakeEaten >= _snakeTarget && !_snakeAuto) SnakeAutoStart();
+                if (_snakeEaten >= _snakeTarget && !_snakeAuto && _snakeParty < 0f)
+                {
+                    // Görev tamam: önce kutlama (şişme), sonra otomatik toplama (DropSnakeTick).
+                    _snakeParty = 0f;
+                    _snakeQueue.Clear();
+                    _snakeGrace = false;
+                    _snakeBlocked = false;
+                    _snakeShield = 0f;
+                    _snakeShieldFood.Clear();
+                    _snakePrev.Clear();
+                    _snakePrev.AddRange(_snake); // yerinde durur (ara konum geri sekmez)
+                    _snakeT = 0f;
+                    _sound.Play(Sfx.ClipOpen);
+                    Haptics.Medium();
+                    return;
+                }
                 if (_snakeAuto) return;
                 // Kalan mama hedefe yetmezse yenisi çıkar.
                 if (_snakeFood.Count < _snakeTarget - _snakeEaten) DropSnakeSpawnFood(_snakeFood);
@@ -507,6 +552,7 @@ namespace KatKat.Game
         /// <summary>Yandı: bir hak gider; yanma efekti biter bitmez yeniden doğar ya da bölüm kaybedilir.</summary>
         private void SnakeCrash()
         {
+            _snakeQueue.Clear();
             _snakeGrace = false;
             _snakeBlocked = false;
             _snakeLives--;
@@ -528,6 +574,7 @@ namespace KatKat.Game
             _snakePrev.Clear();
             _snakePrev.AddRange(_snake);
             _snakeDir = _snakeWant = _snakePrevDir = new Vector2Int(0, -1);
+            _snakeQueue.Clear();
             _snakeTurned = false;
             _snakeWake = 0f;
             _snakeT = 0f;
@@ -567,6 +614,9 @@ namespace KatKat.Game
             float pitch = Mathf.Max(1f, DropColumnPixels());
             var d = (cur - _snakePress) / pitch;
             if (d.magnitude < SnakeSwipeMin) return true;
+            // Çapraz (kararsız) kaydırmada biraz daha yol beklenir: yanlış yöne dönmez.
+            float ax = Mathf.Abs(d.x), ay = Mathf.Abs(d.y);
+            if (Mathf.Min(ax, ay) > 0.7f * Mathf.Max(ax, ay) && d.magnitude < SnakeSwipeMin * 2.5f) return true;
             // Ekranda yukarı = satır dizini azalır.
             var dir = Mathf.Abs(d.x) >= Mathf.Abs(d.y) ? new Vector2Int(d.x > 0f ? 1 : -1, 0) : new Vector2Int(0, d.y > 0f ? -1 : 1);
             DropSnakeTurn(dir);
@@ -581,23 +631,37 @@ namespace KatKat.Game
         /// </summary>
         public void DropSnakeTurn(Vector2Int dir)
         {
-            if (_snakeAuto || !_snakeOn || _snake.Count == 0 || _snakeBurn >= 0f) return;
-            if (dir + _snakeDir == Vector2Int.zero && _snake.Count > 1) return;
-            if (_snake[0].y >= _session.State.Board.Height) return; // baş henüz kafeste
-            if (dir == _snakeWant && dir == _snakeDir) return;
-            _snakeWant = dir;
+            if (_snakeAuto || _snakeParty >= 0f || !_snakeOn || _snake.Count == 0 || _snakeBurn >= 0f) return;
+            var b = _session.State.Board;
+            // Kuyruktaki son yön (yoksa şimdiki yön) ile karşılaştırılır: aynı yön ya da tam geri dönüş yok sayılır.
+            var last = _snakeQueue.Count > 0 ? _snakeQueue[_snakeQueue.Count - 1] : _snakeDir;
+            if (dir == last) return;
+            if (dir + last == Vector2Int.zero && _snake.Count > 1) return;
             _snakeTurned = true;
-            if (_snakeBlocked || _snakeGrace) { _snakeT = Mathf.Max(_snakeT, 0.999f); return; }
-            if (_snakeLastPlain && _snakeT < SnakeTurnWindow && dir != _snakeDir && dir + _snakePrevDir != Vector2Int.zero
+            // Baş henüz kafesteyse ya da çıkış hücresindeyse yön saklanır, tahtaya girince uygulanır.
+            if (_snake[0].y >= b.Height) { if (_snakeQueue.Count < SnakeQueueMax) _snakeQueue.Add(dir); return; }
+            if (_snakeBlocked || _snakeGrace)
+            {
+                _snakeQueue.Clear();
+                _snakeQueue.Add(dir);
+                _snakeT = Mathf.Max(_snakeT, 0.999f);
+                return;
+            }
+            // Adımın başında verilen ilk yön o adımı yeni yönde yeniden yapar (baş hemen döner).
+            if (_snakeQueue.Count == 0 && _snakeLastPlain && _snakeT < SnakeTurnWindow && dir != _snakeDir && dir + _snakePrevDir != Vector2Int.zero
                 && _snakePrev.Count == _snake.Count && _snakeDoor >= 1f && _snakeWake >= SnakeWakeSec)
             {
                 float keep = _snakeT;
                 _snake.Clear();
                 _snake.AddRange(_snakePrev);
                 _snakeDir = _snakePrevDir;
+                _snakeQueue.Add(dir);
                 DropSnakeStep();
                 _snakeT = keep;
+                return;
             }
+            if (_snakeQueue.Count < SnakeQueueMax) _snakeQueue.Add(dir);
+            else _snakeQueue[_snakeQueue.Count - 1] = dir;
         }
 
         /// <summary>Testler: yılan aşamasını hemen başlatır (renk görevi bitmiş sayılır).</summary>
@@ -613,7 +677,11 @@ namespace KatKat.Game
         {
             _snakeDoor = 1f;
             _snakeWake = SnakeWakeSec;
-            for (int i = 0; i < steps && _snakeOn; i++) DropSnakeStep();
+            for (int i = 0; i < steps && _snakeOn; i++)
+            {
+                if (_snakeParty >= 0f) SnakeAutoStart(); // kutlama testte beklenmez
+                DropSnakeStep();
+            }
             DropSnakeShowNow();
         }
 
@@ -625,6 +693,7 @@ namespace KatKat.Game
             if (_snakeWon) u = 0f;
             _hud.DropSnakeSet(_snake, _snakePrev, u, _snakeDir, _snakeFood, _snakeOn || _snakeWon ? _snakeDoor : 0f,
                 _snakeBurn >= 0f ? Mathf.Clamp01(_snakeBurn / SnakeBurnSec) : -1f, _snakeShield, _snakeShieldFood, _snakeGrace, !_snakeOn && !_snakeWon);
+            _hud.DropSnakeParty(_snakeParty >= 0f ? Mathf.Clamp01(_snakeParty / SnakePartySec) : -1f);
         }
     }
 }

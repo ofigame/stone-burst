@@ -133,9 +133,9 @@ namespace KatKat.Board3D
         private static Material TileMaterial(bool mystery)
         {
             var m = mystery ? _tileQMat : _tileMat;
-            if (m != null) return m;
+            var tex = Resources.Load<Texture2D>(mystery ? "DropRef/tile_q" : "DropRef/tile_empty"); // 2026-12-07 kullanıcı: "ilk yaptığımız temadaki karoyu kullan hatta tüm temalarda o karoyu kullan"
+            if (m != null) { if (m.mainTexture != tex) m.mainTexture = tex; return m; }
             var sh = Resources.Load<Shader>("Shaders/KatKatTile");
-            var tex = Resources.Load<Texture2D>(mystery ? "DropRef/tile_q" : "DropRef/tile_empty");
             m = new Material(sh) { name = mystery ? "TileQ" : "Tile", hideFlags = HideFlags.DontSave, mainTexture = tex };
             m.SetFloat("_ZTest", (float)UnityEngine.Rendering.CompareFunction.LessEqual);
             m.renderQueue = 2490; // kuyu zemininden (2480) sonra
@@ -221,8 +221,12 @@ namespace KatKat.Board3D
         private const float RefPad = RefGap + 0.53f;
         /// <summary>Çerçeve görseli (Resources/DropRef/frame, 575 × 787): iç kenara uzaklıklar ve 9 dilim kenarları (piksel); hücre başına
         /// görsel pikseli (referansta çerçeve kalınlığı hücrenin yarısı).</summary>
-        private const float FrameTexW = 575f, FrameTexH = 787f, FrameInL = 56f, FrameInT = 58f, FrameInR = 59f, FrameInB = 59f;
-        private const float FrameSliceL = 200f, FrameSliceR = 200f, FrameSliceT = 200f, FrameSliceB = 64f, FramePxPerCell = 105f;
+        // 2026-12-07: ölçüler temanın çerçeve görselinden (DropTheme; morda 575 × 787, iç kenar 56/58/59/59, dilim 200/200/200/64, 105 px/hücre).
+        private static KatKat.View.DropTheme.FrameInfo Fr => KatKat.View.DropTheme.Current.frame;
+        private static float FrameTexW => Fr.texW; private static float FrameTexH => Fr.texH;
+        private static float FrameInL => Fr.inL; private static float FrameInT => Fr.inT; private static float FrameInR => Fr.inR; private static float FrameInB => Fr.inB;
+        private static float FrameSliceL => Fr.sliceL; private static float FrameSliceR => Fr.sliceR; private static float FrameSliceT => Fr.sliceT; private static float FrameSliceB => Fr.sliceB;
+        private static float FramePxPerCell => Fr.pxPerCell;
 
         private MeshRenderer _refFrame;
         private Mesh _refFrameMesh;
@@ -236,7 +240,7 @@ namespace KatKat.Board3D
             var s = S;
             const int px = 64;
             int tw = Mathf.RoundToInt(w / s.CellSizeX * px), th = Mathf.RoundToInt(d / s.CellSizeZ * px);
-            int key = tw * 7919 + th * 31 + _cols * 3 + _rows + Mathf.RoundToInt(_wellNotch * 100f) * 104729;
+            int key = tw * 7919 + th * 31 + _cols * 3 + _rows + Mathf.RoundToInt(_wellNotch * 100f) * 104729 + KatKat.View.DropTheme.Index * 15485863;
             if (_refFloorTex != null && _refFloorKey == key) { _well.sharedMaterial.mainTexture = _refFloorTex; return; }
             if (_refFloorTex != null) { if (Application.isPlaying) Destroy(_refFloorTex); else DestroyImmediate(_refFloorTex); }
             _refFloorTex = new Texture2D(tw, th, TextureFormat.RGBA32, false) { name = "RefFloor", hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp };
@@ -244,10 +248,11 @@ namespace KatKat.Board3D
             var p = new Color32[tw * th];
             float pad = WellPad / s.CellSizeX * px, gap = RefGap * px;
             float padX = 0.5f * (w - (_cols * s.CellSizeX - s.CellGap)) / s.CellSizeX * px; // yan payı (yan çerçevesiz zeminde geniş)
-            var cell = new Color(146f / 255f, 104f / 255f, 214f / 255f);
-            var cellTop = new Color(154f / 255f, 113f / 255f, 222f / 255f);
-            var line = new Color(116f / 255f, 72f / 255f, 188f / 255f);
-            var hi = new Color(170f / 255f, 132f / 255f, 234f / 255f);
+            var thm = KatKat.View.DropTheme.Current; // 2026-12-07: zemin renkleri temadan (morda 146,104,214 …)
+            var cell = thm.FloorCell;
+            var cellTop = thm.FloorCellTop;
+            var line = thm.FloorLine;
+            var hi = thm.FloorHi;
             float inL = NoSideFrame ? -1f : padX - gap, inR = NoSideFrame ? tw + 1f : tw - padX + gap, inB = pad - gap, inT = th - pad + gap;
             for (int y = 0; y < th; y++)
             for (int x = 0; x < tw; x++)
@@ -276,7 +281,7 @@ namespace KatKat.Board3D
                 // Çerçevenin altından düşen iç gölge: üstte geniş, yanlarda ince.
                 float dT = inT - fy, dL = fx - inL, dR = inR - fx, dB = fy - inB;
                 float sh = Mathf.Max(Mathf.Max(Wall(dT, px * 0.38f, 0.42f), notchCol ? 0f : Wall(dB, px * 0.12f, 0.2f)), NoSideFrame ? 0f : Mathf.Max(Wall(dL, px * 0.2f, 0.32f), Wall(dR, px * 0.2f, 0.32f)));
-                var dark = new Color(0.20f, 0.04f, 0.36f);
+                var dark = thm.FloorShadow;
                 c = Color.Lerp(c, dark, sh);
                 p[y * tw + x] = new Color32((byte)(c.r * 255f), (byte)(c.g * 255f), (byte)(c.b * 255f), 255);
             }
@@ -298,11 +303,12 @@ namespace KatKat.Board3D
                 _refFrame = go.AddComponent<MeshRenderer>();
                 _refFrame.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 _refFrame.receiveShadows = false;
-                var m = new Material(Resources.Load<Shader>("Shaders/KatKatTile")) { name = "RefFrame", hideFlags = HideFlags.DontSave, mainTexture = Resources.Load<Texture2D>("DropRef/frame") };
+                var m = new Material(Resources.Load<Shader>("Shaders/KatKatTile")) { name = "RefFrame", hideFlags = HideFlags.DontSave, mainTexture = KatKat.View.DropTheme.Texture("frame") };
                 m.SetFloat("_ZTest", (float)UnityEngine.Rendering.CompareFunction.Always);
                 m.renderQueue = 3025;
                 _refFrame.sharedMaterial = m;
             }
+            _refFrame.sharedMaterial.mainTexture = KatKat.View.DropTheme.Texture("frame");
             _refFrame.transform.SetParent(GridRoot, false);
             _refFrame.transform.localPosition = new Vector3(0f, 0.002f, 0f);
             _refFrame.transform.localRotation = Quaternion.identity;

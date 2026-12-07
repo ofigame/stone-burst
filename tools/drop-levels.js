@@ -166,8 +166,11 @@ function feature(lv) {
     if (INTRO[lv]) return { ...INTRO[lv] };
     if (lv <= 4) return {};
     // tanıtımdan hemen sonraki bölüm sade: yeni özellik tek başına pekişsin
-    if (INTRO[lv - 1]) { const g = { ...INTRO[lv - 1] }; delete g.intro; delete g.hard; return g; }
+    if (INTRO[lv - 1]) { const g = { ...INTRO[lv - 1] }; delete g.intro; delete g.hard; if (!g.snake && !g.crate) g.crate = "wood"; return g; }
     const f = variant(lv, STYLE[lv], r);
+    // 2026-12-07 (kullanıcı: "oyunda hemen hemen heryere kasa koyalım bol koyalım 7 8 tane değil"): yılan bölümleri dışında her bölümde
+    // kasa (yılan kasaya çarpınca yanar; yeni malzemenin ilk tanıtım bölümleri INTRO'da kasasız kalır).
+    if (!f.snake && !f.crate) { const u = unlocked(lv); f.crate = u.has("steel") ? pick(r, ["wood", "mix", "steel", "wood"]) : "wood"; }
     if (lv % 10 === 0) {
         f.hard = true;
         if (lv > 100 && !f.snake) {
@@ -210,7 +213,9 @@ const ICE_SHAPES = {
 const ICE_LIST = Object.keys(ICE_SHAPES);
 
 function floorRows(w) { return Math.max(1, Math.floor(w / 2) - 2); }
-function crateMaxH(w) { return w >= 10 ? w - 3 : 5; }
+function crateMaxH(w) { return w >= 10 ? w - 3 : w - 2; }
+// Kasa tabanı: akışsız bölümde her sütunda en az bu kadar kasa (bol kasa; profilin tümsekleri bunun üstüne).
+const CRATE_BASE = 2, CRATE_BASE_FLOW = 1;
 
 // Harita: satırlar yukarıdan aşağı (yalnız kullanılan alt bölüm). '.' boş, 'o' taş, 'w' ahşap, 's' çelik, 'i'/'I' buz.
 function buildMap(lv, f, w, h, r) {
@@ -222,11 +227,12 @@ function buildMap(lv, f, w, h, r) {
     if (f.crate) {
         crateShape = pick(r, f.ice ? ["v", "towers", "bowl", "stairsL", "stairsR", "comb"] : CRATE_LIST); // buzlu bölümde ortası açık dizilim
         let H = crateMaxH(w);
-        if (w <= 7) H -= 1;
-        if (f.flow) H = Math.max(2, H - 2);            // akışlı bölümde kasa alçak: malzeme akabilsin
+        if (f.flow) H = Math.max(3, H - 2);            // akışlı bölümde kasa alçak: malzeme akabilsin
         if (f.hard) H = Math.min(crateMaxH(w), H + 1);
         for (let x = 0; x < w; x++) {
-            const ch = clamp(CRATE_SHAPES[crateShape](x, w, H), 0, H);
+            // Akışlı bölümde orta sütun (gider) tabanı açık kalır; buzlu bölümde taban yok (buz dipteki taş satırlarında).
+            const base = f.ice ? 0 : f.flow ? (Math.abs(x - (w - 1) / 2) < 1 ? 0 : CRATE_BASE_FLOW) : CRATE_BASE; // buzlu bölümde taban yok: buz dipteki taşlarda
+            const ch = clamp(Math.max(base, CRATE_SHAPES[crateShape](x, w, H)), 0, H);
             for (let k = 0; k < ch; k++) {
                 let c = 'w';
                 if (f.crate === 'steel') c = 's';
@@ -321,7 +327,8 @@ function level(lv, opt) {
     }
     if (f.snake) {
         d.dropSnake = f.snake;
-        d.snakeFood = clamp(8 + Math.floor(lv / 100), 8, 16) + (f.snake === 2 ? 2 : 0);
+        // 2026-12-07 (kullanıcı: "Seviyesine göre yiyeceği yem sayısı artsın hemen bitmesin"): 40. bölümde 12, her 50 bölümde +1, en çok 30.
+        d.snakeFood = clamp(12 + Math.floor((lv - 40) / 50), 12, 30) + (f.snake === 2 ? 2 : 0);
         if (f.shield) d.snakeShield = 1;
         // Hız (2026-12-07, kullanıcı: "16. ve 17. bölümlerdeki yılanın hızı orta seviye yılan bölümünde olsun. Düşük seviye yılan
         // bölümünde daha yavaş olsun"): 100. bölüme dek yavaş, 500e dek orta (test bölümleri 16-17: 240 ms), sonra biraz hızlı.

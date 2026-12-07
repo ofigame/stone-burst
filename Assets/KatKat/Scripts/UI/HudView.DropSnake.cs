@@ -33,6 +33,10 @@ namespace KatKat.UI
         private readonly List<Vector2Int> _snakeShieldCells = new List<Vector2Int>();
         private float _snakeBurn01 = -1f, _snakeShieldLeft;
         private bool _snakeGrace;
+        private float _snakeParty01 = -1f;
+
+        /// <summary>Görev tamamlanınca kutlama ilerlemesi (0–1; -1 yok): yılan şişip söner, sallanır, altın parlar.</summary>
+        public void DropSnakeParty(float p01) => _snakeParty01 = p01;
         // 2026-12-07 (kullanıcı: "yılan kafeste beklerken kafes içerisinde hareket etsin"): kapı açılana dek kafeste dolaşır.
         private bool _snakeIdle;
         private float _snakeIdleW = 1f;
@@ -437,6 +441,9 @@ namespace KatKat.UI
             // Yanma: kızarır, kömürleşir, büzülüp söner.
             float burn = _snakeBurn01;
             float shrink = burn >= 0f ? 1f - 0.35f * burn : 1f;
+            // Kutlama (2026-12-07): iki kez şişip söner (ikincisi daha büyük), sonra eski boyuna döner.
+            float party = _snakeParty01;
+            if (party >= 0f) shrink *= 1f + 0.55f * Mathf.Sin(Mathf.PI * party) * (0.6f + 0.4f * Mathf.Abs(Mathf.Sin(party * Mathf.PI * 3f)));
             var bodyGroup = _snakeBody.GetComponent<CanvasGroup>(); // Unity nesnesinde ?? sahte null'ı yakalamaz
             if (bodyGroup == null) bodyGroup = _snakeBody.gameObject.AddComponent<CanvasGroup>();
             bodyGroup.alpha = burn >= 0f ? 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 1f, burn)) : 1f;
@@ -448,6 +455,7 @@ namespace KatKat.UI
                 var shake = Vector2.zero;
                 if (_snakeGrace) shake += new Vector2(Mathf.Sin(t * 70f), Mathf.Cos(t * 53f)) * cs * 0.04f;
                 if (burn >= 0f) shake += new Vector2(Mathf.Sin(t * 47f), Mathf.Cos(t * 61f)) * cs * 0.03f * (1f - burn);
+                if (party >= 0f) shake += new Vector2(Mathf.Sin(t * 18f), Mathf.Abs(Mathf.Sin(t * 9f))) * cs * 0.12f * Mathf.Sin(Mathf.PI * party); // başını sallayıp zıplar
                 if (Snake3DLayout(cell, cs, w, h, _s3Rings, hideBelow, shrink, t, shake))
                 {
                     foreach (var sg in _snakeSegs) sg.gameObject.SetActive(false);

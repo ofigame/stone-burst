@@ -1,0 +1,23 @@
+{
+ "name": "turkuaz",
+ "hue": 188,
+ "floorCell": "#59d2e5",
+ "floorCellTop": "#62daed",
+ "floorLine": "#38b8cc",
+ "floorHi": "#76e6f8",
+ "floorShadow": "#005866",
+ "outline": "#00524a",
+ "frame": {
+  "texW": 627,
+  "texH": 829,
+  "inL": 72,
+  "inT": 87,
+  "inR": 89,
+  "inB": 63,
+  "sliceL": 218,
+  "sliceR": 218,
+  "sliceT": 211,
+  "sliceB": 68,
+  "pxPerCell": 111.8
+ }
+}
