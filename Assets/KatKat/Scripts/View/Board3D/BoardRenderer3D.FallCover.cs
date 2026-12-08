@@ -39,7 +39,17 @@ namespace KatKat.Board3D
                 Fade(q, 1f);
                 st.FallIce = q;
             }
+            // 2026-12-08 (kullanıcı: "bloktayken buz belli olmuyor yerine oturduğunda belli oluyor, bloktayken belli olsun"): düşen
+            // buzlu taşa oturmuş buzdaki gibi dört yanı açık kar yatağı da eklenir (yalnız saydam kapak soluk kalıyordu).
+            if (ice && st.FallSnow == null)
+            {
+                var q = Quad(st.transform, "FallSnow", s.StoneHeight * SnowBedHeight + 0.015f, new Vector3(s.CellSizeX * SnowBedSpread, 1f, s.CellSizeZ * SnowBedSpread));
+                q.sharedMaterial = SnowMaterial(15, 0, 63);
+                Fade(q, 1f);
+                st.FallSnow = q;
+            }
             if (st.FallIce != null && st.FallIce.enabled != ice) st.FallIce.enabled = ice;
+            if (st.FallSnow != null && st.FallSnow.enabled != ice) st.FallSnow.enabled = ice;
             if (crate && st.FallCrate == null)
             {
                 LoadCrateArt();

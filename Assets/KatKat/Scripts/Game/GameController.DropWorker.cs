@@ -585,6 +585,83 @@ namespace KatKat.Game
             else anim = 0;
             float bump = _workBump >= 0f ? Mathf.Sin(_workBump / 0.25f * Mathf.PI) * 0.12f : 0f;
             _hud.DropWorkerSet(p + (Vector2)_workDir * bump, _workDir, anim, _workOn || _workWon ? _workDoor : 0f, _workExitT, _workTargets, _workCrates, !_workOn && !_workWon);
+            WorkGuideUpdate();
+        }
+
+        // 2026-12-08 (kullanıcı: "İşçi kasa itme görevi başladığında ilk 2 kasa itme görevinde kasanın yolunu okla göstersin yanıp
+        // sönen okla"): ilk iki işçi bölümünde (35, 36) hedefe konmamış bir kasanın hedefe giden yolu yanıp sönen oklarla gösterilir;
+        // yol her itişten sonra kasanın o anki yerinden yeniden çözülür.
+        private const int WorkGuideUpTo = 36;
+        private readonly List<Vector2Int> _workGuide = new List<Vector2Int>();
+        private string _workGuideKey;
+
+        private void WorkGuideUpdate()
+        {
+            bool on = _workOn && !_workWon && _workParty < 0f && _workDoor >= 1f && _workExitT >= 1f && _workMoveT >= 1f
+                && _dropLv <= WorkGuideUpTo && _sessionKind != KatKat.Meta.SessionKind.Daily;
+            if (!on) { if (_workGuideKey != null) { _workGuideKey = null; _workGuide.Clear(); _hud.DropWorkerGuide(null); } return; }
+            var sb = new System.Text.StringBuilder();
+            sb.Append(_workPos.x).Append(',').Append(_workPos.y);
+            foreach (var c in _workCrates) sb.Append(';').Append(c.x).Append(',').Append(c.y);
+            string key = sb.ToString();
+            if (key == _workGuideKey) return;
+            _workGuideKey = key;
+            WorkGuidePath(_workGuide);
+            _hud.DropWorkerGuide(_workGuide);
+        }
+
+        /// <summary>Hedefe konmamış ilk kasanın boş bir hedefe en az hamleli yolu (kasanın geçtiği hücreler, başı kasanın yeri). Yoksa boş.</summary>
+        private void WorkGuidePath(List<Vector2Int> trail)
+        {
+            trail.Clear();
+            var b = _session.State.Board;
+            int W = b.Width, H = b.Height, N = W * H;
+            for (int ci = 0; ci < _workCrates.Count; ci++)
+            {
+                var crate = _workCrates[ci];
+                if (_workTargets.Contains(crate)) continue;
+                bool Floor(Vector2Int p)
+                {
+                    if (!b.InBounds(p.x, p.y)) return false;
+                    int i = _workCrates.IndexOf(p);
+                    if (i >= 0) return false;
+                    return WorkFloor(b, p) || (b[p.x, p.y].Active && b[p.x, p.y].Crate == 1 && !b[p.x, p.y].CrateFixed && b[p.x, p.y].Layers.Count == 0);
+                }
+                int Key(Vector2Int pl, Vector2Int c) => (pl.y * W + pl.x) * N + c.y * W + c.x;
+                var prev = new int[N * N];
+                for (int i = 0; i < prev.Length; i++) prev[i] = -2;
+                var q = new Queue<(Vector2Int pl, Vector2Int c)>();
+                int k0 = Key(_workPos, crate);
+                prev[k0] = -1; q.Enqueue((_workPos, crate));
+                int goal = -1;
+                while (q.Count > 0)
+                {
+                    var (pl, c) = q.Dequeue();
+                    int k = Key(pl, c);
+                    if (_workTargets.Contains(c) && !_workCrates.Contains(c)) { goal = k; break; }
+                    for (int d = 0; d < 4; d++)
+                    {
+                        var np = pl + WorkDirs[d];
+                        var nc = c;
+                        if (np == c) { nc = c + WorkDirs[d]; if (!Floor(nc) && nc != crate) continue; }
+                        else if (!Floor(np) && np != crate) continue;
+                        int nk = Key(np, nc);
+                        if (prev[nk] != -2) continue;
+                        prev[nk] = k;
+                        q.Enqueue((np, nc));
+                    }
+                }
+                if (goal < 0) continue;
+                for (int k = goal; k >= 0; k = prev[k])
+                {
+                    int cc = k % N;
+                    var c = new Vector2Int(cc % W, cc / W);
+                    if (trail.Count == 0 || trail[trail.Count - 1] != c) trail.Add(c);
+                    if (prev[k] < 0) break;
+                }
+                trail.Reverse();
+                return;
+            }
         }
     }
 }

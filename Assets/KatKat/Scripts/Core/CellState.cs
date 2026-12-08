@@ -69,6 +69,9 @@ namespace KatKat.Core
         /// <summary>2026-12-07 tahtanın ortasındaki sabit kasa (kullanıcı: "Kasanın içinden geçer"): altı boşalınca inmez; inen taşlar
         /// içinden geçip alttaki boş hücreye oturur.</summary>
         public bool CrateFixed;
+        /// <summary>2026-12-08 (kullanıcı: "4. Bölümde görev taşını tamamlamama rağmen bölüm başarısız bitti"): buz inen bloktan geldi;
+        /// bölüm sonunda çözülmüş olması gerekmez (yalnız bölümün kendi buzu zorunlu).</summary>
+        public bool BlockIce;
 
         public static int Bit(LayerColor c) => 1 << (int)c;
 
@@ -89,7 +92,7 @@ namespace KatKat.Core
                 HasEnvelope = HasEnvelope, EnvelopeColor = EnvelopeColor, HasRotor = HasRotor,
                 Special = Special, SpecialColor = SpecialColor,
                 SpongeNeed = SpongeNeed, SpongeHave = SpongeHave, LinkId = LinkId, LinkHits = LinkHits,
-                ButtonGate = ButtonGate, GateId = GateId, Protected = Protected, Area = Area, Moss = Moss, Gravel = Gravel, Quiet = Quiet, Mystery = Mystery, Crate = Crate, CrateFixed = CrateFixed,
+                ButtonGate = ButtonGate, GateId = GateId, Protected = Protected, Area = Area, Moss = Moss, Gravel = Gravel, Quiet = Quiet, Mystery = Mystery, Crate = Crate, CrateFixed = CrateFixed, BlockIce = BlockIce,
             };
             c.Layers.AddRange(Layers);
             c.GateLayers.AddRange(GateLayers);

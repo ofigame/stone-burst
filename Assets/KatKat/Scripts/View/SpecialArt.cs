@@ -10,7 +10,7 @@ namespace KatKat.View
     public static class SpecialArt
     {
         private const int N = 256;
-        private static Sprite _rocket, _rainbow, _disc, _glow;
+        private static Sprite _rocket, _rainbow, _disc, _glow, _bomb;
 
         public static Sprite Rocket => _rocket ? _rocket : (_rocket = TileSkin.Sprite("satin/line-curl") ?? Make("rocket", RocketPixel));
         public static Sprite Rainbow => _rainbow ? _rainbow : (_rainbow = V6("gold-roll") ?? Make("gold_roll", GoldRollPixel));
@@ -57,6 +57,8 @@ namespace KatKat.View
         {
             k = k.Single(); // 2026-11-26 çift roket: tek roket simgesi (tahtada ikiz çizilir)
             if (k == SpecialKind.Shovel) return GravelArt.Shovel; // 2026-11-21 çakıl
+            // 2026-12-08 blok indirme bombası: güçlendirici bombasıyla aynı görsel.
+            if (k == SpecialKind.Bomb) return _bomb ? _bomb : (_bomb = KatKat.View.Res.Load<Sprite>("Shop/bomb"));
             if (HasV11)
                 return k == SpecialKind.Rainbow ? V11Color : k == SpecialKind.RocketRow ? V11Row : k == SpecialKind.RocketColumn ? V11Col : null;
             return k == SpecialKind.Rainbow ? Rainbow : k.IsRocket() ? Rocket : null;

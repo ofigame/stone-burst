@@ -60,6 +60,9 @@ namespace KatKat.Game
             public bool Mystery;
             /// <summary>2026-12-08: blokta buzlu / kasalı taş (oturduğu hücre buzlanır / kasalanır).</summary>
             public bool Ice, Crate;
+            /// <summary>2026-12-08: düşen buzlu tahta taşının buz kat sayısı (0 = 1) ve buzun bölümün kendi buzu olması.</summary>
+            public int IceHits;
+            public bool LevelIce;
             /// <summary>Kaydırma aşamasında kapsülden inen yeni bloğun taşı (GameController.DropRefill).</summary>
             public bool Refill;
             public float RowF => Y + P;
@@ -240,7 +243,7 @@ namespace KatKat.Game
             if (p >= 0.999f) { DropWin(); return false; }
             // 2026-12-06 (kullanıcı: "görev yerine geldiğinde bölüm bitsin otomatik patlamalara geçsin ardından sonraki bölüm"): görevler
             // (ve buz) bitince tahta tıkanmayı beklemeden bölüm kazanılır; kutlama kalan hamleleri otomatik patlatır, sonra zafer kartı.
-            if (s.Goals.Count > 0 && DropGoalsDone && DropIceLeft == 0)
+            if (s.Goals.Count > 0 && DropGoalsDone && DropClearDone)
             {
                 // Yılan bölümü: renk görevi bitince kazanç yerine kafes açılır, mama görevi başlar (GameController.DropSnake).
                 if (DropSnakeKind > 0) { DropSnakeBegin(); return false; }
@@ -250,7 +253,7 @@ namespace KatKat.Game
             }
             if (!over) return true;
             // 2026-12-05 (kullanıcı: "tüm buzu çözmek zorunlu olacak").
-            bool ok = (s.Goals.Count > 0 ? DropGoalsDone : DropBlocks.StarsFor(p) >= 1) && DropIceLeft == 0;
+            bool ok = (s.Goals.Count > 0 ? DropGoalsDone : DropBlocks.StarsFor(p) >= 1) && DropClearDone;
             if (ok) DropWin(); else DropLose();
             return false;
         }
@@ -289,6 +292,7 @@ namespace KatKat.Game
             if (_hud.PanelOpen || _menu.IsOpen || _hud.RuleCardOpen || _celebrating) return;
             DropHelpTick(dt);
             DropScrollTick(dt);
+            DropClearHud(); // 2026-12-08 görev şeridinde buz ve kasa sayısı
             // Yılan aşaması: taşlar donuk; yalnız yılan ilerler.
             if (_snakeOn || _snakeWon) { if (CurrentPhase == Phase.Idle) DropSnakeTick(dt); return; }
             if (_workOn || _workWon) { if (CurrentPhase == Phase.Idle) DropWorkerTick(dt); return; }
@@ -464,7 +468,7 @@ namespace KatKat.Game
             {
                 ls.Add(o.C); s.Board[o.X, o.Y].Mystery = o.Mystery;
                 // 2026-12-08: buzlu/kasalı taş oturduğu yerde donar (düşmez, kendiliğinden gruba girmez).
-                if (o.Ice) { s.Board[o.X, o.Y].IceHitsRemaining = 1; DropIceShow(); }
+                if (o.Ice) { var ic = s.Board[o.X, o.Y]; ic.IceHitsRemaining = Mathf.Max(1, o.IceHits); ic.BlockIce = !o.LevelIce; DropIceShow(); }
                 if (o.Crate) { s.Board[o.X, o.Y].Crate = 1; _board.Sync(s); }
             }
             _loose.Remove(o);
@@ -497,11 +501,17 @@ namespace KatKat.Game
                     if (DropCrateFall(b, br, x, y)) { any = true; continue; }
                     if (ls.Count == 0 && DropSpecialFall(b, br, x, y)) { any = true; continue; }
                     if (!b[x, y].Active || ls.Count == 0 || !b.InBounds(x, y + 1) || !b[x, y + 1].Active) continue;
-                    if (b[x, y].IceHitsRemaining > 0 || b[x, y].Crate > 0) continue; // donmuş taş ve kasa yerinde kalır
+                    if (b[x, y].Crate > 0) continue; // kasa yerinde kalır
                     int from = DropBlocks.Occupied(b, x, y + 1, 0) ? (DropBlocks.Occupied(b, x, y + 1, 1) ? ls.Count : 1) : 0;
                     if (from >= ls.Count) continue;
+                    // 2026-12-08 (kullanıcı: "Buzlu taşların altı boşalırsa aşağıya doğru konumlansınlar"): buzlu taş buzuyla birlikte
+                    // iner (yığın bölünmez); oturduğu hücre yeniden buzlanır.
+                    int iceN = b[x, y].IceHitsRemaining;
+                    if (iceN > 0 && from > 0) continue;
+                    bool lvIce = iceN > 0 && !b[x, y].BlockIce;
                     for (int k = from; k < ls.Count; k++)
-                        _loose.Add(new Loose { X = x, Y = y, K = k, L = k, V = 0f, C = ls[k], Mystery = b[x, y].Mystery });
+                        _loose.Add(new Loose { X = x, Y = y, K = k, L = k, V = 0f, C = ls[k], Mystery = b[x, y].Mystery, Ice = iceN > 0, IceHits = iceN, LevelIce = lvIce });
+                    if (iceN > 0) { b[x, y].IceHitsRemaining = 0; b[x, y].BlockIce = false; DropIceShow(); }
                     b[x, y].Mystery = false;
                     ls.RemoveRange(from, ls.Count - from);
                     br?.QuietCell(x, y);
@@ -760,6 +770,21 @@ namespace KatKat.Game
         private static readonly LayerColor[] DropColorCycle = { LayerColor.Purple, LayerColor.Blue, LayerColor.Coral, LayerColor.Navy, LayerColor.Yellow };
         public static int DropColorDecade(int lv) => (Mathf.Max(1, lv) - 1) / 10;
 
+        // 2026-12-08 (kullanıcı: "Kırmızı taş ile beyaz taş aynı anda olsunlar. Taş kombinasyonları 10 bölümde bir değişsin ama kırmızı ve
+        // beyaz hep beraber olsunlar"): kırmızı (Coral) ve beyaz inci (Yellow) ya ikisi birden ya hiç; 10 bölümde bir sıradaki kombinasyon.
+        // tools/drop-levels.js COMBOS ile aynı.
+        private static readonly LayerColor C_ = LayerColor.Coral, Y_ = LayerColor.Yellow, P_ = LayerColor.Purple, B_ = LayerColor.Blue, N_ = LayerColor.Navy;
+        private static readonly LayerColor[][] DropCombos3 = { new[] { C_, Y_, P_ }, new[] { P_, B_, N_ }, new[] { C_, Y_, B_ }, new[] { C_, Y_, N_ } };
+        private static readonly LayerColor[][] DropCombos4 = { new[] { C_, Y_, P_, B_ }, new[] { C_, Y_, B_, N_ }, new[] { C_, Y_, P_, N_ } };
+        private static readonly LayerColor[][] DropCombos5 = { new[] { C_, Y_, P_, B_, N_ } };
+
+        public static LayerColor[] DropDecadePalette(int lv)
+        {
+            int n = DropColorsFor(lv);
+            var list = n <= 3 ? DropCombos3 : n == 4 ? DropCombos4 : DropCombos5;
+            return list[DropColorDecade(lv) % list.Length];
+        }
+
         /// <summary>
         /// 2026-12-05 (kullanıcı: "5 rengi de kullanalım ama bölüm içerisinde 3 renk olsun max. Böyle deneyelim bakalım"): bölümde en çok
         /// <see cref="DropMaxColors"/> renk; beş renk bölümden bölüme kayan pencereyle sırayla gelir (1: kırmızı-mor-turkuaz, 2: mor-turkuaz-inci,
@@ -799,7 +824,9 @@ namespace KatKat.Game
         /// <summary>2026-12-08: bu bölümden sonra (4. bölümden) inen her blokta bir buzlu taş.</summary>
         public const int DropBlockIceFrom = 3;
         /// <summary>2026-12-08 (kullanıcı: "bloklardaki buz her blokta olmasın bir blok atlayarak olsun"): buzlu/kasalı taş bu kadar blokta bir.</summary>
-        public const int DropBlockIceEvery = 2;
+        public const int DropBlockIceEvery = 2; // 2026-12-08 kullanıcı önce "Buz 3 blokta bir olsun", sonra "Buz 2 blokta bir olsun tekrar"
+        /// <summary>2026-12-08: tahtadaki buz + kasa hedefe ulaşmışken blokta buz/kasa sıklığı (5 blokta bir).</summary>
+        public const int DropBlockIceCrowdedEvery = 5;
         private int _dropMade;
         /// <summary>2026-12-08: dar tahta (bu kadar sütun ve altı) 3 taşlık bloklar (ve kare).</summary>
         public const int DropSmallBoardWidth = 7;
@@ -818,10 +845,13 @@ namespace KatKat.Game
             var seen = new HashSet<string>();
             foreach (var g in _session.State.Goals)
                 if (g.Type == GoalType.CollectColor && keep.Count < DropColorsFor(lv) && seen.Add(BoardRenderer3D.PrefabName(g.Color))) keep.Add(g.Color);
-            for (int k = 0; k < DropColorCycle.Length && keep.Count < DropColorsFor(lv); k++)
+            foreach (var c in DropDecadePalette(lv))
+                if (keep.Count < DropColorsFor(lv) && seen.Add(BoardRenderer3D.PrefabName(c))) keep.Add(c);
+            // Kırmızı ile beyaz birlikte: biri varsa öbürü de (görev rengi paletin dışındaysa bir renk fazla olabilir).
+            if (keep.Contains(C_) != keep.Contains(Y_))
             {
-                var c = DropColorCycle[(DropColorDecade(lv) + k) % DropColorCycle.Length];
-                if (seen.Add(BoardRenderer3D.PrefabName(c))) keep.Add(c);
+                var other = keep.Contains(C_) ? Y_ : C_;
+                if (seen.Add(BoardRenderer3D.PrefabName(other))) keep.Add(other);
             }
             _dropPalette.Clear();
             _dropPalette.AddRange(keep);
@@ -928,7 +958,7 @@ namespace KatKat.Game
 
         /// <summary>Kayıp kartı: yeterince taş temizlenmedi; reklamla iki roket ya da yeniden oyna.</summary>
         private string DropLoseTitle => Loc.T(SnakeBurnedOut ? "lose.drop.snake.title" : WorkerOutOfMoves ? "lose.drop.worker.title" : "lose.drop.title");
-        private string DropLoseBody => Loc.T(SnakeBurnedOut ? "lose.drop.snake" : WorkerOutOfMoves ? "lose.drop.worker" : _water != null ? (_water.Kind == DropFlowKind.Sand ? "lose.drop.sand" : _water.Kind == DropFlowKind.Gravel ? "lose.drop.gravel" : _water.Kind == DropFlowKind.Lava ? "lose.drop.lava" : _water.Kind == DropFlowKind.Snow ? "lose.drop.snow" : "lose.drop.water") : DropIceLeft > 0 && DropGoalsDone ? "lose.drop.ice" : "lose.drop.body");
+        private string DropLoseBody => Loc.T(SnakeBurnedOut ? "lose.drop.snake" : WorkerOutOfMoves ? "lose.drop.worker" : _water != null ? (_water.Kind == DropFlowKind.Sand ? "lose.drop.sand" : _water.Kind == DropFlowKind.Gravel ? "lose.drop.gravel" : _water.Kind == DropFlowKind.Lava ? "lose.drop.lava" : _water.Kind == DropFlowKind.Snow ? "lose.drop.snow" : "lose.drop.water") : !DropClearDone && DropGoalsDone ? (DropCrateNeed > 0 ? "lose.drop.clear" : "lose.drop.ice") : "lose.drop.body");
 
         private void ShowDropLost()
         {

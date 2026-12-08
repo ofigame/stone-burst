@@ -877,7 +877,20 @@ namespace KatKat.Game
                     if (level > 0) _hud.ShowPraise(words[level - 1], level);
                     return;
                 }
-                if (wave.Fired == SpecialKind.Bomb) { }
+                if (wave.Fired == SpecialKind.Bomb)
+                {
+                    // 2026-12-08 blok indirme bombası (kullanıcı: "güçlendiricide yaptığımız ses efekti kullanalım"): tahtadaki bomba
+                    // patlarken güçlendirici bombasının patlama sesi; güçlendiricinin kendisi sesini UseBombAt'te çalar.
+                    if (r.Command.Type != CommandType.Bomb)
+                    {
+                        if (!_sound.PlayV17("bomb-blast", 0f, 0.9f)) _sound.Play(Sfx.Boom);
+                        _sound.PlayV17("bomb-blast", -6f, 0.5f);
+                        Haptics.Strong();
+                        _board.RimSweep(new Color(1f, 0.55f, 0.15f), new Color(1f, 0.9f, 0.45f), 1.1f, fire: true);
+                        if (KatKat.Board3D.Board3DBridge.IsOn && Camera.main != null)
+                            _hud.PlayBombBlastAt(Camera.main.WorldToScreenPoint(KatKat.Board3D.Board3DBridge.Instance.CellWorld(wave.FiredAt.X, wave.FiredAt.Y)));
+                    }
+                }
                 else if (skill == null || !_sound.PlayV17(skill)) _sound.Play(Sfx.RollUse);
                 Haptics.Medium();
                 if (wave.ComboWith != SpecialKind.None) _hud.ShowPraise(Loc.T("praise.combo"), 3);

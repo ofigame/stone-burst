@@ -20,6 +20,7 @@ namespace KatKat.Game
 
         private int _viewT, _viewFull0;
         private float _viewF;
+        private bool _stacksPlaced;
 
         /// <summary>Görünen satır sayısı (0: kayan tahta değil).</summary>
         private int DropViewRows
@@ -48,12 +49,26 @@ namespace KatKat.Game
             var b = _session.State.Board;
             _viewT = vr > 0 ? b.Height - vr : 0;
             _viewF = _viewT;
+            _stacksPlaced = false;
+            _board.VisRowTop = 0; _board.VisRowBottom = -1;
             _viewFull0 = DropFullRows(b);
             var br = Board3DBridge.IsOn ? Board3DBridge.Instance : null;
             if (br == null || br.Renderer == null) return;
             br.Renderer.ViewRows = vr;
             br.Renderer.ViewTop = _viewF;
             br.RefitNow();
+        }
+
+        /// <summary>Oturmuş en yüksek taşın / kasanın satırı (yoksa tahta yüksekliği).</summary>
+        private static int DropStackTop(BoardState b)
+        {
+            for (int y = 0; y < b.Height; y++)
+                for (int x = 0; x < b.Width; x++)
+                {
+                    var c = b[x, y];
+                    if (c.Active && !c.CrateFixed && (c.Layers.Count > 0 || DropBlocks.Solid(c))) return y; // ortadaki sabit kasa adası yığın sayılmaz
+                }
+            return b.Height;
         }
 
         /// <summary>Alttan art arda tamamen dolu satır sayısı (taş ya da kasa; etkin olmayan hücre dolu sayılır).</summary>
@@ -86,12 +101,19 @@ namespace KatKat.Game
             }
             else
             {
-                // Hazır satırların üstüne dolan her satırda bir satır (blok tepeye sığmazsa DropScrollMakeRoom da kaydırır).
-                int want = Mathf.Clamp(bottom - Mathf.Max(0, DropFullRows(b) - _viewFull0), 0, bottom);
+                // 2026-12-08 (kullanıcı: "Bloklar sırasında ekranın aşağı inmesi bir sıranın dolması ile oluyordu onun yerine eğer herhangi
+                // bir yığın ekranın yarısını geçerse o zaman insin satır"): en yüksek yığının tepesi pencerenin orta çizgisini geçtikçe pencere
+                // satır satır kayar (blok tepeye sığmazsa DropScrollMakeRoom da kaydırır).
+                int top = DropStackTop(b);
+                int want = top < b.Height ? Mathf.Clamp(top - vr / 2, 0, bottom) : bottom;
                 if (want < _viewT) _viewT = want;
             }
+            s.DropViewTop = s.DropFilled ? _viewT : 0;
+            _board.VisRowTop = _viewT; _board.VisRowBottom = _viewT + vr - 1;
+            float was = _viewF;
             _viewF = Mathf.MoveTowards(_viewF, _viewT, (s.DropFilled ? DropScrollBackSpeed : DropScrollSpeed) * dt);
             if (Board3DBridge.IsOn && Board3DBridge.Instance.Renderer != null) Board3DBridge.Instance.Renderer.ViewTop = _viewF;
+            if (_viewF != was || !_stacksPlaced) { _stacksPlaced = true; _board.ReplaceStacks(); }
         }
 
         /// <summary>Blok pencerenin tepesine sığmadı: pencere bir satır kayabiliyorsa kayar (true), dolum sürer.</summary>

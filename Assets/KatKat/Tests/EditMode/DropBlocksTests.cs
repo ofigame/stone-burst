@@ -402,7 +402,19 @@ namespace KatKat.Tests
             try
             {
                 Assert.IsTrue(RulesEngine.TryApply(ps, Command.Swap(2, 0, 1)).Accepted);
-                Assert.AreEqual(SpecialKind.Rainbow, p[2, 0].Special, "5'li sıra prizma");
+                // 2026-12-08 (kullanıcı: "4 taşa roket, 5 taşa bomba, 6 taşa prizma").
+                Assert.AreEqual(SpecialKind.Bomb, p[2, 0].Special, "5'li sıra bomba");
+            }
+            finally { DropBlocks.DeferSettle = defer; }
+            var p6 = new BoardState(6, 2);
+            LayerColor[,] h6 = { { A, A, B, A, A, A }, { C, D, A, D, C, D } };
+            for (int y = 0; y < 2; y++) for (int x = 0; x < 6; x++) { p6[x, y].Active = true; p6[x, y].Layers.Add(h6[y, x]); }
+            var ps6 = new LevelState { Board = p6, MovesLeft = 10, DropMode = true, DropFilled = true, DropTotal = 12, DropLineMatch = true, SpecialsEnabled = true, RowRocketsOnly = true, TrayLimit = 0 };
+            DropBlocks.DeferSettle = true;
+            try
+            {
+                Assert.IsTrue(RulesEngine.TryApply(ps6, Command.Swap(2, 0, 1)).Accepted);
+                Assert.AreEqual(SpecialKind.Rainbow, p6[2, 0].Special, "6'lı sıra prizma");
             }
             finally { DropBlocks.DeferSettle = defer; }
             // 2026-12-06 (kullanıcı: "Birde 3 e 3 L şeklinde de prizma vermeli"): yatay 3'lü ile dikey 3'lü köşede birleşince prizma.
@@ -414,7 +426,7 @@ namespace KatKat.Tests
             try
             {
                 Assert.IsTrue(RulesEngine.TryApply(ls, Command.Swap(2, 0, 1)).Accepted);
-                Assert.AreEqual(SpecialKind.Rainbow, lb[2, 0].Special, "3+3 L prizma");
+                Assert.AreEqual(SpecialKind.Bomb, lb[2, 0].Special, "3+3 L (5 taş) bomba");
             }
             finally { DropBlocks.DeferSettle = defer; }
             Assert.AreEqual(5, KatKat.Game.GameController.CrateHeight(1, 0, 9));
@@ -440,11 +452,11 @@ namespace KatKat.Tests
             LayerColor A = LayerColor.Coral, B = LayerColor.Purple;
             System.Func<BoardState> make = () =>
             {
-                var bb = new BoardState(6, 4);
-                for (int y = 0; y < 4; y++) for (int x = 0; x < 6; x++) { bb[x, y].Active = true; bb[x, y].Layers.Add((x + y) % 2 == 0 ? A : B); }
+                var bb = new BoardState(8, 6);
+                for (int y = 0; y < 6; y++) for (int x = 0; x < 8; x++) { bb[x, y].Active = true; bb[x, y].Layers.Add((x + y) % 2 == 0 ? A : B); }
                 return bb;
             };
-            System.Func<BoardState, LevelState> state = bb => new LevelState { Board = bb, MovesLeft = 10, DropMode = true, DropFilled = true, DropTotal = 24, DropLineMatch = true, SpecialsEnabled = true, RowRocketsOnly = true, TrayLimit = 0 };
+            System.Func<BoardState, LevelState> state = bb => new LevelState { Board = bb, MovesLeft = 10, DropMode = true, DropFilled = true, DropTotal = 48, DropLineMatch = true, SpecialsEnabled = true, RowRocketsOnly = true, TrayLimit = 0 };
             System.Func<BoardState, LayerColor, int> count = (bb, c) => { int n = 0; for (int i = 0; i < bb.Count; i++) if (bb[i].Layers.Count > 0 && bb[i].Top == c) n++; return n; };
             bool defer = DropBlocks.DeferSettle;
             DropBlocks.DeferSettle = true;
@@ -452,12 +464,12 @@ namespace KatKat.Tests
             {
                 var b = make();
                 b[0, 0].Layers.Clear(); b[0, 0].Special = SpecialKind.Rainbow;
-                Assert.Greater(count(b, B), 8, "kurulumda 8den çok mor");
+                Assert.Greater(count(b, B), RulesEngine.DropPrismMax, "kurulumda sınırdan çok mor");
                 Assert.IsTrue(RulesEngine.TryApply(state(b), Command.Swap(0, 0, 0)).Accepted, "prizma taşa sürüklenir");
-                int before = 12;
+                int before = 24;
                 // 2026-12-08 (kullanıcı: "Prizma yine eskisi gibi tüm taşları değilde belirli sayıda taşı patlatsın"): en yakın DropPrismMax taş.
-                Assert.AreEqual(before - RulesEngine.DropPrismMax, count(b, B), "prizma yalnız en yakın 8 taşı kırar");
-                Assert.AreEqual(11, count(b, A), "başka renk dokunulmaz");
+                Assert.AreEqual(before - RulesEngine.DropPrismMax, count(b, B), "prizma yalnız en yakın 16 taşı kırar");
+                Assert.AreEqual(23, count(b, A), "başka renk dokunulmaz");
 
                 var d = make();
                 d[0, 0].Layers.Clear(); d[0, 0].Special = SpecialKind.Rainbow;
@@ -467,8 +479,32 @@ namespace KatKat.Tests
                 // 2026-12-06 (kullanıcı: "prizma ile prizma çarpıştığında tahtadaki bir rengin bütün taşlarını patlatsın o renk tahtada
                 // en çok olan taş olsun"): açıkta en çok mercan (11, mor 10 + kasa altında 1) biter; öbür renk yerinde, kasa yalnız yan patlamadan vuruş alır.
                 Assert.AreEqual(0, count(d, A), "en çok olan renk bitti");
-                Assert.AreEqual(11, count(d, B), "öbür renk yerinde");
+                Assert.AreEqual(23, count(d, B), "öbür renk yerinde");
                 Assert.AreEqual(1, d[4, 3].Crate, "kasa kırılmaz, yanındaki patlamadan bir vuruş");
+            }
+            finally { DropBlocks.DeferSettle = defer; }
+        }
+
+        /// <summary>2026-12-08 (kullanıcı: "5 taşa bomba … Çevresindeki 5 taşı patlatacak"): dokunulan bomba en yakın 5 taşı kırar.</summary>
+        [Test]
+        public void DropBomb_BreaksNearestFive()
+        {
+            LayerColor A = LayerColor.Coral, B = LayerColor.Purple;
+            var b = new BoardState(6, 5);
+            for (int y = 0; y < 5; y++) for (int x = 0; x < 6; x++) { b[x, y].Active = true; b[x, y].Layers.Add((x + y) % 2 == 0 ? A : B); }
+            b[2, 2].Layers.Clear(); b[2, 2].Special = SpecialKind.Bomb;
+            var s = new LevelState { Board = b, MovesLeft = 10, DropMode = true, DropFilled = true, DropTotal = 30, DropLineMatch = true, SpecialsEnabled = true, RowRocketsOnly = true, TrayLimit = 0 };
+            int stones() { int n = 0; for (int i = 0; i < b.Count; i++) if (b[i].Layers.Count > 0) n++; return n; }
+            Assert.AreEqual(29, stones());
+            bool defer = DropBlocks.DeferSettle;
+            DropBlocks.DeferSettle = true;
+            try
+            {
+                Assert.IsTrue(RulesEngine.TryApply(s, Command.Tap(2, 2)).Accepted, "bombaya dokunulur");
+                Assert.AreEqual(29 - RulesEngine.DropBombStones, stones(), "en yakın 5 taş kırıldı");
+                Assert.AreEqual(SpecialKind.None, b[2, 2].Special, "bomba gitti");
+                foreach (var (x, y) in new[] { (1, 2), (3, 2), (2, 1), (2, 3) }) Assert.AreEqual(0, b[x, y].Layers.Count, "bitişik taş kırıldı " + x + "," + y);
+                Assert.AreEqual(1, b[5, 4].Layers.Count, "uzak taş yerinde");
             }
             finally { DropBlocks.DeferSettle = defer; }
         }

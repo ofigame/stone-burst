@@ -45,7 +45,7 @@ namespace KatKat.Game
                 if (_session == null) return 0;
                 var b = _session.State.Board;
                 int n = 0;
-                for (int i = 0; i < b.Count; i++) if (b[i].IceHitsRemaining > 0) n++;
+                for (int i = 0; i < b.Count; i++) if (b[i].IceHitsRemaining > 0 && !b[i].BlockIce) n++; // bloktan gelen buz zorunlu değil
                 return n;
             }
         }
@@ -255,7 +255,7 @@ namespace KatKat.Game
             {
                 if (c.IceHitsRemaining <= 0)
                 {
-                    c.IceHitsRemaining = hits;
+                    c.IceHitsRemaining = hits; c.BlockIce = false;
                     r?.SnowCover(y, x, hits);
                 }
                 return;
@@ -273,7 +273,7 @@ namespace KatKat.Game
             int cell = b.Index(x, y);
             if (!_snowPending.TryGetValue(cell, out int hits)) return;
             _snowPending.Remove(cell);
-            b[cell].IceHitsRemaining = hits;
+            b[cell].IceHitsRemaining = hits; b[cell].BlockIce = false;
             if (!Board3DBridge.IsOn) return;
             var br = Board3DBridge.Instance;
             br.Renderer.PuffSnowPile(y, x);

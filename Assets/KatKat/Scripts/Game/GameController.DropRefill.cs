@@ -83,7 +83,7 @@ namespace KatKat.Game
         {
             var s = _session.State;
             if (_water != null) return _water.Kind == DropFlowKind.Snow ? DropGoalsDone : _water.Done;
-            return (s.Goals.Count > 0 ? DropGoalsDone : DropBlocks.StarsFor(DropClearedNow) >= 1) && DropIceLeft == 0;
+            return (s.Goals.Count > 0 ? DropGoalsDone : DropBlocks.StarsFor(DropClearedNow) >= 1) && DropClearDone;
         }
 
         /// <summary>Kapsülden normal blok: dizme aşamasındaki gibi tepeden yavaş iner, oyuncu yönlendirir.</summary>

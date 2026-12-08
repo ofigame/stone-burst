@@ -285,10 +285,30 @@ namespace KatKat.Board3D
             row = col = -1;
             Physics.SyncTransforms();
             var ray = BoardCamera.ViewportPointToRay(new Vector3(viewport.x, viewport.y, 0f));
-            if (!Physics.Raycast(ray, out var hit, 200f, 1 << S.StoneLayer)) return false;
+            // 2026-12-08 (kullanıcı: "Prizma taşa sürüklenmiyor ama taş prizmaya sürükleniyor"): özel taşın durduğu boş hücrede taş
+            // çarpıştırıcısı yok; ışın taşa çarpmazsa hücre, taş yüksekliğindeki ızgara düzleminden bulunur.
+            // Önce özel taş: düzlemde bulunan hücrede taşsız özel taş varsa o seçilir (ışın arkadaki taşın yanına çarpmasın).
+            if (PickPlane(ray, out int pr, out int pc) && _cells[pr * _cols + pc].Count == 0 && HasSpecialView(pr * _cols + pc)) { row = pr; col = pc; return true; }
+            if (!Physics.Raycast(ray, out var hit, 200f, 1 << S.StoneLayer)) return PickPlane(ray, out row, out col);
             var st = hit.collider.GetComponentInParent<StoneView3D>();
             if (st == null || !st.IsTopLayer) return false;
             row = st.Row; col = st.Column;
+            return true;
+        }
+
+        private bool PickPlane(Ray ray, out int row, out int col)
+        {
+            row = col = -1;
+            var s = S;
+            var o = GridRoot.InverseTransformPoint(ray.origin);
+            var d = GridRoot.InverseTransformDirection(ray.direction);
+            if (Mathf.Abs(d.y) < 1e-5f) return false;
+            float t = (s.StoneHeight * 0.5f - o.y) / d.y;
+            if (t < 0f) return false;
+            var q = o + d * t;
+            col = Mathf.RoundToInt(q.x / s.CellSizeX + (_cols - 1) * 0.5f);
+            row = Mathf.RoundToInt((_rows - 1) * 0.5f - (q.z - ScrollZ) / s.CellSizeZ);
+            if (col < 0 || row < 0 || col >= _cols || row >= _rows) { row = col = -1; return false; }
             return true;
         }
 
@@ -452,7 +472,7 @@ namespace KatKat.Board3D
                 _wellRim.receiveShadows = false;
                 var mat = new Material(_well.sharedMaterial.shader) { name = "WellRim", hideFlags = HideFlags.DontSave };
                 mat.SetFloat("_ZTest", (float)UnityEngine.Rendering.CompareFunction.Always);
-                mat.renderQueue = 3025;
+                mat.renderQueue = 3245; // maskeden (3240) sonra
                 _wellRim.sharedMaterial = mat;
             }
             _well.transform.SetParent(GridRoot, false);

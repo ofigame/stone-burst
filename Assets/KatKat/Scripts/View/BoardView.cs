@@ -791,6 +791,24 @@ namespace KatKat.View
             return cx < _width && cy < _height && _inShape[cy * _width + cx];
         }
 
+        /// <summary>2026-12-08 (kullanıcı: "Prizma ve roketin vuruş efektlerinde ciddi sorunlar var"): kayan tahtada pencere kayınca
+        /// 2B yığınlar (efektlerin çıkış ve hedef noktaları) 3D hücrelerin yeni yerine taşınır; yoksa efektler kaymadan önceki satırda çıkar.</summary>
+        /// <summary>2026-12-08 kayan tahta: görünen satır aralığı (sütun roketi bu aralığın kenarında durur). Bottom &lt; 0: son satır.</summary>
+        public int VisRowTop, VisRowBottom = -1;
+        private int VisTopRow => Mathf.Clamp(VisRowTop, 0, Mathf.Max(0, _height - 1));
+        private int VisBottomRow => VisRowBottom < 0 ? _height - 1 : Mathf.Clamp(VisRowBottom, VisTopRow, _height - 1);
+
+        public void ReplaceStacks()
+        {
+            if (CellCenterOverride == null || _stacks.Count < _width * _height) return;
+            for (int y = 0; y < _height; y++)
+                for (int x = 0; x < _width; x++)
+                {
+                    var s = _stacks[y * _width + x];
+                    if (s != null) s.transform.localPosition = CellCenter(x, y);
+                }
+        }
+
         public Vector3 CellCenter(int x, int y) => CellCenterOverride != null ? CellCenterOverride(x, y) : new Vector3(_origin.x + x * _colPitch, _origin.y - y * _rowPitch, 0f);
 
         /// <summary>
@@ -979,7 +997,9 @@ namespace KatKat.View
                 float launch = t;
                 if (charged) t += PeelSequence.ChargeShift;
                 float start = t;
-                float SD(int x, int y) => charged ? 0f : SpecialDelay(w, x, y);
+                // 2026-12-08 (kullanıcı: "Bomba patlayacak ve taşlar parçalanacak aynı anda"): tahta bombasında taşlar birlikte kırılır.
+                bool together = charged || (special && w.Fired == SpecialKind.Bomb);
+                float SD(int x, int y) => together ? 0f : SpecialDelay(w, x, y);
                 // 2026-11-26 (kullanıcı: "Normal Taş Patlatma ve Hedefe Taş Toplama Animasyonu"): dokunuş, roket, Altın Rulo ve
                 // (2026-11-28) mağaza bombası taşları ortak patlama + hedefe uçuş + isabet sistemiyle (StoneBlast). Torbaya giden
                 // taşlar kendi akışında kalır.
@@ -2033,7 +2053,9 @@ namespace KatKat.View
                 var start = transform.TransformPoint(CellCenter(lx, ly));
                 var st = StackAt(lx, ly);
                 if (st != null) start = st.transform.position + st.TopFaceLocal;
-                float back = rowK ? lx : _height - 1 - ly, fwd = rowK ? _width - 1 - lx : ly;
+                // 2026-12-08 (kullanıcı: "Prizma ve roketin vuruş efektlerinde ciddi sorunlar var"): sütun roketi görünen satırların
+                // kenarında durur (kayan tahtada gizli satırlara, çerçevenin ve göstergelerin üstüne uçuyordu).
+                float back = rowK ? lx : Mathf.Max(0, VisBottomRow - ly), fwd = rowK ? _width - 1 - lx : Mathf.Max(0, ly - VisTopRow);
                 lanes.Add((start, back, fwd));
                 Booster.LaneGlow(start, axis, back, fwd);
             }
@@ -2057,6 +2079,7 @@ namespace KatKat.View
                     {
                         int cx = rowK ? j : n, cy = rowK ? n : j;
                         if (cx < 0 || cy < 0 || cx >= _width || cy >= _height) continue;
+                        if (cy < VisTopRow || cy > VisBottomRow) continue;
                         var st = StackAt(cx, cy);
                         if (st == null || !st.gameObject.activeSelf || st.Layers.Count == 0) continue;
                         nbs.Add((st.transform, rowK ? Mathf.Abs(cx - x) : Mathf.Abs(cy - y)));

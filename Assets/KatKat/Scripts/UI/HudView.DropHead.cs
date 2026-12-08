@@ -297,6 +297,7 @@ namespace KatKat.UI
                 c.Root.anchoredPosition = new Vector2((i - (n - 1) * 0.5f) * (DropGoalSize + DropGoalGap), 0f);
                 _chips.Add(c);
             }
+            LayoutDropGoalRow(); // buz / kasa kutuları varsa sıraya katılır
         }
 
         private Image Img(string name, RectTransform parent, Sprite sp, Vector2 topPos, Vector2 size)

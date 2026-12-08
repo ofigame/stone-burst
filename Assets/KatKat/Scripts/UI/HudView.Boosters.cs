@@ -357,6 +357,47 @@ namespace KatKat.UI
         }
 
         /// <summary>
+        /// 2026-12-08 blok indirme bombası: ekrandaki noktada (piksel) güçlendirici patlamasıyla aynı ışık, halkalar ve kıvılcımlar
+        /// (3D tahtanın üstünde görünsün diye arayüz katmanında).
+        /// </summary>
+        public void PlayBombBlastAt(Vector2 screen)
+        {
+            if (Motion.Reduced) return;
+            var fx = FxLayer();
+            var canvas = fx.GetComponentInParent<Canvas>();
+            var cam = canvas == null || canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(fx, screen, cam, out var at)) return;
+            EmitUi(SpecialArt.Glow, at, Vector2.zero, 0.45f, 140f, 520f, new Color(1f, 0.95f, 0.7f, 1f), new Color(1f, 0.55f, 0.15f, 0f));
+            // 2026-12-08 (kullanıcı: "Bombanın patlama anında yuvarlak halka şeklinde ışıltılı havai fişek gibi dalga yayacak"): ışık
+            // halkaları ve eşit hızla dışa açılan kıvılcım çemberleri (yerçekimsiz, çember bozulmaz), renkler altın / turkuaz / pembe.
+            EmitUi(FxKit.Ring, at, Vector2.zero, 0.55f, 60f, 760f, new Color(1f, 0.9f, 0.55f, 1f), new Color(1f, 0.5f, 0.15f, 0f));
+            EmitUi(FxKit.Ring, at, Vector2.zero, 0.7f, 40f, 620f, new Color(1f, 1f, 1f, 0.9f), new Color(0.4f, 1f, 0.95f, 0f), delay: 0.1f);
+            Color[] tones = { new Color(1f, 0.85f, 0.3f, 1f), new Color(0.35f, 1f, 0.9f, 1f), new Color(1f, 0.5f, 0.8f, 1f) };
+            for (int ring = 0; ring < 3; ring++)
+            {
+                int n = 36 - ring * 8;
+                float speed = 1150f - ring * 300f, off = ring * 0.5f / n;
+                for (int j = 0; j < n; j++)
+                {
+                    float a = (j / (float)n + off) * Mathf.PI * 2f;
+                    var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                    var col = tones[(j + ring) % tones.Length];
+                    EmitUi(FxKit.Star, at + dir * 30f, dir * speed, 0.7f + ring * 0.08f, 44f - ring * 6f, 8f,
+                        col, new Color(col.r, col.g, col.b, 0f), drag: 2.6f, rotVel: (j % 2 == 0 ? 1f : -1f) * 300f, delay: ring * 0.07f);
+                }
+            }
+            // Arta kalan kıvılcım tozları (havai fişeğin dökülmesi).
+            for (int j = 0; j < 14; j++)
+            {
+                float a = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
+                var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                var col = tones[j % tones.Length];
+                EmitUi(FxKit.Star, at + dir * UnityEngine.Random.Range(150f, 300f), dir * 120f, UnityEngine.Random.Range(0.5f, 0.9f), UnityEngine.Random.Range(18f, 30f), 4f,
+                    col, new Color(col.r, col.g, col.b, 0f), grav: 380f, drag: 1.5f, delay: UnityEngine.Random.Range(0.18f, 0.32f));
+            }
+        }
+
+        /// <summary>
         /// +3 Hamle kullanıldı: düğmeden "+3" yazısı yıldız iziyle hamle sayacına uçar; varınca sayaç zıplar ve orada ikinci bir
         /// ışık patlaması olur. <paramref name="arrived"/> varışta çağrılır (sayı o an güncellenir).
         /// </summary>

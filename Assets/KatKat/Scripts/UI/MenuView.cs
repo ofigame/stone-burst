@@ -733,6 +733,44 @@ namespace KatKat.UI
             _ret.gameObject.SetActive(false);
         }
 
+        /// <summary>2026-12-08 kullanıcı: "anasayfada haritanın sağ altına haritayı 30 ar bölüm aşağıya kaydıran bir buton
+        /// koyalım. İlk bölümlere dönmek istediğimde zor oluyor". Görünüm ortasındaki bölümden 30 bölüm aşağıya (en çok 1. bölüme) kayar.</summary>
+        public const int MapPageStep = 30;
+
+        private void BuildPageDownButton(RectTransform page)
+        {
+            var btn = UiFactory.SpriteButton("PageDown", page, null, new Vector2(116f, 116f), MapPageDown);
+            btn.GetComponent<Image>().color = new Color(1f, 1f, 1f, 0f);
+            var rt = (RectTransform)btn.transform;
+            UiFactory.Place(rt, new Vector2(1f, 0f), new Vector2(-86f, BarBottom + BarH + 90f), new Vector2(116f, 116f));
+            var disc = UiFactory.Image("Disc", rt, UiArt.Circle, new Color32(0x1E, 0x9C, 0x92, 0xFF));
+            disc.raycastTarget = false;
+            UiFactory.Place(disc.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(96f, 96f));
+            var dOl = disc.gameObject.AddComponent<Outline>();
+            dOl.effectColor = Color.white;
+            dOl.effectDistance = new Vector2(4f, -4f);
+            var arrow = UiFactory.Image("Arrow", disc.transform, UiArt.Icon(UiIcon.Play), Color.white);
+            arrow.raycastTarget = false;
+            arrow.preserveAspect = true;
+            UiFactory.Place(arrow.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -14f), new Vector2(36f, 36f));
+            arrow.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -90f); // aşağıyı gösteren ok
+            var lbl = Ui1.Label("Step", disc.transform, "-" + MapPageStep, 30, Color.white, true, TextAnchor.MiddleCenter);
+            lbl.raycastTarget = false;
+            UiFactory.Place(lbl.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 18f), new Vector2(96f, 40f));
+        }
+
+        /// <summary>Görünüm ortasındaki bölümü bulur, 30 bölüm aşağısını ortaya getirir.</summary>
+        public void MapPageDown()
+        {
+            if (_map == null || _map.Total <= 0) return;
+            float mid = ScrollY + _map.ViewH * 0.5f;
+            int at = 0; float best = float.MaxValue;
+            for (int i = 0; i < _map.Total; i++) { float d = Mathf.Abs(NodePos(i).y - mid); if (d < best) { best = d; at = i; } }
+            int to = Mathf.Max(0, at - MapPageStep);
+            _map.Scroll.StopMovement();
+            _map.ScrollTarget = NodePos(to).y - _map.ViewH * 0.5f;
+        }
+
         private void TickReturn(float dt)
         {
             if (_ret == null || _map == null) return;
@@ -974,6 +1012,7 @@ namespace KatKat.UI
             // v10 Mavi Liman: sabit üst kabuk (mor sahne, logo, altın şerit, bölge etiketi, Ayarlar, yıldız kapsülü).
             // Dinamik bölge parçaları SetHeaderRegion → HeaderCard ile kurulur (MenuView.Shell.cs).
             BuildReturnButton(page);
+            BuildPageDownButton(page);
             BuildMapShell(page, m.StarSum, onSettings, out m.HeadBack, out m.Head);
             m.Prev = UiFactory.CircleButton("Prev", m.Head, false, UiIcon.Back, 96f, () => ScrollToRegion(m.HeaderRegion - 1), "icons/back");
             UiFactory.Place((RectTransform)m.Prev.transform, new Vector2(0.5f, 0.5f), new Vector2(-400f, 0f), new Vector2(96f, 96f));

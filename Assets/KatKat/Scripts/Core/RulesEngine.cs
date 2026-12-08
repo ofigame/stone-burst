@@ -22,7 +22,10 @@ namespace KatKat.Core
         public const int ShovelGroupSize = 4;
         public const int RainbowGroupSize = 8;
         /// <summary>2026-12-06 blok indirme kaydırma: tek prizmanın patlattığı en çok taş (en yakından).</summary>
-        public const int DropPrismMax = 8;
+        // 2026-12-08 (kullanıcı: "6 taşa prizma verelim ve prizma mevcutta yok ettiğinin 2 katını yok etsin"): 8 → 16.
+        public const int DropPrismMax = 16;
+        /// <summary>2026-12-08 (kullanıcı: "5 taşa bomba … Çevresindeki 5 taşı patlatacak"): blok indirme bombasının kırdığı en yakın taş sayısı.</summary>
+        public const int DropBombStones = 5;
         /// <summary>2026-12-06: blok indirmede prizma en yakın <see cref="DropPrismMax"/> taşla sınırlı mı (kullanıcı: "prizma tüm rengi yok etsin" → false).</summary>
         public static bool DropPrismLimited = true; // 2026-12-08 (kullanıcı: "Prizma yine eskisi gibi tüm taşları değilde belirli sayıda taşı patlatsın")
 
@@ -391,7 +394,9 @@ namespace KatKat.Core
                 if (drop && b.Active && b.Layers.Count > 0 && b.IceHitsRemaining > 0 && b.Crate <= 0 && !b.HasSpecial) return RejectReason.None;
                 return b.IsSelectable ? RejectReason.None : RejectReason.SpecialDragInvalid;
             }
-            if (a.Special.IsRocket()) return b.HasSpecial && (b.Special.IsRocket() || drop && b.Special == SpecialKind.Rainbow) ? RejectReason.None : RejectReason.SpecialDragInvalid;
+            if (a.Special.IsRocket()) return b.HasSpecial && (b.Special.IsRocket() || drop && (b.Special == SpecialKind.Rainbow || b.Special == SpecialKind.Bomb)) ? RejectReason.None : RejectReason.SpecialDragInvalid;
+            // 2026-12-08 blok indirme bombası: dokununca patlar; başka özel taşa sürüklenince çarpışır.
+            if (drop && a.Special == SpecialKind.Bomb) return b.HasSpecial && b.Special != SpecialKind.Shovel ? RejectReason.None : RejectReason.SpecialDragInvalid;
             return RejectReason.SpecialDragInvalid;
         }
 
@@ -713,6 +718,8 @@ namespace KatKat.Core
             public bool DropCombo;
             /// <summary>2026-12-06 blok indirme prizma + prizma: rengin bütün taşları (en yakın sınırı yok).</summary>
             public bool AllColor;
+            /// <summary>2026-12-08 blok indirme bombası birleşimi: 1 bomba + bomba, 2 bomba + roket (ComboKind roket), 3 bomba + prizma.</summary>
+            public int BombMix;
         }
 
         /// <summary>Bir hamlenin bütün dalgaları: ilk dalga ve sıraya giren özel taşlar (v14: domino yok).</summary>
@@ -779,6 +786,16 @@ namespace KatKat.Core
                 {
                     _queued[to] = true;
                     bool ar = a.Special.IsRocket(), brk = b.Special.IsRocket();
+                    bool ab = a.Special == SpecialKind.Bomb, bb = b.Special == SpecialKind.Bomb;
+                    if (ab || bb)
+                    {
+                        // 2026-12-08 bomba çarpışmaları (benim seçimim): bomba + bomba en yakın 15 taş, bomba + roket roketin yönünde 3 sıra,
+                        // bomba + prizma en çok olan rengin en yakın taşları ve bombanın 5 taşı.
+                        var other = ab ? b : a;
+                        int mix = ab && bb ? 1 : other.Special.IsRocket() ? 2 : 3;
+                        _queue.Enqueue(new Pending { Cell = to, Kind = SpecialKind.Bomb, Color = MostColor(), ComboCell = from, MergedRockets = true, BombMix = mix, ComboKind = other.Special });
+                        return;
+                    }
                     if (ar && brk)
                         _queue.Enqueue(new Pending { Cell = to, Kind = SpecialKind.RocketRow2, Color = b.SpecialColor, ComboCell = from, MergedRockets = true });
                     else if (!ar && !brk)
@@ -908,7 +925,9 @@ namespace KatKat.Core
                 bool aRain = p.Kind == SpecialKind.Rainbow, bRain = p.ComboKind == SpecialKind.Rainbow;
                 int x = _board.X(p.Cell), y = _board.Y(p.Cell);
 
-                if (p.DropCombo)
+                if (_state.DropLineMatch && p.Kind == SpecialKind.Bomb && !p.FromTray)
+                    DropBombArea(p, x, y, area);
+                else if (p.DropCombo)
                 {
                     DropComboLines(p, out var rows, out var cols);
                     foreach (int r in rows) Row(r, area);
@@ -923,6 +942,7 @@ namespace KatKat.Core
                     else if (aRain)
                     {
                         ColorCells(p.Color, area);
+                        Visible(area);
                         // 2026-12-06 blok indirme kaydırma: önce "en yakın DropPrismMax taş" sınırı vardı; aynı gün kullanıcı "prizma tüm
                         // rengi yok etsin" dedi — sınır kapalı (DropPrismLimited = false). Geri açmak için true.
                         if (DropPrismLimited && _state.DropLineMatch && !p.AllColor && area.Count > DropPrismMax)
@@ -962,6 +982,7 @@ namespace KatKat.Core
                     var color = aRain ? p.Color : p.ComboColor;
                     var targets = new List<int>();
                     ColorCells(color, targets);
+                    Visible(targets);
                     if (HasAreas(_board)) { int ta = _board[p.Cell].Area; targets.RemoveAll(t => _board[t].Area != ta); }
                     int n = 0;
                     foreach (var t in targets)
@@ -973,6 +994,9 @@ namespace KatKat.Core
                     return peel; // bu dalga yalnızca dönüşümdür; roketler sırayla ateşlenir.
                 }
 
+                // 2026-12-08 (kullanıcı: "Prizma ve roketin vuruş efektlerinde ciddi sorunlar var"): kayan tahtada görünmeyen üst
+                // satırlardaki taşlar vurulmaz (çerçevenin üstünde kırılıyordu).
+                Visible(area);
                 // vr1 P3 iki alan: roket ve Altın Rulo yalnız ateşlendiği hücrenin alanında işler.
                 if (HasAreas(_board)) { int a = _board[p.Cell].Area; area.RemoveAll(i => _board[i].Area != a); }
                 var seen = new HashSet<int>();
@@ -993,6 +1017,63 @@ namespace KatKat.Core
                     else if (c.Layers.Count > 0) peel.Add(i);
                 }
                 return peel;
+            }
+
+            private void Visible(List<int> cells)
+            {
+                int top = _state.DropViewTop;
+                if (top > 0) cells.RemoveAll(i => _board.Y(i) < top);
+            }
+
+            /// <summary>
+            /// 2026-12-08 (kullanıcı: "5 taşa bomba … Çevresindeki 5 taşı patlatacak"): blok indirme bombası görünen satırlarda kendisine en
+            /// yakın <see cref="DropBombStones"/> taşı (kasa ve buz dahil) kırar. Birleşimler: <see cref="Pending.BombMix"/>.
+            /// </summary>
+            private void DropBombArea(Pending p, int x, int y, List<int> area)
+            {
+                area.Add(p.Cell);
+                if (p.BombMix == 2)
+                {
+                    // Bomba + roket: roketin yönünde 3 sıra (satır roketiyse 3 satır, sütun roketiyse 3 sütun).
+                    bool row = p.ComboKind.IsRowRocket();
+                    for (int k = -1; k <= 1; k++)
+                    {
+                        if (row) { if (y + k >= 0 && y + k < _board.Height) Row(y + k, area); }
+                        else if (x + k >= 0 && x + k < _board.Width) Column(x + k, area);
+                    }
+                    return;
+                }
+                if (p.BombMix == 3)
+                {
+                    var col = new List<int>();
+                    ColorCells(p.Color, col);
+                    Visible(col);
+                    Nearest(col, x, y, DropPrismMax);
+                    area.AddRange(col);
+                }
+                var cand = new List<int>();
+                for (int i = 0; i < _board.Count; i++)
+                {
+                    if (i == p.Cell || i == p.ComboCell) continue;
+                    var c = _board[i];
+                    if (!c.Active || c.Gravel) continue;
+                    if (c.Layers.Count > 0 || c.Crate > 0 || c.IceHitsRemaining > 0) cand.Add(i);
+                }
+                Visible(cand);
+                Nearest(cand, x, y, p.BombMix == 1 ? DropBombStones * 3 : DropBombStones);
+                area.AddRange(cand);
+            }
+
+            /// <summary>Listeyi (x, y)'ye en yakın <paramref name="n"/> hücreyle sınırlar (kuş uçuşu uzaklık, eşitlikte dizin).</summary>
+            private void Nearest(List<int> cells, int x, int y, int n)
+            {
+                cells.Sort((u, v) =>
+                {
+                    int ux = _board.X(u) - x, uy = _board.Y(u) - y, vx = _board.X(v) - x, vy = _board.Y(v) - y;
+                    int du = ux * ux + uy * uy, dv = vx * vx + vy * vy;
+                    return du != dv ? du.CompareTo(dv) : u.CompareTo(v);
+                });
+                if (cells.Count > n) cells.RemoveRange(n, cells.Count - n);
             }
 
             /// <summary>Roket + prizma çarpışması: çarpışma satırı ve üstü/altı (3 yatay), çarpışma sütunu ve kaynağın sütunu (aynıysa yanı).</summary>
@@ -1316,7 +1397,9 @@ namespace KatKat.Core
                         int run = LineMatch.LongestRun(_board, same);
                         // 3+3 L/T kesişen (aynı renk) sıralar da prizma.
                         bool cross = LineMatch.Crossing(_board, same);
-                        int rank = run >= 5 || cross ? 2 : run >= 4 ? 1 : 0;
+                        // 2026-12-08 (kullanıcı: "4 taşa roket, 5 taşa bomba, 6 taşa prizma"): 4'lü sıra roket, 5'li sıra ya da L/T bomba,
+                        // 6+ sıra ya da 6+ taşlı L/T prizma.
+                        int rank = run >= 6 || (cross && same.Count >= 6) ? 3 : run >= 5 || cross ? 2 : run >= 4 ? 1 : 0;
                         if (rank <= bestRank) continue;
                         bestRank = rank;
                         if (same.Contains(tapped)) bestAt = tapped;
@@ -1332,12 +1415,12 @@ namespace KatKat.Core
                     }
                     if (bestRank == 0 || bestAt < 0) return;
                     tapped = bestAt;
-                    var dk = bestRank == 2 ? SpecialKind.Rainbow : SpecialKind.RocketRow;
+                    var dk = bestRank == 3 ? SpecialKind.Rainbow : bestRank == 2 ? SpecialKind.Bomb : SpecialKind.RocketRow;
                     var dc = _board[tapped];
                     if (dc.Layers.Count > 0 || dc.HasSpecial) return;
                     dc.Special = dk;
                     dc.SpecialColor = _removedColor[tapped];
-                    int pts = dk == SpecialKind.Rainbow ? Scoring.RainbowCreated : Scoring.RocketCreated;
+                    int pts = dk == SpecialKind.Rainbow ? Scoring.RainbowCreated : dk == SpecialKind.Bomb ? Scoring.RocketCreated * 2 : Scoring.RocketCreated;
                     _state.Score += pts;
                     pw.Score += pts;
                     _result.SpecialCreated = dk;

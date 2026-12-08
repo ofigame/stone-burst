@@ -8,7 +8,13 @@ const errs = [], warns = [], lines = [];
 const err = (id, m) => errs.push(id + ': ' + m), warn = (id, m) => warns.push(id + ': ' + m);
 const COLORS = ['purple', 'blue', 'coral', 'navy', 'yellow'];
 const colorCount = lv => lv <= 30 ? 3 : lv >= 651 ? 5 : 4;
-const palette = lv => { const d = Math.floor((lv - 1) / 10), o = []; for (let k = 0; k < colorCount(lv); k++) o.push(COLORS[(d + k) % 5]); return o; };
+// 2026-12-08 kırmızı + beyaz hep birlikte (drop-levels.js COMBOS ile aynı).
+const COMBOS = {
+    3: [['coral', 'yellow', 'purple'], ['purple', 'blue', 'navy'], ['coral', 'yellow', 'blue'], ['coral', 'yellow', 'navy']],
+    4: [['coral', 'yellow', 'purple', 'blue'], ['coral', 'yellow', 'blue', 'navy'], ['coral', 'yellow', 'purple', 'navy']],
+    5: [['coral', 'yellow', 'purple', 'blue', 'navy']],
+};
+const palette = lv => { const d = Math.floor((lv - 1) / 10), l = COMBOS[colorCount(lv)]; return l[d % l.length].slice(); };
 
 function check(d, file, main) {
     const id = d.id || file;
@@ -52,7 +58,7 @@ function check(d, file, main) {
     }
     if (d.dropWorker) { if (!(d.workerCrates >= 1 && d.workerCrates <= 5)) err(id, 'işçi kasa ' + d.workerCrates); if (d.width % 2 === 0) err(id, 'işçi çift genişlik'); }
     if (d.dropSnake) { if (!(d.snakeFood >= 10 && d.snakeFood <= 45)) err(id, 'yılan yem ' + d.snakeFood); if (d.width % 2 === 0) err(id, 'yılan çift genişlik'); }
-    return { id, lv, crates, ice, iceCrate, stones, worker: !!d.dropWorker, snake: !!d.dropSnake, flow: d.dropWater > 0 ? (d.dropFlow || 'water') : '', scroll: !!d.dropView, w: d.width, moves: d.moveLimit, goals: goals.length };
+    return { id, lv, view, crates, ice, iceCrate, stones, worker: !!d.dropWorker, snake: !!d.dropSnake, flow: d.dropWater > 0 ? (d.dropFlow || 'water') : '', scroll: !!d.dropView, w: d.width, moves: d.moveLimit, goals: goals.length };
 }
 
 // Ana bölümler
@@ -77,10 +83,17 @@ for (let i = 0; i < kind.length;) {
 if (info[34] && !info[34].worker) err('drop_0035', 'işçi değil');
 // İlk 20: bol kasa, buzlu bölümde yoğun buz
 for (const x of info.slice(0, 20)) {
-    if (x.crates < 12) err(x.id, 'ilk 20 bölümde kasa az: ' + x.crates);
-    if (x.ice > 0 && x.ice < 10) err(x.id, 'buz az: ' + x.ice);
+    if (x.crates < (x.ice > 0 ? 10 : 12)) err(x.id, 'ilk 20 bölümde kasa az: ' + x.crates); // buzlu bölümde kasa dengelenir (en az 10)
 }
-for (const x of info) if (x.ice > 0 && x.ice + x.iceCrate < 8) warn(x.id, 'buz az: ' + x.ice);
+// 2026-12-08 dengeli buz/kasa (kullanıcı: "kasa çoksa buz sayısını dengeleyelim"): kasa + buz, drop-levels.js obstacleBudget'ı geçmez
+// (fazla buz silinir; buzlu bölümde en az 3 buz kalır). Kasalar tek başına hedefi geçerse uyarı.
+const budgetOf = x => { let b = Math.round(x.w * x.view * (x.lv <= 10 ? 0.3 : 0.4)); if (x.moves > 0) b = Math.min(b, Math.round(x.moves * 0.8)); return Math.max(4, b); };
+for (const x of info) {
+    if (x.worker || x.snake) continue;
+    const b = budgetOf(x);
+    if (x.ice > 3 && x.crates + x.ice > b) err(x.id, `kasa+buz ${x.crates}+${x.ice} > ${b}`);
+    if (x.crates > b) warn(x.id, `kasa tek başına çok: ${x.crates} > ${b}`);
+}
 
 // Günlük
 const idx = JSON.parse(fs.readFileSync(path.join(DAILY, 'daily_index.json'), 'utf8'));

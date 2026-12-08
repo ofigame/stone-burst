@@ -22,6 +22,8 @@ namespace KatKat.Core
         public bool DropSpecialMeltsIce;
         /// <summary>2026-12-06 blok indirme kaydırma: yalnız yatay/dikey 3+ sıra ve 2x2 kare patlar (<see cref="LineMatch"/>).</summary>
         public bool DropLineMatch;
+        /// <summary>2026-12-08 kayan tahta: görünen ilk satır (0: hepsi görünür). Roket ve prizma yalnız görünen satırlara işler.</summary>
+        public int DropViewTop;
         public readonly System.Collections.Generic.List<int> DropSpecialArea = new System.Collections.Generic.List<int>();
         /// <summary>
         /// 2026-12-04 blok indirme iki aşama (kullanıcı: "Bloklar tamamen inene kadar patlatma olmayacak ... bir sıra en üste varırsa
@@ -97,7 +99,7 @@ namespace KatKat.Core
                 SpecialsEnabled = SpecialsEnabled,
                 RowRocketsOnly = RowRocketsOnly,
                 DropSpecialMeltsIce = DropSpecialMeltsIce,
-                DropLineMatch = DropLineMatch,
+                DropLineMatch = DropLineMatch, DropViewTop = DropViewTop,
                 TrayLimit = TrayLimit,
                 MatchTopLines = MatchTopLines,
                 DropMode = DropMode,

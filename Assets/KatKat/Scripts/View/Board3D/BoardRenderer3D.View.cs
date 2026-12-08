@@ -105,7 +105,7 @@ namespace KatKat.Board3D
                 _topMask = go.AddComponent<MeshRenderer>();
                 _topMask.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 _topMask.receiveShadows = false;
-                _topMask.sharedMaterial = new Material(sh) { name = "TopMask", hideFlags = HideFlags.DontSave, renderQueue = 3020 };
+                _topMask.sharedMaterial = new Material(sh) { name = "TopMask", hideFlags = HideFlags.DontSave, renderQueue = 3240 }; // 2026-12-08: buz, kasa, özel taş (≤3230) da kesilsin
             }
             var s = S;
             const float tall = 100f;

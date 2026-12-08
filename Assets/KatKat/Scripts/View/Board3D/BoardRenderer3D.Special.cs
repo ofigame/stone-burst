@@ -15,7 +15,9 @@ namespace KatKat.Board3D
     {
         private sealed class SpecialView { public Transform Root; public MeshRenderer Glow; public MeshRenderer[] Icons; public SpecialKind Kind; public float T; public Vector3 MoveTo, MoveFrom; public float MoveT = -1f, MoveDur; public System.Action MoveDone;
             /// <summary>Çarpışma: yükselme/yaklaşma süresi, hedef (yerel), büyüme; ve prizma kıvılcımı için büyüme sayacı.</summary>
-            public float HitT = -1f, HitDur; public Vector3 HitTo; public System.Action HitDone; public float Boost = 1f; public int Peaks = -1; }
+            public float HitT = -1f, HitDur; public Vector3 HitTo; public System.Action HitDone; public float Boost = 1f; public int Peaks = -1;
+            /// <summary>2026-12-08 bomba fitili: şişip titreme süresi; bitince patlama.</summary>
+            public float FuseT = -1f, FuseDur; public System.Action FuseDone; }
 
         /// <summary>
         /// 2026-12-06 (kullanıcı: "Prizma durduğu yerde bitişiğindeki taşlara elektrik versin ara ara, art arda değil … Elektriği büyüdüğü
@@ -96,7 +98,19 @@ namespace KatKat.Board3D
             // 2026-12-06 (kullanıcı: "Roketler belirgin olsun diye kalınlaştıralım"): roketin ince kenarı 1,7 kat (hücreyi taşmaz).
             if (v.Kind.IsRocket())
             {
-                if (sx < sz) sx = Mathf.Min(sx * 1.7f, cell * k); else sz = Mathf.Min(sz * 1.7f, twin ? cell * 0.4f : cell * k);
+                // 2026-12-08 (kullanıcı: "Roketi dahada kalın yap ve uçlarını hücreye tam uzat"): uzun kenar hücrenin tam boyu (nefes
+                // yalnız kalınlıkta), ince kenar 2,4 kat (hücrenin en çok %62'si; çift rokette %42).
+                float breath = Mathf.Lerp(0.9f, 1f, pulse) * v.Boost;
+                if (sx < sz)
+                {
+                    sz = s.CellSizeZ * v.Boost;
+                    sx = Mathf.Min(cell * 0.8f * w / longest * 2.4f, cell * (twin ? 0.42f : 0.62f)) * breath;
+                }
+                else
+                {
+                    sx = s.CellSizeX * v.Boost;
+                    sz = Mathf.Min(cell * 0.8f * h / longest * 2.4f, cell * (twin ? 0.42f : 0.62f)) * breath;
+                }
             }
             for (int j = 0; j < v.Icons.Length; j++)
             {
@@ -145,6 +159,19 @@ namespace KatKat.Board3D
             v.MoveDur = Mathf.Max(0.01f, dur);
             v.MoveT = dur > 0f ? 0f : -1f;
             if (dur <= 0f) { v.Root.localPosition = Vector3.zero; done?.Invoke(); }
+        }
+
+        /// <summary>
+        /// 2026-12-08 (kullanıcı: "Bomba pini çekilmiş gibi şişip titreyecek sonra patlayacak"): bomba giderek şişer ve hızlanan bir
+        /// titremeyle sarsılır; süre dolunca <paramref name="done"/> (patlama). Çizilmiyorsa false (çağıran hemen ateşler).
+        /// </summary>
+        public bool FuseSpecial(int index, float dur, System.Action done)
+        {
+            if (!_specials.TryGetValue(index, out var v) || v.Root == null || v.FuseT >= 0f || v.HitT >= 0f || v.MoveT >= 0f) return false;
+            v.FuseT = 0f;
+            v.FuseDur = Mathf.Max(0.05f, dur);
+            v.FuseDone = done;
+            return true;
         }
 
         /// <summary>Hücrede çizilen özel taş var mı.</summary>
@@ -202,6 +229,19 @@ namespace KatKat.Board3D
                     v.Root.localPosition = new Vector3(hp.x, S.StoneHeight * 0.9f * rise, hp.z);
                     if (u >= 1f && v.HitDone != null) { fire += v.HitDone; v.HitDone = null; }
                 }
+                if (v.FuseT >= 0f)
+                {
+                    v.FuseT += dt;
+                    float u = Mathf.Clamp01(v.FuseT / v.FuseDur);
+                    // Şişme: %100 → %150 (son anda en hızlı); titreme genliği ve sıklığı artar.
+                    v.Boost = 1f + 0.5f * u * u;
+                    float cell = Mathf.Min(S.CellSizeX, S.CellSizeZ);
+                    float amp = cell * (0.015f + 0.06f * u);
+                    float fq = 38f + 40f * u;
+                    v.Root.localPosition = new Vector3(Mathf.Sin(v.FuseT * fq) * amp, S.StoneHeight * 0.3f * u, Mathf.Cos(v.FuseT * fq * 1.37f) * amp);
+                    v.Root.localRotation = Quaternion.Euler(0f, Mathf.Sin(v.FuseT * fq * 0.8f) * 10f * u, 0f);
+                    if (u >= 1f && v.FuseDone != null) { fire += v.FuseDone; v.FuseDone = null; }
+                }
                 v.T += dt;
                 float pulse = 0.5f + 0.5f * Mathf.Sin(v.T * Mathf.PI * 2f / BreathPeriod);
                 if (v.Kind == SpecialKind.Rainbow && v.HitT < 0f && v.MoveT < 0f && PrismSpark != null)
@@ -215,6 +255,7 @@ namespace KatKat.Board3D
                         if ((peaks & 1) == 0) { int key = kv.Key; var spark = PrismSpark; fire += () => spark(key / _cols, key % _cols); }
                     }
                 }
+                if (v.FuseT >= 0f) pulse = 1f;
                 SpecialPose(v, pulse);
                 // Parıltı: çapraz ışık şeridi kareden geçer (1,4 sn), arada yumuşak nabız.
                 int f = Mathf.FloorToInt((v.T % 1.4f) / 1.4f * GlowFrames) % GlowFrames;

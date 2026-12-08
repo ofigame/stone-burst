@@ -12,7 +12,15 @@ const OUT = process.argv[3] || 'Assets/KatKat/Resources/Drop';
 // Renk sırası oyundaki DropColorCycle ile aynı; pencere 10'lukta bir kayar (1–10 mor-turkuaz-kırmızı, 11–20 turkuaz-kırmızı-mavi …).
 const COLORS = ['purple', 'blue', 'coral', 'navy', 'yellow'];
 const colorCount = lv => lv <= 30 ? 3 : lv >= 651 ? 5 : 4;
-const decadePalette = lv => { const d = Math.floor((lv - 1) / 10), out = []; for (let k = 0; k < colorCount(lv); k++) out.push(COLORS[(d + k) % COLORS.length]); return out; };
+// 2026-12-08 (kullanıcı: "Kırmızı taş ile beyaz taş aynı anda olsunlar. Taş kombinasyonları 10 bölümde bir değişsin ama kırmızı ve beyaz hep
+// beraber olsunlar"): kırmızı (coral) ve beyaz inci (yellow) ya ikisi birden ya hiç; kombinasyon 10 bölümde bir sırayla değişir.
+// Oyundaki GameController.DropDecadePalette ile aynı.
+const COMBOS = {
+    3: [['coral', 'yellow', 'purple'], ['purple', 'blue', 'navy'], ['coral', 'yellow', 'blue'], ['coral', 'yellow', 'navy']],
+    4: [['coral', 'yellow', 'purple', 'blue'], ['coral', 'yellow', 'blue', 'navy'], ['coral', 'yellow', 'purple', 'navy']],
+    5: [['coral', 'yellow', 'purple', 'blue', 'navy']],
+};
+const decadePalette = lv => { const d = Math.floor((lv - 1) / 10), list = COMBOS[colorCount(lv)]; return list[d % list.length].slice(); };
 
 // Tekrarlanabilir rastgele (bölüm numarasından).
 function rng(seed) { let s = (seed * 2654435761) >>> 0; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
@@ -294,7 +302,7 @@ function crateMaxH(w) { return w >= 10 ? w - 3 : w - 2; }
 const CRATE_BASE = 2, CRATE_BASE_FLOW = 1;
 
 // Harita: satırlar yukarıdan aşağı (yalnız kullanılan alt bölüm). '.' boş, 'o' taş, 'w' ahşap, 's' çelik, 'i'/'I' buz.
-function buildMap(lv, f, w, h, r) {
+function buildMap(lv, f, w, h, r, moves) {
     const grid = Array.from({ length: h }, () => Array(w).fill('.'));
     const set = (x, k, c) => { const y = h - 1 - k; if (y >= 0 && y < h && x >= 0 && x < w) grid[y][x] = c; };
     const get = (x, k) => grid[h - 1 - k][x];
@@ -364,10 +372,48 @@ function buildMap(lv, f, w, h, r) {
             for (let j = 0; j < rows && n < want; j++) for (let x = 0; x < w && n < want; x++)
                 if (get(x, kOf(x, j)) === 'o' && (pass === 1 || (x + j) % 2 === 0)) { set(x, kOf(x, j), f.ice === 2 && (x + j) % 2 === 0 ? 'I' : 'i'); n++; }
     }
+    // 2026-12-08 (kullanıcı: "kasa çoksa buz sayısını dengeleyelim ... dengeli buz kasa sayısı sağlasın"): kasa + buz toplamı
+    // obstacleBudget'ı geçerse fazla buz (üstten başlayarak) sade taşa döner; buzlu bölümde en az 3 buz.
+    // Kullanıcı ("Kasalarıda dengeli yap"): kasalar tek başına hedefi geçerse önce fazla kasa üstten başlayarak kalkar (buzlu kasa
+    // buzlu taşa, kasa sade taşa döner; ortadaki sabit ada en son), buza hedefin dörtte biri kadar yer kalır.
+    {
+        const budget = obstacleBudget(lv, w, h, moves);
+        const crateCells = [], islands = [];
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+            const c = grid[y][x];
+            if ('wsck'.includes(c)) crateCells.push([x, y]);
+            else if ('WS'.includes(c)) islands.push([x, y]);
+        }
+        const crateCap = f.ice ? Math.max(4, budget - Math.max(3, Math.round(budget / 4))) : budget;
+        let crates = crateCells.length + islands.length;
+        for (const [x, y] of crateCells.concat(islands)) {
+            if (crates <= crateCap) break;
+            const c = grid[y][x];
+            grid[y][x] = c === 'c' || c === 'k' ? 'i' : 'o';
+            crates--;
+        }
+        const cells = [];
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const c = grid[y][x]; if (c === 'i' || c === 'I') cells.push([x, y]); }
+        const minIce = f.ice ? Math.min(cells.length, 3) : 0;
+        let ice = cells.length;
+        for (const [x, y] of cells) { // yukarıdan aşağı
+            if (crates + ice <= budget || ice <= minIce) break;
+            grid[y][x] = 'o'; ice--;
+        }
+    }
     // Kullanılmayan üst satırları at.
     let top = 0;
     while (top < h && grid[top].every(c => c === '.')) top++;
     return { map: grid.slice(top).map(a => a.join('')), crateShape, iceShape };
+}
+
+/** 2026-12-08 dengeli buz/kasa: görünen pencerede aynı anda bulunacak kasa + buz hedefi (oyundaki GameController.DropObstacleBudget ile aynı):
+ *  pencere hücrelerinin %30'u (1–10. bölüm) / %40'ı, en çok hamle sayısının %80'i, en az 4.
+ *  (2026-12-08 kullanıcı: "Çokta azaltma ama. Ben oynadım çok zor değiller": %22/%30 ve %60'tan yükseltildi.) */
+function obstacleBudget(lv, w, view, moves) {
+    let b = Math.round(w * view * (lv <= 10 ? 0.3 : 0.4));
+    if (moves > 0) b = Math.min(b, Math.round(moves * 0.8));
+    return Math.max(4, b);
 }
 
 // ---------- Akış miktarı, kar, yılan ----------
@@ -441,7 +487,7 @@ function level(lv, opt) {
         d.workerPulls = clamp(4 + Math.floor((lv - 35) / 90), 4, 12) + (f.hard ? 2 : 0);
         if (!d.goals.length) d.goals = goalsFor(lv, {}, r);
     } else if (f.crate || f.ice) {
-        info = buildMap(lv, f, w, h, r);
+        info = buildMap(lv, f, w, h, r, d.moveLimit);
         d.dropMap = info.map;
     }
     // Mağaza görsellerinin bölümleri (2026-12-07, kullanıcı: "Ekran görüntülerini aldığın bölümlerde taş renkleri turkuaz kırmızı ve mavi

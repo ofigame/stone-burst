@@ -63,11 +63,54 @@ namespace KatKat.Game
         private void DropSwapTap(int x, int y)
         {
             var b = _session.State.Board;
-            if (!b.InBounds(x, y) || !b[x, y].HasSpecial || CurrentPhase != Phase.Idle) return;
+            if (!b.InBounds(x, y) || !b[x, y].HasSpecial || CurrentPhase != Phase.Idle || _specialMoving) return;
             var group = new List<int> { b.Index(x, y) };
+            // 2026-12-08 (kullanıcı: "Bomba pini çekilmiş gibi şişip titreyecek sonra patlayacak"): bomba önce şişip titrer, sonra patlar.
+            if (b[x, y].Special == SpecialKind.Bomb && !_bombFusing)
+            {
+                var st0 = _session.State;
+                if (DropBombFuse(b.Index(x, y), () => StartCoroutine(DropBombFire(st0, x, y)))) return;
+            }
             int moves = _session.State.MovesLeft;
             OnCellPressed(x, y);
             if (_session.State.MovesLeft < moves) { DropAfterPop(group); DropChainStart(); }
+        }
+
+        /// <summary>2026-12-08 bomba fitili süresi (sn): şişip titreme, sonra patlama.</summary>
+        public const float DropBombFuseSec = 0.6f;
+        private bool _bombFusing, _bombPending;
+
+        /// <summary>Fitil bitti: tahta boşa çıkınca (kendiliğinden kırılış sürüyorsa bekler) bomba patlar.</summary>
+        private System.Collections.IEnumerator DropBombFire(LevelState st, int x, int y)
+        {
+            // Bomba bekliyorken kendiliğinden kırılış başlamaz (DropAutoPop), süren dalga bitince patlar.
+            _bombPending = true;
+            try
+            {
+                for (float t = 0f; t < 20f; t += Time.unscaledDeltaTime)
+                {
+                    if (_session == null || _session.State != st || !st.Board[x, y].HasSpecial || st.Board[x, y].Special != SpecialKind.Bomb) yield break;
+                    if (CurrentPhase == Phase.Idle && !_specialMoving && _loose.Count == 0) break;
+                    yield return null;
+                }
+                if (_session == null || _session.State != st || !st.Board[x, y].HasSpecial) yield break;
+                _bombFusing = true;
+                try { DropSwapTap(x, y); } finally { _bombFusing = false; }
+            }
+            finally { _bombPending = false; }
+        }
+
+        /// <summary>Bomba görünümü şişip titrer; bitince <paramref name="fire"/>. Görünüm yoksa false (çağıran hemen ateşler).</summary>
+        private bool DropBombFuse(int index, System.Action fire)
+        {
+            var rend = Board3DBridge.IsOn ? Board3DBridge.Instance.Renderer : null;
+            var st = _session.State;
+            if (rend == null || st.Board[index].Special != SpecialKind.Bomb) return false;
+            if (!rend.FuseSpecial(index, DropBombFuseSec, () => { _specialMoving = false; fire(); })) return false;
+            _specialMoving = true;
+            if (!_sound.PlayV17("bomb-charge")) _sound.Play(Sfx.Tap);
+            Haptics.Light();
+            return true;
         }
 
         /// <summary>Kaydırma (0 sağ, 1 aşağı, 2 sol, 3 yukarı). Testler doğrudan çağırabilir.</summary>
@@ -301,7 +344,7 @@ namespace KatKat.Game
             var s = _session.State;
             if (s.DropTotal <= 0 || _loose.Count > 0 || _iceFlying > 0 || CurrentPhase != Phase.Idle) return false;
             if (Board3DBridge.IsOn && Board3DBridge.Instance.Renderer.SwapAnimating) return true;
-            if (_specialMoving) return true;
+            if (_specialMoving || _bombPending) return true;
             if (DropSpecialsSettle(s.Board)) return true;
             if (s.DropFilled && !_dropGoalsSet) DropSetGoals();
             var b = s.Board;
@@ -310,14 +353,19 @@ namespace KatKat.Game
             foreach (var g in DropGroups(b))
             {
                 if (g.Count < GroupFinder.MinGroup) continue;
-                int my = 0;
-                foreach (int i in g) my = Mathf.Max(my, b.Y(i));
-                if (my < DropTopRow) continue; // kayan tahta: görünmeyen satırlardaki grup kırılmaz
+                int my = 0, mn = int.MaxValue;
+                foreach (int i in g) { my = Mathf.Max(my, b.Y(i)); mn = Mathf.Min(mn, b.Y(i)); }
+                // 2026-12-08 (kullanıcı: "Ekranın üst satırındaki alanlarda gruplar oluşsa bile patlama olmasın görünen satırlara
+                // girdiğinde patlasınlar"): kayan tahtada grubun bütün taşları görünen satırlarda olmalı.
+                if (mn < DropTopRow) continue;
                 if (my > bestY) { best = g; bestY = my; }
             }
             // 2026-12-06 (kullanıcı: "roket kendiliğinden patlasın ama taşlar yeni konumlarını aldıktan sonra"; sonra "Roket oluştuğu
             // çalışsın, diğer patlamaları beklemesin"): taşlar oturur oturmaz tahtadaki roket (en alttaki önce) sıradaki kendiliğinden
             // patlamalardan ve kasaya uçan yarım roketten önce ateşlenir.
+            // 2026-12-08 (kullanıcı: "Prizma roket bomba bunların hiçbiri otomatik patlamasın ya oyuncu dokunduğunda veya sürüklediğimde
+            // yada diğer skill denk geldiğinde patlasınlar"): kapalı (DropRocketAutoFire = false).
+            if (DropRocketAutoFire)
             {
                 int rk = -1;
                 for (int i = 0; i < b.Count; i++)
@@ -346,8 +394,10 @@ namespace KatKat.Game
             }
             // 2026-12-06 (kullanıcı: "tek roketin oluşumu sırasında otomatik bir patlama daha olursa çift roket olur"): bekleyen tek
             // roket, ardından gelen kendiliğinden patlamada çift rokete döner ve ikinci yarım roketi bir kasaya gönderir.
+            // 2026-12-08: roket artık beklediği için bu dönüşüm de kapalı (her kendiliğinden patlama bütün roketleri çift yapardı).
             var waiting = new List<int>();
-            for (int i = 0; i < b.Count; i++) if (b[i].Layers.Count == 0 && b[i].Special == SpecialKind.RocketRow) waiting.Add(i);
+            if (DropRocketAutoFire)
+                for (int i = 0; i < b.Count; i++) if (b[i].Layers.Count == 0 && b[i].Special == SpecialKind.RocketRow) waiting.Add(i);
             int c = best[0];
             if (!DropFreePress(b.X(c), b.Y(c))) return false;
             DropAfterPop(best);
@@ -362,6 +412,8 @@ namespace KatKat.Game
         }
 
         private bool _dropGoalsSet;
+        /// <summary>2026-12-08: tahtadaki roket kendiliğinden ateşlenir mi (kullanıcı: özel taşlar yalnız dokunuş, sürükleme ya da başka skille).</summary>
+        public static bool DropRocketAutoFire = false;
 
         /// <summary>
         /// 2026-12-06 (kullanıcı: "Görev çok çabuk tamamlanıyor görev sayıları çok az. Öylebir ayarla ki neredeyse tüm tahta boşalmaya
@@ -480,7 +532,17 @@ namespace KatKat.Game
                 // kimi blokta kasalı); buzlu/kasalı taş kendiliğinden gruba girmez, olduğu yerde donuk durur.
                 p.IceMask = p.CrateMask = 0;
                 // Bir blok atlayarak (kullanıcı: "her blokta olmasın bir blok atlayarak olsun"): tahta buzla kilitlenmesin.
-                if (_dropLv > DropBlockIceFrom && _dropMade++ % DropBlockIceEvery == 0)
+                // 2026-12-08 (kullanıcı: "kasa çoksa buz sayısını dengeleyelim dengeli buz insin bloklarla. Hem oyunun otomatik patlamalarla
+                // biranda bitmesini engellesin hemde dengeli buz kasa sayısı sağlasın"): tahtadaki buz + kasa toplamı bölüme göre bir
+                // hedefe (DropObstacleBudget) dengelenir. Hedefe ulaşıldıysa blok buzsuz; hedefin yarısından azsa her blokta, arada
+                // 2 blokta bir buz (ileri bölümlerde kimi zaman kasa).
+                int need = DropObstacleBudget() - DropObstacleCount();
+                int made = _dropMade++;
+                bool turn = made % DropBlockIceEvery == 0;
+                // 2026-12-08 (kullanıcı: "Sabitte zaten çok fazla olan kasa ve buz varsa 5 blokta bir kasa veya buz olsun"): tahtadaki buz +
+                // kasa hedefe ulaştıysa da büsbütün kesilmez, 5 blokta bir iner.
+                bool crowded = need <= 0 && made % DropBlockIceCrowdedEvery == 0;
+                if (_dropLv > DropBlockIceFrom && (crowded || need > 0 && (turn || need * 2 >= DropObstacleBudget())))
                 {
                     int bit = 1 << _dropRng.Next(p.Count);
                     if (_dropRng.NextDouble() < DropBlockCrateChance(_dropLv)) p.CrateMask = bit; else p.IceMask = bit;

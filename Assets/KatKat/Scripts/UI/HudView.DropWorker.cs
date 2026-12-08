@@ -24,7 +24,7 @@ namespace KatKat.UI
         private Camera _w3Cam;
         private RenderTexture _w3Rt;
         private RawImage _w3View;
-        private Transform _w3Root, _w3Model, _w3Hips, _w3FootL, _w3FootR;
+        private Transform _w3Root, _w3Model, _w3Hips, _w3FootL, _w3FootR, _w3ToeL, _w3ToeR;
         private Vector3 _w3Hips0;
         private Material _w3Mat;
         private Light[] _w3Lights;
@@ -119,6 +119,77 @@ namespace KatKat.UI
             Worker3DKill();
             _wTargetImgs.Clear(); _wTargetCores.Clear();
             _wTargets.Clear(); _wCrates.Clear();
+            _wGuide.Clear();
+            foreach (var g in _wGuideImgs) if (g != null) Destroy(g.gameObject);
+            _wGuideImgs.Clear();
+        }
+
+        // 2026-12-08 (kullanıcı: "ilk 2 kasa itme görevinde kasanın yolunu okla göstersin yanıp sönen okla"): kasanın hedefe yolu.
+        private readonly List<Vector2Int> _wGuide = new List<Vector2Int>();
+        private readonly List<Image> _wGuideImgs = new List<Image>();
+        private static Sprite _wArrowSprite;
+
+        public void DropWorkerGuide(IList<Vector2Int> trail)
+        {
+            _wGuide.Clear();
+            if (trail != null) _wGuide.AddRange(trail);
+        }
+
+        /// <summary>Sağa bakan kalın ok başı (kodla çizilir, yumuşak kenarlı).</summary>
+        private static Sprite WorkerArrowSprite()
+        {
+            if (_wArrowSprite != null) return _wArrowSprite;
+            const int S = 64;
+            var tex = new Texture2D(S, S, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, name = "WorkerArrow" };
+            var px = new Color32[S * S];
+            // Ok başı (chevron): iki kalın kol, uç sağda.
+            Vector2 tip = new Vector2(0.80f, 0.5f), a = new Vector2(0.38f, 0.90f), c = new Vector2(0.38f, 0.10f);
+            float half = 0.11f;
+            float Seg(Vector2 p, Vector2 s0, Vector2 s1)
+            {
+                var d = s1 - s0; float t = Mathf.Clamp01(Vector2.Dot(p - s0, d) / d.sqrMagnitude);
+                return (p - (s0 + d * t)).magnitude;
+            }
+            for (int y = 0; y < S; y++)
+                for (int x = 0; x < S; x++)
+                {
+                    var p = new Vector2((x + 0.5f) / S, (y + 0.5f) / S);
+                    float dist = Mathf.Min(Seg(p, a, tip), Seg(p, c, tip));
+                    float al = Mathf.Clamp01((half - dist) * S * 0.7f + 0.5f);
+                    px[y * S + x] = new Color32(255, 255, 255, (byte)(al * 255f));
+                }
+            tex.SetPixels32(px);
+            tex.Apply();
+            _wArrowSprite = Sprite.Create(tex, new Rect(0, 0, S, S), new Vector2(0.5f, 0.5f), 100f);
+            return _wArrowSprite;
+        }
+
+        private void LayoutWorkerGuide(System.Func<Vector2, Vector2> cell, float cs, float t)
+        {
+            var root = (RectTransform)transform;
+            int n = Mathf.Max(0, _wGuide.Count - 1);
+            while (_wGuideImgs.Count < n)
+            {
+                var im = UiFactory.Image("GuideArrow", _snakeFoodRoot, WorkerArrowSprite(), Color.white);
+                im.raycastTarget = false;
+                _wGuideImgs.Add(im);
+            }
+            for (int i = 0; i < _wGuideImgs.Count; i++)
+            {
+                bool on = i < n;
+                _wGuideImgs[i].gameObject.SetActive(on);
+                if (!on) continue;
+                Vector2 p0 = cell(_wGuide[i]), p1 = cell(_wGuide[i + 1]);
+                var rt = _wGuideImgs[i].rectTransform;
+                rt.sizeDelta = Vector2.one * cs * 0.62f;
+                rt.position = root.TransformPoint(p1);
+                var d = p1 - p0;
+                rt.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
+                // Yanıp sönme kasadan hedefe doğru akar.
+                float wave = 0.5f + 0.5f * Mathf.Sin(t * 6f - i * 0.9f);
+                _wGuideImgs[i].color = new Color(1f, 0.86f, 0.2f, 0.25f + 0.75f * wave);
+                rt.SetAsLastSibling();
+            }
         }
 
         /// <summary>Her kare (LayoutSnake'ten): hedefler ve işçi.</summary>
@@ -153,6 +224,7 @@ namespace KatKat.UI
                 _wTargetCores[i].color = full ? new Color(0.35f, 1f, 0.45f, 0f) : new Color(0.45f, 0.18f, 0.02f, 0.75f);
                 Put(rt, cell(_wTargets[i]));
             }
+            LayoutWorkerGuide(cell, cs, t);
             Worker3DLayout(cell, cs, w, h, t);
         }
 
@@ -219,6 +291,8 @@ namespace KatKat.UI
                 if (_w3Hips == null && tr.name.EndsWith("Hips")) _w3Hips = tr;
                 if (_w3FootL == null && tr.name.EndsWith("LeftFoot")) _w3FootL = tr;
                 if (_w3FootR == null && tr.name.EndsWith("RightFoot")) _w3FootR = tr;
+                if (_w3ToeL == null && tr.name.EndsWith("LeftToeBase")) _w3ToeL = tr;
+                if (_w3ToeR == null && tr.name.EndsWith("RightToeBase")) _w3ToeR = tr;
             }
             if (_w3Hips != null) _w3Hips0 = _w3Hips.localPosition;
             // Boy: modelin yüksekliği WorkerHeight hücre olsun; ayaklar tutamakta.
@@ -260,7 +334,7 @@ namespace KatKat.UI
             Camera.onPostRender -= Worker3DLightsOff;
             _w3Lights = null;
             if (_w3Rig != null) Destroy(_w3Rig);
-            _w3Rig = null; _w3Cam = null; _w3Root = null; _w3Model = null; _w3Hips = null; _w3FootL = null; _w3FootR = null;
+            _w3Rig = null; _w3Cam = null; _w3Root = null; _w3Model = null; _w3Hips = null; _w3FootL = null; _w3FootR = null; _w3ToeL = null; _w3ToeR = null;
             if (_w3Mat != null) Destroy(_w3Mat);
             _w3Mat = null;
             if (_w3Rt != null) { _w3Rt.Release(); Destroy(_w3Rt); }
@@ -337,6 +411,14 @@ namespace KatKat.UI
                     var fl = _w3Root.InverseTransformPoint(0.5f * (_w3FootL.position + _w3FootR.position));
                     var mp = _w3Model.localPosition;
                     _w3Model.localPosition = new Vector3(mp.x - fl.x, mp.y, mp.z - fl.z);
+                    // 2026-12-08 (kullanıcı: "İşçinin ayakları hem yatayda hem dikeyde hücrenin tam ortasında olsun"): eğik bakışta bilek
+                    // yüksekliği ve ayak boyu ayakları ekranda hücre merkezinden kaydırıyordu; ayakların (bilek + parmak) ekrandaki ortası
+                    // hücre merkezine oturtulur (işçi kamerası dik izdüşüm, kafes uzayında x/y = ekran).
+                    var feet = 0.5f * (_w3FootL.position + _w3FootR.position);
+                    if (_w3ToeL != null && _w3ToeR != null) feet = 0.5f * (feet + 0.5f * (_w3ToeL.position + _w3ToeR.position));
+                    var fr = _w3Rig.transform.InverseTransformPoint(feet);
+                    var rp = _w3Root.localPosition;
+                    _w3Root.localPosition = new Vector3(rp.x + (p.x - fr.x), rp.y + (p.y - fr.y), rp.z);
                 }
             }
         }

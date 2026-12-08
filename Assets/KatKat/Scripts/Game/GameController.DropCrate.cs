@@ -99,7 +99,7 @@ namespace KatKat.Game
         private void DropMapApply(string[] map)
         {
             var b = _session.State.Board;
-            for (int i = 0; i < b.Count; i++) { b[i].Layers.Clear(); b[i].Mystery = false; b[i].Crate = 0; b[i].CrateFixed = false; b[i].IceHitsRemaining = 0; }
+            for (int i = 0; i < b.Count; i++) { b[i].Layers.Clear(); b[i].Mystery = false; b[i].Crate = 0; b[i].CrateFixed = false; b[i].IceHitsRemaining = 0; b[i].BlockIce = false; }
             int off = b.Height - map.Length;
             for (int r = map.Length - 1; r >= 0; r--)
             {

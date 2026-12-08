@@ -305,7 +305,7 @@ namespace KatKat.Board3D
                 _refFrame.receiveShadows = false;
                 var m = new Material(Resources.Load<Shader>("Shaders/KatKatTile")) { name = "RefFrame", hideFlags = HideFlags.DontSave, mainTexture = KatKat.View.DropTheme.Texture("frame") };
                 m.SetFloat("_ZTest", (float)UnityEngine.Rendering.CompareFunction.Always);
-                m.renderQueue = 3025;
+                m.renderQueue = 3245; // maskeden (3240) sonra
                 _refFrame.sharedMaterial = m;
             }
             _refFrame.sharedMaterial.mainTexture = KatKat.View.DropTheme.Texture("frame");
