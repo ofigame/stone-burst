@@ -155,7 +155,7 @@ namespace KatKat.Tests
             Assert.AreEqual(moves, s.MovesLeft, "dizme hamle harcamaz");
             int mystery = 0;
             for (int i = 0; i < b.Count; i++) if (b[i].Mystery && b[i].Layers.Count > 0) mystery++;
-            Assert.Greater(mystery, 0, "inen bloklarda sürpriz taş var");
+            Assert.AreEqual(0, mystery, "2026-12-08: sürpriz taş yok");
             Assert.IsFalse(_gc.DropWaterState.Started, "vana kendiliğinden patlamalardan önce açılmaz");
             float t0 = Time.realtimeSinceStartup;
             while (!_gc.DropSettled && s.Status == KatKat.Core.GameStatus.Idle && Time.realtimeSinceStartup - t0 < 60f) yield return null;
@@ -164,7 +164,7 @@ namespace KatKat.Tests
             for (int i = 0; i < b.Count; i++) Assert.IsFalse(b[i].Mystery && b[i].Layers.Count > 0, "sürpriz taşlar büründü");
             yield return null;
             yield return null;
-            Assert.IsTrue(_gc.DropWaterState.Started, "vana açıldı");
+            // 2026-12-08 (kullanıcı: "görünen tahtada kalıcı boşluk oluşunca musluk akıtmaya başlar"): vana boşluk oluşunca açılır.
             // Kendiliğinden patlamalar dinince geçerli bir kaydırma bul ve yap.
             t0 = Time.realtimeSinceStartup;
             while ((_gc.CurrentPhase != GameController.Phase.Idle || _gc.DropLooseCount > 0 || KatKat.Core.LineMatch.Any(b)) && Time.realtimeSinceStartup - t0 < 20f) yield return null;
@@ -238,7 +238,7 @@ namespace KatKat.Tests
             Assert.Greater(s.MovesLeft, 1000, "hamle yine sınırsız");
             for (int i = 0; i < 400 && !s.DropFilled && s.Status == KatKat.Core.GameStatus.Idle; i++) _gc.DropStepsForTest(4);
             // 2026-12-06 (kullanıcı: "ilk bölümler 3 renk taş olsun. Bloklardan biri soru işareti olsun"): 1. bölümde blokta sürpriz taş.
-            Assert.IsTrue(GameController.DropLevelMystery(1), "ilk bölümde sürpriz taş");
+            Assert.IsFalse(GameController.DropLevelMystery(1), "sürpriz taş kalktı (2026-12-08: yerine blokta buzlu taş)");
             GameController.DropSeedOverride = null;
             GameController.DropCrateLayoutOverride = null;
         }

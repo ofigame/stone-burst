@@ -69,6 +69,19 @@ namespace KatKat.Core
         /// zor, yokuş aşağı kolay kayar.
         /// </summary>
         public float Tilt;
+
+        /// <summary>
+        /// 2026-12-08 (kullanıcı: "o eğimi en tepeden değil oval şekilde kırılma olmadan biraz aşağılardan yap"): musluk akıntısının
+        /// ağızdan <paramref name="d"/> ince sıra aşağıdaki yana kayması (Tilt başına, ince parça). Önce <see cref="PourStraight"/> dik
+        /// iner, sonra <see cref="PourBendLen"/> boyunca parabolle yumuşakça döner (eğimi sürekli, kırılmasız), ardından Tilt eğiminde düz.
+        /// </summary>
+        public static float PourBend(float d)
+        {
+            float t = d - PourStraight;
+            if (t <= 0f) return 0f;
+            return t < PourBendLen ? t * t / (2f * PourBendLen) : t - 0.5f * PourBendLen;
+        }
+        public const float PourStraight = 1.5f * R, PourBendLen = 2.5f * R;
         private bool _flip;
         /// <summary>Lav: dolu (≥ yarım) hücre bu kadar saniye kıpırdamazsa soğur (0: soğuma yok).</summary>
         public float CoolTime;
@@ -233,7 +246,7 @@ namespace KatKat.Core
                     float px = mid;
                     for (int y = 0; y + 1 < FH; y++)
                     {
-                        float nx = mid + Tilt * (y + 1);
+                        float nx = mid + Tilt * PourBend(y + 1);
                         int xi = (int)Math.Floor(nx);
                         if (xi < 0 || xi >= FW) break;
                         int j = (y + 1) * FW + xi;

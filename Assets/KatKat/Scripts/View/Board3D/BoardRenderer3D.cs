@@ -566,6 +566,8 @@ namespace KatKat.Board3D
             public LayerColor Color;
             /// <summary>Sürpriz taş (soru işaretli kapak).</summary>
             public bool Mystery;
+            /// <summary>2026-12-08: blokta buzlu / kasalı taş (düşerken de buz kapağı / kasa görünür).</summary>
+            public bool Ice, Crate;
         }
 
         private readonly List<StoneView3D> _falling = new List<StoneView3D>();
@@ -590,6 +592,7 @@ namespace KatKat.Board3D
                 st.transform.localPosition = new Vector3((f.Column - (_cols - 1) * 0.5f) * s.CellSizeX, f.Layer * s.LayerStep, ((_rows - 1) * 0.5f - f.Row) * s.CellSizeZ + ScrollZ);
                 st.transform.localScale = Vector3.one * (f.Scale > 0f ? f.Scale : 1f);
                 if (st.Mystery != f.Mystery) SetMysteryStone(st, f.Mystery);
+                SetFallCover(st, f.Ice, f.Crate);
                 _fallRow[st] = f.Row;
                 bool vis = RowVisible(f.Row);
                 if (st.gameObject.activeSelf != vis) st.gameObject.SetActive(vis);
@@ -1426,6 +1429,7 @@ namespace KatKat.Board3D
         private void Despawn(StoneView3D st)
         {
             if (st.Mystery) SetMysteryStone(st, false);
+            SetFallCover(st, false, false);
             st.Visual.localScale = new Vector3(S.StoneWidth, S.StoneHeight, S.StoneDepth);
             st.transform.SetParent(_poolRoot, false);
             if (!_pool.TryGetValue(st.Color, out var stack)) _pool[st.Color] = stack = new Stack<StoneView3D>();

@@ -95,14 +95,14 @@ namespace KatKat.Game
             if (p == null) return false;
             if (!DropBlocks.PlaceCentered(b, p, DropTopRow) && !DropRefillColumn(b, p)) return false;
             _refillLeft--;
-            _hud.SetDropNext(p.Cells, p.Colors, NextTotal, p.MysteryMask);
+            _hud.SetDropNext(p.Cells, p.Colors, NextTotal, p.MysteryMask, p.IceMask, p.CrateMask);
             _hud.DropNextEmerge();
             float v = 1f / DropInterval;
             int n = 0;
             for (int k = 0; k < DropBlocks.Layers; k++)
                 for (int i = 0; i < p.Count; i++)
                 {
-                    _loose.Add(new Loose { X = p.Column + p.Dx(i), Y = DropTopRow + p.Dy(i), K = k, L = k, V = v, C = p.Colors[k][i], Piece = true, Mystery = p.IsMystery(i), Refill = true });
+                    _loose.Add(new Loose { X = p.Column + p.Dx(i), Y = DropTopRow + p.Dy(i), K = k, L = k, V = v, C = p.Colors[k][i], Piece = true, Mystery = p.IsMystery(i), Ice = p.IsIce(i), Crate = p.IsCrate(i), Refill = true });
                     n++;
                 }
             _pieceLeft = n;
@@ -153,8 +153,8 @@ namespace KatKat.Game
                 {
                     int y = o.Y + k;
                     if (k == 1 && o.P <= 0f) break;
-                    if (y < 0 || y >= b.Height) continue;
-                    float gone = _water.SplashCell(o.X, y);
+                    if (y < _wOff || y >= b.Height) continue;
+                    float gone = _water.SplashCell(o.X, y - _wOff);
                     if (gone < 0.05f) continue;
                     r?.FlowSplash(y, o.X, FlowSplashColor(_water.Kind), Mathf.Clamp01(gone));
                 }

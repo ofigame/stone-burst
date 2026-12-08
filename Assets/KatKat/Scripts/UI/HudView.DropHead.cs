@@ -316,7 +316,7 @@ namespace KatKat.UI
         public int DropLevelNo
         {
             get => _dropLevelNo;
-            set { _dropLevelNo = value; if (_dropCounter != null && value > 0) _dropCounter.text = value.ToString(); }
+            set { _dropLevelNo = value; if (_dropCounter != null && value > 0) { _dropCounter.text = value.ToString(); _dropCounter.transform.parent.gameObject.SetActive(true); } }
         }
         private int _dropLevelNo;
 
@@ -365,7 +365,7 @@ namespace KatKat.UI
         /// Sıradaki blok: şekil (satır, sütun) ve katların renkleri; built kadar taş görünür (çok katta önce alt kat). Yeni beliren taş
         /// küçükten büyüyerek yerine oturur.
         /// </summary>
-        public void SetDropNext(int[,] cells, LayerColor[][] colors, int built, int mystery = 0)
+        public void SetDropNext(int[,] cells, LayerColor[][] colors, int built, int mystery = 0, int ice = 0, int crate = 0)
         {
             if (_dropStones == null) return;
             int n = cells.GetLength(0), total = n * colors.Length;
@@ -388,6 +388,24 @@ namespace KatKat.UI
                         rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
                         rt.anchoredPosition = new Vector2((cells[i, 1] - (cols - 1) * 0.5f) * cell, ((rows - 1) * 0.5f - cells[i, 0]) * cell + k * 4f);
                         rt.sizeDelta = new Vector2(cell, cell) * 0.96f;
+                        // 2026-12-08: buzlu taşın üstünde buz kapağı, kasalı taş kasa olarak görünür.
+                        if ((crate >> i & 1) != 0)
+                        {
+                            var cs = KatKat.Board3D.BoardRenderer3D.PreviewCrate();
+                            if (cs != null) img.sprite = cs;
+                        }
+                        else if ((ice >> i & 1) != 0)
+                        {
+                            var isp = KatKat.Board3D.BoardRenderer3D.PreviewIce();
+                            if (isp != null)
+                            {
+                                var cap = UiFactory.Image("Ice", rt, isp, Color.white);
+                                cap.raycastTarget = false;
+                                var crt = cap.rectTransform;
+                                crt.anchorMin = Vector2.zero; crt.anchorMax = Vector2.one;
+                                crt.offsetMin = crt.offsetMax = Vector2.zero;
+                            }
+                        }
                         var ps = new PreviewStone { Rt = rt, Img = img, Base = multi && k > 0 ? 0.72f : 1f, Pop = 1f };
                         rt.localScale = Vector3.zero;
                         img.enabled = false;

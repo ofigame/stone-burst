@@ -19,6 +19,11 @@ namespace KatKat.Game
         /// <summary>Tank = görev (2026-12-05, kullanıcı: "görev olarak suyun tamamı boşaltılmalı"): tanktaki suyun hepsi tahliye edilir.</summary>
         public const float TankScale = 1f;
         private DropWater _water;
+        /// <summary>2026-12-08 kayan tahta: akış ağı yalnız görünen pencerede; ağın 0. satırı tahtanın bu satırı (düz tahtada 0).</summary>
+        private int _wOff;
+        /// <summary>Ağ hücresinin tahta dizini / tahta hücresinin kara taş (lav) olup olmadığı.</summary>
+        private int WBoard(int wi) => wi + _wOff * _water.W;
+        private bool RockAt(int bi) { int wi = bi - _wOff * _water.W; return wi >= 0 && wi < _water.Rock.Length && _water.Rock[wi]; }
         private float _waterSettle;
         /// <summary>%80 sonrası boşaltma süresi (sn; &lt; 0 yok).</summary>
         private float _waterFlushT = -1f;
@@ -32,6 +37,7 @@ namespace KatKat.Game
         private void DropWaterBegin()
         {
             _water = null;
+            _wOff = 0;
             _waterSettle = 0f;
             _waterFlushT = -1f;
             var r = Board3DBridge.IsOn ? Board3DBridge.Instance.Renderer : null;
@@ -65,7 +71,10 @@ namespace KatKat.Game
             if (goal <= 0 || _session == null) return;
             var b = _session.State.Board;
             int tank = _level.DropWaterTank > 0 ? _level.DropWaterTank : Mathf.CeilToInt(goal * TankScale);
-            _water = new DropWater(b.Width, b.Height, tank, tank) { Endless = true };
+            // 2026-12-08 (kullanıcı: "Tüm bölümlerde satır sayısı görünenin iki katı olacak"): kayan tahtada akış yalnız görünen satırlarda
+            // (kar hariç; kar tahtanın tamamında).
+            _wOff = kind != DropFlowKind.Snow && DropViewRows > 0 ? b.Height - DropViewRows : 0;
+            _water = new DropWater(b.Width, b.Height - _wOff, tank, tank) { Endless = true };
             _water.Configure(kind);
             if (kind == DropFlowKind.Snow)
             {
@@ -109,7 +118,7 @@ namespace KatKat.Game
                 if (_water == null || _session == null) return 0;
                 var b = _session.State.Board;
                 int n = 0;
-                for (int i = 0; i < b.Count; i++) if (_water.Rock[i] || (b[i].Layers.Count > 0 && b[i].IceHitsRemaining > 0)) n++;
+                for (int i = 0; i < b.Count; i++) if (RockAt(i) || (b[i].Layers.Count > 0 && b[i].IceHitsRemaining > 0)) n++;
                 return n;
             }
         }
@@ -337,6 +346,8 @@ namespace KatKat.Game
         /// <summary>Su bölümünde taş renkleri görevden değil "dropColors"tan.</summary>
         /// <summary>Editör ve testte telefon eğimi yerine kullanılır (Input.acceleration gibi: yerçekimi yönü, x sağ, y yukarı).</summary>
         public static Vector3? DropTiltOverride;
+        /// <summary>2026-12-08: telefon eğimiyle yayılma kapalı (kullanıcı isteği).</summary>
+        public const bool DropTiltOn = false;
         private float _dropTilt;
 
         /// <summary>
@@ -361,6 +372,20 @@ namespace KatKat.Game
             _dropPalette.Clear();
             foreach (var id in _level.DropColors)
                 if (KatKat.Levels.ColorIds.TryParse(id, out var c) && !_dropPalette.Contains(c)) _dropPalette.Add(c);
+        }
+
+        /// <summary>Görünen satırlarda (kayan tahtada pencere) kalıcı boşluk: etkin, taşsız, kapalı olmayan, üstünden taş inmeyecek hücre.</summary>
+        private bool DropVisibleGap(BoardState b, bool[] blocked, bool[] reserved)
+        {
+            int top = DropViewRows > 0 ? b.Height - DropViewRows : 0;
+            for (int y = top; y < b.Height; y++)
+                for (int x = 0; x < b.Width; x++)
+                {
+                    var c = b[x, y];
+                    int i = y * b.Width + x;
+                    if (c.Active && c.Layers.Count == 0 && !DropBlocks.Solid(c) && !c.HasSpecial && !blocked[i] && !reserved[i]) return true;
+                }
+            return false;
         }
 
         private bool[] _wReserved;
@@ -429,11 +454,6 @@ namespace KatKat.Game
             if (!s.DropFilled || s.DropTotal <= 0) return;
             // 2026-12-05 (kullanıcı: "yukarıdan birşeyin yağdığı bölümlerde ise vananın açılması otomatik grupların patlaması sonrasında
             // açılacak"): kaydırma oyununda vana kendiliğinden patlamalar bitip sürpriz taşlar bürününce açılır.
-            if (!_water.Started && (DropSwapPlay ? _dropSettled : DropBlocks.Stones(s.Board) + _loose.Count < s.DropTotal))
-            {
-                _water.Started = true;
-                _hud.ShowToast(Loc.T(_water.Kind == DropFlowKind.Sand ? "drop.sand.start" : _water.Kind == DropFlowKind.Gravel ? "drop.gravel.start" : _water.Kind == DropFlowKind.Lava ? "drop.lava.start" : _water.Kind == DropFlowKind.Snow ? "drop.snow.start" : "drop.water.start"));
-            }
             var b = s.Board;
             int w = b.Width, h = b.Height;
             var blocked = new bool[w * h];
@@ -446,19 +466,30 @@ namespace KatKat.Game
             // arasına giriyorlar"): üstünde düşecek taş (tahtada desteksiz ya da serbest) bulunan boş hücreye malzeme girmez; taş oraya
             // inecek. İçinde zaten malzeme olan hücre açık kalır (havuzun içine inen taş malzemeyi yana/üste iter).
             var reserved = DropWaterReserved(b, blocked);
+            // 2026-12-08 (kullanıcı: "Akan bölümlerde görünen tahtada kalıcı boşluk oluşunca musluk akıtmaya başlar"): kendiliğinden patlamalar
+            // bittikten sonra görünen satırlarda, üstünden taş inmeyecek boş hücre (kalıcı boşluk) belirince vana açılır.
+            if (!_water.Started && (DropSwapPlay ? _dropSettled && (_water.Kind == DropFlowKind.Snow || _loose.Count == 0 && DropVisibleGap(b, blocked, reserved)) : DropBlocks.Stones(s.Board) + _loose.Count < s.DropTotal))
+            {
+                _water.Started = true;
+                _hud.ShowToast(Loc.T(_water.Kind == DropFlowKind.Sand ? "drop.sand.start" : _water.Kind == DropFlowKind.Gravel ? "drop.gravel.start" : _water.Kind == DropFlowKind.Lava ? "drop.lava.start" : _water.Kind == DropFlowKind.Snow ? "drop.snow.start" : "drop.water.start"));
+            }
+
             DropRefillSplash(b);
             int drainedBefore = DropWaterLeft;
             var cellW = _water.Cell;
-            _water.Tilt = DropTilt(dt);
+            // 2026-12-08 (kullanıcı: "Akan bölümlerde telefon eğimine göre yayılmayı kaldıralım"): eğim kapalı (DropTiltOn).
+            _water.Tilt = DropTiltOn ? DropTilt(dt) : 0f;
                         bool flush = _waterFlushT >= 0f; // kazanç sonrası: düşen taş beklenmez, yalnız taş/kasa dolu hücre kapalı
-            _water.Step(dt, (x, y) => b[x, y].Active && b[x, y].Layers.Count == 0 && !DropBlocks.Solid(b[x, y])
-                && (flush || !blocked[y * w + x] && (!reserved[y * w + x] || cellW[y * w + x] > 0.02f)));
+            int wo = _wOff;
+            _water.Step(dt, (x, wy) => { int y = wy + wo; return b[x, y].Active && b[x, y].Layers.Count == 0 && !DropBlocks.Solid(b[x, y])
+                && (flush || !blocked[y * w + x] && (!reserved[y * w + x] || cellW[wy * w + x] > 0.02f)); });
             // Lav soğudu: hücre kara taş olur (etkin değil: lav, taş ve blok giremez; zemin yerinde kalır, kara taşı lav çizer).
             bool froze = false;
-            foreach (int i in _water.NewRocks)
+            foreach (int wi in _water.NewRocks)
             {
+                int i = WBoard(wi);
                 b[i].Active = false;
-                _water.Rock[i] = true;
+                _water.Rock[wi] = true;
                 froze = true;
                 // Kar buza döndü: bitişik taşlar da donar (mevcut buz kuralı: yanında grup patlatınca çözülür).
                 if (_water.Kind == DropFlowKind.Snow)
@@ -558,8 +589,8 @@ namespace KatKat.Game
                     int x = gx + (d == 0 ? 1 : d == 1 ? -1 : 0), y = gy + (d == 2 ? 1 : d == 3 ? -1 : 0);
                     if (!b.InBounds(x, y)) continue;
                     int i = b.Index(x, y);
-                    if (!_water.Rock[i]) continue;
-                    _water.Rock[i] = false;
+                    if (!RockAt(i)) continue;
+                    _water.Rock[i - _wOff * _water.W] = false;
                     b[i].Active = true;
                     any = true;
                     if (Board3DBridge.IsOn)

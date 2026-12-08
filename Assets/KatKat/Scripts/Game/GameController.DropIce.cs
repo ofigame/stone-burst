@@ -18,6 +18,8 @@ namespace KatKat.Game
     {
         /// <summary>Dondurma: taş sayısı etkin hücrelerin ya da en yüksek kolon kuyu yüksekliğinin bu oranına varınca.</summary>
         public const float DropIceAt = 0.5f;
+        /// <summary>Eski buz yeteneği (4+ grup buza uçan yetenek); 2026-12-08'den beri kapalı.</summary>
+        public static readonly bool DropIceSkill = false;
 
         private bool _iceFrozen;
         private int _iceFlying;
@@ -322,7 +324,9 @@ namespace KatKat.Game
         private void DropIceAfterPop(List<int> group)
         {
             _board.Later(260f, DropIceShow);
-            if (group == null || group.Count < 4 || DropIceLeft == 0) return;
+            // 2026-12-08 (kullanıcı: "Buzlar tıpkı kasalar gibi olacak"): buza ayrı uçan yetenek yok; büyük grubun yarım roketi kasa gibi
+            // buza da gider (DropCrateLaunch). Aşağısı yalnız DropIceSkill açıkken (kapalı).
+            if (!DropIceSkill || group == null || group.Count < 4 || DropIceLeft == 0) return;
             var b = _session.State.Board;
             int hits = DropIceSkillHits(group.Count, b.Width);
             // Hedef: rastgele buzlu hücre (havadaki yeteneklerin henüz kırmadığı).

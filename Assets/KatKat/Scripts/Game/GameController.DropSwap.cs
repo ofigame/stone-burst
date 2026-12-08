@@ -75,6 +75,8 @@ namespace KatKat.Game
         {
             if (_session == null || CurrentPhase != Phase.Idle || _loose.Count > 0 || _specialMoving) return;
             var st = _session.State;
+            // 2026-12-08 (bot ölçümü): görev sayıları dolum oturunca belirlenir (DropTotal); ondan önce kaydırma yok (dokunuştaki kural gibi).
+            if (st.DropTotal <= 0) return;
             var b = st.Board;
             int nx = x + (dir == 0 ? 1 : dir == 2 ? -1 : 0), ny = y + (dir == 1 ? 1 : dir == 3 ? -1 : 0);
             if (!b.InBounds(x, y) || !b.InBounds(nx, ny)) return;
@@ -114,7 +116,7 @@ namespace KatKat.Game
                             return;
                         }
                     }
-                    else if (b[nx, ny].Layers.Count > 0 && b[x, y].Layers.Count == 0 && rend.HasSpecialView(ia))
+                    else if (b[nx, ny].Layers.Count > 0 && b[nx, ny].IceHitsRemaining <= 0 && b[nx, ny].Crate <= 0 && b[x, y].Layers.Count == 0 && rend.HasSpecialView(ia))
                     {
                         // 2026-12-06 (kullanıcı: "Prizmayı sürüklediğimde sürüklediğim taş ile yer değiştirsin. Bunu mutlaka yapsın"): özel
                         // taş ile taş aynı anda yer değiştirir (taş özel taşın eski hücresine kayar); özel taş varınca yeni hücresinden
@@ -158,6 +160,13 @@ namespace KatKat.Game
                 if (st.MovesLeft < moves) { DropAfterPop(g); DropChainStart(); }
                 return;
             }
+            // 2026-12-08 (kullanıcı: "Prizma bazen yer değişmiyor işlevsiz kalıyor"): taş, yanındaki özel taşa doğru sürüklenince özel taş
+            // o taşa sürüklenmiş sayılır (önce sıradan kaydırma diye reddediliyordu).
+            if (b[nx, ny].Active && b[nx, ny].HasSpecial && b[nx, ny].Layers.Count == 0 && b[x, y].Layers.Count > 0 && !b[x, y].HasSpecial)
+            {
+                DropSwapTry(nx, ny, (dir + 2) % 4);
+                return;
+            }
             var why = RulesEngine.ValidateSwap(b, Command.Swap(x, y, dir), out _, st.DropLineMatch);
             if (why != RejectReason.None)
             {
@@ -166,7 +175,7 @@ namespace KatKat.Game
                 else _board.ShakeCells(new[] { new Coord(x, y) });
                 _sound.Play(Sfx.Invalid);
                 Haptics.Light();
-                if (b[x, y].IceHitsRemaining > 0 || (b[nx, ny].IceHitsRemaining > 0 && b[nx, ny].Layers.Count > 0)) _hud.ShowToast(Loc.T("toast.ice"));
+                if ((b[x, y].IceHitsRemaining > 0 && b[x, y].Crate <= 0) || (b[nx, ny].IceHitsRemaining > 0 && b[nx, ny].Crate <= 0 && b[nx, ny].Layers.Count > 0)) _hud.ShowToast(Loc.T("toast.ice"));
                 return;
             }
             rend?.SwapStones(y, x, ny, nx, true);
@@ -366,6 +375,8 @@ namespace KatKat.Game
             var s = _session.State;
             var b = s.Board;
             bool any = false;
+            int myst = 0;
+            for (int i = 0; i < b.Count; i++) if (b[i].Active && b[i].Mystery) myst++;
             foreach (var g in s.Goals)
             {
                 if (g.Type != GoalType.CollectColor) continue;
@@ -376,9 +387,13 @@ namespace KatKat.Game
                     if (!c.Active || c.Mystery) continue;
                     foreach (var l in c.Layers) if (l == g.Color) n++;
                 }
-                int want = Mathf.Max(1, Mathf.RoundToInt(n * DropGoalShareFor(_dropTier))) + g.Progress;
+                // 2026-12-08: tahtada o renk kalmadıysa görev şimdiye dek toplananla tamam sayılır (önce en az 1 kalıyor, bölüm kazanılamıyordu).
+                int want = (n > 0 ? Mathf.Max(1, Mathf.RoundToInt(n * DropGoalShareFor(_dropTier))) : 0) + g.Progress;
+                if (want <= 0) want = 1;
                 // Sürpriz taşlar bürününce (kendiliğinden patlamalardan sonra) o renge dönenler de sayıya eklenir; sayı hiç azalmaz.
                 g.Amount = afterReveal ? Mathf.Max(g.Amount, want) : want;
+                // 2026-12-08 (bot ölçümü, bölüm 14): görev tahtanın hâlâ verebileceğinden büyük kalamaz (toplanan + kalan o renk + sürpriz).
+                g.Amount = Mathf.Max(1, Mathf.Min(g.Amount, g.Progress + n + myst));
                 any = true;
             }
             if (any) _hud.SetGoalAmounts(s.Goals);
@@ -452,13 +467,24 @@ namespace KatKat.Game
         /// <summary>Sıradaki blok; kaydırma oyununda bir taşı sürpriz taş.</summary>
         private DropBlocks.Piece DropMake()
         {
-            var p = DropBlocks.Make(_dropRng, _dropPalette, _dropSame);
+            bool small = _session != null && _session.State.Board.Width <= DropSmallBoardWidth;
+            var p = DropBlocks.Make(_dropRng, _dropPalette, _dropSame, small);
             // 2026-12-06 (kullanıcı: "Bloklarda 2 değil 1 soru işaretli taş olsun. Diğer taşlarda aynı renkte olmasın"): tek sürpriz taş;
             // kalan taşlar birbirinden farklı renk (renk sayısı yetmezse sırayla döner, yan yana aynı renk gelmez).
             if (p != null && DropSwapPlay && p.Count > 0)
             {
                 // 2026-12-06: sürpriz taş ilk üç bölümde ve zor bölümlerde (bkz. DropLevelMystery).
                 p.MysteryMask = DropLevelMystery(_dropLv) ? 1 << _dropRng.Next(p.Count) : 0;
+                // 2026-12-08 (kullanıcı: "çoğunlukla otomatik patlamalar ile oyun bitiyor ... İnen bloklarda taşlardan biri buzlu olsun 3.
+                // Bölümden sonra ... Soru işareti olmayacak buz olacak. İleri bölümlerde kasa olacak"): bir taş buzlu (ileri bölümlerde
+                // kimi blokta kasalı); buzlu/kasalı taş kendiliğinden gruba girmez, olduğu yerde donuk durur.
+                p.IceMask = p.CrateMask = 0;
+                // Bir blok atlayarak (kullanıcı: "her blokta olmasın bir blok atlayarak olsun"): tahta buzla kilitlenmesin.
+                if (_dropLv > DropBlockIceFrom && _dropMade++ % DropBlockIceEvery == 0)
+                {
+                    int bit = 1 << _dropRng.Next(p.Count);
+                    if (_dropRng.NextDouble() < DropBlockCrateChance(_dropLv)) p.CrateMask = bit; else p.IceMask = bit;
+                }
                 if (_dropPalette.Count > 0)
                     for (int k = 0; k < p.Colors.Length; k++)
                     {

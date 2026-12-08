@@ -84,11 +84,17 @@ namespace KatKat.Board3D
         }
 
         /// <summary>Suyu çizer (her su adımında).</summary>
+        private int _wRows;
+
         public void SetWater(DropWater w)
         {
-            if (w == null || GridRoot == null || _rows <= 0 || w.W != _cols || w.H != _rows) return;
+            // 2026-12-08 (kullanıcı: "Tüm bölümlerde satır sayısı görünenin iki katı olacak"): kayan tahtada akış yalnız görünen pencerede
+            // (w.H = ViewRows); su ağı pencerenin ortasına taşınır.
+            if (w == null || GridRoot == null || _rows <= 0 || w.W != _cols || w.H != _rows && !(Windowed && w.H == _viewRows)) return;
+            _wRows = w.H;
             EnsureWater();
             if (_waterMr == null) return;
+            _waterMr.transform.localPosition = new Vector3(0f, 0f, w.H == _rows ? 0f : WindowZ(FixTop) + ScrollZ);
             _waterMr.gameObject.SetActive(true);
             // 2026-12-07 (kullanıcı: "akan şeyler karonun sınırında durmalı. şuan karo üstündeki taşa kadar geliyor su"): referans
             // görünümünde akış zeminin (2480) üstünde, karoların (2490) altında; karo ve taş onu örter, akış boş hücrelerde ve karo
@@ -108,7 +114,7 @@ namespace KatKat.Board3D
 
             var s = S;
             float cx = s.CellSizeX, cz = s.CellSizeZ;
-            float gridHalf = 0.5f * (_rows * cz - s.CellGap);
+            float gridHalf = 0.5f * (_wRows * cz - s.CellGap);
             float y0 = DropBlocks.Layers * s.LayerStep + 0.02f;
             _waterMr.sharedMaterial.SetFloat("_Cell", cx * Mathf.Abs(GridRoot.lossyScale.x));
             // 2026-12-05 kum: aynı ağ, gölgelendiricide taneli opak kum (dalga, baloncuk, ışık hüzmesi yok).
@@ -121,7 +127,7 @@ namespace KatKat.Board3D
             // yok, yüzey kıvrılarak eğimlenir).
             MarkAir(w);
             FillWaterTex(w);
-            float gx = _cols * cx * 0.5f, gz = _rows * cz * 0.5f;
+            float gx = _cols * cx * 0.5f, gz = _wRows * cz * 0.5f;
             {
                 int q = _wv.Count;
                 var c = new Color(1f, 1f, 1f, 1f);
@@ -149,7 +155,7 @@ namespace KatKat.Board3D
             }
             float fallA = Mathf.Clamp01(sum);
             // Akıntının ucu yukarıdan iner (DropWater.PourHead): yere değene dek akıntı havada biter, altı boş kalır.
-            float headZ = _rows * cz * 0.5f - w.PourHead * cz / DropWater.R;
+            float headZ = _wRows * cz * 0.5f - w.PourHead * cz / DropWater.R;
             bool falling = w.PourLand >= 0 && w.PourHead < w.PourLand;
             if (z1 != float.MinValue && headZ > z1) z1 = headZ;
             if (fallA > 0.01f)
@@ -186,7 +192,7 @@ namespace KatKat.Board3D
                     // 2026-12-07 (kullanıcı, işaretli görsel: vananın altında kare parça): akıntının üst ucu vana ağzında (ortada) kalır, alt
                     // ucu derin sütuna kayar; arayüzdeki ağız parçasıyla birleşik görünür.
                     float wTop = xr - xl;
-                    Stream(-wTop * 0.5f, wTop * 0.5f, xl, xr, zTop, z1 - (falling ? 0f : 0.06f * cz), y0 + 0.012f, cz, fallA, falling ? fallA * 0.5f : fallA * 0.92f);
+                    StreamBent(w.Tilt, 0.5f * (xl + xr), wTop, zTop, gridHalf, z1 - (falling ? 0f : 0.06f * cz), y0 + 0.012f, cx, cz, fallA, falling ? fallA * 0.5f : fallA * 0.92f);
                 }
                 // Dalış (kullanıcı: "suyun değdiği yerde yuvarlak halka oluşturuyor … hata gibi duruyor. Akan su temas ettiği birikmiş
                 // suyun içine hücum edip o alanı tazyikli yapacak"): halka yok; akıntı birikmiş suya dalar, altında aşağı itilen ve
@@ -216,7 +222,7 @@ namespace KatKat.Board3D
             _waterMesh.SetUVs(0, _wuv);
             _waterMesh.SetColors(_wc);
             _waterMesh.SetTriangles(_wt, 0);
-            _waterMesh.bounds = new Bounds(Vector3.zero, new Vector3(_cols * cx + 4f, 4f, _rows * cz + 4f));
+            _waterMesh.bounds = new Bounds(Vector3.zero, new Vector3(_cols * cx + 4f, 4f, _wRows * cz + 4f));
         }
 
         // 2026-12-05 çakıl (kullanıcı: "çakıl yukarıdan düşmüyor da olduğu yerde oluşuyormuş gibi görünüyor. ve akan çakıl çakıla
@@ -402,7 +408,7 @@ namespace KatKat.Board3D
         private float PourEnd(DropWater w, int x, float cz, float gridHalf)
         {
             int R = DropWater.R, fx = x * R + R / 2;
-            float top = _rows * cz * 0.5f, step = cz / R;
+            float top = _wRows * cz * 0.5f, step = cz / R;
             for (int fy = 0; fy < w.FH; fy++)
             {
                 if (!w.Open[(fy / R) * _cols + x]) return top - fy * step;
@@ -471,7 +477,7 @@ namespace KatKat.Board3D
         {
             int R = DropWater.R;
             float step = cz / R, sx = cx / R;
-            float top = _rows * cz * 0.5f, left = -_cols * cx * 0.5f;
+            float top = _wRows * cz * 0.5f, left = -_cols * cx * 0.5f;
             for (int fx = 0; fx < w.FW; fx++)
             {
                 int fy = 0;
@@ -581,6 +587,44 @@ namespace KatKat.Board3D
             _wv.Add(new Vector3(xr1, y, zBot)); _wuv.Add(new Vector4(1f, len, 1f, 0f)); _wc.Add(new Color(1f, 1f, 1f, aBot));
             _wt.Add(b); _wt.Add(b + 1); _wt.Add(b + 3);
             _wt.Add(b); _wt.Add(b + 3); _wt.Add(b + 2);
+        }
+
+        /// <summary>
+        /// 2026-12-08 (kullanıcı: "o eğimi en tepeden değil oval şekilde kırılma olmadan biraz aşağılardan yap"): musluk akıntısı parça
+        /// parça; ağızdan dik iner, biraz aşağıda kırılmadan yumuşak yayla eğime döner (DropWater.PourBend, malzemenin düştüğü yerle aynı
+        /// eğri). Alt uç <paramref name="xBot"/>'a (dökülen sütun) yumuşak düzeltmeyle oturur; tepe hep ağızda (x = 0).
+        /// </summary>
+        private void StreamBent(float tilt, float xBot, float wd, float zTop, float gridTop, float zBot, float y, float cx, float cz, float aTop, float aBot)
+        {
+            if (zTop - zBot < 1e-4f) return;
+            float fx = cx / DropWater.R, fz = cz / DropWater.R;
+            float Curve(float z) => tilt * DropWater.PourBend(Mathf.Max(0f, (gridTop - z) / fz)) * fx;
+            // Uç, dökülen sütuna eğriyle orantılı oturur (tepe hep dik kalır); eğri yoksa (düz telefon) yumuşak geçişle.
+            float cb = Curve(zBot), scale = 1f, fix = 0f;
+            if (Mathf.Abs(cb) > 0.05f * cx && Mathf.Abs(xBot) > 1e-4f && Mathf.Sign(cb) == Mathf.Sign(xBot)) scale = xBot / cb; else fix = xBot - cb;
+            const int N = 16;
+            int b0 = _wv.Count;
+            float hw = 0.5f * wd;
+            for (int i = 0; i <= N; i++)
+            {
+                float u = i / (float)N;
+                float z = Mathf.Lerp(zTop, zBot, u);
+                float x = Curve(z) * scale + fix * u * u * (3f - 2f * u);
+                // Akıntı yönüne dik kalınlık: eğik kısımda incelmesin.
+                float zA = Mathf.Lerp(zTop, zBot, Mathf.Max(0f, u - 0.02f)), zB = Mathf.Lerp(zTop, zBot, Mathf.Min(1f, u + 0.02f));
+                float uA = Mathf.Max(0f, u - 0.02f), uB = Mathf.Min(1f, u + 0.02f);
+                float dx = (Curve(zB) * scale + fix * uB * uB * (3f - 2f * uB)) - (Curve(zA) * scale + fix * uA * uA * (3f - 2f * uA));
+                float dz = zB - zA;
+                float k = Mathf.Min(2f, Mathf.Sqrt(1f + (dz * dz > 1e-8f ? dx * dx / (dz * dz) : 0f))); // kısa akıntıda yatay yayılma olmasın
+                var c = new Color(1f, 1f, 1f, Mathf.Lerp(aTop, aBot, u));
+                float v = (zTop - z) / cz;
+                _wv.Add(new Vector3(x - hw * k, y, z)); _wuv.Add(new Vector4(0f, v, 1f, 0f)); _wc.Add(c);
+                _wv.Add(new Vector3(x + hw * k, y, z)); _wuv.Add(new Vector4(1f, v, 1f, 0f)); _wc.Add(c);
+                if (i == 0) continue;
+                int q = b0 + 2 * (i - 1);
+                _wt.Add(q); _wt.Add(q + 1); _wt.Add(q + 3);
+                _wt.Add(q); _wt.Add(q + 3); _wt.Add(q + 2);
+            }
         }
 
         /// <summary>Dalış köpüğü dörtgeni: <paramref name="xl"/>–<paramref name="xr"/> arası (sütun sınırında kırpılmış), desen

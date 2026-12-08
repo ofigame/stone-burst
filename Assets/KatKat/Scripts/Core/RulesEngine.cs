@@ -24,7 +24,7 @@ namespace KatKat.Core
         /// <summary>2026-12-06 blok indirme kaydırma: tek prizmanın patlattığı en çok taş (en yakından).</summary>
         public const int DropPrismMax = 8;
         /// <summary>2026-12-06: blok indirmede prizma en yakın <see cref="DropPrismMax"/> taşla sınırlı mı (kullanıcı: "prizma tüm rengi yok etsin" → false).</summary>
-        public static bool DropPrismLimited = false;
+        public static bool DropPrismLimited = true; // 2026-12-08 (kullanıcı: "Prizma yine eskisi gibi tüm taşları değilde belirli sayıda taşı patlatsın")
 
         /// <summary>2026-11-26 (kullanıcı: "Roket ve altın rulolar tıkladığımız taşın olduğu yere konacak ve 4 dibinde olan taşlardan birine sürüklediğimiz zaman o renkteki taşları patlatacak altın rulo. roket ise zaten o taştan yatayda veya dikeyde patlayacak. çift rokette getirelim. Çift roket 2 satır veya sütunu yok edecek. roketler veya altın rulolar. Tuzaklı bombaları imha edecekler"): 7'lik grup çift roket.</summary>
         public const int DoubleRocketGroupSize = 7;
@@ -386,6 +386,9 @@ namespace KatKat.Core
             if (a.Special == SpecialKind.Rainbow)
             {
                 if (b.HasSpecial && b.Special != SpecialKind.Shovel) return RejectReason.None;
+                // 2026-12-08 (kullanıcı: "Prizma bazen yer değişmiyor işlevsiz kalıyor"): blok indirmede buzlu taşa da sürüklenir (taş donuk,
+                // yer değiştirmez; prizma onun rengini kırar, buz o dalgada çözülür).
+                if (drop && b.Active && b.Layers.Count > 0 && b.IceHitsRemaining > 0 && b.Crate <= 0 && !b.HasSpecial) return RejectReason.None;
                 return b.IsSelectable ? RejectReason.None : RejectReason.SpecialDragInvalid;
             }
             if (a.Special.IsRocket()) return b.HasSpecial && (b.Special.IsRocket() || drop && b.Special == SpecialKind.Rainbow) ? RejectReason.None : RejectReason.SpecialDragInvalid;
@@ -948,6 +951,7 @@ namespace KatKat.Core
                         for (int i = 0; i < _board.Count; i++)
                         {
                             if (_board[i].Crate <= 0) continue;
+                            if (_board[i].IceHitsRemaining > 0) continue; // 2026-12-08 buzlu kasa: önce buz (dalganın doğrudan vuruşu eritir)
                             _board[i].Crate = 0;
                             _state.Score += Scoring.CoverHit;
                         }
@@ -983,8 +987,9 @@ namespace KatKat.Core
                         if (!_queued[i]) { EnqueueSingle(i); _pendingTriggered.Add(i); }
                         continue;
                     }
-                    // 2026-12-05 blok indirme buzu (kullanıcı: "Roket ve prizma buzu kırmayacak"): buzlu taş özel taştan etkilenmez.
-                    if (c.HasCover) { if (!(_state.DropMode && c.IceHitsRemaining > 0 && !_state.DropSpecialMeltsIce)) hits.Add(i); }
+                    // 2026-12-08 blok indirme buzu (kullanıcı: "Buzlar tıpkı kasalar gibi olacak roket eritir"): özel taş buzu da vurur
+                    // (önceki kural "Roket ve prizma buzu kırmayacak" kaldırıldı).
+                    if (c.HasCover) hits.Add(i);
                     else if (c.Layers.Count > 0) peel.Add(i);
                 }
                 return peel;
@@ -1133,9 +1138,10 @@ namespace KatKat.Core
                     bool d = _direct[i];
                     if (d) pw.DirectHits.Add(new Coord(board.X(i), board.Y(i)));
                     // 2026-12-06 kasa: yanında patlama (her dalga) ya da doğrudan vuruş (roket) dalga başına bir vuruş.
-                    if (c.Crate > 0 && (d || NextToPeeled(board, i, _peeled))) { crateHits.Add(i); continue; }
+                    // 2026-12-08 buzlu kasa (kullanıcı: "Buzlu kasalarda yap önce buz erir sonra kasa kırılır 2 vuruş yani"): vuruş önce buzu eritir.
+                    if (c.Crate > 0 && (d || NextToPeeled(board, i, _peeled))) { if (c.IceHitsRemaining > 0) iceHits.Add(i); else crateHits.Add(i); continue; }
                     if (c.ClipHitsRemaining > 0 && (d || NextToPeeled(board, i, _peeled))) clipHits.Add(i);
-                    else if (c.IceHitsRemaining > 0 && (_state.DropMode ? (kind == WaveKind.Tap && NextToPeeled(board, i, _peeled)) || (d && _state.DropSpecialMeltsIce) : d || NextToPeeled(board, i, _peeled))) iceHits.Add(i);
+                    else if (c.IceHitsRemaining > 0 && (d || NextToPeeled(board, i, _peeled))) iceHits.Add(i); // 2026-12-08 blok indirmede de kasa gibi: doğrudan vuruş ya da bitişik kırılış (roket dalgası dahil)
                     else if (c.LockRemaining > 0 && (d || removedByColor[(int)c.LockColor] > 0)) lockHits.Add(i);
                     else if (c.HasEnvelope && (d || NextToPeeledColor(board, i, _peeled, _removedColor, c.EnvelopeColor))) envelopes.Add(i);
                 }
@@ -1173,7 +1179,7 @@ namespace KatKat.Core
                     score += Scoring.CoverHit;
                     pw.ClipHits.Add(new ClipHit(board.X(i), board.Y(i), board[i].ClipHitsRemaining));
                 }
-                if (_state.DropMode && iceHits.Count > 0) DropIceChain(board, iceHits);
+                if (_state.DropMode && kind == WaveKind.Tap && iceHits.Count > 0) DropIceChain(board, iceHits); // zincir yalnız dokunuş kırılışında; roket yalnız bitişiği çözer
                 foreach (var i in iceHits)
                 {
                     board[i].IceHitsRemaining--;
@@ -1419,7 +1425,7 @@ namespace KatKat.Core
                 foreach (int i in iceHits)
                 {
                     var c = board[i];
-                    if (c.Layers.Count > 0 && NextToPeeledColor(board, i, _peeled, _removedColor, c.Top)) stack.Push(i);
+                    if (c.Crate <= 0 && c.Layers.Count > 0 && NextToPeeledColor(board, i, _peeled, _removedColor, c.Top)) stack.Push(i);
                 }
                 var seen = new HashSet<int>();
                 while (stack.Count > 0)
@@ -1434,7 +1440,7 @@ namespace KatKat.Core
                         if (!board.InBounds(nx, ny)) continue;
                         int j = board.Index(nx, ny);
                         var n = board[j];
-                        if (n.IceHitsRemaining <= 0 || n.Layers.Count == 0 || n.Top != col || seen.Contains(j)) continue;
+                        if (n.IceHitsRemaining <= 0 || n.Crate > 0 || n.Layers.Count == 0 || n.Top != col || seen.Contains(j)) continue; // buzlu kasa zincire katılmaz
                         if (inList.Add(j)) iceHits.Add(j);
                         stack.Push(j);
                     }

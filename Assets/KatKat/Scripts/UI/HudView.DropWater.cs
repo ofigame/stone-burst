@@ -26,7 +26,8 @@ namespace KatKat.UI
         /// <summary>Hamle sınırsız ama akış yok (kasalı bölümde kapanan kar): sağ üst hamle sayacı gizli.</summary>
         public void DropHideMoves()
         {
-            if (_dropCounter != null) _dropCounter.transform.parent.gameObject.SetActive(false);
+            // 2026-12-08 (kullanıcı: "Sağ üstteki bölüm numarası kayboluyor"): rozet bölüm numarasını gösteriyorsa gizlenmez.
+            if (_dropCounter != null) _dropCounter.transform.parent.gameObject.SetActive(_dropLevelNo > 0);
         }
 
         public void DropWaterShow(int goal, DropFlowKind kind = DropFlowKind.Water)
@@ -40,7 +41,7 @@ namespace KatKat.UI
             if (_dropStones != null) _dropStones.gameObject.SetActive(true);
             if (_dropChevron != null) _dropChevron.gameObject.SetActive(true);
             // Su bölümünde hamle sınırsız: sağ üstteki hamle sayacı gizli.
-            if (_dropCounter != null) _dropCounter.transform.parent.gameObject.SetActive(goal <= 0);
+            if (_dropCounter != null) _dropCounter.transform.parent.gameObject.SetActive(goal <= 0 || _dropLevelNo > 0);
             if (goal <= 0 || _dropGoals == null || _dropStones == null) return;
 
             _waterGoal = new GoalState { Type = GoalType.FillWater, Amount = goal, Progress = 0 };

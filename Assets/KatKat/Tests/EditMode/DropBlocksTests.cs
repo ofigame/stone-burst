@@ -89,6 +89,26 @@ namespace KatKat.Tests
             }
         }
 
+        /// <summary>2026-12-08 mağaza denetimi: 1000 ana bölüm ve tüm günlük bulmacalar oyunun doğrulayıcısından geçer
+        /// (kayan tahta 2× satır 20 sınırını aşıyordu; 290 bölüm + 398 günlük "yüklenemedi" diyordu).</summary>
+        [Test]
+        public void DropLevels_AllMainAndDaily_PassValidator()
+        {
+            var bad = new System.Collections.Generic.List<string>();
+            var files = new System.Collections.Generic.List<string>();
+            files.AddRange(System.IO.Directory.GetFiles(System.IO.Path.Combine(UnityEngine.Application.dataPath, "KatKat/Resources/Drop"), "drop_*.json"));
+            files.AddRange(System.IO.Directory.GetFiles(System.IO.Path.Combine(UnityEngine.Application.dataPath, "KatKat/Resources/Daily"), "daily_d*.json"));
+            Assert.GreaterOrEqual(files.Count, 1000);
+            foreach (var f in files)
+            {
+                string id = System.IO.Path.GetFileNameWithoutExtension(f);
+                var d = KatKat.Levels.LevelParser.Parse(System.IO.File.ReadAllText(f), id);
+                var errors = KatKat.Levels.LevelValidator.ValidateStatic(d, KatKat.Levels.LevelValidator.ScopeFor(d));
+                if (errors.Count > 0) bad.Add(id + ": " + errors[0]);
+            }
+            Assert.IsEmpty(bad, bad.Count + " bölüm geçmedi: " + string.Join("; ", bad.GetRange(0, System.Math.Min(5, bad.Count))));
+        }
+
         [Test]
         public void DropLevels_ColumnsGrow_7To11_AndValidate()
         {
@@ -163,6 +183,46 @@ namespace KatKat.Tests
             finally { DropBlocks.DeferSettle = defer; }
         }
 
+        /// <summary>2026-12-08 (kullanıcı: "Buzlar tıpkı kasalar gibi olacak roket eritir bitişiğindeki taşlar roket işe patlarsa buz
+        /// çözülür"): roketin satırındaki buz ve roketin kırdığı taşa bitişik buz bir kat çözülür; uzaktaki buz kalır.</summary>
+        [Test]
+        public void DropIce_RocketMeltsLikeCrate()
+        {
+            bool defer = DropBlocks.DeferSettle;
+            DropBlocks.DeferSettle = true;
+            try
+            {
+                var b = Plain(6, 6);
+                b[1, 4].Layers.Clear(); b[1, 4].Special = SpecialKind.RocketRow;
+                b[4, 4].IceHitsRemaining = 1; // roketin satırında
+                b[3, 3].IceHitsRemaining = 1; // roketin kırdığı taşın üstünde
+                b[4, 1].IceHitsRemaining = 1; // uzakta
+                Assert.IsTrue(RulesEngine.TryApply(SwapLevel(b), Command.Tap(1, 4)).Accepted);
+                Assert.AreEqual(0, b[4, 4].IceHitsRemaining, "roket buzu eritir");
+                Assert.AreEqual(0, b[3, 3].IceHitsRemaining, "roketle kırılan taşa bitişik buz çözülür");
+                Assert.AreEqual(1, b[4, 1].IceHitsRemaining, "uzaktaki buz kalır");
+            }
+            finally { DropBlocks.DeferSettle = defer; }
+        }
+
+        /// <summary>2026-12-08 (kullanıcı: "Buzlu kasalarda yap önce buz erir sonra kasa kırılır 2 vuruş yani").</summary>
+        [Test]
+        public void DropIce_IcedCrateTwoHits()
+        {
+            bool defer = DropBlocks.DeferSettle;
+            DropBlocks.DeferSettle = true;
+            try
+            {
+                var b = Plain(6, 6);
+                b[1, 4].Layers.Clear(); b[1, 4].Special = SpecialKind.RocketRow;
+                b[4, 4].Crate = 1; b[4, 4].IceHitsRemaining = 1;
+                Assert.IsTrue(RulesEngine.TryApply(SwapLevel(b), Command.Tap(1, 4)).Accepted);
+                Assert.AreEqual(0, b[4, 4].IceHitsRemaining, "ilk vuruş buzu eritir");
+                Assert.AreEqual(1, b[4, 4].Crate, "kasa duruyor");
+            }
+            finally { DropBlocks.DeferSettle = defer; }
+        }
+
         /// <summary>2026-12-05 (kullanıcı: "4 grup taşta 1 hücre buz 5-6 grup taşta 4 buz kırar 7-8 taşta 5 buz kırar 9 ve üstünde 7 buz
         /// kırar. tabi bu 8 kolonlu tahta için"): geniş tahtada kolonla orantılı.</summary>
         [Test]
@@ -211,8 +271,40 @@ namespace KatKat.Tests
             for (int lv = 1; lv <= 15; lv++)
             {
                 Assert.AreEqual(lv <= KatKat.Game.GameController.DropThreeColorLevels ? 3 : lv >= KatKat.Game.GameController.DropFiveColorLevel ? 5 : 4, KatKat.Game.GameController.DropColorsFor(lv), "renk " + lv);
-                Assert.AreEqual(lv <= 3 || lv % 3 == 0, KatKat.Game.GameController.DropLevelMystery(lv), "sürpriz " + lv);
+                // 2026-12-08: soru işaretli taş kalktı (yerine blokta buzlu taş).
+                Assert.IsFalse(KatKat.Game.GameController.DropLevelMystery(lv), "sürpriz " + lv);
             }
+        }
+
+        /// <summary>2026-12-08: dar tahtanın blokları 3 taş (ya da 4 taşlık kare); buz 4. bölümden, kasa 40. bölümden sonra.</summary>
+        [Test]
+        public void DropBlocks_SmallBoardShapesAndIce()
+        {
+            var rng = new System.Random(5);
+            var pal = new System.Collections.Generic.List<LayerColor> { LayerColor.Coral, LayerColor.Purple, LayerColor.Blue };
+            for (int n = 0; n < 200; n++)
+            {
+                var p = DropBlocks.Make(rng, pal, 0.3f, true);
+                bool square = p.Count == 4;
+                Assert.IsTrue(p.Count == 3 || square, "3 taş ya da kare");
+                if (square) { int w = 0, h = 0; for (int i = 0; i < 4; i++) { w = System.Math.Max(w, p.Dx(i) + 1); h = System.Math.Max(h, p.Dy(i) + 1); } Assert.AreEqual(2, w); Assert.AreEqual(2, h); }
+            }
+            Assert.AreEqual(3, KatKat.Game.GameController.DropBlockIceFrom);
+            Assert.AreEqual(0.0, KatKat.Game.GameController.DropBlockCrateChance(40));
+            Assert.Greater(KatKat.Game.GameController.DropBlockCrateChance(41), 0.0);
+        }
+
+        /// <summary>2026-12-08 (kullanıcı: "Prizma bazen yer değişmiyor"): prizma blok indirmede buzlu taşa da sürüklenir.</summary>
+        [Test]
+        public void DropPrism_DragsOntoIcedStone()
+        {
+            var b = new BoardState(2, 1);
+            b[0, 0].Active = b[1, 0].Active = true;
+            b[0, 0].Special = SpecialKind.Rainbow;
+            b[1, 0].Layers.Add(LayerColor.Coral); b[1, 0].IceHitsRemaining = 1;
+            Assert.AreEqual(RejectReason.None, RulesEngine.ValidateSpecialDrag(b, Command.Swap(0, 0, 0), true));
+            Assert.AreEqual(RejectReason.SpecialDragInvalid, RulesEngine.ValidateSpecialDrag(b, Command.Swap(0, 0, 0), false));
+            Assert.IsTrue(RulesEngine.DropPrismLimited, "prizma en yakın taşlarla sınırlı");
         }
 
         /// <summary>2026-12-05 kaydırma: hızlı takas denetimi kopyalı denetimle aynı; sürpriz taş seçilemez ve gruba girmez.</summary>
@@ -362,7 +454,9 @@ namespace KatKat.Tests
                 b[0, 0].Layers.Clear(); b[0, 0].Special = SpecialKind.Rainbow;
                 Assert.Greater(count(b, B), 8, "kurulumda 8den çok mor");
                 Assert.IsTrue(RulesEngine.TryApply(state(b), Command.Swap(0, 0, 0)).Accepted, "prizma taşa sürüklenir");
-                Assert.AreEqual(0, count(b, B), "prizma o rengin tamamını kırar"); // 2026-12-06 kullanıcı: "prizma tüm rengi yok etsin"
+                int before = 12;
+                // 2026-12-08 (kullanıcı: "Prizma yine eskisi gibi tüm taşları değilde belirli sayıda taşı patlatsın"): en yakın DropPrismMax taş.
+                Assert.AreEqual(before - RulesEngine.DropPrismMax, count(b, B), "prizma yalnız en yakın 8 taşı kırar");
                 Assert.AreEqual(11, count(b, A), "başka renk dokunulmaz");
 
                 var d = make();

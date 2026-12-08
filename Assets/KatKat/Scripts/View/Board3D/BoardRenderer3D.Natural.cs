@@ -10,7 +10,7 @@ namespace KatKat.Board3D
     /// kullan"): her taş referanstaki yuvarlak köşeli beyaz karonun (Resources/DropRef/tile_empty) üstünde durur; karolar arasında
     /// boşluk, tahta zemini mor hücreler, çevresinde referansın altın çerçevesi (9 dilim, kulaklı). Sürpriz taş soru işaretli karo.
     /// <para>Yalnız dik kamerada (blok indirme). Her taşın Visual'ı altında "Nat" kökü (Visual ölçeği geri alınır, ızgara biriminde):
-    /// Platform (karo dörtgeni) ve üstünde Gem (Resources/Board3D/Gems, KatKat/Gem; NaturalGemBuild üretir) ile altındaki yumuşak
+    /// Platform (karo dörtgeni) ve üstünde taş görseli (Resources/DropRef/stones; 2026-12-08 3D doğal taş modelleri kaldırıldı) ile altındaki yumuşak
     /// gölge. Patlama/sekme ölçeği Visual'dan geldiği için karo ve taş birlikte küçülür; uçan taşın karosu gizlenir.</para>
     /// </summary>
     public sealed partial class BoardRenderer3D

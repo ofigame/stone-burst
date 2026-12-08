@@ -32,6 +32,8 @@ namespace KatKat.Board3D
         /// <summary>2026-12-05 sürpriz taş: gövde gümüş-lila, üstte soru işaretli kapak (BoardRenderer3D.SetMysteryStone).</summary>
         public bool Mystery;
         public Renderer MysteryCap;
+        /// <summary>2026-12-08: inen bloktaki buzlu / kasalı taşın düşerken görünen kapağı (BoardRenderer3D.SetFallCover).</summary>
+        public Renderer FallIce, FallCrate;
         public float LastShade = 1f;
 
         /// <summary>

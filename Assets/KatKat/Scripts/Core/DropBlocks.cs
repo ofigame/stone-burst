@@ -63,6 +63,21 @@ namespace KatKat.Core
             new[,] { { 0, 0 }, { 1, 0 }, { 2, 0 } },                       // dikey çubuk
         };
 
+        /// <summary>
+        /// 2026-12-08 (kullanıcı: "Bloklar 7 sütunlu tahtalarda 3 taş ile blok oluştursun kare 4 taş olabilir"): dar tahtanın şekilleri —
+        /// 3 taşlık çubuklar ve köşeler, bir de 4 taşlık kare.
+        /// </summary>
+        public static readonly int[][,] Shapes3 =
+        {
+            new[,] { { 0, 0 }, { 0, 1 }, { 1, 0 }, { 1, 1 } },             // kare
+            new[,] { { 0, 0 }, { 0, 1 }, { 0, 2 } },                       // yatay çubuk
+            new[,] { { 0, 0 }, { 1, 0 }, { 2, 0 } },                       // dikey çubuk
+            new[,] { { 0, 0 }, { 1, 0 }, { 1, 1 } },                       // köşe
+            new[,] { { 0, 1 }, { 1, 0 }, { 1, 1 } },                       // köşe
+            new[,] { { 0, 0 }, { 0, 1 }, { 1, 0 } },                       // köşe
+            new[,] { { 0, 0 }, { 0, 1 }, { 1, 1 } },                       // köşe
+        };
+
         /// <summary>İnen iki katlı blok. Row[k]: k. katın şekil kökü satırı; Colors[k][i]: k. kattaki i. taşın rengi.</summary>
         public sealed class Piece
         {
@@ -71,6 +86,10 @@ namespace KatKat.Core
             /// <summary>Sürpriz taşlar: bit i = i. taş (0 yok).</summary>
             public int MysteryMask;
             public bool IsMystery(int i) => (MysteryMask >> i & 1) != 0;
+            /// <summary>2026-12-08 (kullanıcı: "İnen bloklarda taşlardan biri buzlu olsun ... İleri bölümlerde kasa olacak"): buzlu / kasalı taş.</summary>
+            public int IceMask, CrateMask;
+            public bool IsIce(int i) => (IceMask >> i & 1) != 0;
+            public bool IsCrate(int i) => (CrateMask >> i & 1) != 0;
             public readonly int[] Row = new int[Layers];
             public readonly bool[] Done = new bool[Layers];
             public readonly LayerColor[][] Colors = new LayerColor[Layers][];
@@ -130,9 +149,13 @@ namespace KatKat.Core
         /// <paramref name="same"/> ≥ 0 ise bloğun her taşı, blok içindeki komşusunun rengini yalnız bu olasılıkla alır; yoksa
         /// komşularından farklı renk seçilir. &lt; 0: tamamen rastgele.
         /// </summary>
-        public static Piece Make(Random rng, IReadOnlyList<LayerColor> palette, float same)
+        public static Piece Make(Random rng, IReadOnlyList<LayerColor> palette, float same) => Make(rng, palette, same, false);
+
+        /// <param name="small">Dar tahta (7 sütun): <see cref="Shapes3"/> şekilleri.</param>
+        public static Piece Make(Random rng, IReadOnlyList<LayerColor> palette, float same, bool small)
         {
-            var p = new Piece { Cells = Shapes[rng.Next(Shapes.Length)], Column = -1 };
+            var set = small ? Shapes3 : Shapes;
+            var p = new Piece { Cells = set[rng.Next(set.Length)], Column = -1 };
             var nb = new List<LayerColor>();
             var pool = new List<LayerColor>();
             for (int k = 0; k < Layers; k++)

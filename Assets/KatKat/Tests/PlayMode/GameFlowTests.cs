@@ -43,6 +43,7 @@ namespace KatKat.Tests
             {
                 GameController.OnlineOverride = () => false;
                 m.noAds = false;
+                _gc.StartLevel(0); // 2026-12-08: önceki testin açık bıraktığı bölüm sonucu etkilemesin
                 m.offlineWins = GameController.OfflineLevelLimit;
                 _gc.StartLevel(3);
                 Assert.AreNotEqual(_gc.Catalog.Levels[3].Id, _gc.CurrentLevel?.Id, "çevrimdışı sınır dolu: bölüm açılmaz");
@@ -683,7 +684,12 @@ namespace KatKat.Tests
         {
             _gc.StartLevel(3);
             int moves = _gc.Session.State.MovesLeft;
-            var (ix, iy) = InvalidCell(); // v14: grubu 3'ten küçük hücre (eski sabit "iki mavi" yerine)
+            // 2026-12-08: her bölümde kasa var; küçük grup yoksa taşsız etkin hücre (o da geçersiz dokunuş).
+            int ix = -1, iy = -1;
+            var bb = _gc.Session.State.Board;
+            for (int y = 0; y < bb.Height && ix < 0; y++) for (int x = 0; x < bb.Width && ix < 0; x++) if (bb[x, y].IsSelectable && GroupFinder.Component(bb, x, y).Count < GroupFinder.MinGroup) { ix = x; iy = y; }
+            for (int y = 0; y < bb.Height && ix < 0; y++) for (int x = 0; x < bb.Width && ix < 0; x++) if (bb[x, y].Active && bb[x, y].Layers.Count == 0 && !bb[x, y].HasCover && !bb[x, y].HasSpecial) { ix = x; iy = y; }
+            Assert.GreaterOrEqual(ix, 0, "geçersiz hücre");
             _gc.OnCellPressed(ix, iy);
             yield return null;
             Assert.AreEqual(moves, _gc.Session.State.MovesLeft);

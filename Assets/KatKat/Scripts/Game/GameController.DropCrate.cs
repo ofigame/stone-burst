@@ -113,6 +113,7 @@ namespace KatKat.Game
                     if (ch == 'w') b[x, y].Crate = 1;
                     else if (ch == 's') b[x, y].Crate = 2;
                     else if (ch == 'W' || ch == 'S') { b[x, y].Crate = ch == 'S' ? 2 : 1; b[x, y].CrateFixed = true; } // ortadaki sabit kasa
+                    else if (ch == 'c' || ch == 'k') { b[x, y].Crate = ch == 'k' ? 2 : 1; b[x, y].IceHitsRemaining = 1; } // 2026-12-08 buzlu ahşap/çelik kasa
                     else if (ch == 'i') b[x, y].IceHitsRemaining = 1;
                     else if (ch == 'I') b[x, y].IceHitsRemaining = 2;
                     b[x, y].Layers.Add(CrateStone(b, x, y));
@@ -212,7 +213,8 @@ namespace KatKat.Game
             for (int i = 0; i < b.Count; i++)
             {
                 _crateIncoming.TryGetValue(i, out int inc);
-                if (b[i].Active && b[i].Crate > inc) cand.Add(i);
+                // 2026-12-08 (kullanıcı: "Büyük grup patlamalarından kasaya giden yarım roket buzada gider"): hedef kasa ya da buzlu taş.
+                if (b[i].Active && b[i].Crate + b[i].IceHitsRemaining > inc) cand.Add(i); // buzlu kasa: önce buz, sonra kasa
             }
             var br = Board3DBridge.IsOn ? Board3DBridge.Instance : null;
             bool prism = kind == SpecialKind.Rainbow;
@@ -261,7 +263,32 @@ namespace KatKat.Game
             if (_crateIncoming.TryGetValue(target, out int inc)) { if (inc <= 1) _crateIncoming.Remove(target); else _crateIncoming[target] = inc - 1; }
             if (_session == null) return;
             var b = _session.State.Board;
-            if (target < 0 || target >= b.Count || b[target].Crate <= 0) return;
+            if (target < 0 || target >= b.Count) return;
+            // 2026-12-08: hedef bu arada temizlendiyse vuruş boşa gitmez, en yakın buza ya da kasaya geçer.
+            if (b[target].IceHitsRemaining <= 0 && b[target].Crate <= 0)
+            {
+                int best = -1, bd = int.MaxValue;
+                for (int i = 0; i < b.Count; i++)
+                {
+                    if (!b[i].Active || (b[i].IceHitsRemaining <= 0 && b[i].Crate <= 0)) continue;
+                    int dd = Mathf.Abs(b.X(i) - b.X(target)) + Mathf.Abs(b.Y(i) - b.Y(target));
+                    if (dd < bd) { bd = dd; best = i; }
+                }
+                if (best < 0) return;
+                target = best;
+            }
+            if (b[target].IceHitsRemaining > 0)
+            {
+                // Buzlu taş ya da buzlu kasa: önce bir kat buz çözülür; tamamen çözülünce altı boşsa düşer.
+                b[target].IceHitsRemaining--;
+                _session.State.Score += Scoring.CoverHit;
+                DropIceShow();
+                _sound.Play(Sfx.ClipOpen, 0, 0.7f);
+                Haptics.Light();
+                if (b[target].IceHitsRemaining <= 0) DropLoosen();
+                return;
+            }
+            if (b[target].Crate <= 0) return;
             if (Board3DBridge.IsOn) Board3DBridge.Instance.Renderer?.CrateHitNow(target);
             b[target].Crate--;
             _session.State.Score += Scoring.CoverHit;

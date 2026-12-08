@@ -58,6 +58,8 @@ namespace KatKat.Game
             public bool Piece;
             /// <summary>Sürpriz taş (GameController.DropSwap).</summary>
             public bool Mystery;
+            /// <summary>2026-12-08: blokta buzlu / kasalı taş (oturduğu hücre buzlanır / kasalanır).</summary>
+            public bool Ice, Crate;
             /// <summary>Kaydırma aşamasında kapsülden inen yeni bloğun taşı (GameController.DropRefill).</summary>
             public bool Refill;
             public float RowF => Y + P;
@@ -85,6 +87,7 @@ namespace KatKat.Game
             DropIceBegin();
             _dropWait = 0f;
             _dropCount = 0;
+            _dropMade = 0;
             _pieceLeft = 0;
             _dropLost = false;
             _dropAdRockets = 0;
@@ -139,7 +142,7 @@ namespace KatKat.Game
             _dropNext = DropMake();
             _nextBuilt = NextTotal;
             _nextBuildT = 0f;
-            _hud.SetDropNext(_dropNext.Cells, _dropNext.Colors, _nextBuilt, _dropNext.MysteryMask);
+            _hud.SetDropNext(_dropNext.Cells, _dropNext.Colors, _nextBuilt, _dropNext.MysteryMask, _dropNext.IceMask, _dropNext.CrateMask);
             _dropWait = 0.7f;
             DropProgress(false);
             DropWaterBegin();
@@ -271,7 +274,7 @@ namespace KatKat.Game
             int built = Mathf.Min(NextTotal, Mathf.FloorToInt(_nextBuildT / step));
             if (built == _nextBuilt) return;
             _nextBuilt = built;
-            _hud.SetDropNext(_dropNext.Cells, _dropNext.Colors, _nextBuilt, _dropNext.MysteryMask);
+            _hud.SetDropNext(_dropNext.Cells, _dropNext.Colors, _nextBuilt, _dropNext.MysteryMask, _dropNext.IceMask, _dropNext.CrateMask);
         }
 
         /// <summary>Testler ve yakalama: sabit tohum (null: zamana göre).</summary>
@@ -385,11 +388,11 @@ namespace KatKat.Game
             _dropNext = DropMake();
             _nextBuilt = 0;
             _nextBuildT = 0f;
-            if (_dropNext != null) _hud.SetDropNext(_dropNext.Cells, _dropNext.Colors, 0, _dropNext.MysteryMask);
+            if (_dropNext != null) _hud.SetDropNext(_dropNext.Cells, _dropNext.Colors, 0, _dropNext.MysteryMask, _dropNext.IceMask, _dropNext.CrateMask);
             float v = 1f / DropInterval;
             for (int k = 0; k < DropBlocks.Layers; k++)
                 for (int i = 0; i < p.Count; i++)
-                    _loose.Add(new Loose { X = p.Column + p.Dx(i), Y = DropTopRow + p.Dy(i), K = k, L = k, V = v, C = p.Colors[k][i], Piece = true, Mystery = p.IsMystery(i) });
+                    _loose.Add(new Loose { X = p.Column + p.Dx(i), Y = DropTopRow + p.Dy(i), K = k, L = k, V = v, C = p.Colors[k][i], Piece = true, Mystery = p.IsMystery(i), Ice = p.IsIce(i), Crate = p.IsCrate(i) });
             _pieceLeft = p.Count * DropBlocks.Layers;
             _dropCount++;
             _dropFast = false;
@@ -457,7 +460,13 @@ namespace KatKat.Game
             var s = _session.State;
             if (o.Y < 0) { _loose.Remove(o); return; } // sütun dolu: tahtanın üstünde kalan taş atılır
             var ls = s.Board[o.X, o.Y].Layers;
-            if (ls.Count < DropBlocks.Layers) { ls.Add(o.C); s.Board[o.X, o.Y].Mystery = o.Mystery; }
+            if (ls.Count < DropBlocks.Layers)
+            {
+                ls.Add(o.C); s.Board[o.X, o.Y].Mystery = o.Mystery;
+                // 2026-12-08: buzlu/kasalı taş oturduğu yerde donar (düşmez, kendiliğinden gruba girmez).
+                if (o.Ice) { s.Board[o.X, o.Y].IceHitsRemaining = 1; DropIceShow(); }
+                if (o.Crate) { s.Board[o.X, o.Y].Crate = 1; _board.Sync(s); }
+            }
             _loose.Remove(o);
             _dropDirty = true;
             DropSnowLanded(o.X, o.Y);
@@ -783,7 +792,19 @@ namespace KatKat.Game
         public static int DropColorsFor(int lv) => lv <= DropThreeColorLevels ? 3 : lv >= DropFiveColorLevel ? 5 : DropMaxColors;
 
         /// <summary>Blokta sürpriz taş var mı (bkz. <see cref="DropColorsFor"/>).</summary>
-        public static bool DropLevelMystery(int lv) => lv <= DropFirstLevels || DropTierMystery(DropTier(lv));
+        /// <remarks>2026-12-08 (kullanıcı: "Soru işareti olmayacak buz olacak"): sürpriz taş kapalı; yerine blokta buzlu taş.</remarks>
+        public static bool DropLevelMystery(int lv) => DropMysteryOn && (lv <= DropFirstLevels || DropTierMystery(DropTier(lv)));
+        public const bool DropMysteryOn = false;
+
+        /// <summary>2026-12-08: bu bölümden sonra (4. bölümden) inen her blokta bir buzlu taş.</summary>
+        public const int DropBlockIceFrom = 3;
+        /// <summary>2026-12-08 (kullanıcı: "bloklardaki buz her blokta olmasın bir blok atlayarak olsun"): buzlu/kasalı taş bu kadar blokta bir.</summary>
+        public const int DropBlockIceEvery = 2;
+        private int _dropMade;
+        /// <summary>2026-12-08: dar tahta (bu kadar sütun ve altı) 3 taşlık bloklar (ve kare).</summary>
+        public const int DropSmallBoardWidth = 7;
+        /// <summary>2026-12-08 ("İleri bölümlerde kasa olacak"): blokta buz yerine kasa olasılığı — 40. bölüme dek yok, sonra %35, 150'den %50.</summary>
+        public static double DropBlockCrateChance(int lv) => lv <= 40 ? 0.0 : lv <= 150 ? 0.35 : 0.5;
 
         private int _dropLv = 1;
 
@@ -826,7 +847,7 @@ namespace KatKat.Game
             _dropView.Clear();
             if (Drop3DActive && _session != null)
                 foreach (var o in _loose)
-                    _dropView.Add(new BoardRenderer3D.FallingStone { Row = o.RowF, Column = o.X, Layer = o.L, Scale = o.Scale, Color = o.C, Mystery = o.Mystery });
+                    _dropView.Add(new BoardRenderer3D.FallingStone { Row = o.RowF, Column = o.X, Layer = o.L, Scale = o.Scale, Color = o.C, Mystery = o.Mystery, Ice = o.Ice, Crate = o.Crate });
             r.SetFalling(_dropView);
             if (Drop3DActive && _session != null) r.SyncMystery(_session.State.Board);
         }
