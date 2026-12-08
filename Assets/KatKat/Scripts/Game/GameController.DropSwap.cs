@@ -66,10 +66,13 @@ namespace KatKat.Game
             if (!b.InBounds(x, y) || !b[x, y].HasSpecial || CurrentPhase != Phase.Idle || _specialMoving) return;
             var group = new List<int> { b.Index(x, y) };
             // 2026-12-08 (kullanıcı: "Bomba pini çekilmiş gibi şişip titreyecek sonra patlayacak"): bomba önce şişip titrer, sonra patlar.
-            if (b[x, y].Special == SpecialKind.Bomb && !_bombFusing)
+            // Aynı gün (kullanıcı: "Rokete ve prizma kullanıldığında belirgin şekilde büyüyüp aktif olsunlar"): roket ve prizma da önce
+            // yerinde belirgin büyür (titremeden), sonra ateşlenir.
+            if (!_bombFusing && _session.State.DropLineMatch)
             {
                 var st0 = _session.State;
-                if (DropBombFuse(b.Index(x, y), () => StartCoroutine(DropBombFire(st0, x, y)))) return;
+                var k0 = b[x, y].Special;
+                if (DropBombFuse(b.Index(x, y), () => StartCoroutine(DropBombFire(st0, x, y, k0)))) return;
             }
             int moves = _session.State.MovesLeft;
             OnCellPressed(x, y);
@@ -78,10 +81,12 @@ namespace KatKat.Game
 
         /// <summary>2026-12-08 bomba fitili süresi (sn): şişip titreme, sonra patlama.</summary>
         public const float DropBombFuseSec = 0.6f;
+        /// <summary>2026-12-08 roket/prizma aktifleşme büyümesi (sn).</summary>
+        public const float DropChargeSec = 0.32f;
         private bool _bombFusing, _bombPending;
 
         /// <summary>Fitil bitti: tahta boşa çıkınca (kendiliğinden kırılış sürüyorsa bekler) bomba patlar.</summary>
-        private System.Collections.IEnumerator DropBombFire(LevelState st, int x, int y)
+        private System.Collections.IEnumerator DropBombFire(LevelState st, int x, int y, SpecialKind kind)
         {
             // Bomba bekliyorken kendiliğinden kırılış başlamaz (DropAutoPop), süren dalga bitince patlar.
             _bombPending = true;
@@ -89,7 +94,7 @@ namespace KatKat.Game
             {
                 for (float t = 0f; t < 20f; t += Time.unscaledDeltaTime)
                 {
-                    if (_session == null || _session.State != st || !st.Board[x, y].HasSpecial || st.Board[x, y].Special != SpecialKind.Bomb) yield break;
+                    if (_session == null || _session.State != st || !st.Board[x, y].HasSpecial || st.Board[x, y].Special != kind) yield break;
                     if (CurrentPhase == Phase.Idle && !_specialMoving && _loose.Count == 0) break;
                     yield return null;
                 }
@@ -100,17 +105,37 @@ namespace KatKat.Game
             finally { _bombPending = false; }
         }
 
-        /// <summary>Bomba görünümü şişip titrer; bitince <paramref name="fire"/>. Görünüm yoksa false (çağıran hemen ateşler).</summary>
+        /// <summary>
+        /// Özel taş görünümü aktifleşir: bomba şişip titrer, roket/prizma titremeden büyür; bitince <paramref name="fire"/>. Görünüm yoksa
+        /// false (çağıran hemen ateşler).
+        /// </summary>
         private bool DropBombFuse(int index, System.Action fire)
         {
             var rend = Board3DBridge.IsOn ? Board3DBridge.Instance.Renderer : null;
             var st = _session.State;
-            if (rend == null || st.Board[index].Special != SpecialKind.Bomb) return false;
-            if (!rend.FuseSpecial(index, DropBombFuseSec, () => { _specialMoving = false; fire(); })) return false;
+            var k = st.Board[index].Special;
+            bool bomb = k == SpecialKind.Bomb;
+            if (rend == null || !(bomb || k.IsRocket() || k == SpecialKind.Rainbow)) return false;
+            if (!rend.FuseSpecial(index, bomb ? DropBombFuseSec : DropChargeSec, bomb, () => { _specialMoving = false; fire(); })) return false;
             _specialMoving = true;
-            if (!_sound.PlayV17("bomb-charge")) _sound.Play(Sfx.Tap);
+            if (!bomb || !_sound.PlayV17("bomb-charge")) _sound.Play(Sfx.Tap);
             Haptics.Light();
             return true;
+        }
+
+        /// <summary>
+        /// 2026-12-08 sürüklenen roket/prizma vardığı hücrede önce belirgin büyür, sonra <paramref name="go"/> (ateşleme). Görünüm yoksa
+        /// hemen ateşler.
+        /// </summary>
+        private void DropChargeThen(KatKat.Board3D.BoardRenderer3D rend, int viewIndex, bool bomb, System.Action go)
+        {
+            if (rend != null && rend.FuseSpecial(viewIndex, bomb ? DropBombFuseSec : DropChargeSec, bomb, () => { _specialMoving = false; go(); }))
+            {
+                _specialMoving = true;
+                return;
+            }
+            _specialMoving = false;
+            go();
         }
 
         /// <summary>Kaydırma (0 sağ, 1 aşağı, 2 sol, 3 yukarı). Testler doğrudan çağırabilir.</summary>
@@ -176,24 +201,24 @@ namespace KatKat.Game
                         _sound.PlayV18("stone-swap");
                         _board.Sync(st);
                         _specialMoving = true;
-                        rend.ShiftSpecial(ia, ib, SpecialSlideTime * 1.6f, () =>
+                        rend.ShiftSpecial(ia, ib, SpecialSlideTime * 1.6f, () => DropChargeThen(rend, ib, false, () =>
                         {
                             _specialMoving = false;
                             if (_session == null || _session.State != st || !b[nx, ny].HasSpecial) return;
                             int mv = st.MovesLeft;
                             OnSwap(nx, ny, (dir + 2) % 4);
                             if (st.MovesLeft < mv) { DropAfterPop(g); DropChainStart(); }
-                        });
+                        }));
                         return;
                     }
-                    else if (rend.MoveSpecial(ia, nx, ny, SpecialSlideTime, () =>
+                    else if (rend.MoveSpecial(ia, nx, ny, SpecialSlideTime, () => DropChargeThen(rend, ia, false, () =>
                         {
                             _specialMoving = false;
                             if (_session == null || _session.State != st || !b[x, y].HasSpecial) return;
                             int mv = st.MovesLeft;
                             OnSwap(x, y, dir);
                             if (st.MovesLeft < mv) { DropAfterPop(g); DropChainStart(); }
-                        }))
+                        })))
                     {
                         _specialMoving = true;
                         return;
@@ -293,7 +318,7 @@ namespace KatKat.Game
                 var p0 = Board3DBridge.Instance.CellWorld(from.Value.X, from.Value.Y);
                 float cell = _board.WorldCell;
                 var st = s;
-                _board.Booster.FlyIcon(sprite, 0f, p0, to, DropTrayFlyMs, cell * 0.7f, cell * 0.9f, 0.6f, 1.2f, DropFlyTrailRate, SpecialArt.RowTint, true, () =>
+                _board.Booster.FlyIcon(sprite, 0f, p0, to, DropTrayFlyMs, cell * 0.7f, cell * 0.9f, 0.6f, 1.2f, DropFlyTrailRate, SpecialArt.RocketTint(Vector3.right), true, () =>
                 {
                     if (_session == null || _session.State != st) return;
                     _hud.SetTray(st.Tray, _traySlot);

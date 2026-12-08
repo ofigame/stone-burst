@@ -33,6 +33,8 @@ namespace KatKat.Game
 
         /// <summary>Blok indirmede roket yavaşlığı ve boyu (kullanıcı: "Daha büyük ve birazda yavaş fırlasınlar").</summary>
         public const float DropRocketSlow = 1.5f, DropRocketSize = 1.45f;
+        /// <summary>2026-12-08 (kullanıcı: "roket izleri daha yoğun ve daha geniş olsun"): iz genişliği ve kıvılcım yoğunluğu çarpanı.</summary>
+        public const float DropRocketTrail = 1.6f;
 
         private float _dropSame = -1f;
 
@@ -86,6 +88,7 @@ namespace KatKat.Game
         private void DropBegin()
         {
             KatKat.View.UiStoneArt.DropStones = Drop3DActive; // arayüz taş simgeleri tahtadaki taşlarla aynı
+            KatKat.View.SpecialArt.RedRow = Drop3DActive; // 2026-12-08 yatay roket kırmızı (SpecialArt.RedRow)
             _loose.Clear();
             DropIceBegin();
             _dropWait = 0f;
@@ -107,6 +110,7 @@ namespace KatKat.Game
             DropBlocks.DeferSettle = Drop3DActive;
             KatKat.View.BoosterFxConfig.RocketSlow = Drop3DActive ? DropRocketSlow : 1f;
             KatKat.View.BoosterFxConfig.RocketSize = Drop3DActive ? DropRocketSize : 1f;
+            KatKat.View.BoosterFxConfig.RocketTrail = Drop3DActive ? DropRocketTrail : 1f;
             DropShow();
             _hud.SetMovesLabel(null); // 2026-12-04 (kullanıcı: "hamle sayısını geri getirelim"): sayaç patlatma hamlesini gösterir
             _hud.DropHeader = Drop3DActive && _session != null;

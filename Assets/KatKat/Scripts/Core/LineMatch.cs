@@ -102,6 +102,22 @@ namespace KatKat.Core
             return false;
         }
 
+        /// <summary>
+        /// 2026-12-08 (kullanıcı: "4 lü küptede roket oluşurken yarım roket kasaya veya buza gitsin"): grupta 2x2 kare var mı (yalnız
+        /// grubun hücrelerine bakar). Kare de 4'lü sıra gibi roket verir.
+        /// </summary>
+        public static bool Square(BoardState b, List<int> group)
+        {
+            var set = new HashSet<int>(group);
+            foreach (int i in group)
+            {
+                int x = b.X(i), y = b.Y(i);
+                if (x + 1 >= b.Width || y + 1 >= b.Height) continue;
+                if (set.Contains(i + 1) && set.Contains(i + b.Width) && set.Contains(i + b.Width + 1)) return true;
+            }
+            return false;
+        }
+
         public static bool Any(BoardState b)
         {
             var m = Marks(b);

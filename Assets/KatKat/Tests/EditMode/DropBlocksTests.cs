@@ -429,6 +429,20 @@ namespace KatKat.Tests
                 Assert.AreEqual(SpecialKind.Bomb, lb[2, 0].Special, "3+3 L (5 taş) bomba");
             }
             finally { DropBlocks.DeferSettle = defer; }
+            // 2026-12-08 (kullanıcı: "4 lü küptede roket oluşurken"): 2x2 kare roket verir.
+            var sq = new BoardState(4, 3);
+            LayerColor[,] sh = { { A, A, C, D }, { A, B, D, C }, { C, A, B, D } };
+            for (int y = 0; y < 3; y++) for (int x = 0; x < 4; x++) { sq[x, y].Active = true; sq[x, y].Layers.Add(sh[y, x]); }
+            var ss = new LevelState { Board = sq, MovesLeft = 10, DropMode = true, DropFilled = true, DropTotal = 12, DropLineMatch = true, SpecialsEnabled = true, RowRocketsOnly = true, TrayLimit = 0 };
+            DropBlocks.DeferSettle = true;
+            try
+            {
+                var rq = RulesEngine.TryApply(ss, Command.Swap(1, 1, 1));
+                Assert.IsTrue(rq.Accepted, "2x2 kare");
+                Assert.AreEqual(SpecialKind.RocketRow, sq[1, 1].Special, "2x2 kare roket");
+                Assert.AreEqual(SpecialKind.RocketRow, rq.SpecialCreated, "kare roketi kasaya yarım roket gönderir (SpecialCreated)");
+            }
+            finally { DropBlocks.DeferSettle = defer; }
             Assert.AreEqual(5, KatKat.Game.GameController.CrateHeight(1, 0, 9));
             Assert.AreEqual(4, KatKat.Game.GameController.CrateHeight(1, 0, 7), "7 kolonda bir sıra alçak");
             Assert.AreEqual(0, KatKat.Game.GameController.CrateHeight(1, 3, 7), "7 kolon V ortası boş");

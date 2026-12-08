@@ -17,7 +17,9 @@ namespace KatKat.Board3D
             /// <summary>Çarpışma: yükselme/yaklaşma süresi, hedef (yerel), büyüme; ve prizma kıvılcımı için büyüme sayacı.</summary>
             public float HitT = -1f, HitDur; public Vector3 HitTo; public System.Action HitDone; public float Boost = 1f; public int Peaks = -1;
             /// <summary>2026-12-08 bomba fitili: şişip titreme süresi; bitince patlama.</summary>
-            public float FuseT = -1f, FuseDur; public System.Action FuseDone; }
+            public float FuseT = -1f, FuseDur; public System.Action FuseDone;
+            /// <summary>2026-12-08 roket/prizma aktifleşmesi: titremeden belirgin büyüme (bomba titrer). Büyüme konumu başladığı yer.</summary>
+            public bool FuseShake; public Vector3 FuseBase; }
 
         /// <summary>
         /// 2026-12-06 (kullanıcı: "Prizma durduğu yerde bitişiğindeki taşlara elektrik versin ara ara, art arda değil … Elektriği büyüdüğü
@@ -165,9 +167,18 @@ namespace KatKat.Board3D
         /// 2026-12-08 (kullanıcı: "Bomba pini çekilmiş gibi şişip titreyecek sonra patlayacak"): bomba giderek şişer ve hızlanan bir
         /// titremeyle sarsılır; süre dolunca <paramref name="done"/> (patlama). Çizilmiyorsa false (çağıran hemen ateşler).
         /// </summary>
-        public bool FuseSpecial(int index, float dur, System.Action done)
+        public bool FuseSpecial(int index, float dur, System.Action done) => FuseSpecial(index, dur, true, done);
+
+        /// <summary>
+        /// 2026-12-08 (kullanıcı: "Rokete ve prizma kullanıldığında belirgin şekilde büyüyüp aktif olsunlar"): <paramref name="shake"/>
+        /// false ise titremeden hızla büyür (roket/prizma), true ise bomba gibi şişip titrer. Büyüme bulunduğu konumda (sürüklenip
+        /// kaydığı hücrede de) olur.
+        /// </summary>
+        public bool FuseSpecial(int index, float dur, bool shake, System.Action done)
         {
             if (!_specials.TryGetValue(index, out var v) || v.Root == null || v.FuseT >= 0f || v.HitT >= 0f || v.MoveT >= 0f) return false;
+            v.FuseShake = shake;
+            v.FuseBase = v.Root.localPosition;
             v.FuseT = 0f;
             v.FuseDur = Mathf.Max(0.05f, dur);
             v.FuseDone = done;
@@ -213,7 +224,12 @@ namespace KatKat.Board3D
                     u = u * u * (3f - 2f * u);
                     var p = Vector3.LerpUnclamped(v.MoveFrom, v.MoveTo, u);
                     v.Root.localPosition = new Vector3(p.x, 0f, p.z);
-                    if (v.MoveT >= v.MoveDur && v.MoveDone != null) { fire += v.MoveDone; v.MoveDone = null; }
+                    if (v.MoveT >= v.MoveDur)
+                    {
+                        // 2026-12-08: kayış bitti (aktifleşme büyümesi ardından başlayabilsin).
+                        v.MoveT = -1f;
+                        if (v.MoveDone != null) { fire += v.MoveDone; v.MoveDone = null; }
+                    }
                 }
                 if (v.HitT >= 0f)
                 {
@@ -233,15 +249,25 @@ namespace KatKat.Board3D
                 {
                     v.FuseT += dt;
                     float u = Mathf.Clamp01(v.FuseT / v.FuseDur);
+                    if (!v.FuseShake)
+                    {
+                        // Roket/prizma: hızlı büyüme (%100 → %175), hafif yükselme; titreme yok.
+                        float g = 1f - (1f - u) * (1f - u);
+                        v.Boost = 1f + 0.75f * g;
+                        v.Root.localPosition = v.FuseBase + new Vector3(0f, S.StoneHeight * 0.5f * g, 0f);
+                        if (u >= 1f && v.FuseDone != null) { fire += v.FuseDone; v.FuseDone = null; }
+                        goto fused;
+                    }
                     // Şişme: %100 → %150 (son anda en hızlı); titreme genliği ve sıklığı artar.
                     v.Boost = 1f + 0.5f * u * u;
                     float cell = Mathf.Min(S.CellSizeX, S.CellSizeZ);
                     float amp = cell * (0.015f + 0.06f * u);
                     float fq = 38f + 40f * u;
-                    v.Root.localPosition = new Vector3(Mathf.Sin(v.FuseT * fq) * amp, S.StoneHeight * 0.3f * u, Mathf.Cos(v.FuseT * fq * 1.37f) * amp);
+                    v.Root.localPosition = v.FuseBase + new Vector3(Mathf.Sin(v.FuseT * fq) * amp, S.StoneHeight * 0.3f * u, Mathf.Cos(v.FuseT * fq * 1.37f) * amp);
                     v.Root.localRotation = Quaternion.Euler(0f, Mathf.Sin(v.FuseT * fq * 0.8f) * 10f * u, 0f);
                     if (u >= 1f && v.FuseDone != null) { fire += v.FuseDone; v.FuseDone = null; }
                 }
+                fused:
                 v.T += dt;
                 float pulse = 0.5f + 0.5f * Mathf.Sin(v.T * Mathf.PI * 2f / BreathPeriod);
                 if (v.Kind == SpecialKind.Rainbow && v.HitT < 0f && v.MoveT < 0f && PrismSpark != null)

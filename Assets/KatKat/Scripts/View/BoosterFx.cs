@@ -630,7 +630,7 @@ namespace KatKat.View
                             Sr = hs != null ? Sprite(hs, Order + 7) : null,
                             Core = Line(false, Order + 6), Glow = Line(addFlame, Order + 5),
                             From = lane.Start, Dir = axis * s, EndCells = cells, Tint = flame, CoreC = light, TailC = tail,
-                            Scale = hs != null ? Cell * 1.3f * BoosterFxConfig.RocketSize / Lossy / Mathf.Max(0.0001f, token != null ? Mathf.Max(token.bounds.size.x, token.bounds.size.y) : Mathf.Max(hs.bounds.size.x, hs.bounds.size.y)) : 1f,
+                            Scale = hs != null ? Cell * 1.3f * BoosterFxConfig.RocketSize * Mathf.Sqrt(BoosterFxConfig.RocketTrail) / Lossy / Mathf.Max(0.0001f, token != null ? Mathf.Max(token.bounds.size.x, token.bounds.size.y) : Mathf.Max(hs.bounds.size.x, hs.bounds.size.y)) : 1f,
                         };
                         if (OverLayer > 0)
                         {
@@ -700,7 +700,7 @@ namespace KatKat.View
                 // sonra yeni nokta eklenmez; önce her karede bir nokta eklenip bir nokta düştüğü için iz 3 noktada takılı kalıyordu.
                 if (!r.Out || r.Hist.Count == 0) r.Hist.Insert(0, pos);
                 if (r.Out) r.OutAge += ms;
-                float maxLen = c.TrailLength * Cell * Mathf.Lerp(0.4f, 1f, speed);
+                float maxLen = c.TrailLength * Cell * Mathf.Lerp(0.4f, 1f, speed) * Mathf.Lerp(1f, BoosterFxConfig.RocketTrail, 0.6f);
                 float len = 0f;
                 int keep = 1;
                 for (; keep < r.Hist.Count; keep++)
@@ -725,14 +725,16 @@ namespace KatKat.View
                     r.Core.SetPosition(k, p + side);
                     r.Glow.SetPosition(k, p - side);
                 }
-                float w = Cell * c.TrailWidth * BoosterFxConfig.RocketSize;
+                float w = Cell * c.TrailWidth * BoosterFxConfig.RocketSize * BoosterFxConfig.RocketTrail;
                 r.Core.widthCurve = AnimationCurve.Linear(0f, 1f, 1f, 0.1f);
                 r.Glow.widthCurve = AnimationCurve.Linear(0f, 1f, 1f, 0.25f);
-                r.Core.widthMultiplier = w * 0.45f;
+                // 2026-12-08 yoğun izde (RocketTrail > 1) sıcak çekirdek daha geniş, dış alev yarı saydam: roket kristali alevin içinde okunur.
+                bool dense = BoosterFxConfig.RocketTrail > 1f;
+                r.Core.widthMultiplier = w * (dense ? 0.62f : 0.45f);
                 r.Glow.widthMultiplier = w * 1.25f * c.Flame;
                 // Eski alev izinin yapısı: sıcak çekirdek → alev → kuyrukta sönen koyu ton (dikeyde kırmızı alev).
                 var core = r.CoreC; core.a = c.TrailCore.a;
-                var glow = r.Tint; glow.a = Mathf.Max(0.85f, c.TrailFlame.a);
+                var glow = r.Tint; glow.a = dense ? 0.72f : Mathf.Max(0.85f, c.TrailFlame.a);
                 r.Core.startColor = core; r.Core.endColor = new Color(r.Tint.r, r.Tint.g, r.Tint.b, 0f);
                 r.Glow.startColor = glow; r.Glow.endColor = new Color(r.TailC.r, r.TailC.g, r.TailC.b, 0f);
                 // Roket yarısı: hız yönünde uzar; çıkışta söner.
@@ -746,13 +748,16 @@ namespace KatKat.View
                     r.Sr.color = col;
                 }
                 // Kıvılcımlar ve hız çizgileri.
-                if (!r.Out && UnityEngine.Random.value < ms * c.SparkRate * Cfg.ParticleK)
+                // 2026-12-08: yoğun izde (RocketTrail) karede birden çok kıvılcım.
+                float sparkP = ms * c.SparkRate * Cfg.ParticleK * BoosterFxConfig.RocketTrail * BoosterFxConfig.RocketTrail;
+                for (; !r.Out && sparkP > 0f; sparkP -= 1f)
                 {
+                    if (UnityEngine.Random.value >= sparkP) break;
                     var back = -r.Dir;
                     Emit(FxKit.Dot, true, Order + 4, pos + back * Cell * 0.3f, (back * R(1f, 2.5f) + new Vector3(R(-0.9f, 0.9f), R(-0.9f, 0.9f), 0f)) * Cell, R(0.18f, 0.32f),
                         Cell * R(0.08f, 0.14f), Cell * 0.02f, r.CoreC, new Color(r.Tint.r, r.Tint.g, r.Tint.b, 0f), drag: 3f, stretch: 0.12f / Mathf.Max(0.01f, Cell));
                 }
-                if (!r.Out && speed > 0.7f && UnityEngine.Random.value < ms * c.StreakRate * Cfg.ParticleK)
+                if (!r.Out && speed > 0.7f && UnityEngine.Random.value < ms * c.StreakRate * Cfg.ParticleK * BoosterFxConfig.RocketTrail)
                 {
                     var off = new Vector3(-r.Dir.y, r.Dir.x, 0f) * R(-0.45f, 0.45f) * Cell;
                     Emit(FxKit.Streak, true, Order + 3, pos - r.Dir * Cell * 0.8f + off, r.Dir * Cell * 4f, 0.14f, Cell * 0.5f, Cell * 0.2f,

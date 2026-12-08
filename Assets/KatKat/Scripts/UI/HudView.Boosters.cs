@@ -367,33 +367,61 @@ namespace KatKat.UI
             var canvas = fx.GetComponentInParent<Canvas>();
             var cam = canvas == null || canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
             if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(fx, screen, cam, out var at)) return;
-            EmitUi(SpecialArt.Glow, at, Vector2.zero, 0.45f, 140f, 520f, new Color(1f, 0.95f, 0.7f, 1f), new Color(1f, 0.55f, 0.15f, 0f));
-            // 2026-12-08 (kullanıcı: "Bombanın patlama anında yuvarlak halka şeklinde ışıltılı havai fişek gibi dalga yayacak"): ışık
-            // halkaları ve eşit hızla dışa açılan kıvılcım çemberleri (yerçekimsiz, çember bozulmaz), renkler altın / turkuaz / pembe.
-            EmitUi(FxKit.Ring, at, Vector2.zero, 0.55f, 60f, 760f, new Color(1f, 0.9f, 0.55f, 1f), new Color(1f, 0.5f, 0.15f, 0f));
-            EmitUi(FxKit.Ring, at, Vector2.zero, 0.7f, 40f, 620f, new Color(1f, 1f, 1f, 0.9f), new Color(0.4f, 1f, 0.95f, 0f), delay: 0.1f);
-            Color[] tones = { new Color(1f, 0.85f, 0.3f, 1f), new Color(0.35f, 1f, 0.9f, 1f), new Color(1f, 0.5f, 0.8f, 1f) };
+            // 2026-12-08 (kullanıcı: "Bombanın efektini daha belirgin yapalım sarı tonlu ışıltılar ve içerisinde ufak ufak yıldızlar olsun
+            // patladığında"): sarı-altın tonlarda büyük parlama, kalın ışık halkaları, dışa açılan sarı ışıltı bulutu ve bulutun içinde
+            // dönerek parıldayan küçük yıldızlar; havai fişek çemberi de sarı tonlarda.
+            var gold = new Color(1f, 0.82f, 0.2f, 1f);
+            var lemon = new Color(1f, 0.95f, 0.45f, 1f);
+            var cream = new Color(1f, 0.99f, 0.85f, 1f);
+            var amber = new Color(1f, 0.62f, 0.1f, 0f);
+            EmitUi(SpecialArt.Glow, at, Vector2.zero, 0.6f, 200f, 980f, new Color(1f, 0.96f, 0.6f, 1f), new Color(1f, 0.7f, 0.1f, 0f));
+            EmitUi(SpecialArt.Glow, at, Vector2.zero, 0.32f, 120f, 420f, cream, new Color(1f, 0.9f, 0.4f, 0f));
+            // 2026-12-08 (kullanıcı: "yuvarlak halka şeklinde ışıltılı havai fişek gibi dalga yayacak"): ışık halkaları.
+            EmitUi(FxKit.Ring, at, Vector2.zero, 0.55f, 80f, 900f, lemon, amber);
+            EmitUi(FxKit.Ring, at, Vector2.zero, 0.7f, 50f, 700f, cream, new Color(1f, 0.85f, 0.3f, 0f), delay: 0.08f);
+            EmitUi(FxKit.Ring, at, Vector2.zero, 0.8f, 30f, 520f, gold, amber, delay: 0.16f);
+            // Sarı ışıltı bulutu: yumuşak ışık lekeleri dışa açılıp söner.
+            for (int j = 0; j < 22; j++)
+            {
+                float a = j / 22f * Mathf.PI * 2f + UnityEngine.Random.Range(-0.12f, 0.12f);
+                var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                float sp = UnityEngine.Random.Range(260f, 620f);
+                EmitUi(SpecialArt.Glow, at + dir * 20f, dir * sp, UnityEngine.Random.Range(0.55f, 0.8f), UnityEngine.Random.Range(150f, 230f), UnityEngine.Random.Range(60f, 110f),
+                    new Color(1f, 0.9f, 0.35f, 1f), new Color(1f, 0.7f, 0.15f, 0f), drag: 2.2f, delay: UnityEngine.Random.Range(0f, 0.06f));
+            }
+            // Havai fişek çemberleri: eşit hızla dışa açılan yıldızlar (yerçekimsiz, çember bozulmaz), sarı tonlar.
+            Color[] tones = { gold, lemon, cream };
             for (int ring = 0; ring < 3; ring++)
             {
                 int n = 36 - ring * 8;
-                float speed = 1150f - ring * 300f, off = ring * 0.5f / n;
+                float speed = 1250f - ring * 320f, off = ring * 0.5f / n;
                 for (int j = 0; j < n; j++)
                 {
                     float a = (j / (float)n + off) * Mathf.PI * 2f;
                     var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
                     var col = tones[(j + ring) % tones.Length];
-                    EmitUi(FxKit.Star, at + dir * 30f, dir * speed, 0.7f + ring * 0.08f, 44f - ring * 6f, 8f,
-                        col, new Color(col.r, col.g, col.b, 0f), drag: 2.6f, rotVel: (j % 2 == 0 ? 1f : -1f) * 300f, delay: ring * 0.07f);
+                    EmitUi(FxKit.Star, at + dir * 30f, dir * speed, 0.75f + ring * 0.08f, 64f - ring * 8f, 10f,
+                        col, new Color(1f, 0.75f, 0.2f, 0f), drag: 2.6f, rotVel: (j % 2 == 0 ? 1f : -1f) * 300f, delay: ring * 0.07f);
                 }
             }
-            // Arta kalan kıvılcım tozları (havai fişeğin dökülmesi).
-            for (int j = 0; j < 14; j++)
+            // Işıltının içinde ufak yıldızlar: bulutun içine dağılır, yavaşça süzülüp dönerek parıldar.
+            for (int j = 0; j < 60; j++)
+            {
+                float a = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
+                var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                float r = Mathf.Sqrt(UnityEngine.Random.value) * 260f;
+                var col = j % 3 == 0 ? cream : j % 3 == 1 ? lemon : gold;
+                EmitUi(FxKit.Star, at + dir * r * 0.3f, dir * (r * 2.2f + 80f), UnityEngine.Random.Range(0.75f, 1.2f), UnityEngine.Random.Range(26f, 46f), UnityEngine.Random.Range(8f, 16f),
+                    col, new Color(1f, 0.85f, 0.3f, 0f), grav: 90f, drag: 2.4f, rotVel: UnityEngine.Random.Range(-420f, 420f), delay: UnityEngine.Random.Range(0.04f, 0.22f));
+            }
+            // Arta kalan sarı kıvılcım tozları (havai fişeğin dökülmesi).
+            for (int j = 0; j < 18; j++)
             {
                 float a = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
                 var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
                 var col = tones[j % tones.Length];
-                EmitUi(FxKit.Star, at + dir * UnityEngine.Random.Range(150f, 300f), dir * 120f, UnityEngine.Random.Range(0.5f, 0.9f), UnityEngine.Random.Range(18f, 30f), 4f,
-                    col, new Color(col.r, col.g, col.b, 0f), grav: 380f, drag: 1.5f, delay: UnityEngine.Random.Range(0.18f, 0.32f));
+                EmitUi(FxKit.Star, at + dir * UnityEngine.Random.Range(150f, 320f), dir * 120f, UnityEngine.Random.Range(0.5f, 0.9f), UnityEngine.Random.Range(18f, 30f), 4f,
+                    col, new Color(1f, 0.8f, 0.3f, 0f), grav: 380f, drag: 1.5f, delay: UnityEngine.Random.Range(0.18f, 0.34f));
             }
         }
 

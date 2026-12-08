@@ -1399,7 +1399,8 @@ namespace KatKat.Core
                         bool cross = LineMatch.Crossing(_board, same);
                         // 2026-12-08 (kullanıcı: "4 taşa roket, 5 taşa bomba, 6 taşa prizma"): 4'lü sıra roket, 5'li sıra ya da L/T bomba,
                         // 6+ sıra ya da 6+ taşlı L/T prizma.
-                        int rank = run >= 6 || (cross && same.Count >= 6) ? 3 : run >= 5 || cross ? 2 : run >= 4 ? 1 : 0;
+                        // 2026-12-08 (kullanıcı: "4 lü küptede roket oluşurken"): 2x2 kare de roket.
+                        int rank = run >= 6 || (cross && same.Count >= 6) ? 3 : run >= 5 || cross ? 2 : run >= 4 || LineMatch.Square(_board, same) ? 1 : 0;
                         if (rank <= bestRank) continue;
                         bestRank = rank;
                         if (same.Contains(tapped)) bestAt = tapped;

@@ -330,6 +330,12 @@ namespace KatKat.View
         /// </summary>
         public static float RocketSlow = 1f, RocketSize = 1f;
 
+        /// <summary>
+        /// 2026-12-08 blok indirme (kullanıcı: "roket izleri daha yoğun ve daha geniş olsun"): iz genişliği/uzunluğu ve kıvılcım yoğunluğu
+        /// çarpanı (oyun kipi belirler; 1 = eski).
+        /// </summary>
+        public static float RocketTrail = 1f;
+
         /// <summary>Tam hızda hücre başına süre (yavaşlık çarpanıyla).</summary>
         public float RocketCellMs => Rocket.CellMs * RocketSlow;
 

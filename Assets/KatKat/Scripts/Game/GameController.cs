@@ -883,8 +883,9 @@ namespace KatKat.Game
                     // patlarken güçlendirici bombasının patlama sesi; güçlendiricinin kendisi sesini UseBombAt'te çalar.
                     if (r.Command.Type != CommandType.Bomb)
                     {
-                        if (!_sound.PlayV17("bomb-blast", 0f, 0.9f)) _sound.Play(Sfx.Boom);
-                        _sound.PlayV17("bomb-blast", -6f, 0.5f);
+                        // 2026-12-08 (kullanıcı: "bomba patlarken sesi çıkmıyor veya az çıkıyor. Yüksek çıksın"): tam düzey, katmanlı,
+                        // taş kırılış sesleri 0,7 sn kısık.
+                        if (!_sound.PlayV17Loud("bomb-blast", 0.7f)) _sound.Play(Sfx.Boom);
                         Haptics.Strong();
                         _board.RimSweep(new Color(1f, 0.55f, 0.15f), new Color(1f, 0.9f, 0.45f), 1.1f, fire: true);
                         if (KatKat.Board3D.Board3DBridge.IsOn && Camera.main != null)

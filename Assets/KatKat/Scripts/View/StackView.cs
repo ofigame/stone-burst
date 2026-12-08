@@ -660,7 +660,12 @@ namespace KatKat.View
         }
 
         /// <summary>Üst yüzün kök uzayındaki merkezi (yığın boşsa taban).</summary>
-        public Vector3 TopFaceLocal => new Vector3(0f, (_layers.Count - 2) * Thickness, 0f);
+        /// 2026-12-08 (kullanıcı: "prizma ve roket kullanıldığında hücrenin alt kısmına konumlanıyorlar. Ortada kalıp patlamaları lazım"):
+        /// 3D tahtada yığın kökü zaten 1. katın üst yüzünün izdüşümü; taşsız (özel taş) ya da tek katlı hücrede üst yüz kökün kendisi
+        /// (önce iki kat aşağısı sayılıyordu, efektler hücrenin altından başlıyordu).
+        public Vector3 TopFaceLocal => KatKat.Board3D.Board3DBridge.IsOn
+            ? new Vector3(0f, Mathf.Max(0, _layers.Count - 1) * Thickness, 0f)
+            : new Vector3(0f, (_layers.Count - 2) * Thickness, 0f);
 
         /// <summary>Yıldız rozetinin kök uzayındaki yeri: yığının ön alt kenarı, boşken taban ortası.</summary>
         // 2026-11-16 (kullanıcı: "taşların tam ortasında olsun"): yıldız üst yüzün ortasında.

@@ -43,15 +43,14 @@ namespace KatKat.UI
                 var icon = c.Icon != null ? c.Icon.GetComponent<Image>() : null;
                 if (ice)
                 {
-                    var sp = KatKat.Board3D.BoardRenderer3D.PreviewIce();
-                    if (icon != null) icon.color = new Color(0.82f, 0.93f, 1f, 0.6f); // donuk, renksiz taş: renk göreviyle karışmasın
+                    // 2026-12-08 (kullanıcı: "görev alanında buz görev taşı kullanıyorsun ama sadece buz olsun kalın bir buz"): taş yok, yalnız
+                    // kalın buz bloğu.
+                    var sp = KatKat.View.SpecialArt.Ice(false);
                     if (icon != null && sp != null)
                     {
-                        var cap = UiFactory.Image("Ice", icon.rectTransform, sp, Color.white);
-                        cap.raycastTarget = false;
-                        UiFactory.Stretch(cap.rectTransform);
-                        cap.rectTransform.offsetMin = new Vector2(-6f, -6f);
-                        cap.rectTransform.offsetMax = new Vector2(6f, 6f);
+                        icon.sprite = sp;
+                        icon.color = Color.white;
+                        icon.preserveAspect = true;
                     }
                 }
                 else if (icon != null)

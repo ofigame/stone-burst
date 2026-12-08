@@ -232,7 +232,7 @@ namespace KatKat.Game
                 float cell = _board.WorldCell;
                 var sprite = prism ? SpecialArt.For(SpecialKind.Rainbow) : SpecialArt.HasV11 ? SpecialArt.Half(SpecialKind.RocketRow, 1) : SpecialArt.For(SpecialKind.RocketRow);
                 float ang = prism ? 0f : Mathf.Atan2(p1.y - p0.y, p1.x - p0.x) * Mathf.Rad2Deg;
-                Color trail = prism ? new Color(1f, 0.85f, 0.45f, 1f) : SpecialArt.RowTint;
+                Color trail = prism ? new Color(1f, 0.85f, 0.45f, 1f) : SpecialArt.RocketTint(Vector3.right);
                 // 2026-12-06 (kullanıcı: "Prizmadan kasalara gidiş aşırı yavaş ve sanki oyun kasılıyormuş gibi oluyor"): kısa ve hızlı uçuş.
                 float ms = 260f + Vector2.Distance(p0, p1) / Mathf.Max(1e-4f, cell) * 14f + n * 50f;
                 if (prism)

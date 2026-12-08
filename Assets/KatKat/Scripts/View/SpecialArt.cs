@@ -39,9 +39,21 @@ namespace KatKat.View
 
         // v11 özel güç simgeleri (docs/v11/skiller, 1024 kaynak; görünür sınıra kırpılmış, merkez pivot):
         // renk temizleyici (Rainbow kimliği), yatay (RocketRow), dikey (RocketColumn; yön görselde, döndürülmez).
-        private static Sprite _v11Color, _v11Row, _v11Col;
+        private static Sprite _v11Color, _v11Row, _v11Col, _v11RowRed;
         private static Sprite V11Color => _v11Color ? _v11Color : (_v11Color = V6("skills/special-color"));
-        private static Sprite V11Row => _v11Row ? _v11Row : (_v11Row = V6("skills/special-row"));
+        private static Sprite V11Row => RedRow && V11RowRed != null ? V11RowRed : _v11Row ? _v11Row : (_v11Row = V6("skills/special-row"));
+        private static Sprite V11RowRed => _v11RowRed ? _v11RowRed : (_v11RowRed = V6("skills/special-row-red"));
+
+        /// <summary>
+        /// 2026-12-08 (kullanıcı: "roketi kırmızı dik roketi kullanalım ama yatay yapalım"): blok indirmede (GameController.Drop açar)
+        /// yatay roket, kırmızı dik roketin yatay çevrilmiş görseli (skills/special-row-red); izi ve kıvılcımları da kırmızı alev.
+        /// </summary>
+        public static bool RedRow
+        {
+            get => _redRow;
+            set { if (_redRow == value) return; _redRow = value; _halves.Clear(); }
+        }
+        private static bool _redRow;
         private static Sprite V11Col => _v11Col ? _v11Col : (_v11Col = V6("skills/special-column"));
 
         /// <summary>v11 simgeleri yüklü mü (yoksa eski Altın Rulo / rulo roketi; o durumda sütun 90° döner).</summary>
@@ -69,7 +81,7 @@ namespace KatKat.View
         /// dikey (sütun) mercan; iz, kıvılcım, parlama ve şerit ışığı bu renkte.
         /// </summary>
         public static readonly Color RowTint = new Color(0.16f, 0.88f, 0.82f, 1f), ColumnTint = new Color(1f, 0.42f, 0.36f, 1f);
-        public static Color RocketTint(Vector3 axis) => Mathf.Abs(axis.x) >= Mathf.Abs(axis.y) ? RowTint : ColumnTint;
+        public static Color RocketTint(Vector3 axis) => Mathf.Abs(axis.x) >= Mathf.Abs(axis.y) && !RedRow ? RowTint : ColumnTint;
         /// <summary>
         /// Roket izinin renkleri. 2026-11-29 (kullanıcı: "dikey kırmızı roketi kullandığımızda izleri kırmızı alev gibi olmalı
         /// mevcuttaki efekti kırmızı yapacağız"): dikey roket eski alev izinin kırmızısı: sıcak turuncu çekirdek, kırmızı alev, koyu
@@ -77,7 +89,7 @@ namespace KatKat.View
         /// </summary>
         public static void RocketFlame(Vector3 axis, out Color core, out Color flame, out Color tail, out bool additive)
         {
-            if (Mathf.Abs(axis.x) >= Mathf.Abs(axis.y))
+            if (Mathf.Abs(axis.x) >= Mathf.Abs(axis.y) && !RedRow)
             {
                 flame = RowTint; core = Light(RowTint, 0.35f); tail = RowTint; additive = true;
                 return;

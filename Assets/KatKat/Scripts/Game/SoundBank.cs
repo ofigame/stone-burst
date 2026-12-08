@@ -388,6 +388,33 @@ namespace KatKat.Game
         /// <summary>Testler: kısma etkin mi.</summary>
         public bool Ducking => Time.unscaledTime < _duckUntil;
 
+        /// <summary>
+        /// 2026-12-08 (kullanıcı: "bomba patlarken sesi çıkmıyor veya az çıkıyor. Yüksek çıksın"): V17 sesi tam düzeyde iki kaynaktan
+        /// birden (+6 dB), altında bir oktav pes gümbürtü; <paramref name="duckSec"/> boyunca diğer efektler (taş kırılışları) kısılır.
+        /// </summary>
+        public bool PlayV17Loud(string name, float duckSec)
+        {
+            var clip = V17(name);
+            if (clip == null || !_enabled) return false;
+            _duckUntil = Mathf.Max(_duckUntil, Time.unscaledTime + duckSec);
+            // Ayrı kaynak: ortak kaynaklarda sonraki seslerin perdesi patlamayı bükmesin.
+            if (_loud == null)
+            {
+                _loud = gameObject.AddComponent<AudioSource>();
+                _loud.playOnAwake = false;
+                _loud.spatialBlend = 0f;
+                _loud.volume = 1f; // ortak kaynaklar MasterGain (0,6); bomba tam düzey
+                _loud.pitch = 1f;
+            }
+            _loud.PlayOneShot(clip, 1f);
+            _loud.PlayOneShot(clip, 1f);
+            LastClip = clip.name;
+            PlayCount++;
+            OnPlayed?.Invoke(clip.name);
+            return true;
+        }
+        private AudioSource _loud;
+
         public void PlayVr1(string name)
         {
             if (!_enabled || string.IsNullOrEmpty(name)) return;
