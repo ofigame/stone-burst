@@ -720,6 +720,8 @@ namespace KatKat.Core
             public bool AllColor;
             /// <summary>2026-12-08 blok indirme bombası birleşimi: 1 bomba + bomba, 2 bomba + roket (ComboKind roket), 3 bomba + prizma.</summary>
             public int BombMix;
+            /// <summary>2026-12-08 blok indirme: başka özel taşın alanında tetiklendi (güçlenmiş etki).</summary>
+            public bool Chained;
         }
 
         /// <summary>Bir hamlenin bütün dalgaları: ilk dalga ve sıraya giren özel taşlar (v14: domino yok).</summary>
@@ -835,6 +837,23 @@ namespace KatKat.Core
                 _queue.Enqueue(new Pending { Cell = cell, Kind = c.Special, Color = c.SpecialColor, ComboCell = -1 });
             }
 
+            /// <summary>
+            /// 2026-12-08 (kullanıcı: "Roket prizma ve bomba birbirlerini kapsayan alanda etkileşime girerse daha büyük etki etmeli"):
+            /// blok indirmede başka özel taşın alanında kalan özel taş güçlenerek ateşlenir: roket çift şerit, bomba üç kat taş,
+            /// prizma kendi rengiyle birlikte tahtada en çok bulunan ikinci rengi de kırar.
+            /// </summary>
+            public void EnqueueChained(int cell)
+            {
+                if (_queued[cell]) return;
+                var c = _board[cell];
+                _queued[cell] = true;
+                var p = new Pending { Cell = cell, Kind = c.Special, Color = c.SpecialColor, ComboCell = -1, Chained = true };
+                if (c.Special.IsRocket() && !c.Special.IsDoubleRocket()) p.Kind = c.Special.Doubled();
+                else if (c.Special == SpecialKind.Bomb) p.BombMix = 1;
+                else if (c.Special == SpecialKind.Rainbow) p.AllColor = true;
+                _queue.Enqueue(p);
+            }
+
             public void Run(List<int> first, WaveKind firstKind, int tappedCell)
             {
                 int limit = _board.TotalLayers() + _board.Count * 4 + 16;
@@ -942,6 +961,11 @@ namespace KatKat.Core
                     else if (aRain)
                     {
                         ColorCells(p.Color, area);
+                        if (p.Chained && _state.DropLineMatch)
+                        {
+                            var second = MostColorExcept(p.Color);
+                            if (second.HasValue) ColorCells(second.Value, area);
+                        }
                         Visible(area);
                         // 2026-12-06 blok indirme kaydırma: önce "en yakın DropPrismMax taş" sınırı vardı; aynı gün kullanıcı "prizma tüm
                         // rengi yok etsin" dedi — sınır kapalı (DropPrismLimited = false). Geri açmak için true.
@@ -1008,7 +1032,7 @@ namespace KatKat.Core
                     if (!c.Active || c.Gravel) continue; // çakıla yalnız Kürek işler
                     if (c.HasSpecial)
                     {
-                        if (!_queued[i]) { EnqueueSingle(i); _pendingTriggered.Add(i); }
+                        if (!_queued[i]) { if (_state.DropLineMatch && c.Special != SpecialKind.Shovel) EnqueueChained(i); else EnqueueSingle(i); _pendingTriggered.Add(i); }
                         continue;
                     }
                     // 2026-12-08 blok indirme buzu (kullanıcı: "Buzlar tıpkı kasalar gibi olacak roket eritir"): özel taş buzu da vurur
@@ -1088,6 +1112,20 @@ namespace KatKat.Core
                 cols.Add(x);
                 int c2 = ox != x ? ox : (x + 1 < _board.Width ? x + 1 : x - 1);
                 if (c2 >= 0 && c2 < _board.Width && c2 != x) cols.Add(c2);
+            }
+
+            /// <summary>Tahtada en çok bulunan, <paramref name="skip"/> dışındaki seçilebilir taş rengi; yoksa null.</summary>
+            private LayerColor? MostColorExcept(LayerColor skip)
+            {
+                var n = new int[LayerColors.Count];
+                for (int i = 0; i < _board.Count; i++)
+                {
+                    var c = _board[i];
+                    if (c.Active && c.Layers.Count > 0 && c.IsSelectable && c.Top != skip) n[(int)c.Top]++;
+                }
+                int best = -1;
+                for (int k = 0; k < n.Length; k++) if (n[k] > 0 && (best < 0 || n[k] > n[best])) best = k;
+                return best < 0 ? (LayerColor?)null : (LayerColor)best;
             }
 
             /// <summary>Tahtada en çok bulunan taş rengi (eşitlikte küçük renk).</summary>

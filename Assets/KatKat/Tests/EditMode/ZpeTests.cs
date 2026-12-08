@@ -154,5 +154,26 @@ namespace KatKat.Tests
                 Assert.That(r.Steps, Is.InRange(1, r.Limit), r.Id + " çözüm ≤ sınır");
             }
         }
+
+        /// <summary>2026-12-08 dinamik puan: oyuncu ortalamasına oran çarpanı; hamlesi karşılaştırılamayan bölümde orta verim.</summary>
+        [Test]
+        public void PeerFactor_AndUncomparableMoves()
+        {
+            Assert.AreEqual(1.0, Zpe.PeerFactor(0), 1e-9, "veri yok");
+            Assert.AreEqual(1.0, Zpe.PeerFactor(1), 1e-9, "ortalamada");
+            Assert.AreEqual(1.25, Zpe.PeerFactor(2), 1e-9);
+            Assert.AreEqual(1.25, Zpe.PeerFactor(5), 1e-9, "üst sınır");
+            Assert.AreEqual(0.875, Zpe.PeerFactor(0.5), 1e-9);
+            Assert.AreEqual(0.875, Zpe.PeerFactor(0.1), 1e-9, "alt sınır");
+            var rf = new ZpeLevelRef { Id = "x", Steps = 5, Limit = 20, Bot = 0.5 };
+            var r = new ZpeRecord { levelId = "x", success = true, firstAttempt = true, movesUsed = 10, moveLimit = 20 };
+            double baseT = Zpe.Score(r, rf, C).Total;
+            r.peer = 1.6;
+            Assert.Greater(Zpe.Score(r, rf, C).Total, baseT, "ortalamayı geçen daha yüksek");
+            r.peer = 0.6;
+            Assert.Less(Zpe.Score(r, rf, C).Total, baseT, "ortalamanın altı daha düşük");
+            var u = new ZpeRecord { levelId = "x", success = true, movesUsed = -1, moveLimit = 20 };
+            Assert.AreEqual(0.6, Zpe.Score(u, rf, C).Efficiency, 1e-9, "akış/yılan/işçi: orta verim");
+        }
     }
 }

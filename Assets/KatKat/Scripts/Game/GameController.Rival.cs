@@ -85,6 +85,7 @@ namespace KatKat.Game
         /// <summary>Tahta kurulduktan sonra: tablo, çubuk işareti, şerit ve açılış bilgisi.</summary>
         private void RivalBegin()
         {
+            if (PeerMainHere && !RivalCache.ContainsKey(_level.Id)) PeerFetch();
             if (!_rivalOn || _session == null) return;
             RivalClear();
             var th = _session.State.StarThresholds;
@@ -146,6 +147,39 @@ namespace KatKat.Game
             RivalShow(board);
         }
 
+        // ---- 2026-12-08 dinamik puan (blok indirme ana bölümleri) ------------------------------------------------------------
+        // Kullanıcı: "Oyuncuların oynayışına göre her bölümün performans ortalaması olsun. ortalamayı geçenlerin puanı daha yüksek
+        // olsun. Yani dinamik bir puanlama sistemi olacak." Rakip şeridi blok indirmede gösterilmez; bölüm puanları aynı Firestore
+        // tablosuna (levels/{id}/scores) yazılır ve arka planda okunur; ZPE bölüm puanı ortalamaya oranla çarpılır (Zpe.PeerFactor).
+
+        /// <summary>Ana oyunda blok indirme bölümü (katalogdan, normal oturum).</summary>
+        private bool PeerMainHere =>
+            !_v1Test && Drop3DActive && _sessionKind == SessionKind.Normal && _level != null
+            && _levelIndex < _catalog.Count && _catalog.Levels[_levelIndex] == _level;
+
+        /// <summary>Hamle sayısı başka oyuncularınkiyle karşılaştırılabilir mi (akış, yılan ve işçi bölümünde değil).</summary>
+        private bool DropMovesComparable => _water == null && !_snakeOn && !_snakeWon && !_workOn && !_workWon;
+
+        private void PeerFetch()
+        {
+            var svc = LevelScoreService;
+            if (svc == null || Application.isBatchMode || _level == null) return;
+            string id = _level.Id;
+            svc.Fetch(id, list =>
+            {
+                if (list == null) return;
+                var board = list.ToBoard(id);
+                if (board.Usable) RivalCache[id] = board;
+            });
+        }
+
+        /// <summary>Bölüm puanı / oyuncu ortalaması (en az 20 gerçek kazanan); veri yoksa 0.</summary>
+        private double PeerRatio()
+        {
+            if (!PeerMainHere || _session == null || !RivalCache.TryGetValue(_level.Id, out var b) || b == null || b.IsTarget || !b.Usable || b.Average <= 0) return 0;
+            return _session.State.Score / (double)b.Average;
+        }
+
         /// <summary>Yeniden başlatma: şerit baştan.</summary>
         private void RivalRestart()
         {
@@ -159,6 +193,7 @@ namespace KatKat.Game
         private void RivalMainOnWon()
         {
             _rivalBadge = null;
+            if (PeerMainHere && _session != null) RivalSubmit(_level.Id, Mathf.Min(_session.State.Score, LevelScores.MaxScore));
             if (!_rivalOn || _rival == null || _session == null || _level == null) return;
             string id = _level.Id;
             int score = Mathf.Min(_session.State.Score, LevelScores.MaxScore);

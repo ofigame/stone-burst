@@ -712,5 +712,37 @@ namespace KatKat.Tests
             }
             finally { DropBlocks.DeferSettle = defer; }
         }
+
+        /// <summary>
+        /// 2026-12-08 (kullanıcı: "Roket prizma ve bomba birbirlerini kapsayan alanda etkileşime girerse daha büyük etki etmeli"):
+        /// satır roketinin vurduğu sütun roketi çift şerit (iki sütun) ateşlenir.
+        /// </summary>
+        [Test]
+        public void DropChainedSpecial_IsStronger()
+        {
+            var cols = new[] { LayerColor.Coral, LayerColor.Purple, LayerColor.Blue, LayerColor.Yellow };
+            var b = new BoardState(5, 5);
+            for (int y = 0; y < 5; y++)
+                for (int x = 0; x < 5; x++) { b[x, y].Active = true; b[x, y].Layers.Add(cols[(x + 2 * y) % 4]); }
+            b[0, 2].Layers.Clear(); b[0, 2].Special = SpecialKind.RocketRow;
+            b[2, 2].Layers.Clear(); b[2, 2].Special = SpecialKind.RocketColumn;
+            var s = new LevelState { Board = b, MovesLeft = 10, DropMode = true, DropFilled = true, DropTotal = 20, DropLineMatch = true, SpecialsEnabled = true, RowRocketsOnly = true, TrayLimit = 0 };
+            bool defer = DropBlocks.DeferSettle;
+            DropBlocks.DeferSettle = true;
+            try
+            {
+                var r = RulesEngine.TryApply(s, Command.Tap(0, 2));
+                Assert.IsTrue(r.Accepted, "roket ateşlenir");
+                bool doubled = false;
+                foreach (var w in r.Waves) if (w.Fired == SpecialKind.RocketColumn2) doubled = true;
+                Assert.IsTrue(doubled, "zincirle tetiklenen sütun roketi çift şerit");
+                for (int y = 0; y < 5; y++)
+                {
+                    Assert.AreEqual(0, b[2, y].Layers.Count, "sütun 2 temiz (y=" + y + ")");
+                    Assert.AreEqual(0, b[3, y].Layers.Count, "yan sütun 3 de temiz (y=" + y + ")");
+                }
+            }
+            finally { DropBlocks.DeferSettle = defer; }
+        }
     }
 }

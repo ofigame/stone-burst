@@ -75,6 +75,17 @@ namespace KatKat.UI
         {
             var row = new List<RectTransform>();
             foreach (var c in _chips) if (c != null && c.Root != null && c.Root.gameObject.activeSelf) row.Add(c.Root);
+            // 2026-12-08 (kullanıcı: "beyaz ve kırmızı taş görev alanında olursa kırmızı solda beyaz sağında olmalı").
+            int red = -1, white = -1;
+            foreach (var c in _chips)
+            {
+                var g = c?.Goal;
+                int i = g != null ? row.IndexOf(c.Root) : -1;
+                if (i < 0 || g.Type != GoalType.CollectColor) continue;
+                if (g.Color == LayerColor.Coral) red = i;
+                else if (g.Color == LayerColor.Yellow) white = i;
+            }
+            if (red >= 0 && white >= 0 && red > white) { var t = row[red]; row[red] = row[white]; row[white] = t; }
             if (_clearIce != null && _clearIce.Root != null) row.Add(_clearIce.Root);
             if (_clearCrate != null && _clearCrate.Root != null) row.Add(_clearCrate.Root);
             int n = row.Count;

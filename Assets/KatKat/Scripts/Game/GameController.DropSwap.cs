@@ -66,7 +66,7 @@ namespace KatKat.Game
             if (!b.InBounds(x, y) || !b[x, y].HasSpecial || CurrentPhase != Phase.Idle || _specialMoving) return;
             // 2026-12-08 (534 incelemesi): dolum sürerken ya da blok inerken dokunuş alınmaz (kaydırmadaki kural gibi); yoksa roket büyüyüp
             // ateşlenmeden büyük kalıyordu.
-            if (Drop3DActive && (!_session.State.DropFilled || _loose.Count > 0)) return;
+            if (Drop3DActive && !_bombFusing && (!_session.State.DropFilled || _loose.Count > 0)) return;
             var group = new List<int> { b.Index(x, y) };
             // 2026-12-08 (kullanıcı: "Bomba pini çekilmiş gibi şişip titreyecek sonra patlayacak"): bomba önce şişip titrer, sonra patlar.
             // Aynı gün (kullanıcı: "Rokete ve prizma kullanıldığında belirgin şekilde büyüyüp aktif olsunlar"): roket ve prizma da önce
@@ -161,13 +161,44 @@ namespace KatKat.Game
                 // önce sürüklendiği hücreye kayar, varınca patlar; geçersizde sallanır.
                 if (rend != null && st.DropLineMatch)
                 {
-                    if (RulesEngine.ValidateSpecialDrag(b, Command.Swap(x, y, dir), true) != RejectReason.None)
+                    int ia = b.Index(x, y), ib = b.Index(nx, ny);
+                    var kind = b[x, y].Special;
+                    // 2026-12-08 (kullanıcı: "Roket prizma bomba yan hücrelerindeki taşlara asla sürüklenmiyor. Mutlaka sürüklenebilmeli
+                    // veya … oyuncu sürüklediğinde de tıklamış gibi algılasın"): roket ve bomba yandaki taşla yer değiştirir, taşın hücresinde
+                    // ateşlenir; yer değiştirilemeyen hedefte (kasa, buz, boşluk, kenar) sürükleme dokunuş sayılır.
+                    bool toSpecial = b[nx, ny].HasSpecial && b[nx, ny].Special != SpecialKind.Shovel;
+                    if (!toSpecial && (kind.IsRocket() || kind == SpecialKind.Bomb))
                     {
-                        _board.ShakeCells(new[] { new Coord(x, y) });
-                        _sound.Play(Sfx.Invalid);
+                        var tc = b[nx, ny];
+                        bool canSwap = tc.Active && tc.Layers.Count > 0 && tc.IceHitsRemaining <= 0 && tc.Crate <= 0 && tc.Area == b[x, y].Area
+                            && b[x, y].Layers.Count == 0 && rend.HasSpecialView(ia);
+                        if (!canSwap) { DropSwapTap(x, y); return; }
+                        var a0 = b[x, y];
+                        a0.Layers.AddRange(tc.Layers);
+                        tc.Layers.Clear();
+                        a0.Mystery = tc.Mystery; tc.Mystery = false;
+                        tc.Special = a0.Special; tc.SpecialColor = a0.SpecialColor;
+                        a0.Special = SpecialKind.None;
+                        rend.MoveStoneViews(ny, nx, y, x);
+                        _sound.PlayV18("stone-swap");
+                        _board.Sync(st);
+                        _specialMoving = true;
+                        bool bombK = kind == SpecialKind.Bomb;
+                        rend.ShiftSpecial(ia, ib, SpecialSlideTime * 1.6f, () => DropChargeThen(rend, ib, bombK, () =>
+                        {
+                            _specialMoving = false;
+                            if (_session == null || _session.State != st || !b[nx, ny].HasSpecial) return;
+                            _bombFusing = true;
+                            try { DropSwapTap(nx, ny); } finally { _bombFusing = false; }
+                        }));
                         return;
                     }
-                    int ia = b.Index(x, y), ib = b.Index(nx, ny);
+                    if (RulesEngine.ValidateSpecialDrag(b, Command.Swap(x, y, dir), true) != RejectReason.None)
+                    {
+                        // Geçersiz sürükleme (ör. prizma kasaya): dokunuş gibi yerinde ateşlenir.
+                        DropSwapTap(x, y);
+                        return;
+                    }
                     if (b[nx, ny].HasSpecial && b[nx, ny].Layers.Count == 0)
                     {
                         // 2026-12-06 (kullanıcı: "Oyuncu onları birbirine sürüklediğinde ikisi de yükselsin ve çarpışıp; … ve tahta altındaki

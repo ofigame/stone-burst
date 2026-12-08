@@ -25,6 +25,16 @@ namespace KatKat.Board3D
         /// <summary>Bu hücrenin bir sonraki kasa vuruşu hemen görünür (yarım roket/prizma şimşeği vardı).</summary>
         public void CrateHitNow(int index) => _crateNow.Add(index);
 
+        /// <summary>2026-12-08 (kullanıcı: "Roketin üzerinden geçtiği taş anında patlasın senkronize şekilde"): roket şeridindeki kasa,
+        /// roket kendisine vardığında (şimdiden <paramref name="sec"/> sn sonra) kırılır.</summary>
+        public void CrateWaitSet(int index, float sec)
+        {
+            sec = Mathf.Max(0f, sec);
+            if (_crates.TryGetValue(index, out var v) && v.Pending >= 0) v.Wait = sec;
+            else _crateWaitNext[index] = sec;
+        }
+        private readonly Dictionary<int, float> _crateWaitNext = new Dictionary<int, float>();
+
         /// <summary>2026-12-06 (kullanıcı: "kasa kırılma sesi … ve çelik kasadan normal kasaya geçiş sesi"): kasa görünümü vuruş aldığı an
         /// (önceki, yeni vuruş sayısı); ses buradan çalınır.</summary>
         public static System.Action<int, int> CrateBroke;
@@ -102,7 +112,7 @@ namespace KatKat.Board3D
                         continue;
                     }
                     if (want == v.Hits) { _crateNow.Remove(i); continue; }
-                    if (want < v.Hits && !_crateNow.Remove(i) && CrateHitDelay > 0f) { v.Pending = want; v.Wait = CrateHitDelay; continue; }
+                    if (want < v.Hits && !_crateNow.Remove(i) && CrateHitDelay > 0f) { v.Pending = want; v.Wait = _crateWaitNext.TryGetValue(i, out var wn) ? wn : CrateHitDelay; _crateWaitNext.Remove(i); continue; }
                     CrateApply(i, v, want);
                 }
             foreach (int k in _crateDead) _crates.Remove(k);

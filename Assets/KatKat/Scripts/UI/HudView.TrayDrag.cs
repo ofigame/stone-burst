@@ -193,10 +193,49 @@ namespace KatKat.UI
                         ring.color = new Color(1f, 0.9f, 0.55f, 0.95f * (1f - u));
                     }
                 }
-                srt.localScale = Vector3.one * _bottomScale * (sel ? TraySelScale : 1f) * popK;
-                float y = TrayRaise + (sel ? tc.SelectLift + tc.SelectBob * Mathf.Sin(Time.unscaledTime * 5f) : 0f);
+                // 2026-12-08 (kullanıcı: "alt tarafa gelen roketleri oyuncuya hatırlatmak için dikkatini çektirelim. oyuncu görsün"):
+                // blok indirmede dolu, seçili olmayan yuva her 2,8 sn'de bir zıplayıp sallanır; halka parlar ve dışa ışık dalgası yayar.
+                float nudge = 0f, wig = 0f;
+                if (_dropOn && _trayFull[i] && !sel && _slotPop[i] >= 1f && !TrayGhostShown)
+                {
+                    float ph = Mathf.Repeat(Time.unscaledTime + i * 0.35f, 2.8f);
+                    if (ph < 0.7f)
+                    {
+                        float u = ph / 0.7f;
+                        nudge = Mathf.Sin(u * Mathf.PI) * 0.16f;
+                        wig = Mathf.Sin(u * Mathf.PI * 4f) * (1f - u) * 12f;
+                    }
+                    var ring = EnsurePopRing(i);
+                    if (ring != null)
+                    {
+                        float ru = ph / 1.1f;
+                        ring.gameObject.SetActive(ru < 1f);
+                        if (ru < 1f)
+                        {
+                            ring.rectTransform.localScale = Vector3.one * Mathf.Lerp(0.8f, 2.2f, 1f - (1f - ru) * (1f - ru));
+                            ring.color = new Color(1f, 0.88f, 0.45f, 0.85f * (1f - ru));
+                        }
+                    }
+                    _trayRings[i].color = new Color(1f, 0.85f, 0.35f, 0.4f + 0.5f * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4f)));
+                }
+                else if (_dropOn && _slotPop[i] >= 1f && _slotPopRing[i] != null) _slotPopRing[i].gameObject.SetActive(false);
+                srt.localScale = Vector3.one * _bottomScale * (sel ? TraySelScale : 1f) * popK * (1f + nudge);
+                srt.localRotation = Quaternion.Euler(0f, 0f, wig);
+                float y = TrayRaise + (sel ? tc.SelectLift + tc.SelectBob * Mathf.Sin(Time.unscaledTime * 5f) : 0f) + nudge * 60f;
                 srt.anchoredPosition = new Vector2(srt.anchoredPosition.x, y);
             }
+        }
+
+        private Image EnsurePopRing(int slot)
+        {
+            if (_slotPopRing[slot] == null && _traySlots[slot] != null)
+            {
+                var r = UiFactory.Image("PopRing", _traySlots[slot].transform, UiArt.Icon(UiIcon.Ring), Color.clear);
+                r.raycastTarget = false;
+                UiFactory.Place(r.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * TraySlot * 1.2f);
+                _slotPopRing[slot] = r;
+            }
+            return _slotPopRing[slot];
         }
 
         /// <summary>Doğan özel taş yuvaya vardı: yuva büyüyüp oturur, altın halka genişler, ışıltılar saçılır.</summary>
@@ -204,13 +243,7 @@ namespace KatKat.UI
         {
             if (slot < 0 || slot >= LevelState.TrayCapacity || _traySlots[slot] == null) return;
             _slotPop[slot] = 0f;
-            if (_slotPopRing[slot] == null)
-            {
-                var r = UiFactory.Image("PopRing", _traySlots[slot].transform, UiArt.Icon(UiIcon.Ring), Color.clear);
-                r.raycastTarget = false;
-                UiFactory.Place(r.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * TraySlot * 1.2f);
-                _slotPopRing[slot] = r;
-            }
+            EnsurePopRing(slot);
             if (Motion.Reduced) return;
             int n = BoosterFxConfig.Current.Tray.ArriveSparks;
             var world = _traySlots[slot].transform.position;

@@ -49,6 +49,12 @@ namespace KatKat.Meta
         public double floor;
         /// <summary>Kullanılan tepsi özel taşı ve Altın Rulo sayısı.</summary>
         public int specials;
+        /// <summary>
+        /// 2026-12-08 dinamik puan (kullanıcı: "Oyuncuların oynayışına göre her bölümün performans ortalaması olsun. ortalamayı
+        /// geçenlerin puanı daha yüksek olsun"): bölüm puanı / o bölümü kazanan oyuncuların kırpılmış ortalaması (en az
+        /// <see cref="RivalBoard.MinPlayers"/> oyuncu). 0: veri yok (etkisiz).
+        /// </summary>
+        public double peer;
 
         /// <summary>Oturum sonucundan ZPE kaydı: hız bileşeni karar süresini kullanır.</summary>
         public static ZpeRecord From(SessionOutcome o, long time) => new ZpeRecord
@@ -191,6 +197,8 @@ namespace KatKat.Meta
             // Hamle verimi: referans çözüm uzunluğu ya da daha az = 1; temel sınırda = 0; ek hamleyle (sınır aşımı) = 0.
             // v4 süreli bölüm: hamle sınırsız olduğundan verim kalan süreden (yarısı kalırsa 1, son anda 0,3).
             if (r.timeLimit > 0) p.Efficiency = Clamp01(0.3 + 1.4 * r.timeLeft / r.timeLimit);
+            // 2026-12-08: hamlesi karşılaştırılamayan bölüm (akış, yılan, işçi aşaması; movesUsed < 0): orta verim, fark oyuncu ortalamasından.
+            else if (r.movesUsed < 0) p.Efficiency = 0.6;
             else if (r.movesUsed <= steps) p.Efficiency = 1;
             else if (r.movesUsed > baseLimit) p.Efficiency = 0;
             else p.Efficiency = Clamp01(1.0 - (r.movesUsed - steps) / (double)Math.Max(1, baseLimit - steps + 1));
@@ -202,8 +210,19 @@ namespace KatKat.Meta
             p.NoAssist = r.assisted ? 0.3 : r.specials > 0 ? 0.8 : 1; // roket/Altın Rulo: yardım değil ama desteksizden az
             double wsum = c.WEfficiency + c.WDifficulty + c.WFirstTry + c.WTime + c.WNoAssist;
             p.Total = (p.Efficiency * c.WEfficiency + p.Difficulty * c.WDifficulty + p.FirstTry * c.WFirstTry + p.Time * c.WTime + p.NoAssist * c.WNoAssist) / wsum;
+            p.Total = Clamp01(p.Total * PeerFactor(r.peer));
             if (r.floor > 0) p.Total = Math.Max(p.Total, Math.Min(1.0, r.floor)); // kazanç endeksi düşürmez
             return p;
+        }
+
+        /// <summary>
+        /// 2026-12-08 dinamik puan çarpanı: oyuncu ortalamasında 1; ortalamanın iki katı ve üstü 1,25; yarısı 0,875; veri yoksa 1.
+        /// </summary>
+        public static double PeerFactor(double peer)
+        {
+            if (peer <= 0) return 1;
+            double q = peer > 2 ? 2 : peer < 0.5 ? 0.5 : peer;
+            return q >= 1 ? 1 + 0.25 * (q - 1) : 1 - 0.25 * (1 - q);
         }
 
         /// <summary>v4: ortalamada bölümün ağırlığı (zorluk); kapalıyken 1. Referans yoksa orta (bot %50 → 1).</summary>

@@ -138,6 +138,11 @@ namespace KatKat.Game
             // vr1 P0 (02_ZPE): hız bileşeni yalnız karar süresinden (animasyon/öğretici/reklam/modal hariç).
             _zpeLast = ZpeRecord.From(o, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
             if (_level != null && _level.TimeLimit > 0) { _zpeLast.timeLimit = _level.TimeLimit; _zpeLast.timeLeft = Mathf.Max(0f, _timeLeft); } // v4 süreli bölüm
+            // 2026-12-08 ZPE denetimi: akışlı (sınırsız hamle), yılan ve işçi bölümünde hamle sayısı karşılaştırılamaz (sınırsız hamlede
+            // verim hep tam çıkıyordu).
+            if (Drop3DActive && !DropMovesComparable) _zpeLast.movesUsed = -1;
+            // 2026-12-08 dinamik puan: bölümü kazanan oyuncuların ortalamasına göre.
+            if (o.Success) _zpeLast.peer = PeerRatio();
             var cfg = _zpeConfig ?? new ZpeConfig();
             // 2026-11-25: kazanılan bölüm endeksi düşürmez; desteksiz kazanç en az biraz artırır, roket/Altın Rulo ile kazanç
             // en az yerinde tutar (taban, kayıt anındaki endeks + pay; gerekirse pay büyütülür).

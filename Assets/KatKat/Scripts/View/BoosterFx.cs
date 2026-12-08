@@ -581,6 +581,8 @@ namespace KatKat.View
             public float Age, LaunchAt, EndCells, Scale, OutAge;
             /// <summary>2026-12-08: şeritte bir hücrenin dünya uzunluğu (3D tahtada izdüşüm aralığı; 0 ise Cell).</summary>
             public float Step;
+            /// <summary>2026-12-08: hücre sayısından dünya konumu (3D tahtada gerçek hücre merkezleri; perspektifte aralık satırdan satıra değişir).</summary>
+            public Func<float, Vector3> Path;
             /// <summary>Alev/duman parçacığı birikimi (kare hızından bağımsız yoğunluk).</summary>
             public float FlameAcc, SmokeAcc;
             public readonly List<Vector3> Hist = new List<Vector3>();
@@ -596,7 +598,7 @@ namespace KatKat.View
         /// </summary>
         public void Rocket(Sprite token, float tokenAngle, Vector3 src, Vector3 axis, List<(Vector3 Start, float Back, float Fwd)> lanes,
             List<(Vector3 Pos, Color Color, float Cells, int Sign)> hits, List<(Transform T, float Cells)> neighbours, Func<int, Sprite> half,
-            float step = 0f)
+            float step = 0f, Func<int, int, float, Vector3> path = null)
         {
             var c = Cfg.Rocket;
             int tier = BoosterFxConfig.Tier(hits.Count, c.Tiers);
@@ -628,17 +630,19 @@ namespace KatKat.View
                 RingFx(src, addFlame ? SpecialArt.Light(flame, 0.8f) : light, 0.3f, c.LaunchFlash * 0.9f, 0.24f, 0.85f);
                 Sound?.Invoke("rocket-sweep", 0f, c.Volume);
                 Haptic?.Invoke(lanes.Count > 1 ? 2 : 1);
-                foreach (var lane in lanes)
+                for (int li = 0; li < lanes.Count; li++)
                 {
+                    var lane = lanes[li];
                     for (int s = -1; s <= 1; s += 2)
                     {
+                        int lane_ = li, s_ = s;
                         float cells = (s < 0 ? lane.Back : lane.Fwd) + c.ExitCells;
                         var hs = half != null ? half(s) : null;
                         var r = new RocketFx
                         {
                             Sr = hs != null ? Sprite(hs, Order + 7) : null,
                             Core = Line(false, Order + 6), Glow = Line(addFlame, Order + 5),
-                            From = lane.Start, Dir = axis * s, EndCells = cells, Tint = flame, CoreC = light, TailC = tail, Step = step,
+                            From = lane.Start, Dir = axis * s, EndCells = cells, Tint = flame, CoreC = light, TailC = tail, Step = step, Path = path != null ? (Func<float, Vector3>)(cc => path(lane_, s_, cc)) : null,
                             Scale = hs != null ? Cell * 1.3f * BoosterFxConfig.RocketSize * Mathf.Sqrt(BoosterFxConfig.RocketTrail) / Lossy / Mathf.Max(0.0001f, token != null ? Mathf.Max(token.bounds.size.x, token.bounds.size.y) : Mathf.Max(hs.bounds.size.x, hs.bounds.size.y)) : 1f,
                         };
                         if (OverLayer > 0)
@@ -699,7 +703,7 @@ namespace KatKat.View
                 cells = Mathf.Min(cells, r.EndCells);
                 // 2026-12-08 (kullanıcı: "Roket diğer bölümlerde satırın sonuna gelmeden yok oluyor"): 3D tahtada hücre aralığı 2B
                 // aralıktan farklı; roket şeridin gerçek hücre aralığıyla ilerler (taşa vardığı an kırılış anıyla aynı).
-                var pos = r.From + r.Dir * cells * (r.Step > 0f ? r.Step : Cell);
+                var pos = r.Path != null ? r.Path(cells) : r.From + r.Dir * cells * (r.Step > 0f ? r.Step : Cell);
                 if (!r.Out && done)
                 {
                     r.Out = true;

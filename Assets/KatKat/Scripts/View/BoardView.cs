@@ -2095,8 +2095,46 @@ namespace KatKat.View
                 int ax = rowK ? (x + 1 < _width ? x + 1 : x - 1) : x, ay = rowK ? y : (y + 1 < _height ? y + 1 : y - 1);
                 if (ax != x || ay != y) step = Vector3.Distance(transform.TransformPoint(CellCenter(x, y)), transform.TransformPoint(CellCenter(ax, ay)));
             }
+            // 2026-12-08 (kullanıcı: "roket yine bazı yerlerde yarım ilerliyor"): 3D tahtada perspektif yüzünden hücre aralığı satırdan
+            // satıra değişir; roket sabit adım yerine gerçek hücre merkezleri boyunca ilerler (kenardan sonra son aralıkla devam eder).
+            Func<int, int, float, Vector3> path = null;
+            if (KatKat.Board3D.Board3DBridge.IsOn)
+            {
+                var starts = new List<Vector3>();
+                foreach (var l in lanes) starts.Add(l.Item1);
+                path = (li, s, cells) =>
+                {
+                    int lx = rowK ? x : laneIdx[li], ly = rowK ? laneIdx[li] : y;
+                    int dx = rowK ? s : 0, dy = rowK ? 0 : -s;
+                    int maxK = 0;
+                    while (true) { int nx = lx + dx * (maxK + 1), ny = ly + dy * (maxK + 1); if (nx < 0 || ny < 0 || nx >= _width || ny >= _height) break; maxK++; }
+                    Vector3 W(int k) => transform.TransformPoint(CellCenter(lx + dx * k, ly + dy * k));
+                    var off = starts[li] - W(0);
+                    Vector3 P(int k)
+                    {
+                        if (k <= maxK) return W(k);
+                        var e = W(maxK);
+                        var stepV = maxK > 0 ? e - W(maxK - 1) : (rowK ? Vector3.right : Vector3.up) * s * WorldCell;
+                        return e + stepV * (k - maxK);
+                    }
+                    float cf = Mathf.Max(0f, cells);
+                    int k0 = Mathf.FloorToInt(cf);
+                    return Vector3.Lerp(P(k0), P(k0 + 1), cf - k0) + off;
+                };
+            }
+            // 2026-12-08: şeritteki kasalar roket vardığında kırılır (önce sabit 0,38 sn sonra).
+            if (KatKat.Board3D.Board3DBridge.IsOn)
+            {
+                var r3 = KatKat.Board3D.Board3DBridge.Instance.Renderer;
+                var cfgR = BoosterFxConfig.Current;
+                foreach (var ch in w.CrateHits)
+                {
+                    float d = rowK ? Mathf.Abs(ch.X - x) : Mathf.Abs(ch.Y - y);
+                    r3.CrateWaitSet(ch.Y * _width + ch.X, cfgR.RocketArriveMs(d) / 1000f);
+                }
+            }
             Booster.Rocket(SpecialArt.For(single), SpecialArt.Angle(single), src.transform.position + src.TopFaceLocal, axis, lanes, hits, nbs,
-                SpecialArt.HasV11 ? (s => SpecialArt.Half(single, s)) : (Func<int, Sprite>)null, step);
+                SpecialArt.HasV11 ? (s => SpecialArt.Half(single, s)) : (Func<int, Sprite>)null, step, path);
         }
 
         /// <summary>Simgenin hayaleti büyüyüp söner; gerçek simge hemen kalkar.</summary>

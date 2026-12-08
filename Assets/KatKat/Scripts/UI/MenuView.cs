@@ -752,11 +752,9 @@ namespace KatKat.UI
             var arrow = UiFactory.Image("Arrow", disc.transform, UiArt.Icon(UiIcon.Play), Color.white);
             arrow.raycastTarget = false;
             arrow.preserveAspect = true;
-            UiFactory.Place(arrow.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -14f), new Vector2(36f, 36f));
+            // 2026-12-08 (kullanıcı: "-30 yazısını kaldır sadece ok olsun"): yazı yok, ok ortada ve büyük.
+            UiFactory.Place(arrow.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -3f), new Vector2(52f, 52f));
             arrow.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -90f); // aşağıyı gösteren ok
-            var lbl = Ui1.Label("Step", disc.transform, "-" + MapPageStep, 30, Color.white, true, TextAnchor.MiddleCenter);
-            lbl.raycastTarget = false;
-            UiFactory.Place(lbl.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 18f), new Vector2(96f, 40f));
         }
 
         /// <summary>Görünüm ortasındaki bölümü bulur, 30 bölüm aşağısını ortaya getirir.</summary>
