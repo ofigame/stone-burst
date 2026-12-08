@@ -64,6 +64,9 @@ namespace KatKat.Game
         {
             var b = _session.State.Board;
             if (!b.InBounds(x, y) || !b[x, y].HasSpecial || CurrentPhase != Phase.Idle || _specialMoving) return;
+            // 2026-12-08 (534 incelemesi): dolum sürerken ya da blok inerken dokunuş alınmaz (kaydırmadaki kural gibi); yoksa roket büyüyüp
+            // ateşlenmeden büyük kalıyordu.
+            if (Drop3DActive && (!_session.State.DropFilled || _loose.Count > 0)) return;
             var group = new List<int> { b.Index(x, y) };
             // 2026-12-08 (kullanıcı: "Bomba pini çekilmiş gibi şişip titreyecek sonra patlayacak"): bomba önce şişip titrer, sonra patlar.
             // Aynı gün (kullanıcı: "Rokete ve prizma kullanıldığında belirgin şekilde büyüyüp aktif olsunlar"): roket ve prizma da önce

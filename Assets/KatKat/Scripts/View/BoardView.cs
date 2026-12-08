@@ -1090,7 +1090,7 @@ namespace KatKat.View
                             if (w3 != 0)
                             {
                                 args.BurstAt += w3Hold;
-                                args.RiseMs = Wave3DRiseMs;
+                                args.RiseMs = w3 == 1 ? Wave3DRocketRiseMs : Wave3DRiseMs;
                                 args.Lift = w3 == 1 ? Wave3DRocketLift : Wave3DPrismLift;
                             }
                             if (bplan.Flights.TryGetValue(bci, out var fp)) { args.HasFlight = true; args.Flight = fp; }
@@ -1659,6 +1659,8 @@ namespace KatKat.View
 
         /// <summary>Taşların hep birlikte yükselme süresi (ms).</summary>
         public const float Wave3DRiseMs = 280f;
+        /// <summary>2026-12-08 roket: taşlar kısa sürede hafifçe kalkar, roket varınca hemen kırılır.</summary>
+        public const float Wave3DRocketRiseMs = 120f;
         /// <summary>Roket dalgasında iki sütun arası, prizmada iki halka arası (ms).</summary>
         public const float Wave3DRocketStepMs = 70f, Wave3DPrismStepMs = 55f;
         /// <summary>Yükselme payı (tam kalkış 1): roket yarı yarıya yuvada kalır, prizma biraz daha az kalkar.</summary>
@@ -1680,12 +1682,12 @@ namespace KatKat.View
         {
             if (kind == 1)
             {
-                if (_w3Wave != w)
-                {
-                    _w3Wave = w; _w3Max = 0;
-                    foreach (var c in w.Cells) _w3Max = Mathf.Max(_w3Max, c.X);
-                }
-                return Wave3DRiseMs + Mathf.Max(0, _w3Max - x) * Wave3DRocketStepMs;
+                // 2026-12-08 (kullanıcı: "Roketin üzerinden geçtiği taş anında patlasın senkronize şekilde"): taş, roket kendisine
+                // vardığı anda kırılır (önceki sağdan sola ayrı dalga kaldırıldı).
+                var cfg = BoosterFxConfig.Current;
+                float brk = BlastOn ? cfg.Blast.SpecialBurstAtMs : PeelSequence.BreakAt;
+                float dist = w.Fired.IsRowRocket() ? Mathf.Abs(x - w.FiredAt.X) : Mathf.Abs(y - w.FiredAt.Y);
+                return Mathf.Max(0f, cfg.RocketArriveMs(dist) - brk);
             }
             int d = Mathf.Abs(x - w.FiredAt.X) + Mathf.Abs(y - w.FiredAt.Y);
             return Wave3DRiseMs + Mathf.Max(0, d - 1) * Wave3DPrismStepMs;
@@ -2086,8 +2088,15 @@ namespace KatKat.View
                     }
                 }
             var single = w.Fired.Single();
+            // 2026-12-08: şeritte hücre aralığı (3D tahtada izdüşüm; roket satırın sonuna dek ve taşlara vardığı anda).
+            float step = 0f;
+            if (KatKat.Board3D.Board3DBridge.IsOn)
+            {
+                int ax = rowK ? (x + 1 < _width ? x + 1 : x - 1) : x, ay = rowK ? y : (y + 1 < _height ? y + 1 : y - 1);
+                if (ax != x || ay != y) step = Vector3.Distance(transform.TransformPoint(CellCenter(x, y)), transform.TransformPoint(CellCenter(ax, ay)));
+            }
             Booster.Rocket(SpecialArt.For(single), SpecialArt.Angle(single), src.transform.position + src.TopFaceLocal, axis, lanes, hits, nbs,
-                SpecialArt.HasV11 ? (s => SpecialArt.Half(single, s)) : (Func<int, Sprite>)null);
+                SpecialArt.HasV11 ? (s => SpecialArt.Half(single, s)) : (Func<int, Sprite>)null, step);
         }
 
         /// <summary>Simgenin hayaleti büyüyüp söner; gerçek simge hemen kalkar.</summary>

@@ -431,7 +431,15 @@ namespace KatKat.View
             if (b.H3 != null && Stone3D != null) { var t3 = Stone3D.Rise(b.H3, 1f, 1f, true); b.Pos = new Vector3(t3.x, t3.y, b.Pos.z); }
             if (b.Stack != null) b.Stack.ReleaseDetachedRim(b);
             var c = C;
-            if (b.H3 != null && Stone3D != null)
+            // 2026-12-08 (kullanıcı: "Kırmızı ve beyaz taşlar parçalanmadan bütün olarak gitsin"): kırmızı (Coral) ve beyaz/inci (Yellow)
+            // taş 3D'de kırılmaz; taşın kendisi bütün olarak hedefe uçar, kırık parça saçılmaz.
+            bool whole = b.H3 != null && Stone3D != null && (b.Color == LayerColor.Coral || b.Color == LayerColor.Yellow);
+            if (whole)
+            {
+                if (b.HasFlight) Launch(b, -1);
+                else { Stone3D.End(b.H3); b.H3 = null; }
+            }
+            else if (b.H3 != null && Stone3D != null)
             {
                 // 3D kırılış: taşın kendisi uçmaz; kırılır ve parçaları hedefe gider (öndeki parça görevi sayar).
                 Cracked?.Invoke();
@@ -454,7 +462,8 @@ namespace KatKat.View
 
             // Jöle / kristal parçalar: değişken boy, dönerek dışa, yavaşlayarak; küçülüp söner.
             int chips = Mathf.Max(b.Tier >= 2 ? 3 : 2, N(Mathf.Lerp(c.ChipMin, c.ChipMax, b.Tier / 3f) + R(-0.5f, 0.5f)));
-            if (b.In3D) chips += 5; // 3D kırılış: taş daha çok parçaya ayrılır (2026-12-06: +2 → +5, "daha çok parça")
+            if (b.In3D) chips += 5;
+            if (whole) chips = 0; // bütün giden taş: kırık parça yok // 3D kırılış: taş daha çok parçaya ayrılır (2026-12-06: +2 → +5, "daha çok parça")
             float a0 = R(0f, Mathf.PI * 2f);
             for (int i = 0; i < chips; i++)
             {

@@ -293,7 +293,7 @@ namespace KatKat.View
         // prizma şov olacak"): eski simge ışınlar başlarken sönüyordu (ışınlar boş noktadan çıkıyor, tahtadaki taşın üstünü örtüyordu).
         // Şimdi prizma bütün ışınlar ve patlamalar boyunca ışınların, parlamaların ve parçacıkların ÜSTÜNDE durur: yüklenip büyür,
         // arkasında rengiyle nabız atan hale, her ışın fırladığında tekme gibi şişer ve döner; son taştan sonra büyüyüp söner.
-        private sealed class PrismShow { public SpriteRenderer Sr, Halo; public Vector3 Pos, Base, HaloBase; public Color Col; public float Age, ChargeMs, HoldEnd, EndMs, Kick, Spin; }
+        private sealed class PrismShow { public SpriteRenderer Sr, Halo; public Vector3 Pos, Base, HaloBase; public Color Col; public float Age, ChargeMs, HoldEnd, EndMs, Kick, Spin; public bool Grown; }
         private readonly List<PrismShow> _prisms = new List<PrismShow>();
 
         private PrismShow ShowPrism(Sprite s, Vector3 pos, float sizeWorld, float chargeMs, float holdEnd, float outMs, Color col)
@@ -320,8 +320,8 @@ namespace KatKat.View
                 p.Kick *= Mathf.Exp(-ms / 110f);
                 float s, a = 1f, spinVel;
                 const float Peak = 1.4f;
-                if (p.Age < p.ChargeMs) { s = Mathf.LerpUnclamped(0.9f, Peak, EaseOutBack(p.Age / p.ChargeMs)); spinVel = 0.25f; }
-                else if (p.Age < p.HoldEnd) { s = Peak + 0.05f * Mathf.Sin(p.Age * 0.022f) + p.Kick; spinVel = 0.45f + p.Kick * 3f; }
+                if (p.Age < p.ChargeMs) { s = p.Grown ? Peak + p.Kick : Mathf.LerpUnclamped(0.9f, Peak, EaseOutBack(p.Age / p.ChargeMs)); spinVel = 0.25f; }
+                else if (p.Age < p.HoldEnd) { s = Peak + (p.Grown ? 0.05f * Mathf.Abs(Mathf.Sin(p.Age * 0.022f)) : 0.05f * Mathf.Sin(p.Age * 0.022f)) + p.Kick; spinVel = 0.45f + p.Kick * 3f; }
                 else
                 {
                     float f = Mathf.Clamp01((p.Age - p.HoldEnd) / Mathf.Max(1f, p.EndMs - p.HoldEnd));
@@ -377,7 +377,11 @@ namespace KatKat.View
 
             // Aşama 1 – aktivasyon (dokunuşla aynı kare). Prizma şovu son patlamaya dek önde kalır.
             float lastPop = n > 0 ? Cfg.RainbowPopMs(n - 1, n) : c.ActivateMs + c.TargetMs;
-            var show = ShowPrism(token, src, Cell * 0.95f, c.ActivateMs + c.TargetMs, lastPop + 60f, c.FinalMs + 120f, main);
+            // 2026-12-08 (kullanıcı: "Prizma kullanılırken elektriği verdiği anda büyüsün ve küçülmesin elektrik bitene kadar"): 3D
+            // tahtada prizma büyümüş hâlinden (tahtadaki aktifleşme büyümesiyle aynı boy) başlar, son yıldırım bitene dek küçülmez.
+            bool grown = KatKat.Board3D.Board3DBridge.IsOn;
+            var show = ShowPrism(token, src, Cell * (grown ? 1.2f : 0.95f), c.ActivateMs + c.TargetMs, lastPop + 60f, c.FinalMs + 120f, main);
+            if (show != null && grown) show.Grown = true;
             // 2026-11-26 (kullanıcı: "Efektler çok pasif"): daha büyük halka ve parlama, ardından ikinci beyaz halka.
             RingFx(src, gold, 0.3f, c.ActivateRing, 0.38f, 1f);
             RingFx(src, Color.white, 0.2f, c.ActivateRing * 0.7f, 0.3f, 0.8f);
@@ -575,6 +579,10 @@ namespace KatKat.View
             public Vector3 From, Dir;
             public Color Tint, CoreC, TailC;
             public float Age, LaunchAt, EndCells, Scale, OutAge;
+            /// <summary>2026-12-08: şeritte bir hücrenin dünya uzunluğu (3D tahtada izdüşüm aralığı; 0 ise Cell).</summary>
+            public float Step;
+            /// <summary>Alev/duman parçacığı birikimi (kare hızından bağımsız yoğunluk).</summary>
+            public float FlameAcc, SmokeAcc;
             public readonly List<Vector3> Hist = new List<Vector3>();
             public bool Out;
         }
@@ -587,7 +595,8 @@ namespace KatKat.View
         /// <paramref name="hits"/>: patlayan hücreler (dünya konumu, rengi, roket yolu hücre uzaklığı, yön işareti).
         /// </summary>
         public void Rocket(Sprite token, float tokenAngle, Vector3 src, Vector3 axis, List<(Vector3 Start, float Back, float Fwd)> lanes,
-            List<(Vector3 Pos, Color Color, float Cells, int Sign)> hits, List<(Transform T, float Cells)> neighbours, Func<int, Sprite> half)
+            List<(Vector3 Pos, Color Color, float Cells, int Sign)> hits, List<(Transform T, float Cells)> neighbours, Func<int, Sprite> half,
+            float step = 0f)
         {
             var c = Cfg.Rocket;
             int tier = BoosterFxConfig.Tier(hits.Count, c.Tiers);
@@ -629,7 +638,7 @@ namespace KatKat.View
                         {
                             Sr = hs != null ? Sprite(hs, Order + 7) : null,
                             Core = Line(false, Order + 6), Glow = Line(addFlame, Order + 5),
-                            From = lane.Start, Dir = axis * s, EndCells = cells, Tint = flame, CoreC = light, TailC = tail,
+                            From = lane.Start, Dir = axis * s, EndCells = cells, Tint = flame, CoreC = light, TailC = tail, Step = step,
                             Scale = hs != null ? Cell * 1.3f * BoosterFxConfig.RocketSize * Mathf.Sqrt(BoosterFxConfig.RocketTrail) / Lossy / Mathf.Max(0.0001f, token != null ? Mathf.Max(token.bounds.size.x, token.bounds.size.y) : Mathf.Max(hs.bounds.size.x, hs.bounds.size.y)) : 1f,
                         };
                         if (OverLayer > 0)
@@ -688,7 +697,9 @@ namespace KatKat.View
                 float speed = (Cfg.RocketCellsAt(r.Age + 8f) - cells) / 8f * Cfg.RocketCellMs; // 0..1 (tam hız)
                 bool done = cells >= r.EndCells;
                 cells = Mathf.Min(cells, r.EndCells);
-                var pos = r.From + r.Dir * cells * Cell;
+                // 2026-12-08 (kullanıcı: "Roket diğer bölümlerde satırın sonuna gelmeden yok oluyor"): 3D tahtada hücre aralığı 2B
+                // aralıktan farklı; roket şeridin gerçek hücre aralığıyla ilerler (taşa vardığı an kırılış anıyla aynı).
+                var pos = r.From + r.Dir * cells * (r.Step > 0f ? r.Step : Cell);
                 if (!r.Out && done)
                 {
                     r.Out = true;
@@ -726,17 +737,63 @@ namespace KatKat.View
                     r.Glow.SetPosition(k, p - side);
                 }
                 float w = Cell * c.TrailWidth * BoosterFxConfig.RocketSize * BoosterFxConfig.RocketTrail;
-                r.Core.widthCurve = AnimationCurve.Linear(0f, 1f, 1f, 0.1f);
-                r.Glow.widthCurve = AnimationCurve.Linear(0f, 1f, 1f, 0.25f);
                 // 2026-12-08 yoğun izde (RocketTrail > 1) sıcak çekirdek daha geniş, dış alev yarı saydam: roket kristali alevin içinde okunur.
                 bool dense = BoosterFxConfig.RocketTrail > 1f;
+                if (dense)
+                {
+                    // Gerçek alev biçimi: memede ince, biraz geride en geniş, kuyrukta dağılarak incelir (başta şişkin top yok).
+                    r.Core.widthCurve = new AnimationCurve(new Keyframe(0f, 0.45f), new Keyframe(0.14f, 1f), new Keyframe(1f, 0.08f));
+                    r.Glow.widthCurve = new AnimationCurve(new Keyframe(0f, 0.3f), new Keyframe(0.3f, 1f), new Keyframe(0.7f, 0.75f), new Keyframe(1f, 0.35f));
+                }
+                else
+                {
+                    r.Core.widthCurve = AnimationCurve.Linear(0f, 1f, 1f, 0.1f);
+                    r.Glow.widthCurve = AnimationCurve.Linear(0f, 1f, 1f, 0.25f);
+                }
                 r.Core.widthMultiplier = w * (dense ? 0.62f : 0.45f);
                 r.Glow.widthMultiplier = w * 1.25f * c.Flame;
                 // Eski alev izinin yapısı: sıcak çekirdek → alev → kuyrukta sönen koyu ton (dikeyde kırmızı alev).
                 var core = r.CoreC; core.a = c.TrailCore.a;
                 var glow = r.Tint; glow.a = dense ? 0.72f : Mathf.Max(0.85f, c.TrailFlame.a);
-                r.Core.startColor = core; r.Core.endColor = new Color(r.Tint.r, r.Tint.g, r.Tint.b, 0f);
-                r.Glow.startColor = glow; r.Glow.endColor = new Color(r.TailC.r, r.TailC.g, r.TailC.b, 0f);
+                if (dense)
+                {
+                    // 2026-12-08 (kullanıcı: "Roketin izi tıpkı gerçekmiş gibi alevli yoğun olmalı hatta biraz dumanda bırakmalı"): alev
+                    // renk geçişi: rokette beyaz-sarı çekirdek → turuncu → kırmızı → kuyrukta koyu, sönen alev.
+                    r.Core.colorGradient = Grad(new Color(1f, 0.97f, 0.8f), 1f, new Color(1f, 0.78f, 0.25f), 0.9f, new Color(1f, 0.45f, 0.08f), 0f);
+                    r.Glow.colorGradient = Grad(new Color(1f, 0.72f, 0.2f), 0.55f, new Color(1f, 0.36f, 0.05f), 0.85f, new Color(0.3f, 0.06f, 0.03f), 0f);
+                }
+                else
+                {
+                    r.Core.startColor = core; r.Core.endColor = new Color(r.Tint.r, r.Tint.g, r.Tint.b, 0f);
+                    r.Glow.startColor = glow; r.Glow.endColor = new Color(r.TailC.r, r.TailC.g, r.TailC.b, 0f);
+                }
+                if (dense && !r.Out)
+                {
+                    // Alev dilleri: roketin arkasından titreşen, büyüyüp sönen sıcak ışık lekeleri; duman: arkada kalan, yavaşça
+                    // genişleyip yükselen gri bulutlar.
+                    var back = -r.Dir;
+                    var nrm = new Vector3(-r.Dir.y, r.Dir.x, 0f);
+                    r.FlameAcc += ms * 0.4f * Cfg.ParticleK;
+                    for (; r.FlameAcc >= 1f; r.FlameAcc -= 1f)
+                    {
+                        // Alev dili: memenin hemen arkasından, küçük başlar, geriye savrulup büyür, sarıdan kırmızıya döner.
+                        var fp = pos + back * Cell * R(0.35f, 0.8f) + nrm * Cell * R(-0.1f, 0.1f);
+                        float hot = UnityEngine.Random.value;
+                        var fc = hot < 0.35f ? new Color(1f, 0.93f, 0.6f, 0.9f) : hot < 0.75f ? new Color(1f, 0.62f, 0.15f, 0.85f) : new Color(1f, 0.32f, 0.05f, 0.8f);
+                        Emit(FxKit.Glow, true, Order + 4, fp, (back * R(1.2f, 2.6f) + nrm * R(-0.7f, 0.7f)) * Cell, R(0.12f, 0.24f),
+                            Cell * R(0.22f, 0.4f), Cell * R(0.45f, 0.75f), fc, new Color(0.85f, 0.12f, 0.02f, 0f), drag: 3.5f, rot: R(0f, 360f), rotVel: R(-300f, 300f));
+                    }
+                    r.SmokeAcc += ms * 0.14f * Cfg.ParticleK;
+                    for (; r.SmokeAcc >= 1f; r.SmokeAcc -= 1f)
+                    {
+                        // Duman: alevin arkasında kalan, yavaşça genişleyip yükselen gri bulut (koyudan açığa söner).
+                        var sp = pos + back * Cell * R(1.0f, 1.8f) + nrm * Cell * R(-0.22f, 0.22f);
+                        float g0 = R(0.3f, 0.48f);
+                        Emit(FxKit.Puff, false, Order + 2, sp, (back * R(0.05f, 0.3f) + nrm * R(-0.3f, 0.3f) + Vector3.up * R(0.25f, 0.6f)) * Cell, R(0.8f, 1.3f),
+                            Cell * R(0.4f, 0.6f), Cell * R(1.1f, 1.6f), new Color(g0, g0, g0, 0.55f), new Color(g0 + 0.25f, g0 + 0.25f, g0 + 0.25f, 0f),
+                            drag: 1.4f, rot: R(0f, 360f), rotVel: R(-60f, 60f));
+                    }
+                }
                 // Roket yarısı: hız yönünde uzar; çıkışta söner.
                 if (r.Sr != null)
                 {
@@ -772,6 +829,14 @@ namespace KatKat.View
         }
 
         /// <summary>Roket geçtikten sonra şeritte kalan ince ışık: merkezden dışa genişleyip söner.</summary>
+        private static Gradient Grad(Color a, float aa, Color b, float ba, Color c, float ca)
+        {
+            var g = new Gradient();
+            g.SetKeys(new[] { new GradientColorKey(a, 0f), new GradientColorKey(b, 0.3f), new GradientColorKey(c, 1f) },
+                new[] { new GradientAlphaKey(aa, 0f), new GradientAlphaKey(ba, 0.35f), new GradientAlphaKey(ca, 1f) });
+            return g;
+        }
+
         public void LaneGlow(Vector3 center, Vector3 axis, float cellsBack, float cellsFwd)
         {
             var c = Cfg.Rocket;
