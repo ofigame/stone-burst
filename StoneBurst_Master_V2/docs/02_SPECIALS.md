@@ -1,0 +1,23 @@
+# Özel güçler
+Öncelik: 5+ düz prizma; L/T bomba; 4 düz roket; 2x2 avcı. (D3) Bölüm başına açık özel güçler listesi; tanıtılmamış özel gücün şekli normal eşleşme olarak kırılır. Yıldırım 24. bölümden itibaren: mekanik açıkken her özel güç tetiklenmesi 1 enerji, 4 enerjide yıldırım. Girdap 25. bölümden itibaren: oyuncunun başlattığı hamlede 3+ eşleşme dalgası 1 şarj, 3 şarjda girdap. Şarjlar bölüm içi; özel güçler kendini sınırsız üretmez; doğduğu dalgada otomatik tetiklenmez; uygun boş hücre yoksa oluşum ertelenir (normal match tarifini değiştirmez). Bir bağlı grup en çok bir özel üretir. Konum: swap hedefi gruptaysa orası, sonra kaynak, sonra en alt/en sol. Roket 4 yatay→yatay, dikey→dikey. Bomba 3x3. Prizma swap edilen normal rengi siler, tap en çok bulunan renk (eşitlik R,W,B,P,T). Avcı kalkış hücresi ve en öncelikli hedefe 1 darbe; öncelik kalan görev engeli, hedef nesnesi, hedef renk, normal; eşitlik satır/sütun. Yıldırım en yakın 5 farklı hedefe, Manhattan mesafe ve satır/sütun sırası. Girdap 3x3 içindeki hareketli taşları merkeze doğru bir hücre çeker (boşluk varsa), sonra merkez ve 4 komşuyu vurur; sabit engel taşımaz. Kombinasyon merkezi swap hedefi; iki kaynak tüketilir, tek hamle, aşağıdaki etki uygulanır. Alanlar mask ile kırpılır; hedef hücredeki özel kuyruğa eklenir. Kombinasyon aynı hücreye bir darbe, açıkça belirtilen çoklu dalga hariç.
+- Roket + Roket: merkez satır ve sütun
+- Roket + Bomba: 3 satır ve 3 sütun
+- Roket + Prizma: en sık normal renk rokete dönüşür; yönler satır+sütun paritesine göre; sırayla ateşlenir
+- Roket + Avcı: avcı hedefinde aynı yön roket
+- Roket + Yıldırım: 5 hedefte sırayla aynı yön roket
+- Roket + Girdap: çekim sonrası merkez çaprazı
+- Bomba + Bomba: 5x5
+- Bomba + Prizma: en sık renk bombaya dönüşür ve sırayla patlar
+- Bomba + Avcı: hedefte 3x3
+- Bomba + Yıldırım: 5 hedefte 3x3 alanların birleşimi
+- Bomba + Girdap: çekim ardından 5x5
+- Prizma + Prizma: tüm aktif hücrelere bir darbe
+- Prizma + Avcı: en sık renk avcıya dönüşür; hedefler her uçuşta yeniden seçilir
+- Prizma + Yıldırım: en sık renk silinir, ardından 5 hedef darbesi
+- Prizma + Girdap: en sık renk silinir, merkez 5x5 çekim ve çapraz darbe
+- Avcı + Avcı: 3 farklı hedefe uçuş
+- Avcı + Yıldırım: 3 farklı hedef ve her birinin en yakın komşusu
+- Avcı + Girdap: hedefte çekim ve çapraz
+- Yıldırım + Yıldırım: 10 farklı hedef
+- Yıldırım + Girdap: çekim ve 8 hedef
+- Girdap + Girdap: 5x5 çekim ve 3x3 darbe

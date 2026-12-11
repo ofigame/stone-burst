@@ -1,0 +1,108 @@
+﻿path,width,height,usage,status
+assets/backgrounds/desert.png,143,235,Tema arka planı: desert,"Konsept kesimi; düşük çözünürlük, nihai üretim değil"
+assets/backgrounds/forest.png,150,235,Tema arka planı: forest,"Konsept kesimi; düşük çözünürlük, nihai üretim değil"
+assets/backgrounds/ice.png,136,235,Tema arka planı: ice,"Konsept kesimi; düşük çözünürlük, nihai üretim değil"
+assets/backgrounds/lava.png,150,245,Tema arka planı: lava,"Konsept kesimi; düşük çözünürlük, nihai üretim değil"
+assets/backgrounds/temple.png,143,245,Tema arka planı: temple,"Konsept kesimi; düşük çözünürlük, nihai üretim değil"
+assets/backgrounds/waterfall.png,136,245,Tema arka planı: waterfall,"Konsept kesimi; düşük çözünürlük, nihai üretim değil"
+assets/icons/alert.png,66,118,alert UI simgesi,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/icons/check.png,512,512,check,Önceki paket prototipi; yeniden üretim gerekli
+assets/icons/chest_blue.png,143,142,Mavi sandık,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/icons/chest_closed.png,145,142,Mor sandık,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/icons/chest_open.png,133,142,Açık sandık,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/icons/close.png,512,512,close,Önceki paket prototipi; yeniden üretim gerekli
+assets/icons/coin.png,93,80,Altın ödülü,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/icons/collection.png,86,118,collection UI simgesi,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/icons/conveyor.png,128,142,Konveyör,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/icons/crown.png,80,118,crown UI simgesi,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/icons/crystal_reward.png,130,83,Kristal ödülü,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/icons/daily.png,78,118,daily UI simgesi,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/icons/door.png,152,142,Kapı,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/icons/energy_cell.png,98,155,Enerji hücresi,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/icons/energy_core.png,114,142,Enerji çekirdeği,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/icons/gear.png,122,142,Dişli,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/icons/gift.png,87,118,gift UI simgesi,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/icons/glass_capsule.png,512,512,glass capsule,Önceki paket prototipi; yeniden üretim gerekli
+assets/icons/hammer.png,512,512,hammer,Önceki paket prototipi; yeniden üretim gerekli
+assets/icons/heart.png,512,512,heart,Önceki paket prototipi; yeniden üretim gerekli
+assets/icons/help.png,70,118,help UI simgesi,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/icons/home.png,109,118,home UI simgesi,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/icons/info.png,72,118,info UI simgesi,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/icons/key.png,145,142,Anahtar,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/icons/lava.png,512,512,lava,Önceki paket prototipi; yeniden üretim gerekli
+assets/icons/mail.png,80,118,mail UI simgesi,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/icons/menu.png,103,118,menu UI simgesi,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/icons/pause.png,512,512,pause,Önceki paket prototipi; yeniden üretim gerekli
+assets/icons/play.png,137,118,play UI simgesi,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/icons/plus.png,512,512,plus,Önceki paket prototipi; yeniden üretim gerekli
+assets/icons/portal.png,512,512,portal,Önceki paket prototipi; yeniden üretim gerekli
+assets/icons/rescue_cage.png,512,512,rescue cage,Önceki paket prototipi; yeniden üretim gerekli
+assets/icons/retry.png,112,118,retry UI simgesi,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/icons/sand.png,512,512,sand,Önceki paket prototipi; yeniden üretim gerekli
+assets/icons/settings.png,88,118,settings UI simgesi,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/icons/star.png,87,92,Yıldız,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/icons/star_empty.png,80,118,star_empty UI simgesi,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/icons/star_filled.png,82,118,star_filled UI simgesi,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/icons/star_glow.png,98,118,star_glow UI simgesi,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/icons/swap.png,512,512,swap,Önceki paket prototipi; yeniden üretim gerekli
+assets/icons/trophy.png,83,118,trophy UI simgesi,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/icons/valve.png,512,512,valve,Önceki paket prototipi; yeniden üretim gerekli
+assets/icons/vine.png,512,512,vine,Önceki paket prototipi; yeniden üretim gerekli
+assets/icons/water_drop.png,103,142,Su hedefi,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/icons/water_wheel.png,159,142,Su değirmeni,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/icons/worker.png,512,512,worker,Önceki paket prototipi; yeniden üretim gerekli
+assets/objects/barrel.png,512,512,barrel,Önceki paket prototipi; yeniden üretim gerekli
+assets/objects/bomb.png,165,155,Alan bombası,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/objects/chain_lock.png,192,165,Kilitli hücre,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/objects/chest_closed.png,512,512,chest closed,Önceki paket prototipi; yeniden üretim gerekli
+assets/objects/combo_cross.png,161,155,Çapraz kombinasyon,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/objects/combo_prism.png,109,155,Prizma kombinasyon efekti,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/objects/hunter.png,179,155,Hedef avcısı,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/objects/ice_cracked.png,156,165,Hasarlı buz,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/objects/ice_debris.png,160,165,Buz kırıkları,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/objects/ice_intact.png,156,165,Bağımsız buz engeli,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/objects/lightning.png,155,155,Yıldırım,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/objects/prism.png,160,155,Renk prizması,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/objects/rocket_horizontal.png,200,155,Yatay roket,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/objects/rocket_vertical.png,130,155,Dikey roket,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/objects/steel_cracked.png,170,165,Çelik kasa hasarlı,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/objects/steel_intact.png,171,165,Çelik kasa sağlam,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/objects/vortex.png,163,155,Girdap,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/objects/wood_cracked.png,168,165,Ahşap kasa hasarlı,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/objects/wood_debris.png,164,165,Ahşap kırılma parçaları,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/objects/wood_intact.png,175,165,Ahşap kasa sağlam,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/ui/board_panel.png,394,252,Tahta dekoratif çerçevesi,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/ui/booster_panel.png,768,160,booster panel,Önceki paket prototipi; yeniden üretim gerekli
+assets/ui/button.png,204,108,Boş buton,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/ui/button_secondary.png,231,110,Geniş boş buton,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/ui/defeat_panel.png,353,252,Kayıp modalı,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/ui/goal_panel.png,768,192,goal panel,Önceki paket prototipi; yeniden üretim gerekli
+assets/ui/header_crystal.png,423,129,Üst başlık boş,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/ui/modal_overlay.png,64,64,modal overlay,Önceki paket prototipi; yeniden üretim gerekli
+assets/ui/move_panel.png,192,192,move panel,Önceki paket prototipi; yeniden üretim gerekli
+assets/ui/progress_fill.png,768,64,progress fill,Önceki paket prototipi; yeniden üretim gerekli
+assets/ui/progress_track.png,768,64,progress track,Önceki paket prototipi; yeniden üretim gerekli
+assets/ui/reward_panel.png,410,252,Ödül modal gövdesi,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/ui/slot.png,176,96,Görev veya booster yuvası,Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/ui/victory_panel.png,376,252,"Zafer konsepti; yıldızlar gömülü, dinamik üretimde kullanma",Atlas kesimi; alpha/kenar kontrolü gerekli
+assets/vfx/crystal_fragment_1.png,256,256,crystal fragment 1,Önceki paket prototipi; yeniden üretim gerekli
+assets/vfx/crystal_fragment_2.png,256,256,crystal fragment 2,Önceki paket prototipi; yeniden üretim gerekli
+assets/vfx/crystal_fragment_3.png,256,256,crystal fragment 3,Önceki paket prototipi; yeniden üretim gerekli
+assets/vfx/dust.png,256,256,dust,Önceki paket prototipi; yeniden üretim gerekli
+assets/vfx/goal_glow.png,256,256,goal glow,Önceki paket prototipi; yeniden üretim gerekli
+assets/vfx/ice_fragment_1.png,256,256,ice fragment 1,Önceki paket prototipi; yeniden üretim gerekli
+assets/vfx/ice_fragment_2.png,256,256,ice fragment 2,Önceki paket prototipi; yeniden üretim gerekli
+assets/vfx/ice_fragment_3.png,256,256,ice fragment 3,Önceki paket prototipi; yeniden üretim gerekli
+assets/vfx/lightning_glow.png,256,256,lightning glow,Önceki paket prototipi; yeniden üretim gerekli
+assets/vfx/prism_glow.png,256,256,prism glow,Önceki paket prototipi; yeniden üretim gerekli
+assets/vfx/rocket_trail.png,256,256,rocket trail,Önceki paket prototipi; yeniden üretim gerekli
+assets/vfx/shockwave.png,256,256,shockwave,Önceki paket prototipi; yeniden üretim gerekli
+assets/vfx/steel_fragment_1.png,256,256,steel fragment 1,Önceki paket prototipi; yeniden üretim gerekli
+assets/vfx/steel_fragment_2.png,256,256,steel fragment 2,Önceki paket prototipi; yeniden üretim gerekli
+assets/vfx/steel_fragment_3.png,256,256,steel fragment 3,Önceki paket prototipi; yeniden üretim gerekli
+assets/vfx/wood_fragment_1.png,256,256,wood fragment 1,Önceki paket prototipi; yeniden üretim gerekli
+assets/vfx/wood_fragment_2.png,256,256,wood fragment 2,Önceki paket prototipi; yeniden üretim gerekli
+assets/vfx/wood_fragment_3.png,256,256,wood fragment 3,Önceki paket prototipi; yeniden üretim gerekli
+assets/backgrounds/forest_full.png,941,1672,"Bağımsız tematik arka plan; cover, merkez tahta",Yeni konsept; cihaz ve görsel QA gerekli
+assets/backgrounds/temple_full.png,941,1672,"Bağımsız tematik arka plan; cover, merkez tahta",Yeni konsept; cihaz ve görsel QA gerekli
+assets/backgrounds/cosmic_full.png,941,1672,"Kozmik tema, mevcut harita değişmeden oyun sahnesi arka planı",Bağımsız konsept; cihaz kırpma ve sanat onayı gerekli

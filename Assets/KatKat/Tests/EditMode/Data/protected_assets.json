@@ -1,0 +1,191 @@
+{
+ "note": "Master V2 D1: bu dosyalar değişmez. Yalnız kullanıcı onayıyla güncellenir.",
+ "created": "2026-12-11",
+ "items": [
+  {
+   "path": "Assets/KatKat/Resources/DropRef/stones/stone_coral.png",
+   "sha256": "d4a50e54b0b7cac7c2ea6636024076e6cbaaa3f43ccf9f08a49599beb168bd03",
+   "guid": "027ebf62cee6cad43b017032893c9d2d"
+  },
+  {
+   "path": "Assets/KatKat/Resources/DropRef/stones/stone_yellow.png",
+   "sha256": "05e158914bdfd599e7a625967bb8591443c07a6c35eb35f4a46569192e451cc0",
+   "guid": "07aa1b02670e26146979251ef5146c79"
+  },
+  {
+   "path": "Assets/KatKat/Resources/DropRef/stones/stone_navy.png",
+   "sha256": "10bb0f2905582b8f4fda6b413bebdcb61cbc3d7f19f6d97157887db76e1f5da1",
+   "guid": "1ac2d7b2b84147145b72d93d94a4c385"
+  },
+  {
+   "path": "Assets/KatKat/Resources/DropRef/stones/stone_purple.png",
+   "sha256": "b1d2eb6615fc2498323963ec468aa6ff3fc4d9468bbef1634ce0ea3f3fe92306",
+   "guid": "efcfd992569713f439547e308c5d6c63"
+  },
+  {
+   "path": "Assets/KatKat/Resources/DropRef/stones/stone_blue.png",
+   "sha256": "d3821e20962834c9b05bb42f97589cc119f5e1218ac8be9ada2bbc77d7229796",
+   "guid": "d0c0640099e948e42ba9db055269c70a"
+  },
+  {
+   "path": "Assets/KatKat/Resources/DropRef/tile_empty.png",
+   "sha256": "88251b928f5b84747ec2b5b5fc27d0618e009159b4719e3c2903b09918641284",
+   "guid": "be86f9d67624de846abd7a94752f86b5"
+  },
+  {
+   "path": "Assets/KatKat/Resources/PremiumV4/ui/logo-stoneburst.png",
+   "sha256": "5c1dd295d56253435cc32a9e75a158a158446028962dce55e8f3a3f206c3587e",
+   "guid": "68303095d9674974bab065fdedf04980"
+  },
+  {
+   "path": "Assets/KatKat/Resources/PremiumV6/globe/cloud-0.png",
+   "sha256": "0bf7dd0afe7f6cf5b0aca031463efb43064030806ad12750a98a8553983ccadb",
+   "guid": "481f7b88c61345cc89a30ed351bee037"
+  },
+  {
+   "path": "Assets/KatKat/Resources/PremiumV6/globe/cloud-1.png",
+   "sha256": "494a3463d8953f05a1d0623cddc7d476a230321d7b77ab36ea2ab7ba469db01c",
+   "guid": "1717210e583f442bbfb1a00af853ba00"
+  },
+  {
+   "path": "Assets/KatKat/Resources/PremiumV6/globe/g0-motion.png",
+   "sha256": "d072c38268fcecc240b59dae6220584d543c6def52099e20b2da34c614e7b754",
+   "guid": "2bb10c769f84447284406bc664336b48"
+  },
+  {
+   "path": "Assets/KatKat/Resources/PremiumV6/globe/g0-motion.txt",
+   "sha256": "c902cb2f5abf7eea3bdce2fda99bb85eebc7a735ac9bc8c925dc4519d1220962",
+   "guid": "730729aacdd944918ff01b607b75178b"
+  },
+  {
+   "path": "Assets/KatKat/Resources/PremiumV6/globe/g0.png",
+   "sha256": "c0f915310c050247852d2637657d558057254371c05d39df5825ddcc7d2d4b1d",
+   "guid": "607eccad2df14c2ba78d686001317008"
+  },
+  {
+   "path": "Assets/KatKat/Resources/PremiumV6/globe/g1-motion.png",
+   "sha256": "8e15c0487a24769ad0cd44ca3d9245c3a90e25feff8aec917a98ef378d97e208",
+   "guid": "7785266737b548659ed9998f4f9939f3"
+  },
+  {
+   "path": "Assets/KatKat/Resources/PremiumV6/globe/g1-motion.txt",
+   "sha256": "179ad3e695246b54e17816f025a95fcf64c8f96de758fca80c5cae2b7c575d79",
+   "guid": "4baaa64b4e8446b8b3365c1a843bc13c"
+  },
+  {
+   "path": "Assets/KatKat/Resources/PremiumV6/globe/g1.png",
+   "sha256": "ac4641a0a6f296040ecb013ed2b4764392695fa170f1a8a17ef16dcaec68aa85",
+   "guid": "b5bb2e593579479592ddf46e05b1deb6"
+  },
+  {
+   "path": "Assets/KatKat/Resources/PremiumV6/globe/g2-motion.png",
+   "sha256": "a31af983ceb41001e27859ca63a6bc2e24e8d38ff620305976dc0fa70f69cc17",
+   "guid": "fcaee0c734a84009835b9e0ba75dc984"
+  },
+  {
+   "path": "Assets/KatKat/Resources/PremiumV6/globe/g2-motion.txt",
+   "sha256": "86b1161de3764809dec0a13cf5736e77ecf8a63f7eac16b6043750a863274fe1",
+   "guid": "155952f025794d27a6d0c47b907e8bd0"
+  },
+  {
+   "path": "Assets/KatKat/Resources/PremiumV6/globe/g2.png",
+   "sha256": "c49267f789eaf084378f947e8b1507aeaeac533c8457ecca9bd2c3263ddb5cf3",
+   "guid": "9784216634424f50867225a17f126c0a"
+  },
+  {
+   "path": "Assets/KatKat/Resources/PremiumV6/globe/g3-motion.png",
+   "sha256": "fac71e410f774f66d762f357d5faa89ce9f3bb0372d275e558c59595197795d2",
+   "guid": "1d79affc3e384485a10236f34e9108a0"
+  },
+  {
+   "path": "Assets/KatKat/Resources/PremiumV6/globe/g3-motion.txt",
+   "sha256": "f023f9783791dda1c23a56a9be995d9217a0d2e4a94277a9b8f9e4c26a4174cb",
+   "guid": "d9e0788dc7a14b1483fa02a29307038d"
+  },
+  {
+   "path": "Assets/KatKat/Resources/PremiumV6/globe/g3.png",
+   "sha256": "6de99fdd579cfca93e25e6f7de2aef4404ae30c49e1430d716ba79137fa6cfe4",
+   "guid": "d0770dea79964a36958fa7b8fba68142"
+  },
+  {
+   "path": "Assets/KatKat/Resources/PremiumV6/globe/g4-motion.png",
+   "sha256": "9f6787e4331b7eaf8d2ccff811c8c16bdb0322be044f50089088895f6682a85b",
+   "guid": "06006d15a301490ead5df68a060f9195"
+  },
+  {
+   "path": "Assets/KatKat/Resources/PremiumV6/globe/g4-motion.txt",
+   "sha256": "82fa07d8f56df673027c50c255ee7e4d73cbab9c4ee0b78d110fb457112768c5",
+   "guid": "e32137f211bc4339b30561b9b4c0c436"
+  },
+  {
+   "path": "Assets/KatKat/Resources/PremiumV6/globe/g4.png",
+   "sha256": "1956c13815da85f865c90762e812c9510372e60d8bbfb1b7a801a6408ced8026",
+   "guid": "f4e0d605f4284a398f0bc6e0446e24e5"
+  },
+  {
+   "path": "Assets/KatKat/Resources/PremiumV6/globe/g5-motion.png",
+   "sha256": "81acc7727a2eeb7f9e39e8665f896cbe535977a75fc81ccc7c7d8bdbdcb09886",
+   "guid": "ed78393f660340cf86767db552b4cf2b"
+  },
+  {
+   "path": "Assets/KatKat/Resources/PremiumV6/globe/g5-motion.txt",
+   "sha256": "c6c0715d0516c228051eee899920f70ab6d2a8326279c56f11e2f0a3eb1b164b",
+   "guid": "f12a03198b5944e6a080004216e55c7a"
+  },
+  {
+   "path": "Assets/KatKat/Resources/PremiumV6/globe/g5.png",
+   "sha256": "855c50625e2f3b33749348bfa664e4f937ec0ec38324de07747dc83be3a0b49c",
+   "guid": "64f6a211b3c74f26affde1342007a13d"
+  },
+  {
+   "path": "Assets/KatKat/Resources/PremiumV6/globe/g6-motion.png",
+   "sha256": "f87986a1d60b6ec46864fdf797da0b17a3fe8bd0c0dcdfe23ac7ace2c512a1ff",
+   "guid": "62edca3e22fa4116bb5d978d23c468f8"
+  },
+  {
+   "path": "Assets/KatKat/Resources/PremiumV6/globe/g6-motion.txt",
+   "sha256": "cd2dcfcf4f118ab9c5cd8203ba9c17e9323f44b12071ae96b4aed92fcbbe0cc4",
+   "guid": "c91a5bc98d5c4587971da39ff31dda88"
+  },
+  {
+   "path": "Assets/KatKat/Resources/PremiumV6/globe/g6.png",
+   "sha256": "48e93fc7df170aa8345b882c5187a770aed12275ead202094d796943e669c173",
+   "guid": "1d05cc7427c844e4b0d9143d084d0e86"
+  },
+  {
+   "path": "Assets/KatKat/Resources/PremiumV6/globe/g7-motion.png",
+   "sha256": "c906b8b62847e14e47fed7c376edb490215af783be60fe05c617fcebbf03622b",
+   "guid": "a1d06c5f4eba4dd59259ac19f72344b5"
+  },
+  {
+   "path": "Assets/KatKat/Resources/PremiumV6/globe/g7-motion.txt",
+   "sha256": "50ff9990d6b58d74455e3384e496906ee1510740f6eb3262d30f9092fff885a3",
+   "guid": "e162a5ca263d4a69b3b239fcb22f6b1f"
+  },
+  {
+   "path": "Assets/KatKat/Resources/PremiumV6/globe/g7.png",
+   "sha256": "2867b3424d8658ffdfee40042405f70b0e2a2750004f36909d77df91da2e1ebe",
+   "guid": "f9c0edfeb19d4491bd42c0babfe28a81"
+  },
+  {
+   "path": "Assets/KatKat/Resources/PremiumV6/globe/g8-motion.png",
+   "sha256": "6f958e081fe053449f8b5afa24f0d1885925e3d09899886634f5c374bb6c9dca",
+   "guid": "5b5a33de401c4e14a7e28bffdb7057b7"
+  },
+  {
+   "path": "Assets/KatKat/Resources/PremiumV6/globe/g8-motion.txt",
+   "sha256": "1444c1ad2d99a53df97df7a87ebe663ff8d3e9ab356a08a2f9313235b4915a60",
+   "guid": "e492224996a146b0a9d869fe537fc3f6"
+  },
+  {
+   "path": "Assets/KatKat/Resources/PremiumV6/globe/g8.png",
+   "sha256": "d420fac8b4c65de4d8ea76960fbeb0f7d5e331992bc798035d16b25ce1e596bc",
+   "guid": "f54eb16c04404459ac4ba7fe78764b61"
+  },
+  {
+   "path": "Assets/KatKat/Resources/PremiumV6/globe/globe-path.txt",
+   "sha256": "487b6cf6c06f4b3d230ecd4479e90ecbf90536ab78380cdee83010501ab597f7",
+   "guid": "6e0ff44d63b77134f8a3e9311056dea8"
+  }
+ ]
+}

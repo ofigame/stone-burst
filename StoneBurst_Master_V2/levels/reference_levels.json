@@ -1,0 +1,1735 @@
+[
+  {
+    "id": 1,
+    "focus": "swap_roket",
+    "theme": "forest",
+    "rows": 7,
+    "cols": 7,
+    "moves": 22,
+    "grid": [
+      [
+        "W",
+        "T",
+        "T",
+        "R",
+        "T",
+        "B",
+        "T"
+      ],
+      [
+        "R",
+        "R",
+        "W",
+        "T",
+        "B",
+        "R",
+        "W"
+      ],
+      [
+        "B",
+        "W",
+        "B",
+        "W",
+        "W",
+        "R",
+        "W"
+      ],
+      [
+        "B",
+        "B",
+        "T",
+        "T",
+        "R",
+        "B",
+        "B"
+      ],
+      [
+        "T",
+        "B",
+        "T",
+        "R",
+        "R",
+        "W",
+        "R"
+      ],
+      [
+        "T",
+        "R",
+        "B",
+        "W",
+        "W",
+        "R",
+        "R"
+      ],
+      [
+        "B",
+        "W",
+        "T",
+        "T",
+        "R",
+        "R",
+        "T"
+      ]
+    ],
+    "goals": [
+      {
+        "type": "collect",
+        "color": "R",
+        "count": 12
+      },
+      {
+        "type": "collect",
+        "color": "T",
+        "count": 12
+      }
+    ],
+    "seed": 71001,
+    "status": "layout_draft_not_playable_until_validated",
+    "requiredAuthoring": [
+      "legal move and solver validation",
+      "refill sources and obstacle overlays",
+      "channel/portal/phase graph if relevant",
+      "tutorial and reward profile"
+    ]
+  },
+  {
+    "id": 5,
+    "focus": "combo",
+    "theme": "forest",
+    "rows": 7,
+    "cols": 7,
+    "moves": 22,
+    "grid": [
+      [
+        "R",
+        "W",
+        "W",
+        "B",
+        "B",
+        "R",
+        "W"
+      ],
+      [
+        "R",
+        "W",
+        "R",
+        "W",
+        "R",
+        "R",
+        "T"
+      ],
+      [
+        "B",
+        "B",
+        "T",
+        "R",
+        "W",
+        "T",
+        "B"
+      ],
+      [
+        "T",
+        "B",
+        "W",
+        "B",
+        "T",
+        "R",
+        "T"
+      ],
+      [
+        "T",
+        "T",
+        "R",
+        "B",
+        "W",
+        "R",
+        "R"
+      ],
+      [
+        "R",
+        "WOOD",
+        "W",
+        "W",
+        "T",
+        "WOOD",
+        "B"
+      ],
+      [
+        "R",
+        "WOOD",
+        "W",
+        "R",
+        "R",
+        "WOOD",
+        "T"
+      ]
+    ],
+    "goals": [
+      {
+        "type": "clear",
+        "token": "WOOD",
+        "count": 4
+      }
+    ],
+    "seed": 71005,
+    "status": "layout_draft_not_playable_until_validated",
+    "requiredAuthoring": [
+      "legal move and solver validation",
+      "refill sources and obstacle overlays",
+      "channel/portal/phase graph if relevant",
+      "tutorial and reward profile"
+    ]
+  },
+  {
+    "id": 10,
+    "focus": "chest",
+    "theme": "forest",
+    "rows": 7,
+    "cols": 7,
+    "moves": 22,
+    "grid": [
+      [
+        "B",
+        "W",
+        "T",
+        "T",
+        "B",
+        "R",
+        "R"
+      ],
+      [
+        "W",
+        "T",
+        "B",
+        "R",
+        "W",
+        "T",
+        "B"
+      ],
+      [
+        "T",
+        "W",
+        "B",
+        "B",
+        "R",
+        "W",
+        "R"
+      ],
+      [
+        "B",
+        "W",
+        "R",
+        "W",
+        "T",
+        "T",
+        "R"
+      ],
+      [
+        "T",
+        "B",
+        "W",
+        "W",
+        "R",
+        "R",
+        "B"
+      ],
+      [
+        "T",
+        "CHEST",
+        "R",
+        "B",
+        "W",
+        "CHEST",
+        "R"
+      ],
+      [
+        "B",
+        "CHEST",
+        "B",
+        "T",
+        "B",
+        "CHEST",
+        "R"
+      ]
+    ],
+    "goals": [
+      {
+        "type": "clear",
+        "token": "CHEST",
+        "count": 4
+      }
+    ],
+    "seed": 71010,
+    "status": "layout_draft_not_playable_until_validated",
+    "requiredAuthoring": [
+      "legal move and solver validation",
+      "refill sources and obstacle overlays",
+      "channel/portal/phase graph if relevant",
+      "tutorial and reward profile"
+    ]
+  },
+  {
+    "id": 20,
+    "focus": "rescue",
+    "theme": "forest",
+    "rows": 7,
+    "cols": 7,
+    "moves": 26,
+    "grid": [
+      [
+        "B",
+        "W",
+        "T",
+        "T",
+        "P",
+        "R",
+        "R"
+      ],
+      [
+        "P",
+        "W",
+        "W",
+        "P",
+        "B",
+        "W",
+        "P"
+      ],
+      [
+        "T",
+        "R",
+        "P",
+        "B",
+        "P",
+        "R",
+        "B"
+      ],
+      [
+        "W",
+        "W",
+        "T",
+        "R",
+        "T",
+        "T",
+        "P"
+      ],
+      [
+        "P",
+        "R",
+        "R",
+        "B",
+        "W",
+        "P",
+        "P"
+      ],
+      [
+        "P",
+        "T",
+        "CAGE",
+        "CAGE",
+        "R",
+        "R",
+        "W"
+      ],
+      [
+        "R",
+        "W",
+        "CAGE",
+        "CAGE",
+        "B",
+        "P",
+        "B"
+      ]
+    ],
+    "goals": [
+      {
+        "type": "clear",
+        "token": "CAGE",
+        "count": 1
+      }
+    ],
+    "seed": 71020,
+    "status": "layout_draft_not_playable_until_validated",
+    "requiredAuthoring": [
+      "legal move and solver validation",
+      "refill sources and obstacle overlays",
+      "channel/portal/phase graph if relevant",
+      "tutorial and reward profile"
+    ]
+  },
+  {
+    "id": 30,
+    "focus": "final",
+    "theme": "forest",
+    "rows": 9,
+    "cols": 9,
+    "moves": 26,
+    "grid": [
+      [
+        "T",
+        "T",
+        "B",
+        "R",
+        "P",
+        "W",
+        "B",
+        "W",
+        "R"
+      ],
+      [
+        "T",
+        "W",
+        "W",
+        "P",
+        "T",
+        "W",
+        "W",
+        "T",
+        "T"
+      ],
+      [
+        "P",
+        "W",
+        "R",
+        "B",
+        "R",
+        "P",
+        "R",
+        "P",
+        "R"
+      ],
+      [
+        "W",
+        "B",
+        "R",
+        "W",
+        "P",
+        "R",
+        "B",
+        "T",
+        "B"
+      ],
+      [
+        "B",
+        "W",
+        "P",
+        "P",
+        "R",
+        "T",
+        "W",
+        "W",
+        "B"
+      ],
+      [
+        "T",
+        "P",
+        "W",
+        "T",
+        "B",
+        "B",
+        "P",
+        "T",
+        "T"
+      ],
+      [
+        "B",
+        "B",
+        "W",
+        "T",
+        "W",
+        "P",
+        "W",
+        "R",
+        "W"
+      ],
+      [
+        "W",
+        "STEEL",
+        "P",
+        "W",
+        "T",
+        "T",
+        "R",
+        "STEEL",
+        "P"
+      ],
+      [
+        "W",
+        "STEEL",
+        "R",
+        "R",
+        "P",
+        "P",
+        "W",
+        "STEEL",
+        "W"
+      ]
+    ],
+    "goals": [
+      {
+        "type": "clear",
+        "token": "STEEL",
+        "count": 4
+      }
+    ],
+    "seed": 71030,
+    "status": "layout_draft_not_playable_until_validated",
+    "requiredAuthoring": [
+      "legal move and solver validation",
+      "refill sources and obstacle overlays",
+      "channel/portal/phase graph if relevant",
+      "tutorial and reward profile"
+    ]
+  },
+  {
+    "id": 50,
+    "focus": "gear",
+    "theme": "temple",
+    "rows": 9,
+    "cols": 9,
+    "moves": 26,
+    "grid": [
+      [
+        "R",
+        "R",
+        "P",
+        "P",
+        "W",
+        "W",
+        "R",
+        "R",
+        "B"
+      ],
+      [
+        "T",
+        "R",
+        "P",
+        "R",
+        "R",
+        "P",
+        "R",
+        "B",
+        "P"
+      ],
+      [
+        "W",
+        "W",
+        "B",
+        "R",
+        "B",
+        "R",
+        "T",
+        "B",
+        "P"
+      ],
+      [
+        "P",
+        "B",
+        "P",
+        "P",
+        "T",
+        "W",
+        "T",
+        "P",
+        "R"
+      ],
+      [
+        "B",
+        "P",
+        "W",
+        "B",
+        "W",
+        "W",
+        "B",
+        "T",
+        "B"
+      ],
+      [
+        "T",
+        "R",
+        "W",
+        "W",
+        "P",
+        "R",
+        "T",
+        "P",
+        "B"
+      ],
+      [
+        "W",
+        "W",
+        "B",
+        "R",
+        "R",
+        "P",
+        "T",
+        "W",
+        "R"
+      ],
+      [
+        "W",
+        "ENERGY",
+        "R",
+        "P",
+        "W",
+        "W",
+        "R",
+        "ENERGY",
+        "B"
+      ],
+      [
+        "P",
+        "ENERGY",
+        "R",
+        "P",
+        "T",
+        "T",
+        "W",
+        "ENERGY",
+        "B"
+      ]
+    ],
+    "goals": [
+      {
+        "type": "clear",
+        "token": "ENERGY",
+        "count": 4
+      }
+    ],
+    "seed": 71050,
+    "status": "layout_draft_not_playable_until_validated",
+    "requiredAuthoring": [
+      "legal move and solver validation",
+      "refill sources and obstacle overlays",
+      "channel/portal/phase graph if relevant",
+      "tutorial and reward profile"
+    ]
+  },
+  {
+    "id": 100,
+    "focus": "water",
+    "theme": "waterfall",
+    "rows": 9,
+    "cols": 9,
+    "moves": 26,
+    "grid": [
+      [
+        "B",
+        "P",
+        "B",
+        "B",
+        "R",
+        "P",
+        "T",
+        "B",
+        "B"
+      ],
+      [
+        "W",
+        "T",
+        "B",
+        "T",
+        "R",
+        "T",
+        "T",
+        "P",
+        "P"
+      ],
+      [
+        "T",
+        "W",
+        "T",
+        "W",
+        "P",
+        "P",
+        "B",
+        "B",
+        "T"
+      ],
+      [
+        "B",
+        "R",
+        "P",
+        "W",
+        "B",
+        "B",
+        "P",
+        "R",
+        "R"
+      ],
+      [
+        "R",
+        "T",
+        "T",
+        "P",
+        "T",
+        "W",
+        "W",
+        "T",
+        "R"
+      ],
+      [
+        "T",
+        "R",
+        "R",
+        "T",
+        "T",
+        "R",
+        "R",
+        "P",
+        "B"
+      ],
+      [
+        "W",
+        "T",
+        "R",
+        "P",
+        "R",
+        "W",
+        "R",
+        "T",
+        "T"
+      ],
+      [
+        "T",
+        "WOOD",
+        "P",
+        "W",
+        "T",
+        "P",
+        "T",
+        "WOOD",
+        "P"
+      ],
+      [
+        "R",
+        "WOOD",
+        "R",
+        "R",
+        "T",
+        "T",
+        "B",
+        "WOOD",
+        "P"
+      ]
+    ],
+    "goals": [
+      {
+        "type": "clear",
+        "token": "WOOD",
+        "count": 4
+      },
+      {
+        "type": "fluid_sink",
+        "count": 12
+      }
+    ],
+    "seed": 71100,
+    "status": "layout_draft_not_playable_until_validated",
+    "requiredAuthoring": [
+      "legal move and solver validation",
+      "refill sources and obstacle overlays",
+      "channel/portal/phase graph if relevant",
+      "tutorial and reward profile"
+    ]
+  },
+  {
+    "id": 150,
+    "focus": "energy",
+    "theme": "temple",
+    "rows": 9,
+    "cols": 9,
+    "moves": 30,
+    "grid": [
+      [
+        "B",
+        "T",
+        "T",
+        "B",
+        "T",
+        "T",
+        "P",
+        "T",
+        "W"
+      ],
+      [
+        "R",
+        "P",
+        "T",
+        "P",
+        "R",
+        "B",
+        "T",
+        "R",
+        "T"
+      ],
+      [
+        "W",
+        "P",
+        "W",
+        "W",
+        "T",
+        "B",
+        "B",
+        "P",
+        "W"
+      ],
+      [
+        "W",
+        "T",
+        "P",
+        "R",
+        "P",
+        "P",
+        "T",
+        "T",
+        "R"
+      ],
+      [
+        "R",
+        "R",
+        "B",
+        "P",
+        "R",
+        "R",
+        "T",
+        "P",
+        "B"
+      ],
+      [
+        "W",
+        "B",
+        "T",
+        "R",
+        "P",
+        "W",
+        "W",
+        "P",
+        "B"
+      ],
+      [
+        "B",
+        "W",
+        "B",
+        "P",
+        "W",
+        "T",
+        "P",
+        "W",
+        "P"
+      ],
+      [
+        "W",
+        "ENERGY",
+        "W",
+        "B",
+        "W",
+        "P",
+        "T",
+        "ENERGY",
+        "T"
+      ],
+      [
+        "P",
+        "ENERGY",
+        "W",
+        "W",
+        "T",
+        "P",
+        "B",
+        "ENERGY",
+        "B"
+      ]
+    ],
+    "goals": [
+      {
+        "type": "clear",
+        "token": "ENERGY",
+        "count": 4
+      }
+    ],
+    "seed": 71150,
+    "status": "layout_draft_not_playable_until_validated",
+    "requiredAuthoring": [
+      "legal move and solver validation",
+      "refill sources and obstacle overlays",
+      "channel/portal/phase graph if relevant",
+      "tutorial and reward profile"
+    ]
+  },
+  {
+    "id": 200,
+    "focus": "sand",
+    "theme": "desert",
+    "rows": 9,
+    "cols": 9,
+    "moves": 30,
+    "grid": [
+      [
+        "B",
+        "T",
+        "W",
+        "R",
+        "P",
+        "T",
+        "T",
+        "B",
+        "B"
+      ],
+      [
+        "T",
+        "T",
+        "R",
+        "T",
+        "R",
+        "P",
+        "B",
+        "B",
+        "T"
+      ],
+      [
+        "P",
+        "B",
+        "W",
+        "P",
+        "P",
+        "W",
+        "R",
+        "P",
+        "R"
+      ],
+      [
+        "R",
+        "W",
+        "T",
+        "W",
+        "W",
+        "R",
+        "B",
+        "P",
+        "P"
+      ],
+      [
+        "R",
+        "W",
+        "B",
+        "T",
+        "P",
+        "R",
+        "W",
+        "W",
+        "P"
+      ],
+      [
+        "B",
+        "P",
+        "T",
+        "R",
+        "R",
+        "W",
+        "T",
+        "R",
+        "B"
+      ],
+      [
+        "P",
+        "R",
+        "T",
+        "T",
+        "R",
+        "P",
+        "B",
+        "W",
+        "R"
+      ],
+      [
+        "T",
+        "SAND",
+        "B",
+        "W",
+        "B",
+        "W",
+        "T",
+        "SAND",
+        "T"
+      ],
+      [
+        "B",
+        "SAND",
+        "T",
+        "W",
+        "P",
+        "B",
+        "B",
+        "SAND",
+        "P"
+      ]
+    ],
+    "goals": [
+      {
+        "type": "clear",
+        "token": "SAND",
+        "count": 4
+      }
+    ],
+    "seed": 71200,
+    "status": "layout_draft_not_playable_until_validated",
+    "requiredAuthoring": [
+      "legal move and solver validation",
+      "refill sources and obstacle overlays",
+      "channel/portal/phase graph if relevant",
+      "tutorial and reward profile"
+    ]
+  },
+  {
+    "id": 250,
+    "focus": "ice",
+    "theme": "ice",
+    "rows": 9,
+    "cols": 9,
+    "moves": 30,
+    "grid": [
+      [
+        "P",
+        "T",
+        "P",
+        "B",
+        "P",
+        "T",
+        "B",
+        "T",
+        "B"
+      ],
+      [
+        "B",
+        "T",
+        "T",
+        "R",
+        "P",
+        "B",
+        "R",
+        "W",
+        "P"
+      ],
+      [
+        "B",
+        "B",
+        "W",
+        "B",
+        "R",
+        "B",
+        "B",
+        "P",
+        "P"
+      ],
+      [
+        "T",
+        "R",
+        "R",
+        "T",
+        "R",
+        "R",
+        "T",
+        "R",
+        "B"
+      ],
+      [
+        "R",
+        "B",
+        "P",
+        "R",
+        "T",
+        "W",
+        "P",
+        "W",
+        "W"
+      ],
+      [
+        "T",
+        "B",
+        "T",
+        "B",
+        "R",
+        "W",
+        "R",
+        "R",
+        "T"
+      ],
+      [
+        "B",
+        "W",
+        "P",
+        "T",
+        "B",
+        "B",
+        "R",
+        "T",
+        "W"
+      ],
+      [
+        "T",
+        "ICE",
+        "R",
+        "R",
+        "T",
+        "R",
+        "T",
+        "ICE",
+        "P"
+      ],
+      [
+        "P",
+        "ICE",
+        "P",
+        "R",
+        "T",
+        "B",
+        "R",
+        "ICE",
+        "W"
+      ]
+    ],
+    "goals": [
+      {
+        "type": "clear",
+        "token": "ICE",
+        "count": 4
+      }
+    ],
+    "seed": 71250,
+    "status": "layout_draft_not_playable_until_validated",
+    "requiredAuthoring": [
+      "legal move and solver validation",
+      "refill sources and obstacle overlays",
+      "channel/portal/phase graph if relevant",
+      "tutorial and reward profile"
+    ]
+  },
+  {
+    "id": 300,
+    "focus": "lava",
+    "theme": "lava",
+    "rows": 9,
+    "cols": 9,
+    "moves": 30,
+    "grid": [
+      [
+        "R",
+        "W",
+        "T",
+        "R",
+        "T",
+        "W",
+        "R",
+        "W",
+        "R"
+      ],
+      [
+        "T",
+        "R",
+        "R",
+        "B",
+        "P",
+        "B",
+        "T",
+        "P",
+        "R"
+      ],
+      [
+        "P",
+        "W",
+        "P",
+        "B",
+        "T",
+        "R",
+        "W",
+        "R",
+        "P"
+      ],
+      [
+        "P",
+        "B",
+        "T",
+        "T",
+        "R",
+        "W",
+        "B",
+        "B",
+        "R"
+      ],
+      [
+        "B",
+        "R",
+        "R",
+        "W",
+        "R",
+        "T",
+        "P",
+        "P",
+        "B"
+      ],
+      [
+        "T",
+        "T",
+        "P",
+        "B",
+        "B",
+        "T",
+        "T",
+        "W",
+        "W"
+      ],
+      [
+        "T",
+        "P",
+        "B",
+        "R",
+        "P",
+        "P",
+        "T",
+        "R",
+        "T"
+      ],
+      [
+        "B",
+        "LAVA",
+        "R",
+        "B",
+        "B",
+        "T",
+        "R",
+        "LAVA",
+        "W"
+      ],
+      [
+        "W",
+        "LAVA",
+        "T",
+        "P",
+        "R",
+        "B",
+        "P",
+        "LAVA",
+        "P"
+      ]
+    ],
+    "goals": [
+      {
+        "type": "clear",
+        "token": "LAVA",
+        "count": 4
+      },
+      {
+        "type": "fluid_sink",
+        "count": 12
+      }
+    ],
+    "seed": 71300,
+    "status": "layout_draft_not_playable_until_validated",
+    "requiredAuthoring": [
+      "legal move and solver validation",
+      "refill sources and obstacle overlays",
+      "channel/portal/phase graph if relevant",
+      "tutorial and reward profile"
+    ]
+  },
+  {
+    "id": 400,
+    "focus": "portal",
+    "theme": "temple",
+    "rows": 9,
+    "cols": 9,
+    "moves": 30,
+    "grid": [
+      [
+        "R",
+        "W",
+        "P",
+        "B",
+        "T",
+        "P",
+        "B",
+        "T",
+        "R"
+      ],
+      [
+        "B",
+        "R",
+        "B",
+        "P",
+        "B",
+        "P",
+        "W",
+        "B",
+        "P"
+      ],
+      [
+        "B",
+        "P",
+        "T",
+        "W",
+        "R",
+        "W",
+        "T",
+        "W",
+        "P"
+      ],
+      [
+        "T",
+        "T",
+        "W",
+        "W",
+        "B",
+        "P",
+        "B",
+        "W",
+        "T"
+      ],
+      [
+        "P",
+        "P",
+        "B",
+        "R",
+        "W",
+        "R",
+        "T",
+        "P",
+        "B"
+      ],
+      [
+        "W",
+        "W",
+        "B",
+        "W",
+        "B",
+        "T",
+        "P",
+        "W",
+        "B"
+      ],
+      [
+        "R",
+        "T",
+        "T",
+        "P",
+        "T",
+        "P",
+        "R",
+        "W",
+        "P"
+      ],
+      [
+        "P",
+        "WOOD",
+        "W",
+        "B",
+        "R",
+        "B",
+        "W",
+        "WOOD",
+        "P"
+      ],
+      [
+        "W",
+        "WOOD",
+        "B",
+        "P",
+        "W",
+        "W",
+        "T",
+        "WOOD",
+        "B"
+      ]
+    ],
+    "goals": [
+      {
+        "type": "clear",
+        "token": "WOOD",
+        "count": 4
+      }
+    ],
+    "seed": 71400,
+    "status": "layout_draft_not_playable_until_validated",
+    "requiredAuthoring": [
+      "legal move and solver validation",
+      "refill sources and obstacle overlays",
+      "channel/portal/phase graph if relevant",
+      "tutorial and reward profile"
+    ]
+  },
+  {
+    "id": 500,
+    "focus": "combined",
+    "theme": "lava",
+    "rows": 9,
+    "cols": 9,
+    "moves": 30,
+    "grid": [
+      [
+        "R",
+        "B",
+        "R",
+        "T",
+        "P",
+        "R",
+        "B",
+        "W",
+        "B"
+      ],
+      [
+        "R",
+        "R",
+        "B",
+        "R",
+        "B",
+        "R",
+        "T",
+        "B",
+        "R"
+      ],
+      [
+        "W",
+        "W",
+        "T",
+        "W",
+        "R",
+        "P",
+        "T",
+        "B",
+        "T"
+      ],
+      [
+        "T",
+        "B",
+        "B",
+        "R",
+        "W",
+        "R",
+        "B",
+        "P",
+        "T"
+      ],
+      [
+        "R",
+        "T",
+        "R",
+        "P",
+        "R",
+        "B",
+        "W",
+        "T",
+        "R"
+      ],
+      [
+        "W",
+        "B",
+        "B",
+        "R",
+        "P",
+        "T",
+        "W",
+        "B",
+        "R"
+      ],
+      [
+        "T",
+        "P",
+        "B",
+        "W",
+        "B",
+        "P",
+        "B",
+        "P",
+        "W"
+      ],
+      [
+        "B",
+        "STEEL",
+        "P",
+        "W",
+        "P",
+        "P",
+        "W",
+        "STEEL",
+        "B"
+      ],
+      [
+        "T",
+        "STEEL",
+        "P",
+        "R",
+        "P",
+        "R",
+        "P",
+        "STEEL",
+        "T"
+      ]
+    ],
+    "goals": [
+      {
+        "type": "clear",
+        "token": "STEEL",
+        "count": 4
+      },
+      {
+        "type": "fluid_sink",
+        "count": 12
+      }
+    ],
+    "seed": 71500,
+    "status": "layout_draft_not_playable_until_validated",
+    "requiredAuthoring": [
+      "legal move and solver validation",
+      "refill sources and obstacle overlays",
+      "channel/portal/phase graph if relevant",
+      "tutorial and reward profile"
+    ]
+  },
+  {
+    "id": 750,
+    "focus": "phases",
+    "theme": "waterfall",
+    "rows": 9,
+    "cols": 9,
+    "moves": 30,
+    "grid": [
+      [
+        "R",
+        "R",
+        "P",
+        "B",
+        "R",
+        "W",
+        "B",
+        "R",
+        "T"
+      ],
+      [
+        "B",
+        "B",
+        "T",
+        "W",
+        "B",
+        "W",
+        "W",
+        "B",
+        "T"
+      ],
+      [
+        "R",
+        "T",
+        "P",
+        "P",
+        "T",
+        "B",
+        "P",
+        "T",
+        "W"
+      ],
+      [
+        "T",
+        "W",
+        "P",
+        "R",
+        "T",
+        "W",
+        "P",
+        "B",
+        "T"
+      ],
+      [
+        "B",
+        "T",
+        "T",
+        "P",
+        "B",
+        "W",
+        "W",
+        "R",
+        "P"
+      ],
+      [
+        "P",
+        "B",
+        "W",
+        "B",
+        "P",
+        "R",
+        "R",
+        "B",
+        "P"
+      ],
+      [
+        "T",
+        "T",
+        "P",
+        "T",
+        "B",
+        "P",
+        "P",
+        "T",
+        "W"
+      ],
+      [
+        "T",
+        "WOOD",
+        "T",
+        "R",
+        "W",
+        "P",
+        "R",
+        "WOOD",
+        "P"
+      ],
+      [
+        "R",
+        "WOOD",
+        "W",
+        "W",
+        "P",
+        "W",
+        "B",
+        "WOOD",
+        "T"
+      ]
+    ],
+    "goals": [
+      {
+        "type": "clear",
+        "token": "WOOD",
+        "count": 4
+      }
+    ],
+    "seed": 71750,
+    "status": "layout_draft_not_playable_until_validated",
+    "requiredAuthoring": [
+      "legal move and solver validation",
+      "refill sources and obstacle overlays",
+      "channel/portal/phase graph if relevant",
+      "tutorial and reward profile"
+    ]
+  },
+  {
+    "id": 1000,
+    "focus": "final",
+    "theme": "temple",
+    "rows": 9,
+    "cols": 9,
+    "moves": 30,
+    "grid": [
+      [
+        "P",
+        "W",
+        "W",
+        "B",
+        "P",
+        "P",
+        "R",
+        "R",
+        "W"
+      ],
+      [
+        "B",
+        "B",
+        "T",
+        "P",
+        "W",
+        "B",
+        "P",
+        "W",
+        "T"
+      ],
+      [
+        "B",
+        "W",
+        "B",
+        "W",
+        "B",
+        "W",
+        "P",
+        "P",
+        "W"
+      ],
+      [
+        "P",
+        "T",
+        "R",
+        "T",
+        "B",
+        "R",
+        "W",
+        "R",
+        "B"
+      ],
+      [
+        "T",
+        "W",
+        "R",
+        "P",
+        "W",
+        "B",
+        "W",
+        "B",
+        "B"
+      ],
+      [
+        "B",
+        "P",
+        "W",
+        "R",
+        "W",
+        "T",
+        "T",
+        "W",
+        "P"
+      ],
+      [
+        "R",
+        "R",
+        "W",
+        "P",
+        "R",
+        "R",
+        "T",
+        "P",
+        "R"
+      ],
+      [
+        "R",
+        "STEEL",
+        "P",
+        "T",
+        "B",
+        "B",
+        "P",
+        "STEEL",
+        "R"
+      ],
+      [
+        "P",
+        "STEEL",
+        "T",
+        "P",
+        "B",
+        "P",
+        "W",
+        "STEEL",
+        "T"
+      ]
+    ],
+    "goals": [
+      {
+        "type": "clear",
+        "token": "STEEL",
+        "count": 4
+      }
+    ],
+    "seed": 72000,
+    "status": "layout_draft_not_playable_until_validated",
+    "requiredAuthoring": [
+      "legal move and solver validation",
+      "refill sources and obstacle overlays",
+      "channel/portal/phase graph if relevant",
+      "tutorial and reward profile"
+    ]
+  }
+]

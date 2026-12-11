@@ -329,6 +329,7 @@ namespace KatKat.Game
 
         public void StartLevel(int index)
         {
+            if (SwipeTryOpen(index)) return; // Master V2 newSwipeMode (varsayılan kapalı; kapalıyken akış aynı)
             // Kalp (2026-11-09): bırakılan deneme kalp götürür; kalp yoksa bölüm açılmaz, kalp kartı çıkar.
             HeartForfeit();
             if (!HeartGate(index, () => StartLevel(index))) return;

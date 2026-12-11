@@ -1,0 +1,166 @@
+﻿dosya,hedef_cozunurluk,perspektif,seffaflik,kullanim,durumlar,teslim,teslim_boyutu,not
+backgrounds/desert_full.png,1440x2560,önden sahne; merkez düşük kontrast,opak,bağımsız arka plan,tek,Batch02,1440x2560,Büyütülmüş üretim adayı; nihai kalite onayı yok
+backgrounds/ice_full.png,1440x2560,önden sahne; merkez düşük kontrast,opak,bağımsız arka plan,tek,Batch02,1440x2560,Büyütülmüş üretim adayı; nihai kalite onayı yok
+backgrounds/lava_full.png,1440x2560,önden sahne; merkez düşük kontrast,opak,bağımsız arka plan,tek,Batch02,1440x2560,Büyütülmüş üretim adayı; nihai kalite onayı yok
+backgrounds/waterfall_full.png,1440x2560,önden sahne; merkez düşük kontrast,opak,bağımsız arka plan,tek,Batch02,1440x2560,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/wood_intact.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,sağlam,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/wood_damaged.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,hasarlı,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/wood_critical.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,kritik (son can),Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/wood_debris.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,son kırılma parçaları,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/steel_intact.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,sağlam,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/steel_damaged.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,hasarlı,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/steel_critical.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,kritik (son can),Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/steel_debris.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,son kırılma parçaları,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/ice_intact.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,sağlam,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/ice_damaged.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,hasarlı,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/ice_critical.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,kritik (son can),Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/ice_debris.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,son kırılma parçaları,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/ice_crate_intact.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,sağlam,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/ice_crate_damaged.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,hasarlı,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/ice_crate_critical.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,kritik (son can),Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/ice_crate_debris.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,son kırılma parçaları,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/chain_intact.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,sağlam,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/chain_damaged.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,hasarlı,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/chain_critical.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,kritik (son can),Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/chain_debris.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,son kırılma parçaları,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/barrel_intact.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,sağlam,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/barrel_damaged.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,hasarlı,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/barrel_critical.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,kritik (son can),Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/barrel_debris.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,son kırılma parçaları,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/vine_intact.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,sağlam,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/vine_damaged.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,hasarlı,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/vine_critical.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,kritik (son can),Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/vine_debris.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,son kırılma parçaları,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/cage_intact.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,sağlam,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/cage_damaged.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,hasarlı,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/cage_critical.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,kritik (son can),Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/cage_debris.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,son kırılma parçaları,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/door_intact.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,sağlam (kapı hasar almaz; hasar görselleri kullanılmaz),Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/door_damaged.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,hasarlı (kapı hasar almaz; hasar görselleri kullanılmaz),Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/door_critical.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,kritik (son can) (kapı hasar almaz; hasar görselleri kullanılmaz),Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/door_debris.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,son kırılma parçaları (kapı hasar almaz; hasar görselleri kullanılmaz),Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/chest_intact.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,sağlam,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/chest_damaged.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,hasarlı,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/chest_critical.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,kritik (son can),Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/chest_debris.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,son kırılma parçaları,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/energy_intact.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,sağlam,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/energy_damaged.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,hasarlı,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/energy_critical.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,kritik (son can),Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/energy_debris.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,son kırılma parçaları,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/glass_intact.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,sağlam,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/glass_damaged.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,hasarlı,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/glass_critical.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,kritik (son can),Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/glass_debris.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,son kırılma parçaları,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/lava_rock_intact.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,sağlam,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/lava_rock_damaged.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,hasarlı,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/lava_rock_critical.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,kritik (son can),Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/lava_rock_debris.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,son kırılma parçaları,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/sand_cover_intact.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,sağlam,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/sand_cover_damaged.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,hasarlı,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/sand_cover_critical.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,kritik (son can),Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/sand_cover_debris.png,1024x1024,üstten ortografik; aile içinde aynı pivot ve ölçek,alfa,hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,son kırılma parçaları,Batch03,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+ui/goal_panel_empty.png,1024x512,önden düz,alfa,"dinamik UI; yazısız 9-dilim, ince mor kenar",tek,Batch01,1024x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+ui/move_panel_empty.png,1024x512,önden düz,alfa,"dinamik UI; yazısız 9-dilim, ince mor kenar",tek,EKSİK,,
+ui/header_empty.png,1024x512,önden düz,alfa,"dinamik UI; yazısız 9-dilim, ince mor kenar",tek,Batch01,1024x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+ui/booster_slot_empty.png,1024x512,önden düz,alfa,"dinamik UI; yazısız 9-dilim, ince mor kenar",tek,Batch01,1024x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+ui/victory_panel_empty.png,1024x512,önden düz,alfa,"dinamik UI; yazısız 9-dilim, ince mor kenar",tek,EKSİK,,
+ui/defeat_panel_empty.png,1024x512,önden düz,alfa,"dinamik UI; yazısız 9-dilim, ince mor kenar",tek,Batch01,1024x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+ui/pause_panel_empty.png,1024x512,önden düz,alfa,"dinamik UI; yazısız 9-dilim, ince mor kenar",tek,EKSİK,,
+ui/reward_panel_empty.png,1024x512,önden düz,alfa,"dinamik UI; yazısız 9-dilim, ince mor kenar",tek,Batch01,1024x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+ui/button_primary_normal.png,1024x512,önden düz,alfa,"dinamik UI; yazısız 9-dilim, ince mor kenar",normal,Batch01,1024x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+ui/button_primary_pressed.png,1024x512,önden düz,alfa,"dinamik UI; yazısız 9-dilim, ince mor kenar",basılı,Batch01,1024x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+ui/button_primary_disabled.png,1024x512,önden düz,alfa,"dinamik UI; yazısız 9-dilim, ince mor kenar",pasif,Batch01,1024x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+ui/button_secondary_normal.png,1024x512,önden düz,alfa,"dinamik UI; yazısız 9-dilim, ince mor kenar",normal,Batch01,1024x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+ui/button_secondary_pressed.png,1024x512,önden düz,alfa,"dinamik UI; yazısız 9-dilim, ince mor kenar",basılı,Batch01,1024x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+ui/button_secondary_disabled.png,1024x512,önden düz,alfa,"dinamik UI; yazısız 9-dilim, ince mor kenar",pasif,Batch01,1024x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+icons/coin_final.png,512x512,önden düz,alfa,nihai ikon,tek,Batch06,512x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+icons/star_final.png,512x512,önden düz,alfa,nihai ikon,tek,Batch06,512x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+icons/chest_closed_final.png,512x512,önden düz,alfa,nihai ikon,tek,Batch06,512x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+icons/chest_open_final.png,512x512,önden düz,alfa,nihai ikon,tek,Batch06,512x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+icons/hammer_final.png,512x512,önden düz,alfa,nihai ikon,tek,Batch06,512x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+icons/swap_final.png,512x512,önden düz,alfa,nihai ikon,tek,Batch06,512x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+icons/pause_final.png,512x512,önden düz,alfa,nihai ikon,tek,Batch06,512x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+icons/settings_final.png,512x512,önden düz,alfa,nihai ikon,tek,Batch06,512x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+icons/check_final.png,512x512,önden düz,alfa,nihai ikon,tek,Batch06,512x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+icons/key_final.png,512x512,önden düz,alfa,nihai ikon,tek,Batch06,512x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+icons/valve_final.png,512x512,önden düz,alfa,nihai ikon,tek,Batch06,512x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+icons/water_wheel_final.png,512x512,önden düz,alfa,nihai ikon,tek,Batch06,512x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+icons/portal_final.png,512x512,önden düz,alfa,nihai ikon,tek,Batch06,512x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+icons/conveyor_final.png,512x512,önden düz,alfa,nihai ikon,tek,Batch06,512x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+icons/worker_final.png,512x512,önden düz,alfa,nihai ikon,tek,Batch06,512x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+icons/energy_cell_final.png,512x512,önden düz,alfa,nihai ikon,tek,Batch06,512x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+icons/water_drop_final.png,512x512,önden düz,alfa,nihai ikon,tek,Batch06,512x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+icons/sand_final.png,512x512,önden düz,alfa,nihai ikon,tek,Batch06,512x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+icons/lava_final.png,512x512,önden düz,alfa,nihai ikon,tek,Batch06,512x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/hunter_final.png,1024x1024,üstten ortografik,alfa,Avcı özel taşı,bekleme; kalkış 120; kavis 400; temas 120 (Unity animasyonu),Batch04,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/lightning_final.png,1024x1024,üstten ortografik,alfa,Yıldırım özel taşı,bekleme; 5x70 ms dallanma,Batch04,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/vortex_final.png,1024x1024,üstten ortografik,alfa,Girdap özel taşı,dönme döngüsü; çekim 300; darbe 180,Batch04,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/channel_straight.png,512x512,üstten ortografik; hücre altı zemin,alfa,Su/kum kanalı parçası,boş ve dolu ayrı katman; yüzey dalgası ve köpük Unity,Batch05,512x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/channel_corner.png,512x512,üstten ortografik; hücre altı zemin,alfa,Su/kum kanalı parçası,boş ve dolu ayrı katman; yüzey dalgası ve köpük Unity,Batch05,512x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/channel_t.png,512x512,üstten ortografik; hücre altı zemin,alfa,Su/kum kanalı parçası,boş ve dolu ayrı katman; yüzey dalgası ve köpük Unity,Batch05,512x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/channel_cross.png,512x512,üstten ortografik; hücre altı zemin,alfa,Su/kum kanalı parçası,boş ve dolu ayrı katman; yüzey dalgası ve köpük Unity,Batch05,512x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/channel_end.png,512x512,üstten ortografik; hücre altı zemin,alfa,Su/kum kanalı parçası,boş ve dolu ayrı katman; yüzey dalgası ve köpük Unity,Batch05,512x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/channel_source.png,512x512,üstten ortografik,alfa,Kanal kaynağı,akış,Batch05,512x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/channel_sink.png,512x512,üstten ortografik,alfa,Kanal çıkışı,tahliye; sayaç nabzı,Batch05,512x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/valve_closed.png,1024x1024,üstten ortografik,alfa,Tahtadaki vana,kapalı,Batch05,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/valve_open.png,1024x1024,üstten ortografik,alfa,Tahtadaki vana,açık (geçiş dönüşü Unity),Batch05,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/water_wheel_00.png,1024x1024,üstten ortografik,alfa,Su değirmeni karesi,8 karelik tur (nihai: ayrı rotor sprite önerilir),Batch05,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/water_wheel_01.png,1024x1024,üstten ortografik,alfa,Su değirmeni karesi,8 karelik tur (nihai: ayrı rotor sprite önerilir),Batch05,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/water_wheel_02.png,1024x1024,üstten ortografik,alfa,Su değirmeni karesi,8 karelik tur (nihai: ayrı rotor sprite önerilir),Batch05,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/water_wheel_03.png,1024x1024,üstten ortografik,alfa,Su değirmeni karesi,8 karelik tur (nihai: ayrı rotor sprite önerilir),Batch05,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/water_wheel_04.png,1024x1024,üstten ortografik,alfa,Su değirmeni karesi,8 karelik tur (nihai: ayrı rotor sprite önerilir),Batch05,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/water_wheel_05.png,1024x1024,üstten ortografik,alfa,Su değirmeni karesi,8 karelik tur (nihai: ayrı rotor sprite önerilir),Batch05,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/water_wheel_06.png,1024x1024,üstten ortografik,alfa,Su değirmeni karesi,8 karelik tur (nihai: ayrı rotor sprite önerilir),Batch05,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/water_wheel_07.png,1024x1024,üstten ortografik,alfa,Su değirmeni karesi,8 karelik tur (nihai: ayrı rotor sprite önerilir),Batch05,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/conveyor_straight.png,1024x1024,üstten ortografik,alfa,Konveyör,bant kayması + yön oku (Unity),Batch05,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/conveyor_corner.png,1024x1024,üstten ortografik,alfa,Konveyör,bant kayması + yön oku (Unity),Batch05,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/portal_in_a.png,1024x1024,üstten ortografik,alfa,Portal girişi (a),dönme; taş geçişi,Batch05,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/portal_in_b.png,1024x1024,üstten ortografik,alfa,Portal girişi (b),dönme; taş geçişi,Batch05,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/portal_in_c.png,1024x1024,üstten ortografik,alfa,Portal girişi (c),dönme; taş geçişi,Batch05,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/portal_in_d.png,1024x1024,üstten ortografik,alfa,Portal girişi (d),dönme; taş geçişi,Batch05,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/portal_out_a.png,1024x1024,üstten ortografik,alfa,Portal çıkışı (a),dönme; taş geçişi,Batch05,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/portal_out_b.png,1024x1024,üstten ortografik,alfa,Portal çıkışı (b),dönme; taş geçişi,Batch05,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/portal_out_c.png,1024x1024,üstten ortografik,alfa,Portal çıkışı (c),dönme; taş geçişi,Batch05,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/portal_out_d.png,1024x1024,üstten ortografik,alfa,Portal çıkışı (d),dönme; taş geçişi,Batch05,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+objects/gear.png,1024x1024,üstten ortografik,alfa,Dişli (D6),"4 yön (90° adım, Unity döndürür); bağlı cihaz ışını",EKSİK,,
+objects/key_board.png,1024x1024,üstten ortografik,alfa,Tahtadaki anahtar (düşer),parıltı; düşüş; çıkışta kaybolma,EKSİK,,
+vfx/sand_grains.png,512x512 (4x4 sayfa),üstten,additive/alfa,Akış efekti,180–350 ms tane; 450 ms buhar,Batch05,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok; boyut hedeften farklı
+vfx/lava_flow.png,512x512 (4x4 sayfa),üstten,additive/alfa,Akış efekti,180–350 ms tane; 450 ms buhar,Batch05,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok; boyut hedeften farklı
+vfx/steam.png,512x512 (4x4 sayfa),üstten,additive/alfa,Akış efekti,180–350 ms tane; 450 ms buhar,Batch05,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok; boyut hedeften farklı
+backgrounds/forest_full.png,1440x2560,önden sahne; merkez düşük kontrast,opak,Oyun sahnesi arka planı,—,Batch02,1440x2560,Büyütülmüş üretim adayı; nihai kalite onayı yok
+backgrounds/temple_full.png,1440x2560,önden sahne; merkez düşük kontrast,opak,Oyun sahnesi arka planı,—,Batch02,1440x2560,Büyütülmüş üretim adayı; nihai kalite onayı yok
+backgrounds/cosmic_full.png,1440x2560,önden sahne; merkez düşük kontrast,opak,Oyun sahnesi arka planı,—,Batch02,1440x2560,Büyütülmüş üretim adayı; nihai kalite onayı yok
+ui/board_frame_purple.png,1024x1024,önden düz,alfa,"Tahta dış çerçevesi; ince mor taş, altın yok; 9-dilim",tek,Batch01,1024x1024,Büyütülmüş üretim adayı; nihai kalite onayı yok
+ui/goal_card_empty.png,1024x512,önden düz,alfa,Bölüm başı hedef kartı 800 ms; 9-dilim,giriş; çıkış,Batch01,1024x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+ui/progress_track.png,1024x128,önden düz,alfa,Yıldızlı ilerleme çubuğu zemini; 9-dilim,tek,EKSİK,,
+ui/progress_fill.png,1024x128,önden düz,alfa,İlerleme dolgusu; 9-dilim,dolum tween,EKSİK,,
+icons/star_empty_final.png,512x512,önden düz; hacimli Crystal Fantasy,alfa,Boş yıldız,tek,EKSİK,,
+icons/star_glow_final.png,512x512,önden düz; hacimli Crystal Fantasy,alfa,Yıldız parlaması,tek,EKSİK,,
+icons/lock_final.png,512x512,önden düz; hacimli Crystal Fantasy,alfa,Kilitli güçlendirici,tek,EKSİK,,
+icons/bomb_booster_final.png,512x512,önden düz; hacimli Crystal Fantasy,alfa,Bomba güçlendirici ikonu,tek,EKSİK,,
+icons/prism_booster_final.png,512x512,önden düz; hacimli Crystal Fantasy,alfa,Prizma güçlendirici ikonu,tek,EKSİK,,
+icons/sound_final.png,512x512,önden düz; hacimli Crystal Fantasy,alfa,Ses açık/kapalı,açık; kapalı (ayrı dosya ya da çizgi katmanı),EKSİK,,
+icons/vibration_final.png,512x512,önden düz; hacimli Crystal Fantasy,alfa,Titreşim açık/kapalı,açık; kapalı (ayrı dosya ya da çizgi katmanı),EKSİK,,
+vfx/crystal_R_fragment_01.png,256x256,üstten,alfa,Taş kırılma parçası,"6–10 parça, rastgele varyant",Batch07,256x256,Büyütülmüş üretim adayı; nihai kalite onayı yok
+vfx/crystal_R_fragment_02.png,256x256,üstten,alfa,Taş kırılma parçası,"6–10 parça, rastgele varyant",Batch07,256x256,Büyütülmüş üretim adayı; nihai kalite onayı yok
+vfx/crystal_R_fragment_03.png,256x256,üstten,alfa,Taş kırılma parçası,"6–10 parça, rastgele varyant",Batch07,256x256,Büyütülmüş üretim adayı; nihai kalite onayı yok
+vfx/crystal_W_fragment_01.png,256x256,üstten,alfa,Taş kırılma parçası,"6–10 parça, rastgele varyant",Batch07,256x256,Büyütülmüş üretim adayı; nihai kalite onayı yok
+vfx/crystal_W_fragment_02.png,256x256,üstten,alfa,Taş kırılma parçası,"6–10 parça, rastgele varyant",Batch07,256x256,Büyütülmüş üretim adayı; nihai kalite onayı yok
+vfx/crystal_W_fragment_03.png,256x256,üstten,alfa,Taş kırılma parçası,"6–10 parça, rastgele varyant",Batch07,256x256,Büyütülmüş üretim adayı; nihai kalite onayı yok
+vfx/crystal_B_fragment_01.png,256x256,üstten,alfa,Taş kırılma parçası,"6–10 parça, rastgele varyant",Batch07,256x256,Büyütülmüş üretim adayı; nihai kalite onayı yok
+vfx/crystal_B_fragment_02.png,256x256,üstten,alfa,Taş kırılma parçası,"6–10 parça, rastgele varyant",Batch07,256x256,Büyütülmüş üretim adayı; nihai kalite onayı yok
+vfx/crystal_B_fragment_03.png,256x256,üstten,alfa,Taş kırılma parçası,"6–10 parça, rastgele varyant",Batch07,256x256,Büyütülmüş üretim adayı; nihai kalite onayı yok
+vfx/crystal_P_fragment_01.png,256x256,üstten,alfa,Taş kırılma parçası,"6–10 parça, rastgele varyant",Batch07,256x256,Büyütülmüş üretim adayı; nihai kalite onayı yok
+vfx/crystal_P_fragment_02.png,256x256,üstten,alfa,Taş kırılma parçası,"6–10 parça, rastgele varyant",Batch07,256x256,Büyütülmüş üretim adayı; nihai kalite onayı yok
+vfx/crystal_P_fragment_03.png,256x256,üstten,alfa,Taş kırılma parçası,"6–10 parça, rastgele varyant",Batch07,256x256,Büyütülmüş üretim adayı; nihai kalite onayı yok
+vfx/crystal_T_fragment_01.png,256x256,üstten,alfa,Taş kırılma parçası,"6–10 parça, rastgele varyant",Batch07,256x256,Büyütülmüş üretim adayı; nihai kalite onayı yok
+vfx/crystal_T_fragment_02.png,256x256,üstten,alfa,Taş kırılma parçası,"6–10 parça, rastgele varyant",Batch07,256x256,Büyütülmüş üretim adayı; nihai kalite onayı yok
+vfx/crystal_T_fragment_03.png,256x256,üstten,alfa,Taş kırılma parçası,"6–10 parça, rastgele varyant",Batch07,256x256,Büyütülmüş üretim adayı; nihai kalite onayı yok
+vfx/goal_glow.png,512x512,üstten,additive,Genel efekt dokusu,06 ve 14 süreleri,Batch07,512x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+vfx/shockwave.png,512x512,üstten,additive,Genel efekt dokusu,06 ve 14 süreleri,Batch07,512x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+vfx/rocket_trail.png,512x512,üstten,additive,Genel efekt dokusu,06 ve 14 süreleri,Batch07,512x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+vfx/prism_beam.png,512x512,üstten,additive,Genel efekt dokusu,06 ve 14 süreleri,Batch07,512x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+vfx/lightning.png,512x512,üstten,additive,Genel efekt dokusu,06 ve 14 süreleri,Batch07,512x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+vfx/sparks.png,512x512,üstten,additive,Genel efekt dokusu,06 ve 14 süreleri,Batch07,512x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+vfx/spiral.png,512x512,üstten,additive,Genel efekt dokusu,06 ve 14 süreleri,Batch07,512x512,Büyütülmüş üretim adayı; nihai kalite onayı yok
+anim/worker_celebrate (Animator klibi),3D klip 600 ms,üstten bakan kamera,—,Kurtarılan işçi sevinci ve çıkışı,Claude üretir (mevcut Worker rig),Claude (Unity),,

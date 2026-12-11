@@ -1,0 +1,159 @@
+using System.IO;
+using KatKat.Core;
+using KatKat.Game;
+using KatKat.UI;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace KatKat.EditorTools
+{
+    /// <summary>
+    /// Master V2 A1 editör araçları (2026-12-11):
+    /// - <c>Resources/SwipeDev</c> içe aktarma ayarları (Sprite, mipmap yok, saydamlık; çerçeve 9-dilim).
+    /// - Yayın (geliştirme dışı) derlemede prototip klasörü derleme süresince Resources dışına alınır (D9: prototip yalnız
+    ///   geliştirme sürümünde); derleme bitince ya da editör açılınca geri konur.
+    /// - "Kat Kat/Yeni mod" menüsü: newSwipeMode aç/kapa, A1 ekran görüntüleri.
+    /// </summary>
+    public sealed class SwipeDevImporter : AssetPostprocessor
+    {
+        public const string Folder = "Assets/KatKat/Resources/SwipeDev";
+
+        private void OnPreprocessTexture()
+        {
+            if (!assetPath.Replace('\\', '/').StartsWith(Folder + "/")) return;
+            var ti = (TextureImporter)assetImporter;
+            ti.textureType = TextureImporterType.Sprite;
+            ti.spriteImportMode = SpriteImportMode.Single;
+            ti.mipmapEnabled = false;
+            ti.alphaIsTransparency = true;
+            ti.sRGBTexture = true;
+            ti.wrapMode = TextureWrapMode.Clamp;
+            // Arayüz parçaları sıkıştırılmaz: blok sıkıştırma saydam kenarlarda beyaz kırıntı bırakıyordu.
+            ti.textureCompression = Path.GetFileName(assetPath).StartsWith("bg_") ? TextureImporterCompression.Compressed : TextureImporterCompression.Uncompressed;
+            ti.maxTextureSize = Path.GetFileName(assetPath).StartsWith("bg_") ? 2048 : 1024;
+            var s = new TextureImporterSettings();
+            ti.ReadTextureSettings(s);
+            s.spriteMeshType = SpriteMeshType.FullRect;
+            ti.SetTextureSettings(s);
+            // Çerçeve köşe süslerini koruyan 9-dilim (1024 kaynakta yaklaşık 170 px).
+            ti.spriteBorder = Border(Path.GetFileNameWithoutExtension(assetPath));
+        }
+
+        /// <summary>9-dilim kenarları (sol, alt, sağ, üst; kırpılmış görsel pikseli). Panel: alttaki kristal süsü dilimin altında kalır.</summary>
+        public static Vector4 Border(string name)
+        {
+            switch (name)
+            {
+                case "board_frame_purple": return new Vector4(170, 170, 170, 170);
+                case "goal_card_empty": return new Vector4(84, 136, 84, 84); // köşe yarıçapı ~80 px: dilim köşeyi kesmesin
+                case "button_primary_normal":
+                case "button_primary_pressed":
+                case "button_secondary_pressed": return new Vector4(200, 0, 200, 0);
+                // Batch09 (3D konsept kırpımları; gömülü yazı/simge silindi)
+                case "b09_board_frame": return new Vector4(100, 100, 100, 100);
+                case "b09_btn_normal":
+                case "b09_btn_pressed":
+                case "b09_btn_disabled":
+                case "b09_btn_purple":
+                case "b09_btn_gold": return new Vector4(62, 0, 62, 0);
+                case "b09_progress_track": return new Vector4(160, 0, 30, 0);
+                case "b09_progress_fill": return new Vector4(24, 0, 24, 0);
+                default: return Vector4.zero;
+            }
+        }
+    }
+
+    public sealed class SwipeDevBuildGuard : IPreprocessBuildWithReport, IPostprocessBuildWithReport
+    {
+        public const string Parked = "Assets/KatKat/SwipeDevParked";
+        public int callbackOrder => -100;
+
+        public void OnPreprocessBuild(BuildReport report)
+        {
+            bool dev = (report.summary.options & BuildOptions.Development) != 0;
+            if (dev || !AssetDatabase.IsValidFolder(SwipeDevImporter.Folder)) return;
+            string err = AssetDatabase.MoveAsset(SwipeDevImporter.Folder, Parked);
+            if (!string.IsNullOrEmpty(err)) throw new BuildFailedException("Prototip klasörü yayın derlemesinden çıkarılamadı: " + err);
+            Debug.Log("[KatKat] Yayın derlemesi: Resources/SwipeDev prototipleri derleme dışı.");
+        }
+
+        public void OnPostprocessBuild(BuildReport report) => Restore();
+
+        [InitializeOnLoadMethod]
+        private static void RestoreOnLoad() => EditorApplication.delayCall += () => { if (!BuildPipeline.isBuildingPlayer) Restore(); };
+
+        public static void Restore()
+        {
+            if (!AssetDatabase.IsValidFolder(Parked) || AssetDatabase.IsValidFolder(SwipeDevImporter.Folder)) return;
+            string err = AssetDatabase.MoveAsset(Parked, SwipeDevImporter.Folder);
+            if (!string.IsNullOrEmpty(err)) Debug.LogError("[KatKat] SwipeDev geri konamadı: " + err);
+        }
+    }
+
+    public static class SwipeMenu
+    {
+        private const string Toggle = "Kat Kat/Yeni mod/newSwipeMode (kaydırma modu)";
+
+        [MenuItem(Toggle)]
+        private static void Flip() => SwipeMode.Set(!SwipeMode.On);
+
+        [MenuItem(Toggle, true)]
+        private static bool FlipCheck() { Menu.SetChecked(Toggle, SwipeMode.On); return true; }
+
+        [MenuItem("Kat Kat/Yeni mod/A1 ekran görüntüleri")]
+        public static void CaptureA1()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            const string dir = "swipe_a1";
+            Directory.CreateDirectory(Path.Combine(PeelCapture.OutDir, dir));
+            var notch = new Rect(0f, 0.018f, 1f, 1f - 0.018f - 0.045f); // 19.5:9 çentik + alt çubuk
+            var nine = SwipeA1Variant(9, 9, "RWBPT");
+            try
+            {
+                Shot($"{dir}/01_telefon_16x9_1080x1920.png", 1080, 1920, null, 2.625f, null, false);
+                Shot($"{dir}/02_telefon_19.5x9_1080x2340.png", 1080, 2340, notch, 2.625f, null, false);
+                Shot($"{dir}/03_tablet_4x3_1620x2160.png", 1620, 2160, null, 2f, null, false);
+                Shot($"{dir}/04_tablet_ipad_2048x2732.png", 2048, 2732, null, 2f, null, false);
+                Shot($"{dir}/05_telefon_hedef_karti.png", 1080, 2340, notch, 2.625f, null, true);
+                Shot($"{dir}/06_telefon_duraklat.png", 1080, 2340, notch, 2.625f, s => s.OpenPause(), false);
+                Shot($"{dir}/07_telefon_cikis_onayi.png", 1080, 2340, notch, 2.625f, s => s.OpenConfirmForCapture(), false);
+                Shot($"{dir}/08_telefon_9sutun_9x9.png", 1080, 2340, notch, 2.625f, null, false, nine);
+                Shot($"{dir}/09_tablet_9sutun_9x9.png", 1620, 2160, null, 2f, null, false, nine);
+                Shot($"{dir}/10_telefon_8sutun_8x9.png", 1080, 1920, null, 2.625f, null, false, SwipeA1Variant(8, 9, "RWBPT"));
+            }
+            finally
+            {
+                SwipeScreen.CaptureSize = null;
+                SwipeScreen.CaptureDensity = null;
+                SwipeMode.Override = null;
+            }
+            Debug.Log("[KatKat] A1 ekran görüntüleri: " + Path.GetFullPath(Path.Combine(PeelCapture.OutDir, dir)));
+        }
+
+        private static SwipeScreenData SwipeA1Variant(int cols, int rows, string colors)
+        {
+            var d = GameController.SwipeA1Level(1);
+            d.Grid = SwipeSeedBoard.Generate(cols, rows, colors, 7 + cols * 31 + rows);
+            d.Goals = new System.Collections.Generic.List<(char, int)> { ('R', 20), ('W', 18), ('B', 16), ('P', 14) };
+            d.Moves = 26;
+            return d;
+        }
+
+        private static void Shot(string file, int w, int h, Rect? safe, float density, System.Action<SwipeScreen> after, bool card, SwipeScreenData data = null)
+        {
+            GameCapture.ShotPublic(file, w, h, safe, gc =>
+            {
+                SwipeScreen.CaptureSize = new Vector2Int(w, h);
+                SwipeScreen.CaptureDensity = density;
+                SwipeMode.Override = true;
+                gc.StartLevel(0);
+                if (data != null) gc.Swipe.Show(data, card);
+                else if (!card) gc.Swipe.SkipGoalCard();
+                after?.Invoke(gc.Swipe);
+            });
+        }
+    }
+}

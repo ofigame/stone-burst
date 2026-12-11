@@ -1,0 +1,4 @@
+# Sanat üretimi ve eksikler
+Onaylı referans approved_art_direction.png; mevcut bağımsız PNG envanteri ASSET_MANIFEST.csv. ART_BACKLOG.csv henüz üretilmemiş dosyaları listeler; bunlar mevcutmuş gibi kullanılmaz. Arka plan 1440×2560 hedef, opak, merkez düşük kontrast, kenarlarda kristal ve tematik çevre. Obje 1024 kare alpha, üstten ortografik, hasar durumları aynı pivot. UI yazısız ve boş, 9-slice; ikon 512 kare alpha. Kalın altın bordür yok; küçük metal vurgular kabul edilebilir. Orijinal taş/karo/logo/harita yeniden üretilmez. Atlas kesimleri ve şematik PNG yalnız prototip. Claude eksik dosya için sanat talebi açar; rastgele ikame veya upscaling ile nihai kalite iddiası yok. VFX için mevcut parçacıklar referans, gerçek animasyon Unity tarafında. Yeni kozmik arka plan bağımsız konsepttir; çözünürlük manifestte gerçek değer.
+
+(D9) Eksik nihai görselleri kullanıcı sağlar; güncel tek liste ART_PRODUCTION_LIST.csv. Prototip yalnız geliştirme sürümünde.

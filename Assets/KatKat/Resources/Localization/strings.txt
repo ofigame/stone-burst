@@ -641,3 +641,11 @@ board3d.title.cage2	Buzlu Kafes: Karışık Kasalar	Ice Cage: Mixed Crates	Jaula
 cage.start	İşçiyi kurtar! Kafesin yanında taş kır.	Free the worker! Break stones next to the cage.	¡Libera al obrero! Rompe piedras junto a la jaula.	حرّر العامل! اكسر الأحجار بجانب القفص.	Befreie den Arbeiter! Zerbrich Steine neben dem Käfig.	Libera l'operaio! Rompi le pietre vicino alla gabbia.	Libère l'ouvrier ! Casse des pierres près de la cage.	作業員を助けよう！檻の隣の石を割ろう。	작업자를 구하세요! 우리 옆의 돌을 깨세요.
 cage.saved	Kurtarıldı!	Rescued!	¡Rescatado!	تم الإنقاذ!	Gerettet!	Salvato!	Sauvé !	救出！	구출!
 cage.shuffle	Taşlar yenilendi	Stones refreshed	Piedras renovadas	تم تجديد الأحجار	Steine erneuert	Pietre rinnovate	Pierres renouvelées	石を入れ替えました	돌이 새로 고쳐졌어요
+# Kaydırma modu (Master V2 A1, 2026-12-11)
+swipe.goals	Hedefler	Goals	Objetivos	الأهداف	Ziele	Obiettivi	Objectifs	もくひょう	목표
+swipe.exit.ask	Bölümden çıkılsın mı? İlerleme kaydedilmez.	Leave the level? Progress won't be saved.	¿Salir del nivel? El progreso no se guardará.	هل تريد مغادرة المرحلة؟ لن يُحفظ التقدم.	Level verlassen? Der Fortschritt wird nicht gespeichert.	Uscire dal livello? I progressi non verranno salvati.	Quitter le niveau ? La progression ne sera pas enregistrée.	レベルをやめますか？進行は保存されません。	레벨을 나갈까요? 진행 상황은 저장되지 않습니다.
+swipe.yes	EVET	YES	SÍ	نعم	JA	SÌ	OUI	はい	예
+swipe.no	HAYIR	NO	NO	لا	NEIN	NO	NON	いいえ	아니요
+swipe.on	Açık	On	Sí	تشغيل	An	On	Activé	オン	켜짐
+swipe.off	Kapalı	Off	No	إيقاف	Aus	Off	Désactivé	オフ	꺼짐
+swipe.proto	PROTOTİP	PROTOTYPE	PROTOTIPO	نموذج أولي	PROTOTYP	PROTOTIPO	PROTOTYPE	プロトタイプ	프로토타입

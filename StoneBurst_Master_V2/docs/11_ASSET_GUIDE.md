@@ -1,0 +1,109 @@
+# Asset dosya eşlemesi
+Orijinal taş/karo projeden. Aşağıdaki dosyalar mevcut prototip kütüphanesi; manifest kalite durumunu bağlayıcı kabul et. Eksik hasar aşamaları, kanal parçaları, vana durumları, karakter animasyonları, sesler, 9-slice ve buton durumları yeniden üretim kuyruğunda. Konsept ekranları texture olarak kullanma.
+
+- `assets/backgrounds/desert.png` — Tema arka planı: desert; 143×235; Konsept kesimi; düşük çözünürlük, nihai üretim değil
+- `assets/backgrounds/forest.png` — Tema arka planı: forest; 150×235; Konsept kesimi; düşük çözünürlük, nihai üretim değil
+- `assets/backgrounds/ice.png` — Tema arka planı: ice; 136×235; Konsept kesimi; düşük çözünürlük, nihai üretim değil
+- `assets/backgrounds/lava.png` — Tema arka planı: lava; 150×245; Konsept kesimi; düşük çözünürlük, nihai üretim değil
+- `assets/backgrounds/temple.png` — Tema arka planı: temple; 143×245; Konsept kesimi; düşük çözünürlük, nihai üretim değil
+- `assets/backgrounds/waterfall.png` — Tema arka planı: waterfall; 136×245; Konsept kesimi; düşük çözünürlük, nihai üretim değil
+- `assets/icons/alert.png` — alert UI simgesi; 66×118; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/icons/check.png` — check; 512×512; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/icons/chest_blue.png` — Mavi sandık; 143×142; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/icons/chest_closed.png` — Mor sandık; 145×142; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/icons/chest_open.png` — Açık sandık; 133×142; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/icons/close.png` — close; 512×512; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/icons/coin.png` — Altın ödülü; 93×80; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/icons/collection.png` — collection UI simgesi; 86×118; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/icons/conveyor.png` — Konveyör; 128×142; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/icons/crown.png` — crown UI simgesi; 80×118; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/icons/crystal_reward.png` — Kristal ödülü; 130×83; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/icons/daily.png` — daily UI simgesi; 78×118; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/icons/door.png` — Kapı; 152×142; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/icons/energy_cell.png` — Enerji hücresi; 98×155; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/icons/energy_core.png` — Enerji çekirdeği; 114×142; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/icons/gear.png` — Dişli; 122×142; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/icons/gift.png` — gift UI simgesi; 87×118; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/icons/glass_capsule.png` — glass capsule; 512×512; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/icons/hammer.png` — hammer; 512×512; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/icons/heart.png` — heart; 512×512; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/icons/help.png` — help UI simgesi; 70×118; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/icons/home.png` — home UI simgesi; 109×118; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/icons/info.png` — info UI simgesi; 72×118; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/icons/key.png` — Anahtar; 145×142; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/icons/lava.png` — lava; 512×512; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/icons/mail.png` — mail UI simgesi; 80×118; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/icons/menu.png` — menu UI simgesi; 103×118; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/icons/pause.png` — pause; 512×512; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/icons/play.png` — play UI simgesi; 137×118; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/icons/plus.png` — plus; 512×512; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/icons/portal.png` — portal; 512×512; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/icons/rescue_cage.png` — rescue cage; 512×512; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/icons/retry.png` — retry UI simgesi; 112×118; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/icons/sand.png` — sand; 512×512; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/icons/settings.png` — settings UI simgesi; 88×118; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/icons/star.png` — Yıldız; 87×92; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/icons/star_empty.png` — star_empty UI simgesi; 80×118; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/icons/star_filled.png` — star_filled UI simgesi; 82×118; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/icons/star_glow.png` — star_glow UI simgesi; 98×118; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/icons/swap.png` — swap; 512×512; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/icons/trophy.png` — trophy UI simgesi; 83×118; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/icons/valve.png` — valve; 512×512; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/icons/vine.png` — vine; 512×512; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/icons/water_drop.png` — Su hedefi; 103×142; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/icons/water_wheel.png` — Su değirmeni; 159×142; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/icons/worker.png` — worker; 512×512; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/objects/barrel.png` — barrel; 512×512; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/objects/bomb.png` — Alan bombası; 165×155; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/objects/chain_lock.png` — Kilitli hücre; 192×165; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/objects/chest_closed.png` — chest closed; 512×512; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/objects/combo_cross.png` — Çapraz kombinasyon; 161×155; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/objects/combo_prism.png` — Prizma kombinasyon efekti; 109×155; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/objects/hunter.png` — Hedef avcısı; 179×155; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/objects/ice_cracked.png` — Hasarlı buz; 156×165; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/objects/ice_debris.png` — Buz kırıkları; 160×165; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/objects/ice_intact.png` — Bağımsız buz engeli; 156×165; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/objects/lightning.png` — Yıldırım; 155×155; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/objects/prism.png` — Renk prizması; 160×155; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/objects/rocket_horizontal.png` — Yatay roket; 200×155; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/objects/rocket_vertical.png` — Dikey roket; 130×155; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/objects/steel_cracked.png` — Çelik kasa hasarlı; 170×165; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/objects/steel_intact.png` — Çelik kasa sağlam; 171×165; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/objects/vortex.png` — Girdap; 163×155; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/objects/wood_cracked.png` — Ahşap kasa hasarlı; 168×165; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/objects/wood_debris.png` — Ahşap kırılma parçaları; 164×165; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/objects/wood_intact.png` — Ahşap kasa sağlam; 175×165; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/ui/board_panel.png` — Tahta dekoratif çerçevesi; 394×252; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/ui/booster_panel.png` — booster panel; 768×160; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/ui/button.png` — Boş buton; 204×108; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/ui/button_secondary.png` — Geniş boş buton; 231×110; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/ui/defeat_panel.png` — Kayıp modalı; 353×252; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/ui/goal_panel.png` — goal panel; 768×192; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/ui/header_crystal.png` — Üst başlık boş; 423×129; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/ui/modal_overlay.png` — modal overlay; 64×64; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/ui/move_panel.png` — move panel; 192×192; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/ui/progress_fill.png` — progress fill; 768×64; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/ui/progress_track.png` — progress track; 768×64; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/ui/reward_panel.png` — Ödül modal gövdesi; 410×252; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/ui/slot.png` — Görev veya booster yuvası; 176×96; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/ui/victory_panel.png` — Zafer konsepti; yıldızlar gömülü, dinamik üretimde kullanma; 376×252; Atlas kesimi; alpha/kenar kontrolü gerekli
+- `assets/vfx/crystal_fragment_1.png` — crystal fragment 1; 256×256; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/vfx/crystal_fragment_2.png` — crystal fragment 2; 256×256; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/vfx/crystal_fragment_3.png` — crystal fragment 3; 256×256; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/vfx/dust.png` — dust; 256×256; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/vfx/goal_glow.png` — goal glow; 256×256; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/vfx/ice_fragment_1.png` — ice fragment 1; 256×256; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/vfx/ice_fragment_2.png` — ice fragment 2; 256×256; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/vfx/ice_fragment_3.png` — ice fragment 3; 256×256; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/vfx/lightning_glow.png` — lightning glow; 256×256; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/vfx/prism_glow.png` — prism glow; 256×256; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/vfx/rocket_trail.png` — rocket trail; 256×256; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/vfx/shockwave.png` — shockwave; 256×256; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/vfx/steel_fragment_1.png` — steel fragment 1; 256×256; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/vfx/steel_fragment_2.png` — steel fragment 2; 256×256; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/vfx/steel_fragment_3.png` — steel fragment 3; 256×256; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/vfx/wood_fragment_1.png` — wood fragment 1; 256×256; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/vfx/wood_fragment_2.png` — wood fragment 2; 256×256; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/vfx/wood_fragment_3.png` — wood fragment 3; 256×256; Önceki paket prototipi; yeniden üretim gerekli
+- `assets/backgrounds/forest_full.png` — Bağımsız tematik arka plan; cover, merkez tahta; 941×1672; Yeni konsept; cihaz ve görsel QA gerekli
+- `assets/backgrounds/temple_full.png` — Bağımsız tematik arka plan; cover, merkez tahta; 941×1672; Yeni konsept; cihaz ve görsel QA gerekli

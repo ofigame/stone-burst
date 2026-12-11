@@ -1,0 +1,94 @@
+﻿planned_path,target_size,art_direction,usage,status
+backgrounds/desert_full.png,1440x2560,"opak; dikey, merkez sakin, kenarlar karakteristik",bağımsız arka plan,NOT_PRODUCED
+backgrounds/ice_full.png,1440x2560,"opak; dikey, merkez sakin, kenarlar karakteristik",bağımsız arka plan,NOT_PRODUCED
+backgrounds/lava_full.png,1440x2560,"opak; dikey, merkez sakin, kenarlar karakteristik",bağımsız arka plan,NOT_PRODUCED
+backgrounds/waterfall_full.png,1440x2560,"opak; dikey, merkez sakin, kenarlar karakteristik",bağımsız arka plan,NOT_PRODUCED
+objects/wood_intact.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/wood_damaged.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/wood_critical.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/wood_debris.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/steel_intact.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/steel_damaged.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/steel_critical.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/steel_debris.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/ice_intact.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/ice_damaged.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/ice_critical.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/ice_debris.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/ice_crate_intact.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/ice_crate_damaged.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/ice_crate_critical.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/ice_crate_debris.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/chain_intact.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/chain_damaged.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/chain_critical.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/chain_debris.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/barrel_intact.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/barrel_damaged.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/barrel_critical.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/barrel_debris.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/vine_intact.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/vine_damaged.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/vine_critical.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/vine_debris.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/cage_intact.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/cage_damaged.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/cage_critical.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/cage_debris.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/door_intact.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/door_damaged.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/door_critical.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/door_debris.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/chest_intact.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/chest_damaged.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/chest_critical.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/chest_debris.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/energy_intact.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/energy_damaged.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/energy_critical.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/energy_debris.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/glass_intact.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/glass_damaged.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/glass_critical.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/glass_debris.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/lava_rock_intact.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/lava_rock_damaged.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/lava_rock_critical.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/lava_rock_debris.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/sand_cover_intact.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/sand_cover_damaged.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/sand_cover_critical.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+objects/sand_cover_debris.png,1024x1024,"alpha; üstten ortografik, aynı pivot ve silüet",hasar aşaması; yalnız HP sözleşmesinde geçerli durumlar kullanılır,NOT_PRODUCED
+ui/goal_panel_empty.png,1024x512,"alpha; yazısız, ince mor kristal kenar, 9-slice güvenli",dinamik UI,NOT_PRODUCED
+ui/move_panel_empty.png,1024x512,"alpha; yazısız, ince mor kristal kenar, 9-slice güvenli",dinamik UI,NOT_PRODUCED
+ui/header_empty.png,1024x512,"alpha; yazısız, ince mor kristal kenar, 9-slice güvenli",dinamik UI,NOT_PRODUCED
+ui/booster_slot_empty.png,1024x512,"alpha; yazısız, ince mor kristal kenar, 9-slice güvenli",dinamik UI,NOT_PRODUCED
+ui/victory_panel_empty.png,1024x512,"alpha; yazısız, ince mor kristal kenar, 9-slice güvenli",dinamik UI,NOT_PRODUCED
+ui/defeat_panel_empty.png,1024x512,"alpha; yazısız, ince mor kristal kenar, 9-slice güvenli",dinamik UI,NOT_PRODUCED
+ui/pause_panel_empty.png,1024x512,"alpha; yazısız, ince mor kristal kenar, 9-slice güvenli",dinamik UI,NOT_PRODUCED
+ui/reward_panel_empty.png,1024x512,"alpha; yazısız, ince mor kristal kenar, 9-slice güvenli",dinamik UI,NOT_PRODUCED
+ui/button_primary_normal.png,1024x512,"alpha; yazısız, ince mor kristal kenar, 9-slice güvenli",dinamik UI,NOT_PRODUCED
+ui/button_primary_pressed.png,1024x512,"alpha; yazısız, ince mor kristal kenar, 9-slice güvenli",dinamik UI,NOT_PRODUCED
+ui/button_primary_disabled.png,1024x512,"alpha; yazısız, ince mor kristal kenar, 9-slice güvenli",dinamik UI,NOT_PRODUCED
+ui/button_secondary_normal.png,1024x512,"alpha; yazısız, ince mor kristal kenar, 9-slice güvenli",dinamik UI,NOT_PRODUCED
+ui/button_secondary_pressed.png,1024x512,"alpha; yazısız, ince mor kristal kenar, 9-slice güvenli",dinamik UI,NOT_PRODUCED
+ui/button_secondary_disabled.png,1024x512,"alpha; yazısız, ince mor kristal kenar, 9-slice güvenli",dinamik UI,NOT_PRODUCED
+icons/coin_final.png,512x512,"alpha; hacimli Crystal Fantasy, okunur silüet",nihai ikon,NOT_PRODUCED
+icons/star_final.png,512x512,"alpha; hacimli Crystal Fantasy, okunur silüet",nihai ikon,NOT_PRODUCED
+icons/chest_closed_final.png,512x512,"alpha; hacimli Crystal Fantasy, okunur silüet",nihai ikon,NOT_PRODUCED
+icons/chest_open_final.png,512x512,"alpha; hacimli Crystal Fantasy, okunur silüet",nihai ikon,NOT_PRODUCED
+icons/hammer_final.png,512x512,"alpha; hacimli Crystal Fantasy, okunur silüet",nihai ikon,NOT_PRODUCED
+icons/swap_final.png,512x512,"alpha; hacimli Crystal Fantasy, okunur silüet",nihai ikon,NOT_PRODUCED
+icons/pause_final.png,512x512,"alpha; hacimli Crystal Fantasy, okunur silüet",nihai ikon,NOT_PRODUCED
+icons/settings_final.png,512x512,"alpha; hacimli Crystal Fantasy, okunur silüet",nihai ikon,NOT_PRODUCED
+icons/check_final.png,512x512,"alpha; hacimli Crystal Fantasy, okunur silüet",nihai ikon,NOT_PRODUCED
+icons/key_final.png,512x512,"alpha; hacimli Crystal Fantasy, okunur silüet",nihai ikon,NOT_PRODUCED
+icons/valve_final.png,512x512,"alpha; hacimli Crystal Fantasy, okunur silüet",nihai ikon,NOT_PRODUCED
+icons/water_wheel_final.png,512x512,"alpha; hacimli Crystal Fantasy, okunur silüet",nihai ikon,NOT_PRODUCED
+icons/portal_final.png,512x512,"alpha; hacimli Crystal Fantasy, okunur silüet",nihai ikon,NOT_PRODUCED
+icons/conveyor_final.png,512x512,"alpha; hacimli Crystal Fantasy, okunur silüet",nihai ikon,NOT_PRODUCED
+icons/worker_final.png,512x512,"alpha; hacimli Crystal Fantasy, okunur silüet",nihai ikon,NOT_PRODUCED
+icons/energy_cell_final.png,512x512,"alpha; hacimli Crystal Fantasy, okunur silüet",nihai ikon,NOT_PRODUCED
+icons/water_drop_final.png,512x512,"alpha; hacimli Crystal Fantasy, okunur silüet",nihai ikon,NOT_PRODUCED
+icons/sand_final.png,512x512,"alpha; hacimli Crystal Fantasy, okunur silüet",nihai ikon,NOT_PRODUCED
+icons/lava_final.png,512x512,"alpha; hacimli Crystal Fantasy, okunur silüet",nihai ikon,NOT_PRODUCED

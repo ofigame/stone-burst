@@ -1,0 +1,2 @@
+# Stone Burst Master V2
+Unity köküne ayrı StoneBurst_Master_V2 klasörü olarak çıkar. Mevcut CLAUDE.md dosyasını ezme; kuralları birleştir. START_PROMPT.md içeriğini Claude Code'a gönder. Bu paket önceki Master görsellerini ve şartnamelerini korur, ayrıntılı tasarım briefleri ve bir bağımsız kozmik arka plan ekler. Orijinal taş/karo dosyaları yoktur. Düşük çözünürlüklü görseller prototip olarak tutulur; nihai üretim eksikleri ART_BACKLOG.csv içindedir. Kod veya çözülebilirlik testi yapılmamıştır.
