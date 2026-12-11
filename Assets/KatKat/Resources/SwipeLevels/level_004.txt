@@ -1,0 +1,18 @@
+# FIRST30 4 "Buz çözme" (taslak): 12 buzlu taş, ortada simetrik halka. Buzlu taş kaydırılamaz, eşleşme ya da komşu eşleşme buzu kırar; taş kalır.
+id=4
+title=Buz çözme
+size=7x7
+colors=RWBT
+moves=14
+goals=ice:12
+specials=rocket,bomb
+stars=600,900,1300
+seed=4004
+grid:
+.......
+.......
+.i...i.
+..iii..
+..iii..
+.i...i.
+i.....i

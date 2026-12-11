@@ -1,0 +1,19 @@
+# FIRST30 7 "Renk enerjisi" (taslak): ortada beşli fırsatı ((3,3)->(4,3) prizma); 6 ahşap simetrik köşelerde.
+id=7
+title=Renk enerjisi
+size=7x8
+colors=RWBT
+moves=18
+goals=T:14,wood:6
+specials=rocket,bomb,prism
+stars=700,1100,1500
+seed=7007
+grid:
+.......
+.......
+.......
+...T...
+.TT.TT.
+.......
+k.....k
+kk...kk

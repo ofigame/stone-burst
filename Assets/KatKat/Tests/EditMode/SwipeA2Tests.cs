@@ -259,16 +259,14 @@ namespace KatKat.Tests
         }
 
         /// <summary>Kullanıcı kararı (2026-12-11): kasa/engel dizilimi rastgele değil; dikey eksene göre simetrik.</summary>
-        [TestCase(1)]
-        [TestCase(2)]
-        [TestCase(3)]
-        public void Level_ObstacleLayout_IsSymmetric(int n)
+        [Test]
+        public void Level_ObstacleLayout_IsSymmetric([NUnit.Framework.Range(1, 10)] int n)
         {
             var lv = Load(n);
             for (int r = 0; r < lv.Rows; r++)
                 for (int c = 0; c < lv.Cols; c++)
                 {
-                    bool o = "kK".IndexOf(lv.Grid[r][c]) >= 0, m = "kK".IndexOf(lv.Grid[r][lv.Cols - 1 - c]) >= 0;
+                    bool o = "kKscjgi".IndexOf(lv.Grid[r][c]) >= 0, m = "kKscjgi".IndexOf(lv.Grid[r][lv.Cols - 1 - c]) >= 0;
                     Assert.AreEqual(o, m, $"Bölüm {n}: ({r},{c}) engel dizilimi simetrik değil.");
                     if (o) Assert.AreEqual(lv.Grid[r][c], lv.Grid[r][lv.Cols - 1 - c], $"Bölüm {n}: ({r},{c}) eş engelin canı farklı.");
                 }

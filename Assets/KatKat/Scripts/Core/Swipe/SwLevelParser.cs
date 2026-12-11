@@ -6,10 +6,12 @@ namespace KatKat.Core.Swipe
 {
     /// <summary>
     /// Kaydırma modu bölüm dosyası (Resources/SwipeLevels/level_NNN.txt). Biçim: "anahtar=değer" satırları, ardından
-    /// "grid:" ve satır 0'dan başlayarak ızgara. Bilinmeyen anahtar, hedef ya da özel güç adı hata verir (09_TECH).
+    /// "grid:" ve satır 0'dan başlayarak ızgara. Bilinmeyen anahtar, hedef, özel güç ya da ızgara işareti hata verir (09_TECH).
     /// </summary>
     public static class SwLevelParser
     {
+        public const string GridChars = ".RWBPTikscjg>^*@%";
+
         public static SwLevel Parse(string text)
         {
             if (string.IsNullOrWhiteSpace(text)) throw new FormatException("Boş bölüm dosyası.");
@@ -54,8 +56,30 @@ namespace KatKat.Core.Swipe
                                 "rocket" => SwSpecialSet.Rocket,
                                 "bomb" => SwSpecialSet.Bomb,
                                 "prism" => SwSpecialSet.Prism,
+                                "hunter" => SwSpecialSet.Hunter,
+                                "lightning" => SwSpecialSet.Lightning,
+                                "vortex" => SwSpecialSet.Vortex,
                                 _ => throw new FormatException("Bilinmeyen özel güç: " + n),
                             };
+                        }
+                        break;
+                    case "hp":
+                        foreach (var h in v.Split(','))
+                        {
+                            var p = h.Split(':');
+                            if (p.Length != 2) throw new FormatException("hp: ad:can olmalı");
+                            int hp = Int(p[1]);
+                            if (hp < 1 || hp > 6) throw new FormatException("hp 1–6 olmalı");
+                            switch (p[0].Trim())
+                            {
+                                case "wood": lv.HpWood = hp; break;
+                                case "steel": lv.HpSteel = hp; break;
+                                case "ice": lv.HpIce = hp; break;
+                                case "icecrate": lv.HpIceCrate = hp; break;
+                                case "cage": lv.HpCage = hp; break;
+                                case "chest": lv.HpChest = hp; break;
+                                default: throw new FormatException("Bilinmeyen engel: " + p[0]);
+                            }
                         }
                         break;
                     case "goals":
@@ -65,9 +89,17 @@ namespace KatKat.Core.Swipe
                             if (p.Length != 2) throw new FormatException("goals: ad:adet olmalı");
                             var name = p[0].Trim(); int cnt = Int(p[1]);
                             var goal = new SwGoal { Target = cnt, Remaining = cnt };
-                            if (name.Length == 1 && "RWBPT".IndexOf(name[0]) >= 0) goal.Color = name[0];
-                            else if (name == "wood") goal.Obstacle = SwObstacle.Wood;
-                            else throw new FormatException("Bilinmeyen hedef: " + name);
+                            if (name.Length == 1 && "RWBPT".IndexOf(name[0]) >= 0) { goal.Kind = SwGoalKind.Color; goal.Color = name[0]; }
+                            else goal.Kind = name switch
+                            {
+                                "wood" => SwGoalKind.Wood,
+                                "steel" => SwGoalKind.Steel,
+                                "ice" => SwGoalKind.Ice,
+                                "icecrate" => SwGoalKind.IceCrate,
+                                "cage" => SwGoalKind.Cage,
+                                "chest" => SwGoalKind.Chest,
+                                _ => throw new FormatException("Bilinmeyen hedef: " + name),
+                            };
                             lv.Goals.Add(goal);
                         }
                         break;
@@ -92,8 +124,18 @@ namespace KatKat.Core.Swipe
             foreach (var row in lv.Grid)
             {
                 if (row.Length != lv.Cols) throw new FormatException($"Izgara satırı {row.Length} sütun; {lv.Cols} bekleniyordu");
-                foreach (var ch in row) if (".RWBPTkK".IndexOf(ch) < 0) throw new FormatException("Izgarada bilinmeyen işaret: " + ch);
+                foreach (var ch in row) if (GridChars.IndexOf(ch) < 0) throw new FormatException("Izgarada bilinmeyen işaret: " + ch);
             }
+            // Kafes 'g' hücreleri tam 2×2 bloklar oluşturmalı.
+            var used = new bool[lv.Rows, lv.Cols];
+            for (int r = 0; r < lv.Rows; r++)
+                for (int c = 0; c < lv.Cols; c++)
+                {
+                    if (lv.Grid[r][c] != 'g' || used[r, c]) continue;
+                    if (r + 1 >= lv.Rows || c + 1 >= lv.Cols || lv.Grid[r][c + 1] != 'g' || lv.Grid[r + 1][c] != 'g' || lv.Grid[r + 1][c + 1] != 'g' || used[r, c + 1])
+                        throw new FormatException($"Kafes ({r},{c}) 2×2 blok değil");
+                    used[r, c] = used[r, c + 1] = used[r + 1, c] = used[r + 1, c + 1] = true;
+                }
             if (!(lv.Stars[0] <= lv.Stars[1] && lv.Stars[1] <= lv.Stars[2])) throw new FormatException("stars artan olmalı");
         }
     }

@@ -1,0 +1,19 @@
+# FIRST30 8 "İlk kurtarma" (taslak): merkez altta 2x2 kafes (3 ortak can), çevresinde 6 ahşap; simetri için 8 sütun.
+id=8
+title=İlk kurtarma
+size=8x8
+colors=RWBT
+moves=16
+goals=cage:1,wood:6
+specials=rocket,bomb,prism
+stars=700,1100,1500
+seed=8008
+grid:
+........
+........
+........
+........
+........
+........
+kk.gg.kk
+k..gg..k

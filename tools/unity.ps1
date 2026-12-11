@@ -56,6 +56,7 @@ switch ($Command) {
     'capture-flight' { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureFlight.RunBatch') 'capture-flight' } # 2026-11-27 dalgalı uçuş
     'capture-swipe' { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.SwipeMenu.CaptureA1') 'capture-swipe' } # 2026-12-11 Master V2 A1 oyun ekranı
     'capture-swipe2' { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.SwipeMenu.CaptureA2') 'capture-swipe2' } # 2026-12-11 Master V2 A2 oynanış
+    'capture-swipe3' { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.SwipeMenu.CaptureA3') 'capture-swipe3' } # 2026-12-11 Master V2 A3 özel güç/engel
     'capture-loading' { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.CaptureLoading.RunBatch') 'capture-loading' } # 2026-11-28 açılış ve zarf yükleme
     'capture-tray'    { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.GameCapture.CaptureTray') 'capture-tray' }
     'capture-mascot'  { $c = Invoke-Unity @('-quit', '-executeMethod', 'KatKat.EditorTools.GameCapture.CaptureMascot') 'capture-mascot' }

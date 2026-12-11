@@ -4,17 +4,19 @@ using System.Collections.Generic;
 namespace KatKat.Core.Swipe
 {
     /// <summary>
-    /// Master V2 kaydırma modu kural motoru (01_CORE, 02_SPECIALS, 03_OBSTACLES; A2). Saf C#, Unity'den bağımsız,
+    /// Master V2 kaydırma modu kural motoru (01_CORE, 02_SPECIALS, 03_OBSTACLES; A2–A3). Saf C#, Unity'den bağımsız,
     /// deterministik: aynı bölüm + deneme + girdi listesi her zaman aynı sonucu verir. Sıra:
     /// Swap → Validate → ResolveMatches → ResolveSpecialQueue → Damage → Collect → Gravity → Refill → CascadeScan → Evaluate.
     /// Geçersiz swap hamle tüketmez; geçerli hamlede önce sayaç düşer sonra çözülür; zincirleme ücretsizdir (50 dalga
     /// güvenlik sınırı); önce tüm hedefler (son hamlede kazanma öncelikli), sonra hamle = 0 kayıp; kararlı tahtada hamle
-    /// yoksa taşlar karıştırılır (engel ve özel sabit, hamle tüketmez).
+    /// yoksa taşlar karıştırılır (engel, buzlu taş ve özel sabit, hamle tüketmez).
+    /// A3: avcı (2×2), yıldırım (enerji), girdap (şarj), 21 birleşim; çelik, buz örtüsü, buzlu kasa, hazine, 2×2 kafes.
     /// </summary>
     public sealed class SwEngine
     {
         public const int MaxWaves = 50;
         public const int ScoreStone = 10, ScoreObstacle = 20, ScoreSpecial = 30;
+        public const int EnergyForLightning = 4, ChargeForVortex = 3, VortexWaves = 3;
         public const string ColorOrder = "RWBPT";
 
         public SwLevel Level { get; }
@@ -26,11 +28,15 @@ namespace KatKat.Core.Swipe
         public int Score { get; private set; }
         public SwResult Result { get; private set; }
         public int Turns { get; private set; }
+        /// <summary>Yıldırım enerjisi (0..3); 4'te yıldırım oluşur. Yalnız bölümde yıldırım açıkken dolar.</summary>
+        public int Energy { get; private set; }
+        /// <summary>Girdap şarjı (0..2); 3'te girdap oluşur.</summary>
+        public int Charge { get; private set; }
         /// <summary>Güvenlik sınırı aşımı ve benzeri hata kayıtları (normal tasarımda boş kalmalı).</summary>
         public List<string> Errors { get; } = new List<string>();
 
         private SwRng _rng;
-        private int _nextId = 1;
+        private int _nextId = 1, _nextGroup = 1;
 
         public SwEngine(SwLevel level, int attempt = 0)
         {
@@ -38,7 +44,7 @@ namespace KatKat.Core.Swipe
             Rows = level.Rows; Cols = level.Cols;
             MovesLeft = level.Moves;
             Goals = new List<SwGoal>();
-            foreach (var g in level.Goals) Goals.Add(new SwGoal { Color = g.Color, Obstacle = g.Obstacle, Target = g.Target, Remaining = g.Target });
+            foreach (var g in level.Goals) Goals.Add(new SwGoal { Kind = g.Kind, Color = g.Color, Target = g.Target, Remaining = g.Target });
             Cells = BuildInitial(level);
             _rng = new SwRng(level.Seed * 7919 + attempt * 104729 + 17);
         }
@@ -49,8 +55,8 @@ namespace KatKat.Core.Swipe
             Cells = (SwCell[,])o.Cells.Clone();
             Goals = new List<SwGoal>();
             foreach (var g in o.Goals) Goals.Add(g.Copy());
-            MovesLeft = o.MovesLeft; Score = o.Score; Result = o.Result; Turns = o.Turns;
-            _rng = o._rng.Clone(); _nextId = o._nextId;
+            MovesLeft = o.MovesLeft; Score = o.Score; Result = o.Result; Turns = o.Turns; Energy = o.Energy; Charge = o.Charge;
+            _rng = o._rng.Clone(); _nextId = o._nextId; _nextGroup = o._nextGroup;
         }
 
         public SwEngine Clone() => new SwEngine(this);
@@ -75,11 +81,74 @@ namespace KatKat.Core.Swipe
         public SwCell At(SwPos p) => Cells[p.R, p.C];
         public bool AllGoalsDone { get { foreach (var g in Goals) if (g.Remaining > 0) return false; return true; } }
 
+        public static SwGoalKind GoalKindOf(SwObstacle o) => o switch
+        {
+            SwObstacle.Wood => SwGoalKind.Wood,
+            SwObstacle.Steel => SwGoalKind.Steel,
+            SwObstacle.IceCrate => SwGoalKind.IceCrate,
+            SwObstacle.Cage => SwGoalKind.Cage,
+            SwObstacle.Chest => SwGoalKind.Chest,
+            _ => SwGoalKind.Color,
+        };
+
+        /// <summary>Kafes hücresinin 2×2 bloğunun sol-üst hücresi.</summary>
+        public SwPos CageOrigin(SwPos p)
+        {
+            int g = Cells[p.R, p.C].Group;
+            int r = p.R, c = p.C;
+            if (r > 0 && Cells[r - 1, c].Obstacle == SwObstacle.Cage && Cells[r - 1, c].Group == g) r--;
+            if (c > 0 && Cells[r, c - 1].Obstacle == SwObstacle.Cage && Cells[r, c - 1].Group == g) c--;
+            return new SwPos(r, c);
+        }
+
+        private static int Rank(SwSpecial s) => s switch
+        {
+            SwSpecial.RocketH => 0, SwSpecial.RocketV => 0, SwSpecial.Bomb => 1, SwSpecial.Prism => 2,
+            SwSpecial.Hunter => 3, SwSpecial.Lightning => 4, SwSpecial.Vortex => 5, _ => -1,
+        };
+
+        private static bool IsRocket(SwSpecial s) => s == SwSpecial.RocketH || s == SwSpecial.RocketV;
+
         // ---- başlangıç tahtası ---------------------------------------------------------------------------------------
 
+        private SwCell FixedCell(SwLevel lv, char ch)
+        {
+            switch (ch)
+            {
+                case 'k': return new SwCell { Obstacle = SwObstacle.Wood, Hp = lv.HpWood, Id = _nextId++ };
+                case 'K': return new SwCell { Obstacle = SwObstacle.Wood, Hp = 2, Id = _nextId++ };
+                case 's': return new SwCell { Obstacle = SwObstacle.Steel, Hp = lv.HpSteel, Id = _nextId++ };
+                case 'c': return new SwCell { Obstacle = SwObstacle.IceCrate, Hp = lv.HpIceCrate, Id = _nextId++ };
+                case 'j': return new SwCell { Obstacle = SwObstacle.Chest, Hp = lv.HpChest, Id = _nextId++ };
+                case 'g': return new SwCell { Obstacle = SwObstacle.Cage, Hp = lv.HpCage, Id = _nextId++ };
+            }
+            return default;
+        }
+
+        private static SwSpecial GridSpecial(char ch) => ch switch
+        {
+            '>' => SwSpecial.RocketH, '^' => SwSpecial.RocketV, '*' => SwSpecial.Bomb, '@' => SwSpecial.Prism, '%' => SwSpecial.Hunter,
+            _ => SwSpecial.None,
+        };
+
+        /// <summary>2×2 'g' bloklarına ortak kafes kimliği verir.</summary>
+        private void GroupCages()
+        {
+            for (int r = 0; r < Rows; r++)
+                for (int c = 0; c < Cols; c++)
+                {
+                    if (Cells[r, c].Obstacle != SwObstacle.Cage || Cells[r, c].Group != 0) continue;
+                    int g = _nextGroup++;
+                    for (int dr = 0; dr < 2; dr++)
+                        for (int dc = 0; dc < 2; dc++)
+                            if (r + dr < Rows && c + dc < Cols && Cells[r + dr, c + dc].Obstacle == SwObstacle.Cage) Cells[r + dr, c + dc].Group = g;
+                }
+        }
+
         /// <summary>
-        /// Bölüm ızgarasından başlangıç tahtası: sabit hücreler aynen, '.' hücreler bölüm tohumuyla hazır eşleşme oluşturmayacak
-        /// renklerle. Sonuç eşleşmesiz ve en az bir geçerli hamleli olmalı; 100 denemede bulunamazsa hata (bölüm verisi hatalı).
+        /// Bölüm ızgarasından başlangıç tahtası: sabit hücreler aynen, rastgele hücreler ('.', 'i', hazır özel) bölüm
+        /// tohumuyla hazır eşleşme oluşturmayacak renklerle. Sonuç eşleşmesiz ve en az bir geçerli hamleli olmalı; 100
+        /// denemede bulunamazsa hata (bölüm verisi hatalı).
         /// </summary>
         private SwCell[,] BuildInitial(SwLevel lv)
         {
@@ -87,27 +156,31 @@ namespace KatKat.Core.Swipe
             for (int attempt = 0; attempt < 100; attempt++)
             {
                 var g = new SwCell[Rows, Cols];
-                for (int r = 0; r < Rows; r++)
-                    for (int c = 0; c < Cols; c++)
-                    {
-                        char ch = lv.Grid[r][c];
-                        if (ch == 'k' || ch == 'K') g[r, c] = new SwCell { Obstacle = SwObstacle.Wood, Hp = ch == 'k' ? 1 : 2, Id = _nextId++ };
-                        else if (ch != '.') g[r, c] = new SwCell { Color = ch, Id = _nextId++ };
-                    }
                 Cells = g;
                 for (int r = 0; r < Rows; r++)
                     for (int c = 0; c < Cols; c++)
                     {
-                        if (lv.Grid[r][c] != '.') continue;
+                        char ch = lv.Grid[r][c];
+                        if ("RWBPT".IndexOf(ch) >= 0) g[r, c] = new SwCell { Color = ch, Id = _nextId++ };
+                        else g[r, c] = FixedCell(lv, ch);
+                    }
+                GroupCages();
+                for (int r = 0; r < Rows; r++)
+                    for (int c = 0; c < Cols; c++)
+                    {
+                        char ch = lv.Grid[r][c];
+                        var sp = GridSpecial(ch);
+                        if (ch != '.' && ch != 'i' && sp == SwSpecial.None) continue;
                         int start = rng.Next(lv.Colors.Length);
                         char pick = lv.Colors[start];
                         for (int k = 0; k < lv.Colors.Length; k++)
                         {
-                            char ch = lv.Colors[(start + k) % lv.Colors.Length];
-                            g[r, c].Color = ch;
-                            if (!MatchAt(new SwPos(r, c))) { pick = ch; break; }
+                            char cc = lv.Colors[(start + k) % lv.Colors.Length];
+                            g[r, c].Color = cc;
+                            if (!MatchAt(new SwPos(r, c))) { pick = cc; break; }
                         }
-                        g[r, c] = new SwCell { Color = pick, Id = _nextId++ };
+                        g[r, c] = new SwCell { Color = pick, Special = sp, Id = _nextId++ };
+                        if (ch == 'i') { g[r, c].Overlay = SwOverlay.Ice; g[r, c].OverlayHp = lv.HpIce; }
                     }
                 if (!AnyMatch() && HasValidMove()) return g;
             }
@@ -116,9 +189,10 @@ namespace KatKat.Core.Swipe
 
         // ---- eşleşme sorguları ---------------------------------------------------------------------------------------
 
-        private char ColorAt(int r, int c) => r < 0 || r >= Rows || c < 0 || c >= Cols || !Cells[r, c].HasStone ? '\0' : Cells[r, c].Color;
+        /// <summary>Eşleşme rengi: özel taş renksizdir (görselde taş yok); yalnız kaydırma/dokunma/alan ile ateşlenir.</summary>
+        private char ColorAt(int r, int c) => r < 0 || r >= Rows || c < 0 || c >= Cols || !Cells[r, c].HasStone || Cells[r, c].IsSpecial ? '\0' : Cells[r, c].Color;
 
-        /// <summary>p hücresinin taşı yatay/dikey 3'lü ya da 2×2 eşleşmenin parçası mı.</summary>
+        /// <summary>p hücresinin taşı yatay/dikey 3'lü ya da 2×2 eşleşmenin parçası mı (buzlu taş da renk olarak sayılır).</summary>
         public bool MatchAt(SwPos p)
         {
             char ch = ColorAt(p.R, p.C);
@@ -142,7 +216,8 @@ namespace KatKat.Core.Swipe
             return false;
         }
 
-        private bool Movable(SwPos p) => InBounds(p) && Cells[p.R, p.C].HasStone;
+        /// <summary>Oyuncunun kaydırabildiği taş: buzsuz taş.</summary>
+        private bool Movable(SwPos p) => InBounds(p) && Cells[p.R, p.C].Movable;
 
         private void SwapCells(SwPos a, SwPos b) { var t = Cells[a.R, a.C]; Cells[a.R, a.C] = Cells[b.R, b.C]; Cells[b.R, b.C] = t; }
 
@@ -175,7 +250,7 @@ namespace KatKat.Core.Swipe
             if (found) return true;
             for (int r = 0; r < Rows; r++)
                 for (int c = 0; c < Cols; c++)
-                    if (Cells[r, c].IsSpecial) { a = b = new SwPos(r, c); return true; }
+                    if (Cells[r, c].IsSpecial && Cells[r, c].Movable) { a = b = new SwPos(r, c); return true; }
             return false;
         }
 
@@ -185,14 +260,32 @@ namespace KatKat.Core.Swipe
             if (ch == '\0') return 0;
             int h = 1; for (int c = p.C - 1; ColorAt(p.R, c) == ch; c--) h++; for (int c = p.C + 1; ColorAt(p.R, c) == ch; c++) h++;
             int v = 1; for (int r = p.R - 1; ColorAt(r, p.C) == ch; r--) v++; for (int r = p.R + 1; ColorAt(r, p.C) == ch; r++) v++;
-            return (h >= 3 ? h : 0) + (v >= 3 ? v : 0);
+            int sq = 0;
+            if ((Level.Specials & SwSpecialSet.Hunter) != 0)
+            for (int dr = -1; dr <= 0; dr++)
+                for (int dc = -1; dc <= 0; dc++)
+                {
+                    int r0 = p.R + dr, c0 = p.C + dc;
+                    if (ColorAt(r0, c0) == ch && ColorAt(r0 + 1, c0) == ch && ColorAt(r0, c0 + 1) == ch && ColorAt(r0 + 1, c0 + 1) == ch) sq = 4;
+                }
+            return Math.Max((h >= 3 ? h : 0) + (v >= 3 ? v : 0), sq);
         }
 
         // ---- girdiler -------------------------------------------------------------------------------------------------
 
+        private struct FireReq
+        {
+            public SwPos P;
+            public char Target;
+            public int Parent, Delay;
+            public bool HasPartner;
+            public SwPos Partner;
+        }
+
         /// <summary>
         /// Oyuncu a'daki taşı b'ye kaydırdı (b = swap hedefi). Normal swap yeni eşleşme kurmazsa geçersiz: tahta ve hamle
-        /// değişmez. Özel taşla swap her zaman geçerlidir; özel taş yeni yerinde ateşlenir.
+        /// değişmez. Özel taşla swap her zaman geçerlidir; özel taş yeni yerinde ateşlenir. İki özel taş birleşir: merkez
+        /// swap hedefi, iki kaynak tüketilir, tek hamle (02_SPECIALS).
         /// </summary>
         public SwTurn Swap(SwPos a, SwPos b)
         {
@@ -208,11 +301,13 @@ namespace KatKat.Core.Swipe
             t.Valid = true;
             MovesLeft--;
             Turns++;
-            var fires = new List<(SwPos p, char target)>();
+            var fires = new List<FireReq>();
             // Özel taş artık karşı hücrede: a'daki özel b'de, b'deki özel a'da. Prizma takas edilen normal rengi siler.
-            if (sa) fires.Add((b, sb ? '\0' : Cells[a.R, a.C].Color));
-            if (sb) fires.Add((a, sa ? '\0' : Cells[b.R, b.C].Color));
-            Resolve(t, b, a, fires);
+            if (sa && sb) fires.Add(new FireReq { P = b, Parent = -1, HasPartner = true, Partner = a });
+            else if (sa) fires.Add(new FireReq { P = b, Target = Cells[a.R, a.C].Color, Parent = -1 });
+            else if (sb) fires.Add(new FireReq { P = a, Target = Cells[b.R, b.C].Color, Parent = -1 });
+            int matchWaves = Resolve(t, b, a, fires);
+            CreateCharged(t, matchWaves);
             return Finish(t, true);
         }
 
@@ -220,11 +315,12 @@ namespace KatKat.Core.Swipe
         public SwTurn Tap(SwPos p)
         {
             var t = new SwTurn { A = p, B = p, IsTap = true };
-            if (Result != SwResult.Playing || !InBounds(p) || !Cells[p.R, p.C].IsSpecial) return Finish(t, false);
+            if (Result != SwResult.Playing || !InBounds(p) || !Cells[p.R, p.C].IsSpecial || !Cells[p.R, p.C].Movable) return Finish(t, false);
             t.Valid = true;
             MovesLeft--;
             Turns++;
-            Resolve(t, p, p, new List<(SwPos, char)> { (p, '\0') });
+            int matchWaves = Resolve(t, p, p, new List<FireReq> { new FireReq { P = p, Parent = -1 } });
+            CreateCharged(t, matchWaves);
             return Finish(t, true);
         }
 
@@ -247,6 +343,30 @@ namespace KatKat.Core.Swipe
             }
         }
 
+        /// <summary>
+        /// Yıldırım: her özel tetiklenmesi 1 enerji, 4'te yıldırım. Girdap: oyuncu hamlesinde 3+ eşleşme dalgası 1 şarj,
+        /// 3'te girdap. Tur başına en çok birer tane; uygun taş yoksa oluşum ertelenir (şarj korunur).
+        /// </summary>
+        private void CreateCharged(SwTurn t, int matchWaves)
+        {
+            if ((Level.Specials & SwSpecialSet.Vortex) != 0 && matchWaves >= VortexWaves) Charge++;
+            if ((Level.Specials & SwSpecialSet.Lightning) != 0 && Energy >= EnergyForLightning && Place(t, SwSpecial.Lightning)) Energy -= EnergyForLightning;
+            if ((Level.Specials & SwSpecialSet.Vortex) != 0 && Charge >= ChargeForVortex && Place(t, SwSpecial.Vortex)) Charge -= ChargeForVortex;
+        }
+
+        private bool Place(SwTurn t, SwSpecial kind)
+        {
+            var cand = new List<SwPos>();
+            for (int r = 0; r < Rows; r++)
+                for (int c = 0; c < Cols; c++)
+                    if (Cells[r, c].Movable && !Cells[r, c].IsSpecial) cand.Add(new SwPos(r, c));
+            if (cand.Count == 0) return false;
+            var p = cand[_rng.Next(cand.Count)];
+            Cells[p.R, p.C].Special = kind;
+            t.Created.Add(new SwBorn { P = p, Kind = kind, Color = Cells[p.R, p.C].Color });
+            return true;
+        }
+
         // ---- çözüm döngüsü --------------------------------------------------------------------------------------------
 
         private sealed class Group
@@ -257,8 +377,20 @@ namespace KatKat.Core.Swipe
             public bool Square;
         }
 
-        private void Resolve(SwTurn t, SwPos target, SwPos source, List<(SwPos p, char target)> initialFires)
+        private sealed class WaveCtx
         {
+            public SwWave W;
+            public readonly HashSet<SwPos> Cleared = new HashSet<SwPos>();
+            public readonly HashSet<SwPos> Newborn = new HashSet<SwPos>();
+            public readonly HashSet<SwPos> Hunted = new HashSet<SwPos>();
+            public readonly Queue<FireReq> Queue = new Queue<FireReq>();
+            public readonly HashSet<int> Queued = new HashSet<int>();
+        }
+
+        /// <summary>Çözer; eşleşme içeren dalga sayısını döndürür (girdap şarjı).</summary>
+        private int Resolve(SwTurn t, SwPos target, SwPos source, List<FireReq> initialFires)
+        {
+            int matchWaves = 0;
             for (int wave = 0; ; wave++)
             {
                 if (wave >= MaxWaves)
@@ -270,44 +402,57 @@ namespace KatKat.Core.Swipe
                 }
                 var groups = FindGroups();
                 if (groups.Count == 0 && (wave > 0 || initialFires.Count == 0)) break;
+                if (groups.Count > 0) matchWaves++;
                 var w = new SwWave();
                 t.Waves.Add(w);
-                var cleared = new HashSet<SwPos>();
-                var newborn = new HashSet<SwPos>();
-                var fireQueue = new Queue<(SwPos p, char target, int fromFire, int delay)>();
-                var queuedIds = new HashSet<int>();
+                var x = new WaveCtx { W = w };
 
                 // Oyuncunun özel taş hamlesi (yalnız ilk dalga).
                 if (wave == 0)
                     foreach (var f in initialFires)
-                        if (queuedIds.Add(Cells[f.p.R, f.p.C].Id)) fireQueue.Enqueue((f.p, f.target, -1, 0));
+                        if (x.Queued.Add(Cells[f.P.R, f.P.C].Id))
+                        {
+                            if (f.HasPartner) x.Queued.Add(Cells[f.Partner.R, f.Partner.C].Id);
+                            x.Queue.Enqueue(f);
+                        }
 
                 // Eşleşmeler: grup başına en çok bir özel; konum swap hedefi, sonra kaynak, sonra en alt / en sol.
-                var adjacentObstacles = new HashSet<SwPos>();
+                var normal = new List<SwPos>();
+                var normalSet = new HashSet<SwPos>();
                 foreach (var g in groups)
                 {
                     var kind = SpecialFor(g);
                     SwPos? born = null;
                     if (kind != SwSpecial.None)
                     {
+                        bool Free(SwPos p) => Cells[p.R, p.C].Movable && !Cells[p.R, p.C].IsSpecial;
                         SwPos? pick = null;
-                        if (wave == 0 && g.Cells.Contains(target) && !Cells[target.R, target.C].IsSpecial) pick = target;
-                        else if (wave == 0 && g.Cells.Contains(source) && !Cells[source.R, source.C].IsSpecial) pick = source;
+                        if (wave == 0 && g.Cells.Contains(target) && Free(target)) pick = target;
+                        else if (wave == 0 && g.Cells.Contains(source) && Free(source)) pick = source;
                         else
                             foreach (var p in g.Cells)
-                                if (!Cells[p.R, p.C].IsSpecial && (pick == null || p.R > pick.Value.R || (p.R == pick.Value.R && p.C < pick.Value.C))) pick = p;
+                                if (Free(p) && (pick == null || p.R > pick.Value.R || (p.R == pick.Value.R && p.C < pick.Value.C))) pick = p;
                         born = pick; // uygun hücre yoksa oluşum ertelenir (bu grup normal kırılır)
                     }
                     foreach (var p in Sorted(g.Cells))
                     {
                         foreach (var n in Neighbors(p))
-                            if (Cells[n.R, n.C].Obstacle != SwObstacle.None) adjacentObstacles.Add(n);
-                        if (cleared.Contains(p)) continue;
+                        {
+                            var nc = Cells[n.R, n.C];
+                            if ((nc.Obstacle != SwObstacle.None || nc.Overlay != SwOverlay.None) && normalSet.Add(n)) normal.Add(n);
+                        }
+                        if (x.Cleared.Contains(p)) continue;
                         var cell = Cells[p.R, p.C];
+                        if (cell.Overlay != SwOverlay.None)
+                        {
+                            // Buzlu taş eşleşmeye girer ama kırılmaz: buz bir katman kaybeder (dalga başına bir).
+                            if (normalSet.Add(p)) normal.Add(p);
+                            continue;
+                        }
                         if (cell.IsSpecial)
                         {
                             // Eşleşmeye giren özel taş tetiklenir (kuyrukta hücresi silinir).
-                            if (queuedIds.Add(cell.Id)) fireQueue.Enqueue((p, '\0', -1, 0));
+                            if (x.Queued.Add(cell.Id)) x.Queue.Enqueue(new FireReq { P = p, Parent = -1 });
                             continue;
                         }
                         if (born.HasValue && born.Value == p)
@@ -316,53 +461,27 @@ namespace KatKat.Core.Swipe
                             c.BecomesSpecial = true;
                             Cells[p.R, p.C] = new SwCell { Color = g.Color, Special = kind, Id = _nextId++ };
                             w.Born.Add(new SwBorn { P = p, Kind = kind, Color = g.Color });
-                            newborn.Add(p);
-                            cleared.Add(p);
+                            x.Newborn.Add(p);
+                            x.Cleared.Add(p);
                             continue;
                         }
                         Collect(w, p, -1, 0);
-                        cleared.Add(p);
+                        x.Cleared.Add(p);
                     }
                 }
-                // Komşu eşleşme hasarı: her engel dalga başına tek normal hasar.
-                foreach (var o in Sorted(adjacentObstacles)) Damage(w, o, -1, 0);
+                // Komşu eşleşme hasarı: her engel (kafes: her blok) dalga başına tek normal hasar.
+                var cageDone = new HashSet<int>();
+                foreach (var o in Sorted(normal)) HitBlocker(w, o, -1, 0, cageDone);
 
                 // Özel kuyruğu: kaynak kimliğiyle tek çalışır; farklı özel kaynaklar ayrı hasar verir.
-                while (fireQueue.Count > 0)
-                {
-                    var (p, tgt, parent, delay0) = fireQueue.Dequeue();
-                    var cell = Cells[p.R, p.C];
-                    if (!cell.IsSpecial) continue;
-                    var fire = new SwFire { P = p, Kind = cell.Special, Color = cell.Color, Parent = parent, ParentDelay = delay0 };
-                    int fi = w.Fires.Count;
-                    w.Fires.Add(fire);
-                    Score += ScoreSpecial;
-                    if (cell.Special == SwSpecial.Prism) fire.TargetColor = tgt != '\0' ? tgt : MostFrequentColor();
-                    Collect(w, p, fi, 0);
-                    cleared.Add(p);
-                    fire.Area.AddRange(Area(fire));
-                    foreach (var q in fire.Area)
-                    {
-                        if (q == p) continue;
-                        int d = Math.Abs(q.R - p.R) + Math.Abs(q.C - p.C);
-                        var qc = Cells[q.R, q.C];
-                        if (qc.Obstacle != SwObstacle.None) { Damage(w, q, fi, d); continue; }
-                        if (!qc.HasStone || cleared.Contains(q) || newborn.Contains(q)) continue; // doğduğu dalgada tetiklenmez
-                        if (qc.IsSpecial)
-                        {
-                            if (queuedIds.Add(qc.Id)) fireQueue.Enqueue((q, '\0', fi, d));
-                            continue;
-                        }
-                        Collect(w, q, fi, d);
-                        cleared.Add(q);
-                    }
-                }
+                while (x.Queue.Count > 0) Fire(x, x.Queue.Dequeue());
 
                 Gravity(w);
                 w.ScoreAfter = Score;
                 w.GoalsAfter = new int[Goals.Count];
                 for (int i = 0; i < Goals.Count; i++) w.GoalsAfter[i] = Goals[i].Remaining;
             }
+            return matchWaves;
         }
 
         private static List<SwPos> Sorted(IEnumerable<SwPos> s)
@@ -385,30 +504,71 @@ namespace KatKat.Core.Swipe
         {
             var cell = Cells[p.R, p.C];
             var c = new SwClear { P = p, Color = cell.Color, Special = cell.Special, Fire = fire, Delay = delay };
-            for (int i = 0; i < Goals.Count; i++)
-                if (Goals[i].IsColor && Goals[i].Color == cell.Color && Goals[i].Remaining > 0) { Goals[i].Remaining--; c.Goal = i; break; }
+            if (!cell.IsSpecial) // özel taş renksiz: renk hedefine sayılmaz
+                for (int i = 0; i < Goals.Count; i++)
+                    if (Goals[i].IsColor && Goals[i].Color == cell.Color && Goals[i].Remaining > 0) { Goals[i].Remaining--; c.Goal = i; break; }
             Score += ScoreStone;
             Cells[p.R, p.C] = default;
             w.Clears.Add(c);
             return c;
         }
 
-        private void Damage(SwWave w, SwPos p, int fire, int delay)
+        private int TakeGoal(SwGoalKind k)
+        {
+            for (int i = 0; i < Goals.Count; i++)
+                if (Goals[i].Kind == k && Goals[i].Remaining > 0) { Goals[i].Remaining--; return i; }
+            return -1;
+        }
+
+        private bool GoalOpen(SwGoalKind k) { foreach (var g in Goals) if (g.Kind == k && g.Remaining > 0) return true; return false; }
+        private bool ColorGoalOpen(char ch) { foreach (var g in Goals) if (g.IsColor && g.Color == ch && g.Remaining > 0) return true; return false; }
+
+        /// <summary>Engel ya da buz örtüsüne bir darbe. Kafes bloğu cageDone ile kaynak başına bir kez.</summary>
+        private void HitBlocker(SwWave w, SwPos p, int fire, int delay, HashSet<int> cageDone)
         {
             var cell = Cells[p.R, p.C];
-            if (cell.Obstacle == SwObstacle.None || cell.Hp <= 0) return;
-            cell.Hp--;
-            Score += ScoreObstacle;
-            var h = new SwHit { P = p, Obstacle = cell.Obstacle, HpAfter = cell.Hp, Fire = fire, Delay = delay };
-            if (cell.Hp == 0)
+            if (cell.Obstacle == SwObstacle.Cage)
             {
-                // Hedef ilerlemesi HP0 anında bir kez; hücre refill'e açılır.
-                for (int i = 0; i < Goals.Count; i++)
-                    if (Goals[i].Obstacle == cell.Obstacle && Goals[i].Remaining > 0) { Goals[i].Remaining--; h.Goal = i; break; }
-                cell = default;
+                if (!cageDone.Add(cell.Group)) return;
+                var o = CageOrigin(p);
+                int hp = cell.Hp - 1;
+                Score += ScoreObstacle;
+                var h = new SwHit { P = o, What = SwGoalKind.Cage, HpAfter = hp, Fire = fire, Delay = delay };
+                for (int dr = 0; dr < 2; dr++)
+                    for (int dc = 0; dc < 2; dc++)
+                    {
+                        if (hp <= 0) Cells[o.R + dr, o.C + dc] = default; // karakter çıkar; hücreler dolum için açılır
+                        else Cells[o.R + dr, o.C + dc].Hp = hp;
+                    }
+                if (hp <= 0) h.Goal = TakeGoal(SwGoalKind.Cage);
+                w.Hits.Add(h);
+                return;
             }
-            Cells[p.R, p.C] = cell;
-            w.Hits.Add(h);
+            if (cell.Obstacle != SwObstacle.None)
+            {
+                if (cell.Hp <= 0) return;
+                cell.Hp--;
+                Score += ScoreObstacle;
+                var h = new SwHit { P = p, What = GoalKindOf(cell.Obstacle), HpAfter = cell.Hp, Fire = fire, Delay = delay };
+                if (cell.Hp == 0)
+                {
+                    // Hedef ilerlemesi HP0 anında bir kez; hücre dolum için açılır.
+                    h.Goal = TakeGoal(GoalKindOf(cell.Obstacle));
+                    cell = default;
+                }
+                Cells[p.R, p.C] = cell;
+                w.Hits.Add(h);
+                return;
+            }
+            if (cell.Overlay != SwOverlay.None && cell.OverlayHp > 0)
+            {
+                cell.OverlayHp--;
+                Score += ScoreObstacle;
+                var h = new SwHit { P = p, What = SwGoalKind.Ice, HpAfter = cell.OverlayHp, Fire = fire, Delay = delay };
+                if (cell.OverlayHp == 0) { cell.Overlay = SwOverlay.None; h.Goal = TakeGoal(SwGoalKind.Ice); } // son katmanda taş kalır
+                Cells[p.R, p.C] = cell;
+                w.Hits.Add(h);
+            }
         }
 
         private char MostFrequentColor()
@@ -418,45 +578,318 @@ namespace KatKat.Core.Swipe
                 for (int c = 0; c < Cols; c++)
                 {
                     var cell = Cells[r, c];
-                    if (cell.HasStone && !cell.IsSpecial) { int i = ColorOrder.IndexOf(cell.Color); if (i >= 0) n[i]++; }
+                    if (cell.Movable && !cell.IsSpecial) { int i = ColorOrder.IndexOf(cell.Color); if (i >= 0) n[i]++; }
                 }
             int best = 0;
             for (int i = 1; i < n.Length; i++) if (n[i] > n[best]) best = i; // eşitlikte R, W, B, P, T sırası
             return ColorOrder[best];
         }
 
-        private List<SwPos> Area(SwFire f)
+        // ---- özel ateş ------------------------------------------------------------------------------------------------
+
+        private void Fire(WaveCtx x, FireReq req)
         {
-            var a = new List<SwPos>();
-            switch (f.Kind)
+            var w = x.W;
+            var p = req.P;
+            var cell = Cells[p.R, p.C];
+            if (!cell.IsSpecial) return;
+            var fire = new SwFire { P = p, Kind = cell.Special, Color = cell.Color, Parent = req.Parent, ParentDelay = req.Delay };
+            int fi = w.Fires.Count;
+            w.Fires.Add(fire);
+            Score += ScoreSpecial;
+            if (req.HasPartner && Cells[req.Partner.R, req.Partner.C].IsSpecial)
             {
-                case SwSpecial.RocketH:
-                    for (int c = 0; c < Cols; c++) a.Add(new SwPos(f.P.R, c));
-                    break;
-                case SwSpecial.RocketV:
-                    for (int r = 0; r < Rows; r++) a.Add(new SwPos(r, f.P.C));
-                    break;
-                case SwSpecial.Bomb:
-                    for (int r = f.P.R - 1; r <= f.P.R + 1; r++)
-                        for (int c = f.P.C - 1; c <= f.P.C + 1; c++)
-                            if (InBounds(new SwPos(r, c))) a.Add(new SwPos(r, c));
-                    break;
-                case SwSpecial.Prism:
-                    for (int r = 0; r < Rows; r++)
-                        for (int c = 0; c < Cols; c++)
-                            if (Cells[r, c].HasStone && Cells[r, c].Color == f.TargetColor) a.Add(new SwPos(r, c));
-                    break;
+                var k2 = Cells[req.Partner.R, req.Partner.C].Special;
+                Score += ScoreSpecial;
+                Collect(w, req.Partner, fi, 1).Source = true;
+                x.Cleared.Add(req.Partner);
+                if (Rank(k2) < Rank(fire.Kind)) { fire.Kind2 = fire.Kind; fire.Kind = k2; }
+                else fire.Kind2 = k2;
             }
-            // Sıralı darbe: merkeze yakın önce.
-            a.Sort((x, y) =>
+            if ((Level.Specials & SwSpecialSet.Lightning) != 0 && fire.Kind != SwSpecial.Lightning && fire.Kind2 != SwSpecial.Lightning) Energy++;
+            Collect(w, p, fi, 0).Source = true;
+            x.Cleared.Add(p);
+            var cageDone = new HashSet<int>();
+
+            void HitAll(IEnumerable<SwPos> cells) => HitCells(x, fire, fi, cells, cageDone);
+            void Convert(Func<SwPos, SwSpecial> kindOf)
             {
-                int dx = Math.Abs(x.R - f.P.R) + Math.Abs(x.C - f.P.C), dy = Math.Abs(y.R - f.P.R) + Math.Abs(y.C - f.P.C);
-                return dx != dy ? dx.CompareTo(dy) : x.R != y.R ? x.R.CompareTo(y.R) : x.C.CompareTo(y.C);
-            });
-            return a;
+                char col = MostFrequentColor();
+                fire.TargetColor = col;
+                var list = new List<SwPos>();
+                for (int r = 0; r < Rows; r++)
+                    for (int c = 0; c < Cols; c++)
+                    {
+                        var q = new SwPos(r, c);
+                        var qc = Cells[r, c];
+                        if (qc.Movable && !qc.IsSpecial && qc.Color == col && !x.Cleared.Contains(q) && !x.Newborn.Contains(q)) list.Add(q);
+                    }
+                SortByDistance(list, p);
+                foreach (var q in list)
+                {
+                    Cells[q.R, q.C].Special = kindOf(q);
+                    fire.Converted.Add(q);
+                    x.Queued.Add(Cells[q.R, q.C].Id);
+                    x.Queue.Enqueue(new FireReq { P = q, Parent = fi, Delay = q.Distance(p) });
+                }
+            }
+            List<SwPos> ColorCells(char col)
+            {
+                var l = new List<SwPos>();
+                for (int r = 0; r < Rows; r++)
+                    for (int c = 0; c < Cols; c++)
+                        if (Cells[r, c].HasStone && !Cells[r, c].IsSpecial && Cells[r, c].Color == col) l.Add(new SwPos(r, c));
+                return l;
+            }
+
+            var k1 = fire.Kind;
+            var kb = fire.Kind2;
+            var rocket = IsRocket(k1) ? k1 : SwSpecial.RocketH;
+            if (kb == SwSpecial.None)
+            {
+                switch (k1)
+                {
+                    case SwSpecial.RocketH: HitAll(Row(p.R)); break;
+                    case SwSpecial.RocketV: HitAll(Col(p.C)); break;
+                    case SwSpecial.Bomb: HitAll(Box(p, 1)); break;
+                    case SwSpecial.Prism:
+                        fire.TargetColor = req.Target != '\0' ? req.Target : MostFrequentColor();
+                        HitAll(ColorCells(fire.TargetColor));
+                        break;
+                    case SwSpecial.Hunter:
+                        foreach (var t in PickTargets(x, p, 1, false)) { fire.Targets.Add(t); HitAll(new[] { t }); }
+                        break;
+                    case SwSpecial.Lightning:
+                        fire.Targets.AddRange(PickTargets(x, p, 5, true));
+                        HitAll(fire.Targets);
+                        break;
+                    case SwSpecial.Vortex:
+                        Pull(x, fire, p, 1);
+                        HitAll(Cross(p));
+                        break;
+                }
+            }
+            else if (IsRocket(k1) && IsRocket(kb)) HitAll(Concat(Row(p.R), Col(p.C)));
+            else if (IsRocket(k1) && kb == SwSpecial.Bomb)
+            {
+                var l = new List<SwPos>();
+                for (int d = -1; d <= 1; d++) { l.AddRange(Row(p.R + d)); l.AddRange(Col(p.C + d)); }
+                HitAll(l);
+            }
+            else if (IsRocket(k1) && kb == SwSpecial.Prism) Convert(q => (q.R + q.C) % 2 == 0 ? SwSpecial.RocketH : SwSpecial.RocketV);
+            else if (IsRocket(k1) && kb == SwSpecial.Hunter)
+            {
+                foreach (var t in PickTargets(x, p, 1, false)) { fire.Targets.Add(t); HitAll(Line(rocket, t)); }
+            }
+            else if (IsRocket(k1) && kb == SwSpecial.Lightning)
+            {
+                fire.Targets.AddRange(PickTargets(x, p, 5, true));
+                foreach (var t in fire.Targets) HitAll(Line(rocket, t));
+            }
+            else if (IsRocket(k1) && kb == SwSpecial.Vortex) { Pull(x, fire, p, 1); HitAll(Concat(Row(p.R), Col(p.C))); }
+            else if (k1 == SwSpecial.Bomb && kb == SwSpecial.Bomb) HitAll(Box(p, 2));
+            else if (k1 == SwSpecial.Bomb && kb == SwSpecial.Prism) Convert(q => SwSpecial.Bomb);
+            else if (k1 == SwSpecial.Bomb && kb == SwSpecial.Hunter)
+            {
+                foreach (var t in PickTargets(x, p, 1, false)) { fire.Targets.Add(t); HitAll(Box(t, 1)); }
+            }
+            else if (k1 == SwSpecial.Bomb && kb == SwSpecial.Lightning)
+            {
+                fire.Targets.AddRange(PickTargets(x, p, 5, true));
+                var l = new List<SwPos>();
+                foreach (var t in fire.Targets) l.AddRange(Box(t, 1));
+                HitAll(l);
+            }
+            else if (k1 == SwSpecial.Bomb && kb == SwSpecial.Vortex) { Pull(x, fire, p, 1); HitAll(Box(p, 2)); }
+            else if (k1 == SwSpecial.Prism && kb == SwSpecial.Prism) HitAll(Box(p, Math.Max(Rows, Cols)));
+            else if (k1 == SwSpecial.Prism && kb == SwSpecial.Hunter) Convert(q => SwSpecial.Hunter);
+            else if (k1 == SwSpecial.Prism && kb == SwSpecial.Lightning)
+            {
+                fire.TargetColor = MostFrequentColor();
+                HitAll(ColorCells(fire.TargetColor));
+                fire.Targets.AddRange(PickTargets(x, p, 5, true));
+                HitAll(fire.Targets);
+            }
+            else if (k1 == SwSpecial.Prism && kb == SwSpecial.Vortex)
+            {
+                fire.TargetColor = MostFrequentColor();
+                HitAll(ColorCells(fire.TargetColor));
+                Pull(x, fire, p, 2);
+                HitAll(Cross(p));
+            }
+            else if (k1 == SwSpecial.Hunter && kb == SwSpecial.Hunter)
+            {
+                fire.Targets.AddRange(PickTargets(x, p, 3, false));
+                HitAll(fire.Targets);
+            }
+            else if (k1 == SwSpecial.Hunter && kb == SwSpecial.Lightning)
+            {
+                fire.Targets.AddRange(PickTargets(x, p, 3, false));
+                var l = new List<SwPos>(fire.Targets);
+                foreach (var t in fire.Targets)
+                    foreach (var n in Neighbors(t))
+                        if (!x.Cleared.Contains(n) && !fire.Targets.Contains(n) && !Cells[n.R, n.C].IsEmpty) { l.Add(n); break; }
+                HitAll(l);
+            }
+            else if (k1 == SwSpecial.Hunter && kb == SwSpecial.Vortex)
+            {
+                foreach (var t in PickTargets(x, p, 1, false)) { fire.Targets.Add(t); HitAll(Cross(t)); }
+            }
+            else if (k1 == SwSpecial.Lightning && kb == SwSpecial.Lightning)
+            {
+                fire.Targets.AddRange(PickTargets(x, p, 10, true));
+                HitAll(fire.Targets);
+            }
+            else if (k1 == SwSpecial.Lightning && kb == SwSpecial.Vortex)
+            {
+                Pull(x, fire, p, 1);
+                fire.Targets.AddRange(PickTargets(x, p, 8, true));
+                HitAll(fire.Targets);
+            }
+            else if (k1 == SwSpecial.Vortex && kb == SwSpecial.Vortex) { Pull(x, fire, p, 2); HitAll(Box(p, 1)); }
         }
 
-        /// <summary>Öncelik: 5+ düz prizma; L/T bomba; 4 düz roket (yatay→yatay, dikey→dikey); 2×2 avcı (A3). Kapalıysa normal.</summary>
+        /// <summary>
+        /// Alan darbesi (merkeze yakın önce): engel ve buza bir katman, taş kırılır, özel taş kuyruğa eklenir. Aynı ateş aynı
+        /// hücreye bir darbe; kafes bloğu ateş başına bir. Doğduğu dalgadaki özel taşa dokunulmaz.
+        /// </summary>
+        private void HitCells(WaveCtx x, SwFire fire, int fi, IEnumerable<SwPos> cells, HashSet<int> cageDone)
+        {
+            var list = new List<SwPos>();
+            foreach (var q in cells) if (InBounds(q) && !fire.Area.Contains(q)) list.Add(q);
+            SortByDistance(list, fire.P);
+            foreach (var q in list)
+            {
+                if (fire.Area.Contains(q)) continue;
+                fire.Area.Add(q);
+                if (x.Cleared.Contains(q)) continue;
+                int d = q.Distance(fire.P);
+                var qc = Cells[q.R, q.C];
+                if (qc.Obstacle != SwObstacle.None || (qc.HasStone && qc.Overlay != SwOverlay.None))
+                {
+                    HitBlocker(x.W, q, fi, d, cageDone);
+                    continue;
+                }
+                if (!qc.HasStone || x.Newborn.Contains(q)) continue;
+                if (qc.IsSpecial)
+                {
+                    if (x.Queued.Add(qc.Id)) x.Queue.Enqueue(new FireReq { P = q, Parent = fi, Delay = d });
+                    continue;
+                }
+                Collect(x.W, q, fi, d);
+                x.Cleared.Add(q);
+            }
+        }
+
+        private static void SortByDistance(List<SwPos> l, SwPos from) =>
+            l.Sort((a, b) =>
+            {
+                int da = a.Distance(from), db = b.Distance(from);
+                return da != db ? da.CompareTo(db) : a.R != b.R ? a.R.CompareTo(b.R) : a.C.CompareTo(b.C);
+            });
+
+        private IEnumerable<SwPos> Row(int r) { if (r >= 0 && r < Rows) for (int c = 0; c < Cols; c++) yield return new SwPos(r, c); }
+        private IEnumerable<SwPos> Col(int c) { if (c >= 0 && c < Cols) for (int r = 0; r < Rows; r++) yield return new SwPos(r, c); }
+        private IEnumerable<SwPos> Line(SwSpecial rocket, SwPos t) => rocket == SwSpecial.RocketV ? Col(t.C) : Row(t.R);
+        private static IEnumerable<SwPos> Concat(IEnumerable<SwPos> a, IEnumerable<SwPos> b) { foreach (var p in a) yield return p; foreach (var p in b) yield return p; }
+
+        private IEnumerable<SwPos> Box(SwPos p, int rad)
+        {
+            for (int r = p.R - rad; r <= p.R + rad; r++)
+                for (int c = p.C - rad; c <= p.C + rad; c++)
+                    if (InBounds(new SwPos(r, c))) yield return new SwPos(r, c);
+        }
+
+        private IEnumerable<SwPos> Cross(SwPos p)
+        {
+            yield return p;
+            foreach (var n in Neighbors(p)) yield return n;
+        }
+
+        /// <summary>
+        /// Hedef önceliği (avcı, yıldırım): 0 kalan görev engeli, 1 hedef nesnesi (kafes, hazine), 2 hedef renk, 3 normal.
+        /// -1 hedef olamaz (boş, özel taş, kafesin sol-üst dışı hücresi).
+        /// </summary>
+        private int TargetClass(SwPos q)
+        {
+            var c = Cells[q.R, q.C];
+            if (c.Obstacle == SwObstacle.Cage) return CageOrigin(q) == q ? (GoalOpen(SwGoalKind.Cage) ? 1 : 3) : -1;
+            if (c.Obstacle == SwObstacle.Chest) return GoalOpen(SwGoalKind.Chest) ? 1 : 3;
+            if (c.Obstacle != SwObstacle.None) return GoalOpen(GoalKindOf(c.Obstacle)) ? 0 : 3;
+            if (!c.HasStone) return -1;
+            if (c.Overlay != SwOverlay.None) return GoalOpen(SwGoalKind.Ice) ? 0 : 3;
+            if (c.IsSpecial) return -1;
+            return ColorGoalOpen(c.Color) ? 2 : 3;
+        }
+
+        /// <summary>
+        /// Farklı hedefler seçer. Avcı (byDistance false): öncelik, eşitlikte satır/sütun. Yıldırım (true): görev hedefleri
+        /// önce, Manhattan mesafe, satır/sütun. Bu dalgada seçilmiş hedefler tekrar seçilmez.
+        /// </summary>
+        private List<SwPos> PickTargets(WaveCtx x, SwPos from, int n, bool byDistance)
+        {
+            var cand = new List<(SwPos p, int cls)>();
+            for (int r = 0; r < Rows; r++)
+                for (int c = 0; c < Cols; c++)
+                {
+                    var q = new SwPos(r, c);
+                    if (q == from || x.Cleared.Contains(q) || x.Newborn.Contains(q) || x.Hunted.Contains(q)) continue;
+                    int cls = TargetClass(q);
+                    if (cls >= 0) cand.Add((q, cls));
+                }
+            cand.Sort((a, b) =>
+            {
+                if (byDistance)
+                {
+                    int ga = a.cls <= 2 ? 0 : 1, gb = b.cls <= 2 ? 0 : 1;
+                    if (ga != gb) return ga.CompareTo(gb);
+                    int da = a.p.Distance(from), db = b.p.Distance(from);
+                    if (da != db) return da.CompareTo(db);
+                }
+                else if (a.cls != b.cls) return a.cls.CompareTo(b.cls);
+                return a.p.R != b.p.R ? a.p.R.CompareTo(b.p.R) : a.p.C.CompareTo(b.p.C);
+            });
+            var res = new List<SwPos>();
+            foreach (var (p, _) in cand)
+            {
+                if (res.Count >= n) break;
+                res.Add(p);
+                x.Hunted.Add(p);
+            }
+            return res;
+        }
+
+        /// <summary>
+        /// Girdap çekimi: merkez etrafındaki (yarıçap rad) hareketli taşlar merkeze doğru bir hücre kayar (hedef boşsa).
+        /// Sabit engel ve buzlu taş taşınmaz.
+        /// </summary>
+        private void Pull(WaveCtx x, SwFire fire, SwPos center, int rad)
+        {
+            var cells = new List<SwPos>(Box(center, rad));
+            cells.Remove(center);
+            cells.Sort((a, b) =>
+            {
+                int da = Math.Max(Math.Abs(a.R - center.R), Math.Abs(a.C - center.C)), db = Math.Max(Math.Abs(b.R - center.R), Math.Abs(b.C - center.C));
+                if (da != db) return da.CompareTo(db);
+                int ma = a.Distance(center), mb = b.Distance(center);
+                if (ma != mb) return ma.CompareTo(mb);
+                return a.R != b.R ? a.R.CompareTo(b.R) : a.C.CompareTo(b.C);
+            });
+            foreach (var q in cells)
+            {
+                var qc = Cells[q.R, q.C];
+                if (!qc.Movable || x.Cleared.Contains(q) || x.Newborn.Contains(q)) continue;
+                var to = new SwPos(q.R - Math.Sign(q.R - center.R), q.C - Math.Sign(q.C - center.C));
+                if (!Cells[to.R, to.C].IsEmpty) continue;
+                Cells[to.R, to.C] = qc;
+                Cells[q.R, q.C] = default;
+                x.Cleared.Remove(to);
+                x.Cleared.Add(q);
+                fire.Pulls.Add(new SwMove(q, to));
+            }
+        }
+
+        /// <summary>Öncelik: 5+ düz prizma; L/T bomba; 4 düz roket (yatay→yatay, dikey→dikey); 2×2 avcı. Kapalıysa normal.</summary>
         private SwSpecial SpecialFor(Group g)
         {
             var on = Level.Specials;
@@ -464,7 +897,8 @@ namespace KatKat.Core.Swipe
             if (g.MaxH >= 3 && g.MaxV >= 3) return (on & SwSpecialSet.Bomb) != 0 ? SwSpecial.Bomb : SwSpecial.None;
             if (g.MaxH == 4) return (on & SwSpecialSet.Rocket) != 0 ? SwSpecial.RocketH : SwSpecial.None;
             if (g.MaxV == 4) return (on & SwSpecialSet.Rocket) != 0 ? SwSpecial.RocketV : SwSpecial.None;
-            return SwSpecial.None; // 2×2 avcı A3'te
+            if (g.Square) return (on & SwSpecialSet.Hunter) != 0 ? SwSpecial.Hunter : SwSpecial.None;
+            return SwSpecial.None;
         }
 
         /// <summary>Yatay/dikey 3+ ve 2×2 eşleşmeler; çakışan (ortak hücreli) aynı renk parçalar birleşir.</summary>
@@ -497,7 +931,7 @@ namespace KatKat.Core.Swipe
             // Birleşim (union-find) ortak hücre üzerinden.
             var parent = new int[parts.Count];
             for (int i = 0; i < parent.Length; i++) parent[i] = i;
-            int Find(int x) { while (parent[x] != x) x = parent[x] = parent[parent[x]]; return x; }
+            int Find(int v) { while (parent[v] != v) v = parent[v] = parent[parent[v]]; return v; }
             var owner = new Dictionary<SwPos, int>();
             for (int i = 0; i < parts.Count; i++)
                 foreach (var p in parts[i].cells)
@@ -520,8 +954,8 @@ namespace KatKat.Core.Swipe
         }
 
         /// <summary>
-        /// Yer çekimi ve dolum: sütun aşağı; sabit engel sütunu bölmelere ayırır. A2'de her bölmenin dolum kaynağı bölmenin
-        /// tepesidir (tahta üstü ya da engelin hemen altı).
+        /// Yer çekimi ve dolum: sütun aşağı; sabit engel ve buzlu taş sütunu bölmelere ayırır. Her bölmenin dolum kaynağı
+        /// bölmenin tepesidir (tahta üstü ya da engelin hemen altı).
         /// </summary>
         private void Gravity(SwWave w)
         {
@@ -530,10 +964,10 @@ namespace KatKat.Core.Swipe
                 int bottom = Rows - 1;
                 while (bottom >= 0)
                 {
-                    while (bottom >= 0 && Cells[bottom, c].Obstacle != SwObstacle.None) bottom--;
+                    while (bottom >= 0 && Cells[bottom, c].Blocks) bottom--;
                     if (bottom < 0) break;
                     int top = bottom;
-                    while (top - 1 >= 0 && Cells[top - 1, c].Obstacle == SwObstacle.None) top--;
+                    while (top - 1 >= 0 && !Cells[top - 1, c].Blocks) top--;
                     int wr = bottom;
                     for (int r = bottom; r >= top; r--)
                     {
@@ -560,8 +994,8 @@ namespace KatKat.Core.Swipe
         // ---- karıştırma ve güvenli kurulum ----------------------------------------------------------------------------
 
         /// <summary>
-        /// Normal taşların renklerini karıştırır (engel ve özel sabit). Sonuç eşleşmesiz ve hamleli olmalı; 100 denemede
-        /// olmazsa deterministik yeniden doldurma.
+        /// Normal taşların renklerini karıştırır (engel, buzlu taş ve özel sabit). Sonuç eşleşmesiz ve hamleli olmalı; 100
+        /// denemede olmazsa deterministik yeniden doldurma.
         /// </summary>
         public void Shuffle()
         {
@@ -569,7 +1003,7 @@ namespace KatKat.Core.Swipe
             var colors = new List<char>();
             for (int r = 0; r < Rows; r++)
                 for (int c = 0; c < Cols; c++)
-                    if (Cells[r, c].HasStone && !Cells[r, c].IsSpecial) { pos.Add(new SwPos(r, c)); colors.Add(Cells[r, c].Color); }
+                    if (Cells[r, c].Movable && !Cells[r, c].IsSpecial) { pos.Add(new SwPos(r, c)); colors.Add(Cells[r, c].Color); }
             for (int attempt = 0; attempt < 100; attempt++)
             {
                 for (int i = colors.Count - 1; i > 0; i--) { int j = _rng.Next(i + 1); var t = colors[i]; colors[i] = colors[j]; colors[j] = t; }
@@ -587,7 +1021,7 @@ namespace KatKat.Core.Swipe
                 for (int r = 0; r < Rows; r++)
                     for (int c = 0; c < Cols; c++)
                     {
-                        if (!Cells[r, c].HasStone || Cells[r, c].IsSpecial) continue;
+                        if (!Cells[r, c].Movable || Cells[r, c].IsSpecial) continue;
                         int start = _rng.Next(Level.Colors.Length);
                         for (int k = 0; k < Level.Colors.Length; k++)
                         {
@@ -602,7 +1036,11 @@ namespace KatKat.Core.Swipe
 
         // ---- test ve araç yardımcıları --------------------------------------------------------------------------------
 
-        /// <summary>Yalnız testler: tahtayı doğrudan kur ("RWBT" taş, 'k' kasa, satır 0 üst). Özel: h/v/b/p + renk sonraki.</summary>
+        /// <summary>
+        /// Yalnız testler: tahtayı doğrudan kur (satır 0 üst). "RWBPT" taş, '.' boş; engeller k (ahşap, bölüm canı),
+        /// K (ahşap 2), s çelik, c buzlu kasa, j hazine, g kafes (2×2). Önek + renk: h/v yatay/dikey roket, b bomba,
+        /// p prizma, u avcı, l yıldırım, x girdap, i buzlu taş.
+        /// </summary>
         public void SetBoardForTest(string[] rows)
         {
             for (int r = 0; r < Rows; r++)
@@ -611,14 +1049,23 @@ namespace KatKat.Core.Swipe
                 for (int i = 0; i < rows[r].Length; i++, c++)
                 {
                     char ch = rows[r][i];
-                    if (ch == 'k' || ch == 'K') { Cells[r, c] = new SwCell { Obstacle = SwObstacle.Wood, Hp = ch == 'k' ? 1 : 2, Id = _nextId++ }; continue; }
-                    var sp = ch switch { 'h' => SwSpecial.RocketH, 'v' => SwSpecial.RocketV, 'b' => SwSpecial.Bomb, 'p' => SwSpecial.Prism, _ => SwSpecial.None };
-                    if (sp != SwSpecial.None) { ch = rows[r][++i]; }
+                    if ("kKscjg".IndexOf(ch) >= 0) { Cells[r, c] = FixedCell(Level, ch); continue; }
+                    var sp = ch switch
+                    {
+                        'h' => SwSpecial.RocketH, 'v' => SwSpecial.RocketV, 'b' => SwSpecial.Bomb, 'p' => SwSpecial.Prism,
+                        'u' => SwSpecial.Hunter, 'l' => SwSpecial.Lightning, 'x' => SwSpecial.Vortex, _ => SwSpecial.None,
+                    };
+                    bool ice = ch == 'i';
+                    if (sp != SwSpecial.None || ice) ch = rows[r][++i];
                     Cells[r, c] = new SwCell { Color = ch == '.' ? '\0' : ch, Special = sp, Id = _nextId++ };
+                    if (ice) { Cells[r, c].Overlay = SwOverlay.Ice; Cells[r, c].OverlayHp = Level.HpIce; }
                 }
             }
+            for (int r = 0; r < Rows; r++) for (int c = 0; c < Cols; c++) Cells[r, c].Group = 0;
+            GroupCages();
         }
 
         public void SetMovesForTest(int m) => MovesLeft = m;
+        public void SetEnergyForTest(int energy, int charge) { Energy = energy; Charge = charge; }
     }
 }

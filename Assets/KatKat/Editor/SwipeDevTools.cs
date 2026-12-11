@@ -161,6 +161,55 @@ namespace KatKat.EditorTools
             Debug.Log("[KatKat] A2 ekran görüntüleri: " + Path.GetFullPath(Path.Combine(PeelCapture.OutDir, dir)));
         }
 
+        /// <summary>Master V2 A3: yeni özel güçler, engeller ve can aşamaları (Logs/captures/swipe_a3).</summary>
+        public static void CaptureA3()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            const string dir = "swipe_a3";
+            Directory.CreateDirectory(Path.Combine(PeelCapture.OutDir, dir));
+            var notch = new Rect(0f, 0.018f, 1f, 1f - 0.018f - 0.045f);
+            SwipeScreenData L(int n) => GameController.SwipeData(GameController.LoadSwipeLevel(n), 0);
+            SwipeScreenData Showcase()
+            {
+                var lv = KatKat.Core.Swipe.SwLevelParser.Parse("id=990\ntitle=Vitrin\nsize=7x8\ncolors=RWBT\nmoves=20\ngoals=steel:1,ice:2,cage:1,chest:1\n" +
+                    "specials=rocket,bomb,prism,hunter,lightning,vortex\nhp=wood:2,steel:3,ice:2,icecrate:2,cage:3,chest:2\nstars=100,200,300\nseed=99\ngrid:\n" +
+                    string.Join("\n", System.Linq.Enumerable.Repeat(".......", 8)));
+                var d = GameController.SwipeData(lv, 0);
+                d.Engine.SetBoardForTest(new[]
+                {
+                    "hRvWbBpTuRlWxB",
+                    "RWBTRWB",
+                    "BTRWBTR",
+                    "kWsjcBk",
+                    "RWiBbTiRWB",
+                    "BTggBTR",
+                    "RWggRWB",
+                    "BTRWBTR",
+                });
+                return d;
+            }
+            var P = new System.Func<int, int, KatKat.Core.Swipe.SwPos>((r, c) => new KatKat.Core.Swipe.SwPos(r, c));
+            try
+            {
+                Shot($"{dir}/01_vitrin_ozel_ve_engeller.png", 1080, 2340, notch, 2.625f, null, false, Showcase());
+                Shot($"{dir}/02_vitrin_bomba_sonrasi_can_asamalari.png", 1080, 2340, notch, 2.625f, s => s.ApplyForCapture(P(4, 3), P(4, 3)), false, Showcase());
+                Shot($"{dir}/03_bolum4_buz.png", 1080, 2340, notch, 2.625f, null, false, L(4));
+                Shot($"{dir}/04_bolum5_hazir_birlesim.png", 1080, 2340, notch, 2.625f, null, false, L(5));
+                Shot($"{dir}/05_bolum5_roket_bomba_sonrasi.png", 1080, 2340, notch, 2.625f, s => s.ApplyForCapture(P(2, 2), P(2, 3)), false, L(5));
+                Shot($"{dir}/06_bolum6_celik.png", 1080, 2340, notch, 2.625f, null, false, L(6));
+                Shot($"{dir}/07_bolum8_kafes.png", 1080, 2340, notch, 2.625f, null, false, L(8));
+                Shot($"{dir}/08_bolum10_hazine.png", 1080, 2340, notch, 2.625f, null, false, L(10));
+                Shot($"{dir}/09_bolum8_hedef_karti.png", 1080, 2340, notch, 2.625f, null, true, L(8));
+            }
+            finally
+            {
+                SwipeScreen.CaptureSize = null;
+                SwipeScreen.CaptureDensity = null;
+                SwipeMode.Override = null;
+            }
+            Debug.Log("[KatKat] A3 ekran görüntüleri: " + Path.GetFullPath(Path.Combine(PeelCapture.OutDir, dir)));
+        }
+
         private static SwipeScreenData SwipeA1Variant(int cols, int rows, string colors)
         {
             var d = GameController.SwipeA1Level(1);

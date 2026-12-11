@@ -73,7 +73,7 @@ namespace KatKat.Game
                 for (int c = 0; c < e.Cols; c++)
                     grid[r, c] = e.Cells[r, c].HasStone ? e.Cells[r, c].Color : '.';
             var goals = new List<(char, int)>();
-            foreach (var g in e.Goals) goals.Add((g.IsColor ? g.Color : 'k', g.Target));
+            foreach (var g in e.Goals) goals.Add((KatKat.UI.SwipeScreen.GoalChar(g), g.Target));
             return new SwipeScreenData
             {
                 LevelNumber = lv.Id,

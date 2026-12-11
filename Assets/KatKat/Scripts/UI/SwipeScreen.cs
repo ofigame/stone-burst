@@ -322,8 +322,7 @@ namespace KatKat.UI
             Place(well.rectTransform, L.Grid.CenterX, L.Grid.CenterY, L.Grid.W + inset * 1.0f, L.Grid.H + inset * 1.0f);
             var frame = Sliced(UiFactory.Image("Frame", _root, DevSprite("b09_board_frame"), Color.white), fs);
             Place(frame.rectTransform, L.Grid.CenterX, L.Grid.CenterY, L.Grid.W + inset * 2f, L.Grid.H + inset * 2f);
-            var tile = Resources.Load<Sprite>("DropRef/tile_empty");
-            var tiles = UiFactory.Rect("Tiles", _root); UiFactory.Stretch(tiles);
+            _tileSprite = Resources.Load<Sprite>("DropRef/tile_empty");
             int rows = _data.Grid.GetLength(0), cols = _data.Grid.GetLength(1);
             // Beyaz karo 164×172 (alt kenarda 3B dudak). Karo kendi oranında çizilir; düz yüzü (x 8–154, y 5–155 px,
             // merkez 81,5/80) hücre merkezine oturur. Taş, yüzün içinde dört kenardan eşit boşlukla durur.
@@ -334,13 +333,9 @@ namespace KatKat.UI
             float stoneVisible = Mathf.Min(faceW, faceH) - 2f * margin;
             float stoneSize = stoneVisible * 256f / 248f;                  // taş görselinde her kenarda 4 px saydam pay
             float crateSize = faceW * 1.02f;
-            for (int r = 0; r < rows; r++)
-                for (int c = 0; c < cols; c++)
-                {
-                    var (x, y) = L.CellCenter(c, r);
-                    var t = UiFactory.Image($"Tile{r}_{c}", tiles, tile, Color.white);
-                    Place(t.rectTransform, x, y + tileDy, L.Cell, tileH);
-                }
+            // Beyaz karo taşın parçası: taşla birlikte durur, düşer ve kırılınca kalkar; özel güç ve engelin altında karo yok
+            // (kullanıcı kararı 2026-12-11).
+            _tileH = tileH; _tileDy = tileDy;
             BuildPieces(tk, stoneSize, crateSize);
         }
 

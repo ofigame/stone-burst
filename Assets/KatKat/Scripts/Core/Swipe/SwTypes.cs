@@ -3,17 +3,23 @@ using System.Collections.Generic;
 
 namespace KatKat.Core.Swipe
 {
-    /// <summary>Master V2 özel güçleri (02_SPECIALS). A2'de roket, bomba ve temel prizma; avcı, yıldırım, girdap A3.</summary>
-    public enum SwSpecial : byte { None, RocketH, RocketV, Bomb, Prism }
+    /// <summary>Master V2 özel güçleri (02_SPECIALS). Sıra birleşim eşlemesinde kullanılır: roket &lt; bomba &lt; prizma &lt; avcı &lt; yıldırım &lt; girdap.</summary>
+    public enum SwSpecial : byte { None, RocketH, RocketV, Bomb, Prism, Hunter, Lightning, Vortex }
 
-    /// <summary>Sabit engeller (03_OBSTACLES). A2'de yalnız ahşap kasa.</summary>
-    public enum SwObstacle : byte { None, Wood }
+    /// <summary>Sabit engeller (03_OBSTACLES): yer çekimi ve dolumu böler.</summary>
+    public enum SwObstacle : byte { None, Wood, Steel, IceCrate, Cage, Chest }
+
+    /// <summary>Taşın üstündeki örtü: buzlu taş swap edilemez ve düşmez; son katmanda taş kalır.</summary>
+    public enum SwOverlay : byte { None, Ice }
+
+    /// <summary>Hedef türü: renk ya da engel/örtü. Engel hedefi HP0 anında bir kez düşer.</summary>
+    public enum SwGoalKind : byte { Color, Wood, Steel, Ice, IceCrate, Cage, Chest }
 
     public enum SwResult { Playing, Win, Lose }
 
-    /// <summary>Bölümde açık özel güçler (D3): tanıtılmamış şekil normal eşleşme olarak kırılır.</summary>
+    /// <summary>Bölümde açık özel güçler (D3). Yıldırım ve girdap şekilden değil, enerji ve şarjdan oluşur.</summary>
     [Flags]
-    public enum SwSpecialSet { None = 0, Rocket = 1, Bomb = 2, Prism = 4 }
+    public enum SwSpecialSet { None = 0, Rocket = 1, Bomb = 2, Prism = 4, Hunter = 8, Lightning = 16, Vortex = 32 }
 
     /// <summary>Hücre konumu: satır 0 üst, sütun 0 sol (01_CORE).</summary>
     public readonly struct SwPos : IEquatable<SwPos>
@@ -26,34 +32,41 @@ namespace KatKat.Core.Swipe
         public static bool operator ==(SwPos a, SwPos b) => a.Equals(b);
         public static bool operator !=(SwPos a, SwPos b) => !a.Equals(b);
         public bool Adjacent(SwPos o) => Math.Abs(R - o.R) + Math.Abs(C - o.C) == 1;
+        public int Distance(SwPos o) => Math.Abs(R - o.R) + Math.Abs(C - o.C);
         public override string ToString() => $"({R},{C})";
     }
 
-    /// <summary>Bir hücre: ya taş (renk + isteğe bağlı özel) ya sabit engel ya boş.</summary>
+    /// <summary>Bir hücre: taş (renk + isteğe bağlı özel + isteğe bağlı buz örtüsü) ya da sabit engel ya da boş.</summary>
     public struct SwCell
     {
         public char Color;          // '\0' = taş yok
         public SwSpecial Special;
         public SwObstacle Obstacle;
-        public int Hp;
+        public int Hp;              // engel canı (kafeste grup canı ayrı tutulur)
+        public SwOverlay Overlay;
+        public int OverlayHp;
         public int Id;              // kararlı varlık kimliği (özel kuyruğu tek çalışır)
+        public int Group;           // 2×2 kafes ortak kimliği (0 = yok)
 
         public bool HasStone => Obstacle == SwObstacle.None && Color != '\0';
+        public bool Movable => HasStone && Overlay == SwOverlay.None;
         public bool IsEmpty => Obstacle == SwObstacle.None && Color == '\0';
         public bool IsSpecial => HasStone && Special != SwSpecial.None;
+        /// <summary>Yer çekimini bölen hücre: sabit engel ya da buzlu taş.</summary>
+        public bool Blocks => Obstacle != SwObstacle.None || Overlay != SwOverlay.None;
     }
 
     public sealed class SwGoal
     {
-        public char Color;                  // renk hedefi; engel hedefinde '\0'
-        public SwObstacle Obstacle;         // engel hedefi
+        public SwGoalKind Kind;
+        public char Color;                  // yalnız renk hedefinde
         public int Target;
         public int Remaining;
-        public bool IsColor => Obstacle == SwObstacle.None;
-        public SwGoal Copy() => new SwGoal { Color = Color, Obstacle = Obstacle, Target = Target, Remaining = Remaining };
+        public bool IsColor => Kind == SwGoalKind.Color;
+        public SwGoal Copy() => new SwGoal { Kind = Kind, Color = Color, Target = Target, Remaining = Remaining };
     }
 
-    /// <summary>Bölüm verisi (09_TECH Level alanlarının A2 alt kümesi).</summary>
+    /// <summary>Bölüm verisi (09_TECH Level alanlarının A3 alt kümesi). Engel canları bölüm verisinden (D2).</summary>
     public sealed class SwLevel
     {
         public int Id;
@@ -66,7 +79,12 @@ namespace KatKat.Core.Swipe
         public SwSpecialSet Specials;
         public int[] Stars = { 0, 0, 0 };
         public int Seed;
-        /// <summary>Satır 0 üstte. '.' tohumlu rastgele taş; R W B P T sabit taş; k ahşap kasa (1 can), K ahşap kasa (2 can).</summary>
+        /// <summary>D2 ilk tanıtım değerleri varsayılan; "hp=" anahtarı değiştirir.</summary>
+        public int HpWood = 1, HpSteel = 2, HpIce = 1, HpIceCrate = 2, HpCage = 3, HpChest = 2;
+        /// <summary>
+        /// Satır 0 üstte. '.' tohumlu rastgele taş; R W B P T sabit taş; i buzlu rastgele taş; k ahşap, s çelik, c buzlu kasa,
+        /// j hazine, g kafes (2×2 blok); hazır özel (rengi tohumlu): &gt; yatay roket, ^ dikey roket, * bomba, @ prizma, % avcı.
+        /// </summary>
         public string[] Grid;
     }
 
@@ -96,27 +114,39 @@ namespace KatKat.Core.Swipe
         public int Fire = -1;       // silen özel ateşin dizini; -1 = eşleşme
         public int Delay;           // ateş merkezine uzaklık (hücre): sıralı darbe
         public bool BecomesSpecial; // özel taşın doğduğu hücre (eski taş hedefe sayılır, hücre silinmez)
+        public bool Source;         // ateşlenen özel taşın kendisi (birleşimde iki kaynak)
     }
 
     public sealed class SwHit
     {
-        public SwPos P;
-        public SwObstacle Obstacle;
+        public SwPos P;             // kafeste grubun sol-üst hücresi
+        public SwGoalKind What;     // Wood, Steel, Ice (örtü), IceCrate, Cage, Chest
         public int HpAfter;
         public int Goal = -1;
         public int Fire = -1;
         public int Delay;
     }
 
+    /// <summary>Girdap çekiminde bir taşın bir hücre kayması.</summary>
+    public readonly struct SwMove { public readonly SwPos From, To; public SwMove(SwPos f, SwPos t) { From = f; To = t; } }
+
     public sealed class SwFire
     {
         public SwPos P;
         public SwSpecial Kind;
+        public SwSpecial Kind2;     // birleşimde ikinci özel (Kind ≤ Kind2); tek özel ateşte None
         public char Color;
-        public char TargetColor;    // prizma
+        public char TargetColor;    // prizma / prizma birleşimi
         public int Parent = -1;     // bu ateşi tetikleyen ateş (-1: oyuncu ya da eşleşme)
         public int ParentDelay;     // ebeveyn merkezinden uzaklık (hücre)
         public List<SwPos> Area = new List<SwPos>();
+        /// <summary>Avcı, yıldırım ve birleşimlerin seçtiği hedefler (uçuş/şimşek görseli için).</summary>
+        public List<SwPos> Targets = new List<SwPos>();
+        /// <summary>Prizma birleşiminde özel taşa dönüşen hücreler.</summary>
+        public List<SwPos> Converted = new List<SwPos>();
+        /// <summary>Girdap çekimi: darbeden önce uygulanır.</summary>
+        public List<SwMove> Pulls = new List<SwMove>();
+        public bool IsCombo => Kind2 != SwSpecial.None;
     }
 
     public sealed class SwBorn
@@ -151,6 +181,8 @@ namespace KatKat.Core.Swipe
         public bool IsTap;
         public SwPos A, B;
         public readonly List<SwWave> Waves = new List<SwWave>();
+        /// <summary>Tur sonunda enerji/şarjla oluşan yıldırım ve girdap (D3).</summary>
+        public readonly List<SwBorn> Created = new List<SwBorn>();
         /// <summary>Kararlı tahtada hamle kalmadı; taşlar karıştırıldı (hamle tüketmez). Karıştırma sonrası tahta.</summary>
         public bool Shuffled;
         public SwCell[,] AfterShuffle;

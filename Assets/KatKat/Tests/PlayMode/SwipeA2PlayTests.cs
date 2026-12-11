@@ -46,7 +46,7 @@ namespace KatKat.Tests
         }
 
         [UnityTest]
-        public IEnumerator Levels1to3_PlayToEnd_ViewsStayInSync([Values(0, 1, 2)] int index)
+        public IEnumerator Levels1to10_PlayToEnd_ViewsStayInSync([Values(0, 1, 2, 3, 4, 5, 6, 7, 8, 9)] int index)
         {
             _gc.OpenSwipe(index);
             yield return null;

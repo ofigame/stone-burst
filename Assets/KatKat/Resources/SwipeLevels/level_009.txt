@@ -1,0 +1,19 @@
+# FIRST30 9 "Renk roketleri" (taslak): hazır prizma + roket yan yana (en sık renk rokete döner); 12 ahşap simetrik taban.
+id=9
+title=Renk roketleri
+size=7x8
+colors=RWBT
+moves=16
+goals=wood:12
+specials=rocket,bomb,prism
+stars=800,1200,1700
+seed=9009
+grid:
+.......
+.......
+...@>..
+.......
+.......
+k.....k
+kk...kk
+kkk.kkk

@@ -1,0 +1,19 @@
+# FIRST30 6 "Metal dayanıklılık" (taslak): 7 çelik (2 can: çatlak çelik, sonra ahşap görünüm), alt iki sırada simetrik.
+id=6
+title=Metal dayanıklılık
+size=7x8
+colors=RWBT
+moves=22
+goals=steel:7
+specials=rocket,bomb
+stars=700,1100,1500
+seed=6006
+grid:
+.......
+.......
+.......
+.......
+.......
+.......
+ss...ss
+.s.s.s.

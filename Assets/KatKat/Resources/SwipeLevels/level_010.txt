@@ -1,0 +1,19 @@
+# FIRST30 10 "Hazine" (taslak): iki alt köşede hazine (2 can), çevresinde 6 ahşap; simetrik.
+id=10
+title=Hazine
+size=7x8
+colors=RWBT
+moves=18
+goals=chest:2,wood:6
+specials=rocket,bomb,prism
+stars=700,1100,1500
+seed=10010
+grid:
+.......
+.......
+.......
+.......
+.......
+.k...k.
+k.....k
+jk...kj
