@@ -133,6 +133,34 @@ namespace KatKat.EditorTools
             Debug.Log("[KatKat] A1 ekran görüntüleri: " + Path.GetFullPath(Path.Combine(PeelCapture.OutDir, dir)));
         }
 
+        [MenuItem("Kat Kat/Yeni mod/A2 ekran görüntüleri")]
+        public static void CaptureA2()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            const string dir = "swipe_a2";
+            Directory.CreateDirectory(Path.Combine(PeelCapture.OutDir, dir));
+            var notch = new Rect(0f, 0.018f, 1f, 1f - 0.018f - 0.045f);
+            SwipeScreenData L(int n) => GameController.SwipeData(GameController.LoadSwipeLevel(n), 0);
+            try
+            {
+                Shot($"{dir}/01_bolum1_baslangic.png", 1080, 2340, notch, 2.625f, null, false, L(1));
+                Shot($"{dir}/02_bolum1_ilk_kaydirma_roket.png", 1080, 2340, notch, 2.625f, s => s.ApplyForCapture(new KatKat.Core.Swipe.SwPos(3, 3), new KatKat.Core.Swipe.SwPos(4, 3)), false, L(1));
+                Shot($"{dir}/03_bolum2_kasalar.png", 1080, 2340, notch, 2.625f, null, false, L(2));
+                Shot($"{dir}/04_bolum3_hedef_karti.png", 1080, 2340, notch, 2.625f, null, true, L(3));
+                Shot($"{dir}/05_bolum3_bomba.png", 1080, 2340, notch, 2.625f, s => s.ApplyForCapture(new KatKat.Core.Swipe.SwPos(2, 3), new KatKat.Core.Swipe.SwPos(3, 3)), false, L(3));
+                Shot($"{dir}/06_kazanma.png", 1080, 2340, notch, 2.625f, s => s.ShowEnd(true), false, L(1));
+                Shot($"{dir}/07_kaybetme.png", 1080, 2340, notch, 2.625f, s => s.ShowEnd(false), false, L(1));
+                Shot($"{dir}/08_tablet_bolum3.png", 1620, 2160, null, 2f, null, false, L(3));
+            }
+            finally
+            {
+                SwipeScreen.CaptureSize = null;
+                SwipeScreen.CaptureDensity = null;
+                SwipeMode.Override = null;
+            }
+            Debug.Log("[KatKat] A2 ekran görüntüleri: " + Path.GetFullPath(Path.Combine(PeelCapture.OutDir, dir)));
+        }
+
         private static SwipeScreenData SwipeA1Variant(int cols, int rows, string colors)
         {
             var d = GameController.SwipeA1Level(1);

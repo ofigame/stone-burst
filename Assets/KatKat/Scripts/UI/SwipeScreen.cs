@@ -22,6 +22,8 @@ namespace KatKat.UI
         public float Progress;
         /// <summary>Çekiç, bomba, prizma, swap (D4) adetleri; negatif = kilitli.</summary>
         public int[] Boosters = { 0, 0, 0, 0 };
+        /// <summary>A2 kural motoru; null ise A1 statik görünüm.</summary>
+        public KatKat.Core.Swipe.SwEngine Engine;
     }
 
     /// <summary>
@@ -30,7 +32,7 @@ namespace KatKat.UI
     /// beyaz karo <c>DropRef</c>'ten değiştirilmeden kullanılır. Diğer görseller <c>Resources/SwipeDev</c> geliştirme
     /// adaylarıdır (nihai değil) ve ekranın köşesinde "PROTOTİP" etiketi görünür. A1'de oyun kuralı yok; taşlar kaymaz.
     /// </summary>
-    public sealed class SwipeScreen : MonoBehaviour
+    public sealed partial class SwipeScreen : MonoBehaviour
     {
         public const float RefW = 1080f, RefH = 1920f;
         private const string Dev = "SwipeDev/";
@@ -87,18 +89,19 @@ namespace KatKat.UI
 
         public void Hide()
         {
-            if (_cardRoutine != null) StopCoroutine(_cardRoutine);
-            _cardRoutine = null;
+            StopPlay();
             gameObject.SetActive(false);
         }
 
         private void Update()
         {
-            if (_data != null && CaptureSize == null && PixelSize != _builtFor) { bool p = PauseVisible; Rebuild(); if (p) OpenPause(); }
+            if (_data != null && CaptureSize == null && PixelSize != _builtFor && !_busy) { bool p = PauseVisible; Rebuild(); if (p) OpenPause(); }
+            if (_data != null && Application.isPlaying) TickPlay();
         }
 
         public void Rebuild()
         {
+            StopPlay();
             var px = PixelSize;
             _builtFor = px;
             float scale = ScaleFor(px.x, px.y);
@@ -120,6 +123,7 @@ namespace KatKat.UI
             BuildBoosters();
             var proto = UiFactory.Text("Prototype", _root, Loc.T("swipe.proto"), 26, new Color(1f, 1f, 1f, 0.55f), TextAnchor.LowerRight);
             Place(proto.rectTransform, safe.XMax - 170f, safe.Y + 22f, 320f, 40f);
+            AfterRebuild();
         }
 
         // ---- yardımcılar ------------------------------------------------------------------------------
@@ -230,6 +234,7 @@ namespace KatKat.UI
             ArtImage("Moves", _root, "b09_slot", mcx, row.CenterY, m, out var ma);
             var num = UiFactory.Title("MovesCount", _root, _data.Moves.ToString(), Mathf.RoundToInt(60f * ma.K), Color.white, InkPurple);
             Place(num.rectTransform, ma.X(102), ma.Y(80), 110f * ma.K, 64f * ma.K);
+            _movesText = num;
             var lbl = UiFactory.Title("MovesLabel", _root, Loc.T("hud.moves"), Mathf.RoundToInt(22f * ma.K), Color.white, InkPurple);
             Place(lbl.rectTransform, ma.X(102), ma.Y(128), 110f * ma.K, 26f * ma.K);
 
@@ -254,6 +259,7 @@ namespace KatKat.UI
             var fill = Sliced(UiFactory.Image("ProgressFill", _root, DevSprite("b09_progress_fill"), Color.white), k);
             float fw = Mathf.Max(50f * k, p * (tx1 - tx0));
             Place(fill.rectTransform, tx0 + fw * 0.5f, barY, fw, barH);
+            _fill = fill.rectTransform; _barK = k; _barTx0 = tx0; _barTx1 = tx1; _barY = barY; _barH = barH;
             for (int i = 0; i < 3; i++)
             {
                 float t = (i + 1) / 3f;
@@ -261,6 +267,7 @@ namespace KatKat.UI
                 st.preserveAspect = true;
                 float sx = Mathf.Lerp(tx0, tx1, t) - (i == 2 ? barH * 0.45f : 0f);
                 Place(st.rectTransform, sx, barY, barH * 1.05f, barH * 1.05f);
+                _starImgs[i] = st;
             }
         }
 
@@ -279,6 +286,7 @@ namespace KatKat.UI
             h = w / aspect;
             float top = L.GoalRow.YMax, cy = top - h * 0.5f;
             float x0 = L.Column.CenterX - (n * w + (n - 1) * gap) * 0.5f + w * 0.5f;
+            _goalIcons = new RectTransform[n]; _goalCounts = new Text[n]; _goalChecks = new Image[n];
             for (int i = 0; i < n; i++)
             {
                 float x = x0 + i * (w + gap);
@@ -288,12 +296,19 @@ namespace KatKat.UI
                 // Krem gövde görselde y %47–%85, x %11–%89. Taş gövdenin solunda büyük, sayı sağında büyük (üstteki mor
                 // yuvaya sığdırılan sayı okunmuyordu). Mor yuva süs olarak kalır.
                 float bodyY = top - h * 0.655f, icon = h * 0.36f;
-                var ic = UiFactory.Image("Goal" + i, _root, StoneSprite(color), Color.white);
+                var ic = UiFactory.Image("Goal" + i, _root, GoalSprite(color), Color.white);
                 ic.preserveAspect = true;
                 Place(ic.rectTransform, x - w * 0.15f, bodyY, icon, icon);
+                _goalIcons[i] = ic.rectTransform;
+                var chk = UiFactory.Image("Check" + i, _root, DevSprite("icon_check"), Color.white);
+                chk.preserveAspect = true;
+                Place(chk.rectTransform, x + w * 0.17f, bodyY, h * 0.26f, h * 0.26f);
+                chk.gameObject.SetActive(false);
+                _goalChecks[i] = chk;
                 var c = UiFactory.Title("Count" + i, _root, count.ToString(), Mathf.RoundToInt(h * 0.22f), InkPurple, Color.white);
                 c.enableAutoSizing = true; c.fontSizeMax = Mathf.RoundToInt(h * 0.22f); c.fontSizeMin = 14;
                 Place(c.rectTransform, x + w * 0.17f, bodyY, w * 0.34f, h * 0.3f);
+                _goalCounts[i] = c;
             }
         }
 
@@ -309,7 +324,6 @@ namespace KatKat.UI
             Place(frame.rectTransform, L.Grid.CenterX, L.Grid.CenterY, L.Grid.W + inset * 2f, L.Grid.H + inset * 2f);
             var tile = Resources.Load<Sprite>("DropRef/tile_empty");
             var tiles = UiFactory.Rect("Tiles", _root); UiFactory.Stretch(tiles);
-            var stones = UiFactory.Rect("Stones", _root); UiFactory.Stretch(stones);
             int rows = _data.Grid.GetLength(0), cols = _data.Grid.GetLength(1);
             // Beyaz karo 164×172 (alt kenarda 3B dudak). Karo kendi oranında çizilir; düz yüzü (x 8–154, y 5–155 px,
             // merkez 81,5/80) hücre merkezine oturur. Taş, yüzün içinde dört kenardan eşit boşlukla durur.
@@ -319,18 +333,15 @@ namespace KatKat.UI
             float margin = 10f * tk;                                       // dört kenarda eşit boşluk
             float stoneVisible = Mathf.Min(faceW, faceH) - 2f * margin;
             float stoneSize = stoneVisible * 256f / 248f;                  // taş görselinde her kenarda 4 px saydam pay
+            float crateSize = faceW * 1.02f;
             for (int r = 0; r < rows; r++)
                 for (int c = 0; c < cols; c++)
                 {
                     var (x, y) = L.CellCenter(c, r);
                     var t = UiFactory.Image($"Tile{r}_{c}", tiles, tile, Color.white);
                     Place(t.rectTransform, x, y + tileDy, L.Cell, tileH);
-                    var s = StoneSprite(_data.Grid[r, c]);
-                    if (s == null) continue;
-                    var st = UiFactory.Image($"Stone{r}_{c}", stones, s, Color.white);
-                    st.preserveAspect = true;
-                    Place(st.rectTransform, x - 0.5f * tk, y, stoneSize, stoneSize);
                 }
+            BuildPieces(tk, stoneSize, crateSize);
         }
 
         /// <summary>Güçlendirici karoları (Batch09, 122×135). Çekiç Batch09'da yok: boş karo + mevcut çekiç simgesi.</summary>
@@ -425,7 +436,7 @@ namespace KatKat.UI
             for (int i = 0; i < n; i++)
             {
                 float x = c.CenterX + (i - (n - 1) * 0.5f) * item * 1.3f;
-                var ic = UiFactory.Image("Goal" + i, _goalCard, StoneSprite(_data.Goals[i].color), Color.white);
+                var ic = UiFactory.Image("Goal" + i, _goalCard, GoalSprite(_data.Goals[i].color), Color.white);
                 ic.preserveAspect = true;
                 Place(ic.rectTransform, x, c.Y + c.H * 0.46f, item, item);
                 var t = UiFactory.Title("Count" + i, _goalCard, _data.Goals[i].count.ToString(), Mathf.RoundToInt(item * 0.46f), PanelInk, Color.white);

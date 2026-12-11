@@ -1,0 +1,19 @@
+# FIRST30 2 "Kasa yolu": 7x7, 10 ahşap (ilk tanıtım 1 can, D2). Kullanıcı (2026-12-11): 2-4 kasa az; daha çok ve simetrik.
+# Alt iki sırada simetrik kasa tabanı: kenarlarda çift, ortada açık kanal; iç kasalar dış kasalar kırılınca açığa çıkar.
+id=2
+title=Kasa yolu
+size=7x7
+colors=RWBT
+moves=18
+goals=wood:10
+specials=rocket
+stars=500,800,1100
+seed=2002
+grid:
+.......
+.......
+.......
+.......
+.......
+kk...kk
+kkk.kkk

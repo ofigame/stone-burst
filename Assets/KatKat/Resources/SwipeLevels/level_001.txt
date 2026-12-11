@@ -1,0 +1,17 @@
+# FIRST30 1 "İlk başarı" (D8): 7x6, R ve T toplama 6+6. İlk kaydırma (3,3)->(4,3) yatay dörtlü kurar ve roket çıkarır.
+id=1
+title=İlk başarı
+size=7x6
+colors=RWBT
+moves=12
+goals=R:6,T:6
+specials=rocket
+stars=500,800,1100
+seed=1001
+grid:
+.......
+.......
+.......
+...R...
+.RRBR..
+...W...

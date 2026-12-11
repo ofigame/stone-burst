@@ -649,3 +649,4 @@ swipe.no	HAYIR	NO	NO	لا	NEIN	NO	NON	いいえ	아니요
 swipe.on	Açık	On	Sí	تشغيل	An	On	Activé	オン	켜짐
 swipe.off	Kapalı	Off	No	إيقاف	Aus	Off	Désactivé	オフ	꺼짐
 swipe.proto	PROTOTİP	PROTOTYPE	PROTOTIPO	نموذج أولي	PROTOTYP	PROTOTIPO	PROTOTYPE	プロトタイプ	프로토타입
+swipe.shuffle	Hamle kalmadı, taşlar karışıyor	No moves left, shuffling	Sin movimientos, mezclando	لا توجد حركات، جارٍ الخلط	Keine Züge mehr, wird gemischt	Nessuna mossa, rimescolo	Plus de coups, mélange	手がないのでシャッフル	이동 불가, 섞는 중

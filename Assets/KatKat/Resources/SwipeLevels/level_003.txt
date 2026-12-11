@@ -1,0 +1,19 @@
+# FIRST30 3 "Alan etkisi": 7x7, 10 lacivert + 8 kasa. Kasalar simetrik (dikey eksen). Kullanıcı (2026-12-11): daha çok kasa.
+# Merkezde T fırsatı: (2,3)->(3,3) bomba kurar; bomba (5,3)'e düşer ve 3x3 alanıyla (6,2) ile (6,4) kasalarını kırar.
+id=3
+title=Alan etkisi
+size=7x7
+colors=RWBT
+moves=18
+goals=B:10,wood:8
+specials=rocket,bomb
+stars=600,900,1300
+seed=3003
+grid:
+.......
+.......
+...B...
+..BRB..
+...B...
+kk.B.kk
+k.k.k.k
