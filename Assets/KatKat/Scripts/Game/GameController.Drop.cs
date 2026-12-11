@@ -67,6 +67,8 @@ namespace KatKat.Game
             public bool LevelIce;
             /// <summary>Kaydırma aşamasında kapsülden inen yeni bloğun taşı (GameController.DropRefill).</summary>
             public bool Refill;
+            /// <summary>2026-12-11 buzlu kafes: kafesin altına kafesin içinden inen yeni taş (kafes hücrelerinden geçer).</summary>
+            public bool Cage;
             public float RowF => Y + P;
         }
 
@@ -114,7 +116,7 @@ namespace KatKat.Game
             DropShow();
             _hud.SetMovesLabel(null); // 2026-12-04 (kullanıcı: "hamle sayısını geri getirelim"): sayaç patlatma hamlesini gösterir
             _hud.DropHeader = Drop3DActive && _session != null;
-            if (!Drop3DActive || _session == null) { DropWaterBegin(); return; }
+            if (!Drop3DActive || _session == null) { DropWaterBegin(); CageBegin(); return; }
             _session.State.TrayLimit = HudView.DropSlotCount;
             _dropChain = 0;
             DropHookBreakSound();
@@ -155,13 +157,14 @@ namespace KatKat.Game
             DropWaterBegin();
             DropSnakeReset();
             DropWorkerReset();
+            CageBegin(); // 2026-12-11 buzlu cam kafes (GameController.DropCage)
         }
 
         private int NextTotal => _dropNext == null ? 0 : _dropNext.Count * DropBlocks.Layers;
 
         /// <summary>Tamamlanma: patlatma aşamasında temizlenen taş oranı (havadaki taşlar kalan sayılır); dizme aşamasında 0.</summary>
         // Kazanılan bölümde çubuk tam dolar, üç yıldız yanar (kutlamadaki otomatik kırılışlar sırasında da öyle kalır).
-        private void DropProgress(bool animate) => _hud.SetDropProgress(_session.State.Status == GameStatus.Won ? 1f : DropClearedNow, animate);
+        private void DropProgress(bool animate) => _hud.SetDropProgress(_session.State.Status == GameStatus.Won ? 1f : CageOn ? CageProgress : DropClearedNow, animate);
 
         private float DropClearedNow
         {
@@ -238,6 +241,8 @@ namespace KatKat.Game
             // 2026-12-05 kaydırma oyunu: hamle kalmadı ya da kaydırmayla grup kurulamıyor (tepside özel taş yoksa).
             bool stuck = s.MovesLeft <= 0 || !(DropSwapMode ? DropHasSwap(s.Board) : GroupFinder.HasValidGroup(s.Board));
             bool over = stuck && s.Tray.Count == 0;
+            var cj = CageJudge(!(DropSwapMode ? DropHasSwap(s.Board) : GroupFinder.HasValidGroup(s.Board))); // buzlu kafes bölümü
+            if (cj.HasValue) return cj.Value;
             // 2026-12-06: alt taraf (her sütunda en çok iki taş) kilitlendiyse kapsülden yeni blok (bkz. DropRefillTry). Kullanıcı: "Oyun
             // tıkandığında blok inmiyor" — yuvada roket varken de kaydırma kalmadıysa blok iner (roket sonra da kullanılabilir).
             if (stuck && DropRefillTry()) return true;
@@ -289,6 +294,7 @@ namespace KatKat.Game
 
         private void DropTick(float dt)
         {
+            CageTick(dt);
             if (!Drop3DActive || _session == null || _dropLost) return;
             var s = _session.State;
             if (s.Status == GameStatus.Won) { DropWaterSettleTick(Mathf.Min(dt, 0.05f)); return; } // kutlamada kalan akış dibe çöker
@@ -306,6 +312,7 @@ namespace KatKat.Game
             if (!DropSim(Mathf.Min(dt, 0.05f))) return;
             DropShow();
             if (DropScrollBusy) return; // pencere dibe dönerken kırılış beklenir
+            if (CageTopUp()) return; // kafes bölümü: boşalan hücrelere yeni taşlar (kafesin altına kafesin içinden)
             if (DropAutoPop()) return;
             DropJudge();
         }
@@ -346,7 +353,7 @@ namespace KatKat.Game
                 int rest = o.Y;
                 while (rest + 1 <= Mathf.CeilToInt(target) + 1)
                 {
-                    if (BoardFree(o.X, rest + 1, o.K)) { rest++; continue; }
+                    if (BoardFree(o.X, rest + 1, o.K) || o.Cage && CageCell(o.X, rest + 1)) { rest++; continue; }
                     // 2026-12-07 (kullanıcı: "Kasanın içinden geçer"): ortadaki sabit kasanın içinden geçip altındaki boş hücreye iner.
                     int exit = o.K == 0 && o.Piece ? FixedCrateExit(o.X, rest + 1) : -1; // yalnız inen blok geçer
                     if (exit > 0 && BoardFree(o.X, exit, 0)) { rest = exit; continue; }
@@ -361,6 +368,7 @@ namespace KatKat.Game
                         if (!LooseAt(o.X, o.Y, 0, o)) o.K = 0; // kat 2 desteksiz: kat 1'e iner, oradan düşmeye devam eder
                         continue;
                     }
+                    if (s.Board.InBounds(o.X, o.Y) && !s.Board[o.X, o.Y].Active) { _loose.RemoveAt(i); i--; continue; } // kafesin içinde kalmaz
                     Land(o);
                     i--;
                     continue;
@@ -951,6 +959,7 @@ namespace KatKat.Game
             if (s.MovesLeft <= 0) s.MovesLeft = 1;
             s.Status = GameStatus.Idle;
             _dropLost = false;
+            CageRevive();
             OutcomeAssist(KatKat.Meta.AssistFlags.RewardedAd);
             OutcomeReopen();
             _hud.HidePanel();

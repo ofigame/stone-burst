@@ -32,7 +32,7 @@ namespace KatKat.Game
         /// </summary>
         /// <remarks>2026-12-06 (kullanıcı: "7 kolonlu kolay ... orta ... zor bölüm ... Bu mantığı diğer bölümlere de yay. Test bölüm
         /// sayısını bu mantığa göre kaç bölüm oluyorsa o kadar olsun"): 7–11 kolonun her birinde kolay, orta, zor (5 × 3 = 15).</remarks>
-        public const int DropCount = 17; // 2026-12-06: 16 ve 17 yılan bölümleri
+        public const int DropCount = 19; // 2026-12-06: 16 ve 17 yılan bölümleri; 2026-12-10: 18 ve 19 akvaryum kurtarma
 
         private static string V1Path(int i) => $"Test3D/drop_{i + 1:00}";
 

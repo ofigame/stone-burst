@@ -76,7 +76,7 @@ namespace KatKat.Tests
         [Test]
         public void DropLevels_Snake()
         {
-            Assert.AreEqual(17, KatKat.Game.GameController.DropCount);
+            Assert.AreEqual(19, KatKat.Game.GameController.DropCount); // 18–19 akvaryum kurtarma
             for (int i = 16; i <= 17; i++)
             {
                 string id = $"drop_{i:00}";
@@ -86,6 +86,31 @@ namespace KatKat.Tests
                 Assert.Greater(d.DropSnakeFood, 0, id + " mama hedefi");
                 Assert.AreEqual(0, d.DropWater, id + " akış yok");
                 Assert.Greater(d.Goals.Count, 0, id + " renk görevi");
+            }
+        }
+
+        /// <summary>2026-12-11 buzlu kafes: 18 ve 19 kurulu tahta (dropMap tam boy), kafes vuruşu, tam bir dikdörtgen G kafesi, kasa, hamle sınırı; akış ve yılan yok.</summary>
+        [Test]
+        public void DropLevels_IceCage()
+        {
+            for (int i = 18; i <= 19; i++)
+            {
+                string id = $"drop_{i:00}";
+                string path = System.IO.Path.Combine(UnityEngine.Application.dataPath, "KatKat/Resources/Test3D", id + ".json");
+                var d = KatKat.Levels.LevelParser.Parse(System.IO.File.ReadAllText(path), id);
+                Assert.Greater(d.DropCage, 0, id + " kafes vuruşu");
+                Assert.Greater(d.MoveLimit, 0, id + " hamle sınırı");
+                Assert.AreEqual(d.Height, d.DropMap.Length, id + " tahta kurulu gelir (dizilim tam boy)");
+                Assert.AreEqual(0, d.DropWater, id + " akış yok");
+                Assert.AreEqual(0, d.DropSnake + d.DropWorker, id + " yılan/işçi yok");
+                Assert.AreEqual(0, d.DropView, id + " kayan tahta yok");
+                int crates = 0;
+                foreach (var row in d.DropMap) { Assert.AreEqual(d.Width, row.Length, id); foreach (var ch in row) if ("wsWSck".IndexOf(ch) >= 0) crates++; }
+                Assert.Greater(crates, 0, id + " kasa var");
+                int gx0 = 99, gy0 = 99, gx1 = -1, gy1 = -1, gn = 0;
+                for (int y = 0; y < d.DropMap.Length; y++) for (int x = 0; x < d.DropMap[y].Length; x++) if (d.DropMap[y][x] == 'G') { gn++; gx0 = System.Math.Min(gx0, x); gy0 = System.Math.Min(gy0, y); gx1 = System.Math.Max(gx1, x); gy1 = System.Math.Max(gy1, y); }
+                Assert.AreEqual(4, gn, id + " 2×2 kafes");
+                Assert.AreEqual(4, (gx1 - gx0 + 1) * (gy1 - gy0 + 1), id + " kafes dikdörtgen");
             }
         }
 

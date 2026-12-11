@@ -769,6 +769,7 @@ namespace KatKat.Game
         private void Play(MoveResult r)
         {
             _lastResult = r;
+            CageOnResult(r); // 2026-12-11 buzlu kafes: bitişik kırılışlar vuruş
             var playState = _session.State;
             if (_outcome != null && (r.Command.Type == CommandType.UseSpecial || r.RollConsumed)) _outcome.SpecialsUsed++; // ZPE (2026-11-25)
             _hud.BucketQueue(r); // kova kipi: bu hamlenin kovaya giden taşları ve gönderimleri

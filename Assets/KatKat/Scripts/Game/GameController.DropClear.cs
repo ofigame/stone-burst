@@ -18,7 +18,7 @@ namespace KatKat.Game
 
         /// <summary>Bu bölümde buz ve kasa temizliği zorunlu mu.</summary>
         /// Akışlı bölümler (su, kum, çakıl, lav, kar) hariç: onlarda kazanç akış görevine bağlı (DropWaterJudge).
-        public bool DropClearRule => Drop3DActive && _session != null && _dropLv > DropClearFrom && DropSnakeKind == 0 && DropWorkerKind == 0 && _water == null && (_level == null || _level.DropWater <= 0);
+        public bool DropClearRule => Drop3DActive && _session != null && _dropLv > DropClearFrom && DropSnakeKind == 0 && DropWorkerKind == 0 && _water == null && (_level == null || _level.DropWater <= 0 && _level.DropCage <= 0);
 
         /// <summary>Kırılması gereken buzlu hücre sayısı (zorunlu değilse 0).</summary>
         public int DropIceNeed

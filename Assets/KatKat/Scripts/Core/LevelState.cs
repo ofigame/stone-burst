@@ -32,6 +32,8 @@ namespace KatKat.Core
         /// </summary>
         public bool DropFilled;
         public int DropTotal;
+        /// <summary>2026-12-10 akvaryum: kazanılan bölümün yıldızı bitişteki su seviyesinden (0: blok indirmedeki gibi 3).</summary>
+        public int DropStarsOverride;
         public bool CrystalDig;
         /// <summary>v5 §5: toplam puan (bitiş kutlaması dahil).</summary>
         public int Score;
@@ -85,7 +87,7 @@ namespace KatKat.Core
         public int Stars => DropMode && DropTotal > 0
             // 2026-12-07 (kullanıcı: "başarılı bir şekilde bitiriyorsam mantıken tam yıldız almalıyım"): kazanılan blok indirme bölümü
             // temizlenen orandan bağımsız 3 yıldız.
-            ? (Status == GameStatus.Won ? 3 : 0)
+            ? (Status == GameStatus.Won ? (DropStarsOverride > 0 ? DropStarsOverride : 3) : 0)
             : Scoring.Stars(Status == GameStatus.Won, Score, StarThresholds);
 
         public LevelState Clone()
@@ -105,6 +107,7 @@ namespace KatKat.Core
                 DropMode = DropMode,
                 DropFilled = DropFilled,
                 DropTotal = DropTotal,
+                DropStarsOverride = DropStarsOverride,
                 CrystalDig = CrystalDig,
                 Score = Score,
                 StarThresholds = StarThresholds,

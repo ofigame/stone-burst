@@ -100,6 +100,7 @@ namespace KatKat.Game
         {
             var b = _session.State.Board;
             for (int i = 0; i < b.Count; i++) { b[i].Layers.Clear(); b[i].Mystery = false; b[i].Crate = 0; b[i].CrateFixed = false; b[i].IceHitsRemaining = 0; b[i].BlockIce = false; }
+            CageMapReset();
             int off = b.Height - map.Length;
             for (int r = map.Length - 1; r >= 0; r--)
             {
@@ -109,6 +110,7 @@ namespace KatKat.Game
                 for (int x = 0; x < b.Width && x < row.Length; x++)
                 {
                     char ch = row[x];
+                    if (ch == 'G' && b[x, y].Active) { CageMapMark(b, x, y); continue; } // 2026-12-11 buzlu kafes hücresi
                     if (ch == '.' || !b[x, y].Active) continue;
                     if (ch == 'w') b[x, y].Crate = 1;
                     else if (ch == 's') b[x, y].Crate = 2;
@@ -216,6 +218,7 @@ namespace KatKat.Game
                 // 2026-12-08 (kullanıcı: "Büyük grup patlamalarından kasaya giden yarım roket buzada gider"): hedef kasa ya da buzlu taş.
                 if (b[i].Active && b[i].Crate + b[i].IceHitsRemaining > inc) cand.Add(i); // buzlu kasa: önce buz, sonra kasa
             }
+            if (cand.Count == 0 && CageLaunch(from, kind, count)) return; // kasa yoksa buzlu kafese
             var br = Board3DBridge.IsOn ? Board3DBridge.Instance : null;
             bool prism = kind == SpecialKind.Rainbow;
             for (int n = 0; n < count && cand.Count > 0; n++)
