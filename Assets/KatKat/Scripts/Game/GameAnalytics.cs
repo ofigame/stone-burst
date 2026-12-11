@@ -22,6 +22,8 @@ namespace KatKat.Game
     /// - ad_interstitial: placement, shown (0/1)
     /// - hearts_empty: level_number (kalp bitti, bölüm açılmadı)
     /// - review_prompt: level_number (sistem puan penceresi istendi; Apple gösterip göstermemeye kendisi karar verir)
+    /// - swipe_level_start (A6 kaydırma modu hunisi): level_number, attempt, first_attempt, move_limit
+    /// - swipe_level_end / swipe_level_quit: level_number, success, attempt, moves_used, move_limit, stars, goals_left, phase
     /// Kullanıcı özelliği: highest_level.
     /// </summary>
     public static class GameAnalytics

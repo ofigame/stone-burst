@@ -1,0 +1,21 @@
+# FIRST30 29 "Ustalık": çelik ve buz birlikte; iki hazır birleşim fırsatı (roket+bomba, prizma+roket).
+id=29
+title=Ustalık
+size=8x9
+colors=RWBPT
+moves=12
+goals=steel:8,ice:6
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3,ice:2
+stars=1300,1800,2400
+seed=29029
+grid:
+........
+..>*....
+........
+....@^..
+........
+i......i
+.i....i.
+s.i..i.s
+sss..sss

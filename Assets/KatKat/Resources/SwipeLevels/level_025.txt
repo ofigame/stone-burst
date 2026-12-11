@@ -1,0 +1,20 @@
+# FIRST30 25 "Girdap": hazır girdap; çekim merkezdeki taşları toplar. Üç dalgalı hamle şarj eder, 3 şarjda girdap.
+id=25
+title=Girdap
+size=8x8
+colors=RWBT
+moves=14
+goals=wood:12
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=wood:2
+stars=1100,1500,2000
+seed=25025
+grid:
+........
+........
+...&....
+........
+k......k
+.k....k.
+kk....kk
+.kk..kk.

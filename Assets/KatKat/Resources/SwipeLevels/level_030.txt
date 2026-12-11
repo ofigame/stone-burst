@@ -1,0 +1,32 @@
+# FIRST30 30 "Dünya finali": kafes ve su kanalı bağımsız; kafes 4 can, su 12 birim.
+id=30
+title=Dünya finali
+size=8x9
+colors=RWBPT
+moves=26
+goals=cage:1,water:12
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=cage:4,wood:2
+cap=water:12
+stars=1400,2000,2600
+seed=30030
+grid:
+........
+........
+........
+..k..k..
+........
+........
+k......k
+kk.gg.kk
+k..gg..k
+env:
+w......w
+=......=
+=......=
+=......=
+=......=
+=......=
+=......=
+=......=
+o......o

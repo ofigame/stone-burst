@@ -1,0 +1,21 @@
+# FIRST30 20 "Kurtarma operasyonu": iki ayrı 2×2 kafes (4 ortak can), çevrede kasa.
+id=20
+title=Kurtarma operasyonu
+size=8x9
+colors=RWBT
+moves=20
+goals=cage:2,wood:8
+specials=rocket,bomb,prism,hunter
+hp=cage:5,wood:2
+stars=1100,1600,2100
+seed=20020
+grid:
+........
+........
+........
+........
+........
+k......k
+kk....kk
+.gg..gg.
+kgg..ggk

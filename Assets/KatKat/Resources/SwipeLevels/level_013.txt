@@ -1,0 +1,20 @@
+# FIRST30 13 "Anahtar": anahtar üstte ortada, çıkış altta; anahtarın sütununu açarak indir. Çıkışta kapılar açılır.
+id=13
+title=Anahtar
+size=7x8
+colors=RWBT
+moves=14
+goals=door:1,wood:6
+specials=rocket,bomb,prism
+exits=7,3
+stars=800,1200,1600
+seed=13013
+grid:
+...y...
+.......
+.......
+.......
+.......
+k.....k
+kk...kk
+dk...kd

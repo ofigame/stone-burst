@@ -39,7 +39,35 @@ namespace KatKat.Core.Swipe
 
         private static int GoalLeft(SwEngine e) { int s = 0; foreach (var g in e.Goals) s += g.Remaining; return s; }
 
-        public static SwResult PlayGreedy(SwEngine e, int salt = 1)
+        /// <summary>A6: anahtarların en yakın çıkışa toplam Manhattan uzaklığı (anahtar yoksa 0).</summary>
+        public static int KeyDistance(SwEngine e)
+        {
+            int sum = 0;
+            for (int r = 0; r < e.Rows; r++)
+                for (int c = 0; c < e.Cols; c++)
+                {
+                    if (!e.Cells[r, c].IsKey) continue;
+                    int best = 99;
+                    foreach (var x in e.Level.Exits) best = System.Math.Min(best, System.Math.Abs(x.R - r) + System.Math.Abs(x.C - c));
+                    sum += best;
+                }
+            return sum;
+        }
+
+        /// <summary>A6: enerji hücrelerinde kalan şarj toplamı.</summary>
+        private static int EnergyLeft(SwEngine e)
+        {
+            int sum = 0;
+            for (int r = 0; r < e.Rows; r++) for (int c = 0; c < e.Cols; c++) if (e.Cells[r, c].Obstacle == SwObstacle.Energy) sum += e.Cells[r, c].Hp;
+            return sum;
+        }
+
+        public static SwResult PlayGreedy(SwEngine e, int salt = 1) => Play(e, salt, false);
+
+        /// <summary>Kombinasyon arayan bot (08_LEVELS): hedefe ek olarak özel taş doğuran ve özel ateşleyen hamleleri öne alır.</summary>
+        public static SwResult PlayCombo(SwEngine e, int salt = 1) => Play(e, salt, true);
+
+        private static SwResult Play(SwEngine e, int salt, bool combo)
         {
             int guard = 0;
             while (e.Result == SwResult.Playing && guard++ < 500)
@@ -50,14 +78,23 @@ namespace KatKat.Core.Swipe
                 for (int i = 0; i < moves.Count; i++)
                 {
                     var probe = e.CloneForSearch(salt + i);
-                    int before = GoalLeft(probe), sc0 = probe.Score;
+                    int before = GoalLeft(probe), sc0 = probe.Score, kd0 = KeyDistance(probe), en0 = EnergyLeft(probe);
                     Apply(probe, moves[i]);
-                    int v = (probe.Phase > e.Phase ? 50000 : (before - GoalLeft(probe)) * 1000) + (probe.Score - sc0) + (probe.Result == SwResult.Win ? 100000 : 0);
+                    int v = (probe.Phase > e.Phase ? 50000 : (before - GoalLeft(probe)) * 1000) + (probe.Score - sc0) + (probe.Result == SwResult.Win ? 100000 : 0)
+                        + (kd0 - KeyDistance(probe)) * 300 + (en0 - EnergyLeft(probe)) * 300;
+                    if (combo) v += ComboValue(Apply(e.CloneForSearch(salt + i), moves[i]));
                     if (v > bestScore) { bestScore = v; best = moves[i]; }
                 }
                 Apply(e, best);
             }
             return e.Result;
+        }
+
+        private static int ComboValue(SwTurn t)
+        {
+            int v = 0;
+            foreach (var w in t.Waves) { v += w.Born.Count * 1500; foreach (var f in w.Fires) v += f.IsCombo ? 3000 : f.Barrel ? 0 : 800; }
+            return v;
         }
 
         public static SwResult PlayRandom(SwEngine e, int seed)
@@ -74,6 +111,20 @@ namespace KatKat.Core.Swipe
         }
 
         /// <summary>Bölümü n denemede oynatır: (açgözlü kazanma oranı, rastgele kazanma oranı, açgözlü ortalama kalan hamle).</summary>
+        /// <summary>A6 raporu: üç bot, n tohum. Kazanma oranları ve açgözlü kazanınca kullanılan ortalama hamle.</summary>
+        public static (float greedy, float combo, float random, float usedGreedy) Measure3(SwLevel lv, int n)
+        {
+            int g = 0, cb = 0, rnd = 0, used = 0;
+            for (int i = 0; i < n; i++)
+            {
+                var e = new SwEngine(lv, i);
+                if (PlayGreedy(e, i * 31 + 7) == SwResult.Win) { g++; used += lv.Moves - e.MovesLeft; }
+                if (PlayCombo(new SwEngine(lv, i), i * 17 + 3) == SwResult.Win) cb++;
+                if (PlayRandom(new SwEngine(lv, i), i * 13 + 5) == SwResult.Win) rnd++;
+            }
+            return (g / (float)n, cb / (float)n, rnd / (float)n, g == 0 ? 0 : used / (float)g);
+        }
+
         public static (float greedy, float random, float movesLeft) Measure(SwLevel lv, int n)
         {
             int g = 0, rnd = 0, left = 0;

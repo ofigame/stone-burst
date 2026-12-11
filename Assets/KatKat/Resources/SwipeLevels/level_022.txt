@@ -1,0 +1,20 @@
+# FIRST30 22 "Zincir ve buz": üstte zincir kümesi, altta buz kümesi; ayrı kümeler.
+id=22
+title=Zincir ve buz
+size=8x8
+colors=RWBT
+moves=12
+goals=chain:8,ice:8
+specials=rocket,bomb,prism,hunter
+stars=1100,1500,2000
+seed=22022
+hp=ice:2
+grid:
+........
+..zzzz..
+...zz...
+..z..z..
+........
+i......i
+ii....ii
+i.i..i.i

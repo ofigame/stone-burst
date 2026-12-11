@@ -1,0 +1,19 @@
+# FIRST30 12 "Varil pratiği": dört varil iki katta, iki farklı rota (üstten ya da alttan zincir).
+id=12
+title=Varil pratiği
+size=8x8
+colors=RWBT
+moves=22
+goals=barrel:4,steel:16
+specials=rocket,bomb,prism
+stars=800,1200,1600
+seed=12012
+grid:
+........
+........
+........
+.sv..vs.
+.ss..ss.
+........
+s.v..v.s
+ssssssss

@@ -1,0 +1,20 @@
+# FIRST30 23 "Enerji hücresi": iki hücre, her biri 3 şarj; komşuda kendi renginin (kırmızı / mavi) eşleşmesi şarj eder.
+id=23
+title=Enerji hücresi
+size=8x8
+colors=RWBT
+moves=20
+goals=energy:2,wood:6
+specials=rocket,bomb,prism,hunter
+energy=RB
+stars=1100,1500,2000
+seed=23023
+grid:
+........
+........
+........
+..n..n..
+........
+k......k
+kk....kk
+k......k

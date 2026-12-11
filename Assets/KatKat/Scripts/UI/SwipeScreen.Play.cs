@@ -85,6 +85,14 @@ namespace KatKat.UI
             if (!_a3.TryGetValue(name, out var s) || s == null) _a3[name] = s = TexSprite("SwipeDev/a3_" + name);
             return s;
         }
+        private static readonly Dictionary<string, Sprite> _a6 = new Dictionary<string, Sprite>();
+        /// <summary>A6 geliştirme görselleri (Batch03/05/06 küçültülmüş; yalnız geliştirme sürümü, D9).</summary>
+        private static Sprite A6(string name)
+        {
+            if (!_a6.TryGetValue(name, out var s) || s == null) _a6[name] = s = TexSprite("SwipeDev/a6_" + name);
+            return s;
+        }
+
         private static Sprite _waterSprite, _sandSprite;
         private static Sprite WaterSprite => _waterSprite != null ? _waterSprite : _waterSprite = TexSprite("DropHud/Snake/food_water");
         private static Sprite SandSprite => _sandSprite != null ? _sandSprite : _sandSprite = TexSprite("DropHud/Snake/food_sand");
@@ -100,6 +108,10 @@ namespace KatKat.UI
             'c' => A3("ice_intact"),
             'g' => A3("chain_lock"),
             'j' => A3("chest_closed"),
+            'v' => A6("barrel_intact"),
+            'd' => A6("door_intact"),
+            'n' => A6("energy_intact"),
+            'z' => A3("chain_lock"),
             'w' => WaterSprite,
             'a' => SandSprite,
             _ => StoneSprite(c),
@@ -108,7 +120,8 @@ namespace KatKat.UI
         public static char GoalChar(SwGoal g) => g.Kind switch
         {
             SwGoalKind.Wood => 'k', SwGoalKind.Steel => 's', SwGoalKind.Ice => 'i', SwGoalKind.IceCrate => 'c',
-            SwGoalKind.Cage => 'g', SwGoalKind.Chest => 'j', SwGoalKind.Water => 'w', SwGoalKind.Sand => 'a', _ => g.Color,
+            SwGoalKind.Cage => 'g', SwGoalKind.Chest => 'j', SwGoalKind.Water => 'w', SwGoalKind.Sand => 'a',
+            SwGoalKind.Barrel => 'v', SwGoalKind.Door => 'd', SwGoalKind.Energy => 'n', SwGoalKind.Chain => 'z', _ => g.Color,
         };
 
         /// <summary>Taş ve engel görünümlerini kurar (A1 statik verisi ya da motor tahtası).</summary>
@@ -134,7 +147,7 @@ namespace KatKat.UI
                 }
         }
 
-        private static string Key(SwCell c) => c.IsEmpty ? null : $"{c.Color}{(int)c.Special}{(int)c.Obstacle}{c.Hp}{(int)c.Overlay}{c.OverlayHp}";
+        private static string Key(SwCell c) => c.IsEmpty ? null : $"{c.Color}{(int)c.Special}{(int)c.Obstacle}{c.Hp}{(int)c.Overlay}{c.OverlayHp}{c.Key}";
 
         /// <summary>Hücre görünüm anahtarı; kafesin yalnız sol-üst hücresinin görünümü vardır (2×2 tek parça).</summary>
         private string KeyAt(int r, int c, SwCell cell)
@@ -170,6 +183,17 @@ namespace KatKat.UI
                 return rt;
             }
             if (cell.Special != SwSpecial.None) { AddSpecialOverlay(rt, cell.Special); return rt; }
+            if (cell.IsKey)
+            {
+                // Anahtar (A6): taş değil; karosuz, parıltılı; birden çok anahtarda numara.
+                var glow = UiFactory.Image("Glow", rt, UiArt.Circle, new Color(1f, 0.9f, 0.45f, 0.45f));
+                glow.raycastTarget = false; UiFactory.Stretch(glow.rectTransform, -_stoneSize * 0.08f, -_stoneSize * 0.08f, -_stoneSize * 0.08f, -_stoneSize * 0.08f);
+                var key = UiFactory.Image("Key", rt, A6("key"), Color.white);
+                float kp = _stoneSize * 0.12f;
+                key.preserveAspect = true; key.raycastTarget = false; UiFactory.Stretch(key.rectTransform, -kp, -kp, -kp, -kp);
+                if (cell.Key > 1) NumberBadge(rt, cell.Key);
+                return rt;
+            }
             if (_tileSprite != null)
             {
                 // Karo kendi oranında; yüz merkezi taş merkezinde (hücre merkezi taşın 0,5 tk sağında).
@@ -181,7 +205,37 @@ namespace KatKat.UI
             st.preserveAspect = true;
             UiFactory.Stretch(st.rectTransform);
             if (cell.Overlay == SwOverlay.Ice) AddIce(rt, cell.OverlayHp < (E?.Level.HpIce ?? 1));
+            if (cell.Overlay == SwOverlay.Chain) AddChain(rt);
             return rt;
+        }
+
+        /// <summary>Zincir örtüsü (A6): taş üstünde çapraz iki zincir bandı ve kilit; taş görünür kalır.</summary>
+        private void AddChain(RectTransform rt)
+        {
+            float s = _stoneSize;
+            for (int k = -1; k <= 1; k += 2)
+            {
+                var band = UiFactory.Image("Chain", rt, null, new Color(0.62f, 0.64f, 0.7f, 0.95f));
+                band.raycastTarget = false;
+                Place(band.rectTransform, s * 0.5f, s * 0.5f, s * 1.18f, s * 0.13f);
+                band.rectTransform.localRotation = Quaternion.Euler(0, 0, 45f * k);
+                var inner = UiFactory.Image("Link", band.rectTransform, null, new Color(0.38f, 0.39f, 0.45f, 0.95f));
+                inner.raycastTarget = false; UiFactory.Stretch(inner.rectTransform, s * 0.02f, s * 0.035f, s * 0.02f, s * 0.035f);
+            }
+            var lk = UiFactory.Image("Lock", rt, A3("chain_lock"), Color.white);
+            lk.preserveAspect = true; lk.raycastTarget = false;
+            Place(lk.rectTransform, s * 0.5f, s * 0.5f, s * 0.46f, s * 0.46f);
+        }
+
+        /// <summary>Küçük numara rozeti (anahtar ve kapı eşleşmesi).</summary>
+        private void NumberBadge(RectTransform rt, int n)
+        {
+            float s = _stoneSize * 0.36f;
+            var b = UiFactory.Image("Num", rt, UiArt.Circle, new Color(0.25f, 0.12f, 0.45f, 0.95f));
+            b.raycastTarget = false;
+            Place(b.rectTransform, _stoneSize * 0.82f, _stoneSize * 0.82f, s, s);
+            var t = UiFactory.Text("N", b.rectTransform, n.ToString(), Mathf.RoundToInt(s * 0.7f), Color.white, TextAnchor.MiddleCenter);
+            UiFactory.Stretch(t.rectTransform);
         }
 
         /// <summary>Engel görünümü; can aşaması görselle (03_OBSTACLES): ahşap çatlak, çelik → çatlak çelik → ahşap, buzlu kasa buz sonra ahşap.</summary>
@@ -189,13 +243,15 @@ namespace KatKat.UI
         {
             var lv = E?.Level;
             float e = (_crateSize - _stoneSize) * 0.5f;
-            Image Full(string name, Sprite s, float a = 1f)
+            Image Full(string name, Sprite s, float a = 1f, float grow = 0f)
             {
                 var img = UiFactory.Image(name, rt, s, new Color(1f, 1f, 1f, a));
                 img.preserveAspect = true; img.raycastTarget = false;
-                UiFactory.Stretch(img.rectTransform, -e, -e, -e, -e);
+                float g = e + grow;
+                UiFactory.Stretch(img.rectTransform, -g, -g, -g, -g);
                 return img;
             }
+            float pad = _crateSize * 0.2f; // A6 görsellerinde kenar boşluğu geniş
             switch (cell.Obstacle)
             {
                 case SwObstacle.Wood:
@@ -211,6 +267,27 @@ namespace KatKat.UI
                     Full("Crate", woodHp < (lv?.HpIceCrate ?? 2) - icy ? A3("wood_cracked") : CrateSprite);
                     if (cell.Hp > (lv?.HpIceCrate ?? 2) - icy) AddIce(rt, cell.Hp < (lv?.HpIceCrate ?? 2));
                     break;
+                case SwObstacle.Barrel:
+                    Full("Barrel", A6("barrel_intact"), 1f, pad);
+                    break;
+                case SwObstacle.Door:
+                    Full("Door", A6("door_intact"), 1f, pad);
+                    if (HasTwoDoors()) NumberBadge(rt, cell.Key);
+                    break;
+                case SwObstacle.Energy:
+                {
+                    int maxE = lv?.HpEnergy ?? 3;
+                    Full("Energy", A6(cell.Hp >= maxE ? "energy_intact" : cell.Hp == 1 ? "energy_critical" : "energy_damaged"), 1f, pad);
+                    if (cell.Color != '\0')
+                    {
+                        var dot = UiFactory.Image("Want", rt, StoneSprite(cell.Color), Color.white);
+                        dot.preserveAspect = true; dot.raycastTarget = false;
+                        Place(dot.rectTransform, _stoneSize * 0.2f, _stoneSize * 0.8f, _stoneSize * 0.38f, _stoneSize * 0.38f);
+                    }
+                    var eh = UiFactory.Text("Hp", rt, cell.Hp.ToString(), Mathf.RoundToInt(_stoneSize * 0.3f), Color.white, TextAnchor.MiddleCenter);
+                    Place(eh.rectTransform, _stoneSize * 0.8f, _stoneSize * 0.2f, _stoneSize * 0.4f, _stoneSize * 0.34f);
+                    break;
+                }
                 case SwObstacle.Chest:
                     var ch = Full("Chest", A3("chest_closed"));
                     if (cell.Hp < (lv?.HpChest ?? 2)) ch.color = new Color(0.85f, 0.8f, 0.75f);
@@ -283,6 +360,7 @@ namespace KatKat.UI
         {
             if (E == null) return;
             var L = Layout;
+            BuildFloor();
             BuildEnv();
             var hit = UiFactory.Image("Input", _root, null, new Color(0, 0, 0, 0));
             Place(hit.rectTransform, L.Grid.CenterX, L.Grid.CenterY, L.Grid.W, L.Grid.H);
@@ -488,7 +566,11 @@ namespace KatKat.UI
         {
             SetMoves(t.MovesLeft);
             HapticLevel(0);
-            for (int i = 0; i < t.Waves.Count; i++) yield return PlayWave(t.Waves[i], i);
+            for (int i = 0; i <= t.Waves.Count; i++)
+            {
+                if (i == t.ConveyorAt) yield return PlayConveyor();
+                if (i < t.Waves.Count) yield return PlayWave(t.Waves[i], i);
+            }
             // Enerji/şarjla oluşan yıldırım ve girdap (tur sonu).
             foreach (var b in t.Created)
             {
@@ -510,6 +592,7 @@ namespace KatKat.UI
             if (E.Result != SwResult.Playing)
             {
                 if (E.Result == SwResult.Win) ReportWin();          // kayıt önce (ödeme), animasyon sonra
+                else if (!ReferenceEquals(_reportedFor, E)) { _reportedFor = E; Lost?.Invoke(E); }
                 yield return Wait(0.2f);
                 if (E.Result == SwResult.Win && E.MovesLeft > 0) yield return FinalPower();
                 Sfx?.Invoke(E.Result == SwResult.Win ? "win-jingle" : "lose-jingle");
@@ -607,7 +690,7 @@ namespace KatKat.UI
                 var v = _views[h.P.R, h.P.C];
                 var sh = _shown[h.P.R, h.P.C];
                 RectTransform nv = null;
-                if (h.HpAfter == 0 && h.What != SwGoalKind.Ice)
+                if (h.HpAfter == 0 && h.What != SwGoalKind.Ice && h.What != SwGoalKind.Chain)
                 {
                     _views[h.P.R, h.P.C] = null;
                     if (h.What == SwGoalKind.Cage)
@@ -617,10 +700,10 @@ namespace KatKat.UI
                 else if (v == null || !sh.HasStone && sh.Obstacle == SwObstacle.None) { if (v != null) Go(HitFx(v, null, h, at, HitSource(w, h))); continue; }
                 else
                 {
-                    if (h.What == SwGoalKind.Ice) { sh.OverlayHp = h.HpAfter; if (h.HpAfter == 0) sh.Overlay = SwOverlay.None; }
+                    if (h.What == SwGoalKind.Ice || h.What == SwGoalKind.Chain) { sh.OverlayHp = h.HpAfter; if (h.HpAfter == 0) sh.Overlay = SwOverlay.None; }
                     else if (h.What == SwGoalKind.Cage)
                         for (int dr = 0; dr < 2; dr++) for (int dc = 0; dc < 2; dc++) _shown[h.P.R + dr, h.P.C + dc].Hp = h.HpAfter;
-                    sh.Hp = h.What == SwGoalKind.Ice ? sh.Hp : h.HpAfter;
+                    sh.Hp = h.What == SwGoalKind.Ice || h.What == SwGoalKind.Chain ? sh.Hp : h.HpAfter;
                     _shown[h.P.R, h.P.C] = sh;
                     nv = MakePiece(sh, h.P.R, h.P.C);
                     nv.gameObject.SetActive(false);
@@ -713,7 +796,7 @@ namespace KatKat.UI
             if (tileT != null) { var ti = tileT.GetComponent<Image>(); tileT.SetParent(_fx, true); Go(FadeKill(ti, 0.12f)); }
             yield return Tween(0.09f, t => { if (v) v.localScale = Vector3.one * (t < 0.5f ? Mathf.Lerp(1f, 1.12f, t * 2f) : Mathf.Lerp(1.12f, 0.85f, t * 2f - 1f)); });
             if (v == null) yield break;
-            bool whole = c.Color == 'R' || c.Color == 'W'; // kırmızı ve beyaz bütün uçar, diğerleri parçalanır (D5)
+            bool whole = c.Color == 'R' || c.Color == 'W' || c.Color == 'K'; // kırmızı ve beyaz bütün uçar, diğerleri parçalanır (D5); anahtar çıkışta söner
             if (!whole && c.Special == SwSpecial.None) Shards(v, StoneSprite(c.Color), 6, 0.18f); // özel taş renksiz: taş parçası yok
             if (c.Goal >= 0 && c.Goal < _goalIcons.Length && _goalIcons[c.Goal] != null)
             {
@@ -1342,6 +1425,9 @@ namespace KatKat.UI
 
         /// <summary>Kazanma bildirimi: ödül hizmeti bir kez çağrılır (aynı motor için tekrar çağrı yok).</summary>
         public Func<SwEngine, SwipeWinReward> Won;
+        /// <summary>A6 oyuncu hunisi: bölüm kaybedildi (hamle bitti); deneme başına bir kez.</summary>
+        public Action<SwEngine> Lost;
+        public SwEngine Engine => E;
         private SwipeWinReward _reward;
         private SwEngine _reportedFor;
 
@@ -1591,6 +1677,103 @@ namespace KatKat.UI
         }
 
         /// <summary>Çevre adımı: seviyeler 350 ms'de yeni hacme akar; çıkışa ulaşan birimler hedef simgesine uçar.</summary>
+/// <summary>Konveyör adımı (A6): tüm bant hücrelerinin içeriği eşzamanlı bir hücre kayar (220 ms); bant okları akar.</summary>
+        private IEnumerator PlayConveyor()
+        {
+            if (E == null || !E.HasConveyor) yield break;
+            int rows = E.Rows, cols = E.Cols;
+            var nv = (RectTransform[,])_views.Clone();
+            var ns = (SwCell[,])_shown.Clone();
+            var moves = new List<(RectTransform v, Vector2 from, Vector2 to)>();
+            for (int r = 0; r < rows; r++)
+                for (int c = 0; c < cols; c++)
+                {
+                    char ch = E.ConveyorAt(r, c);
+                    if (ch == '.') continue;
+                    var to = SwLevelParser.ConveyorNext(r, c, ch);
+                    nv[to.R, to.C] = _views[r, c]; ns[to.R, to.C] = _shown[r, c];
+                    if (_views[r, c] != null) moves.Add((_views[r, c], Local(r, c), Local(to.R, to.C)));
+                }
+            _views = nv; _shown = ns;
+            Sfx?.Invoke("block-land");
+            _convPhase += 1f;
+            yield return Tween(0.22f, t =>
+            {
+                float k = EaseOut(t);
+                foreach (var m in moves) if (m.v) m.v.anchoredPosition = Vector2.Lerp(m.from, m.to, k);
+                SetConveyorFlow(_convPhase - 1f + k);
+            });
+        }
+
+        private float _convPhase;
+        private readonly List<(RectTransform arrow, Vector2 basePos, Vector2 dir)> _convArrows = new List<(RectTransform, Vector2, Vector2)>();
+
+        private void SetConveyorFlow(float phase)
+        {
+            float f = phase - Mathf.Floor(phase);
+            foreach (var a in _convArrows) if (a.arrow) a.arrow.anchoredPosition = a.basePos + a.dir * (f - 0.5f) * Layout.Cell * 0.12f;
+        }
+
+        /// <summary>Zemin katmanı (taşların altında): konveyör bantları ve anahtar çıkışları.</summary>
+        private void BuildFloor()
+        {
+            _convArrows.Clear();
+            if (E == null || _pieces == null || (!E.HasConveyor && E.Level.Exits.Count == 0)) return;
+            var floor = UiFactory.Rect("Floor", _root);
+            Place(floor, Layout.Grid.CenterX, Layout.Grid.CenterY, Layout.Grid.W, Layout.Grid.H);
+            floor.SetSiblingIndex(_pieces.GetSiblingIndex());
+            var top = UiFactory.Rect("FloorTop", _root); // taşların üstü (oklar, çıkış)
+            Place(top, Layout.Grid.CenterX, Layout.Grid.CenterY, Layout.Grid.W, Layout.Grid.H);
+            float cell = Layout.Cell;
+            if (E.HasConveyor)
+                for (int r = 0; r < E.Rows; r++)
+                    for (int c = 0; c < E.Cols; c++)
+                    {
+                        char ch = E.ConveyorAt(r, c);
+                        if (ch == '.') continue;
+                        var p = Local(r, c) + new Vector2(0.5f * _tk, 0f);
+                        var belt = UiFactory.Image("Belt", floor, A6("conveyor_straight"), Color.white);
+                        belt.raycastTarget = false; belt.preserveAspect = false;
+                        Place(belt.rectTransform, p.x, p.y, cell * 1.02f, cell * 1.02f);
+                        // Görsel aşağı akar: v 0°, ^ 180°, > 90°, < -90°.
+                        float rot = ch == 'v' ? 0f : ch == '^' ? 180f : ch == '>' ? 90f : -90f;
+                        belt.rectTransform.localRotation = Quaternion.Euler(0, 0, rot);
+                        var dir = ch == 'v' ? Vector2.down : ch == '^' ? Vector2.up : ch == '>' ? Vector2.right : Vector2.left;
+                        // Akış oku taşların üstünde, hücreden sonrakine geçiş kenarında (bant taşın altında kalır).
+                        var ap = p + dir * cell * 0.5f;
+                        var glow = UiFactory.Image("FlowGlow", top, UiArt.Circle, new Color(0.1f, 0.25f, 0.45f, 0.8f));
+                        glow.raycastTarget = false;
+                        Place(glow.rectTransform, ap.x, ap.y, cell * 0.5f, cell * 0.5f);
+                        var ar = UiFactory.Image("Flow", top, A6("conveyor_arrow"), new Color(1f, 1f, 1f, 1f));
+                        ar.raycastTarget = false; ar.preserveAspect = true;
+                        Place(ar.rectTransform, ap.x, ap.y, cell * 0.4f, cell * 0.25f);
+                        ar.rectTransform.localRotation = Quaternion.Euler(0, 0, rot);
+                        _convArrows.Add((ar.rectTransform, ap, dir));
+                    }
+            foreach (var x in E.Level.Exits)
+            {
+                var p = Local(x.R, x.C) + new Vector2(0.5f * _tk, 0f);
+                var ring = UiFactory.Image("Exit", floor, UiArt.Circle, new Color(1f, 0.85f, 0.3f, 0.55f));
+                ring.raycastTarget = false;
+                Place(ring.rectTransform, p.x, p.y, cell * 1.05f, cell * 1.05f);
+                // Çıkış işareti taşların üstünde: hücrenin alt kenarında altın aşağı ok (anahtar buradan çıkar).
+                var arrow = UiFactory.Image("ExitArrow", top, A6("conveyor_arrow"), new Color(1f, 0.8f, 0.25f, 1f));
+                arrow.raycastTarget = false; arrow.preserveAspect = true;
+                Place(arrow.rectTransform, p.x, p.y - cell * 0.5f, cell * 0.55f, cell * 0.34f);
+                var tag = UiFactory.Image("ExitKey", top, A6("key"), Color.white);
+                tag.raycastTarget = false; tag.preserveAspect = true;
+                Place(tag.rectTransform, p.x + cell * 0.36f, p.y - cell * 0.4f, cell * 0.34f, cell * 0.34f);
+            }
+            SetConveyorFlow(_convPhase);
+        }
+
+        private bool HasTwoDoors()
+        {
+            if (E == null) return false;
+            for (int r = 0; r < E.Rows; r++) for (int c = 0; c < E.Cols; c++) if (E.Cells[r, c].Obstacle == SwObstacle.Door && E.Cells[r, c].Key > 1) return true;
+            return false;
+        }
+
         private IEnumerator PlayEnv(SwEnvStep st)
         {
             if (_liquid == null) yield break;

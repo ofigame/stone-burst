@@ -7,13 +7,13 @@ namespace KatKat.Core.Swipe
     public enum SwSpecial : byte { None, RocketH, RocketV, Bomb, Prism, Hunter, Lightning, Vortex }
 
     /// <summary>Sabit engeller (03_OBSTACLES): yer çekimi ve dolumu böler.</summary>
-    public enum SwObstacle : byte { None, Wood, Steel, IceCrate, Cage, Chest }
+    public enum SwObstacle : byte { None, Wood, Steel, IceCrate, Cage, Chest, Barrel, Door, Energy }
 
     /// <summary>Taşın üstündeki örtü: buzlu taş swap edilemez ve düşmez; son katmanda taş kalır.</summary>
-    public enum SwOverlay : byte { None, Ice }
+    public enum SwOverlay : byte { None, Ice, Chain }
 
     /// <summary>Hedef türü: renk ya da engel/örtü. Engel hedefi HP0 anında bir kez düşer.</summary>
-    public enum SwGoalKind : byte { Color, Wood, Steel, Ice, IceCrate, Cage, Chest, Water, Sand, Rock }
+    public enum SwGoalKind : byte { Color, Wood, Steel, Ice, IceCrate, Cage, Chest, Water, Sand, Rock, Chain, Barrel, Door, Energy }
 
     public enum SwResult { Playing, Win, Lose }
 
@@ -47,11 +47,16 @@ namespace KatKat.Core.Swipe
         public int OverlayHp;
         public int Id;              // kararlı varlık kimliği (özel kuyruğu tek çalışır)
         public int Group;           // 2×2 kafes ortak kimliği (0 = yok)
+        /// <summary>A6: anahtar ve kapı numarası (1, 2). Anahtar: Color = 'K' olan taşınabilir nesne (eşleşmez). Enerji hücresinde
+        /// Color hedef rengi ('\0' = her renk).</summary>
+        public byte Key;
 
         public bool HasStone => Obstacle == SwObstacle.None && Color != '\0';
         public bool Movable => HasStone && Overlay == SwOverlay.None;
         public bool IsEmpty => Obstacle == SwObstacle.None && Color == '\0';
         public bool IsSpecial => HasStone && Special != SwSpecial.None;
+        /// <summary>Anahtar (A6): taş değil; kaydırılır ve düşer, eşleşmez, kırılmaz; çıkışta tüketilir.</summary>
+        public bool IsKey => Obstacle == SwObstacle.None && Color == 'K';
         /// <summary>Yer çekimini bölen hücre: sabit engel ya da buzlu taş.</summary>
         public bool Blocks => Obstacle != SwObstacle.None || Overlay != SwOverlay.None;
     }
@@ -81,9 +86,18 @@ namespace KatKat.Core.Swipe
         public int Seed;
         /// <summary>D2 ilk tanıtım değerleri varsayılan; "hp=" anahtarı değiştirir.</summary>
         public int HpWood = 1, HpSteel = 2, HpIce = 1, HpIceCrate = 2, HpCage = 3, HpChest = 2;
+        /// <summary>A6: zincir örtüsü, varil ve enerji hücresi şarj sayısı.</summary>
+        public int HpChain = 1, HpBarrel = 1, HpEnergy = 3;
+        /// <summary>A6: anahtar çıkışları (anahtar bu hücrelere ulaşınca tüketilir, aynı numaralı kapı açılır).</summary>
+        public List<SwPos> Exits = new List<SwPos>();
+        /// <summary>A6: enerji hücrelerinin hedef renkleri, okuma sırasıyla ('.' ya da eksik = her renk).</summary>
+        public string EnergyColors = "";
+        /// <summary>A6 konveyör katmanı (yalnız 1. aşama): '.' yok, &lt; &gt; ^ v yön. Hücreler kapalı döngü(ler) oluşturmalı.</summary>
+        public string[] Conveyor;
         /// <summary>
         /// Satır 0 üstte. '.' tohumlu rastgele taş; R W B P T sabit taş; i buzlu rastgele taş; k ahşap, s çelik, c buzlu kasa,
-        /// j hazine, g kafes (2×2 blok); hazır özel (rengi tohumlu): &gt; yatay roket, ^ dikey roket, * bomba, @ prizma, % avcı.
+        /// j hazine, g kafes (2×2 blok); hazır özel (rengi tohumlu): &gt; yatay roket, ^ dikey roket, * bomba, @ prizma, % avcı,
+        /// ! yıldırım, &amp; girdap. A6: z zincirli rastgele taş, v varil, d/D kapı 1/2, y/Y anahtar 1/2, n enerji hücresi.
         /// </summary>
         public string[] Grid;
 
@@ -138,7 +152,7 @@ namespace KatKat.Core.Swipe
     public sealed class SwHit
     {
         public SwPos P;             // kafeste grubun sol-üst hücresi
-        public SwGoalKind What;     // Wood, Steel, Ice (örtü), IceCrate, Cage, Chest
+        public SwGoalKind What;     // Wood, Steel, Ice/Chain (örtü), IceCrate, Cage, Chest, Barrel, Door (açılış), Energy (şarj)
         public int HpAfter;
         public int Goal = -1;
         public int Fire = -1;
@@ -165,6 +179,8 @@ namespace KatKat.Core.Swipe
         /// <summary>Girdap çekimi: darbeden önce uygulanır.</summary>
         public List<SwMove> Pulls = new List<SwMove>();
         public bool IsCombo => Kind2 != SwSpecial.None;
+        /// <summary>A6: varil patlaması (3×3, Kind = Bomb görünümü); özel taş değildir.</summary>
+        public bool Barrel;
     }
 
     public sealed class SwBorn
@@ -213,6 +229,9 @@ namespace KatKat.Core.Swipe
         public SwEnvStep Env;
         /// <summary>Aşama bitti, yeni tahta ve hedefler yüklendi (giriş kilitli geçiş).</summary>
         public bool PhaseChanged;
+        /// <summary>A6 konveyör adımı: Waves[ConveyorAt..] adımdan sonraki dalgalar; -1 = konveyör yok.</summary>
+        public int ConveyorAt = -1;
+        public readonly List<SwMove> Conveyor = new List<SwMove>();
         public SwResult Result;
         public int MovesLeft;
         public int Score;

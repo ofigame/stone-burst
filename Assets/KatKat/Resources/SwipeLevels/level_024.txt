@@ -1,0 +1,20 @@
+# FIRST30 24 "Yıldırım": hazır yıldırım tahtada; dokununca hedefleri seçer. Her özel tetikleme 1 enerji, 4'te yeni yıldırım.
+id=24
+title=Yıldırım
+size=8x8
+colors=RWBT
+moves=14
+goals=wood:12
+specials=rocket,bomb,prism,hunter,lightning
+hp=wood:2
+stars=1100,1500,2000
+seed=24024
+grid:
+........
+...!....
+........
+........
+k......k
+kk....kk
+k......k
+kk....kk

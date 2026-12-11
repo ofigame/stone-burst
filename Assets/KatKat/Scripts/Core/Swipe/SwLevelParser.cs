@@ -10,17 +10,17 @@ namespace KatKat.Core.Swipe
     /// </summary>
     public static class SwLevelParser
     {
-        public const string GridChars = ".RWBPTikscjg>^*@%";
+        public const string GridChars = ".RWBPTikscjg>^*@%!&zvdDnyY";
 
         public static SwLevel Parse(string text)
         {
             if (string.IsNullOrWhiteSpace(text)) throw new FormatException("Boş bölüm dosyası.");
             var lv = new SwLevel();
             var grid = new List<string>();
-            List<string> env = null;
+            List<string> env = null, conv = null;
             SwPhase phase = null;          // 2. ve sonraki aşamalar
             List<string> phaseGrid = null;
-            int section = 0;               // 0 anahtar, 1 ızgara, 2 çevre
+            int section = 0;               // 0 anahtar, 1 ızgara, 2 çevre, 3 konveyör
             void ClosePhase() { if (phase != null) { phase.Grid = phaseGrid.ToArray(); lv.Phases.Add(phase); } }
             foreach (var raw in text.Replace("\r", "").Split('\n'))
             {
@@ -29,8 +29,10 @@ namespace KatKat.Core.Swipe
                 if (line == "phase:") { ClosePhase(); phase = new SwPhase(); phaseGrid = new List<string>(); section = 0; continue; }
                 if (line == "grid:") { section = 1; continue; }
                 if (line == "env:") { if (phase != null) throw new FormatException("env yalnız 1. aşamada"); env = new List<string>(); section = 2; continue; }
+                if (line == "conveyor:") { if (phase != null) throw new FormatException("conveyor yalnız 1. aşamada"); conv = new List<string>(); section = 3; continue; }
                 if (section == 1) { (phase != null ? phaseGrid : grid).Add(line); continue; }
                 if (section == 2) { env.Add(line); continue; }
+                if (section == 3) { conv.Add(line); continue; }
                 if (phase != null)
                 {
                     if (!line.StartsWith("goals=")) throw new FormatException("Aşamada yalnız goals= ve grid: olur: " + line);
@@ -91,6 +93,9 @@ namespace KatKat.Core.Swipe
                                 case "icecrate": lv.HpIceCrate = hp; break;
                                 case "cage": lv.HpCage = hp; break;
                                 case "chest": lv.HpChest = hp; break;
+                                case "chain": lv.HpChain = hp; break;
+                                case "barrel": lv.HpBarrel = hp; break;
+                                case "energy": lv.HpEnergy = hp; break;
                                 default: throw new FormatException("Bilinmeyen engel: " + p[0]);
                             }
                         }
@@ -128,6 +133,10 @@ namespace KatKat.Core.Swipe
                             }
                         }
                         break;
+                    case "exits":
+                        foreach (var pr in v.Split(';')) lv.Exits.Add(Pos(pr));
+                        break;
+                    case "energy": lv.EnergyColors = v; break;
                     case "portals":
                         foreach (var pr in v.Split(';'))
                         {
@@ -142,6 +151,7 @@ namespace KatKat.Core.Swipe
             ClosePhase();
             lv.Grid = grid.ToArray();
             lv.Env = env?.ToArray();
+            lv.Conveyor = conv?.ToArray();
             Validate(lv);
             return lv;
         }
@@ -173,6 +183,10 @@ namespace KatKat.Core.Swipe
                     "chest" => SwGoalKind.Chest,
                     "water" => SwGoalKind.Water,
                     "sand" => SwGoalKind.Sand,
+                    "chain" => SwGoalKind.Chain,
+                    "barrel" => SwGoalKind.Barrel,
+                    "door" => SwGoalKind.Door,
+                    "energy" => SwGoalKind.Energy,
                     _ => throw new FormatException("Bilinmeyen hedef: " + name),
                 };
                 list.Add(goal);
@@ -215,6 +229,8 @@ namespace KatKat.Core.Swipe
                 }
             }
             ValidatePortals(lv);
+            ValidateConveyor(lv);
+            ValidateKeys(lv);
             CheckCages(lv.Grid, lv);
             foreach (var ph in lv.Phases) CheckCages(ph.Grid, lv);
             if (!(lv.Stars[0] <= lv.Stars[1] && lv.Stars[1] <= lv.Stars[2])) throw new FormatException("stars artan olmalı");
@@ -234,7 +250,56 @@ namespace KatKat.Core.Swipe
                 }
         }
 
-        private const string Blockers = "kKscjgi";
+        private const string Blockers = "kKscjgizvdDn";
+
+        /// <summary>Konveyör (04_PHYSICS): her yön hücresi tahtada bir konveyör hücresine gider, her hücrenin tek girişi vardır
+        /// (eşzamanlı kapalı döngü); konveyör üstünde sabit engel ya da örtü olmaz.</summary>
+        public static void ValidateConveyor(SwLevel lv)
+        {
+            if (lv.Conveyor == null) return;
+            if (lv.Conveyor.Length != lv.Rows) throw new FormatException("conveyor satır sayısı farklı");
+            var inDeg = new int[lv.Rows, lv.Cols];
+            for (int r = 0; r < lv.Rows; r++)
+            {
+                if (lv.Conveyor[r].Length != lv.Cols) throw new FormatException("conveyor sütun sayısı farklı");
+                for (int c = 0; c < lv.Cols; c++)
+                {
+                    char ch = lv.Conveyor[r][c];
+                    if (ch == '.') continue;
+                    if ("<>^v".IndexOf(ch) < 0) throw new FormatException("conveyor: bilinmeyen işaret " + ch);
+                    if (Blockers.IndexOf(lv.Grid[r][c]) >= 0) throw new FormatException($"Konveyör ({r},{c}) engel/örtü üstünde");
+                    var to = ConveyorNext(r, c, ch);
+                    if (to.R < 0 || to.R >= lv.Rows || to.C < 0 || to.C >= lv.Cols || lv.Conveyor[to.R][to.C] == '.')
+                        throw new FormatException($"Konveyör ({r},{c}) döngü dışına çıkıyor");
+                    inDeg[to.R, to.C]++;
+                }
+            }
+            for (int r = 0; r < lv.Rows; r++)
+                for (int c = 0; c < lv.Cols; c++)
+                    if (lv.Conveyor[r][c] != '.' && inDeg[r, c] != 1) throw new FormatException($"Konveyör ({r},{c}) kapalı döngü değil");
+        }
+
+        public static SwPos ConveyorNext(int r, int c, char ch) => ch switch
+        {
+            '<' => new SwPos(r, c - 1), '>' => new SwPos(r, c + 1), '^' => new SwPos(r - 1, c), _ => new SwPos(r + 1, c),
+        };
+
+        /// <summary>Anahtar/kapı: her kapı numarasının bir anahtarı olmalı; anahtar varsa çıkış tanımlı olmalı.</summary>
+        public static void ValidateKeys(SwLevel lv)
+        {
+            void Check(string[] grid)
+            {
+                string all = string.Concat(grid);
+                bool k1 = all.IndexOf('y') >= 0, k2 = all.IndexOf('Y') >= 0;
+                if (all.IndexOf('d') >= 0 && !k1) throw new FormatException("Kapı 1 (d) için anahtar (y) yok");
+                if (all.IndexOf('D') >= 0 && !k2) throw new FormatException("Kapı 2 (D) için anahtar (Y) yok");
+                if ((k1 || k2) && lv.Exits.Count == 0) throw new FormatException("Anahtar var ama exits= yok");
+            }
+            Check(lv.Grid);
+            foreach (var ph in lv.Phases) Check(ph.Grid);
+            foreach (var p in lv.Exits)
+                if (p.R < 0 || p.R >= lv.Rows || p.C < 0 || p.C >= lv.Cols || Blockers.IndexOf(lv.Grid[p.R][p.C]) >= 0) throw new FormatException("Çıkış geçersiz: " + p);
+        }
 
         /// <summary>
         /// Portal: giriş ve çıkış tahtada, engel değil, her hücre tek kez. Döngü yasak (04_PHYSICS): i çıkışının altındaki bölmede

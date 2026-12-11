@@ -1,0 +1,20 @@
+# FIRST30 11 "Zincirleme": üç varil kasa kümelerine bitişik; varil 3×3 patlar, komşu kasaları kırar.
+id=11
+title=Zincirleme
+size=7x8
+colors=RWBT
+moves=16
+goals=barrel:3,wood:17
+specials=rocket,bomb,prism
+hp=wood:2
+stars=800,1200,1600
+seed=11011
+grid:
+.......
+.......
+.......
+.......
+k.....k
+kk...kk
+kvkvkvk
+kkkkkkk

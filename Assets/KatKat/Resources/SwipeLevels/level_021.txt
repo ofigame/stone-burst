@@ -1,0 +1,20 @@
+# FIRST30 21 "Zincir": merkezde zincirli taşlar; zincirli taş kaydırılamaz, komşu eşleşme ya da özel çözer.
+id=21
+title=Zincir
+size=8x8
+colors=RWBT
+moves=16
+goals=chain:20,wood:6
+specials=rocket,bomb,prism,hunter
+hp=wood:2
+stars=1000,1400,1900
+seed=21021
+grid:
+........
+..zzzz..
+.z....z.
+.z.zz.z.
+.z.zz.z.
+.z....z.
+k.zzzz.k
+kk....kk

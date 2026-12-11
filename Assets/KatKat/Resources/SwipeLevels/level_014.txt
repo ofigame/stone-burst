@@ -1,0 +1,20 @@
+# FIRST30 14 "İki kapı": iki anahtar (1 ve 2), iki çıkış; her anahtar kendi numaralı kapısını açar.
+id=14
+title=İki kapı
+size=8x8
+colors=RWBT
+moves=16
+goals=door:2
+specials=rocket,bomb,prism
+exits=7,2;7,5
+stars=900,1300,1800
+seed=14014
+grid:
+..y..Y..
+........
+........
+........
+........
+s......s
+d......d
+Ds....sD

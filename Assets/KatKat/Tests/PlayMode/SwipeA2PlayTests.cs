@@ -46,7 +46,7 @@ namespace KatKat.Tests
         }
 
         [UnityTest]
-        public IEnumerator Levels1to10_PlayToEnd_ViewsStayInSync([Values(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15)] int index)
+        public IEnumerator Levels1to30_PlayToEnd_ViewsStayInSync([NUnit.Framework.Range(0, 29)] int index)
         {
             _gc.OpenSwipe(index);
             yield return null;
@@ -85,7 +85,7 @@ namespace KatKat.Tests
         [UnityTest]
         public IEnumerator PhaseLevel_TransitionRebuildsBoard_ViewsStayInSync()
         {
-            _gc.OpenSwipe(15);
+            _gc.OpenSwipe(35); // geliştirme prototipi proto_phase (36. sıra)
             yield return null;
             var s = _gc.Swipe;
             s.SkipGoalCard();
@@ -112,11 +112,11 @@ namespace KatKat.Tests
         }
 
         /// <summary>
-        /// A5 ölçüm (editör, batch): bölüm 5 (birleşim) ve 12 (su rotası) oynanırken kare süresi ve kare başı GC ayırması.
+        /// A5 ölçüm (editör, batch): bölüm 5 (birleşim), 17 (su rotası) ve 19 (konveyör) oynanırken kare süresi ve kare başı GC ayırması.
         /// Cihaz ölçümü ertelendi (kullanıcı 2026-12-11: denemeler sona). Eşik gevşek: yalnız gerilemeyi yakalar.
         /// </summary>
         [UnityTest]
-        public IEnumerator Profile_FrameTimeAndGc([Values(4, 11)] int index)
+        public IEnumerator Profile_FrameTimeAndGc([Values(4, 16, 18)] int index)
         {
             _gc.OpenSwipe(index);
             yield return null;

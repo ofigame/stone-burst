@@ -29,6 +29,7 @@ namespace KatKat.Game
         /// </summary>
         private SwipeWinReward SwipeWon(SwEngine e)
         {
+            SwipeEnd(e, true, false);
             int level = _swipeIndex + 1;
             int treasures = 0;
             foreach (var g in e.Level.Goals) if (g.Kind == SwGoalKind.Chest) treasures += g.Target;
@@ -75,7 +76,8 @@ namespace KatKat.Game
                 _swipe.SetSound = v => { _save.Data.sound = v; _sound.Enabled = v; _music.Enabled = v; _save.Save(); };
                 _swipe.SetVibration = v => { _save.Data.vibration = v; Haptics.Enabled = v; _save.Save(); };
                 _swipe.Sfx = n => { if (!_sound.PlayV18(n) && !_sound.PlayV17(n)) KatKat.UI.Vr1Proto.Play(n); };
-                _swipe.ExitConfirmed += () => { _swipe.Hide(); ShowLevels(); };
+                _swipe.ExitConfirmed += () => { SwipeQuit(); _swipe.Hide(); ShowLevels(); };
+                _swipe.Lost = SwipeLost;
                 // A2: kayıt, kalp ve ödül değişmez (ödül/kayıt A5). Kazanınca harita; kaybedince aynı bölüm yeni denemeyle.
                 _swipe.WinContinue += () => { _swipe.Hide(); ShowLevels(); };
                 _swipe.Retry += () => { _swipeAttempt++; OpenSwipeAttempt(_swipeIndex); };
@@ -95,18 +97,42 @@ namespace KatKat.Game
             _swipeAttemptId = System.Guid.NewGuid().ToString("N").Substring(0, 12); // kazanım işlem kimliği (deneme başına)
             var lv = LoadSwipeLevel(index + 1);
             _swipe.Show(lv != null ? SwipeData(lv, _swipeAttempt) : SwipeA1Level(index + 1));
+            if (lv == null) return;
+            var sw = _save.Data.meta.swipe;
+            int tries = sw.CountTry(index + 1);
+            _save.Save();
+            GameAnalytics.Log("swipe_level_start", ("level_number", index + 1), ("attempt", tries),
+                ("first_attempt", tries == 1 && !sw.IsDone(index + 1) ? 1 : 0), ("move_limit", lv.Moves));
         }
 
-        /// <summary>A4 fizik prototipleri (su, su rotası, kum, lav, portal, iki aşama); geliştirme sürümünde 11–16.</summary>
+        // ---- A6 oyuncu hunisi (17_ACCEPTANCE): başlangıç → kazanma / kaybetme / çıkış; kişisel veri yok ---------------------
+
+        private void SwipeEnd(SwEngine e, bool success, bool quit)
+        {
+            int left = 0; foreach (var g in e.Goals) left += g.Remaining;
+            GameAnalytics.Log(quit ? "swipe_level_quit" : "swipe_level_end", ("level_number", e.Level.Id), ("success", success ? 1 : 0),
+                ("attempt", _save.Data.meta.swipe.TriesFor(e.Level.Id)), ("moves_used", e.Level.Moves - e.MovesLeft), ("move_limit", e.Level.Moves),
+                ("stars", success ? e.Stars : 0), ("goals_left", left), ("phase", e.Phase));
+        }
+
+        private void SwipeLost(SwEngine e) => SwipeEnd(e, false, false);
+
+        private void SwipeQuit()
+        {
+            var e = _swipe?.Engine;
+            if (e != null && e.Result == SwResult.Playing && e.Turns > 0) SwipeEnd(e, false, true);
+        }
+
+        /// <summary>A4 fizik prototipleri (su, su rotası, kum, lav, portal, iki aşama); geliştirme sürümünde 31–36 (11–30 A6 nihai bölümleri).</summary>
         public static readonly string[] SwipeProtos = { "proto_water", "proto_route", "proto_sand", "proto_lava", "proto_portal", "proto_phase" };
 
         /// <summary>Kaydırma modu bölüm dosyası (Resources/SwipeLevels/level_NNN.txt); yoksa null (A2'de 1–3 var).</summary>
         public static SwLevel LoadSwipeLevel(int levelNumber)
         {
             var ta = Resources.Load<TextAsset>($"SwipeLevels/level_{levelNumber:000}");
-            // A4 fizik prototipleri: yalnız geliştirme sürümünde 11–16. sıraya bağlanır (nihai 11–30 bölümleri A6).
-            if (ta == null && (Debug.isDebugBuild || Application.isEditor) && levelNumber >= 11 && levelNumber < 11 + SwipeProtos.Length)
-                ta = Resources.Load<TextAsset>("SwipeLevels/" + SwipeProtos[levelNumber - 11]);
+            // A4 fizik prototipleri: yalnız geliştirme sürümünde 31–36. sıraya bağlanır (lav ve portal ilk 30da yok).
+            if (ta == null && (Debug.isDebugBuild || Application.isEditor) && levelNumber >= 31 && levelNumber < 31 + SwipeProtos.Length)
+                ta = Resources.Load<TextAsset>("SwipeLevels/" + SwipeProtos[levelNumber - 31]);
             if (ta == null) return null;
             try { return SwLevelParser.Parse(ta.text); }
             catch (System.Exception e) { Debug.LogError($"[SwipeA2] Bölüm {levelNumber} okunamadı: {e.Message}"); return null; }

@@ -1,0 +1,20 @@
+# FIRST30 15 "Hedef avcısı": 2×2 eşleşme avcı doğurur; avcı uzak buz hedefine uçar. Buzlar köşelerde ve kenarlarda.
+id=15
+title=Hedef avcısı
+size=8x8
+colors=RWBT
+moves=14
+goals=ice:12
+specials=rocket,bomb,prism,hunter
+stars=900,1300,1800
+seed=15015
+hp=ice:2
+grid:
+i......i
+........
+.i....i.
+..i..i..
+..i..i..
+.i....i.
+........
+i......i

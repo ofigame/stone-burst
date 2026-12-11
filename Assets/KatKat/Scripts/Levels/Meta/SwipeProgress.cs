@@ -17,6 +17,9 @@ namespace KatKat.Meta
         public List<int> starCounts = new List<int>();
         /// <summary>İşlenmiş kazanım işlemleri: "bölüm|ödülSürümü|denemeKimliği". Aynı işlem ikinci kez ödeme üretmez.</summary>
         public List<string> ledger = new List<string>();
+        /// <summary>A6 oyuncu hunisi: bölüm başına başlatılan deneme sayısı (bölüm numarası metin; tryCounts eş dizin).</summary>
+        public List<string> tryIds = new List<string>();
+        public List<int> tryCounts = new List<int>();
         /// <summary>İlk kazanma sayısı (sandık ritmi) ve sandığı verilmiş ilk kazanma sıraları.</summary>
         public int firstWins;
         public List<string> chests = new List<string>();
@@ -32,6 +35,9 @@ namespace KatKat.Meta
             starCounts ??= new List<int>();
             while (starCounts.Count < starIds.Count) starCounts.Add(0);
             ledger ??= new List<string>();
+            tryIds ??= new List<string>();
+            tryCounts ??= new List<int>();
+            while (tryCounts.Count < tryIds.Count) tryCounts.Add(0);
             chests ??= new List<string>();
             pending ??= new List<SwipePresentation>();
             pending.RemoveAll(p => p == null);
@@ -43,6 +49,17 @@ namespace KatKat.Meta
         }
 
         public bool IsDone(int level) => done.Contains(level.ToString());
+
+        /// <summary>Bölüm denemesini sayar; bu denemenin sırasını döndürür (1 = ilk deneme).</summary>
+        public int CountTry(int level)
+        {
+            string id = level.ToString();
+            int i = tryIds.IndexOf(id);
+            if (i < 0) { tryIds.Add(id); tryCounts.Add(1); return 1; }
+            return ++tryCounts[i];
+        }
+
+        public int TriesFor(int level) { int i = tryIds.IndexOf(level.ToString()); return i >= 0 ? tryCounts[i] : 0; }
 
         public int StarsFor(int level)
         {
@@ -188,6 +205,12 @@ namespace KatKat.Meta
                 int j = target.starIds.IndexOf(local.starIds[i]);
                 if (j < 0) { target.starIds.Add(local.starIds[i]); target.starCounts.Add(local.starCounts[i]); }
                 else target.starCounts[j] = Math.Max(target.starCounts[j], local.starCounts[i]);
+            }
+            for (int i = 0; i < local.tryIds.Count; i++)
+            {
+                int j = target.tryIds.IndexOf(local.tryIds[i]);
+                if (j < 0) { target.tryIds.Add(local.tryIds[i]); target.tryCounts.Add(local.tryCounts[i]); }
+                else target.tryCounts[j] = Math.Max(target.tryCounts[j], local.tryCounts[i]);
             }
             target.firstWins = Math.Max(Math.Max(target.firstWins, local.firstWins), target.done.Count);
             target.hammer = Math.Max(target.hammer, local.hammer);
