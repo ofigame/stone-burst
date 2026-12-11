@@ -35,6 +35,50 @@ namespace KatKat.Core.Swipe
         /// <summary>Güvenlik sınırı aşımı ve benzeri hata kayıtları (normal tasarımda boş kalmalı).</summary>
         public List<string> Errors { get; } = new List<string>();
 
+        /// <summary>Çok aşamalı görevde geçerli aşama (0 tabanlı).</summary>
+        public int Phase { get; private set; }
+
+        // ---- A4 çevre katmanı (04_PHYSICS): taş refill ile yarışmayan zemin kanal grafiği ----
+        public const int CellCapacity = 4, MaxSubSteps = 32;
+        public bool HasEnv => _chan != null;
+        private bool[,] _chan, _rock;
+        private int[,] _amt;
+        private char[,] _mat;
+        private SwPos[] _src;
+        private char[] _srcMat;
+        private int[] _srcLeft, _srcRate;
+        private bool[,] _outlet;
+        private int _envTicks;
+        /// <summary>Çıkışa ulaşan (tüketilen) birimler: su, kum, lav.</summary>
+        public int CollectedWater { get; private set; }
+        public int CollectedSand { get; private set; }
+        public int CollectedLava { get; private set; }
+        /// <summary>Lav-su 1:1 karşılaşmasında tüketilen toplam birim (iki malzeme birlikte).</summary>
+        public int Drained { get; private set; }
+        /// <summary>Başlangıç toplam hacmi: kaynak kapasiteleri toplamı (korunum testi).</summary>
+        public int EnvTotal { get; private set; }
+        public List<(SwPos Entry, SwPos Exit)> Portals { get; private set; } = new List<(SwPos, SwPos)>();
+
+        public int AmountAt(int r, int c) => _amt == null ? 0 : _amt[r, c];
+        public char MatAt(int r, int c) => _mat == null ? '\0' : _mat[r, c];
+        public bool ChannelAt(int r, int c) => _chan != null && _chan[r, c];
+        public bool RockAt(int r, int c) => _rock != null && _rock[r, c];
+        public bool OutletAt(int r, int c) => _outlet != null && _outlet[r, c];
+        public int SourceCount => _src?.Length ?? 0;
+        public SwPos SourcePos(int i) => _src[i];
+        public char SourceMat(int i) => _srcMat[i];
+        public int SourceLeft(int i) => _srcLeft[i];
+
+        /// <summary>Korunum: kaynakta kalan + kanaldaki + çıkışa ulaşan + lav-su tüketimi = başlangıç toplamı.</summary>
+        public int EnvBalance()
+        {
+            if (!HasEnv) return 0;
+            int s = CollectedWater + CollectedSand + CollectedLava + Drained;
+            foreach (var x in _srcLeft) s += x;
+            for (int r = 0; r < Rows; r++) for (int c = 0; c < Cols; c++) s += _amt[r, c];
+            return s;
+        }
+
         private SwRng _rng;
         private int _nextId = 1, _nextGroup = 1;
 
@@ -45,8 +89,33 @@ namespace KatKat.Core.Swipe
             MovesLeft = level.Moves;
             Goals = new List<SwGoal>();
             foreach (var g in level.Goals) Goals.Add(new SwGoal { Kind = g.Kind, Color = g.Color, Target = g.Target, Remaining = g.Target });
-            Cells = BuildInitial(level);
+            Cells = BuildInitial(level, level.Grid, level.Seed);
             _rng = new SwRng(level.Seed * 7919 + attempt * 104729 + 17);
+            Portals = new List<(SwPos, SwPos)>(level.Portals);
+            InitEnv(level);
+        }
+
+        private void InitEnv(SwLevel lv)
+        {
+            if (lv.Env == null) return;
+            _chan = new bool[Rows, Cols]; _rock = new bool[Rows, Cols]; _amt = new int[Rows, Cols]; _mat = new char[Rows, Cols]; _outlet = new bool[Rows, Cols];
+            var src = new List<SwPos>(); var mats = new List<char>(); var left = new List<int>(); var rate = new List<int>();
+            for (int r = 0; r < Rows; r++)
+                for (int c = 0; c < Cols; c++)
+                {
+                    char ch = lv.Env[r][c];
+                    if (ch == '.') continue;
+                    _chan[r, c] = true;
+                    if (ch == 'o') _outlet[r, c] = true;
+                    if (ch == 'w' || ch == 's' || ch == 'l')
+                    {
+                        src.Add(new SwPos(r, c)); mats.Add(ch);
+                        left.Add(ch == 'w' ? lv.CapWater : ch == 's' ? lv.CapSand : lv.CapLava);
+                        rate.Add(ch == 'w' ? lv.RateWater : ch == 's' ? lv.RateSand : lv.RateLava);
+                    }
+                }
+            _src = src.ToArray(); _srcMat = mats.ToArray(); _srcLeft = left.ToArray(); _srcRate = rate.ToArray();
+            EnvTotal = 0; foreach (var x in _srcLeft) EnvTotal += x;
         }
 
         private SwEngine(SwEngine o)
@@ -57,6 +126,13 @@ namespace KatKat.Core.Swipe
             foreach (var g in o.Goals) Goals.Add(g.Copy());
             MovesLeft = o.MovesLeft; Score = o.Score; Result = o.Result; Turns = o.Turns; Energy = o.Energy; Charge = o.Charge;
             _rng = o._rng.Clone(); _nextId = o._nextId; _nextGroup = o._nextGroup;
+            Phase = o.Phase; Portals = o.Portals;
+            if (o._chan != null)
+            {
+                _chan = o._chan; _outlet = o._outlet; _src = o._src; _srcMat = o._srcMat; _srcRate = o._srcRate;
+                _rock = (bool[,])o._rock.Clone(); _amt = (int[,])o._amt.Clone(); _mat = (char[,])o._mat.Clone(); _srcLeft = (int[])o._srcLeft.Clone();
+                _envTicks = o._envTicks; CollectedWater = o.CollectedWater; CollectedSand = o.CollectedSand; CollectedLava = o.CollectedLava; Drained = o.Drained; EnvTotal = o.EnvTotal;
+            }
         }
 
         public SwEngine Clone() => new SwEngine(this);
@@ -150,9 +226,9 @@ namespace KatKat.Core.Swipe
         /// tohumuyla hazır eşleşme oluşturmayacak renklerle. Sonuç eşleşmesiz ve en az bir geçerli hamleli olmalı; 100
         /// denemede bulunamazsa hata (bölüm verisi hatalı).
         /// </summary>
-        private SwCell[,] BuildInitial(SwLevel lv)
+        private SwCell[,] BuildInitial(SwLevel lv, string[] grid, int seed)
         {
-            var rng = new SwRng(lv.Seed);
+            var rng = new SwRng(seed);
             for (int attempt = 0; attempt < 100; attempt++)
             {
                 var g = new SwCell[Rows, Cols];
@@ -160,7 +236,7 @@ namespace KatKat.Core.Swipe
                 for (int r = 0; r < Rows; r++)
                     for (int c = 0; c < Cols; c++)
                     {
-                        char ch = lv.Grid[r][c];
+                        char ch = grid[r][c];
                         if ("RWBPT".IndexOf(ch) >= 0) g[r, c] = new SwCell { Color = ch, Id = _nextId++ };
                         else g[r, c] = FixedCell(lv, ch);
                     }
@@ -168,7 +244,7 @@ namespace KatKat.Core.Swipe
                 for (int r = 0; r < Rows; r++)
                     for (int c = 0; c < Cols; c++)
                     {
-                        char ch = lv.Grid[r][c];
+                        char ch = grid[r][c];
                         var sp = GridSpecial(ch);
                         if (ch != '.' && ch != 'i' && sp == SwSpecial.None) continue;
                         int start = rng.Next(lv.Colors.Length);
@@ -307,6 +383,7 @@ namespace KatKat.Core.Swipe
             else if (sa) fires.Add(new FireReq { P = b, Target = Cells[a.R, a.C].Color, Parent = -1 });
             else if (sb) fires.Add(new FireReq { P = a, Target = Cells[b.R, b.C].Color, Parent = -1 });
             int matchWaves = Resolve(t, b, a, fires);
+            EnvTick(t);
             CreateCharged(t, matchWaves);
             return Finish(t, true);
         }
@@ -320,6 +397,7 @@ namespace KatKat.Core.Swipe
             MovesLeft--;
             Turns++;
             int matchWaves = Resolve(t, p, p, new List<FireReq> { new FireReq { P = p, Parent = -1 } });
+            EnvTick(t);
             CreateCharged(t, matchWaves);
             return Finish(t, true);
         }
@@ -333,7 +411,12 @@ namespace KatKat.Core.Swipe
 
         private void Evaluate(SwTurn t)
         {
-            if (AllGoalsDone) { Result = SwResult.Win; return; }     // son hamlede kazanma öncelikli
+            if (AllGoalsDone)
+            {
+                // Çok aşamalı görev: aşama biter, yeni tahta ve hedefler yüklenir; kalan hamle korunur (04_PHYSICS).
+                if (Phase < Level.Phases.Count) { AdvancePhase(t); return; }
+                Result = SwResult.Win; return;                         // son hamlede kazanma öncelikli
+            }
             if (MovesLeft <= 0) { Result = SwResult.Lose; return; }
             if (!HasValidMove())
             {
@@ -341,6 +424,19 @@ namespace KatKat.Core.Swipe
                 t.Shuffled = true;
                 t.AfterShuffle = (SwCell[,])Cells.Clone();
             }
+        }
+
+        private void AdvancePhase(SwTurn t)
+        {
+            var ph = Level.Phases[Phase];
+            Phase++;
+            Goals = new List<SwGoal>();
+            foreach (var g in ph.Goals) Goals.Add(new SwGoal { Kind = g.Kind, Color = g.Color, Target = g.Target, Remaining = g.Target });
+            Cells = BuildInitial(Level, ph.Grid, Level.Seed + 7777 * Phase);
+            // Çevre ve portallar yalnız 1. aşamada.
+            _chan = null; _rock = null; _amt = null; _mat = null; _outlet = null; _src = null; _srcMat = null; _srcLeft = null; _srcRate = null;
+            Portals = new List<(SwPos, SwPos)>();
+            t.PhaseChanged = true;
         }
 
         /// <summary>
@@ -419,6 +515,7 @@ namespace KatKat.Core.Swipe
                 // Eşleşmeler: grup başına en çok bir özel; konum swap hedefi, sonra kaynak, sonra en alt / en sol.
                 var normal = new List<SwPos>();
                 var normalSet = new HashSet<SwPos>();
+                var rocks = new HashSet<SwPos>();
                 foreach (var g in groups)
                 {
                     var kind = SpecialFor(g);
@@ -436,8 +533,10 @@ namespace KatKat.Core.Swipe
                     }
                     foreach (var p in Sorted(g.Cells))
                     {
+                        if (RockAt(p.R, p.C)) rocks.Add(p);
                         foreach (var n in Neighbors(p))
                         {
+                            if (RockAt(n.R, n.C)) rocks.Add(n);
                             var nc = Cells[n.R, n.C];
                             if ((nc.Obstacle != SwObstacle.None || nc.Overlay != SwOverlay.None) && normalSet.Add(n)) normal.Add(n);
                         }
@@ -472,6 +571,7 @@ namespace KatKat.Core.Swipe
                 // Komşu eşleşme hasarı: her engel (kafes: her blok) dalga başına tek normal hasar.
                 var cageDone = new HashSet<int>();
                 foreach (var o in Sorted(normal)) HitBlocker(w, o, -1, 0, cageDone);
+                foreach (var o in Sorted(rocks)) HitRock(w, o, -1, 0);
 
                 // Özel kuyruğu: kaynak kimliğiyle tek çalışır; farklı özel kaynaklar ayrı hasar verir.
                 while (x.Queue.Count > 0) Fire(x, x.Queue.Dequeue());
@@ -569,6 +669,15 @@ namespace KatKat.Core.Swipe
                 Cells[p.R, p.C] = cell;
                 w.Hits.Add(h);
             }
+        }
+
+        /// <summary>Soğumuş lav kayası (kanalı kapatır): komşu eşleşme ya da özel alan kırar.</summary>
+        private void HitRock(SwWave w, SwPos p, int fire, int delay)
+        {
+            if (!RockAt(p.R, p.C)) return;
+            _rock[p.R, p.C] = false;
+            Score += ScoreObstacle;
+            w.Hits.Add(new SwHit { P = p, What = SwGoalKind.Rock, HpAfter = 0, Fire = fire, Delay = delay });
         }
 
         private char MostFrequentColor()
@@ -762,8 +871,9 @@ namespace KatKat.Core.Swipe
             {
                 if (fire.Area.Contains(q)) continue;
                 fire.Area.Add(q);
-                if (x.Cleared.Contains(q)) continue;
                 int d = q.Distance(fire.P);
+                if (RockAt(q.R, q.C)) HitRock(x.W, q, fi, d);
+                if (x.Cleared.Contains(q)) continue;
                 var qc = Cells[q.R, q.C];
                 if (qc.Obstacle != SwObstacle.None || (qc.HasStone && qc.Overlay != SwOverlay.None))
                 {
@@ -953,42 +1063,234 @@ namespace KatKat.Core.Swipe
             return result;
         }
 
+        private bool IsPortalExit(int r, int c) { foreach (var p in Portals) if (p.Exit.R == r && p.Exit.C == c) return true; return false; }
+
         /// <summary>
-        /// Yer çekimi ve dolum: sütun aşağı; sabit engel ve buzlu taş sütunu bölmelere ayırır. Her bölmenin dolum kaynağı
-        /// bölmenin tepesidir (tahta üstü ya da engelin hemen altı).
+        /// Yer çekimi ve dolum (01_CORE, 04_PHYSICS): sütun aşağı; sabit engel ve buzlu taş bölmeleri ayırır. Her bölmenin açık
+        /// dolum kaynağı vardır: bölme tepesi (tahta üstü ya da engelin altı) ya da tepesi portal çıkışıysa yalnız portal. Portal
+        /// boş çıkışa giriş taşını aktarır; taş başına dalgada bir transfer. Her taş için tek olay (başlangıç → son konum).
         /// </summary>
         private void Gravity(SwWave w)
         {
-            for (int c = 0; c < Cols; c++)
+            var start = new Dictionary<int, (int r, int c, bool spawned)>();
+            var tele = new Dictionary<int, (int er, int ec, int xr)>();
+            var spawnK = new Dictionary<int, int>(); // bölme tepesi anahtarı → bu dalgada doğan sayısı
+            for (int guard = 0; guard < 1000; guard++)
             {
-                int bottom = Rows - 1;
-                while (bottom >= 0)
+                bool changed = false;
+                // 1) Bölme içi sıkıştırma (dolumsuz).
+                for (int c = 0; c < Cols; c++)
                 {
-                    while (bottom >= 0 && Cells[bottom, c].Blocks) bottom--;
-                    if (bottom < 0) break;
-                    int top = bottom;
-                    while (top - 1 >= 0 && !Cells[top - 1, c].Blocks) top--;
-                    int wr = bottom;
-                    for (int r = bottom; r >= top; r--)
+                    int wr = -1;
+                    for (int r = Rows - 1; r >= 0; r--)
                     {
+                        if (Cells[r, c].Blocks) { wr = -1; continue; }
+                        if (wr < 0) wr = r;
                         if (!Cells[r, c].HasStone) continue;
                         if (r != wr)
                         {
                             var cell = Cells[r, c];
+                            if (!start.ContainsKey(cell.Id)) start[cell.Id] = (r, c, false);
                             Cells[wr, c] = cell; Cells[r, c] = default;
-                            w.Falls.Add(new SwFall { C = c, FromR = r, ToR = wr, Color = cell.Color, Special = cell.Special });
+                            changed = true;
                         }
                         wr--;
                     }
-                    for (int r = wr, i = 0; r >= top; r--, i++)
+                }
+                if (changed) continue;
+                // 2) Portal aktarımı.
+                foreach (var (en, ex) in Portals)
+                {
+                    var ce = Cells[en.R, en.C];
+                    if (!ce.Movable || !Cells[ex.R, ex.C].IsEmpty || tele.ContainsKey(ce.Id)) continue;
+                    if (!start.ContainsKey(ce.Id)) start[ce.Id] = (en.R, en.C, false);
+                    tele[ce.Id] = (en.R, en.C, ex.R);
+                    Cells[ex.R, ex.C] = ce; Cells[en.R, en.C] = default;
+                    changed = true;
+                }
+                if (changed) continue;
+                // 3) Dolum: tepesi portal çıkışı olmayan bölmelerin boş tepe hücreleri.
+                for (int c = 0; c < Cols; c++)
+                    for (int r = 0; r < Rows; r++)
                     {
+                        if (Cells[r, c].Blocks || Cells[r, c].HasStone) continue;
+                        int top = r;
+                        while (top - 1 >= 0 && !Cells[top - 1, c].Blocks) top--;
+                        if (IsPortalExit(top, c)) continue;
+                        int key = top * 64 + c;
+                        spawnK.TryGetValue(key, out int k);
+                        spawnK[key] = k + 1;
                         char ch = Level.Colors[_rng.Next(Level.Colors.Length)];
-                        Cells[r, c] = new SwCell { Color = ch, Id = _nextId++ };
-                        w.Falls.Add(new SwFall { C = c, FromR = top - 1 - i, ToR = r, Color = ch, Spawned = true });
+                        var cell = new SwCell { Color = ch, Id = _nextId++ };
+                        Cells[r, c] = cell;
+                        start[cell.Id] = (top == 0 ? -1 - k : top, c, true); // engel altı: bölme tepesinde belirir
+                        changed = true;
+                        break; // sütun başına bir doğum; sıkıştırma sonra
                     }
-                    bottom = top - 1;
+                if (!changed) break;
+            }
+            for (int r = 0; r < Rows; r++)
+                for (int c = 0; c < Cols; c++)
+                {
+                    var cell = Cells[r, c];
+                    if (!cell.HasStone || !start.TryGetValue(cell.Id, out var st)) continue;
+                    if (!st.spawned && st.r == r && st.c == c && !tele.ContainsKey(cell.Id)) continue;
+                    var fall = new SwFall { C = c, ToR = r, FromR = st.r, FromC = st.c, Color = cell.Color, Special = cell.Special, Spawned = st.spawned };
+                    if (tele.TryGetValue(cell.Id, out var tp)) { fall.Teleport = true; fall.EntryR = tp.er; fall.EntryC = tp.ec; fall.ExitR = tp.xr; }
+                    w.Falls.Add(fall);
+                }
+        }
+
+        // ---- çevre adımı (04_PHYSICS) ---------------------------------------------------------------------------------
+
+        private bool Open(int r, int c) => r >= 0 && r < Rows && c >= 0 && c < Cols && _chan[r, c] && !_rock[r, c] && Cells[r, c].Obstacle == SwObstacle.None;
+
+        /// <summary>
+        /// Her geçerli hamle sonrası kararlı tahtada çevre adımı: kaynaklar boşalır, malzeme kanalda akar (en fazla 32 alt adım;
+        /// kalan sonraki hamlede). Su/lav: önce aşağı, sonra yana (tick paritesine göre sol/sağ sırası), yukarı yok. Kum: aşağı,
+        /// sonra çapraz aşağı; suyla karışmaz, tıkanırsa bekler. Hücre kapasitesi 4. Çıkış tüketir; hedef yalnız çıkışa ulaşan
+        /// birimle artar. Lav ve su karşılaşınca 1:1 tükenir, hücrede soğumuş kaya kalır.
+        /// </summary>
+        private void EnvTick(SwTurn t)
+        {
+            if (!HasEnv || Result != SwResult.Playing) return;
+            var step = new SwEnvStep { Before = (int[,])_amt.Clone(), MatBefore = (char[,])_mat.Clone() };
+            bool leftFirst = (_envTicks++ & 1) == 0;
+            var budget = (int[])_srcRate.Clone();
+            var dist = DrainDistance();
+            int sub = 0;
+            for (; sub < MaxSubSteps; sub++)
+            {
+                bool moved = false;
+                for (int i = 0; i < _src.Length; i++)
+                {
+                    var p = _src[i];
+                    if (_srcLeft[i] <= 0 || !Open(p.R, p.C)) continue;
+                    char m = _srcMat[i];
+                    if (_mat[p.R, p.C] != '\0' && _mat[p.R, p.C] != m) continue;
+                    int add = Math.Min(Math.Min(CellCapacity - _amt[p.R, p.C], _srcLeft[i]), budget[i]);
+                    if (add <= 0) continue;
+                    _amt[p.R, p.C] += add; _mat[p.R, p.C] = m; _srcLeft[i] -= add; budget[i] -= add; moved = true;
+                }
+                var snap = (int[,])_amt.Clone();
+                var snapMat = (char[,])_mat.Clone();
+                for (int r = Rows - 1; r >= 0; r--)
+                    for (int k = 0; k < Cols; k++)
+                    {
+                        int c = leftFirst ? k : Cols - 1 - k;
+                        char m = snapMat[r, c];
+                        if (m == '\0' || _mat[r, c] != m) continue;
+                        int avail = Math.Min(snap[r, c], _amt[r, c]);
+                        if (avail <= 0) continue;
+                        int sent = Flow(step, r, c, r + 1, c, m, avail);
+                        avail -= sent; moved |= sent > 0;
+                        if (avail <= 0) continue;
+                        int d1 = leftFirst ? -1 : 1, d2 = -d1;
+                        if (m == 's')
+                        {
+                            foreach (int d in new[] { d1, d2 })
+                            {
+                                if (avail <= 0) break;
+                                int sd = Flow(step, r, c, r + 1, c + d, m, avail);
+                                avail -= sd; moved |= sd > 0;
+                            }
+                        }
+                        else
+                        {
+                            foreach (int d in new[] { d1, d2 })
+                            {
+                                if (avail <= 0) break;
+                                int nc = c + d;
+                                if (!Open(r, nc)) continue;
+                                int own = _amt[r, c], nb = _mat[r, nc] == m ? _amt[r, nc] : (_mat[r, nc] == '\0' ? 0 : -1);
+                                if (_outlet[r, nc]) nb = 0;
+                                // Çıkışa giden yol üzerindeyse (boşalma mesafesi azalıyorsa) serbest akar; değilse seviyeler eşitlenir.
+                                bool downhill = dist[r, nc] < dist[r, c];
+                                int want = nb < 0 || downhill ? avail : (own - nb) / 2; // karşı malzemeye (lav/su) tamamı denenir
+                                if (want <= 0) continue;
+                                int sd = Flow(step, r, c, r, nc, m, Math.Min(avail, want));
+                                avail -= sd; moved |= sd > 0;
+                            }
+                        }
+                    }
+                if (!moved) break;
+            }
+            step.SubSteps = sub;
+            step.After = (int[,])_amt.Clone();
+            step.MatAfter = (char[,])_mat.Clone();
+            step.RockAfter = (bool[,])_rock.Clone();
+            step.SourceLeft = (int[])_srcLeft.Clone();
+            step.GoalsAfter = new int[Goals.Count];
+            for (int i = 0; i < Goals.Count; i++) step.GoalsAfter[i] = Goals[i].Remaining;
+            t.Env = step;
+        }
+
+        /// <summary>
+        /// Boşalma mesafesi: her açık kanal hücresinden, aşağı ya da yana adımlarla (yukarı yok) en yakın çıkışa ya da aşağı
+        /// açılan hücreye uzaklık. Yatay kanalda suyu çıkışa yönlendirir (eğimde takılmaz, gidip gelmez). Ulaşılamayan: büyük.
+        /// </summary>
+        private int[,] DrainDistance()
+        {
+            const int Far = 1 << 20;
+            var d = new int[Rows, Cols];
+            var q = new Queue<(int r, int c)>();
+            for (int r = 0; r < Rows; r++)
+                for (int c = 0; c < Cols; c++)
+                {
+                    d[r, c] = Far;
+                    if (!Open(r, c)) continue;
+                    if (_outlet[r, c]) { d[r, c] = 0; q.Enqueue((r, c)); }
+                }
+            while (q.Count > 0)
+            {
+                var (r, c) = q.Dequeue();
+                // Öncüller: üstteki hücre (aşağı akar) ve yandakiler (yana akar).
+                foreach (var (pr, pc) in new[] { (r - 1, c), (r, c - 1), (r, c + 1) })
+                {
+                    if (!Open(pr, pc) || d[pr, pc] != Far) continue;
+                    d[pr, pc] = d[r, c] + 1;
+                    q.Enqueue((pr, pc));
                 }
             }
+            return d;
+        }
+
+        /// <summary>(r,c) → (tr,tc) en çok n birim; aktarılanı döndürür.</summary>
+        private int Flow(SwEnvStep step, int r, int c, int tr, int tc, char m, int n)
+        {
+            if (n <= 0 || !Open(tr, tc)) return 0;
+            int moved;
+            if (_outlet[tr, tc])
+            {
+                moved = n;
+                if (m == 'w') CollectedWater += n; else if (m == 's') CollectedSand += n; else CollectedLava += n;
+                int goal = -1;
+                var kind = m == 'w' ? SwGoalKind.Water : m == 's' ? SwGoalKind.Sand : SwGoalKind.Color;
+                for (int u = 0; u < n && kind != SwGoalKind.Color; u++) { int g = TakeGoal(kind); if (g >= 0) goal = g; }
+                step.Collected.Add((new SwPos(tr, tc), m, n, goal));
+            }
+            else
+            {
+                char tm = _mat[tr, tc];
+                bool opposite = (m == 'l' && tm == 'w') || (m == 'w' && tm == 'l');
+                if (opposite)
+                {
+                    moved = Math.Min(n, _amt[tr, tc]);
+                    _amt[tr, tc] -= moved;
+                    Drained += 2 * moved;
+                    if (_amt[tr, tc] == 0) { _mat[tr, tc] = '\0'; _rock[tr, tc] = true; }
+                }
+                else
+                {
+                    if (tm != '\0' && tm != m) return 0;   // kum suyla karışmaz; tıkanırsa bekler
+                    moved = Math.Min(n, CellCapacity - _amt[tr, tc]);
+                    if (moved <= 0) return 0;
+                    _amt[tr, tc] += moved; _mat[tr, tc] = m;
+                }
+            }
+            _amt[r, c] -= moved;
+            if (_amt[r, c] == 0) _mat[r, c] = '\0';
+            return moved;
         }
 
         // ---- karıştırma ve güvenli kurulum ----------------------------------------------------------------------------
@@ -1064,6 +1366,15 @@ namespace KatKat.Core.Swipe
             for (int r = 0; r < Rows; r++) for (int c = 0; c < Cols; c++) Cells[r, c].Group = 0;
             GroupCages();
         }
+
+        /// <summary>Test: hücreye malzeme/kaya yazar (kanal olmalı). Korunum toplamı değişmez; yalnız birim testleri için.</summary>
+        public void SetEnvForTest(int r, int c, char mat, int amount, bool rock = false)
+        {
+            _amt[r, c] = amount; _mat[r, c] = amount > 0 ? mat : (char)0; _rock[r, c] = rock;
+        }
+
+        /// <summary>Test: hamlesiz tek çevre adımı.</summary>
+        public SwEnvStep EnvTickForTest() { var t = new SwTurn(); EnvTick(t); return t.Env; }
 
         public void SetMovesForTest(int m) => MovesLeft = m;
         public void SetEnergyForTest(int energy, int charge) { Energy = energy; Charge = charge; }

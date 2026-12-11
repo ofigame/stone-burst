@@ -85,6 +85,9 @@ namespace KatKat.UI
             if (!_a3.TryGetValue(name, out var s) || s == null) _a3[name] = s = TexSprite("SwipeDev/a3_" + name);
             return s;
         }
+        private static Sprite _waterSprite, _sandSprite;
+        private static Sprite WaterSprite => _waterSprite != null ? _waterSprite : _waterSprite = TexSprite("DropHud/Snake/food_water");
+        private static Sprite SandSprite => _sandSprite != null ? _sandSprite : _sandSprite = TexSprite("DropHud/Snake/food_sand");
         private static readonly Sprite[] _steelPieces = new Sprite[6];
         private static Sprite SteelPiece(int i) => _steelPieces[i] != null ? _steelPieces[i] : _steelPieces[i] = TexSprite("DropHud/Crate/SteelPiece" + i);
 
@@ -97,13 +100,15 @@ namespace KatKat.UI
             'c' => A3("ice_intact"),
             'g' => A3("chain_lock"),
             'j' => A3("chest_closed"),
+            'w' => WaterSprite,
+            'a' => SandSprite,
             _ => StoneSprite(c),
         };
 
         public static char GoalChar(SwGoal g) => g.Kind switch
         {
             SwGoalKind.Wood => 'k', SwGoalKind.Steel => 's', SwGoalKind.Ice => 'i', SwGoalKind.IceCrate => 'c',
-            SwGoalKind.Cage => 'g', SwGoalKind.Chest => 'j', _ => g.Color,
+            SwGoalKind.Cage => 'g', SwGoalKind.Chest => 'j', SwGoalKind.Water => 'w', SwGoalKind.Sand => 'a', _ => g.Color,
         };
 
         /// <summary>Taş ve engel görünümlerini kurar (A1 statik verisi ya da motor tahtası).</summary>
@@ -278,6 +283,7 @@ namespace KatKat.UI
         {
             if (E == null) return;
             var L = Layout;
+            BuildEnv();
             var hit = UiFactory.Image("Input", _root, null, new Color(0, 0, 0, 0));
             Place(hit.rectTransform, L.Grid.CenterX, L.Grid.CenterY, L.Grid.W, L.Grid.H);
             hit.raycastTarget = true;
@@ -491,8 +497,10 @@ namespace KatKat.UI
                 Sfx?.Invoke("bomb-charge");
                 yield return Pulse(v, 1.2f, 0.2f);
             }
-            SyncViews();
+            if (!t.PhaseChanged) SyncViews();   // aşama değiştiyse motor yeni tahtada: görünüm PlayPhase ile yeniden kurulur
+            if (t.Env != null) yield return PlayEnv(t.Env);
             for (float w = 0; _flights > 0 && w < 1f; w += Time.deltaTime) yield return null;
+            if (t.PhaseChanged) { yield return PlayPhase(); yield break; }
             for (int i = 0; i < E.Goals.Count; i++) if (_shownGoals[i] != E.Goals[i].Remaining) { _shownGoals[i] = E.Goals[i].Remaining; SetGoalCount(i, _shownGoals[i], false); }
             SetProgress(E.Progress);
             if (t.Shuffled) yield return PlayShuffle();
@@ -585,6 +593,7 @@ namespace KatKat.UI
             {
                 float at = h.Fire >= 0 ? start[h.Fire] + HitTime(w.Fires[h.Fire], h.Delay) : 0f;
                 end = Mathf.Max(end, at + 0.3f);
+                if (h.What == SwGoalKind.Rock) { Go(RockBreakFx(h.P, at)); continue; }
                 var v = _views[h.P.R, h.P.C];
                 var sh = _shown[h.P.R, h.P.C];
                 RectTransform nv = null;
@@ -626,31 +635,46 @@ namespace KatKat.UI
             yield return Wait(end);
 
             // Yer çekimi ve dolum: hücre başı 75 ms (≤320), dolum 25 ms aralık, inişte 60 ms ezilme.
+            // İki geçiş: önce tüm kaynak görünümler alınır, sonra hedeflere yazılır (portal ve sütunlar arası taşımada sıra bağımsız).
             var spawnIdx = new Dictionary<int, int>();
             float fallEnd = 0f;
-            foreach (var f in w.Falls)
+            var taken = new RectTransform[w.Falls.Count];
+            var takenCell = new SwCell[w.Falls.Count];
+            for (int i = 0; i < w.Falls.Count; i++)
             {
-                RectTransform v;
-                SwCell moved = default;
+                var f = w.Falls[i];
+                if (f.Spawned) continue;
+                taken[i] = _views[f.FromR, f.FromC]; takenCell[i] = _shown[f.FromR, f.FromC];
+                _views[f.FromR, f.FromC] = null; _shown[f.FromR, f.FromC] = default;
+            }
+            for (int i = 0; i < w.Falls.Count; i++)
+            {
+                var f = w.Falls[i];
+                RectTransform v = taken[i];
                 float delay = 0f;
                 if (f.Spawned)
                 {
-                    spawnIdx.TryGetValue(f.C, out int k); spawnIdx[f.C] = k + 1;
-                    delay = k * 0.025f;
-                    v = MakePiece(new SwCell { Color = f.Color, Special = f.Special }, f.ToR, f.C, f.FromR);
+                    spawnIdx.TryGetValue(f.FromC, out int k); spawnIdx[f.FromC] = k + 1;
+                    delay = k * (f.FromR >= 0 ? 0.1f : 0.025f);
+                    v = MakePiece(new SwCell { Color = f.Color, Special = f.Special }, f.ToR, f.FromC, f.FromR);
                 }
-                else
-                {
-                    v = _views[f.FromR, f.C];
-                    moved = _shown[f.FromR, f.C];
-                    _views[f.FromR, f.C] = null; _shown[f.FromR, f.C] = default;
-                }
-                _views[f.ToR, f.C] = v; _shown[f.ToR, f.C] = f.Spawned ? new SwCell { Color = f.Color } : moved;
+                _views[f.ToR, f.C] = v; _shown[f.ToR, f.C] = f.Spawned ? new SwCell { Color = f.Color } : takenCell[i];
                 if (v == null) continue;
                 v.name = $"P{f.ToR}_{f.C}";
-                float dur = Mathf.Min(0.32f, 0.075f * (f.ToR - f.FromR));
+                if (f.Teleport)
+                {
+                    float d1 = Mathf.Min(0.32f, 0.075f * Mathf.Max(1, f.EntryR - f.FromR));
+                    float d2 = Mathf.Min(0.32f, 0.075f * Mathf.Max(1, f.ToR - f.ExitR + 1));
+                    fallEnd = Mathf.Max(fallEnd, delay + d1 + 0.24f + d2 + 0.06f);
+                    Go(TeleportFx(v, f, delay, d1, d2));
+                    continue;
+                }
+                float dur = Mathf.Min(0.32f, 0.075f * Mathf.Max(1, f.ToR - f.FromR));
                 fallEnd = Mathf.Max(fallEnd, delay + dur + 0.06f);
-                Go(FallFx(v, LocalRowY(f.FromR), Local(f.ToR, f.C).y, delay, dur));
+                // Engel altındaki bölmede doğan taş engelin üstünden geçmez: kendi bölmesinde büyüyerek belirir.
+                if (f.Spawned && f.FromR >= 0) { v.localScale = Vector3.zero; Go(GrowIn(v, delay, dur)); }
+                if (f.FromC != f.C) v.anchoredPosition = new Vector2(Local(0, f.FromC).x, v.anchoredPosition.y);
+                Go(FallFx(v, LocalRowY(f.FromR), Local(f.ToR, f.C).y, delay, dur, Local(0, f.C).x));
             }
             if (w.Falls.Count > 0) Sfx?.Invoke("block-land");
             yield return Wait(fallEnd);
@@ -835,11 +859,12 @@ namespace KatKat.UI
             yield return Tween(0.16f, t => { if (v) v.localScale = Vector3.one * (t < 0.6f ? Mathf.Lerp(0f, 1.15f, t / 0.6f) : Mathf.Lerp(1.15f, 1f, (t - 0.6f) / 0.4f)); });
         }
 
-        private IEnumerator FallFx(RectTransform v, float fromY, float toY, float delay, float dur)
+        private IEnumerator FallFx(RectTransform v, float fromY, float toY, float delay, float dur, float toX = float.NaN)
         {
             var p = v.anchoredPosition; p.y = fromY; v.anchoredPosition = p;
+            float fromX = p.x; if (float.IsNaN(toX)) toX = fromX;
             if (delay > 0f) yield return Wait(delay);
-            yield return Tween(dur, t => { if (v) { var q = v.anchoredPosition; q.y = Mathf.Lerp(fromY, toY, t * t); v.anchoredPosition = q; } });
+            yield return Tween(dur, t => { if (v) v.anchoredPosition = new Vector2(Mathf.Lerp(fromX, toX, t), Mathf.Lerp(fromY, toY, t * t)); });
             yield return Tween(0.06f, t => { if (v) v.localScale = new Vector3(1f + 0.08f * Mathf.Sin(t * Mathf.PI), 1f - 0.1f * Mathf.Sin(t * Mathf.PI), 1f); });
         }
 
@@ -966,6 +991,29 @@ namespace KatKat.UI
             yield return Wait(delay);
             yield return Tween(0.2f, t => { if (img) img.color = new Color(0.7f, 0.9f, 1f, 0.95f * (1f - t)); });
             if (img) UiFactory.Kill(img.gameObject);
+        }
+
+        private IEnumerator GrowIn(RectTransform v, float delay, float dur)
+        {
+            if (delay > 0f) yield return Wait(delay);
+            yield return Tween(Mathf.Max(0.12f, dur), t => { if (v) v.localScale = Vector3.one * EaseOut(t); });
+        }
+
+        /// <summary>Portal: girişe düş, küçülerek kaybol (120 ms), çıkışta büyüyerek belir (120 ms), son konuma düş.</summary>
+        private IEnumerator TeleportFx(RectTransform v, SwFall f, float delay, float d1, float d2)
+        {
+            float x0 = Local(0, f.EntryC).x;
+            v.anchoredPosition = new Vector2(x0, LocalRowY(f.FromR));
+            if (delay > 0f) yield return Wait(delay);
+            float y0 = LocalRowY(f.FromR), y1 = LocalRowY(f.EntryR);
+            yield return Tween(d1, t => { if (v) v.anchoredPosition = new Vector2(x0, Mathf.Lerp(y0, y1, t * t)); });
+            Sfx?.Invoke("booster-recolor");
+            yield return Tween(0.12f, t => { if (v) v.localScale = Vector3.one * (1f - t); });
+            if (!v) yield break;
+            float x1 = Local(0, f.C).x, y2 = LocalRowY(f.ExitR), y3 = Local(f.ToR, f.C).y;
+            v.anchoredPosition = new Vector2(x1, y2);
+            yield return Tween(0.12f, t => { if (v) v.localScale = Vector3.one * t; });
+            yield return Tween(d2, t => { if (v) v.anchoredPosition = new Vector2(x1, Mathf.Lerp(y2, y3, t * t)); });
         }
 
         private IEnumerator MoveFx(RectTransform v, Vector2 from, Vector2 to, float delay, float dur)
@@ -1121,8 +1169,212 @@ namespace KatKat.UI
         {
             var t = a == b ? E.Tap(a) : E.Swap(a, b);
             _data.Moves = E.MovesLeft;
+            if (t.PhaseChanged)
+            {
+                var goals = new List<(char, int)>();
+                foreach (var g in E.Goals) goals.Add((GoalChar(g), g.Target));
+                _data.Goals = goals;
+            }
             Rebuild();
             return t;
+        }
+
+        /// <summary>Yakalama: açgözlü n hamle (ya da koşul sağlanınca durur), animasyonsuz.</summary>
+        public void GreedyForCapture(int n, System.Func<SwEngine, bool> stop = null)
+        {
+            for (int i = 0; i < n && E.Result == SwResult.Playing && (stop == null || !stop(E)); i++)
+            {
+                var moves = SwBot.ValidMoves(E);
+                if (moves.Count == 0) break;
+                SwBot.Move best = moves[0]; int bestV = int.MinValue;
+                for (int k = 0; k < moves.Count; k++)
+                {
+                    var p = E.CloneForSearch(k + 1);
+                    int g0 = 0; foreach (var g in p.Goals) g0 += g.Remaining;
+                    int s0 = p.Score; var ph = p.Phase;
+                    SwBot.Apply(p, moves[k]);
+                    int g1 = 0; foreach (var g in p.Goals) g1 += g.Remaining;
+                    int v = (p.Phase > ph ? 50000 : (g0 - g1) * 1000) + p.Score - s0;
+                    if (v > bestV) { bestV = v; best = moves[k]; }
+                }
+                ApplyForCapture(best.A, best.Tap ? best.A : best.B);
+            }
+        }
+    
+        // ---- A4 çevre katmanı (prototip görünüm; nihai akış/yüzey/köpük VFX A5) -----------------------------------------
+
+        private RectTransform _env;
+        private Image[,] _liquid, _rockImg, _pipeR, _pipeD;
+        private static readonly Color PipeEmpty = new Color(0.12f, 0.1f, 0.25f, 0.55f);
+        private Text[] _srcText;
+
+        private static Color MatColor(char m) => m switch
+        {
+            'w' => new Color(0.25f, 0.62f, 1f, 0.62f),
+            's' => new Color(0.93f, 0.78f, 0.45f, 0.9f),
+            'l' => new Color(1f, 0.42f, 0.12f, 0.85f),
+            _ => new Color(0, 0, 0, 0),
+        };
+
+        private void BuildEnv()
+        {
+            _env = null; _liquid = null; _rockImg = null; _srcText = null; _pipeR = null; _pipeD = null;
+            if (E == null || (!E.HasEnv && E.Portals.Count == 0)) return;
+            _env = UiFactory.Rect("Env", _root);
+            Place(_env, Layout.Grid.CenterX, Layout.Grid.CenterY, Layout.Grid.W, Layout.Grid.H);
+            float cell = Layout.Cell;
+            if (E.HasEnv)
+            {
+                _liquid = new Image[E.Rows, E.Cols];
+                _pipeR = new Image[E.Rows, E.Cols]; _pipeD = new Image[E.Rows, E.Cols];
+                _rockImg = new Image[E.Rows, E.Cols];
+                for (int r = 0; r < E.Rows; r++)
+                    for (int c = 0; c < E.Cols; c++)
+                    {
+                        if (!E.ChannelAt(r, c)) continue;
+                        var p = Local(r, c) + new Vector2(0.5f * _tk, 0f);
+                        // Prototip boru: hücre ortasında düğüm + sağ/aşağı kanal komşusuna bağlantı; taşların üstünde ince, hücre boyamaz.
+                        float pw = cell * 0.2f;
+                        if (c + 1 < E.Cols && E.ChannelAt(r, c + 1))
+                        {
+                            var pr = UiFactory.Image("PipeR", _env, null, PipeEmpty); pr.raycastTarget = false;
+                            Place(pr.rectTransform, p.x + cell * 0.5f, p.y, cell, pw);
+                            _pipeR[r, c] = pr;
+                        }
+                        if (r + 1 < E.Rows && E.ChannelAt(r + 1, c))
+                        {
+                            var pd = UiFactory.Image("PipeD", _env, null, PipeEmpty); pd.raycastTarget = false;
+                            Place(pd.rectTransform, p.x, p.y - cell * 0.5f, pw, cell);
+                            _pipeD[r, c] = pd;
+                        }
+                        var liq = UiFactory.Image("Node", _env, UiArt.Circle, PipeEmpty);
+                        liq.raycastTarget = false;
+                        Place(liq.rectTransform, p.x, p.y, cell * 0.34f, cell * 0.34f);
+                        _liquid[r, c] = liq;
+                        SetLiquid(r, c, E.AmountAt(r, c), E.MatAt(r, c));
+                        if (E.OutletAt(r, c))
+                        {
+                            var o = UiFactory.Image("Outlet", _env, UiArt.Circle, new Color(0.1f, 0.2f, 0.35f, 0.85f));
+                            o.raycastTarget = false;
+                            Place(o.rectTransform, p.x, p.y - cell * 0.32f, cell * 0.5f, cell * 0.26f);
+                        }
+                        var rock = UiFactory.Image("Rock", _env, A3("steel_cracked"), new Color(0.45f, 0.3f, 0.25f, 0.95f));
+                        rock.raycastTarget = false; rock.preserveAspect = true;
+                        Place(rock.rectTransform, p.x, p.y, cell * 0.9f, cell * 0.9f);
+                        rock.gameObject.SetActive(E.RockAt(r, c));
+                        _rockImg[r, c] = rock;
+                    }
+                _srcText = new Text[E.SourceCount];
+                for (int i = 0; i < E.SourceCount; i++)
+                {
+                    var sp = E.SourcePos(i);
+                    var p = Local(sp.R, sp.C) + new Vector2(0.5f * _tk, 0f);
+                    var b = UiFactory.Image("Source", _env, UiArt.Circle, MatColor(E.SourceMat(i)) * new Color(1, 1, 1, 0) + new Color(0, 0, 0, 1f));
+                    b.color = new Color(MatColor(E.SourceMat(i)).r, MatColor(E.SourceMat(i)).g, MatColor(E.SourceMat(i)).b, 1f);
+                    b.raycastTarget = false;
+                    Place(b.rectTransform, p.x, p.y + cell * 0.36f, cell * 0.46f, cell * 0.46f);
+                    var tx = UiFactory.Text("Left", b.rectTransform, E.SourceLeft(i).ToString(), Mathf.RoundToInt(cell * 0.24f), Color.white, TextAnchor.MiddleCenter);
+                    UiFactory.Stretch(tx.rectTransform);
+                    _srcText[i] = tx;
+                }
+            }
+            for (int i = 0; i < E.Portals.Count; i++)
+            {
+                var (en, ex) = E.Portals[i];
+                foreach (var (q, isEntry) in new[] { (en, true), (ex, false) })
+                {
+                    var p = Local(q.R, q.C) + new Vector2(0.5f * _tk, 0f);
+                    var ring = UiFactory.Image(isEntry ? "PortalIn" : "PortalOut", _env, UiArt.Circle, isEntry ? new Color(0.7f, 0.3f, 1f, 0.75f) : new Color(0.3f, 0.9f, 1f, 0.75f));
+                    ring.raycastTarget = false;
+                    Place(ring.rectTransform, p.x, p.y + (isEntry ? -1f : 1f) * cell * 0.47f, cell * 0.8f, cell * 0.16f);
+                    var n = UiFactory.Text("N", _env, (i + 1).ToString(), Mathf.RoundToInt(cell * 0.2f), Color.white, TextAnchor.MiddleCenter);
+                    Place(n.rectTransform, p.x - cell * 0.38f, p.y + (isEntry ? -1f : 1f) * cell * 0.38f, cell * 0.3f, cell * 0.3f);
+                }
+            }
+        }
+
+        private void SetLiquid(int r, int c, float amt, char m)
+        {
+            var img = _liquid?[r, c];
+            if (img == null) return;
+            float k = Mathf.Clamp01(amt / SwEngine.CellCapacity);
+            var col = m == '\0' || k <= 0f ? PipeEmpty : Color.Lerp(PipeEmpty, MatColor(m) * new Color(1, 1, 1, 0) + new Color(0, 0, 0, 1f), 0.45f + 0.55f * k);
+            img.color = col;
+            img.rectTransform.localScale = Vector3.one * (1f + 0.35f * k);
+            if (_pipeR[r, c] != null) _pipeR[r, c].color = col;
+            if (_pipeD[r, c] != null) _pipeD[r, c].color = col;
+        }
+
+        /// <summary>Çevre adımı: seviyeler 350 ms'de yeni hacme akar; çıkışa ulaşan birimler hedef simgesine uçar.</summary>
+        private IEnumerator PlayEnv(SwEnvStep st)
+        {
+            if (_liquid == null) yield break;
+            int rows = st.Before.GetLength(0), cols = st.Before.GetLength(1);
+            bool any = false;
+            for (int r = 0; r < rows && !any; r++) for (int c = 0; c < cols; c++) if (st.Before[r, c] != st.After[r, c]) { any = true; break; }
+            if (any) Sfx?.Invoke("booster-recolor");
+            yield return Tween(0.35f, t =>
+            {
+                for (int r = 0; r < rows; r++)
+                    for (int c = 0; c < cols; c++)
+                    {
+                        if (_liquid[r, c] == null) continue;
+                        char m = st.MatAfter[r, c] != '\0' ? st.MatAfter[r, c] : st.MatBefore[r, c];
+                        SetLiquid(r, c, Mathf.Lerp(st.Before[r, c], st.After[r, c], EaseOut(t)), m);
+                    }
+            });
+            for (int r = 0; r < rows; r++)
+                for (int c = 0; c < cols; c++)
+                    if (_rockImg[r, c] != null) _rockImg[r, c].gameObject.SetActive(st.RockAfter[r, c]);
+            for (int i = 0; i < _srcText.Length; i++) _srcText[i].text = st.SourceLeft[i].ToString();
+            int flights = 0;
+            foreach (var col in st.Collected)
+            {
+                if (col.Goal < 0 || col.Goal >= _goalIcons.Length || _goalIcons[col.Goal] == null) continue;
+                for (int u = 0; u < col.Units && flights < 8; u++, flights++)
+                {
+                    var g = UiFactory.Image("Drop", _fx, GoalSprite(col.Mat == 's' ? 'a' : 'w'), Color.white);
+                    g.raycastTarget = false; g.preserveAspect = true;
+                    var o = RootPos(col.Outlet.R, col.Outlet.C);
+                    Place(g.rectTransform, o.x, o.y, _stoneSize * 0.6f, _stoneSize * 0.6f);
+                    Go(FlyLater(g.rectTransform, col.Goal, u * 0.06f));
+                }
+            }
+            for (int i = 0; i < st.GoalsAfter.Length && i < _shownGoals.Length; i++)
+                if (flights == 0 && _shownGoals[i] != st.GoalsAfter[i]) { _shownGoals[i] = st.GoalsAfter[i]; SetGoalCount(i, _shownGoals[i], true); }
+        }
+
+        private IEnumerator FlyLater(RectTransform rt, int goal, float delay)
+        {
+            if (delay > 0f) yield return Wait(delay);
+            yield return Fly(rt, goal, 0.45f);
+        }
+
+        private IEnumerator RockBreakFx(SwPos p, float at)
+        {
+            if (at > 0f) yield return Wait(at);
+            var img = _rockImg?[p.R, p.C];
+            if (img == null) yield break;
+            Sfx?.Invoke("crate-break");
+            if (_fx != null) Shards(img.rectTransform, A3("steel_cracked"), 5, 0.22f);
+            img.gameObject.SetActive(false);
+        }
+
+        /// <summary>Aşama geçişi: giriş kilitli; taşlar söner, "Aşama N" bildirimi, yeni tahta ve hedef kartı.</summary>
+        private IEnumerator PlayPhase()
+        {
+            Sfx?.Invoke("star-gain");
+            Toast(Loc.F("swipe.phase", E.Phase + 1));
+            var all = new List<RectTransform>();
+            foreach (var v in _views) if (v != null) all.Add(v);
+            yield return Tween(0.35f, t => { foreach (var v in all) if (v) { v.localScale = Vector3.one * (1f - 0.6f * t); SetAlpha(v, 1f - t); } });
+            yield return Wait(0.5f);
+            var goals = new List<(char, int)>();
+            foreach (var g in E.Goals) goals.Add((GoalChar(g), g.Target));
+            _data.Goals = goals;
+            _data.Moves = E.MovesLeft;
+            _busy = false;
+            Show(_data, true); // Rebuild bu eşyordamı da durdurur: son adım
         }
     }
 }

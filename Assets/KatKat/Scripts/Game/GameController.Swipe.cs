@@ -55,10 +55,16 @@ namespace KatKat.Game
             _swipe.Show(lv != null ? SwipeData(lv, _swipeAttempt) : SwipeA1Level(index + 1));
         }
 
+        /// <summary>A4 fizik prototipleri (su, su rotası, kum, lav, portal, iki aşama); geliştirme sürümünde 11–16.</summary>
+        public static readonly string[] SwipeProtos = { "proto_water", "proto_route", "proto_sand", "proto_lava", "proto_portal", "proto_phase" };
+
         /// <summary>Kaydırma modu bölüm dosyası (Resources/SwipeLevels/level_NNN.txt); yoksa null (A2'de 1–3 var).</summary>
         public static SwLevel LoadSwipeLevel(int levelNumber)
         {
             var ta = Resources.Load<TextAsset>($"SwipeLevels/level_{levelNumber:000}");
+            // A4 fizik prototipleri: yalnız geliştirme sürümünde 11–16. sıraya bağlanır (nihai 11–30 bölümleri A6).
+            if (ta == null && (Debug.isDebugBuild || Application.isEditor) && levelNumber >= 11 && levelNumber < 11 + SwipeProtos.Length)
+                ta = Resources.Load<TextAsset>("SwipeLevels/" + SwipeProtos[levelNumber - 11]);
             if (ta == null) return null;
             try { return SwLevelParser.Parse(ta.text); }
             catch (System.Exception e) { Debug.LogError($"[SwipeA2] Bölüm {levelNumber} okunamadı: {e.Message}"); return null; }

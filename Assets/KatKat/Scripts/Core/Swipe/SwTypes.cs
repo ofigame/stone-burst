@@ -13,7 +13,7 @@ namespace KatKat.Core.Swipe
     public enum SwOverlay : byte { None, Ice }
 
     /// <summary>Hedef türü: renk ya da engel/örtü. Engel hedefi HP0 anında bir kez düşer.</summary>
-    public enum SwGoalKind : byte { Color, Wood, Steel, Ice, IceCrate, Cage, Chest }
+    public enum SwGoalKind : byte { Color, Wood, Steel, Ice, IceCrate, Cage, Chest, Water, Sand, Rock }
 
     public enum SwResult { Playing, Win, Lose }
 
@@ -85,6 +85,24 @@ namespace KatKat.Core.Swipe
         /// Satır 0 üstte. '.' tohumlu rastgele taş; R W B P T sabit taş; i buzlu rastgele taş; k ahşap, s çelik, c buzlu kasa,
         /// j hazine, g kafes (2×2 blok); hazır özel (rengi tohumlu): &gt; yatay roket, ^ dikey roket, * bomba, @ prizma, % avcı.
         /// </summary>
+        public string[] Grid;
+
+        // ---- A4 fizik (04_PHYSICS) ----
+        /// <summary>Zemin kanal katmanı (yalnız 1. aşama): '.' yok, '=' kanal, w/s/l su/kum/lav kaynağı, o çıkış. Null = fizik yok.</summary>
+        public string[] Env;
+        /// <summary>Kaynak başına kapasite (birim): cap=water:16,sand:12,lava:4.</summary>
+        public int CapWater = 16, CapSand = 12, CapLava = 4;
+        /// <summary>Kaynak başına hamle debisi (birim/hamle): rate=water:2,sand:2,lava:2.</summary>
+        public int RateWater = 2, RateSand = 2, RateLava = 2;
+        /// <summary>Tek yön portal çiftleri (yalnız 1. aşama); döngü yasak.</summary>
+        public List<(SwPos Entry, SwPos Exit)> Portals = new List<(SwPos, SwPos)>();
+        /// <summary>Çok aşamalı görev: 2. ve sonraki aşamalar (hedef + ızgara). Kalan hamle korunur.</summary>
+        public List<SwPhase> Phases = new List<SwPhase>();
+    }
+
+    public sealed class SwPhase
+    {
+        public List<SwGoal> Goals = new List<SwGoal>();
         public string[] Grid;
     }
 
@@ -158,7 +176,10 @@ namespace KatKat.Core.Swipe
 
     public sealed class SwFall
     {
-        public int C, FromR, ToR;   // FromR < 0: tahtanın üstünden yeni taş
+        public int C, FromR, ToR;   // FromR < 0: bölme tepesinin üstünden yeni taş
+        public int FromC;           // başlangıç sütunu (portalla farklı olabilir)
+        public bool Teleport;       // portal: (FromR,FromC) → giriş (EntryR,EntryC), çıkış (ExitR,C) → ToR
+        public int EntryR, EntryC, ExitR;
         public char Color;
         public SwSpecial Special;
         public bool Spawned;
@@ -188,8 +209,24 @@ namespace KatKat.Core.Swipe
         public SwCell[,] AfterShuffle;
         /// <summary>50 dalga güvenlik sınırı aşıldı; güvenli kararlı yeniden kurulum yapıldı (hata kaydı).</summary>
         public bool SafetyRebuild;
+        /// <summary>Çevre adımı (su/kum/lav); fizik yoksa null.</summary>
+        public SwEnvStep Env;
+        /// <summary>Aşama bitti, yeni tahta ve hedefler yüklendi (giriş kilitli geçiş).</summary>
+        public bool PhaseChanged;
         public SwResult Result;
         public int MovesLeft;
         public int Score;
+    }
+
+    /// <summary>Bir hamlenin çevre adımı: önce/sonra hacimler, çıkışa ulaşan birimler, oluşan kaya.</summary>
+    public sealed class SwEnvStep
+    {
+        public int[,] Before, After;
+        public char[,] MatBefore, MatAfter;   // 'w' su, 's' kum, 'l' lav, '\0' boş
+        public bool[,] RockAfter;
+        public int[] SourceLeft;
+        public readonly List<(SwPos Outlet, char Mat, int Units, int Goal)> Collected = new List<(SwPos, char, int, int)>();
+        public int SubSteps;
+        public int[] GoalsAfter;
     }
 }

@@ -1,0 +1,20 @@
+# A4 prototip "Portal": çelik hat altındaki bölmelerin tek dolum kaynağı portal; giriş üstte, çıkış çeliğin altında (tek yön).
+id=15
+title=Portal
+size=8x8
+colors=RWBT
+moves=10
+goals=steel:4,R:14
+specials=rocket,bomb,prism
+portals=2,2>4,2;2,3>4,3;2,4>4,4;2,5>4,5
+stars=700,1000,1400
+seed=9181
+grid:
+........
+........
+........
+k.ssss.k
+........
+........
+k......k
+kk....kk

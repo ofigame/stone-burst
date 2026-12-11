@@ -17,13 +17,26 @@ namespace KatKat.Core.Swipe
             if (string.IsNullOrWhiteSpace(text)) throw new FormatException("Boş bölüm dosyası.");
             var lv = new SwLevel();
             var grid = new List<string>();
-            bool inGrid = false;
+            List<string> env = null;
+            SwPhase phase = null;          // 2. ve sonraki aşamalar
+            List<string> phaseGrid = null;
+            int section = 0;               // 0 anahtar, 1 ızgara, 2 çevre
+            void ClosePhase() { if (phase != null) { phase.Grid = phaseGrid.ToArray(); lv.Phases.Add(phase); } }
             foreach (var raw in text.Replace("\r", "").Split('\n'))
             {
                 var line = raw.Trim();
                 if (line.Length == 0 || line.StartsWith("#")) continue;
-                if (inGrid) { grid.Add(line); continue; }
-                if (line == "grid:") { inGrid = true; continue; }
+                if (line == "phase:") { ClosePhase(); phase = new SwPhase(); phaseGrid = new List<string>(); section = 0; continue; }
+                if (line == "grid:") { section = 1; continue; }
+                if (line == "env:") { if (phase != null) throw new FormatException("env yalnız 1. aşamada"); env = new List<string>(); section = 2; continue; }
+                if (section == 1) { (phase != null ? phaseGrid : grid).Add(line); continue; }
+                if (section == 2) { env.Add(line); continue; }
+                if (phase != null)
+                {
+                    if (!line.StartsWith("goals=")) throw new FormatException("Aşamada yalnız goals= ve grid: olur: " + line);
+                    phase.Goals.AddRange(ParseGoals(line.Substring(6)));
+                    continue;
+                }
                 int eq = line.IndexOf('=');
                 if (eq <= 0) throw new FormatException("Satır anlaşılmadı: " + line);
                 string k = line.Substring(0, eq).Trim(), v = line.Substring(eq + 1).Trim();
@@ -82,33 +95,89 @@ namespace KatKat.Core.Swipe
                             }
                         }
                         break;
-                    case "goals":
-                        foreach (var g in v.Split(','))
+                    case "goals": lv.Goals.AddRange(ParseGoals(v)); break;
+                    case "cap":
+                        foreach (var h in v.Split(','))
                         {
-                            var p = g.Split(':');
-                            if (p.Length != 2) throw new FormatException("goals: ad:adet olmalı");
-                            var name = p[0].Trim(); int cnt = Int(p[1]);
-                            var goal = new SwGoal { Target = cnt, Remaining = cnt };
-                            if (name.Length == 1 && "RWBPT".IndexOf(name[0]) >= 0) { goal.Kind = SwGoalKind.Color; goal.Color = name[0]; }
-                            else goal.Kind = name switch
+                            var p = h.Split(':');
+                            if (p.Length != 2) throw new FormatException("cap: malzeme:birim olmalı");
+                            int n = Int(p[1]);
+                            if (n < 1 || n > 99) throw new FormatException("cap 1–99 olmalı");
+                            switch (p[0].Trim())
                             {
-                                "wood" => SwGoalKind.Wood,
-                                "steel" => SwGoalKind.Steel,
-                                "ice" => SwGoalKind.Ice,
-                                "icecrate" => SwGoalKind.IceCrate,
-                                "cage" => SwGoalKind.Cage,
-                                "chest" => SwGoalKind.Chest,
-                                _ => throw new FormatException("Bilinmeyen hedef: " + name),
-                            };
-                            lv.Goals.Add(goal);
+                                case "water": lv.CapWater = n; break;
+                                case "sand": lv.CapSand = n; break;
+                                case "lava": lv.CapLava = n; break;
+                                default: throw new FormatException("Bilinmeyen malzeme: " + p[0]);
+                            }
+                        }
+                        break;
+                    case "rate":
+                        foreach (var h in v.Split(','))
+                        {
+                            var q = h.Split(':');
+                            if (q.Length != 2) throw new FormatException("rate: malzeme:birim olmalı");
+                            int n = Int(q[1]);
+                            if (n < 1 || n > 99) throw new FormatException("rate 1–99 olmalı");
+                            switch (q[0].Trim())
+                            {
+                                case "water": lv.RateWater = n; break;
+                                case "sand": lv.RateSand = n; break;
+                                case "lava": lv.RateLava = n; break;
+                                default: throw new FormatException("Bilinmeyen malzeme: " + q[0]);
+                            }
+                        }
+                        break;
+                    case "portals":
+                        foreach (var pr in v.Split(';'))
+                        {
+                            var ab = pr.Split('>');
+                            if (ab.Length != 2) throw new FormatException("portals: r,c>r,c;... olmalı");
+                            lv.Portals.Add((Pos(ab[0]), Pos(ab[1])));
                         }
                         break;
                     default: throw new FormatException("Bilinmeyen anahtar: " + k);
                 }
             }
+            ClosePhase();
             lv.Grid = grid.ToArray();
+            lv.Env = env?.ToArray();
             Validate(lv);
             return lv;
+        }
+
+        private static SwPos Pos(string s)
+        {
+            var p = s.Split(',');
+            if (p.Length != 2) throw new FormatException("Konum r,c olmalı: " + s);
+            return new SwPos(Int(p[0]), Int(p[1]));
+        }
+
+        private static List<SwGoal> ParseGoals(string v)
+        {
+            var list = new List<SwGoal>();
+            foreach (var g in v.Split(','))
+            {
+                var p = g.Split(':');
+                if (p.Length != 2) throw new FormatException("goals: ad:adet olmalı");
+                var name = p[0].Trim(); int cnt = Int(p[1]);
+                var goal = new SwGoal { Target = cnt, Remaining = cnt };
+                if (name.Length == 1 && "RWBPT".IndexOf(name[0]) >= 0) { goal.Kind = SwGoalKind.Color; goal.Color = name[0]; }
+                else goal.Kind = name switch
+                {
+                    "wood" => SwGoalKind.Wood,
+                    "steel" => SwGoalKind.Steel,
+                    "ice" => SwGoalKind.Ice,
+                    "icecrate" => SwGoalKind.IceCrate,
+                    "cage" => SwGoalKind.Cage,
+                    "chest" => SwGoalKind.Chest,
+                    "water" => SwGoalKind.Water,
+                    "sand" => SwGoalKind.Sand,
+                    _ => throw new FormatException("Bilinmeyen hedef: " + name),
+                };
+                list.Add(goal);
+            }
+            return list;
         }
 
         private static int Int(string s) => int.Parse(s.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture);
@@ -126,17 +195,85 @@ namespace KatKat.Core.Swipe
                 if (row.Length != lv.Cols) throw new FormatException($"Izgara satırı {row.Length} sütun; {lv.Cols} bekleniyordu");
                 foreach (var ch in row) if (GridChars.IndexOf(ch) < 0) throw new FormatException("Izgarada bilinmeyen işaret: " + ch);
             }
-            // Kafes 'g' hücreleri tam 2×2 bloklar oluşturmalı.
+            foreach (var ph in lv.Phases)
+            {
+                if (ph.Goals.Count == 0 || ph.Goals.Count > 4) throw new FormatException("Aşama: 1–4 hedef olmalı");
+                if (ph.Grid.Length != lv.Rows) throw new FormatException("Aşama ızgarası satır sayısı farklı");
+                foreach (var row in ph.Grid)
+                {
+                    if (row.Length != lv.Cols) throw new FormatException("Aşama ızgarası sütun sayısı farklı");
+                    foreach (var ch in row) if (GridChars.IndexOf(ch) < 0) throw new FormatException("Izgarada bilinmeyen işaret: " + ch);
+                }
+            }
+            if (lv.Env != null)
+            {
+                if (lv.Env.Length != lv.Rows) throw new FormatException("env satır sayısı farklı");
+                foreach (var row in lv.Env)
+                {
+                    if (row.Length != lv.Cols) throw new FormatException("env sütun sayısı farklı");
+                    foreach (var ch in row) if (".=wslo".IndexOf(ch) < 0) throw new FormatException("env: bilinmeyen işaret " + ch);
+                }
+            }
+            ValidatePortals(lv);
+            CheckCages(lv.Grid, lv);
+            foreach (var ph in lv.Phases) CheckCages(ph.Grid, lv);
+            if (!(lv.Stars[0] <= lv.Stars[1] && lv.Stars[1] <= lv.Stars[2])) throw new FormatException("stars artan olmalı");
+        }
+
+        /// <summary>Kafes 'g' hücreleri tam 2×2 bloklar oluşturmalı.</summary>
+        private static void CheckCages(string[] grid, SwLevel lv)
+        {
             var used = new bool[lv.Rows, lv.Cols];
             for (int r = 0; r < lv.Rows; r++)
                 for (int c = 0; c < lv.Cols; c++)
                 {
-                    if (lv.Grid[r][c] != 'g' || used[r, c]) continue;
-                    if (r + 1 >= lv.Rows || c + 1 >= lv.Cols || lv.Grid[r][c + 1] != 'g' || lv.Grid[r + 1][c] != 'g' || lv.Grid[r + 1][c + 1] != 'g' || used[r, c + 1])
+                    if (grid[r][c] != 'g' || used[r, c]) continue;
+                    if (r + 1 >= lv.Rows || c + 1 >= lv.Cols || grid[r][c + 1] != 'g' || grid[r + 1][c] != 'g' || grid[r + 1][c + 1] != 'g' || used[r, c + 1])
                         throw new FormatException($"Kafes ({r},{c}) 2×2 blok değil");
                     used[r, c] = used[r, c + 1] = used[r + 1, c] = used[r + 1, c + 1] = true;
                 }
-            if (!(lv.Stars[0] <= lv.Stars[1] && lv.Stars[1] <= lv.Stars[2])) throw new FormatException("stars artan olmalı");
+        }
+
+        private const string Blockers = "kKscjgi";
+
+        /// <summary>
+        /// Portal: giriş ve çıkış tahtada, engel değil, her hücre tek kez. Döngü yasak (04_PHYSICS): i çıkışının altındaki bölmede
+        /// j girişi varsa i → j kenarı; yönlü grafikte çevrim varsa bölüm reddedilir.
+        /// </summary>
+        public static void ValidatePortals(SwLevel lv)
+        {
+            var seen = new HashSet<SwPos>();
+            foreach (var (en, ex) in lv.Portals)
+                foreach (var p in new[] { en, ex })
+                {
+                    if (p.R < 0 || p.R >= lv.Rows || p.C < 0 || p.C >= lv.Cols) throw new FormatException("Portal tahta dışında: " + p);
+                    if (Blockers.IndexOf(lv.Grid[p.R][p.C]) >= 0) throw new FormatException("Portal engel hücresinde: " + p);
+                    if (!seen.Add(p)) throw new FormatException("Portal hücresi tekrar kullanılmış: " + p);
+                }
+            int n = lv.Portals.Count;
+            var adj = new List<int>[n];
+            for (int i = 0; i < n; i++)
+            {
+                adj[i] = new List<int>();
+                var ex = lv.Portals[i].Exit;
+                for (int j = 0; j < n; j++)
+                {
+                    var en = lv.Portals[j].Entry;
+                    if (en.C != ex.C || en.R < ex.R) continue;
+                    bool open = true;
+                    for (int r = ex.R; r <= en.R; r++) if (Blockers.IndexOf(lv.Grid[r][ex.C]) >= 0) { open = false; break; }
+                    if (open) adj[i].Add(j);
+                }
+            }
+            var state = new int[n]; // 0 bakılmadı, 1 yolda, 2 bitti
+            bool Cycle(int v)
+            {
+                state[v] = 1;
+                foreach (var u in adj[v]) { if (state[u] == 1 || (state[u] == 0 && Cycle(u))) return true; }
+                state[v] = 2;
+                return false;
+            }
+            for (int i = 0; i < n; i++) if (state[i] == 0 && Cycle(i)) throw new FormatException("Portal döngüsü: bölüm reddedildi");
         }
     }
 }

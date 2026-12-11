@@ -210,6 +210,43 @@ namespace KatKat.EditorTools
             Debug.Log("[KatKat] A3 ekran görüntüleri: " + Path.GetFullPath(Path.Combine(PeelCapture.OutDir, dir)));
         }
 
+        /// <summary>A4 fizik prototipleri: su, su rotası, kum, lav/kaya, portal, iki aşama (Logs/captures/swipe_a4).</summary>
+        [MenuItem("KatKat/Kaydırma modu/A4 ekran görüntüleri")]
+        public static void CaptureA4()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            const string dir = "swipe_a4";
+            Directory.CreateDirectory(Path.Combine(PeelCapture.OutDir, dir));
+            var notch = new Rect(0f, 0.018f, 1f, 1f - 0.018f - 0.045f);
+            SwipeScreenData L(int n) => GameController.SwipeData(GameController.LoadSwipeLevel(n), 0);
+            try
+            {
+                Shot($"{dir}/01_su_baslangic.png", 1080, 2340, notch, 2.625f, null, false, L(11));
+                Shot($"{dir}/02_su_tikac_ustunde.png", 1080, 2340, notch, 2.625f, s => s.GreedyForCapture(1), false, L(11));
+                Shot($"{dir}/03_su_cikisa_akiyor.png", 1080, 2340, notch, 2.625f, s => s.GreedyForCapture(10, e => e.CollectedWater > 0 || e.Goals[0].Remaining <= 4), false, L(11));
+                Shot($"{dir}/04_su_rotasi.png", 1080, 2340, notch, 2.625f, s => s.GreedyForCapture(1), false, L(12));
+                Shot($"{dir}/05_kum.png", 1080, 2340, notch, 2.625f, s => s.GreedyForCapture(1), false, L(13));
+                Shot($"{dir}/06_lav_kaya.png", 1080, 2340, notch, 2.625f, s => s.GreedyForCapture(10, e => HasRock(e) || e.Goals[0].Remaining <= 4), false, L(14));
+                Shot($"{dir}/07_portal.png", 1080, 2340, notch, 2.625f, null, false, L(15));
+                Shot($"{dir}/08_portal_sonrasi.png", 1080, 2340, notch, 2.625f, s => s.GreedyForCapture(2), false, L(15));
+                Shot($"{dir}/09_iki_asama_ikinci_tahta.png", 1080, 2340, notch, 2.625f, s => s.GreedyForCapture(30, e => e.Phase > 0), false, L(16));
+                Shot($"{dir}/10_su_hedef_karti.png", 1080, 2340, notch, 2.625f, null, true, L(11));
+            }
+            finally
+            {
+                SwipeScreen.CaptureSize = null;
+                SwipeScreen.CaptureDensity = null;
+                SwipeMode.Override = null;
+            }
+            Debug.Log("[KatKat] A4 ekran görüntüleri: " + Path.GetFullPath(Path.Combine(PeelCapture.OutDir, dir)));
+        }
+
+        private static bool HasRock(KatKat.Core.Swipe.SwEngine e)
+        {
+            for (int r = 0; r < e.Rows; r++) for (int c = 0; c < e.Cols; c++) if (e.RockAt(r, c)) return true;
+            return false;
+        }
+
         private static SwipeScreenData SwipeA1Variant(int cols, int rows, string colors)
         {
             var d = GameController.SwipeA1Level(1);

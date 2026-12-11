@@ -52,7 +52,7 @@ namespace KatKat.Core.Swipe
                     var probe = e.CloneForSearch(salt + i);
                     int before = GoalLeft(probe), sc0 = probe.Score;
                     Apply(probe, moves[i]);
-                    int v = (before - GoalLeft(probe)) * 1000 + (probe.Score - sc0) + (probe.Result == SwResult.Win ? 100000 : 0);
+                    int v = (probe.Phase > e.Phase ? 50000 : (before - GoalLeft(probe)) * 1000) + (probe.Score - sc0) + (probe.Result == SwResult.Win ? 100000 : 0);
                     if (v > bestScore) { bestScore = v; best = moves[i]; }
                 }
                 Apply(e, best);
