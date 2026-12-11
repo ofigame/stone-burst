@@ -177,6 +177,8 @@ namespace KatKat.Meta
             foreach (var t in local.boostTrials) if (!target.boostTrials.Contains(t)) target.boostTrials.Add(t);
             target.rewardChests ??= new List<string>();
             if (local.rewardChests != null) foreach (var c in local.rewardChests) if (!target.rewardChests.Contains(c)) target.rewardChests.Add(c);
+            target.swipe ??= new SwipeSave();
+            SwipeRewards.MergeInto(target.swipe, local.swipe); // 2026-12-11 kaydırma modu: çevrimdışı kazanım kaybolmaz
         }
     }
 }

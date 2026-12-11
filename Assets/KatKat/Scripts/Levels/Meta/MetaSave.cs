@@ -73,6 +73,8 @@ namespace KatKat.Meta
         /// kazanma puanı ("bölüm|puan"; sunucuya yalnız artınca yazılır).</summary>
         public List<string> rivalBeat = new List<string>();
         public List<string> rivalBest = new List<string>();
+        /// <summary>2026-12-11 Master V2 kaydırma modu ilerlemesi ve ödül defteri (A5). Bkz. <see cref="SwipeRewards"/>.</summary>
+        public SwipeSave swipe = new SwipeSave();
 
         public void Sanitize()
         {
@@ -93,6 +95,8 @@ namespace KatKat.Meta
             rewardChests ??= new List<string>();
             rivalBeat ??= new List<string>();
             rivalBest ??= new List<string>();
+            swipe ??= new SwipeSave();
+            swipe.Sanitize();
             if (ingots < 0) ingots = 0;
             if (boostMoves < 0) boostMoves = 0;
             if (boostRecolor < 0) boostRecolor = 0;

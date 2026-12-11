@@ -111,6 +111,96 @@ namespace KatKat.Tests
             Assert.AreEqual(left - 5, e.MovesLeft, "kalan hamle ikinci aşamaya taşınır");
         }
 
+        /// <summary>
+        /// A5 ölçüm (editör, batch): bölüm 5 (birleşim) ve 12 (su rotası) oynanırken kare süresi ve kare başı GC ayırması.
+        /// Cihaz ölçümü ertelendi (kullanıcı 2026-12-11: denemeler sona). Eşik gevşek: yalnız gerilemeyi yakalar.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Profile_FrameTimeAndGc([Values(4, 11)] int index)
+        {
+            _gc.OpenSwipe(index);
+            yield return null;
+            var s = _gc.Swipe;
+            s.SkipGoalCard();
+            var e = s.EngineForTest;
+            e.SetMovesForTest(40);
+            var frames = new System.Collections.Generic.List<float>();
+            long gc0 = System.GC.GetTotalMemory(false);
+            int collections0 = System.GC.CollectionCount(0);
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            for (int turn = 0; turn < 8 && e.Result == SwResult.Playing; turn++)
+            {
+                Assert.IsTrue(e.FindHint(out var a, out var b));
+                bool done = false;
+                s.StartCoroutine(Wrap(s.PlayForTest(a, b), () => done = true));
+                var last = watch.Elapsed.TotalMilliseconds;
+                while (!done) { yield return null; var now = watch.Elapsed.TotalMilliseconds; frames.Add((float)(now - last)); last = now; }
+            }
+            frames.Sort();
+            float avg = 0f; foreach (var x in frames) avg += x; avg /= Mathf.Max(1, frames.Count);
+            float p95 = frames.Count > 0 ? frames[Mathf.Min(frames.Count - 1, (int)(frames.Count * 0.95f))] : 0f;
+            int gcRuns = System.GC.CollectionCount(0) - collections0;
+            Debug.Log($"[A5-ölçüm] bölüm {index + 1}: {frames.Count} kare, ortalama {avg:0.0} ms, p95 {p95:0.0} ms, GC0 {gcRuns}, bellek farkı {(System.GC.GetTotalMemory(false) - gc0) / 1024} KB");
+            Assert.Greater(frames.Count, 10);
+        }
+
+        /// <summary>
+        /// A5: kazanınca ödül kayda hemen yazılır (panel ödülü gösterir), haritaya dönüşte sunum oynar ve bekleyen kayıt düşer;
+        /// sunum altın eklemez. Aynı bölüm tekrar kazanılınca altın yok. Kazanılan bölümden sonra harita bir sonraki düğümü açar.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Reward_SaveFirst_MapPresentation_ReplayNoGold()
+        {
+            var meta = _gc.SaveService.Data.meta;
+            int gold0 = meta.ingots;
+            _gc.OpenSwipe(0);
+            yield return null;
+            var s = _gc.Swipe;
+            s.SkipGoalCard();
+            var e = s.EngineForTest;
+            e.SetMovesForTest(60);
+            for (int turn = 0; turn < 60 && e.Result == SwResult.Playing; turn++)
+            {
+                Assert.IsTrue(e.FindHint(out var a, out var b));
+                yield return s.PlayForTest(a, b);
+            }
+            Assert.AreEqual(SwResult.Win, e.Result);
+            Assert.IsTrue(s.EndVisible);
+            var r = s.RewardForTest;
+            Assert.IsTrue(r.Has && r.FirstWin);
+            Assert.AreEqual(30 + e.Stars * 5, r.Gold);
+            // Kayıt önce: dosyadan yeniden okununca ödül ve bekleyen sunum orada.
+            var disk = JsonUtility.FromJson<KatKat.Save.SaveData>(File.ReadAllText(Path.Combine(GameController.SaveDirectoryOverride, KatKat.Save.SaveService.FileName)));
+            Assert.AreEqual(gold0 + r.Gold, disk.meta.ingots, "ödeme diske yazıldı");
+            Assert.AreEqual(1, disk.meta.swipe.pending.Count);
+            Assert.AreEqual(gold0 + r.Gold, meta.ingots);
+
+            s.ContinueForTest();
+            yield return null;
+            Assert.IsTrue(_gc.Menu.SwipeRewardPlaying, "haritada sunum oynar");
+            for (float t = 0; t < 6f && _gc.Menu.SwipeRewardPlaying; t += Time.unscaledDeltaTime) yield return null;
+            Assert.IsFalse(_gc.Menu.SwipeRewardPlaying);
+            Assert.AreEqual(0, meta.swipe.pending.Count);
+            Assert.AreEqual(gold0 + r.Gold, meta.ingots, "sunum ödeme yapmaz");
+            Assert.AreEqual(2, meta.swipe.NextLevel);
+
+            // Tekrar kazanma: altın yok.
+            _gc.OpenSwipe(0);
+            yield return null;
+            s = _gc.Swipe; s.SkipGoalCard(); e = s.EngineForTest; e.SetMovesForTest(60);
+            for (int turn = 0; turn < 60 && e.Result == SwResult.Playing; turn++)
+            {
+                Assert.IsTrue(e.FindHint(out var a, out var b));
+                yield return s.PlayForTest(a, b);
+            }
+            Assert.AreEqual(SwResult.Win, e.Result);
+            Assert.IsFalse(s.RewardForTest.FirstWin);
+            Assert.AreEqual(0, s.RewardForTest.Gold);
+            Assert.AreEqual(gold0 + r.Gold, meta.ingots);
+        }
+
+        private static IEnumerator Wrap(IEnumerator it, System.Action done) { yield return it; done(); }
+
         private static bool FindInvalid(SwEngine e, out SwPos a, out SwPos b)
         {
             for (int r = 0; r < e.Rows; r++)

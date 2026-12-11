@@ -186,7 +186,7 @@ namespace KatKat.Game
             _menu.UnlockAll = TestUnlockAll;
             _menu.CapsOf = i => i >= 0 && i < _catalog.Count ? (IList<string>)_catalog.Levels[i].Capabilities : null;
             _menu.HardOf = i => i >= 0 && i < _catalog.Count && IsHard(_catalog.Levels[i]); // 2026-12-02 haritada "ZOR" şeridi
-            _menu.StarsOf = i => i >= 0 && i < _catalog.Count ? _save.Data.StarsFor(_catalog.IdAt(i)) : 0;
+            _menu.StarsOf = i => SwipeMode.On ? _save.Data.meta.swipe.StarsFor(i + 1) : i >= 0 && i < _catalog.Count ? _save.Data.StarsFor(_catalog.IdAt(i)) : 0;
             _menu.LevelCount = () => _catalog.Count; // ui1 üst çubuğu (03/09) yıldız toplamı
             _menu.ExtraStars = () => _save.Data.meta.dailyStars;
             _catalog = LevelCatalog.Load();
@@ -237,7 +237,7 @@ namespace KatKat.Game
         /// <summary>v5: ana sayfa = harita (eski ana ekran yakalama/karşılaştırma için korunur).</summary>
         public static bool UseMapAsHome = true;
 
-        private int ContinueIndex => Mathf.Clamp(_save.Data.highestUnlocked, 0, Mathf.Max(0, _catalog.Count - 1));
+        private int ContinueIndex => Mathf.Clamp(SwipeMode.On ? SwipeHighest : _save.Data.highestUnlocked, 0, Mathf.Max(0, _catalog.Count - 1));
 
         public void ShowHome()
         {
@@ -276,7 +276,8 @@ namespace KatKat.Game
             bool revealPending = PrepareMapGoal(); // vr1 P1: dönüş özeti ve (anahtar açıksa) buzlu taş
             var zpe = CurrentZpe();
             _menu.ZpeBadge = new MenuView.ZpeBadgeInfo { Has = true, Calibrating = zpe.Calibrating, Score = zpe.Score, Count = zpe.Count, Min = zpe.MinLevels };
-            _menu.ShowLevels(_catalog.Count, ContinueIndex, i => _save.Data.IsCompleted(_catalog.IdAt(i)), ShowHome, -1, ShowSettings);
+            _menu.ShowLevels(_catalog.Count, ContinueIndex, SwipeMode.On ? (System.Func<int, bool>)SwipeDone : i => _save.Data.IsCompleted(_catalog.IdAt(i)), ShowHome, -1, ShowSettings);
+            SwipeAfterMap(); // A5: bekleyen kazanım sunumu (yıldız düğüme, altın cüzdana; ödeme yok)
             _music.Enter();
             // Açılan taş: önce kabuk kırılır, vitrin sonra (vr1 P1). Kayıt hatırlatması (2026-11-18) vitrinlerden sonra.
             if (!revealPending) FlushStoneToasts(false, () => { if (_menu.IsMapShown) MaybeRemindSignIn(); });

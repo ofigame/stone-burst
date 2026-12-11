@@ -651,3 +651,6 @@ swipe.off	Kapalı	Off	No	إيقاف	Aus	Off	Désactivé	オフ	꺼짐
 swipe.proto	PROTOTİP	PROTOTYPE	PROTOTIPO	نموذج أولي	PROTOTYP	PROTOTIPO	PROTOTYPE	プロトタイプ	프로토타입
 swipe.shuffle	Hamle kalmadı, taşlar karışıyor	No moves left, shuffling	Sin movimientos, mezclando	لا توجد حركات، جارٍ الخلط	Keine Züge mehr, wird gemischt	Nessuna mossa, rimescolo	Plus de coups, mélange	手がないのでシャッフル	이동 불가, 섞는 중
 swipe.phase	Aşama {0}	Stage {0}	Fase {0}	المرحلة {0}	Phase {0}	Fase {0}	Phase {0}	ステージ {0}	단계 {0}
+swipe.reward.milestone	Kilometre taşı ödülü dahil	Milestone bonus included	Incluye bonus de hito	تشمل مكافأة المرحلة	Meilenstein-Bonus inklusive	Bonus traguardo incluso	Bonus d’étape inclus	マイルストーン報酬込み	마일스톤 보너스 포함
+swipe.reward.chest	Sandık: +{0} altın, +{1} çekiç	Chest: +{0} gold, +{1} hammer	Cofre: +{0} oro, +{1} martillo	صندوق: +{0} ذهب، +{1} مطرقة	Truhe: +{0} Gold, +{1} Hammer	Scrigno: +{0} oro, +{1} martello	Coffre : +{0} or, +{1} marteau	宝箱: 金+{0}、ハンマー+{1}	상자: 골드 +{0}, 망치 +{1}
+swipe.reward.replay	Tekrar oyunda altın verilmez	No gold on replays	Sin oro al repetir	لا ذهب عند الإعادة	Kein Gold bei Wiederholung	Nessun oro nelle ripetizioni	Pas d’or en rejouant	再プレイでは金なし	재도전 시 골드 없음

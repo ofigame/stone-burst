@@ -241,6 +241,46 @@ namespace KatKat.EditorTools
             Debug.Log("[KatKat] A4 ekran görüntüleri: " + Path.GetFullPath(Path.Combine(PeelCapture.OutDir, dir)));
         }
 
+/// <summary>A5 ödül: ilk kazanma, tekrar, milestone + hazine + sandık, haritaya dönüş (geçici kayıt klasörü; Logs/captures/swipe_a5).</summary>
+        [MenuItem("KatKat/Kaydırma modu/A5 ekran görüntüleri")]
+        public static void CaptureA5()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            const string dir = "swipe_a5";
+            Directory.CreateDirectory(Path.Combine(PeelCapture.OutDir, dir));
+            var tmp = Path.Combine(Path.GetTempPath(), "katkat_capture_a5");
+            if (Directory.Exists(tmp)) Directory.Delete(tmp, true);
+            Directory.CreateDirectory(tmp);
+            GameController.SaveDirectoryOverride = tmp;
+            var notch = new Rect(0f, 0.018f, 1f, 1f - 0.018f - 0.045f);
+            System.Action<SwipeScreen> Win = s => { s.EngineForTest.SetMovesForTest(60); s.GreedyForCapture(80); };
+            try
+            {
+                Shot($"{dir}/01_ilk_kazanma_odul.png", 1080, 2340, notch, 2.625f, s => { GameControllerOpen(s, 0); Win(s); }, false);
+                Shot($"{dir}/02_tekrar_kazanma_altin_yok.png", 1080, 2340, notch, 2.625f, s => { GameControllerOpen(s, 0); Win(s); GameControllerOpen(s, 0); Win(Gc().Swipe); }, false);
+                Shot($"{dir}/03_ikinci_bolum.png", 1080, 2340, notch, 2.625f, s => { GameControllerOpen(s, 1); Win(s); }, false);
+                Shot($"{dir}/04_ucuncu_ilk_kazanma_bolum10_sandik_milestone.png", 1080, 2340, notch, 2.625f, s => { GameControllerOpen(s, 1); Win(s); GameControllerOpen(s, 2); Win(Gc().Swipe); GameControllerOpen(s, 9); Win(Gc().Swipe); }, false);
+                Shot($"{dir}/05_haritaya_donus.png", 1080, 2340, notch, 2.625f, s => { GameControllerOpen(s, 2); Win(s); s.ContinueForTest(); }, false);
+            }
+            finally
+            {
+                GameController.SaveDirectoryOverride = null;
+                SwipeScreen.CaptureSize = null;
+                SwipeScreen.CaptureDensity = null;
+                SwipeMode.Override = null;
+            }
+            Debug.Log("[KatKat] A5 ekran görüntüleri: " + Path.GetFullPath(Path.Combine(PeelCapture.OutDir, dir)));
+        }
+
+        private static GameController Gc() => Object.FindAnyObjectByType<GameController>();
+
+        private static void GameControllerOpen(SwipeScreen s, int index)
+        {
+            var gc = Gc();
+            gc.OpenSwipe(index);
+            gc.Swipe.SkipGoalCard();
+        }
+
         private static bool HasRock(KatKat.Core.Swipe.SwEngine e)
         {
             for (int r = 0; r < e.Rows; r++) for (int c = 0; c < e.Cols; c++) if (e.RockAt(r, c)) return true;

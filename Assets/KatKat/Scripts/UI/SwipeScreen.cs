@@ -10,6 +10,13 @@ using TMPro;
 
 namespace KatKat.UI
 {
+    /// <summary>Kazanma panelinde gösterilecek ödül (ödeme GameController'da kayıtla yapılmıştır).</summary>
+    public struct SwipeWinReward
+    {
+        public bool Has, FirstWin, Milestone, Chest;
+        public int Gold, ChestGold, ChestHammer;
+    }
+
     /// <summary>Kaydırma modu ekranına verilen bölüm görünümü (A1: statik).</summary>
     public sealed class SwipeScreenData
     {
@@ -41,6 +48,9 @@ namespace KatKat.UI
         public Func<bool> GetSound = () => true, GetVibration = () => true;
         public Action<bool> SetSound, SetVibration;
         public Action<string> Sfx;
+        /// <summary>Azaltılmış hareket (SaveData.reducedMotion): uçuşlar yerine kısa fade, sarsıntı ve final gücü yok.</summary>
+        public Func<bool> GetReducedMotion;
+        public bool ReducedMotion => GetReducedMotion != null && GetReducedMotion();
 
         /// <summary>Ekran yakalama: piksel boyutu ve dp yoğunluğu (null ise gerçek ekran).</summary>
         public static Vector2Int? CaptureSize;

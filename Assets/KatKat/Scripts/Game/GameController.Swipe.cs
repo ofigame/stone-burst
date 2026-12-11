@@ -15,6 +15,45 @@ namespace KatKat.Game
     {
         private SwipeScreen _swipe;
         private int _swipeIndex = -1, _swipeAttempt;
+        private string _swipeAttemptId = "";
+
+        // ---- A5 ödül ve harita (07_REWARDS) --------------------------------------------------------------------------------
+
+        /// <summary>Kaydırma modunda açılmış en yüksek bölüm indeksi (0 tabanlı).</summary>
+        private int SwipeHighest => Mathf.Max(0, _save.Data.meta.swipe.NextLevel - 1);
+        private bool SwipeDone(int index) => _save.Data.meta.swipe.IsDone(index + 1);
+
+        /// <summary>
+        /// Kazanım: ödül hesaplanır ve tek seferde yazılır, kayıt hemen diske gider (kayıt önce, animasyon sonra). Aynı deneme
+        /// ikinci kez bildirilirse ödeme yok. Hazine hedefi nesne başına altın (yalnız ilk kazanma).
+        /// </summary>
+        private SwipeWinReward SwipeWon(SwEngine e)
+        {
+            int level = _swipeIndex + 1;
+            int treasures = 0;
+            foreach (var g in e.Level.Goals) if (g.Kind == SwGoalKind.Chest) treasures += g.Target;
+            foreach (var ph in e.Level.Phases) foreach (var g in ph.Goals) if (g.Kind == SwGoalKind.Chest) treasures += g.Target;
+            var r = KatKat.Meta.SwipeRewards.Grant(_save.Data.meta, level, e.Stars, treasures, _swipeAttemptId);
+            if (r.Applied) _save.Save();
+            return new SwipeWinReward { Has = r.Applied, FirstWin = r.FirstWin, Milestone = r.Milestone, Chest = r.Chest, Gold = r.Gold, ChestGold = r.ChestGold, ChestHammer = r.ChestHammer };
+        }
+
+        /// <summary>Haritada bekleyen kazanım sunumlarını sırayla oynatır; her biri bitince kayıttan düşülür.</summary>
+        private void SwipeAfterMap()
+        {
+            if (!SwipeMode.On || _menu == null) return;
+            var pend = _save.Data.meta.swipe.pending;
+            if (pend.Count == 0) return;
+            var p = pend[0];
+            int later = 0; // sonraki bekleyen sunumların altını: sayaç bu sunumun payına kadar sayar
+            for (int i = 1; i < pend.Count; i++) later += pend[i].gold + pend[i].chestGold;
+            _menu.PlaySwipeReward(p.level - 1, p.stars, p.starsBefore, p.gold + p.chestGold, p.firstWin, _save.Data.meta.ingots - later, _save.Data.reducedMotion, () =>
+            {
+                KatKat.Meta.SwipeRewards.Presented(_save.Data.meta, p.key);
+                _save.Save();
+                SwipeAfterMap();
+            });
+        }
 
         public SwipeScreen Swipe => _swipe;
 
@@ -40,6 +79,8 @@ namespace KatKat.Game
                 // A2: kayıt, kalp ve ödül değişmez (ödül/kayıt A5). Kazanınca harita; kaybedince aynı bölüm yeni denemeyle.
                 _swipe.WinContinue += () => { _swipe.Hide(); ShowLevels(); };
                 _swipe.Retry += () => { _swipeAttempt++; OpenSwipeAttempt(_swipeIndex); };
+                _swipe.Won = SwipeWon;
+                _swipe.GetReducedMotion = () => _save.Data.reducedMotion;
             }
             _swipeAttempt = index == _swipeIndex ? _swipeAttempt + 1 : 0;
             _swipeIndex = index;
@@ -51,6 +92,7 @@ namespace KatKat.Game
 
         private void OpenSwipeAttempt(int index)
         {
+            _swipeAttemptId = System.Guid.NewGuid().ToString("N").Substring(0, 12); // kazanım işlem kimliği (deneme başına)
             var lv = LoadSwipeLevel(index + 1);
             _swipe.Show(lv != null ? SwipeData(lv, _swipeAttempt) : SwipeA1Level(index + 1));
         }
