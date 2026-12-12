@@ -1,0 +1,34 @@
+# A7 katalog 859 (temple/phases/ring/standard), seed 71859, varyant 0: ring, enerji×4 RWTW, 2 aşama (energy)
+id=859
+title=Çok aşama 859
+size=8x9
+colors=RWBT
+moves=31
+goals=energy:4,barrel:6,ice:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=energy:3
+energy=RWTW
+stars=6200,9550,11600
+seed=71859
+grid:
+........
+........
+........
+.iv..vi.
+.v....v.
+.nn..nn.
+........
+.v....v.
+........
+phase:
+goals=steel:2,wood:10
+grid:
+........
+........
+........
+........
+........
+s......s
+k.k..k.k
+k......k
+kk....kk

@@ -1,0 +1,33 @@
+# A7 katalog 471 (lava/combined/notched/standard), seed 71471, varyant 4: rectangle, vana+dişli, iki kanal water:11/16, birleşik
+id=471
+title=Birleşik 471
+size=9x9
+colors=RWBPT
+moves=22
+goals=water:11,gear:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3,steel:3
+cap=water:8
+rate=water:2
+stars=1450,2350,3200
+seed=71471
+grid:
+.........
+.........
+.........
+..s...s..
+.........
+..k...k..
+q.k...k.q
+..m...m..
+i..iii..i
+env:
+..w...w..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..o...o..

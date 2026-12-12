@@ -1,0 +1,20 @@
+# A7 katalog 37 (temple/gear/split/standard), seed 71037, varyant 1: cross, dişli×2 hp3 kapı
+id=37
+title=Dişli 37
+size=8x8
+colors=RWBT
+moves=10
+goals=gear:2,door:1,chest:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3
+stars=1150,1800,2650
+seed=71037
+grid:
+........
+........
+........
+...kk...
+...qq...
+...kk...
+dd.kk.dd
+dj.kk.jd

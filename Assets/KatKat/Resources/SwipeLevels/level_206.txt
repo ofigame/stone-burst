@@ -1,0 +1,19 @@
+# A7 katalog 206 (ice/ice/notched/standard), seed 71206, varyant 1: split, buz
+id=206
+title=Buz 206
+size=9x8
+colors=RWBT
+moves=8
+goals=ice:13,wood:3
+specials=rocket,bomb,prism,hunter,lightning,vortex
+stars=850,1500,2150
+seed=71206
+grid:
+.........
+.........
+.........
+...iii...
+...iki...
+i...k...i
+.i..k..i.
+ii.....ii

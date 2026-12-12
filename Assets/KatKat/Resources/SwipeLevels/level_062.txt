@@ -1,0 +1,32 @@
+# A7 katalog 62 (waterfall/water/split/standard), seed 71062, varyant 3: rectangle, iki kanal water:14/22
+id=62
+title=Su 62
+size=9x9
+colors=RWBT
+moves=8
+goals=water:14,wood:15
+specials=rocket,bomb,prism,hunter,lightning,vortex
+cap=water:11
+rate=water:3
+stars=1400,2300,2950
+seed=71062
+grid:
+.........
+.........
+.k.....k.
+.k.....k.
+.k.....k.
+.........
+.........
+k.......k
+k.kkkkk.k
+env:
+.w.....w.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.o.....o.

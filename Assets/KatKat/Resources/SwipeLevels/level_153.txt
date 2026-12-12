@@ -1,0 +1,33 @@
+# A7 katalog 153 (desert/sand/cross/standard), seed 71153, varyant 0: cross, iki kanal sand:15/20
+id=153
+title=Kum 153
+size=8x9
+colors=RWBT
+moves=10
+goals=sand:15,steel:6,wood:4
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+cap=sand:10
+rate=sand:3
+stars=1350,1950,2600
+seed=71153
+grid:
+........
+........
+.s....s.
+........
+.k....k.
+..ssss..
+........
+.k....k.
+........
+env:
+.s....s.
+.=....=.
+.=....=.
+.=....=.
+.=....=.
+.=....=.
+.=....=.
+.=....=.
+.o....o.

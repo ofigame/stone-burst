@@ -1,0 +1,20 @@
+# A7 katalog 227 (ice/ice/split/standard), seed 71227, varyant 0: split, buz
+id=227
+title=Buz 227
+size=7x8
+colors=RWBT
+moves=10
+goals=ice:12,wood:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:4
+stars=1400,2250,2900
+seed=71227
+grid:
+.......
+.......
+.......
+...i...
+..iki..
+.i.k.i.
+i..i..i
+ii...ii

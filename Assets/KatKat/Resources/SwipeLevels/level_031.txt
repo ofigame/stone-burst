@@ -1,0 +1,21 @@
+# A7 katalog 31 (temple/gear/notched/standard), seed 71031, varyant 0: notched, dişli×2 hp3 kapı
+id=31
+title=Dişli 31
+size=9x9
+colors=RWBT
+moves=10
+goals=gear:2,door:1,chest:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3
+stars=1700,2600,3850
+seed=71031
+grid:
+.........
+.........
+.........
+.........
+.........
+k.q...q.k
+s...s...s
+ddk.s.kdd
+djk.s.kjd

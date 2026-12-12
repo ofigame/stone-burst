@@ -1,0 +1,33 @@
+# A7 katalog 534 (waterfall/phases/ring/standard), seed 71534, varyant 0: ring, buz, 2 aşama (ice)
+id=534
+title=Çok aşama 534
+size=7x9
+colors=RWBPT
+moves=25
+goals=icecrate:4,ice:10
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:3
+stars=2500,3550,4050
+seed=71534
+grid:
+.......
+.......
+.......
+.ci.ic.
+i.....i
+.ii.ii.
+.i...i.
+.......
+c.....c
+phase:
+goals=ice:2,wood:7
+grid:
+.......
+.......
+.......
+.......
+.......
+k.....k
+..i.i..
+.......
+kk.k.kk

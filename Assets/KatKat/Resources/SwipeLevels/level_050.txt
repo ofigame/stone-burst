@@ -1,0 +1,21 @@
+# A7 katalog 50 (temple/gear/rectangle/milestone), seed 71050, varyant 0: rectangle, dişli×2 hp4 kapı
+id=50
+title=Dişli 50
+size=8x9
+colors=RWBT
+moves=9
+goals=gear:2,door:1,chest:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:4
+stars=1600,2400,3000
+seed=71050
+grid:
+........
+........
+........
+...qq...
+........
+........
+kk....kk
+dd....dd
+djzkkzjd

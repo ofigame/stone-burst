@@ -1,0 +1,31 @@
+# A7 katalog 869 (temple/phases/ring/standard), seed 71869, varyant 0: ring, 2 aşama (basic)
+id=869
+title=Çok aşama 869
+size=8x8
+colors=RWBPT
+moves=31
+goals=steel:10,wood:8
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=cage:5
+stars=2850,4100,4550
+seed=71869
+grid:
+........
+........
+.kskksk.
+........
+.k....k.
+.s....s.
+.skssks.
+s......s
+phase:
+goals=cage:1,wood:10
+grid:
+........
+........
+........
+........
+........
+k.k..k.k
+k..gg..k
+k.kggk.k

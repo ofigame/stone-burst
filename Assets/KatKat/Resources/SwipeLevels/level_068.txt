@@ -1,0 +1,31 @@
+# A7 katalog 68 (waterfall/water/cross/standard), seed 71068, varyant 4: split, iki kanal water:12/16
+id=68
+title=Su 68
+size=9x8
+colors=RWBT
+moves=8
+goals=water:12,steel:2,wood:4
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:2
+cap=water:8
+rate=water:2
+stars=1200,2000,2800
+seed=71068
+grid:
+.........
+.........
+.........
+.........
+..k...k..
+..k...k..
+.........
+s.......s
+env:
+..w...w..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..o...o..

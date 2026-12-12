@@ -1,0 +1,31 @@
+# A7 katalog 792 (temple/phases/split/standard), seed 71792, varyant 0: split, dişli×2 hp5 kapı, 2 aşama (gear)
+id=792
+title=Çok aşama 792
+size=8x8
+colors=RWBT
+moves=17
+goals=gear:2,door:1,chest:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:5,cage:5
+stars=2850,4200,5000
+seed=71792
+grid:
+........
+........
+........
+.q.ii.q.
+........
+...kk...
+dd.ii.dd
+dj....jd
+phase:
+goals=cage:1,wood:16
+grid:
+........
+........
+.kk..kk.
+.k....k.
+.k....k.
+.k....k.
+.kkggkk.
+k..gg..k

@@ -1,0 +1,22 @@
+# A7 katalog 461 (lava/combined/notched/standard), seed 71461, varyant 0: notched, enerji×4 TTRT, birleşik
+id=461
+title=Birleşik 461
+size=7x9
+colors=RWBT
+moves=30
+goals=energy:4,barrel:6,wood:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=energy:4
+energy=TTRT
+stars=3650,6000,7650
+seed=71461
+grid:
+.......
+.......
+.......
+..n.n..
+.......
+..n.n..
+v.v.v.v
+v.k.k.v
+.......

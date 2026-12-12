@@ -1,0 +1,33 @@
+# A7 katalog 931 (temple/phases/notched/standard), seed 71931, varyant 1: split, buz, 2 aşama (ice)
+id=931
+title=Çok aşama 931
+size=7x9
+colors=RWBT
+moves=14
+goals=ice:10,wood:1
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:3,cage:4
+stars=2450,3700,4300
+seed=71931
+grid:
+.......
+.......
+.i...i.
+..i.i..
+..iii..
+.......
+...k...
+...i...
+i.....i
+phase:
+goals=cage:2,wood:8
+grid:
+.......
+.......
+.......
+.kk.kk.
+.k...k.
+.......
+.......
+.gg.gg.
+kgg.ggk

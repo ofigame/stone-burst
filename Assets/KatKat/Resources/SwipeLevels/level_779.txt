@@ -1,0 +1,32 @@
+# A7 katalog 779 (temple/phases/ring/standard), seed 71779, varyant 0: ring, enerji×4 WWTR, 2 aşama (energy)
+id=779
+title=Çok aşama 779
+size=9x8
+colors=RWBT
+moves=30
+goals=energy:4,barrel:4,wood:4
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=energy:3
+energy=WWTR
+stars=6150,9650,12200
+seed=71779
+grid:
+.........
+.........
+...v.v...
+.n.....n.
+..v...v..
+.nk...kn.
+...k.k...
+.........
+phase:
+goals=ice:10,wood:9
+grid:
+.........
+.........
+.........
+.........
+k.......k
+i.k.k.k.i
+k.i.k.i.k
+i.iikii.i

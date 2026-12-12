@@ -1,0 +1,33 @@
+# A7 katalog 267 (lava/lava/split/standard), seed 71267, varyant 1: cross, lav, vana+dişli, iki kanal water:15/24
+id=267
+title=Lav 267
+size=7x9
+colors=RWBT
+moves=13
+goals=water:15,gear:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3,wood:2
+cap=lava:3,water:12
+rate=water:2
+stars=1550,2650,4000
+seed=71267
+grid:
+.......
+.......
+.k...k.
+.......
+.k.v.k.
+.kvvvk.
+q.....q
+.m...m.
+...v...
+env:
+.w.l.w.
+.=.=.=.
+.=.=.=.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.o...o.

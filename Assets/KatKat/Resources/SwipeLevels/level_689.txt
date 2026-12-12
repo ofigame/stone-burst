@@ -1,0 +1,32 @@
+# A7 katalog 689 (waterfall/phases/ring/standard), seed 71689, varyant 0: ring, portal×7 bant 3, 2 aşama (portal)
+id=689
+title=Çok aşama 689
+size=9x8
+colors=RWBT
+moves=12
+goals=chest:2,steel:3,wood:7
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+portals=2,1>4,1;2,7>4,7;2,2>4,2;2,6>4,6;2,3>4,3;2,5>4,5;2,4>4,4
+stars=2900,4300,5100
+seed=71689
+grid:
+.........
+.........
+.........
+.ksksksk.
+.........
+..k...k..
+....k....
+j.......j
+phase:
+goals=chain:5,wood:12
+grid:
+.........
+.........
+.........
+.........
+z.......z
+..k.z.k..
+k.k.z.k.k
+k.kkzkk.k

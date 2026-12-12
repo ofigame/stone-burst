@@ -1,0 +1,20 @@
+# A7 katalog 209 (ice/ice/ring/standard), seed 71209, varyant 1: rectangle, buz
+id=209
+title=Buz 209
+size=9x9
+colors=RWBT
+moves=8
+goals=ice:9,wood:8
+specials=rocket,bomb,prism,hunter,lightning,vortex
+stars=1000,1750,2750
+seed=71209
+grid:
+.........
+.........
+.ii...ii.
+.........
+.........
+.........
+ki.....ik
+k.......k
+ki.kik.ik

@@ -1,0 +1,33 @@
+# A7 katalog 444 (lava/combined/ring/standard), seed 71444, varyant 1: rectangle, iki kanal water:16/24, birleşik
+id=444
+title=Birleşik 444
+size=8x9
+colors=RWBT
+moves=8
+goals=water:16,chain:6,steel:4
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3,wood:2
+cap=water:12
+rate=water:2
+stars=1250,2050,2800
+seed=71444
+grid:
+........
+........
+........
+........
+..s..s..
+..s..s..
+z......z
+z......z
+.z....z.
+env:
+..w..w..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..o..o..

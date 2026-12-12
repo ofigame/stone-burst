@@ -1,0 +1,21 @@
+# A7 katalog 225 (ice/ice/rectangle/relief), seed 71225, varyant 0: rectangle, buz
+id=225
+title=Buz 225
+size=8x9
+colors=RWBPT
+moves=14
+goals=ice:10,wood:6
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:3
+stars=1300,1900,2450
+seed=71225
+grid:
+........
+........
+........
+..i..i..
+...ii...
+........
+ki....ik
+i......i
+kik..kik

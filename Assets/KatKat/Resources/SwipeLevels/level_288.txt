@@ -1,0 +1,33 @@
+# A7 katalog 288 (lava/lava/cross/standard), seed 71288, varyant 0: cross, lav, vana+dişli, iki kanal water:14/24
+id=288
+title=Lav 288
+size=8x9
+colors=RWBT
+moves=13
+goals=water:14,gear:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3,steel:3
+cap=lava:4,water:12
+rate=water:3
+stars=1800,3050,4200
+seed=71288
+grid:
+........
+........
+..k..k..
+...ii...
+q......q
+..siis..
+........
+..miim..
+...ii...
+env:
+..wllw..
+..====..
+..====..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..o..o..

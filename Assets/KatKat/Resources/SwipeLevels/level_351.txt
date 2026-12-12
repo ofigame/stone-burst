@@ -1,0 +1,21 @@
+# A7 katalog 351 (temple/portal/notched/standard), seed 71351, varyant 3: ring, portal×6 bant 3
+id=351
+title=Portal 351
+size=8x8
+colors=RWBT
+moves=11
+goals=chest:4,steel:4,wood:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+portals=2,1>4,1;2,6>4,6;2,2>4,2;2,5>4,5;2,3>4,3;2,4>4,4
+stars=1450,2150,2800
+seed=71351
+grid:
+........
+........
+........
+.sskkss.
+........
+.j....j.
+.j....j.
+........

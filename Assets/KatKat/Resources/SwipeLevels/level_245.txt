@@ -1,0 +1,21 @@
+# A7 katalog 245 (ice/ice/rectangle/relief), seed 71245, varyant 0: rectangle, buz
+id=245
+title=Buz 245
+size=9x9
+colors=RWBT
+moves=8
+goals=ice:11
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:2
+stars=1700,2650,3400
+seed=71245
+grid:
+.........
+.........
+.........
+.........
+.........
+.........
+i..i.i..i
+i.i...i.i
+..i.i.i..

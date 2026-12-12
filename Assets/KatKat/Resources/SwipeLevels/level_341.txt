@@ -1,0 +1,22 @@
+# A7 katalog 341 (temple/portal/notched/standard), seed 71341, varyant 0: notched, portal×7 bant 5
+id=341
+title=Portal 341
+size=9x9
+colors=RWBT
+moves=9
+goals=chest:3,steel:6,wood:9
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:2
+portals=4,1>6,1;4,7>6,7;4,2>6,2;4,6>6,6;4,3>6,3;4,5>6,5;4,4>6,4
+stars=2000,3000,3600
+seed=71341
+grid:
+.........
+.........
+.........
+.........
+.........
+.sssksss.
+.........
+k.k.j.k.k
+k.kj.jk.k

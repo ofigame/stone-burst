@@ -1,0 +1,21 @@
+# A7 katalog 378 (temple/portal/cross/standard), seed 71378, varyant 1: ring, portal×5 bant 3
+id=378
+title=Portal 378
+size=7x8
+colors=RWBT
+moves=9
+goals=chest:4,steel:5,wood:5
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+portals=2,1>4,1;2,5>4,5;2,2>4,2;2,4>4,4;2,3>4,3
+stars=1400,2100,2650
+seed=71378
+grid:
+.......
+.......
+.......
+.sssss.
+.......
+.j...j.
+.kkkkk.
+j.....j

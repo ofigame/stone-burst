@@ -1,0 +1,20 @@
+# A7 katalog 204 (ice/ice/ring/standard), seed 71204, varyant 1: rectangle, buz
+id=204
+title=Buz 204
+size=8x9
+colors=RWBPT
+moves=12
+goals=icecrate:2,ice:12
+specials=rocket,bomb,prism,hunter,lightning,vortex
+stars=1150,1800,2250
+seed=71204
+grid:
+........
+........
+........
+.i....i.
+........
+........
+c......c
+.i....i.
+iiiiiiii

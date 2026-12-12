@@ -1,0 +1,21 @@
+# A7 katalog 434 (lava/combined/ring/standard), seed 71434, varyant 0: ring, portal×5 bant 3, birleşik
+id=434
+title=Birleşik 434
+size=7x8
+colors=RWBPT
+moves=17
+goals=chest:6,steel:5
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+portals=2,1>4,1;2,5>4,5;2,2>4,2;2,4>4,4;2,3>4,3
+stars=1500,2150,2500
+seed=71434
+grid:
+.......
+.......
+.......
+.sssss.
+.......
+.j...j.
+..j.j..
+j.....j

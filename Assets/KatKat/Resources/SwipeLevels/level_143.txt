@@ -1,0 +1,21 @@
+# A7 katalog 143 (temple/energy/cross/standard), seed 71143, varyant 0: cross, enerji×4 RWWR
+id=143
+title=Enerji 143
+size=9x8
+colors=RWBT
+moves=29
+goals=energy:4,barrel:1,wood:3
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=energy:4
+energy=RWWR
+stars=4200,7050,9050
+seed=71143
+grid:
+.........
+.........
+.........
+...n.n...
+.k.....k.
+..n.v.n..
+....k....
+.........

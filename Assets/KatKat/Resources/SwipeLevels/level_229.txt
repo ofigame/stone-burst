@@ -1,0 +1,20 @@
+# A7 katalog 229 (ice/ice/ring/standard), seed 71229, varyant 0: ring, buz
+id=229
+title=Buz 229
+size=8x8
+colors=RWBPT
+moves=15
+goals=icecrate:8,ice:6
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:2
+stars=1600,2250,2800
+seed=71229
+grid:
+........
+........
+.cc..cc.
+.i....i.
+.c....c.
+.i....i.
+.i....i.
+c......c

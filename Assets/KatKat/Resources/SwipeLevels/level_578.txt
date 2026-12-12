@@ -1,0 +1,30 @@
+# A7 katalog 578 (waterfall/phases/cross/standard), seed 71578, varyant 1: ring, 2 aşama (basic)
+id=578
+title=Çok aşama 578
+size=9x8
+colors=RWBT
+moves=15
+goals=barrel:2,wood:10
+specials=rocket,bomb,prism,hunter,lightning,vortex
+stars=2900,4250,5050
+seed=71578
+grid:
+.........
+.........
+...kkk...
+..k...k..
+..v...v..
+.........
+..kkkkk..
+.........
+phase:
+goals=steel:10,wood:5
+grid:
+.........
+.........
+.........
+.........
+s.......s
+k...k...k
+s.k.s.k.s
+s..sss..s

@@ -1,0 +1,31 @@
+# A7 katalog 784 (temple/phases/ring/standard), seed 71784, varyant 0: ring, dişli×2 hp5 kapı, 2 aşama (gear)
+id=784
+title=Çok aşama 784
+size=9x8
+colors=RWBT
+moves=21
+goals=gear:2,door:1,chest:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:5
+stars=3800,5800,6500
+seed=71784
+grid:
+.........
+.........
+...i.i...
+..k...k..
+..q...q..
+..i...i..
+dd..i..dd
+dj.....jd
+phase:
+goals=chest:10,wood:9
+grid:
+.........
+.........
+.........
+.........
+k.......k
+j.j.j.j.j
+k.j.k.j.k
+j.kkjkk.j

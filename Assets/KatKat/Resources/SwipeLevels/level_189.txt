@@ -1,0 +1,31 @@
+# A7 katalog 189 (desert/sand/ring/standard), seed 71189, varyant 1: rectangle, vana+dişli, iki kanal sand:9/16
+id=189
+title=Kum 189
+size=8x8
+colors=RWBT
+moves=14
+goals=sand:9,gear:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3,steel:3
+cap=sand:8
+rate=sand:2
+stars=1850,3150,4250
+seed=71189
+grid:
+........
+........
+.k....k.
+........
+qs....sq
+.s....s.
+sm....ms
+...ss...
+env:
+.s....s.
+.=....=.
+.=....=.
+.=....=.
+.=....=.
+.=....=.
+.=....=.
+.o....o.

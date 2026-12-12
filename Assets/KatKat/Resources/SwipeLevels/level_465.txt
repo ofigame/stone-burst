@@ -1,0 +1,31 @@
+# A7 katalog 465 (lava/combined/rectangle/relief), seed 71465, varyant 0: rectangle, birleşik kanal water:12/16, birleşik
+id=465
+title=Birleşik 465
+size=7x8
+colors=RWBT
+moves=8
+goals=water:12,chain:10,steel:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+cap=water:8
+rate=water:2
+stars=1200,1800,2150
+seed=71465
+grid:
+.......
+.......
+.s...s.
+.k...k.
+.......
+zz...zz
+z.....z
+zz...zz
+env:
+.w...w.
+.=...=.
+.=...=.
+.=====.
+...=...
+...=...
+...=...
+...o...

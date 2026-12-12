@@ -1,0 +1,33 @@
+# A7 katalog 423 (lava/combined/cross/standard), seed 71423, varyant 0: cross, vana+dişli, iki kanal sand:11/16, birleşik
+id=423
+title=Birleşik 423
+size=9x9
+colors=RWBT
+moves=11
+goals=sand:11,gear:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3,steel:3
+cap=sand:8
+rate=sand:3
+stars=1900,3350,4300
+seed=71423
+grid:
+.........
+.........
+.........
+....i....
+q...i...q
+..miiim..
+..k.i.k..
+..s.i.s..
+.........
+env:
+..s...s..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..o...o..

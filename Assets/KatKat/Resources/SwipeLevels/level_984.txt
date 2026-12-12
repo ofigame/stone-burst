@@ -1,0 +1,31 @@
+# A7 katalog 984 (temple/phases/ring/standard), seed 71984, varyant 0: ring, dişli×2 hp5 kapı, 2 aşama (gear)
+id=984
+title=Çok aşama 984
+size=7x8
+colors=RWBPT
+moves=16
+goals=gear:2,door:1,barrel:3
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:5
+stars=1450,2100,2550
+seed=71984
+grid:
+.......
+.......
+.k.k.k.
+.q...q.
+.......
+.v...v.
+ddkvkdd
+dk...kd
+phase:
+goals=barrel:4,wood:3
+grid:
+.......
+.......
+.......
+.......
+.......
+.......
+..k.k..
+vv.k.vv

@@ -1,0 +1,22 @@
+# A7 katalog 335 (temple/portal/rectangle/relief), seed 71335, varyant 0: rectangle, portal×6 bant 3
+id=335
+title=Portal 335
+size=8x9
+colors=RWBT
+moves=11
+goals=chest:4,steel:4,wood:4
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:2
+portals=2,1>4,1;2,6>4,6;2,2>4,2;2,5>4,5;2,3>4,3;2,4>4,4
+stars=1400,2250,3300
+seed=71335
+grid:
+........
+........
+........
+.sskkss.
+........
+........
+j......j
+........
+.kj..jk.

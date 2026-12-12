@@ -1,0 +1,21 @@
+# A7 katalog 119 (temple/energy/ring/standard), seed 71119, varyant 0: ring, enerji×2 TW
+id=119
+title=Enerji 119
+size=9x9
+colors=RWBT
+moves=18
+goals=energy:2,barrel:4,ice:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+energy=TW
+stars=3150,6450,9000
+seed=71119
+grid:
+.........
+.........
+.........
+..vi.iv..
+.........
+..v...v..
+..n...n..
+.........
+.........

@@ -1,0 +1,31 @@
+# A7 katalog 432 (lava/combined/split/standard), seed 71432, varyant 6: cross, iki kanal sand:13/20, birleşik
+id=432
+title=Birleşik 432
+size=9x8
+colors=RWBT
+moves=11
+goals=sand:13,steel:6,wood:6
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3,wood:2
+cap=sand:10
+rate=sand:2
+stars=1900,3000,3750
+seed=71432
+grid:
+.........
+.........
+.........
+.s..k..s.
+.s.k.k.s.
+.s..k..s.
+....k....
+....k....
+env:
+.s.....s.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.o.....o.

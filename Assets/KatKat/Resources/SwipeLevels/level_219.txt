@@ -1,0 +1,19 @@
+# A7 katalog 219 (ice/ice/ring/standard), seed 71219, varyant 0: ring, buz
+id=219
+title=Buz 219
+size=7x8
+colors=RWBPT
+moves=13
+goals=icecrate:4,ice:14
+specials=rocket,bomb,prism,hunter,lightning,vortex
+stars=1000,1400,1700
+seed=71219
+grid:
+.......
+.......
+.ciiic.
+.i...i.
+.i...i.
+.ii.ii.
+..cic..
+i.....i

@@ -1,0 +1,33 @@
+# A7 katalog 436 (lava/combined/notched/standard), seed 71436, varyant 2: cross, vana+dişli, iki kanal sand:9/16, birleşik
+id=436
+title=Birleşik 436
+size=7x9
+colors=RWBT
+moves=13
+goals=sand:9,gear:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3,wood:2
+cap=sand:8
+rate=sand:2
+stars=1750,2800,3800
+seed=71436
+grid:
+.......
+.......
+.......
+.k...k.
+...z...
+qk.z.kq
+...z...
+.m...m.
+.......
+env:
+.s...s.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.o...o.

@@ -1,0 +1,33 @@
+# A7 katalog 477 (lava/combined/split/standard), seed 71477, varyant 1: cross, vana+dişli, iki kanal sand:12/20, birleşik
+id=477
+title=Birleşik 477
+size=8x9
+colors=RWBPT
+moves=20
+goals=sand:12,gear:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3,steel:3
+cap=sand:10
+rate=sand:3
+stars=1550,2400,3000
+seed=71477
+grid:
+........
+........
+..k..k..
+..s..s..
+..kvvk..
+qv.vv.vq
+...vv...
+..m..m..
+...vv...
+env:
+..s..s..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..o..o..

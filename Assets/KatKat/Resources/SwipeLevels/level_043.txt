@@ -1,0 +1,20 @@
+# A7 katalog 43 (temple/gear/cross/standard), seed 71043, varyant 0: cross, dişli×2 hp4 kapı
+id=43
+title=Dişli 43
+size=9x8
+colors=RWBT
+moves=8
+goals=gear:2,door:1,ice:5
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:4
+stars=700,1050,1500
+seed=71043
+grid:
+.........
+.........
+.........
+....i....
+.i.q.q.i.
+....i....
+dd..i..dd
+dk.....kd

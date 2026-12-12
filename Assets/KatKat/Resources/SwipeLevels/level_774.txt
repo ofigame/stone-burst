@@ -1,0 +1,31 @@
+# A7 katalog 774 (temple/phases/ring/standard), seed 71774, varyant 0: ring, buz, 2 aşama (ice)
+id=774
+title=Çok aşama 774
+size=8x8
+colors=RWBT
+moves=10
+goals=ice:10,wood:10
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:4
+stars=2550,3800,4600
+seed=71774
+grid:
+........
+........
+ikkiikki
+.i....i.
+.k....k.
+.i....i.
+.k.ii.k.
+k......k
+phase:
+goals=barrel:4,wood:4
+grid:
+........
+........
+........
+........
+v......v
+........
+k......k
+vk....kv

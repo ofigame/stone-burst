@@ -1,0 +1,20 @@
+# A7 katalog 207 (ice/ice/split/standard), seed 71207, varyant 4: notched, buz
+id=207
+title=Buz 207
+size=7x9
+colors=RWBPT
+moves=17
+goals=icecrate:6,ice:9
+specials=rocket,bomb,prism,hunter,lightning,vortex
+stars=1350,2000,2400
+seed=71207
+grid:
+.......
+.......
+.......
+..i.i..
+.......
+..i.i..
+c.i.i.c
+.......
+cicicic

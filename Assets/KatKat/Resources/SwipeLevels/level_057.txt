@@ -1,0 +1,20 @@
+# A7 katalog 57 (temple/gear/split/standard), seed 71057, varyant 0: split, dişli×2 hp5 kapı
+id=57
+title=Dişli 57
+size=9x8
+colors=RWBT
+moves=13
+goals=gear:2,door:1,chest:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:5
+stars=1800,2950,3750
+seed=71057
+grid:
+.........
+.........
+.........
+....k....
+.q.....q.
+.........
+dd..k..dd
+dj.....jd

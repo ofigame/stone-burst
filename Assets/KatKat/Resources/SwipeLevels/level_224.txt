@@ -1,0 +1,21 @@
+# A7 katalog 224 (ice/ice/ring/standard), seed 71224, varyant 0: ring, buz
+id=224
+title=Buz 224
+size=8x9
+colors=RWBT
+moves=10
+goals=ice:22,wood:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:4
+stars=1750,2750,3600
+seed=71224
+grid:
+........
+........
+........
+.iiiiii.
+.i.ii.i.
+.k....k.
+.ii..ii.
+.iiiiii.
+i......i

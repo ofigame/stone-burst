@@ -1,0 +1,32 @@
+# A7 katalog 889 (temple/phases/ring/standard), seed 71889, varyant 0: ring, portal×6 bant 3 kaydırmalı, 2 aşama (portal)
+id=889
+title=Çok aşama 889
+size=8x8
+colors=RWBPT
+moves=18
+goals=chest:2,steel:4,wood:6
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+portals=2,1>4,1;2,6>4,6;2,2>4,3;2,5>4,4;2,3>4,2;2,4>4,5
+stars=1950,2850,3350
+seed=71889
+grid:
+........
+........
+........
+.skssks.
+........
+.k....k.
+.k.jj.k.
+........
+phase:
+goals=chest:6,wood:6
+grid:
+........
+........
+........
+........
+j......j
+j.j..j.j
+..k..k..
+k.k..k.k

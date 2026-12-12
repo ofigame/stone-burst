@@ -1,0 +1,22 @@
+# A7 katalog 441 (lava/combined/notched/standard), seed 71441, varyant 0: notched, enerji×2 BT, birleşik
+id=441
+title=Birleşik 441
+size=8x9
+colors=RWBT
+moves=22
+goals=energy:2,barrel:8,ice:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=energy:3
+energy=BT
+stars=3000,5300,6950
+seed=71441
+grid:
+........
+........
+........
+.n....n.
+........
+........
+..i..i..
+v.v..v.v
+.v.vv.v.

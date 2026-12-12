@@ -1,0 +1,20 @@
+# A7 katalog 241 (ice/ice/notched/standard), seed 71241, varyant 0: notched, buz
+id=241
+title=Buz 241
+size=9x8
+colors=RWBPT
+moves=30
+goals=icecrate:4,ice:20
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:3
+stars=2750,3850,4350
+seed=71241
+grid:
+.........
+.........
+.........
+.........
+i.i...i.i
+cii.i.iic
+c.ii.ii.c
+iii.i.iii

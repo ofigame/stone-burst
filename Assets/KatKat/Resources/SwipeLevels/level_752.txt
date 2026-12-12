@@ -1,0 +1,31 @@
+# A7 katalog 752 (temple/phases/split/standard), seed 71752, varyant 0: split, dişli×2 hp5 kapı, 2 aşama (gear)
+id=752
+title=Çok aşama 752
+size=8x8
+colors=RWBT
+moves=14
+goals=gear:2,door:1,wood:4
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:5
+stars=2250,3650,4400
+seed=71752
+grid:
+........
+........
+........
+.q.kk.q.
+........
+........
+dd....dd
+dk....kd
+phase:
+goals=chain:4,wood:10
+grid:
+........
+........
+.z.zz.z.
+.k....k.
+........
+.k....k.
+.kkkkkk.
+........

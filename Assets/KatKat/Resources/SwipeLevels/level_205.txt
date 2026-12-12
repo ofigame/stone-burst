@@ -1,0 +1,20 @@
+# A7 katalog 205 (ice/ice/rectangle/relief), seed 71205, varyant 0: rectangle, buz
+id=205
+title=Buz 205
+size=9x9
+colors=RWBT
+moves=10
+goals=icecrate:4,ice:17
+specials=rocket,bomb,prism,hunter,lightning,vortex
+stars=1400,2250,2900
+seed=71205
+grid:
+.........
+.........
+.........
+.ii...ii.
+.........
+.........
+iii...iii
+i.......i
+iicciccii

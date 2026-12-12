@@ -1,0 +1,21 @@
+# A7 katalog 395 (temple/portal/rectangle/relief), seed 71395, varyant 5: rectangle, portal×6 bant 4
+id=395
+title=Portal 395
+size=8x8
+colors=RWBPT
+moves=13
+goals=steel:4,wood:10,T:13
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+portals=3,1>5,1;3,6>5,6;3,2>5,2;3,5>5,5;3,3>5,3;3,4>5,4
+stars=1150,1750,2100
+seed=71395
+grid:
+........
+........
+........
+........
+.skssks.
+........
+........
+kkkkkkkk

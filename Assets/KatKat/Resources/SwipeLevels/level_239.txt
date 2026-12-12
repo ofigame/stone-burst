@@ -1,0 +1,21 @@
+# A7 katalog 239 (ice/ice/ring/standard), seed 71239, varyant 0: ring, buz
+id=239
+title=Buz 239
+size=9x9
+colors=RWBT
+moves=8
+goals=ice:14,wood:3
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:2
+stars=1750,2900,3700
+seed=71239
+grid:
+.........
+.........
+..i...i..
+..kikik..
+..i...i..
+.ii...ii.
+.........
+..i...i..
+i.......i

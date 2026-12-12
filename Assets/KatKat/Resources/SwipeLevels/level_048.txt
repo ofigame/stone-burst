@@ -1,0 +1,20 @@
+# A7 katalog 48 (temple/gear/cross/standard), seed 71048, varyant 1: ring, dişli×2 hp4 kapı
+id=48
+title=Dişli 48
+size=7x8
+colors=RWBT
+moves=8
+goals=gear:2,door:1,chest:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:4
+stars=1050,1650,2100
+seed=71048
+grid:
+.......
+.......
+.kikik.
+.......
+..q.q..
+.k...k.
+ddkikdd
+dj...jd

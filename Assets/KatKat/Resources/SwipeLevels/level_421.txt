@@ -1,0 +1,21 @@
+# A7 katalog 421 (lava/combined/notched/standard), seed 71421, varyant 0: notched, enerji×4 RTRB, birleşik
+id=421
+title=Birleşik 421
+size=7x8
+colors=RWBT
+moves=32
+goals=energy:4,barrel:11
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=energy:3
+energy=RTRB
+stars=3350,5850,7650
+seed=71421
+grid:
+.......
+.......
+.......
+.......
+v.....v
+vnn.nnv
+v.v.v.v
+.v.v.v.

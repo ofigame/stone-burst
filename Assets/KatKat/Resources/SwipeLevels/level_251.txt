@@ -1,0 +1,31 @@
+# A7 katalog 251 (lava/lava/notched/standard), seed 71251, varyant 0: notched, lav, iki kanal water:9/16
+id=251
+title=Lav 251
+size=9x8
+colors=RWBT
+moves=11
+goals=water:9,steel:7,wood:11
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+cap=lava:3,water:8
+rate=water:3
+stars=1800,2750,3600
+seed=71251
+grid:
+.........
+.........
+..s...s..
+..s...s..
+k.......k
+s.k.k.k.s
+k...s...k
+.k.k.k.k.
+env:
+..w.l.w..
+..=.=.=..
+..=.=.=..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..o...o..

@@ -1,0 +1,21 @@
+# A7 katalog 358 (temple/portal/cross/standard), seed 71358, varyant 1: ring, portal×5 bant 3
+id=358
+title=Portal 358
+size=7x8
+colors=RWBPT
+moves=11
+goals=chest:2,steel:2,wood:5
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+portals=2,1>4,1;2,5>4,5;2,2>4,2;2,4>4,4;2,3>4,3
+stars=800,1250,1550
+seed=71358
+grid:
+.......
+.......
+.......
+.skkks.
+.......
+.j...j.
+.......
+k.....k

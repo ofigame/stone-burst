@@ -1,0 +1,20 @@
+# A7 katalog 222 (ice/ice/split/standard), seed 71222, varyant 0: split, buz
+id=222
+title=Buz 222
+size=8x8
+colors=RWBT
+moves=8
+goals=ice:8,wood:6
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:4
+stars=1000,1600,2300
+seed=71222
+grid:
+........
+........
+........
+..i..i..
+.i.kk.i.
+...ii...
+...ii...
+kk....kk

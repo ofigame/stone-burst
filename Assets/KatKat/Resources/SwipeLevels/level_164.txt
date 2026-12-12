@@ -1,0 +1,33 @@
+# A7 katalog 164 (desert/sand/ring/standard), seed 71164, varyant 0: ring, iki kanal sand:17/22
+id=164
+title=Kum 164
+size=8x9
+colors=RWBPT
+moves=22
+goals=sand:17,steel:10,wood:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+cap=sand:11
+rate=sand:2
+stars=2450,3550,4100
+seed=71164
+grid:
+........
+........
+..k..k..
+.s....s.
+........
+.s....s.
+........
+..ssss..
+s......s
+env:
+..s..s..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..o..o..

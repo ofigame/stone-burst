@@ -93,6 +93,13 @@ namespace KatKat.UI
             return s;
         }
 
+        private static Sprite A7(string name) => A6Like("SwipeDev/a7_" + name);
+        private static Sprite A6Like(string path)
+        {
+            if (!_a6.TryGetValue(path, out var s) || s == null) _a6[path] = s = TexSprite(path);
+            return s;
+        }
+
         private static Sprite _waterSprite, _sandSprite;
         private static Sprite WaterSprite => _waterSprite != null ? _waterSprite : _waterSprite = TexSprite("DropHud/Snake/food_water");
         private static Sprite SandSprite => _sandSprite != null ? _sandSprite : _sandSprite = TexSprite("DropHud/Snake/food_sand");
@@ -112,16 +119,26 @@ namespace KatKat.UI
             'd' => A6("door_intact"),
             'n' => A6("energy_intact"),
             'z' => A3("chain_lock"),
+            'q' => TexSprite("SwipeDev/b09_gear"),
             'w' => WaterSprite,
             'a' => SandSprite,
             _ => StoneSprite(c),
+        };
+
+/// <summary>
+        /// Hedef simgesi büyütmesi: görselin saydam payını telafi eder (görünür alan ölçümü: hazine %57, varil %68, kapı %70,
+        /// enerji %71, su %75, kum %53, kilit %89). Simgeler aynı görünür boyda durur (kullanıcı 2026-12-12).
+        /// </summary>
+        public static float GoalIconScale(char c) => c switch
+        {
+            'j' => 1.6f, 'v' => 1.4f, 'd' => 1.38f, 'n' => 1.36f, 'w' => 1.25f, 'a' => 1.6f, 'z' => 1.1f, 'g' => 1.1f, _ => 1f,
         };
 
         public static char GoalChar(SwGoal g) => g.Kind switch
         {
             SwGoalKind.Wood => 'k', SwGoalKind.Steel => 's', SwGoalKind.Ice => 'i', SwGoalKind.IceCrate => 'c',
             SwGoalKind.Cage => 'g', SwGoalKind.Chest => 'j', SwGoalKind.Water => 'w', SwGoalKind.Sand => 'a',
-            SwGoalKind.Barrel => 'v', SwGoalKind.Door => 'd', SwGoalKind.Energy => 'n', SwGoalKind.Chain => 'z', _ => g.Color,
+            SwGoalKind.Barrel => 'v', SwGoalKind.Door => 'd', SwGoalKind.Energy => 'n', SwGoalKind.Chain => 'z', SwGoalKind.Gear => 'q', _ => g.Color,
         };
 
         /// <summary>Taş ve engel görünümlerini kurar (A1 statik verisi ya da motor tahtası).</summary>
@@ -182,9 +199,10 @@ namespace KatKat.UI
                 BuildObstacle(rt, cell, r, c);
                 return rt;
             }
-            if (cell.Special != SwSpecial.None) { AddSpecialOverlay(rt, cell.Special); return rt; }
+            if (cell.Special != SwSpecial.None) { AddCellBg(rt); AddSpecialOverlay(rt, cell.Special); return rt; }
             if (cell.IsKey)
             {
+                AddCellBg(rt);
                 // Anahtar (A6): taş değil; karosuz, parıltılı; birden çok anahtarda numara.
                 var glow = UiFactory.Image("Glow", rt, UiArt.Circle, new Color(1f, 0.9f, 0.45f, 0.45f));
                 glow.raycastTarget = false; UiFactory.Stretch(glow.rectTransform, -_stoneSize * 0.08f, -_stoneSize * 0.08f, -_stoneSize * 0.08f, -_stoneSize * 0.08f);
@@ -207,6 +225,51 @@ namespace KatKat.UI
             if (cell.Overlay == SwOverlay.Ice) AddIce(rt, cell.OverlayHp < (E?.Level.HpIce ?? 1));
             if (cell.Overlay == SwOverlay.Chain) AddChain(rt);
             return rt;
+        }
+
+/// <summary>
+        /// Hücre zemini: blok indirme tepsisindeki yuvanın (BoardRenderer3D.SlotMesh) birebir 2B karşılığı. Karo kenarı hücre
+        /// adımının 0,955/1,025'i, köşe yarıçapı karo kenarının 0,16/0,955'i, ince pah halkası (kenarda biraz açık), yüz yukarıdan
+        /// aşağı hafif koyulaşır (sahne ışığı). Yalnız renk mor zemine uyarlandı (kullanıcı 2026-12-12: "blok indirmenin bire bir
+        /// aynısını yap, sadece boyutunu ve rengini uyarla"). Karolu taş ve kasa dışındaki her şeyin altında; nesneyle birlikte hareket eder.
+        /// </summary>
+        private void AddCellBg(RectTransform rt)
+        {
+            float size = Layout.Cell * (0.955f / 1.025f);
+            float cx = _stoneSize * 0.5f + 0.5f * _tk, cy = _stoneSize * 0.5f;
+            var img = UiFactory.Image("CellBg", rt, SlotSprite, new Color(0.40f, 0.29f, 0.60f, 1f), true);
+            img.raycastTarget = false;
+            Place(img.rectTransform, cx, cy, size, size);
+            img.rectTransform.SetAsFirstSibling();
+        }
+
+        private static Sprite _slotSprite;
+
+        /// <summary>Yuva görseli (beyaz tonlu; renk Image.color ile verilir). 192 px, köşe 0,16/0,955, pah 0,006/0,955.</summary>
+        private static Sprite SlotSprite
+        {
+            get
+            {
+                if (_slotSprite != null) return _slotSprite;
+                const int n = 192;
+                float rad = 0.16f / 0.955f, bevel = 0.006f / 0.955f * n + 1.2f;
+                var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave };
+                var px = new Color32[n * n];
+                for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    var q = new Vector2((x + 0.5f) / n - 0.5f, (y + 0.5f) / n - 0.5f);
+                    float sd = KatKat.View.ProceduralArt.RoundedBoxSdf(q, 0.5f - 0.5f / n, rad) * n; // piksel; içeride negatif
+                    float a = Mathf.Clamp01(0.5f - sd);
+                    float v = 0.9f + 0.1f * ((float)y / (n - 1));                                     // üst açık, alt koyu (y yukarı)
+                    float rim = Mathf.Clamp01(1f - (-sd) / bevel);                                    // pah halkası
+                    v = Mathf.Lerp(v, Mathf.Min(1f, v + 0.07f), rim);
+                    byte b = (byte)Mathf.RoundToInt(v * 255f);
+                    px[y * n + x] = new Color32(b, b, b, (byte)Mathf.RoundToInt(a * 255f));
+                }
+                tex.SetPixels32(px); tex.Apply(false, true);
+                return _slotSprite = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+            }
         }
 
         /// <summary>Zincir örtüsü (A6): taş üstünde çapraz iki zincir bandı ve kilit; taş görünür kalır.</summary>
@@ -251,7 +314,10 @@ namespace KatKat.UI
                 UiFactory.Stretch(img.rectTransform, -g, -g, -g, -g);
                 return img;
             }
-            float pad = _crateSize * 0.2f; // A6 görsellerinde kenar boşluğu geniş
+            // Görsel saydam payı: görünür alan hücrenin ~%86'sı olacak biçimde büyüt (hücre zemini çevresinde görünür kalır).
+            float Grow(float visible, float target = 0.86f) => _crateSize * (target / visible - 1f) * 0.5f;
+            bool crate = cell.Obstacle == SwObstacle.Wood || cell.Obstacle == SwObstacle.Steel || cell.Obstacle == SwObstacle.IceCrate || cell.Obstacle == SwObstacle.Cage;
+            if (!crate) AddCellBg(rt);
             switch (cell.Obstacle)
             {
                 case SwObstacle.Wood:
@@ -268,16 +334,16 @@ namespace KatKat.UI
                     if (cell.Hp > (lv?.HpIceCrate ?? 2) - icy) AddIce(rt, cell.Hp < (lv?.HpIceCrate ?? 2));
                     break;
                 case SwObstacle.Barrel:
-                    Full("Barrel", A6("barrel_intact"), 1f, pad);
+                    Full("Barrel", A6("barrel_intact"), 1f, Grow(0.68f));
                     break;
                 case SwObstacle.Door:
-                    Full("Door", A6("door_intact"), 1f, pad);
+                    Full("Door", A6("door_intact"), 1f, Grow(0.70f));
                     if (HasTwoDoors()) NumberBadge(rt, cell.Key);
                     break;
                 case SwObstacle.Energy:
                 {
                     int maxE = lv?.HpEnergy ?? 3;
-                    Full("Energy", A6(cell.Hp >= maxE ? "energy_intact" : cell.Hp == 1 ? "energy_critical" : "energy_damaged"), 1f, pad);
+                    Full("Energy", A6(cell.Hp >= maxE ? "energy_intact" : cell.Hp == 1 ? "energy_critical" : "energy_damaged"), 1f, Grow(0.71f));
                     if (cell.Color != '\0')
                     {
                         var dot = UiFactory.Image("Want", rt, StoneSprite(cell.Color), Color.white);
@@ -288,8 +354,23 @@ namespace KatKat.UI
                     Place(eh.rectTransform, _stoneSize * 0.8f, _stoneSize * 0.2f, _stoneSize * 0.4f, _stoneSize * 0.34f);
                     break;
                 }
+                case SwObstacle.Gear:
+                {
+                    // Dişli (D6): her dönüş 90°; kalan dönüş sayısı ve eşleştiği kapı/vana numarası.
+                    int maxG = lv?.HpGear ?? 4;
+                    var gear = Full("Gear", TexSprite("SwipeDev/b09_gear"), 1f, Grow(0.94f, 0.84f));
+                    gear.rectTransform.localRotation = Quaternion.Euler(0, 0, -90f * (maxG - cell.Hp));
+                    var gh = UiFactory.Text("Hp", rt, cell.Hp.ToString(), Mathf.RoundToInt(_stoneSize * 0.3f), Color.white, TextAnchor.MiddleCenter);
+                    Place(gh.rectTransform, _stoneSize * 0.5f, _stoneSize * 0.5f, _stoneSize * 0.4f, _stoneSize * 0.34f);
+                    if (cell.Key > 1) NumberBadge(rt, cell.Key);
+                    break;
+                }
+                case SwObstacle.Valve:
+                    Full("Valve", A7("valve_closed"), 1f, Grow(0.96f, 0.86f));
+                    if (cell.Key > 1) NumberBadge(rt, cell.Key);
+                    break;
                 case SwObstacle.Chest:
-                    var ch = Full("Chest", A3("chest_closed"));
+                    var ch = Full("Chest", A3("chest_closed"), 1f, Grow(0.57f));
                     if (cell.Hp < (lv?.HpChest ?? 2)) ch.color = new Color(0.85f, 0.8f, 0.75f);
                     break;
                 case SwObstacle.Cage:

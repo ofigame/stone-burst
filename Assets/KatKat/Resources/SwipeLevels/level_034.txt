@@ -1,0 +1,20 @@
+# A7 katalog 34 (temple/gear/ring/standard), seed 71034, varyant 0: ring, dişli×2 hp3 kapı
+id=34
+title=Dişli 34
+size=9x8
+colors=RWBT
+moves=10
+goals=gear:2,door:1,chest:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3
+stars=1550,2300,3300
+seed=71034
+grid:
+.........
+.........
+..kkkkk..
+.........
+..q...q..
+..k...k..
+ddkk.kkdd
+dj.....jd

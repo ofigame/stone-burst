@@ -1,0 +1,33 @@
+# A7 katalog 94 (waterfall/water/ring/standard), seed 71094, varyant 1: rectangle, iki kanal water:13/22
+id=94
+title=Su 94
+size=8x9
+colors=RWBT
+moves=8
+goals=water:13,ice:4,steel:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:2
+cap=water:11
+rate=water:2
+stars=1000,1800,2550
+seed=71094
+grid:
+........
+........
+........
+........
+.s....s.
+........
+........
+ik....ki
+..i..i..
+env:
+.w....w.
+.=....=.
+.=....=.
+.=....=.
+.=....=.
+.=....=.
+.=....=.
+.=....=.
+.o....o.

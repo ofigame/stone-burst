@@ -1,0 +1,21 @@
+# A7 katalog 387 (temple/portal/split/standard), seed 71387, varyant 0: split, portal×6 bant 4 kaydırmalı
+id=387
+title=Portal 387
+size=8x8
+colors=RWBT
+moves=9
+goals=steel:4,wood:4,W:14
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+portals=3,1>5,1;3,6>5,6;3,2>5,3;3,5>5,4;3,3>5,2;3,4>5,5
+stars=1200,1800,2450
+seed=71387
+grid:
+........
+........
+........
+........
+.kssssk.
+........
+........
+k......k

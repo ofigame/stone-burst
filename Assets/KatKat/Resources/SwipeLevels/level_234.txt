@@ -1,0 +1,21 @@
+# A7 katalog 234 (ice/ice/ring/standard), seed 71234, varyant 0: ring, buz
+id=234
+title=Buz 234
+size=8x9
+colors=RWBT
+moves=13
+goals=icecrate:2,ice:18
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:3
+stars=2000,3100,4050
+seed=71234
+grid:
+........
+........
+..i..i..
+.iciici.
+.i....i.
+.i....i.
+........
+.iiiiii.
+i......i

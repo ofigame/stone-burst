@@ -1,0 +1,33 @@
+# A7 katalog 185 (desert/sand/rectangle/relief), seed 71185, varyant 0: rectangle, iki kanal sand:14/18
+id=185
+title=Kum 185
+size=9x9
+colors=RWBT
+moves=10
+goals=sand:14,ice:8,wood:4
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=wood:2
+cap=sand:9
+rate=sand:2
+stars=1250,1900,2500
+seed=71185
+grid:
+.........
+.........
+..k...k..
+.........
+..k...k..
+.........
+i.......i
+.........
+ii.i.i.ii
+env:
+..s...s..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..o...o..

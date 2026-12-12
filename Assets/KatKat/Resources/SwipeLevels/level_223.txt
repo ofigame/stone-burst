@@ -1,0 +1,21 @@
+# A7 katalog 223 (ice/ice/cross/standard), seed 71223, varyant 0: cross, buz
+id=223
+title=Buz 223
+size=9x9
+colors=RWBT
+moves=9
+goals=ice:11,wood:5
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:2
+stars=1400,2200,3050
+seed=71223
+grid:
+.........
+.........
+.........
+....i....
+..iikii..
+.ik.i.ki.
+....k....
+.i..k..i.
+....i....

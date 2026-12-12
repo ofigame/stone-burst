@@ -1,0 +1,33 @@
+# A7 katalog 168 (desert/sand/cross/standard), seed 71168, varyant 2: rectangle, iki kanal sand:9/16
+id=168
+title=Kum 168
+size=7x9
+colors=RWBT
+moves=14
+goals=sand:9,steel:9,wood:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3,wood:2
+cap=sand:8
+rate=sand:2
+stars=2500,3700,4300
+seed=71168
+grid:
+.......
+.......
+.......
+.......
+.......
+.k...k.
+.s...s.
+s.....s
+s.sss.s
+env:
+.s...s.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.o...o.

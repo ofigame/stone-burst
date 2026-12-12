@@ -1,0 +1,31 @@
+# A7 katalog 182 (desert/sand/split/standard), seed 71182, varyant 2: ring, birleşik kanal sand:13/18
+id=182
+title=Kum 182
+size=8x8
+colors=RWBT
+moves=11
+goals=sand:13,steel:2,wood:14
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+cap=sand:9
+rate=sand:2
+stars=1300,1950,2600
+seed=71182
+grid:
+........
+........
+.k....k.
+.kk..kk.
+.k....k.
+.k.kk.k.
+..kssk..
+........
+env:
+..s..s..
+..=..=..
+..=..=..
+..====..
+...==...
+...==...
+...==...
+...oo...

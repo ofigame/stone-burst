@@ -1,0 +1,21 @@
+# A7 katalog 56 (temple/gear/notched/standard), seed 71056, varyant 3: ring, dişli×2 hp5 kapı
+id=56
+title=Dişli 56
+size=9x9
+colors=RWBT
+moves=10
+goals=gear:2,door:1,wood:10
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:5
+stars=1450,2400,3100
+seed=71056
+grid:
+.........
+.........
+.........
+..k...k..
+...q.q...
+..k...k..
+..k...k..
+dd.k.k.dd
+dk.....kd

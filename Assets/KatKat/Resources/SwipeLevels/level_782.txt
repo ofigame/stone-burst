@@ -1,0 +1,31 @@
+# A7 katalog 782 (temple/phases/split/standard), seed 71782, varyant 0: split, buz, 2 aşama (ice)
+id=782
+title=Çok aşama 782
+size=7x8
+colors=RWBPT
+moves=24
+goals=ice:11
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:3
+stars=2100,3000,3450
+seed=71782
+grid:
+.......
+.......
+..i.i..
+i..i..i
+i..i..i
+.......
+...i...
+.i...i.
+phase:
+goals=steel:10,wood:1
+grid:
+.......
+.......
+.s.k.s.
+.......
+.s...s.
+.s...s.
+.s...s.
+s.....s

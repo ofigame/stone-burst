@@ -1,0 +1,21 @@
+# A7 katalog 104 (temple/energy/ring/standard), seed 71104, varyant 1: rectangle, enerji×2 RR
+id=104
+title=Enerji 104
+size=7x9
+colors=RWBT
+moves=16
+goals=energy:2,barrel:5,steel:4
+specials=rocket,bomb,prism,hunter,lightning,vortex
+energy=RR
+stars=2000,3150,4600
+seed=71104
+grid:
+.......
+.......
+.......
+.......
+.n...n.
+.......
+ss...ss
+.......
+vv.v.vv

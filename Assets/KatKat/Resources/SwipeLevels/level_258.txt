@@ -1,0 +1,31 @@
+# A7 katalog 258 (lava/lava/cross/standard), seed 71258, varyant 1: ring, lav, iki kanal water:12/22
+id=258
+title=Lav 258
+size=8x8
+colors=RWBT
+moves=10
+goals=water:12,chain:6,steel:4
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3,wood:2
+cap=lava:3,water:11
+rate=water:3
+stars=1200,1850,2350
+seed=71258
+grid:
+........
+........
+.z....z.
+........
+.zs..sz.
+..s..s..
+...zz...
+........
+env:
+..wllw..
+..====..
+..====..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..o..o..

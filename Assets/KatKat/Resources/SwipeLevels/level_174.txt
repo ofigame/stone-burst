@@ -1,0 +1,33 @@
+# A7 katalog 174 (desert/sand/ring/standard), seed 71174, varyant 0: ring, birleşik kanal sand:10/18
+id=174
+title=Kum 174
+size=8x9
+colors=RWBT
+moves=8
+goals=sand:10,barrel:8,steel:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+cap=sand:9
+rate=sand:2
+stars=1500,2750,3600
+seed=71174
+grid:
+........
+........
+........
+.k....k.
+.v....v.
+.v....v.
+........
+.v.ss.v.
+v......v
+env:
+.s....s.
+.=....=.
+.=....=.
+.======.
+...==...
+...==...
+...==...
+...==...
+...oo...

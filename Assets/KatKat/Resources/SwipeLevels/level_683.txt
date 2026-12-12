@@ -1,0 +1,33 @@
+# A7 katalog 683 (waterfall/phases/cross/standard), seed 71683, varyant 1: ring, buz, 2 aşama (ice)
+id=683
+title=Çok aşama 683
+size=8x9
+colors=RWBT
+moves=19
+goals=icecrate:6,ice:14
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:2
+stars=4350,6150,7050
+seed=71683
+grid:
+........
+........
+...ii...
+.iiccii.
+........
+.i....i.
+.c....c.
+.iiccii.
+i......i
+phase:
+goals=steel:12,wood:2
+grid:
+........
+........
+........
+........
+........
+k......k
+s.s..s.s
+s.s..s.s
+s.s..s.s

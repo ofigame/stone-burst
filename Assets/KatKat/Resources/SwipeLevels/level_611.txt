@@ -1,0 +1,31 @@
+# A7 katalog 611 (waterfall/phases/notched/standard), seed 71611, varyant 1: split, buz, 2 aşama (ice)
+id=611
+title=Çok aşama 611
+size=9x8
+colors=RWBT
+moves=11
+goals=ice:11,wood:4
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:4
+stars=2600,3850,4700
+seed=71611
+grid:
+.........
+.........
+.ii...ii.
+....k....
+....k....
+.i.....i.
+i...i...i
+ik.....ki
+phase:
+goals=chain:9,wood:5
+grid:
+.........
+.........
+..zzkzz..
+..k...k..
+..z...z..
+..k...k..
+...zzz...
+.........

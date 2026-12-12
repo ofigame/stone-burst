@@ -1,0 +1,31 @@
+# A7 katalog 166 (desert/sand/notched/standard), seed 71166, varyant 0: notched, iki kanal sand:14/20
+id=166
+title=Kum 166
+size=9x8
+colors=RWBT
+moves=8
+goals=sand:14,steel:4,wood:4
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3,wood:2
+cap=sand:10
+rate=sand:2
+stars=1700,2800,3400
+seed=71166
+grid:
+.........
+.........
+..k...k..
+.........
+.........
+..k.s.k..
+s...s...s
+.........
+env:
+..s...s..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..o...o..

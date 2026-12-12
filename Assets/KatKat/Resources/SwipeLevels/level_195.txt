@@ -1,0 +1,31 @@
+# A7 katalog 195 (desert/sand/rectangle/relief), seed 71195, varyant 9: ring, iki kanal sand:13/18
+id=195
+title=Kum 195
+size=9x8
+colors=RWBT
+moves=10
+goals=sand:13,wood:11
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=wood:2
+cap=sand:9
+rate=sand:2
+stars=1650,2650,3400
+seed=71195
+grid:
+.........
+.........
+...k.k...
+.........
+.kk...kk.
+.k.....k.
+....k....
+k.......k
+env:
+.s.....s.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.o.....o.

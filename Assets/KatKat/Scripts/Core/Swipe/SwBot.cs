@@ -58,7 +58,7 @@ namespace KatKat.Core.Swipe
         private static int EnergyLeft(SwEngine e)
         {
             int sum = 0;
-            for (int r = 0; r < e.Rows; r++) for (int c = 0; c < e.Cols; c++) if (e.Cells[r, c].Obstacle == SwObstacle.Energy) sum += e.Cells[r, c].Hp;
+            for (int r = 0; r < e.Rows; r++) for (int c = 0; c < e.Cols; c++) if (e.Cells[r, c].Obstacle == SwObstacle.Energy || e.Cells[r, c].Obstacle == SwObstacle.Gear) sum += e.Cells[r, c].Hp;
             return sum;
         }
 

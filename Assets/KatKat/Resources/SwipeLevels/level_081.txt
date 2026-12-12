@@ -1,0 +1,33 @@
+# A7 katalog 81 (waterfall/water/notched/standard), seed 71081, varyant 0: notched, iki kanal water:13/18
+id=81
+title=Su 81
+size=9x9
+colors=RWBT
+moves=12
+goals=water:13,steel:17,wood:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:2
+cap=water:9
+rate=water:3
+stars=2950,4200,5000
+seed=71081
+grid:
+.........
+.........
+.s.....s.
+.k.....k.
+.........
+.s.....s.
+..s.s.s..
+s...s...s
+s.sssss.s
+env:
+.w.....w.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.o.....o.

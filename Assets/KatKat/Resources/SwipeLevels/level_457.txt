@@ -1,0 +1,22 @@
+# A7 katalog 457 (lava/combined/split/standard), seed 71457, varyant 2: ring, portal×6 bant 3, birleşik
+id=457
+title=Birleşik 457
+size=8x9
+colors=RWBPT
+moves=9
+goals=steel:2,wood:10
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+portals=2,1>4,1;2,6>4,6;2,2>4,2;2,5>4,5;2,3>4,3;2,4>4,4
+stars=900,1400,1800
+seed=71457
+grid:
+........
+........
+........
+.skkkks.
+........
+.k....k.
+........
+.kk..kk.
+........

@@ -1,0 +1,33 @@
+# A7 katalog 489 (lava/combined/ring/standard), seed 71489, varyant 1: rectangle, vana+dişli, iki kanal water:12/16, birleşik
+id=489
+title=Birleşik 489
+size=8x9
+colors=RWBT
+moves=17
+goals=water:12,gear:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3,steel:3
+cap=water:8
+rate=water:2
+stars=1700,2950,4600
+seed=71489
+grid:
+........
+........
+..s..s..
+........
+..s..s..
+..k..k..
+qk....kq
+..m..m..
+.k.kk.k.
+env:
+..w..w..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..o..o..

@@ -1,0 +1,21 @@
+# A7 katalog 369 (temple/portal/ring/standard), seed 71369, varyant 1: rectangle, portal×7 bant 3
+id=369
+title=Portal 369
+size=9x8
+colors=RWBT
+moves=10
+goals=chest:4,steel:5,wood:3
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+portals=2,1>4,1;2,7>4,7;2,2>4,2;2,6>4,6;2,3>4,3;2,5>4,5;2,4>4,4
+stars=1850,3050,3600
+seed=71369
+grid:
+.........
+.........
+.........
+.sskskss.
+.........
+.........
+j.......j
+j...k...j

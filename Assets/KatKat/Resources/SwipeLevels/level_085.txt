@@ -1,0 +1,31 @@
+# A7 katalog 85 (waterfall/water/rectangle/relief), seed 71085, varyant 0: rectangle, iki kanal water:14/24
+id=85
+title=Su 85
+size=8x8
+colors=RWBT
+moves=9
+goals=water:14,steel:6,wood:6
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:2
+cap=water:12
+rate=water:3
+stars=1150,1800,2350
+seed=71085
+grid:
+........
+........
+........
+..s..s..
+..s..s..
+kk....kk
+..s..s..
+.k....k.
+env:
+..w..w..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..o..o..

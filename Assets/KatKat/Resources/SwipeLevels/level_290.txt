@@ -1,0 +1,33 @@
+# A7 katalog 290 (lava/lava/rectangle/milestone), seed 71290, varyant 0: rectangle, lav, iki kanal water:18/24
+id=290
+title=Lav 290
+size=8x9
+colors=RWBPT
+moves=8
+goals=water:18,chain:2,steel:4
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+cap=lava:3,water:12
+rate=water:2
+stars=1200,1800,2350
+seed=71290
+grid:
+........
+........
+..k..k..
+..s..s..
+........
+..s..s..
+........
+k......k
+.z....z.
+env:
+..wllw..
+..====..
+..====..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..o..o..

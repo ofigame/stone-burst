@@ -1,0 +1,20 @@
+# A7 katalog 118 (temple/energy/cross/standard), seed 71118, varyant 1: ring, enerji×2 WR
+id=118
+title=Enerji 118
+size=8x8
+colors=RWBT
+moves=20
+goals=energy:2,barrel:4,wood:12
+specials=rocket,bomb,prism,hunter,lightning,vortex
+energy=WR
+stars=2400,4000,5100
+seed=71118
+grid:
+........
+........
+..kkkk..
+.n....n.
+.v....v.
+.v....v.
+.kkkkkk.
+k......k

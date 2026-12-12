@@ -1,0 +1,21 @@
+# A7 katalog 124 (temple/energy/ring/standard), seed 71124, varyant 1: rectangle, enerji×2 RT
+id=124
+title=Enerji 124
+size=8x9
+colors=RWBT
+moves=19
+goals=energy:2,barrel:4,steel:4
+specials=rocket,bomb,prism,hunter,lightning,vortex
+energy=RT
+stars=2500,4200,5900
+seed=71124
+grid:
+........
+........
+........
+........
+........
+........
+.s.nn.s.
+v......v
+sv....vs

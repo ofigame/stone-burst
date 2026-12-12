@@ -1,0 +1,21 @@
+# A7 katalog 399 (temple/portal/ring/standard), seed 71399, varyant 0: ring, portal×6 bant 3
+id=399
+title=Portal 399
+size=8x8
+colors=RWBT
+moves=9
+goals=steel:6,wood:6,T:16
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+portals=2,1>4,1;2,6>4,6;2,2>4,2;2,5>4,5;2,3>4,3;2,4>4,4
+stars=1350,2100,2500
+seed=71399
+grid:
+........
+........
+........
+.ssssss.
+........
+........
+.kk..kk.
+k......k

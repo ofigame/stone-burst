@@ -1,0 +1,20 @@
+# A7 katalog 249 (ice/ice/ring/standard), seed 71249, varyant 0: ring, buz
+id=249
+title=Buz 249
+size=7x8
+colors=RWBT
+moves=9
+goals=icecrate:6,ice:7
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:2
+stars=1350,2100,2550
+seed=71249
+grid:
+.......
+.......
+.ci.ic.
+.......
+..i.i..
+.i...i.
+.c.i.c.
+c.....c

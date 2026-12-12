@@ -1,0 +1,31 @@
+# A7 katalog 528 (waterfall/phases/cross/standard), seed 71528, varyant 0: cross, dişli×2 hp5 kapı, 2 aşama (gear)
+id=528
+title=Çok aşama 528
+size=9x8
+colors=RWBPT
+moves=20
+goals=gear:2,door:1,chain:4
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:5
+stars=1800,2550,3100
+seed=71528
+grid:
+.........
+.........
+.........
+..q.k.q..
+.zkkzkkz.
+....z....
+dd.....dd
+dk..k..kd
+phase:
+goals=chain:6,wood:7
+grid:
+.........
+.........
+.........
+.........
+.........
+zz.....zz
+k.......k
+z.kkkkk.z

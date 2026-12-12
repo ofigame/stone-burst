@@ -1,0 +1,21 @@
+# A7 katalog 121 (temple/energy/notched/standard), seed 71121, varyant 0: notched, enerji×2 BR
+id=121
+title=Enerji 121
+size=7x9
+colors=RWBT
+moves=21
+goals=energy:2,barrel:9,wood:6
+specials=rocket,bomb,prism,hunter,lightning,vortex
+energy=BR
+stars=1750,2850,4350
+seed=71121
+grid:
+.......
+.......
+.......
+.......
+..n.n..
+k.....k
+v.k.k.v
+v.k.k.v
+v.vvv.v

@@ -1,0 +1,21 @@
+# A7 katalog 129 (temple/energy/ring/standard), seed 71129, varyant 0: ring, enerji×2 WB
+id=129
+title=Enerji 129
+size=9x9
+colors=RWBT
+moves=24
+goals=energy:2,wood:7
+specials=rocket,bomb,prism,hunter,lightning,vortex
+energy=WB
+stars=3950,7650,9750
+seed=71129
+grid:
+.........
+.........
+.........
+..k...k..
+.n.....n.
+..k...k..
+..k...k..
+....k....
+.........

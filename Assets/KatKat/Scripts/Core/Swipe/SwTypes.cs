@@ -7,13 +7,13 @@ namespace KatKat.Core.Swipe
     public enum SwSpecial : byte { None, RocketH, RocketV, Bomb, Prism, Hunter, Lightning, Vortex }
 
     /// <summary>Sabit engeller (03_OBSTACLES): yer çekimi ve dolumu böler.</summary>
-    public enum SwObstacle : byte { None, Wood, Steel, IceCrate, Cage, Chest, Barrel, Door, Energy }
+    public enum SwObstacle : byte { None, Wood, Steel, IceCrate, Cage, Chest, Barrel, Door, Energy, Gear, Valve }
 
     /// <summary>Taşın üstündeki örtü: buzlu taş swap edilemez ve düşmez; son katmanda taş kalır.</summary>
     public enum SwOverlay : byte { None, Ice, Chain }
 
     /// <summary>Hedef türü: renk ya da engel/örtü. Engel hedefi HP0 anında bir kez düşer.</summary>
-    public enum SwGoalKind : byte { Color, Wood, Steel, Ice, IceCrate, Cage, Chest, Water, Sand, Rock, Chain, Barrel, Door, Energy }
+    public enum SwGoalKind : byte { Color, Wood, Steel, Ice, IceCrate, Cage, Chest, Water, Sand, Rock, Chain, Barrel, Door, Energy, Gear }
 
     public enum SwResult { Playing, Win, Lose }
 
@@ -88,6 +88,8 @@ namespace KatKat.Core.Swipe
         public int HpWood = 1, HpSteel = 2, HpIce = 1, HpIceCrate = 2, HpCage = 3, HpChest = 2;
         /// <summary>A6: zincir örtüsü, varil ve enerji hücresi şarj sayısı.</summary>
         public int HpChain = 1, HpBarrel = 1, HpEnergy = 3;
+        /// <summary>A7 dişli (D6): komşu eşleşmede dalga başına 90° döner; bu kadar dönüşte bağlı kapı/vana açılır.</summary>
+        public int HpGear = 4;
         /// <summary>A6: anahtar çıkışları (anahtar bu hücrelere ulaşınca tüketilir, aynı numaralı kapı açılır).</summary>
         public List<SwPos> Exits = new List<SwPos>();
         /// <summary>A6: enerji hücrelerinin hedef renkleri, okuma sırasıyla ('.' ya da eksik = her renk).</summary>
@@ -97,7 +99,7 @@ namespace KatKat.Core.Swipe
         /// <summary>
         /// Satır 0 üstte. '.' tohumlu rastgele taş; R W B P T sabit taş; i buzlu rastgele taş; k ahşap, s çelik, c buzlu kasa,
         /// j hazine, g kafes (2×2 blok); hazır özel (rengi tohumlu): &gt; yatay roket, ^ dikey roket, * bomba, @ prizma, % avcı,
-        /// ! yıldırım, &amp; girdap. A6: z zincirli rastgele taş, v varil, d/D kapı 1/2, y/Y anahtar 1/2, n enerji hücresi.
+        /// ! yıldırım, &amp; girdap. A6: z zincirli rastgele taş, v varil, d/D kapı 1/2, y/Y anahtar 1/2, n enerji hücresi. A7: q/Q dişli 1/2, m/M vana 1/2 (kanal üstünde akışı keser; aynı numaralı dişli açar).
         /// </summary>
         public string[] Grid;
 

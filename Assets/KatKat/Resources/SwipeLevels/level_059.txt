@@ -1,0 +1,20 @@
+# A7 katalog 59 (temple/gear/ring/standard), seed 71059, varyant 0: ring, dişli×2 hp5 kapı
+id=59
+title=Dişli 59
+size=9x8
+colors=RWBT
+moves=11
+goals=gear:2,door:1,chest:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:5
+stars=1850,2850,3750
+seed=71059
+grid:
+.........
+.........
+....k....
+.q.....q.
+.........
+.........
+ddkk.kkdd
+dj.....jd

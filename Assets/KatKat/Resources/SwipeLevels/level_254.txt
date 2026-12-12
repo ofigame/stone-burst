@@ -1,0 +1,31 @@
+# A7 katalog 254 (lava/lava/ring/standard), seed 71254, varyant 0: ring, lav, iki kanal water:15/24
+id=254
+title=Lav 254
+size=9x8
+colors=RWBT
+moves=12
+goals=water:15,steel:5,wood:6
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3,wood:2
+cap=lava:3,water:12
+rate=water:3
+stars=2100,3150,3900
+seed=71254
+grid:
+.........
+.........
+.........
+..s...s..
+.........
+.k.....k.
+.k.sss.k.
+k.......k
+env:
+.w..l..w.
+.=..=..=.
+.=..=..=.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.o.....o.

@@ -82,10 +82,15 @@ namespace KatKat.Tests
             Debug.Log($"[SwipeA2] Bölüm {index + 1}: {e.Result}, kalan hamle {e.MovesLeft}, puan {e.Score}, yıldız {e.Stars}");
         }
 
+        /// <summary>A7: katalog bölümlerinden örnek (her odak bandından; dişli, su+vana, enerji, kum, buz, lav, portal, birleşik, çok aşama, final).</summary>
+        [UnityTest]
+        public IEnumerator Catalog_PlayToEnd_ViewsStayInSync([Values(30, 44, 99, 129, 179, 229, 279, 349, 449, 599, 749, 999)] int index)
+            => Levels1to30_PlayToEnd_ViewsStayInSync(index);
+
         [UnityTest]
         public IEnumerator PhaseLevel_TransitionRebuildsBoard_ViewsStayInSync()
         {
-            _gc.OpenSwipe(35); // geliştirme prototipi proto_phase (36. sıra)
+            _gc.OpenSwipe(1005); // geliştirme prototipi proto_phase (1006. sıra)
             yield return null;
             var s = _gc.Swipe;
             s.SkipGoalCard();

@@ -1,0 +1,33 @@
+# A7 katalog 193 (desert/sand/cross/standard), seed 71193, varyant 0: cross, iki kanal sand:13/20
+id=193
+title=Kum 193
+size=8x9
+colors=RWBT
+moves=9
+goals=sand:13,steel:4,wood:6
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+cap=sand:10
+rate=sand:2
+stars=1550,2450,3300
+seed=71193
+grid:
+........
+........
+........
+..k..k..
+........
+.k....k.
+..s..s..
+..skks..
+........
+env:
+..s..s..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..o..o..

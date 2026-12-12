@@ -1,0 +1,31 @@
+# A7 katalog 502 (waterfall/phases/split/standard), seed 71502, varyant 0: split, buz, 2 aşama (ice)
+id=502
+title=Çok aşama 502
+size=7x8
+colors=RWBT
+moves=14
+goals=icecrate:1,ice:13
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:4
+stars=2100,3150,3750
+seed=71502
+grid:
+.......
+.......
+.......
+...i...
+...c...
+i..i..i
+ii.i.ii
+ii...ii
+phase:
+goals=steel:3,wood:11
+grid:
+.......
+.......
+..kkk..
+.k...k.
+.k...k.
+.k...k.
+.ksssk.
+.......

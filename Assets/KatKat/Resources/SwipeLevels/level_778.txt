@@ -1,0 +1,32 @@
+# A7 katalog 778 (temple/phases/cross/standard), seed 71778, varyant 1: ring, 2 aşama (basic)
+id=778
+title=Çok aşama 778
+size=7x9
+colors=RWBPT
+moves=12
+goals=barrel:6,wood:4
+specials=rocket,bomb,prism,hunter,lightning,vortex
+stars=1400,2100,2450
+seed=71778
+grid:
+.......
+.......
+.......
+.k...k.
+.v...v.
+.v...v.
+.v...v.
+.......
+k.....k
+phase:
+goals=ice:5,wood:12
+grid:
+.......
+.......
+.......
+.......
+.......
+i.....i
+k.k.k.k
+k.k.k.k
+kkiiikk

@@ -1,0 +1,31 @@
+# A7 katalog 875 (temple/phases/rectangle/relief), seed 71875, varyant 1: notched, buz, 2 aşama (ice)
+id=875
+title=Çok aşama 875
+size=9x8
+colors=RWBT
+moves=27
+goals=icecrate:6,ice:15
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:4,cage:4
+stars=5100,7200,8100
+seed=71875
+grid:
+.........
+.........
+.........
+.........
+ii.i.i.ii
+i...c...i
+c.c.i.c.c
+ii.ici.ii
+phase:
+goals=cage:2,wood:9
+grid:
+.........
+.........
+.........
+....k....
+.kkkkkkk.
+....k....
+.gg...gg.
+.gg...gg.

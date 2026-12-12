@@ -1,0 +1,21 @@
+# A7 katalog 375 (temple/portal/rectangle/relief), seed 71375, varyant 0: rectangle, portal×6 bant 3 kaydırmalı
+id=375
+title=Portal 375
+size=8x8
+colors=RWBT
+moves=9
+goals=chest:2,steel:4,wood:8
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+portals=2,1>4,1;2,6>4,6;2,2>4,3;2,5>4,4;2,3>4,2;2,4>4,5
+stars=1450,2150,2500
+seed=71375
+grid:
+........
+........
+........
+.skssks.
+........
+kk....kk
+k......k
+..j..j..

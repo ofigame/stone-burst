@@ -1,0 +1,20 @@
+# A7 katalog 111 (temple/energy/notched/standard), seed 71111, varyant 0: notched, enerji×2 BW
+id=111
+title=Enerji 111
+size=7x8
+colors=RWBT
+moves=16
+goals=energy:2,ice:6,wood:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+energy=BW
+stars=2050,3400,4350
+seed=71111
+grid:
+.......
+.......
+.......
+.n...n.
+i.....i
+.......
+i.....i
+ik...ki

@@ -1,0 +1,21 @@
+# A7 katalog 349 (temple/portal/ring/standard), seed 71349, varyant 0: ring, portal×6 bant 3
+id=349
+title=Portal 349
+size=8x8
+colors=RWBPT
+moves=10
+goals=chest:4,steel:4,wood:4
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:2
+portals=2,1>4,1;2,6>4,6;2,2>4,2;2,5>4,5;2,3>4,3;2,4>4,4
+stars=1000,1600,1950
+seed=71349
+grid:
+........
+........
+........
+.kssssk.
+........
+........
+..jkkj..
+j......j

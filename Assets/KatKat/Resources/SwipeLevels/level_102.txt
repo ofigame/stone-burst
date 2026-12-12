@@ -1,0 +1,20 @@
+# A7 katalog 102 (temple/energy/split/standard), seed 71102, varyant 0: split, enerji×2 WT
+id=102
+title=Enerji 102
+size=7x8
+colors=RWBT
+moves=17
+goals=energy:2,barrel:6
+specials=rocket,bomb,prism,hunter,lightning,vortex
+energy=WT
+stars=1650,2800,3850
+seed=71102
+grid:
+.......
+.......
+.......
+..nvn..
+...v...
+...v...
+...v...
+v.....v

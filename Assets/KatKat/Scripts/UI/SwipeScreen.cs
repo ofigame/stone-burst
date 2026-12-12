@@ -308,7 +308,8 @@ namespace KatKat.UI
                 float bodyY = top - h * 0.655f, icon = h * 0.36f;
                 var ic = UiFactory.Image("Goal" + i, _root, GoalSprite(color), Color.white);
                 ic.preserveAspect = true;
-                Place(ic.rectTransform, x - w * 0.15f, bodyY, icon, icon);
+                float gi = icon * GoalIconScale(color);
+                Place(ic.rectTransform, x - w * 0.15f, bodyY, gi, gi);
                 _goalIcons[i] = ic.rectTransform;
                 var chk = UiFactory.Image("Check" + i, _root, DevSprite("icon_check"), Color.white);
                 chk.preserveAspect = true;
@@ -342,7 +343,7 @@ namespace KatKat.UI
             float margin = 10f * tk;                                       // dört kenarda eşit boşluk
             float stoneVisible = Mathf.Min(faceW, faceH) - 2f * margin;
             float stoneSize = stoneVisible * 256f / 248f;                  // taş görselinde her kenarda 4 px saydam pay
-            float crateSize = faceW * 1.02f;
+            float crateSize = L.Cell; // kasa karo genişliğinde (kullanıcı 2026-12-12: "kasa çok küçük"; eski faceW×1,02)
             // Beyaz karo taşın parçası: taşla birlikte durur, düşer ve kırılınca kalkar; özel güç ve engelin altında karo yok
             // (kullanıcı kararı 2026-12-11).
             _tileH = tileH; _tileDy = tileDy;
@@ -443,7 +444,8 @@ namespace KatKat.UI
                 float x = c.CenterX + (i - (n - 1) * 0.5f) * item * 1.3f;
                 var ic = UiFactory.Image("Goal" + i, _goalCard, GoalSprite(_data.Goals[i].color), Color.white);
                 ic.preserveAspect = true;
-                Place(ic.rectTransform, x, c.Y + c.H * 0.46f, item, item);
+                float gi = item * GoalIconScale(_data.Goals[i].color);
+                Place(ic.rectTransform, x, c.Y + c.H * 0.46f, gi, gi);
                 var t = UiFactory.Title("Count" + i, _goalCard, _data.Goals[i].count.ToString(), Mathf.RoundToInt(item * 0.46f), PanelInk, Color.white);
                 Place(t.rectTransform, x, c.Y + c.H * 0.46f - item * 0.8f, item * 1.2f, item * 0.55f);
             }

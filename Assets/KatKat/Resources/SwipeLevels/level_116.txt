@@ -1,0 +1,20 @@
+# A7 katalog 116 (temple/energy/notched/standard), seed 71116, varyant 0: notched, enerji×2 RW
+id=116
+title=Enerji 116
+size=9x8
+colors=RWBT
+moves=23
+goals=energy:2,barrel:2,chain:5
+specials=rocket,bomb,prism,hunter,lightning,vortex
+energy=RW
+stars=2400,4400,5800
+seed=71116
+grid:
+.........
+.........
+.........
+...n.n...
+.........
+v.k...k.v
+....z....
+.zkzkzkz.

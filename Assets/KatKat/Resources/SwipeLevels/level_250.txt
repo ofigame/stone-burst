@@ -1,0 +1,21 @@
+# A7 katalog 250 (ice/ice/rectangle/milestone), seed 71250, varyant 0: rectangle, buz
+id=250
+title=Buz 250
+size=8x9
+colors=RWBPT
+moves=19
+goals=icecrate:2,ice:12
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:3
+stars=1800,2700,3300
+seed=71250
+grid:
+........
+........
+........
+.ii..ii.
+........
+........
+ii.ii.ii
+........
+ci....ic

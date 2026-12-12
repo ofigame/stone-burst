@@ -1,0 +1,33 @@
+# A7 katalog 614 (waterfall/phases/ring/standard), seed 71614, varyant 0: ring, buz, 2 aşama (ice)
+id=614
+title=Çok aşama 614
+size=7x9
+colors=RWBPT
+moves=32
+goals=icecrate:5,ice:14
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:4
+stars=3050,4250,4900
+seed=71614
+grid:
+.......
+.......
+i.....i
+.i.c.i.
+.c...c.
+.ii.ii.
+.c...c.
+.ii.ii.
+i.....i
+phase:
+goals=steel:2,wood:3
+grid:
+.......
+.......
+.......
+.......
+.......
+.......
+k.s.s.k
+.......
+...k...

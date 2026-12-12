@@ -1,0 +1,20 @@
+# A7 katalog 201 (ice/ice/notched/standard), seed 71201, varyant 0: notched, buz
+id=201
+title=Buz 201
+size=8x9
+colors=RWBT
+moves=10
+goals=icecrate:4,ice:10
+specials=rocket,bomb,prism,hunter,lightning,vortex
+stars=1650,2650,3300
+seed=71201
+grid:
+........
+........
+........
+........
+........
+........
+i.i..i.i
+c.i..i.c
+ii.cc.ii

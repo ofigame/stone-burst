@@ -1,0 +1,31 @@
+# A7 katalog 287 (lava/lava/split/standard), seed 71287, varyant 2: ring, lav, birleşik kanal water:9/16
+id=287
+title=Lav 287
+size=8x8
+colors=RWBT
+moves=15
+goals=water:9,steel:8,wood:4
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3,wood:2
+cap=lava:3,water:8
+rate=water:2
+stars=2300,3450,4150
+seed=71287
+grid:
+........
+........
+.k....k.
+.s....s.
+........
+...ss...
+.s.kk.s.
+s......s
+env:
+.w.ll.w.
+.=.==.=.
+.======.
+...==...
+...==...
+...==...
+...==...
+...oo...

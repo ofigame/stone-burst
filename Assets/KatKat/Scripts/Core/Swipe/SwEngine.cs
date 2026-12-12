@@ -178,6 +178,7 @@ namespace KatKat.Core.Swipe
             SwObstacle.Barrel => SwGoalKind.Barrel,
             SwObstacle.Door => SwGoalKind.Door,
             SwObstacle.Energy => SwGoalKind.Energy,
+            SwObstacle.Gear => SwGoalKind.Gear,
             _ => SwGoalKind.Color,
         };
 
@@ -220,6 +221,10 @@ namespace KatKat.Core.Swipe
                     _energyIdx++;
                     return new SwCell { Obstacle = SwObstacle.Energy, Hp = lv.HpEnergy, Color = col == '.' ? '\0' : col, Id = _nextId++ };
                 }
+                case 'q': return new SwCell { Obstacle = SwObstacle.Gear, Hp = lv.HpGear, Key = 1, Id = _nextId++ };
+                case 'Q': return new SwCell { Obstacle = SwObstacle.Gear, Hp = lv.HpGear, Key = 2, Id = _nextId++ };
+                case 'm': return new SwCell { Obstacle = SwObstacle.Valve, Hp = 1, Key = 1, Id = _nextId++ };
+                case 'M': return new SwCell { Obstacle = SwObstacle.Valve, Hp = 1, Key = 2, Id = _nextId++ };
                 case 'y': return new SwCell { Color = 'K', Key = 1, Id = _nextId++ };
                 case 'Y': return new SwCell { Color = 'K', Key = 2, Id = _nextId++ };
             }
@@ -574,6 +579,8 @@ namespace KatKat.Core.Swipe
                             if (RockAt(n.R, n.C)) rocks.Add(n);
                             var nc = Cells[n.R, n.C];
                             if (nc.Obstacle == SwObstacle.Energy) { if (nc.Color == '\0' || nc.Color == g.Color) energy.Add(n); continue; }
+                            if (nc.Obstacle == SwObstacle.Gear) { energy.Add(n); continue; } // dişli: her renk eşleşmesi döndürür (D6)
+                            if (nc.Obstacle == SwObstacle.Valve) continue;
                             if ((nc.Obstacle != SwObstacle.None || nc.Overlay != SwOverlay.None) && normalSet.Add(n)) normal.Add(n);
                         }
                         if (x.Cleared.Contains(p)) continue;
@@ -687,7 +694,7 @@ namespace KatKat.Core.Swipe
                 w.Hits.Add(h);
                 return;
             }
-            if (cell.Obstacle == SwObstacle.Door || cell.Obstacle == SwObstacle.Energy) return; // kapı hasar almaz; enerji yalnız renk eşleşmesiyle dolar
+            if (cell.Obstacle == SwObstacle.Door || cell.Obstacle == SwObstacle.Energy || cell.Obstacle == SwObstacle.Gear || cell.Obstacle == SwObstacle.Valve) return; // kapı/vana hasar almaz; enerji ve dişli yalnız komşu eşleşmeyle
             if (cell.Obstacle != SwObstacle.None)
             {
                 if (cell.Hp <= 0) return;
@@ -730,6 +737,7 @@ namespace KatKat.Core.Swipe
         private void ChargeEnergy(SwWave w, SwPos p)
         {
             var cell = Cells[p.R, p.C];
+            if (cell.Obstacle == SwObstacle.Gear) { TurnGear(w, p); return; }
             if (cell.Obstacle != SwObstacle.Energy || cell.Hp <= 0) return;
             cell.Hp--;
             Score += ScoreObstacle;
@@ -737,6 +745,38 @@ namespace KatKat.Core.Swipe
             if (cell.Hp == 0) { h.Goal = TakeGoal(SwGoalKind.Energy); cell = default; }
             Cells[p.R, p.C] = cell;
             w.Hits.Add(h);
+        }
+
+        /// <summary>Dişli (D6): dalga başına 90° (Hp bir azalır); son dönüşte aynı numaralı kapı ve vanalar açılır, dişli hedefi +1.</summary>
+        private void TurnGear(SwWave w, SwPos p)
+        {
+            var cell = Cells[p.R, p.C];
+            if (cell.Hp <= 0) return;
+            cell.Hp--;
+            Score += ScoreObstacle;
+            var h = new SwHit { P = p, What = SwGoalKind.Gear, HpAfter = cell.Hp };
+            Cells[p.R, p.C] = cell;
+            w.Hits.Add(h);
+            if (cell.Hp > 0) return;
+            h.Goal = TakeGoal(SwGoalKind.Gear);
+            Cells[p.R, p.C] = default; // görevini yapan dişli yerinden çıkar, hücre boşalır
+            OpenLinked(w, cell.Key);
+        }
+
+        /// <summary>Aynı numaralı kapı ve vanaları açar (kapı hedefi numara başına +1, vana hedef değildir).</summary>
+        private void OpenLinked(SwWave w, byte key)
+        {
+            bool first = true;
+            for (int r = 0; r < Rows; r++)
+                for (int c = 0; c < Cols; c++)
+                {
+                    var dc = Cells[r, c];
+                    if ((dc.Obstacle != SwObstacle.Door && dc.Obstacle != SwObstacle.Valve) || dc.Key != key) continue;
+                    var h = new SwHit { P = new SwPos(r, c), What = SwGoalKind.Door, HpAfter = 0 };
+                    if (first && dc.Obstacle == SwObstacle.Door) { h.Goal = TakeGoal(SwGoalKind.Door); first = false; }
+                    Cells[r, c] = default;
+                    w.Hits.Add(h);
+                }
         }
 
         /// <summary>Varil (03_OBSTACLES): HP0'da bir kez 3×3 patlar; patlama özel değildir, alanında taş kırar, engele bir darbe.</summary>
@@ -765,17 +805,7 @@ namespace KatKat.Core.Swipe
                 w.Clears.Add(new SwClear { P = e, Color = 'K' });
                 Cells[e.R, e.C] = default;
                 Score += ScoreSpecial;
-                bool first = true;
-                for (int r = 0; r < Rows; r++)
-                    for (int c = 0; c < Cols; c++)
-                    {
-                        var dc = Cells[r, c];
-                        if (dc.Obstacle != SwObstacle.Door || dc.Key != kc.Key) continue;
-                        var h = new SwHit { P = new SwPos(r, c), What = SwGoalKind.Door, HpAfter = 0 };
-                        if (first) { h.Goal = TakeGoal(SwGoalKind.Door); first = false; }
-                        Cells[r, c] = default;
-                        w.Hits.Add(h);
-                    }
+                OpenLinked(w, kc.Key);
             }
         }
 
@@ -1045,7 +1075,7 @@ namespace KatKat.Core.Swipe
             var c = Cells[q.R, q.C];
             if (c.Obstacle == SwObstacle.Cage) return CageOrigin(q) == q ? (GoalOpen(SwGoalKind.Cage) ? 1 : 3) : -1;
             if (c.Obstacle == SwObstacle.Chest) return GoalOpen(SwGoalKind.Chest) ? 1 : 3;
-            if (c.Obstacle == SwObstacle.Door || c.Obstacle == SwObstacle.Energy) return -1;
+            if (c.Obstacle == SwObstacle.Door || c.Obstacle == SwObstacle.Energy || c.Obstacle == SwObstacle.Gear || c.Obstacle == SwObstacle.Valve) return -1;
             if (c.Obstacle != SwObstacle.None) return GoalOpen(GoalKindOf(c.Obstacle)) ? 0 : 3;
             if (!c.HasStone || c.IsKey) return -1;
             if (c.Overlay != SwOverlay.None) return GoalOpen(c.Overlay == SwOverlay.Chain ? SwGoalKind.Chain : SwGoalKind.Ice) ? 0 : 3;
@@ -1473,7 +1503,7 @@ namespace KatKat.Core.Swipe
                 for (int i = 0; i < rows[r].Length; i++, c++)
                 {
                     char ch = rows[r][i];
-                    if ("kKscjgdDnyY".IndexOf(ch) >= 0) { Cells[r, c] = FixedCell(Level, ch); continue; }
+                    if ("kKscjgdDnyYqQmM".IndexOf(ch) >= 0) { Cells[r, c] = FixedCell(Level, ch); continue; }
                     if (ch == 'V') { Cells[r, c] = FixedCell(Level, 'v'); continue; } // varil (v roket öneki)
                     var sp = ch switch
                     {

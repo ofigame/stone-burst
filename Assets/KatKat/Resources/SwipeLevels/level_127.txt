@@ -1,0 +1,20 @@
+# A7 katalog 127 (temple/energy/split/standard), seed 71127, varyant 0: split, enerji×2 TB
+id=127
+title=Enerji 127
+size=8x8
+colors=RWBT
+moves=19
+goals=energy:2,barrel:4,ice:4
+specials=rocket,bomb,prism,hunter,lightning,vortex
+energy=TB
+stars=1950,3750,5050
+seed=71127
+grid:
+........
+........
+........
+...vv...
+..n..n..
+........
+...vv...
+ii....ii

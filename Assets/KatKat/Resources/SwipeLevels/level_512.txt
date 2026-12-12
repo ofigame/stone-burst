@@ -1,0 +1,33 @@
+# A7 katalog 512 (waterfall/phases/split/standard), seed 71512, varyant 0: split, dişli×2 hp4 kapı, 2 aşama (gear)
+id=512
+title=Çok aşama 512
+size=9x9
+colors=RWBT
+moves=15
+goals=gear:2,door:1,steel:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:4,cage:4
+stars=3150,4600,5600
+seed=71512
+grid:
+.........
+.........
+.........
+....s....
+..q...q..
+....k....
+.........
+dd..s..dd
+dk.....kd
+phase:
+goals=cage:2,wood:12
+grid:
+.........
+.........
+.........
+..kk.kk..
+..k...k..
+..k...k..
+.........
+.ggk.kgg.
+kgg...ggk

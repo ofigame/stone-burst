@@ -1,0 +1,20 @@
+# A7 katalog 45 (temple/gear/rectangle/relief), seed 71045, varyant 0: rectangle, dişli×2 hp4 kapı
+id=45
+title=Dişli 45
+size=7x8
+colors=RWBT
+moves=12
+goals=gear:2,door:1,chest:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:4
+stars=1300,2100,2700
+seed=71045
+grid:
+.......
+.......
+.......
+.......
+..q.q..
+v.....v
+dd...dd
+djkvkjd

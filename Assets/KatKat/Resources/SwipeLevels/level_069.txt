@@ -1,0 +1,33 @@
+# A7 katalog 69 (waterfall/water/ring/standard), seed 71069, varyant 0: ring, iki kanal water:15/20
+id=69
+title=Su 69
+size=9x9
+colors=RWBT
+moves=8
+goals=water:15,steel:2,wood:6
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:2
+cap=water:10
+rate=water:3
+stars=950,1850,3150
+seed=71069
+grid:
+.........
+.........
+.........
+..k...k..
+..k...k..
+.........
+..k...k..
+.........
+s.......s
+env:
+..w...w..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..o...o..

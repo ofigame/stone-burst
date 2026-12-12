@@ -1,0 +1,33 @@
+# A7 katalog 300 (lava/lava/rectangle/milestone), seed 71300, varyant 2: split, lav, vana+dişli, iki kanal water:13/18
+id=300
+title=Lav 300
+size=8x9
+colors=RWBPT
+moves=19
+goals=water:13,gear:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3,steel:3,wood:2
+cap=lava:4,water:9
+rate=water:2
+stars=1600,2600,3100
+seed=71300
+grid:
+........
+........
+........
+q..kk..q
+...ii...
+.s....s.
+.m.ii.m.
+.k.ii.k.
+k......k
+env:
+.w.ll.w.
+.=.==.=.
+.=.==.=.
+.=....=.
+.=....=.
+.=....=.
+.=....=.
+.=....=.
+.o....o.

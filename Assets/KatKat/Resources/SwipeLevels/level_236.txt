@@ -1,0 +1,20 @@
+# A7 katalog 236 (ice/ice/notched/standard), seed 71236, varyant 0: notched, buz
+id=236
+title=Buz 236
+size=7x8
+colors=RWBT
+moves=12
+goals=ice:18,wood:1
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:2
+stars=1700,2600,3150
+seed=71236
+grid:
+.......
+.......
+..i.i..
+.......
+i.....i
+ii...ii
+i.i.i.i
+iiikiii

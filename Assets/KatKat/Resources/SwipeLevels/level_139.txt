@@ -1,0 +1,21 @@
+# A7 katalog 139 (temple/energy/ring/standard), seed 71139, varyant 1: rectangle, enerji×4 RWRB
+id=139
+title=Enerji 139
+size=7x8
+colors=RWBT
+moves=28
+goals=energy:4,barrel:5
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=energy:4
+energy=RWRB
+stars=2650,4400,5550
+seed=71139
+grid:
+.......
+.......
+..n.n..
+.......
+..n.n..
+.v...v.
+.......
+..vvv..

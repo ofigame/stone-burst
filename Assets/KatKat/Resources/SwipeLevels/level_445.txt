@@ -1,0 +1,31 @@
+# A7 katalog 445 (lava/combined/rectangle/relief), seed 71445, varyant 5: rectangle, iki kanal water:13/20, birleşik
+id=445
+title=Birleşik 445
+size=9x8
+colors=RWBT
+moves=8
+goals=water:13,chain:6,steel:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+cap=water:10
+rate=water:3
+stars=1000,1700,2200
+seed=71445
+grid:
+.........
+.........
+..s...s..
+.........
+.........
+z.k...k.z
+.........
+zz.....zz
+env:
+..w...w..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..o...o..

@@ -1,0 +1,21 @@
+# A7 katalog 304 (temple/portal/ring/standard), seed 71304, varyant 0: ring, portal×6 bant 3
+id=304
+title=Portal 304
+size=8x8
+colors=RWBT
+moves=8
+goals=chest:2,steel:4,wood:6
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:2
+portals=2,1>4,1;2,6>4,6;2,2>4,2;2,5>4,5;2,3>4,3;2,4>4,4
+stars=1050,1650,2100
+seed=71304
+grid:
+........
+........
+........
+.skssks.
+........
+........
+.jkkkkj.
+........

@@ -1,0 +1,22 @@
+# A7 katalog 319 (temple/portal/ring/standard), seed 71319, varyant 0: ring, portal×6 bant 3
+id=319
+title=Portal 319
+size=8x9
+colors=RWBPT
+moves=12
+goals=steel:4,wood:10
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:2
+portals=2,1>4,1;2,6>4,6;2,2>4,2;2,5>4,5;2,3>4,3;2,4>4,4
+stars=1000,1550,1900
+seed=71319
+grid:
+........
+........
+........
+.kssssk.
+........
+........
+........
+.kkkkkk.
+k......k

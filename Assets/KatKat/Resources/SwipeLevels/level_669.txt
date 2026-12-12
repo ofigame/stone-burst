@@ -1,0 +1,30 @@
+# A7 katalog 669 (waterfall/phases/ring/standard), seed 71669, varyant 0: ring, 2 aşama (basic)
+id=669
+title=Çok aşama 669
+size=8x8
+colors=RWBPT
+moves=17
+goals=wood:14
+specials=rocket,bomb,prism,hunter,lightning,vortex
+stars=1650,2450,2850
+seed=71669
+grid:
+........
+........
+..k..k..
+........
+.k....k.
+.k....k.
+.kkkkkk.
+k......k
+phase:
+goals=barrel:6,wood:2
+grid:
+........
+........
+........
+........
+v......v
+........
+v......v
+.vk..kv.

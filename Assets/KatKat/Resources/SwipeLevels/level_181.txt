@@ -1,0 +1,31 @@
+# A7 katalog 181 (desert/sand/notched/standard), seed 71181, varyant 0: notched, birleşik kanal sand:14/18
+id=181
+title=Kum 181
+size=8x8
+colors=RWBT
+moves=9
+goals=sand:14,steel:2,wood:12
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+cap=sand:9
+rate=sand:3
+stars=1200,1950,2500
+seed=71181
+grid:
+........
+........
+........
+........
+k..ss..k
+k..kk..k
+k......k
+kk....kk
+env:
+..s..s..
+..=..=..
+..====..
+...==...
+...==...
+...==...
+...==...
+...oo...

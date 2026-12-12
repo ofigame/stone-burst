@@ -1,0 +1,31 @@
+# A7 katalog 974 (temple/phases/ring/standard), seed 71974, varyant 0: ring, buz, 2 aşama (ice)
+id=974
+title=Çok aşama 974
+size=9x8
+colors=RWBPT
+moves=28
+goals=ice:19,wood:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:4,cage:4
+stars=3050,4350,5000
+seed=71974
+grid:
+.........
+.........
+..ii.ii..
+..i...i..
+..ii.ii..
+i..i.i..i
+i..kik..i
+i.......i
+phase:
+goals=cage:2,wood:7
+grid:
+.........
+.........
+.........
+.........
+.........
+k.k...k.k
+.gg...gg.
+.ggkkkgg.

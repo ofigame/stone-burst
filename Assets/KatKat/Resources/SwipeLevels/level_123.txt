@@ -1,0 +1,20 @@
+# A7 katalog 123 (temple/energy/cross/standard), seed 71123, varyant 0: cross, enerji×4 RRBB
+id=123
+title=Enerji 123
+size=9x8
+colors=RWBT
+moves=25
+goals=energy:4,barrel:1,chain:4
+specials=rocket,bomb,prism,hunter,lightning,vortex
+energy=RRBB
+stars=3400,5500,7050
+seed=71123
+grid:
+.........
+.........
+...n.n...
+....v....
+.zz.k.zz.
+.n.....n.
+.........
+.........

@@ -1,0 +1,33 @@
+# A7 katalog 270 (lava/lava/rectangle/milestone), seed 71270, varyant 0: rectangle, lav, iki kanal water:11/20
+id=270
+title=Lav 270
+size=8x9
+colors=RWBPT
+moves=12
+goals=water:11,steel:2,wood:8
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+cap=lava:3,water:10
+rate=water:2
+stars=1200,1700,2050
+seed=71270
+grid:
+........
+........
+........
+..k..k..
+........
+........
+........
+k.s..s.k
+kk....kk
+env:
+..wllw..
+..====..
+..====..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..o..o..

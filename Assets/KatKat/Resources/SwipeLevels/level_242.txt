@@ -1,0 +1,20 @@
+# A7 katalog 242 (ice/ice/split/standard), seed 71242, varyant 1: cross, buz
+id=242
+title=Buz 242
+size=9x8
+colors=RWBT
+moves=8
+goals=ice:11,wood:3
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:4
+stars=1100,1900,2450
+seed=71242
+grid:
+.........
+.........
+.........
+.i..i..i.
+.i.i.i.i.
+.i..k..i.
+..i.k.i..
+....k....

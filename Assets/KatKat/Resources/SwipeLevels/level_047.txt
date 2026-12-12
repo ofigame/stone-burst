@@ -1,0 +1,21 @@
+# A7 katalog 47 (temple/gear/split/standard), seed 71047, varyant 0: split, dişli×2 hp4 kapı
+id=47
+title=Dişli 47
+size=8x9
+colors=RWBT
+moves=12
+goals=gear:2,door:1,chest:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:4
+stars=1550,2450,3250
+seed=71047
+grid:
+........
+........
+........
+...ii...
+.q.ii.q.
+...kk...
+...kk...
+dd....dd
+dj....jd

@@ -1,0 +1,33 @@
+# A7 katalog 455 (lava/combined/rectangle/relief), seed 71455, varyant 0: rectangle, vana+dişli, birleşik kanal water:17/24, birleşik
+id=455
+title=Birleşik 455
+size=8x9
+colors=RWBPT
+moves=23
+goals=water:17,gear:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3,steel:3
+cap=water:12
+rate=water:2
+stars=1050,1650,2100
+seed=71455
+grid:
+........
+........
+..s..s..
+..k..k..
+........
+........
+qz....zq
+z..mm..z
+.z....z.
+env:
+..w..w..
+..=..=..
+..=..=..
+..====..
+...==...
+...==...
+...==...
+...==...
+...oo...

@@ -1,0 +1,33 @@
+# A7 katalog 183 (desert/sand/cross/standard), seed 71183, varyant 0: cross, iki kanal sand:17/22
+id=183
+title=Kum 183
+size=8x9
+colors=RWBT
+moves=10
+goals=sand:17,steel:2,wood:10
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3,wood:2
+cap=sand:11
+rate=sand:2
+stars=1500,2300,3000
+seed=71183
+grid:
+........
+........
+.k....k.
+.s....s.
+...kk...
+...kk...
+...kk...
+........
+...kk...
+env:
+.s....s.
+.=....=.
+.=....=.
+.=....=.
+.=....=.
+.=....=.
+.=....=.
+.=....=.
+.o....o.

@@ -1,0 +1,21 @@
+# A7 katalog 40 (temple/gear/rectangle/milestone), seed 71040, varyant 0: rectangle, dişli×2 hp4 kapı
+id=40
+title=Dişli 40
+size=8x9
+colors=RWBT
+moves=10
+goals=gear:2,door:1,wood:6
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:4
+stars=1350,2150,2900
+seed=71040
+grid:
+........
+........
+........
+........
+.q....q.
+........
+k......k
+dd....dd
+dkk..kkd

@@ -1,0 +1,33 @@
+# A7 katalog 275 (lava/lava/rectangle/relief), seed 71275, varyant 1: notched, lav, vana+dişli, birleşik kanal water:14/24
+id=275
+title=Lav 275
+size=9x9
+colors=RWBPT
+moves=23
+goals=water:14,gear:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3,steel:3
+cap=lava:5,water:12
+rate=water:3
+stars=1300,2150,2900
+seed=71275
+grid:
+.........
+.........
+.s.....s.
+q.......q
+.........
+.........
+..k.k.k..
+k.v.m.v.k
+.v.k.k.v.
+env:
+.w..l..w.
+.=..=..=.
+.=..=..=.
+.=======.
+....=....
+....=....
+....=....
+....=....
+....o....

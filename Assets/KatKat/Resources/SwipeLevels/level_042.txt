@@ -1,0 +1,20 @@
+# A7 katalog 42 (temple/gear/split/standard), seed 71042, varyant 0: split, dişli×2 hp4 kapı
+id=42
+title=Dişli 42
+size=7x8
+colors=RWBT
+moves=9
+goals=gear:2,door:1,chest:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:4
+stars=900,1450,2050
+seed=71042
+grid:
+.......
+.......
+.......
+.......
+..qkq..
+.......
+dd...dd
+dj...jd

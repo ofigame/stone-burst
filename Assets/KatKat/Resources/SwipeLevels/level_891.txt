@@ -1,0 +1,33 @@
+# A7 katalog 891 (temple/phases/notched/standard), seed 71891, varyant 1: split, buz, 2 aşama (ice)
+id=891
+title=Çok aşama 891
+size=7x9
+colors=RWBT
+moves=12
+goals=icecrate:1,ice:13
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:3
+stars=2300,3300,3800
+seed=71891
+grid:
+.......
+.......
+i.....i
+.i.i.i.
+...i...
+.......
+.i.c.i.
+i..i..i
+.i...i.
+phase:
+goals=chain:2,wood:6
+grid:
+.......
+.......
+.......
+.k.z.k.
+.k...k.
+.......
+.k...k.
+...z...
+.......

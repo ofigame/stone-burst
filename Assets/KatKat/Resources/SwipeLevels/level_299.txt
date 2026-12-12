@@ -1,0 +1,31 @@
+# A7 katalog 299 (lava/lava/ring/standard), seed 71299, varyant 0: ring, lav, iki kanal water:10/18
+id=299
+title=Lav 299
+size=7x8
+colors=RWBT
+moves=8
+goals=water:10,steel:4,wood:8
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+cap=lava:3,water:9
+rate=water:2
+stars=1400,2100,2450
+seed=71299
+grid:
+.......
+.......
+..k.k..
+.......
+.k...k.
+.s...s.
+.sk.ks.
+k.....k
+env:
+.w.l.w.
+.=.=.=.
+.=.=.=.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.o...o.

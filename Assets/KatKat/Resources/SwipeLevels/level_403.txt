@@ -1,0 +1,21 @@
+# A7 katalog 403 (lava/combined/cross/standard), seed 71403, varyant 3: notched, enerji×2 RW, birleşik
+id=403
+title=Birleşik 403
+size=9x8
+colors=RWBT
+moves=23
+goals=energy:2,barrel:7,chain:10
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=energy:4
+energy=RW
+stars=3400,5650,7600
+seed=71403
+grid:
+.........
+.........
+.........
+..n...n..
+v.......v
+z...v...z
+z.z.z.z.z
+v.vzzzv.v

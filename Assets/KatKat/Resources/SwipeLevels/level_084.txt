@@ -1,0 +1,33 @@
+# A7 katalog 84 (waterfall/water/ring/standard), seed 71084, varyant 1: rectangle, iki kanal water:11/20
+id=84
+title=Su 84
+size=8x9
+colors=RWBT
+moves=8
+goals=water:11,ice:8,steel:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:2
+cap=water:10
+rate=water:2
+stars=1150,1850,2550
+seed=71084
+grid:
+........
+........
+........
+..k..k..
+........
+........
+.is..si.
+i......i
+ii....ii
+env:
+..w..w..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..o..o..

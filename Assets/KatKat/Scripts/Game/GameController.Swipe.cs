@@ -123,16 +123,16 @@ namespace KatKat.Game
             if (e != null && e.Result == SwResult.Playing && e.Turns > 0) SwipeEnd(e, false, true);
         }
 
-        /// <summary>A4 fizik prototipleri (su, su rotası, kum, lav, portal, iki aşama); geliştirme sürümünde 31–36 (11–30 A6 nihai bölümleri).</summary>
+        /// <summary>A4 fizik prototipleri (su, su rotası, kum, lav, portal, iki aşama); geliştirme sürümünde 1001–1006 (1–1000 kaydırma bölümleri).</summary>
         public static readonly string[] SwipeProtos = { "proto_water", "proto_route", "proto_sand", "proto_lava", "proto_portal", "proto_phase" };
 
         /// <summary>Kaydırma modu bölüm dosyası (Resources/SwipeLevels/level_NNN.txt); yoksa null (A2'de 1–3 var).</summary>
         public static SwLevel LoadSwipeLevel(int levelNumber)
         {
             var ta = Resources.Load<TextAsset>($"SwipeLevels/level_{levelNumber:000}");
-            // A4 fizik prototipleri: yalnız geliştirme sürümünde 31–36. sıraya bağlanır (lav ve portal ilk 30da yok).
-            if (ta == null && (Debug.isDebugBuild || Application.isEditor) && levelNumber >= 31 && levelNumber < 31 + SwipeProtos.Length)
-                ta = Resources.Load<TextAsset>("SwipeLevels/" + SwipeProtos[levelNumber - 31]);
+            // A4 fizik prototipleri: yalnız geliştirme sürümünde 1001–1006. sıraya bağlanır (1–1000 bölüm dosyaları A6/A7).
+            if (ta == null && (Debug.isDebugBuild || Application.isEditor) && levelNumber >= 1001 && levelNumber < 1001 + SwipeProtos.Length)
+                ta = Resources.Load<TextAsset>("SwipeLevels/" + SwipeProtos[levelNumber - 1001]);
             if (ta == null) return null;
             try { return SwLevelParser.Parse(ta.text); }
             catch (System.Exception e) { Debug.LogError($"[SwipeA2] Bölüm {levelNumber} okunamadı: {e.Message}"); return null; }

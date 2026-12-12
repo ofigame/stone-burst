@@ -1,0 +1,21 @@
+# A7 katalog 321 (temple/portal/notched/standard), seed 71321, varyant 0: notched, portal×6 bant 4
+id=321
+title=Portal 321
+size=8x8
+colors=RWBT
+moves=10
+goals=chest:2,steel:6,wood:6
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:2
+portals=3,1>5,1;3,6>5,6;3,2>5,2;3,5>5,5;3,3>5,3;3,4>5,4
+stars=1450,2500,3150
+seed=71321
+grid:
+........
+........
+........
+........
+.ssssss.
+........
+k......k
+jkk..kkj

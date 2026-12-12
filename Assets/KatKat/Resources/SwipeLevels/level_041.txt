@@ -1,0 +1,21 @@
+# A7 katalog 41 (temple/gear/notched/standard), seed 71041, varyant 0: notched, dişli×2 hp4 kapı
+id=41
+title=Dişli 41
+size=8x9
+colors=RWBT
+moves=8
+goals=gear:2,door:1,barrel:4
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:4
+stars=1000,1750,2450
+seed=71041
+grid:
+........
+........
+........
+........
+........
+..q..q..
+k.k..k.k
+ddk..kdd
+dkvvvvkd

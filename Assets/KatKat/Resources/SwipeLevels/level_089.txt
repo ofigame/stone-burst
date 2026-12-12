@@ -1,0 +1,33 @@
+# A7 katalog 89 (waterfall/water/ring/standard), seed 71089, varyant 1: rectangle, iki kanal water:15/24
+id=89
+title=Su 89
+size=8x9
+colors=RWBT
+moves=8
+goals=water:15,chain:10,steel:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:2
+cap=water:12
+rate=water:3
+stars=900,1650,2150
+seed=71089
+grid:
+........
+........
+........
+........
+..k..k..
+........
+z.s..s.z
+z......z
+zz.zz.zz
+env:
+..w..w..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..o..o..

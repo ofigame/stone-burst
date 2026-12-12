@@ -1,0 +1,31 @@
+# A7 katalog 186 (desert/sand/notched/standard), seed 71186, varyant 0: notched, vana+dişli, iki kanal sand:13/18
+id=186
+title=Kum 186
+size=9x8
+colors=RWBPT
+moves=22
+goals=sand:13,gear:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3,steel:3,wood:2
+cap=sand:9
+rate=sand:3
+stars=1250,2000,2650
+seed=71186
+grid:
+.........
+.........
+.........
+q.k...k.q
+..s...s..
+s...s...s
+s.m.s.m.s
+.........
+env:
+..s...s..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..o...o..

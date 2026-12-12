@@ -1,0 +1,22 @@
+# A7 katalog 483 (lava/combined/cross/standard), seed 71483, varyant 1: ring, portal×7 bant 5, birleşik
+id=483
+title=Birleşik 483
+size=9x9
+colors=RWBT
+moves=8
+goals=chest:3,steel:4,wood:5
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+portals=4,1>6,1;4,7>6,7;4,2>6,2;4,6>6,6;4,3>6,3;4,5>6,5;4,4>6,4
+stars=1750,2850,3600
+seed=71483
+grid:
+.........
+.........
+.........
+.........
+.........
+.sskkkss.
+.........
+..k.j.k..
+j.......j

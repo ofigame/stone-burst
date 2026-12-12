@@ -1,0 +1,31 @@
+# A7 katalog 93 (waterfall/water/cross/standard), seed 71093, varyant 2: rectangle, vana+dişli, iki kanal water:12/20
+id=93
+title=Su 93
+size=7x8
+colors=RWBT
+moves=11
+goals=water:12,gear:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3,steel:2
+cap=water:10
+rate=water:3
+stars=1350,2200,2850
+seed=71093
+grid:
+.......
+.......
+.k...k.
+.s...s.
+.s...s.
+q.....q
+km...mk
+.......
+env:
+.w...w.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.o...o.

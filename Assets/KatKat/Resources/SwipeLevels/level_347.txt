@@ -1,0 +1,21 @@
+# A7 katalog 347 (temple/portal/split/standard), seed 71347, varyant 0: split, portal×6 bant 3
+id=347
+title=Portal 347
+size=8x8
+colors=RWBT
+moves=8
+goals=chest:2,steel:6,wood:4
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:2
+portals=2,1>4,1;2,6>4,6;2,2>4,2;2,5>4,5;2,3>4,3;2,4>4,4
+stars=1200,1850,2500
+seed=71347
+grid:
+........
+........
+........
+.ssssss.
+........
+........
+...jj...
+kk....kk

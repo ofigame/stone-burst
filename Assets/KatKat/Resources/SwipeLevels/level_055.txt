@@ -1,0 +1,20 @@
+# A7 katalog 55 (temple/gear/rectangle/relief), seed 71055, varyant 0: rectangle, dişli×2 hp5 kapı
+id=55
+title=Dişli 55
+size=7x8
+colors=RWBT
+moves=12
+goals=gear:2,door:1,wood:4
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:5
+stars=950,1400,1850
+seed=71055
+grid:
+.......
+.......
+.......
+..q.q..
+.......
+k.....k
+dd...dd
+dk...kd

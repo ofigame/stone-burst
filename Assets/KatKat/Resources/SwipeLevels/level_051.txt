@@ -1,0 +1,21 @@
+# A7 katalog 51 (temple/gear/notched/standard), seed 71051, varyant 0: notched, dişli×2 hp4 kapı
+id=51
+title=Dişli 51
+size=9x9
+colors=RWBT
+moves=8
+goals=gear:2,door:1,chest:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:4
+stars=1500,2400,3400
+seed=71051
+grid:
+.........
+.........
+.........
+.........
+..q...q..
+.........
+v...k...v
+ddv...vdd
+dj.kkk.jd

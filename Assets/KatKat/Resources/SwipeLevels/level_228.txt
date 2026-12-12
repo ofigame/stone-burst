@@ -1,0 +1,20 @@
+# A7 katalog 228 (ice/ice/cross/standard), seed 71228, varyant 0: cross, buz
+id=228
+title=Buz 228
+size=8x8
+colors=RWBT
+moves=9
+goals=icecrate:4,ice:10
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:2
+stars=1250,1900,2450
+seed=71228
+grid:
+........
+........
+i......i
+.i.ii.i.
+.ciiiic.
+........
+........
+...cc...

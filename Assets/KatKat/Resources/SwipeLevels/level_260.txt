@@ -1,0 +1,33 @@
+# A7 katalog 260 (lava/lava/rectangle/milestone), seed 71260, varyant 0: rectangle, lav, birleşik kanal water:13/22
+id=260
+title=Lav 260
+size=8x9
+colors=RWBT
+moves=8
+goals=water:13,barrel:6,steel:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+cap=lava:5,water:11
+rate=water:3
+stars=1400,2300,3050
+seed=71260
+grid:
+........
+........
+..k..k..
+........
+...kk...
+........
+.v....v.
+v..ss..v
+..v..v..
+env:
+..wllw..
+..====..
+..====..
+..====..
+...==...
+...==...
+...==...
+...==...
+...oo...

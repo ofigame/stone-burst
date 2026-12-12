@@ -1,0 +1,21 @@
+# A7 katalog 331 (temple/portal/notched/standard), seed 71331, varyant 0: notched, portal×6 bant 3
+id=331
+title=Portal 331
+size=8x8
+colors=RWBPT
+moves=17
+goals=steel:6,wood:12
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:2
+portals=2,1>4,1;2,6>4,6;2,2>4,2;2,5>4,5;2,3>4,3;2,4>4,4
+stars=1250,1850,2150
+seed=71331
+grid:
+........
+........
+........
+.ssssss.
+........
+..k..k..
+k.k..k.k
+kk.kk.kk

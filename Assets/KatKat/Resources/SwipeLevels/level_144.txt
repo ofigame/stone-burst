@@ -1,0 +1,22 @@
+# A7 katalog 144 (temple/energy/ring/standard), seed 71144, varyant 0: ring, enerji×2 TW
+id=144
+title=Enerji 144
+size=8x9
+colors=RWBT
+moves=22
+goals=energy:2,barrel:6,wood:12
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=energy:3
+energy=TW
+stars=3200,5800,7700
+seed=71144
+grid:
+........
+........
+........
+.kkkkkk.
+.v....v.
+........
+.vn..nv.
+.vkkkkv.
+k......k

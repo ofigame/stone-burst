@@ -1,0 +1,31 @@
+# A7 katalog 466 (lava/combined/notched/standard), seed 71466, varyant 4: rectangle, vana+dişli, birleşik kanal water:14/22, birleşik
+id=466
+title=Birleşik 466
+size=7x8
+colors=RWBT
+moves=12
+goals=water:14,gear:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3,steel:3
+cap=water:11
+rate=water:3
+stars=1300,2100,2750
+seed=71466
+grid:
+.......
+.......
+.s...s.
+...s...
+.......
+qk.m.kq
+i..k..i
+.k...k.
+env:
+.w...w.
+.=...=.
+.=====.
+...=...
+...=...
+...=...
+...=...
+...o...

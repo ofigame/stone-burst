@@ -1,0 +1,33 @@
+# A7 katalog 91 (waterfall/water/notched/standard), seed 71091, varyant 0: notched, birleşik kanal water:17/24
+id=91
+title=Su 91
+size=8x9
+colors=RWBT
+moves=8
+goals=water:17,steel:2,wood:10
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:2
+cap=water:12
+rate=water:3
+stars=1150,1800,2300
+seed=71091
+grid:
+........
+........
+........
+.k....k.
+........
+........
+k..ss..k
+..kkkk..
+.k....k.
+env:
+.w....w.
+.=....=.
+.=....=.
+.======.
+...==...
+...==...
+...==...
+...==...
+...oo...

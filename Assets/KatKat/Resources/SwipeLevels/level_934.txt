@@ -1,0 +1,33 @@
+# A7 katalog 934 (temple/phases/ring/standard), seed 71934, varyant 0: ring, buz, 2 aşama (ice)
+id=934
+title=Çok aşama 934
+size=8x9
+colors=RWBT
+moves=11
+goals=ice:14,wood:8
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:2
+stars=2450,3650,4250
+seed=71934
+grid:
+........
+........
+........
+.iikkii.
+i......i
+.k.ii.k.
+.i....i.
+.iikkii.
+k......k
+phase:
+goals=chain:10,wood:4
+grid:
+........
+........
+........
+........
+........
+z......z
+z.z..z.z
+........
+kzkzzkzk

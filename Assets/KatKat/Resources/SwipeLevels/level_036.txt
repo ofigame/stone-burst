@@ -1,0 +1,21 @@
+# A7 katalog 36 (temple/gear/notched/standard), seed 71036, varyant 1: split, dişli×2 hp3 kapı
+id=36
+title=Dişli 36
+size=8x9
+colors=RWBT
+moves=8
+goals=gear:2,door:1,wood:8
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3
+stars=950,1550,2200
+seed=71036
+grid:
+........
+........
+........
+........
+...kk...
+..qkkq..
+........
+dd.kk.dd
+dk....kd

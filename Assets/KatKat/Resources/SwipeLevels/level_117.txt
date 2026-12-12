@@ -1,0 +1,20 @@
+# A7 katalog 117 (temple/energy/split/standard), seed 71117, varyant 2: ring, enerji×2 BT
+id=117
+title=Enerji 117
+size=9x8
+colors=RWBT
+moves=23
+goals=energy:2,barrel:2,wood:9
+specials=rocket,bomb,prism,hunter,lightning,vortex
+energy=BT
+stars=3400,6300,8200
+seed=71117
+grid:
+.........
+.........
+....k....
+.........
+..k...k..
+.nk...kn.
+..kv.vk..
+k.......k

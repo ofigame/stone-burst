@@ -1,0 +1,31 @@
+# A7 katalog 662 (waterfall/phases/split/standard), seed 71662, varyant 0: split, buz, 2 aşama (ice)
+id=662
+title=Çok aşama 662
+size=7x8
+colors=RWBT
+moves=15
+goals=icecrate:2,ice:9
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:2
+stars=2550,3850,4400
+seed=71662
+grid:
+.......
+.......
+..i.i..
+...i...
+.i.i.i.
+.......
+.i.i.i.
+c.....c
+phase:
+goals=barrel:9,wood:4
+grid:
+.......
+.......
+.vk.kv.
+.......
+.k...k.
+.v...v.
+..vvv..
+v.....v

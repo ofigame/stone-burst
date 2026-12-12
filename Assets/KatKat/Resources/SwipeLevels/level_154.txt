@@ -1,0 +1,33 @@
+# A7 katalog 154 (desert/sand/ring/standard), seed 71154, varyant 8: split, iki kanal sand:12/18
+id=154
+title=Kum 154
+size=9x9
+colors=RWBPT
+moves=12
+goals=sand:12,barrel:2,steel:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+cap=sand:9
+rate=sand:3
+stars=1200,1800,2250
+seed=71154
+grid:
+.........
+.........
+.........
+.........
+.s.....s.
+.k..k..k.
+....k....
+.........
+v.......v
+env:
+.s.....s.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.o.....o.

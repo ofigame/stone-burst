@@ -1,0 +1,31 @@
+# A7 katalog 197 (desert/sand/split/standard), seed 71197, varyant 0: split, iki kanal sand:10/16
+id=197
+title=Kum 197
+size=7x8
+colors=RWBPT
+moves=16
+goals=sand:10,ice:2,steel:4
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3,wood:2
+cap=sand:8
+rate=sand:2
+stars=1200,1700,2000
+seed=71197
+grid:
+.......
+.......
+.......
+.s...s.
+.k...k.
+.s...s.
+.......
+i.....i
+env:
+.s...s.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.o...o.

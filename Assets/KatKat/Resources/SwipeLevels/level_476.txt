@@ -1,0 +1,21 @@
+# A7 katalog 476 (lava/combined/notched/standard), seed 71476, varyant 0: notched, enerji×4 TBWB, birleşik
+id=476
+title=Birleşik 476
+size=8x8
+colors=RWBT
+moves=26
+goals=energy:4,barrel:6,steel:4
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=energy:3
+energy=TBWB
+stars=3100,5200,6950
+seed=71476
+grid:
+........
+........
+........
+.n....n.
+s......s
+k.snns.k
+........
+vvvkkvvv

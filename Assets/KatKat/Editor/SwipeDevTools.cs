@@ -221,15 +221,15 @@ namespace KatKat.EditorTools
             SwipeScreenData L(int n) => GameController.SwipeData(GameController.LoadSwipeLevel(n), 0);
             try
             {
-                Shot($"{dir}/01_su_baslangic.png", 1080, 2340, notch, 2.625f, null, false, L(31));
-                Shot($"{dir}/02_su_tikac_ustunde.png", 1080, 2340, notch, 2.625f, s => s.GreedyForCapture(1), false, L(31));
-                Shot($"{dir}/03_su_cikisa_akiyor.png", 1080, 2340, notch, 2.625f, s => s.GreedyForCapture(10, e => e.CollectedWater > 0 || e.Goals[0].Remaining <= 4), false, L(31));
-                Shot($"{dir}/04_su_rotasi.png", 1080, 2340, notch, 2.625f, s => s.GreedyForCapture(1), false, L(32));
-                Shot($"{dir}/05_kum.png", 1080, 2340, notch, 2.625f, s => s.GreedyForCapture(1), false, L(33));
-                Shot($"{dir}/06_lav_kaya.png", 1080, 2340, notch, 2.625f, s => s.GreedyForCapture(10, e => HasRock(e) || e.Goals[0].Remaining <= 4), false, L(34));
-                Shot($"{dir}/07_portal.png", 1080, 2340, notch, 2.625f, null, false, L(35));
-                Shot($"{dir}/08_portal_sonrasi.png", 1080, 2340, notch, 2.625f, s => s.GreedyForCapture(2), false, L(35));
-                Shot($"{dir}/09_iki_asama_ikinci_tahta.png", 1080, 2340, notch, 2.625f, s => s.GreedyForCapture(30, e => e.Phase > 0), false, L(36));
+                Shot($"{dir}/01_su_baslangic.png", 1080, 2340, notch, 2.625f, null, false, L(1001));
+                Shot($"{dir}/02_su_tikac_ustunde.png", 1080, 2340, notch, 2.625f, s => s.GreedyForCapture(1), false, L(1001));
+                Shot($"{dir}/03_su_cikisa_akiyor.png", 1080, 2340, notch, 2.625f, s => s.GreedyForCapture(10, e => e.CollectedWater > 0 || e.Goals[0].Remaining <= 4), false, L(1001));
+                Shot($"{dir}/04_su_rotasi.png", 1080, 2340, notch, 2.625f, s => s.GreedyForCapture(1), false, L(1002));
+                Shot($"{dir}/05_kum.png", 1080, 2340, notch, 2.625f, s => s.GreedyForCapture(1), false, L(1003));
+                Shot($"{dir}/06_lav_kaya.png", 1080, 2340, notch, 2.625f, s => s.GreedyForCapture(10, e => HasRock(e) || e.Goals[0].Remaining <= 4), false, L(1004));
+                Shot($"{dir}/07_portal.png", 1080, 2340, notch, 2.625f, null, false, L(1005));
+                Shot($"{dir}/08_portal_sonrasi.png", 1080, 2340, notch, 2.625f, s => s.GreedyForCapture(2), false, L(1005));
+                Shot($"{dir}/09_iki_asama_ikinci_tahta.png", 1080, 2340, notch, 2.625f, s => s.GreedyForCapture(30, e => e.Phase > 0), false, L(1006));
                 Shot($"{dir}/10_su_hedef_karti.png", 1080, 2340, notch, 2.625f, null, true, L(11));
             }
             finally
@@ -239,6 +239,39 @@ namespace KatKat.EditorTools
                 SwipeMode.Override = null;
             }
             Debug.Log("[KatKat] A4 ekran görüntüleri: " + Path.GetFullPath(Path.Combine(PeelCapture.OutDir, dir)));
+        }
+
+/// <summary>A7 katalog: her odak bandından bir bölüm (Logs/captures/swipe_a7).</summary>
+        [MenuItem("KatKat/Kaydırma modu/A7 ekran görüntüleri")]
+        public static void CaptureA7()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            const string dir = "swipe_a7";
+            Directory.CreateDirectory(Path.Combine(PeelCapture.OutDir, dir));
+            var notch = new Rect(0f, 0.018f, 1f, 1f - 0.018f - 0.045f);
+            SwipeScreenData L(int n) => GameController.SwipeData(GameController.LoadSwipeLevel(n), 0);
+            try
+            {
+                Shot($"{dir}/01_b31_disli.png", 1080, 2340, notch, 2.625f, null, false, L(31));
+                Shot($"{dir}/02_b100_su_vana_tahliye.png", 1080, 2340, notch, 2.625f, null, false, L(100));
+                Shot($"{dir}/03_b120_enerji.png", 1080, 2340, notch, 2.625f, null, false, L(120));
+                Shot($"{dir}/04_b160_kum.png", 1080, 2340, notch, 2.625f, null, false, L(160));
+                Shot($"{dir}/05_b210_buz.png", 1080, 2340, notch, 2.625f, null, false, L(210));
+                Shot($"{dir}/06_b260_lav.png", 1080, 2340, notch, 2.625f, null, false, L(260));
+                Shot($"{dir}/07_b310_portal.png", 1080, 2340, notch, 2.625f, null, false, L(310));
+                Shot($"{dir}/08_b420_birlesik.png", 1080, 2340, notch, 2.625f, null, false, L(420));
+                Shot($"{dir}/09_b510_cok_asama.png", 1080, 2340, notch, 2.625f, null, false, L(510));
+                Shot($"{dir}/10_b750_anahtar_konveyor.png", 1080, 2340, notch, 2.625f, null, false, L(750));
+                Shot($"{dir}/11_b1000_final.png", 1080, 2340, notch, 2.625f, null, false, L(1000));
+                Shot($"{dir}/12_b31_disli_3hamle.png", 1080, 2340, notch, 2.625f, s => s.GreedyForCapture(3), false, L(31));
+            }
+            finally
+            {
+                SwipeScreen.CaptureSize = null;
+                SwipeScreen.CaptureDensity = null;
+                SwipeMode.Override = null;
+            }
+            Debug.Log("[KatKat] A7 ekran görüntüleri: " + Path.GetFullPath(Path.Combine(PeelCapture.OutDir, dir)));
         }
 
 /// <summary>A6 ilk 30: yeni mekaniklerin bölümleri (başlangıç ve birkaç hamle sonrası; Logs/captures/swipe_a6).</summary>

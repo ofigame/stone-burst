@@ -1,0 +1,33 @@
+# A7 katalog 100 (waterfall/water/rectangle/milestone), seed 71100, varyant 0: rectangle, vana+dişli, iki kanal water:14/22
+id=100
+title=Su 100
+size=8x9
+colors=RWBT
+moves=10
+goals=water:14,gear:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3,steel:2
+cap=water:11
+rate=water:2
+stars=1500,2650,3450
+seed=71100
+grid:
+........
+........
+........
+q......q
+.s....s.
+........
+zk....kz
+.m....m.
+........
+env:
+.w....w.
+.=....=.
+.=....=.
+.=....=.
+.=....=.
+.=....=.
+.=....=.
+.=....=.
+.o....o.

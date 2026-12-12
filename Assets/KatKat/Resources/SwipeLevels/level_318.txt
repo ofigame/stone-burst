@@ -1,0 +1,22 @@
+# A7 katalog 318 (temple/portal/cross/standard), seed 71318, varyant 1: ring, portal×6 bant 3
+id=318
+title=Portal 318
+size=8x9
+colors=RWBT
+moves=8
+goals=chest:6,steel:4,wood:6
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:2
+portals=2,1>4,1;2,6>4,6;2,2>4,2;2,5>4,5;2,3>4,3;2,4>4,4
+stars=1550,2500,3150
+seed=71318
+grid:
+........
+........
+........
+.skssks.
+........
+.j....j.
+........
+.jkjjkj.
+k......k

@@ -1,0 +1,30 @@
+# A7 katalog 292 (lava/lava/split/standard), seed 71292, varyant 4: notched, lav, iki kanal water:10/16
+id=292
+title=Lav 292
+size=9x8
+colors=RWBPT
+moves=11
+goals=water:10,wood:12
+specials=rocket,bomb,prism,hunter,lightning,vortex
+cap=lava:4,water:8
+rate=water:3
+stars=800,1250,1650
+seed=71292
+grid:
+.........
+.........
+.........
+.........
+k.k...k.k
+..k.k.k..
+.........
+.k.kkk.k.
+env:
+..w.l.w..
+..=.=.=..
+..=.=.=..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..o...o..

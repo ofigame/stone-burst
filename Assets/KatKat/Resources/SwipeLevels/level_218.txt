@@ -1,0 +1,19 @@
+# A7 katalog 218 (ice/ice/cross/standard), seed 71218, varyant 1: ring, buz
+id=218
+title=Buz 218
+size=9x8
+colors=RWBPT
+moves=10
+goals=ice:14,wood:4
+specials=rocket,bomb,prism,hunter,lightning,vortex
+stars=900,1400,1700
+seed=71218
+grid:
+.........
+.........
+.iiiiiii.
+...i.i...
+..k...k..
+..k...k..
+..i.i.i..
+i.......i

@@ -1,0 +1,33 @@
+# A7 katalog 417 (lava/combined/split/standard), seed 71417, varyant 1: cross, vana+dişli, iki kanal sand:10/16, birleşik
+id=417
+title=Birleşik 417
+size=8x9
+colors=RWBT
+moves=9
+goals=sand:10,gear:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3,steel:3
+cap=sand:8
+rate=sand:2
+stars=1200,2050,2600
+seed=71417
+grid:
+........
+........
+........
+..s..s..
+........
+q.kkkk.q
+...kk...
+..m..m..
+........
+env:
+..s..s..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..o..o..

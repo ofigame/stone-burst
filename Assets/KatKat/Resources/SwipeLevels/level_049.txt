@@ -1,0 +1,21 @@
+# A7 katalog 49 (temple/gear/ring/standard), seed 71049, varyant 4: cross, dişli×2 hp4 kapı
+id=49
+title=Dişli 49
+size=7x9
+colors=RWBT
+moves=9
+goals=gear:2,door:1,wood:9
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:4
+stars=1100,1650,2100
+seed=71049
+grid:
+.......
+.......
+.......
+...k...
+..q.q..
+.kkkkk.
+...k...
+dd...dd
+dk...kd

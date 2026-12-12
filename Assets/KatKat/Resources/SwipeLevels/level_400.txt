@@ -1,0 +1,22 @@
+# A7 katalog 400 (temple/portal/rectangle/milestone), seed 71400, varyant 0: rectangle, portal×6 bant 4
+id=400
+title=Portal 400
+size=8x9
+colors=RWBT
+moves=8
+goals=chest:2,steel:4,wood:6
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+portals=3,1>5,1;3,6>5,6;3,2>5,2;3,5>5,5;3,3>5,3;3,4>5,4
+stars=1300,1850,2500
+seed=71400
+grid:
+........
+........
+........
+........
+.kssssk.
+........
+j......j
+k......k
+...kk...

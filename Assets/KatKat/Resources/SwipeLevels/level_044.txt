@@ -1,0 +1,20 @@
+# A7 katalog 44 (temple/gear/ring/standard), seed 71044, varyant 0: ring, dişli×2 hp4 kapı
+id=44
+title=Dişli 44
+size=8x8
+colors=RWBT
+moves=10
+goals=gear:2,door:1,ice:4
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:4
+stars=1200,2000,2700
+seed=71044
+grid:
+........
+........
+.ikiiki.
+.k....k.
+.q....q.
+.k....k.
+ddkkkkdd
+dk....kd

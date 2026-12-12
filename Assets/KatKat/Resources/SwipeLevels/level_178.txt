@@ -1,0 +1,31 @@
+# A7 katalog 178 (desert/sand/cross/standard), seed 71178, varyant 0: cross, iki kanal sand:10/16
+id=178
+title=Kum 178
+size=8x8
+colors=RWBPT
+moves=14
+goals=sand:10,ice:6,steel:4
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+cap=sand:8
+rate=sand:2
+stars=950,1550,1850
+seed=71178
+grid:
+........
+........
+........
+..s..s..
+.ik..ki.
+..siis..
+........
+...ii...
+env:
+..s..s..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..o..o..

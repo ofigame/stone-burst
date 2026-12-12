@@ -1,0 +1,22 @@
+# A7 katalog 370 (temple/portal/rectangle/milestone), seed 71370, varyant 0: rectangle, portal×6 bant 5 kaydırmalı
+id=370
+title=Portal 370
+size=8x9
+colors=RWBT
+moves=8
+goals=chest:4,steel:6,wood:4
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+portals=4,1>6,1;4,6>6,6;4,2>6,3;4,5>6,4;4,3>6,2;4,4>6,5
+stars=2100,3200,3950
+seed=71370
+grid:
+........
+........
+........
+........
+........
+.ssssss.
+........
+k......k
+j.kjjk.j

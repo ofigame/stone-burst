@@ -1,0 +1,20 @@
+# A7 katalog 244 (ice/ice/ring/standard), seed 71244, varyant 0: ring, buz
+id=244
+title=Buz 244
+size=8x8
+colors=RWBT
+moves=8
+goals=ice:12,wood:8
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:4
+stars=1450,2250,2950
+seed=71244
+grid:
+........
+........
+.ik..ki.
+.k....k.
+.k....k.
+.i....i.
+ikiiiiki
+i......i

@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- A7 bölüm üretici sürücüsü: Core/Swipe motorunu Unity olmadan derler. Çalıştırma: dotnet run -c Release, ardından 31 1000 -->
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net9.0</TargetFramework><Nullable>disable</Nullable><LangVersion>latest</LangVersion><ImplicitUsings>disable</ImplicitUsings><InvariantGlobalization>true</InvariantGlobalization></PropertyGroup>
+  <ItemGroup><Compile Include="../../Assets/KatKat/Scripts/Core/Swipe/*.cs" /></ItemGroup>
+</Project>

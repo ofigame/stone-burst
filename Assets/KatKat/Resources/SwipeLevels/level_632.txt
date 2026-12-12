@@ -1,0 +1,31 @@
+# A7 katalog 632 (waterfall/phases/split/standard), seed 71632, varyant 0: split, dişli×2 hp4 kapı, 2 aşama (gear)
+id=632
+title=Çok aşama 632
+size=7x8
+colors=RWBPT
+moves=24
+goals=gear:2,door:1,chest:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:4
+stars=1600,2350,2750
+seed=71632
+grid:
+.......
+.......
+.......
+..qkq..
+...k...
+...k...
+dd.k.dd
+dj...jd
+phase:
+goals=ice:8,wood:3
+grid:
+.......
+.......
+.k...k.
+.i...i.
+.i...i.
+.i...i.
+...k...
+i.....i

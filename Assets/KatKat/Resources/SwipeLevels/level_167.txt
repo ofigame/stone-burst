@@ -1,0 +1,33 @@
+# A7 katalog 167 (desert/sand/split/standard), seed 71167, varyant 0: split, vana+dişli, iki kanal sand:11/16
+id=167
+title=Kum 167
+size=7x9
+colors=RWBPT
+moves=26
+goals=sand:11,gear:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3,steel:3
+cap=sand:8
+rate=sand:3
+stars=1400,2350,3250
+seed=71167
+grid:
+.......
+.......
+.k...k.
+...z...
+q.....q
+...z...
+.m.z.m.
+.s.z.s.
+z.....z
+env:
+.s...s.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.o...o.

@@ -1,0 +1,31 @@
+# A7 katalog 173 (desert/sand/cross/standard), seed 71173, varyant 2: rectangle, vana+dişli, iki kanal sand:18/24
+id=173
+title=Kum 173
+size=9x8
+colors=RWBT
+moves=21
+goals=sand:18,gear:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3,steel:3
+cap=sand:12
+rate=sand:2
+stars=2800,4500,6400
+seed=71173
+grid:
+.........
+.........
+.........
+..s...s..
+q.m...m.q
+sss...sss
+..k...k..
+s.......s
+env:
+..s...s..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..o...o..

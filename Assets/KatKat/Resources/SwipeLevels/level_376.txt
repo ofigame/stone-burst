@@ -1,0 +1,21 @@
+# A7 katalog 376 (temple/portal/notched/standard), seed 71376, varyant 0: notched, portal×6 bant 3 kaydırmalı
+id=376
+title=Portal 376
+size=8x8
+colors=RWBT
+moves=12
+goals=chest:4,steel:6,wood:6
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+portals=2,1>4,1;2,6>4,6;2,2>4,3;2,5>4,4;2,3>4,2;2,4>4,5
+stars=1500,2300,2850
+seed=71376
+grid:
+........
+........
+........
+.ssssss.
+........
+k.j..j.k
+..j..j..
+..kkkk..

@@ -1,0 +1,32 @@
+# A7 katalog 151 (desert/sand/notched/standard), seed 71151, varyant 0: notched, iki kanal sand:16/24
+id=151
+title=Kum 151
+size=9x9
+colors=RWBT
+moves=8
+goals=sand:16,barrel:2,wood:16
+specials=rocket,bomb,prism,hunter,lightning,vortex
+cap=sand:12
+rate=sand:3
+stars=1650,2550,3600
+seed=71151
+grid:
+.........
+.........
+.........
+.........
+.........
+kk.....kk
+kk..v..kk
+.k.....k.
+k.kkvkk.k
+env:
+.s.....s.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.o.....o.

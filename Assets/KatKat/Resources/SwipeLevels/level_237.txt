@@ -1,0 +1,20 @@
+# A7 katalog 237 (ice/ice/split/standard), seed 71237, varyant 0: split, buz
+id=237
+title=Buz 237
+size=9x8
+colors=RWBT
+moves=10
+goals=ice:11,wood:3
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:4
+stars=1450,2450,3250
+seed=71237
+grid:
+.........
+.........
+.........
+....k....
+.i..i..i.
+...iki...
+i...k...i
+ii.....ii

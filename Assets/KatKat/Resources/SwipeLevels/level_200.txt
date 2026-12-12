@@ -1,0 +1,33 @@
+# A7 katalog 200 (desert/sand/rectangle/milestone), seed 71200, varyant 1: notched, vana+dişli, iki kanal sand:12/20
+id=200
+title=Kum 200
+size=8x9
+colors=RWBT
+moves=15
+goals=sand:12,gear:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3,steel:3
+cap=sand:10
+rate=sand:2
+stars=2050,3350,4350
+seed=71200
+grid:
+........
+........
+........
+q......q
+..s..s..
+..m..m..
+..s..s..
+..s..s..
+........
+env:
+..s..s..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..o..o..

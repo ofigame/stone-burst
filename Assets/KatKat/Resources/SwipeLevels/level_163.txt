@@ -1,0 +1,31 @@
+# A7 katalog 163 (desert/sand/cross/standard), seed 71163, varyant 3: notched, vana+dişli, iki kanal sand:14/22
+id=163
+title=Kum 163
+size=7x8
+colors=RWBT
+moves=14
+goals=sand:14,gear:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3,steel:3,wood:2
+cap=sand:11
+rate=sand:3
+stars=1800,2900,3550
+seed=71163
+grid:
+.......
+.......
+.k...k.
+.......
+q.....q
+zm...mz
+.s...s.
+z.z.z.z
+env:
+.s...s.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.o...o.

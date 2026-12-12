@@ -1,0 +1,31 @@
+# A7 katalog 276 (lava/lava/notched/standard), seed 71276, varyant 1: split, lav, vana+dişli, iki kanal water:11/18
+id=276
+title=Lav 276
+size=7x8
+colors=RWBT
+moves=11
+goals=water:11,gear:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3,steel:3,wood:2
+cap=lava:3,water:9
+rate=water:2
+stars=1300,2000,2850
+seed=71276
+grid:
+.......
+.......
+.s...s.
+.......
+q..k..q
+.m...m.
+.k.k.k.
+k.....k
+env:
+.w.l.w.
+.=.=.=.
+.=.=.=.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.o...o.

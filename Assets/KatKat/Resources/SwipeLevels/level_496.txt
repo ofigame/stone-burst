@@ -1,0 +1,22 @@
+# A7 katalog 496 (lava/combined/notched/standard), seed 71496, varyant 0: notched, enerji×2 WB, birleşik
+id=496
+title=Birleşik 496
+size=8x9
+colors=RWBT
+moves=23
+goals=energy:2,barrel:8,wood:4
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=energy:4
+energy=WB
+stars=3500,6600,8800
+seed=71496
+grid:
+........
+........
+........
+........
+........
+........
+k.n..n.k
+..v..v..
+vvvkkvvv

@@ -1,0 +1,19 @@
+# A7 katalog 202 (ice/ice/split/standard), seed 71202, varyant 0: split, buz
+id=202
+title=Buz 202
+size=9x8
+colors=RWBT
+moves=10
+goals=icecrate:4,ice:11
+specials=rocket,bomb,prism,hunter,lightning,vortex
+stars=1650,2550,3450
+seed=71202
+grid:
+.........
+.........
+.........
+..i...i..
+i..ici..i
+..i.i.i..
+....c....
+ci.....ic

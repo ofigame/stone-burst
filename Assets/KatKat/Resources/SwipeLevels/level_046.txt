@@ -1,0 +1,20 @@
+# A7 katalog 46 (temple/gear/notched/standard), seed 71046, varyant 0: notched, dişli×2 hp4 kapı
+id=46
+title=Dişli 46
+size=8x8
+colors=RWBT
+moves=8
+goals=gear:2,door:1,wood:10
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:4
+stars=1200,1800,2350
+seed=71046
+grid:
+........
+........
+........
+........
+k.q..q.k
+k......k
+ddk..kdd
+dkk..kkd

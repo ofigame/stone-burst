@@ -1,0 +1,31 @@
+# A7 katalog 74 (waterfall/water/ring/standard), seed 71074, varyant 1: rectangle, vana+dişli, iki kanal water:8/16
+id=74
+title=Su 74
+size=7x8
+colors=RWBT
+moves=19
+goals=water:8,gear:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3
+cap=water:8
+rate=water:2
+stars=1600,3250,4400
+seed=71074
+grid:
+.......
+.......
+.......
+.k...k.
+.k...k.
+qm...mq
+kk...kk
+...k...
+env:
+.w...w.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.o...o.

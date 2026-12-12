@@ -1,0 +1,31 @@
+# A7 katalog 83 (waterfall/water/cross/standard), seed 71083, varyant 1: ring, iki kanal water:16/22
+id=83
+title=Su 83
+size=9x8
+colors=RWBT
+moves=8
+goals=water:16,steel:3,wood:6
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:2
+cap=water:11
+rate=water:3
+stars=950,1550,2250
+seed=71083
+grid:
+.........
+.........
+...k.k...
+.........
+.........
+..s...s..
+..k.s.k..
+k.......k
+env:
+..w...w..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..o...o..

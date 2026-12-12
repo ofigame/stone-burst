@@ -1,0 +1,32 @@
+# A7 katalog 539 (waterfall/phases/ring/standard), seed 71539, varyant 0: ring, enerji×4 WBBR, 2 aşama (energy)
+id=539
+title=Çok aşama 539
+size=8x8
+colors=RWBT
+moves=33
+goals=energy:4,barrel:2,wood:8
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=energy:3
+energy=WBBR
+stars=5250,8000,9550
+seed=71539
+grid:
+........
+........
+.kk..kk.
+.n....n.
+........
+.kn..nk.
+..kvvk..
+........
+phase:
+goals=chest:6,wood:8
+grid:
+........
+........
+........
+........
+k......k
+..j..j..
+k.j..j.k
+.kkjjkk.

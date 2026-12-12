@@ -1,0 +1,20 @@
+# A7 katalog 54 (temple/gear/ring/standard), seed 71054, varyant 0: ring, dişli×2 hp5 kapı
+id=54
+title=Dişli 54
+size=7x8
+colors=RWBT
+moves=11
+goals=gear:2,door:1,chest:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:5
+stars=1500,2350,3150
+seed=71054
+grid:
+.......
+.......
+.iiiii.
+.k...k.
+.q...q.
+.k...k.
+ddk.kdd
+dj...jd

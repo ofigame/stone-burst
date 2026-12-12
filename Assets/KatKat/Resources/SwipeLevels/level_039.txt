@@ -1,0 +1,20 @@
+# A7 katalog 39 (temple/gear/ring/standard), seed 71039, varyant 0: ring, dişli×2 hp3 kapı
+id=39
+title=Dişli 39
+size=8x8
+colors=RWBT
+moves=8
+goals=gear:2,door:1,barrel:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3
+stars=950,1550,2000
+seed=71039
+grid:
+........
+........
+..kkkk..
+........
+.q....q.
+.v....v.
+ddkkkkdd
+dk....kd

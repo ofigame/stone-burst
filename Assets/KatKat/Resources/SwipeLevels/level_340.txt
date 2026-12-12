@@ -1,0 +1,22 @@
+# A7 katalog 340 (temple/portal/rectangle/milestone), seed 71340, varyant 0: rectangle, portal×6 bant 5
+id=340
+title=Portal 340
+size=8x9
+colors=RWBT
+moves=9
+goals=chest:4,steel:2,wood:8
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:2
+portals=4,1>6,1;4,6>6,6;4,2>6,2;4,5>6,5;4,3>6,3;4,4>6,4
+stars=1800,2950,3700
+seed=71340
+grid:
+........
+........
+........
+........
+........
+.kksskk.
+........
+k......k
+j.jkkj.j

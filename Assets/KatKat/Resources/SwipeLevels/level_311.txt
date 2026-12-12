@@ -1,0 +1,22 @@
+# A7 katalog 311 (temple/portal/notched/standard), seed 71311, varyant 0: notched, portal×7 bant 5
+id=311
+title=Portal 311
+size=9x9
+colors=RWBT
+moves=8
+goals=steel:7,wood:7
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:2
+portals=4,1>6,1;4,7>6,7;4,2>6,2;4,6>6,6;4,3>6,3;4,5>6,5;4,4>6,4
+stars=1300,2050,2850
+seed=71311
+grid:
+.........
+.........
+.........
+.........
+.........
+.sssssss.
+.........
+k...k...k
+k..k.k..k

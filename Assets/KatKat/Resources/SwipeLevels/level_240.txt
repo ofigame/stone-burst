@@ -1,0 +1,21 @@
+# A7 katalog 240 (ice/ice/rectangle/milestone), seed 71240, varyant 0: rectangle, buz
+id=240
+title=Buz 240
+size=8x9
+colors=RWBPT
+moves=12
+goals=ice:12,wood:4
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:4
+stars=1000,1600,2100
+seed=71240
+grid:
+........
+........
+.i.ii.i.
+........
+..i..i..
+........
+ii....ii
+ki....ik
+.k....k.

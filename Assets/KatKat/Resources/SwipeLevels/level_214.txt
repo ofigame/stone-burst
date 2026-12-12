@@ -1,0 +1,20 @@
+# A7 katalog 214 (ice/ice/ring/standard), seed 71214, varyant 2: notched, buz
+id=214
+title=Buz 214
+size=7x9
+colors=RWBT
+moves=8
+goals=ice:15,wood:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+stars=1100,1750,2400
+seed=71214
+grid:
+.......
+.......
+.......
+.i...i.
+.......
+k.....k
+i.i.i.i
+.i...i.
+iiiiiii

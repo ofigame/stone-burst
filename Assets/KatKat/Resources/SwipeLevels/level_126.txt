@@ -1,0 +1,20 @@
+# A7 katalog 126 (temple/energy/notched/standard), seed 71126, varyant 1: split, enerji×4 TWWB
+id=126
+title=Enerji 126
+size=7x8
+colors=RWBT
+moves=29
+goals=energy:4,barrel:4,steel:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+energy=TWWB
+stars=2850,4250,5550
+seed=71126
+grid:
+.......
+.......
+.......
+..nvn..
+.n.v.n.
+...s...
+...s...
+vk...kv

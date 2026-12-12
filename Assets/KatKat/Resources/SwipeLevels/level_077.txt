@@ -1,0 +1,31 @@
+# A7 katalog 77 (waterfall/water/split/standard), seed 71077, varyant 2: ring, vana+dişli, iki kanal water:13/24
+id=77
+title=Su 77
+size=9x8
+colors=RWBT
+moves=10
+goals=water:13,gear:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3
+cap=water:12
+rate=water:2
+stars=1500,2400,3600
+seed=71077
+grid:
+.........
+.........
+....v....
+q.m...m.q
+..k...k..
+..k...k..
+..kvvvk..
+.........
+env:
+..w...w..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..=...=..
+..o...o..

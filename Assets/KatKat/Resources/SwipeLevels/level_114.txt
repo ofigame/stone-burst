@@ -1,0 +1,21 @@
+# A7 katalog 114 (temple/energy/ring/standard), seed 71114, varyant 0: ring, enerji×2 BR
+id=114
+title=Enerji 114
+size=7x9
+colors=RWBT
+moves=16
+goals=energy:2,barrel:3,wood:8
+specials=rocket,bomb,prism,hunter,lightning,vortex
+energy=BR
+stars=1900,3350,4600
+seed=71114
+grid:
+.......
+.......
+.......
+.kkvkk.
+.v...v.
+..n.n..
+.k...k.
+..k.k..
+.......

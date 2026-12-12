@@ -1,0 +1,33 @@
+# A7 katalog 664 (waterfall/phases/ring/standard), seed 71664, varyant 0: ring, dişli×2 hp4 kapı, 2 aşama (gear)
+id=664
+title=Çok aşama 664
+size=7x9
+colors=RWBPT
+moves=30
+goals=gear:2,door:1,steel:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:4
+stars=2450,3550,4050
+seed=71664
+grid:
+.......
+.......
+.......
+..kkk..
+.k...k.
+..q.q..
+.s...s.
+dd...dd
+dk...kd
+phase:
+goals=icecrate:9,wood:8
+grid:
+.......
+.......
+.......
+.......
+.......
+k.....k
+k.c.c.k
+c.k.k.c
+ckccckc

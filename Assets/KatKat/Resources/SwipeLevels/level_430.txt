@@ -1,0 +1,32 @@
+# A7 katalog 430 (lava/combined/rectangle/milestone), seed 71430, varyant 0: rectangle, iki kanal water:9/16, birleşik
+id=430
+title=Birleşik 430
+size=8x9
+colors=RWBPT
+moves=8
+goals=water:9,ice:2,wood:10
+specials=rocket,bomb,prism,hunter,lightning,vortex
+cap=water:8
+rate=water:2
+stars=550,850,1200
+seed=71430
+grid:
+........
+........
+..k..k..
+........
+........
+........
+k.k..k.k
+i......i
+kk....kk
+env:
+..w..w..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..o..o..

@@ -1,0 +1,21 @@
+# A7 katalog 248 (ice/ice/cross/standard), seed 71248, varyant 0: cross, buz
+id=248
+title=Buz 248
+size=7x9
+colors=RWBT
+moves=11
+goals=icecrate:1,ice:10
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:4
+stars=1600,2550,3050
+seed=71248
+grid:
+.......
+.......
+.......
+i..i..i
+.i...i.
+i..i..i
+...i...
+...i...
+...c...

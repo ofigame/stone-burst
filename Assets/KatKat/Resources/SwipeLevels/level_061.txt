@@ -1,0 +1,33 @@
+# A7 katalog 61 (waterfall/water/notched/standard), seed 71061, varyant 4: rectangle, birleşik kanal water:10/16
+id=61
+title=Su 61
+size=8x9
+colors=RWBT
+moves=10
+goals=water:10,steel:6,wood:6
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:2
+cap=water:8
+rate=water:3
+stars=1850,2750,3500
+seed=71061
+grid:
+........
+........
+.k....k.
+.k....k.
+........
+........
+s......s
+k......k
+s.s..s.s
+env:
+.w....w.
+.=....=.
+.=....=.
+.======.
+...==...
+...==...
+...==...
+...==...
+...oo...

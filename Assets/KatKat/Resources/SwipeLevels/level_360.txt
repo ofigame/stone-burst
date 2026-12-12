@@ -1,0 +1,22 @@
+# A7 katalog 360 (temple/portal/rectangle/milestone), seed 71360, varyant 0: rectangle, portal×6 bant 3
+id=360
+title=Portal 360
+size=8x9
+colors=RWBT
+moves=9
+goals=chest:2,steel:6,wood:8
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+portals=2,1>4,1;2,6>4,6;2,2>4,2;2,5>4,5;2,3>4,3;2,4>4,4
+stars=1950,2950,3650
+seed=71360
+grid:
+........
+........
+........
+.ssssss.
+........
+........
+.k....k.
+k......k
+jk.kk.kj

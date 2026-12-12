@@ -1,0 +1,22 @@
+# A7 katalog 381 (temple/portal/notched/standard), seed 71381, varyant 0: notched, portal×6 bant 4 kaydırmalı
+id=381
+title=Portal 381
+size=8x9
+colors=RWBT
+moves=9
+goals=chest:4,steel:4,wood:8
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+portals=3,1>5,1;3,6>5,6;3,2>5,3;3,5>5,4;3,3>5,2;3,4>5,5
+stars=1850,2800,3700
+seed=71381
+grid:
+........
+........
+........
+........
+.kssssk.
+........
+k......k
+k......k
+jk.jj.kj

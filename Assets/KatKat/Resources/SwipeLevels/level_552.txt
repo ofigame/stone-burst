@@ -1,0 +1,31 @@
+# A7 katalog 552 (waterfall/phases/split/standard), seed 71552, varyant 0: split, dişli×2 hp5 kapı, 2 aşama (gear)
+id=552
+title=Çok aşama 552
+size=8x8
+colors=RWBT
+moves=21
+goals=gear:2,door:1,chest:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:5
+stars=3050,4600,5350
+seed=71552
+grid:
+........
+........
+........
+..qiiq..
+........
+...kk...
+dd....dd
+dj....jd
+phase:
+goals=icecrate:12,wood:6
+grid:
+........
+........
+.cccccc.
+.c....c.
+........
+.c....c.
+.kkkkkk.
+c......c

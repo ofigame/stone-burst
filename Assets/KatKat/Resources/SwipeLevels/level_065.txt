@@ -1,0 +1,32 @@
+# A7 katalog 65 (waterfall/water/rectangle/relief), seed 71065, varyant 0: rectangle, iki kanal water:15/24
+id=65
+title=Su 65
+size=8x9
+colors=RWBT
+moves=8
+goals=water:15,barrel:4,wood:6
+specials=rocket,bomb,prism,hunter,lightning,vortex
+cap=water:12
+rate=water:2
+stars=850,1600,2200
+seed=71065
+grid:
+........
+........
+........
+.k....k.
+.k....k.
+........
+k......k
+........
+v.v..v.v
+env:
+.w....w.
+.=....=.
+.=....=.
+.=....=.
+.=....=.
+.=....=.
+.=....=.
+.=....=.
+.o....o.

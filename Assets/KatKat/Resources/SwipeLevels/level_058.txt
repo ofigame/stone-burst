@@ -1,0 +1,20 @@
+# A7 katalog 58 (temple/gear/cross/standard), seed 71058, varyant 0: cross, dişli×2 hp4 kapı
+id=58
+title=Dişli 58
+size=7x8
+colors=RWBT
+moves=9
+goals=gear:2,door:1,chest:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:4
+stars=1150,1800,2250
+seed=71058
+grid:
+.......
+.......
+.......
+.q...q.
+.kk.kk.
+...k...
+dd.k.dd
+dj...jd

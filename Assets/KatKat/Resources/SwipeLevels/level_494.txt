@@ -1,0 +1,21 @@
+# A7 katalog 494 (lava/combined/ring/standard), seed 71494, varyant 2: notched, enerji×4 BWBW, birleşik
+id=494
+title=Birleşik 494
+size=7x8
+colors=RWBT
+moves=23
+goals=energy:4,barrel:5,steel:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=energy:3
+energy=BWBW
+stars=2600,3900,4950
+seed=71494
+grid:
+.......
+.......
+.......
+.n...n.
+.......
+v.n.n.v
+s.....s
+kvkvkvk

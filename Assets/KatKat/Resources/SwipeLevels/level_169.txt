@@ -1,0 +1,33 @@
+# A7 katalog 169 (desert/sand/ring/standard), seed 71169, varyant 1: rectangle, iki kanal sand:14/20
+id=169
+title=Kum 169
+size=7x9
+colors=RWBT
+moves=8
+goals=sand:14,steel:2,wood:8
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+cap=sand:10
+rate=sand:2
+stars=1100,1750,2500
+seed=71169
+grid:
+.......
+.......
+.k...k.
+.......
+.......
+.s...s.
+k.....k
+.......
+k.k.k.k
+env:
+.s...s.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.o...o.

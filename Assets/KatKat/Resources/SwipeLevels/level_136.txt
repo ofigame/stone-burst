@@ -1,0 +1,22 @@
+# A7 katalog 136 (temple/energy/notched/standard), seed 71136, varyant 1: split, enerji×4 BWTR
+id=136
+title=Enerji 136
+size=8x9
+colors=RWBT
+moves=33
+goals=energy:4,barrel:10,wood:4
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=energy:3
+energy=BWTR
+stars=4950,8350,10650
+seed=71136
+grid:
+........
+........
+........
+...vv...
+...kk...
+.n.vv.n.
+..nkkn..
+...vv...
+vv....vv

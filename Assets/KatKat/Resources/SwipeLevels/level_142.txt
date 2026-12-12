@@ -1,0 +1,21 @@
+# A7 katalog 142 (temple/energy/split/standard), seed 71142, varyant 0: split, enerji×4 WRTB
+id=142
+title=Enerji 142
+size=9x8
+colors=RWBT
+moves=30
+goals=energy:4,barrel:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=energy:4
+energy=WRTB
+stars=3850,5950,8450
+seed=71142
+grid:
+.........
+.........
+.........
+..n...n..
+.........
+...n.n...
+.........
+.v.....v.

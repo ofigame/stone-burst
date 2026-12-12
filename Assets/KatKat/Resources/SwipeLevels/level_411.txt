@@ -1,0 +1,22 @@
+# A7 katalog 411 (lava/combined/notched/standard), seed 71411, varyant 0: notched, enerji×4 TBRT, birleşik
+id=411
+title=Birleşik 411
+size=9x9
+colors=RWBT
+moves=35
+goals=energy:4,barrel:18
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=energy:4
+energy=TBRT
+stars=6150,10250,12850
+seed=71411
+grid:
+.........
+.........
+.........
+..n...n..
+.........
+v.n...n.v
+v.v.v.v.v
+v.v.v.v.v
+vvv...vvv

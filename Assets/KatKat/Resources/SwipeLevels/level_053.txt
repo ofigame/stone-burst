@@ -1,0 +1,21 @@
+# A7 katalog 53 (temple/gear/cross/standard), seed 71053, varyant 0: cross, dişli×2 hp4 kapı
+id=53
+title=Dişli 53
+size=7x9
+colors=RWBT
+moves=13
+goals=gear:2,door:1,chest:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:4
+stars=1350,2050,2650
+seed=71053
+grid:
+.......
+.......
+.......
+...z...
+...k...
+..qkq..
+...z...
+dd...dd
+dj...jd

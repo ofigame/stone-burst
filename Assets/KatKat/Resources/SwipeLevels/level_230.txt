@@ -1,0 +1,21 @@
+# A7 katalog 230 (ice/ice/rectangle/milestone), seed 71230, varyant 0: rectangle, buz
+id=230
+title=Buz 230
+size=8x9
+colors=RWBT
+moves=9
+goals=icecrate:2,ice:8
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:4
+stars=1750,2750,3350
+seed=71230
+grid:
+........
+........
+.i....i.
+........
+..i..i..
+........
+.c....c.
+i......i
+.i....i.

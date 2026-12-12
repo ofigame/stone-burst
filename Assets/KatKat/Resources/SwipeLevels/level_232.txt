@@ -1,0 +1,21 @@
+# A7 katalog 232 (ice/ice/split/standard), seed 71232, varyant 1: cross, buz
+id=232
+title=Buz 232
+size=8x9
+colors=RWBT
+moves=13
+goals=icecrate:4,ice:16
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:4
+stars=2200,3250,4150
+seed=71232
+grid:
+........
+........
+...ii...
+........
+..iiii..
+.ciiiic.
+...cc...
+.i.ii.i.
+...ii...

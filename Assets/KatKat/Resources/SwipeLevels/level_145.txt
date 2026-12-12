@@ -1,0 +1,21 @@
+# A7 katalog 145 (temple/energy/rectangle/relief), seed 71145, varyant 0: rectangle, enerji×4 TRWW
+id=145
+title=Enerji 145
+size=9x8
+colors=RWBT
+moves=30
+goals=energy:4,ice:6
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=energy:3
+energy=TRWW
+stars=3200,5350,7200
+seed=71145
+grid:
+.........
+.........
+.........
+...n.n...
+.........
+i..n.n..i
+i.......i
+.i.....i.

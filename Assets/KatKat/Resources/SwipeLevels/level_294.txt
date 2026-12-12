@@ -1,0 +1,31 @@
+# A7 katalog 294 (lava/lava/ring/standard), seed 71294, varyant 0: ring, lav, iki kanal water:9/16
+id=294
+title=Lav 294
+size=9x8
+colors=RWBT
+moves=8
+goals=water:9,chain:6,steel:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3,wood:2
+cap=lava:3,water:8
+rate=water:3
+stars=1650,2500,3200
+seed=71294
+grid:
+.........
+.........
+...z.z...
+..z...z..
+.........
+.k.....k.
+.sz...zs.
+.........
+env:
+.w..l..w.
+.=..=..=.
+.=..=..=.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.o.....o.

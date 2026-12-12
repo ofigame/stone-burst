@@ -1,0 +1,33 @@
+# A7 katalog 152 (desert/sand/split/standard), seed 71152, varyant 3: rectangle, vana+dişli, iki kanal sand:13/20
+id=152
+title=Kum 152
+size=9x9
+colors=RWBT
+moves=10
+goals=sand:13,gear:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3
+cap=sand:10
+rate=sand:3
+stars=1350,2750,3800
+seed=71152
+grid:
+.........
+.........
+.........
+qk.....kq
+.........
+.k.....k.
+k.......k
+.m.....m.
+k.kkkkk.k
+env:
+.s.....s.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.o.....o.

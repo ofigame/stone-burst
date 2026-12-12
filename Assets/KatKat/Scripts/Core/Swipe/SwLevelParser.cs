@@ -10,7 +10,7 @@ namespace KatKat.Core.Swipe
     /// </summary>
     public static class SwLevelParser
     {
-        public const string GridChars = ".RWBPTikscjg>^*@%!&zvdDnyY";
+        public const string GridChars = ".RWBPTikscjg>^*@%!&zvdDnyYqQmM";
 
         public static SwLevel Parse(string text)
         {
@@ -96,6 +96,7 @@ namespace KatKat.Core.Swipe
                                 case "chain": lv.HpChain = hp; break;
                                 case "barrel": lv.HpBarrel = hp; break;
                                 case "energy": lv.HpEnergy = hp; break;
+                                case "gear": lv.HpGear = hp; break;
                                 default: throw new FormatException("Bilinmeyen engel: " + p[0]);
                             }
                         }
@@ -187,6 +188,7 @@ namespace KatKat.Core.Swipe
                     "barrel" => SwGoalKind.Barrel,
                     "door" => SwGoalKind.Door,
                     "energy" => SwGoalKind.Energy,
+                    "gear" => SwGoalKind.Gear,
                     _ => throw new FormatException("Bilinmeyen hedef: " + name),
                 };
                 list.Add(goal);
@@ -250,7 +252,7 @@ namespace KatKat.Core.Swipe
                 }
         }
 
-        private const string Blockers = "kKscjgizvdDn";
+        private const string Blockers = "kKscjgizvdDnqQmM";
 
         /// <summary>Konveyör (04_PHYSICS): her yön hücresi tahtada bir konveyör hücresine gider, her hücrenin tek girişi vardır
         /// (eşzamanlı kapalı döngü); konveyör üstünde sabit engel ya da örtü olmaz.</summary>
@@ -290,9 +292,11 @@ namespace KatKat.Core.Swipe
             void Check(string[] grid)
             {
                 string all = string.Concat(grid);
-                bool k1 = all.IndexOf('y') >= 0, k2 = all.IndexOf('Y') >= 0;
-                if (all.IndexOf('d') >= 0 && !k1) throw new FormatException("Kapı 1 (d) için anahtar (y) yok");
-                if (all.IndexOf('D') >= 0 && !k2) throw new FormatException("Kapı 2 (D) için anahtar (Y) yok");
+                bool k1 = all.IndexOf('y') >= 0, k2 = all.IndexOf('Y') >= 0, g1 = all.IndexOf('q') >= 0, g2 = all.IndexOf('Q') >= 0;
+                if (all.IndexOf('d') >= 0 && !k1 && !g1) throw new FormatException("Kapı 1 (d) için anahtar (y) ya da dişli (q) yok");
+                if (all.IndexOf('D') >= 0 && !k2 && !g2) throw new FormatException("Kapı 2 (D) için anahtar (Y) ya da dişli (Q) yok");
+                if (all.IndexOf('m') >= 0 && !g1) throw new FormatException("Vana 1 (m) için dişli (q) yok");
+                if (all.IndexOf('M') >= 0 && !g2) throw new FormatException("Vana 2 (M) için dişli (Q) yok");
                 if ((k1 || k2) && lv.Exits.Count == 0) throw new FormatException("Anahtar var ama exits= yok");
             }
             Check(lv.Grid);

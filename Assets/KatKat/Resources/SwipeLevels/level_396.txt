@@ -1,0 +1,22 @@
+# A7 katalog 396 (temple/portal/notched/standard), seed 71396, varyant 0: notched, portal×6 bant 3 kaydırmalı
+id=396
+title=Portal 396
+size=8x9
+colors=RWBPT
+moves=10
+goals=chest:2,steel:4,wood:14
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+portals=2,1>4,1;2,6>4,6;2,2>4,3;2,5>4,4;2,3>4,2;2,4>4,5
+stars=1400,2000,2300
+seed=71396
+grid:
+........
+........
+........
+.sskkss.
+........
+k......k
+k.k..k.k
+k.j..j.k
+.kk..kk.

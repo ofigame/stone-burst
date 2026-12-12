@@ -1,0 +1,33 @@
+# A7 katalog 96 (waterfall/water/notched/standard), seed 71096, varyant 3: ring, vana+dişli, iki kanal water:18/24
+id=96
+title=Su 96
+size=7x9
+colors=RWBT
+moves=11
+goals=water:18,gear:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3,steel:2
+cap=water:12
+rate=water:2
+stars=1500,2450,3300
+seed=71096
+grid:
+.......
+.......
+.s...s.
+..k.k..
+.......
+qk...kq
+.k...k.
+.mkzkm.
+.......
+env:
+.w...w.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.o...o.

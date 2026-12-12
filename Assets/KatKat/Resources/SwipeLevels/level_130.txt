@@ -1,0 +1,21 @@
+# A7 katalog 130 (temple/energy/rectangle/milestone), seed 71130, varyant 0: rectangle, enerji×4 BWWB
+id=130
+title=Enerji 130
+size=8x9
+colors=RWBT
+moves=24
+goals=energy:4,barrel:8,ice:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+energy=BWWB
+stars=3850,6500,8150
+seed=71130
+grid:
+........
+........
+........
+..n..n..
+........
+........
+vvn..nvv
+i......i
+..vvvv..

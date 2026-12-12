@@ -1,0 +1,21 @@
+# A7 katalog 235 (ice/ice/rectangle/relief), seed 71235, varyant 0: rectangle, buz
+id=235
+title=Buz 235
+size=7x9
+colors=RWBT
+moves=14
+goals=icecrate:2,ice:11
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:4
+stars=1850,2900,3450
+seed=71235
+grid:
+.......
+.......
+.......
+..i.i..
+.i...i.
+i.....i
+cii.iic
+.......
+...i...

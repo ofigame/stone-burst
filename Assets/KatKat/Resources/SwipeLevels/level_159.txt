@@ -1,0 +1,33 @@
+# A7 katalog 159 (desert/sand/ring/standard), seed 71159, varyant 0: ring, birleşik kanal sand:12/20
+id=159
+title=Kum 159
+size=8x9
+colors=RWBT
+moves=15
+goals=sand:12,steel:12,wood:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+cap=sand:10
+rate=sand:2
+stars=3250,4750,5650
+seed=71159
+grid:
+........
+........
+..k..k..
+.s....s.
+.s....s.
+........
+...ss...
+.ss..ss.
+s......s
+env:
+..s..s..
+..=..=..
+..====..
+...==...
+...==...
+...==...
+...==...
+...==...
+...oo...

@@ -1,0 +1,31 @@
+# A7 katalog 624 (waterfall/phases/ring/standard), seed 71624, varyant 0: ring, dişli×2 hp4 kapı, 2 aşama (gear)
+id=624
+title=Çok aşama 624
+size=8x8
+colors=RWBPT
+moves=20
+goals=gear:2,door:1,barrel:6
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:4,cage:5
+stars=2150,2950,3450
+seed=71624
+grid:
+........
+........
+.kkvvkk.
+...qq...
+.k....k.
+.k....k.
+ddvvvvdd
+dk....kd
+phase:
+goals=cage:1,wood:14
+grid:
+........
+........
+........
+........
+k......k
+k.k..k.k
+..kggk..
+kkkggkkk

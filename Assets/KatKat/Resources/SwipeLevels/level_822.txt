@@ -1,0 +1,33 @@
+# A7 katalog 822 (temple/phases/split/standard), seed 71822, varyant 0: split, buz, 2 aşama (ice)
+id=822
+title=Çok aşama 822
+size=9x9
+colors=RWBT
+moves=12
+goals=ice:11,wood:4
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:3
+stars=2750,4100,4850
+seed=71822
+grid:
+.........
+.........
+..i...i..
+....i....
+....i....
+....k....
+.i.iii.i.
+....k....
+ki.....ik
+phase:
+goals=chain:8,wood:8
+grid:
+.........
+.........
+.........
+...kkk...
+..k...k..
+..z...z..
+..k...k..
+..zzkzz..
+z.......z

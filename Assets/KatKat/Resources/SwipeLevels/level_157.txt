@@ -1,0 +1,31 @@
+# A7 katalog 157 (desert/sand/split/standard), seed 71157, varyant 1: cross, iki kanal sand:14/22
+id=157
+title=Kum 157
+size=9x8
+colors=RWBT
+moves=9
+goals=sand:14,steel:5,wood:4
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+cap=sand:11
+rate=sand:3
+stars=1450,2200,2950
+seed=71157
+grid:
+.........
+.........
+.........
+.k..s..k.
+.sk...ks.
+.s.....s.
+.........
+.........
+env:
+.s.....s.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.o.....o.

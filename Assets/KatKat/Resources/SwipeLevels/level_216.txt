@@ -1,0 +1,19 @@
+# A7 katalog 216 (ice/ice/notched/standard), seed 71216, varyant 0: notched, buz
+id=216
+title=Buz 216
+size=7x8
+colors=RWBT
+moves=8
+goals=ice:12,wood:7
+specials=rocket,bomb,prism,hunter,lightning,vortex
+stars=900,1400,1900
+seed=71216
+grid:
+.......
+.......
+.......
+.......
+k.i.i.k
+i.k.k.i
+i.i.i.i
+kiikiik

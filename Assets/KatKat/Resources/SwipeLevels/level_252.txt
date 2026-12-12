@@ -1,0 +1,31 @@
+# A7 katalog 252 (lava/lava/split/standard), seed 71252, varyant 0: split, lav, iki kanal water:14/22
+id=252
+title=Lav 252
+size=7x8
+colors=RWBT
+moves=8
+goals=water:14,barrel:4,steel:4
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+cap=lava:5,water:11
+rate=water:3
+stars=1050,1700,2050
+seed=71252
+grid:
+.......
+.......
+.k...k.
+...v...
+.s.v.s.
+.......
+.s...s.
+v.....v
+env:
+.w.l.w.
+.=.=.=.
+.=.=.=.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.o...o.

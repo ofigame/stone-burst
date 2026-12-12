@@ -1,0 +1,21 @@
+# A7 katalog 388 (temple/portal/cross/standard), seed 71388, varyant 1: ring, portal×6 bant 3 kaydırmalı
+id=388
+title=Portal 388
+size=8x8
+colors=RWBPT
+moves=11
+goals=steel:6,wood:10,W:12
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+portals=2,1>4,1;2,6>4,6;2,2>4,3;2,5>4,4;2,3>4,2;2,4>4,5
+stars=1300,1800,2150
+seed=71388
+grid:
+........
+........
+........
+.ssssss.
+........
+.k....k.
+.kkkkkk.
+k......k

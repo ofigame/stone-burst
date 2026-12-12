@@ -1,0 +1,33 @@
+# A7 katalog 500 (lava/combined/rectangle/milestone), seed 71500, varyant 0: rectangle, vana+dişli, iki kanal water:13/18, birleşik
+id=500
+title=Birleşik 500
+size=8x9
+colors=RWBT
+moves=10
+goals=water:13,gear:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3,steel:3
+cap=water:9
+rate=water:3
+stars=1950,3100,4300
+seed=71500
+grid:
+........
+........
+........
+........
+..k..k..
+q.s..s.q
+ii....ii
+i.m..m.i
+...ii...
+env:
+..w..w..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..o..o..

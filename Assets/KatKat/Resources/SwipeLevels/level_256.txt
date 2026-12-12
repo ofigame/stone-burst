@@ -1,0 +1,31 @@
+# A7 katalog 256 (lava/lava/notched/standard), seed 71256, varyant 0: notched, lav, birleşik kanal water:12/18
+id=256
+title=Lav 256
+size=7x8
+colors=RWBT
+moves=11
+goals=water:12,steel:7
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+cap=lava:4,water:9
+rate=water:3
+stars=1650,2450,2950
+seed=71256
+grid:
+.......
+.......
+.s...s.
+.......
+.......
+.......
+..sss..
+..s.s..
+env:
+.w.l.w.
+.=.=.=.
+.=.=.=.
+.=====.
+...=...
+...=...
+...=...
+...o...

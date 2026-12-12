@@ -1,0 +1,31 @@
+# A7 katalog 274 (lava/lava/ring/standard), seed 71274, varyant 0: ring, lav, birleşik kanal water:15/24
+id=274
+title=Lav 274
+size=7x8
+colors=RWBT
+moves=10
+goals=water:15,steel:4,wood:3
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3,wood:2
+cap=lava:3,water:12
+rate=water:3
+stars=1450,2200,2950
+seed=71274
+grid:
+.......
+.......
+.k...k.
+.s...s.
+...k...
+.......
+.......
+s.....s
+env:
+.w.l.w.
+.=.=.=.
+.=.=.=.
+.=====.
+...=...
+...=...
+...=...
+...o...

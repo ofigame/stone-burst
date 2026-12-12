@@ -1,0 +1,33 @@
+# A7 katalog 904 (temple/phases/ring/standard), seed 71904, varyant 0: ring, dişli×2 hp5 kapı, 2 aşama (gear)
+id=904
+title=Çok aşama 904
+size=7x9
+colors=RWBT
+moves=17
+goals=gear:2,door:1,chest:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:5,cage:4
+stars=3450,4900,5600
+seed=71904
+grid:
+.......
+.......
+.......
+.kk.kk.
+.k...k.
+.q...q.
+.k...k.
+dd...dd
+dj...jd
+phase:
+goals=cage:2,wood:8
+grid:
+.......
+.......
+.......
+.......
+.......
+k.....k
+k.k.k.k
+kgg.ggk
+.gg.gg.

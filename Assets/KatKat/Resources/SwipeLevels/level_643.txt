@@ -1,0 +1,33 @@
+# A7 katalog 643 (waterfall/phases/cross/standard), seed 71643, varyant 1: ring, buz, 2 aşama (ice)
+id=643
+title=Çok aşama 643
+size=8x9
+colors=RWBT
+moves=15
+goals=ice:16,wood:6
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:4
+stars=3350,4750,5800
+seed=71643
+grid:
+........
+........
+........
+ikiiiiki
+.i....i.
+.i....i.
+.k....k.
+.ikiiki.
+i......i
+phase:
+goals=chest:6,wood:6
+grid:
+........
+........
+........
+........
+........
+j......j
+........
+j.j..j.j
+kkk..kkk

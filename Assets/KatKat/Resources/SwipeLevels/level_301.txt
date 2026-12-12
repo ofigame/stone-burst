@@ -1,0 +1,22 @@
+# A7 katalog 301 (temple/portal/notched/standard), seed 71301, varyant 0: notched, portal×7 bant 3
+id=301
+title=Portal 301
+size=9x9
+colors=RWBT
+moves=11
+goals=chest:4,steel:5,wood:12
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:2
+portals=2,1>4,1;2,7>4,7;2,2>4,2;2,6>4,6;2,3>4,3;2,5>4,5;2,4>4,4
+stars=2350,3700,4650
+seed=71301
+grid:
+.........
+.........
+.........
+.ksssssk.
+.........
+.........
+k.k...k.k
+..k.k.k..
+jj.kkk.jj

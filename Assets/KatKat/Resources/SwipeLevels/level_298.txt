@@ -1,0 +1,33 @@
+# A7 katalog 298 (lava/lava/cross/standard), seed 71298, varyant 1: ring, lav, vana+dişli, birleşik kanal water:17/24
+id=298
+title=Lav 298
+size=9x9
+colors=RWBT
+moves=10
+goals=water:17,gear:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3,steel:3
+cap=lava:3,water:12
+rate=water:2
+stars=1700,2700,4100
+seed=71298
+grid:
+.........
+.........
+.........
+q.......q
+..i.s.i..
+..i...i..
+....m....
+..k.s.k..
+k.......k
+env:
+.w..l..w.
+.=..=..=.
+.=..=..=.
+.=======.
+....=....
+....=....
+....=....
+....=....
+....o....

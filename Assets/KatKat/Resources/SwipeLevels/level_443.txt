@@ -1,0 +1,33 @@
+# A7 katalog 443 (lava/combined/cross/standard), seed 71443, varyant 2: rectangle, birleşik kanal water:16/24, birleşik
+id=443
+title=Birleşik 443
+size=7x9
+colors=RWBT
+moves=8
+goals=water:16,ice:10,steel:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3,wood:2
+cap=water:12
+rate=water:2
+stars=1150,1800,2500
+seed=71443
+grid:
+.......
+.......
+.k...k.
+.......
+.......
+...s...
+.i.s.i.
+i.....i
+iii.iii
+env:
+.w...w.
+.=...=.
+.=...=.
+.=====.
+...=...
+...=...
+...=...
+...=...
+...o...

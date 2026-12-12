@@ -1,0 +1,22 @@
+# A7 katalog 149 (temple/energy/ring/standard), seed 71149, varyant 1: rectangle, enerji×4 WWBT
+id=149
+title=Enerji 149
+size=8x9
+colors=RWBT
+moves=25
+goals=energy:4,barrel:4,steel:6
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=energy:3
+energy=WWBT
+stars=3300,5250,7350
+seed=71149
+grid:
+........
+........
+........
+.n....n.
+...nn...
+........
+.s....s.
+........
+vvssssvv

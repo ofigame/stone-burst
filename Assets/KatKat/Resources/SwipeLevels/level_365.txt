@@ -1,0 +1,21 @@
+# A7 katalog 365 (temple/portal/rectangle/relief), seed 71365, varyant 0: rectangle, portal×6 bant 3
+id=365
+title=Portal 365
+size=8x8
+colors=RWBT
+moves=10
+goals=chest:2,steel:4,wood:8
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+portals=2,1>4,1;2,6>4,6;2,2>4,2;2,5>4,5;2,3>4,3;2,4>4,4
+stars=1500,2250,2700
+seed=71365
+grid:
+........
+........
+........
+.kssssk.
+........
+........
+k......k
+kkj..jkk

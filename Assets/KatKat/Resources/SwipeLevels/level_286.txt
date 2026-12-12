@@ -1,0 +1,33 @@
+# A7 katalog 286 (lava/lava/notched/standard), seed 71286, varyant 0: notched, lav, iki kanal water:14/22
+id=286
+title=Lav 286
+size=9x9
+colors=RWBPT
+moves=10
+goals=water:14,steel:4,wood:3
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3,wood:2
+cap=lava:5,water:11
+rate=water:3
+stars=1400,2000,2400
+seed=71286
+grid:
+.........
+.........
+.........
+.s.....s.
+.s.....s.
+.........
+.........
+.k.....k.
+....k....
+env:
+.w..l..w.
+.=..=..=.
+.=..=..=.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.o.....o.

@@ -1,0 +1,31 @@
+# A7 katalog 571 (waterfall/phases/notched/standard), seed 71571, varyant 1: split, buz, 2 aşama (ice)
+id=571
+title=Çok aşama 571
+size=9x8
+colors=RWBPT
+moves=30
+goals=icecrate:4,ice:7
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:3
+stars=3200,4700,5350
+seed=71571
+grid:
+.........
+.........
+..i...i..
+....c....
+....i....
+..i.c.i..
+.........
+ci.....ic
+phase:
+goals=steel:7,wood:6
+grid:
+.........
+.........
+...s.s...
+..k...k..
+.........
+..k...k..
+..ksssk..
+s.......s

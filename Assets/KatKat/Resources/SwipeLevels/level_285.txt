@@ -1,0 +1,33 @@
+# A7 katalog 285 (lava/lava/rectangle/relief), seed 71285, varyant 0: rectangle, lav, iki kanal water:14/22
+id=285
+title=Lav 285
+size=8x9
+colors=RWBT
+moves=10
+goals=water:14,steel:6
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3,wood:2
+cap=lava:4,water:11
+rate=water:3
+stars=1550,2500,3200
+seed=71285
+grid:
+........
+........
+........
+........
+.s....s.
+........
+.s....s.
+........
+..s..s..
+env:
+.w.ll.w.
+.=.==.=.
+.=.==.=.
+.=....=.
+.=....=.
+.=....=.
+.=....=.
+.=....=.
+.o....o.

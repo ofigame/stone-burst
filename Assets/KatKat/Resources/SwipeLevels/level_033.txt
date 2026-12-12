@@ -1,0 +1,20 @@
+# A7 katalog 33 (temple/gear/cross/standard), seed 71033, varyant 0: cross, dişli×2 hp3 kapı
+id=33
+title=Dişli 33
+size=8x8
+colors=RWBT
+moves=10
+goals=gear:2,door:1,wood:12
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3
+stars=1150,1800,2300
+seed=71033
+grid:
+........
+........
+........
+...kk...
+.kkqqkk.
+...kk...
+dd.kk.dd
+dk....kd

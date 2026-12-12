@@ -1,0 +1,21 @@
+# A7 katalog 325 (temple/portal/rectangle/relief), seed 71325, varyant 1: notched, portal×7 bant 3
+id=325
+title=Portal 325
+size=9x8
+colors=RWBT
+moves=10
+goals=chest:2,steel:5,wood:13
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:2
+portals=2,1>4,1;2,7>4,7;2,2>4,2;2,6>4,6;2,3>4,3;2,5>4,5;2,4>4,4
+stars=1750,2750,3250
+seed=71325
+grid:
+.........
+.........
+.........
+.sskskss.
+.........
+k.k...k.k
+k.......k
+kkj.k.jkk

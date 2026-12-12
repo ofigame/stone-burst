@@ -1,0 +1,31 @@
+# A7 katalog 742 (waterfall/phases/split/standard), seed 71742, varyant 0: split, buz, 2 aşama (ice)
+id=742
+title=Çok aşama 742
+size=7x8
+colors=RWBT
+moves=17
+goals=ice:12,wood:1
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:2
+stars=2750,3900,4800
+seed=71742
+grid:
+.......
+.......
+i.i.i.i
+...i...
+.i.i.i.
+.......
+...k...
+ii...ii
+phase:
+goals=chest:6,wood:7
+grid:
+.......
+.......
+.kj.jk.
+.k...k.
+.......
+.k...k.
+.j.k.j.
+j.....j

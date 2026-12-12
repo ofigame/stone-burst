@@ -1,0 +1,20 @@
+# A7 katalog 107 (temple/energy/split/standard), seed 71107, varyant 0: split, enerji×2 WW
+id=107
+title=Enerji 107
+size=8x8
+colors=RWBT
+moves=19
+goals=energy:2,barrel:2,wood:6
+specials=rocket,bomb,prism,hunter,lightning,vortex
+energy=WW
+stars=2050,3550,4350
+seed=71107
+grid:
+........
+........
+........
+..nvvn..
+........
+...kk...
+...kk...
+.k....k.

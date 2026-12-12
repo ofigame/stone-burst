@@ -1,0 +1,22 @@
+# A7 katalog 499 (lava/combined/ring/standard), seed 71499, varyant 0: ring, portal×7 bant 3, birleşik
+id=499
+title=Birleşik 499
+size=9x9
+colors=RWBPT
+moves=13
+goals=steel:5,wood:7,W:19
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+portals=2,1>4,1;2,7>4,7;2,2>4,2;2,6>4,6;2,3>4,3;2,5>4,5;2,4>4,4
+stars=1250,1900,2250
+seed=71499
+grid:
+.........
+.........
+.........
+.sksssks.
+.........
+..k...k..
+..k...k..
+....k....
+.........

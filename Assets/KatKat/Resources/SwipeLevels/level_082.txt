@@ -1,0 +1,31 @@
+# A7 katalog 82 (waterfall/water/split/standard), seed 71082, varyant 2: ring, vana+dişli, iki kanal water:14/20
+id=82
+title=Su 82
+size=7x8
+colors=RWBT
+moves=14
+goals=water:14,gear:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3,steel:2
+cap=water:10
+rate=water:3
+stars=1450,2400,3400
+seed=71082
+grid:
+.......
+.......
+..v.v..
+.m...m.
+qs...sq
+.k...k.
+.s...s.
+.......
+env:
+.w...w.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.o...o.

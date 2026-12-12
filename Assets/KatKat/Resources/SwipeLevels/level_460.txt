@@ -1,0 +1,22 @@
+# A7 katalog 460 (lava/combined/rectangle/milestone), seed 71460, varyant 1: notched, enerji×2 BW, birleşik
+id=460
+title=Birleşik 460
+size=8x9
+colors=RWBT
+moves=15
+goals=energy:2,barrel:4,ice:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=energy:3
+energy=BW
+stars=2500,4150,6100
+seed=71460
+grid:
+........
+........
+........
+........
+..n..n..
+k......k
+k......k
+v.v..v.v
+..i..i..

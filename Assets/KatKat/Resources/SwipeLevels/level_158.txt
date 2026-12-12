@@ -1,0 +1,33 @@
+# A7 katalog 158 (desert/sand/cross/standard), seed 71158, varyant 2: rectangle, iki kanal sand:15/22
+id=158
+title=Kum 158
+size=9x9
+colors=RWBPT
+moves=14
+goals=sand:15,chain:5,steel:4
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+cap=sand:11
+rate=sand:2
+stars=1250,1750,2200
+seed=71158
+grid:
+.........
+.........
+.s.....s.
+.........
+.........
+.s.....s.
+.........
+z.......z
+..z.z.z..
+env:
+.s.....s.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.o.....o.

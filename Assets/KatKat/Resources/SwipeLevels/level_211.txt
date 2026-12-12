@@ -1,0 +1,19 @@
+# A7 katalog 211 (ice/ice/notched/standard), seed 71211, varyant 0: notched, buz
+id=211
+title=Buz 211
+size=9x8
+colors=RWBT
+moves=8
+goals=ice:16,wood:3
+specials=rocket,bomb,prism,hunter,lightning,vortex
+stars=1050,1700,2250
+seed=71211
+grid:
+.........
+.........
+..i...i..
+i.......i
+.........
+i.i.i.i.i
+..i.i.i..
+.iikkkii.

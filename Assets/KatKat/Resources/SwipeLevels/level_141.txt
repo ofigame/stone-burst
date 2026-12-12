@@ -1,0 +1,22 @@
+# A7 katalog 141 (temple/energy/notched/standard), seed 71141, varyant 0: notched, enerji×4 WRTB
+id=141
+title=Enerji 141
+size=7x9
+colors=RWBT
+moves=32
+goals=energy:4,barrel:7,chain:4
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=energy:3
+energy=WRTB
+stars=3900,6100,8050
+seed=71141
+grid:
+.......
+.......
+.......
+.n...n.
+..n.n..
+v.....v
+.......
+z.z.z.z
+v.vvv.v

@@ -1,0 +1,33 @@
+# A7 katalog 282 (lava/lava/split/standard), seed 71282, varyant 1: cross, lav, vana+dişli, iki kanal water:16/24
+id=282
+title=Lav 282
+size=7x9
+colors=RWBT
+moves=11
+goals=water:16,gear:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3,steel:3,wood:2
+cap=lava:4,water:12
+rate=water:2
+stars=1550,2400,2900
+seed=71282
+grid:
+.......
+.......
+.......
+q..i..q
+.s.i.s.
+.si.is.
+.......
+.m...m.
+...i...
+env:
+.w.l.w.
+.=.=.=.
+.=.=.=.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.o...o.

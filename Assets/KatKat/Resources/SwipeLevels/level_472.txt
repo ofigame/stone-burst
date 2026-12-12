@@ -1,0 +1,33 @@
+# A7 katalog 472 (lava/combined/split/standard), seed 71472, varyant 3: rectangle, birleşik kanal water:13/20, birleşik
+id=472
+title=Birleşik 472
+size=7x9
+colors=RWBPT
+moves=32
+goals=water:13,steel:11,wood:4
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+cap=water:10
+rate=water:2
+stars=2800,3900,4350
+seed=71472
+grid:
+.......
+.......
+.k...k.
+.k...k.
+.......
+.......
+ss.s.ss
+s.....s
+ss...ss
+env:
+.w...w.
+.=...=.
+.=...=.
+.=====.
+...=...
+...=...
+...=...
+...=...
+...o...

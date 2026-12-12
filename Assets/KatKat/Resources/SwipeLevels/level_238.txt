@@ -1,0 +1,21 @@
+# A7 katalog 238 (ice/ice/cross/standard), seed 71238, varyant 1: ring, buz
+id=238
+title=Buz 238
+size=9x9
+colors=RWBT
+moves=8
+goals=ice:13,wood:9
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=ice:2,icecrate:4
+stars=1700,2700,3450
+seed=71238
+grid:
+.........
+.........
+...i.i...
+i.kikik.i
+..i...i..
+..i...i..
+..k...k..
+..kiiik..
+k.......k

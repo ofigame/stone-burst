@@ -1,0 +1,21 @@
+# A7 katalog 305 (temple/portal/rectangle/relief), seed 71305, varyant 0: rectangle, portal×5 bant 3
+id=305
+title=Portal 305
+size=7x8
+colors=RWBT
+moves=9
+goals=chest:4,steel:5,wood:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:2
+portals=2,1>4,1;2,5>4,5;2,2>4,2;2,4>4,4;2,3>4,3
+stars=950,1650,2200
+seed=71305
+grid:
+.......
+.......
+.......
+.sssss.
+.......
+.j...j.
+.......
+.kj.jk.

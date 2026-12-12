@@ -1,0 +1,22 @@
+# A7 katalog 386 (temple/portal/notched/standard), seed 71386, varyant 0: notched, portal×7 bant 5
+id=386
+title=Portal 386
+size=9x9
+colors=RWBPT
+moves=21
+goals=chest:4,steel:7,wood:7
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3
+portals=4,1>6,1;4,7>6,7;4,2>6,2;4,6>6,6;4,3>6,3;4,5>6,5;4,4>6,4
+stars=2100,3000,3500
+seed=71386
+grid:
+.........
+.........
+.........
+.........
+.........
+.sssssss.
+.........
+k.......k
+kjkjkjkjk

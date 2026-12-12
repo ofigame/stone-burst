@@ -1,0 +1,22 @@
+# A7 katalog 134 (temple/energy/ring/standard), seed 71134, varyant 0: ring, enerji×4 TBBW
+id=134
+title=Enerji 134
+size=9x9
+colors=RWBT
+moves=33
+goals=energy:4,barrel:2,ice:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=energy:4
+energy=TBBW
+stars=5300,8400,10500
+seed=71134
+grid:
+.........
+.........
+.........
+..ni.in..
+..vn.nv..
+.........
+..k...k..
+..k...k..
+.........

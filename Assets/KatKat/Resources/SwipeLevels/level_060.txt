@@ -1,0 +1,21 @@
+# A7 katalog 60 (temple/gear/rectangle/milestone), seed 71060, varyant 0: rectangle, dişli×2 hp5 kapı
+id=60
+title=Dişli 60
+size=8x9
+colors=RWBT
+moves=8
+goals=gear:2,door:1,chest:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:5
+stars=1250,2000,2800
+seed=71060
+grid:
+........
+........
+........
+........
+........
+...qq...
+.k....k.
+dd....dd
+dj.kk.jd

@@ -1,0 +1,33 @@
+# A7 katalog 429 (lava/combined/ring/standard), seed 71429, varyant 1: rectangle, vana+dişli, iki kanal water:18/24, birleşik
+id=429
+title=Birleşik 429
+size=8x9
+colors=RWBT
+moves=16
+goals=water:18,gear:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3,steel:3,wood:2
+cap=water:12
+rate=water:2
+stars=2400,3750,4500
+seed=71429
+grid:
+........
+........
+........
+q......q
+..k..k..
+..k..k..
+k.m..m.k
+..s..s..
+.k....k.
+env:
+..w..w..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..o..o..

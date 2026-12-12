@@ -1,0 +1,33 @@
+# A7 katalog 76 (waterfall/water/notched/standard), seed 71076, varyant 6: split, vana+dişli, iki kanal water:15/24
+id=76
+title=Su 76
+size=8x9
+colors=RWBT
+moves=15
+goals=water:15,gear:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3
+cap=water:12
+rate=water:2
+stars=2050,3400,4950
+seed=71076
+grid:
+........
+........
+........
+........
+........
+qm....mq
+.k....k.
+.k....k.
+i......i
+env:
+.w....w.
+.=....=.
+.=....=.
+.=....=.
+.=....=.
+.=....=.
+.=....=.
+.=....=.
+.o....o.

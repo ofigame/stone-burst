@@ -1,0 +1,21 @@
+# A7 katalog 137 (temple/energy/split/standard), seed 71137, varyant 1: cross, enerji×4 TTWT
+id=137
+title=Enerji 137
+size=9x8
+colors=RWBT
+moves=29
+goals=energy:4,barrel:2,wood:4
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=energy:4
+energy=TTWT
+stars=3650,6200,7900
+seed=71137
+grid:
+.........
+.........
+..n...n..
+....v....
+.kn...nk.
+....k....
+....v....
+....k....

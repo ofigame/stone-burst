@@ -1,0 +1,33 @@
+# A7 katalog 88 (waterfall/water/cross/standard), seed 71088, varyant 1: ring, iki kanal water:10/16
+id=88
+title=Su 88
+size=9x9
+colors=RWBT
+moves=8
+goals=water:10,ice:9,steel:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:2
+cap=water:8
+rate=water:2
+stars=1100,1950,2450
+seed=71088
+grid:
+.........
+.........
+.........
+.kiiiiik.
+.........
+.........
+.........
+.sii.iis.
+k.......k
+env:
+.w.....w.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.=.....=.
+.o.....o.

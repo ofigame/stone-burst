@@ -1,0 +1,33 @@
+# A7 katalog 420 (lava/combined/rectangle/milestone), seed 71420, varyant 0: rectangle, vana+dişli, iki kanal water:11/16, birleşik
+id=420
+title=Birleşik 420
+size=8x9
+colors=RWBT
+moves=12
+goals=water:11,gear:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3,steel:3,wood:2
+cap=water:8
+rate=water:2
+stars=1850,3200,3950
+seed=71420
+grid:
+........
+........
+........
+..k..k..
+..s..s..
+........
+q......q
+v.m..m.v
+v..vv..v
+env:
+..w..w..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..=..=..
+..o..o..

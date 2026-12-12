@@ -1,0 +1,34 @@
+# A7 katalog 897 (temple/phases/split/standard), seed 71897, varyant 0: split, portal×7 bant 4, 2 aşama (portal)
+id=897
+title=Çok aşama 897
+size=9x9
+colors=RWBPT
+moves=31
+goals=steel:7,wood:5
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=steel:3,cage:5
+portals=3,1>5,1;3,7>5,7;3,2>5,2;3,6>5,6;3,3>5,3;3,5>5,5;3,4>5,4
+stars=3700,5350,5900
+seed=71897
+grid:
+.........
+.........
+.........
+.........
+.sssssss.
+.........
+.........
+....k....
+kk.....kk
+phase:
+goals=cage:2,wood:15
+grid:
+.........
+.........
+.........
+..kk.kk..
+..k...k..
+..k...k..
+..k...k..
+.ggkkkgg.
+kgg...ggk

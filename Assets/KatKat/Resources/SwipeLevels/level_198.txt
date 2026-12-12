@@ -1,0 +1,33 @@
+# A7 katalog 198 (desert/sand/cross/standard), seed 71198, varyant 1: ring, vana+dişli, iki kanal sand:14/22
+id=198
+title=Kum 198
+size=7x9
+colors=RWBT
+moves=15
+goals=sand:14,gear:2
+specials=rocket,bomb,prism,hunter,lightning,vortex
+hp=gear:3,steel:3,wood:2
+cap=sand:11
+rate=sand:3
+stars=1900,2950,3850
+seed=71198
+grid:
+.......
+.......
+.......
+..k.k..
+.s...s.
+q.....q
+.s...s.
+.mvkvm.
+.......
+env:
+.s...s.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.=...=.
+.o...o.
