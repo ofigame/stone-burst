@@ -74,7 +74,11 @@ namespace KatKat.EditorTools
         public void OnPreprocessBuild(BuildReport report)
         {
             bool dev = (report.summary.options & BuildOptions.Development) != 0;
-            if (dev || !AssetDatabase.IsValidFolder(SwipeDevImporter.Folder)) return;
+            // iOS test yapısı ("-katkatTestGold 1", App Store'a gönderilmez) yeni modu açık çalıştırır; prototip görseller gerekli
+            // (2026-12-12 kullanıcı: TestFlight'ta "arkaplanlar yok efektler yok, sadece taşlar ve kasalar var").
+            bool testGold = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-katkatTestGold") is int i && i >= 0
+                && i + 1 < System.Environment.GetCommandLineArgs().Length && System.Environment.GetCommandLineArgs()[i + 1] == "1";
+            if (dev || testGold || !AssetDatabase.IsValidFolder(SwipeDevImporter.Folder)) return;
             string err = AssetDatabase.MoveAsset(SwipeDevImporter.Folder, Parked);
             if (!string.IsNullOrEmpty(err)) throw new BuildFailedException("Prototip klasörü yayın derlemesinden çıkarılamadı: " + err);
             Debug.Log("[KatKat] Yayın derlemesi: Resources/SwipeDev prototipleri derleme dışı.");

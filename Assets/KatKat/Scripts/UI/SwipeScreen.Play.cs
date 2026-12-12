@@ -101,7 +101,7 @@ namespace KatKat.UI
         }
 
         private static Sprite _waterSprite, _sandSprite;
-        private static Sprite WaterSprite => _waterSprite != null ? _waterSprite : _waterSprite = TexSprite("DropHud/Snake/food_water");
+        private static Sprite WaterSprite => _waterSprite != null ? _waterSprite : _waterSprite = TexSprite("SwipeDev/a7_goal_water"); // paket Batch06 water_drop_final
         private static Sprite SandSprite => _sandSprite != null ? _sandSprite : _sandSprite = TexSprite("DropHud/Snake/food_sand");
         private static readonly Sprite[] _steelPieces = new Sprite[6];
         private static Sprite SteelPiece(int i) => _steelPieces[i] != null ? _steelPieces[i] : _steelPieces[i] = TexSprite("DropHud/Crate/SteelPiece" + i);
@@ -1685,30 +1685,25 @@ namespace KatKat.UI
                     {
                         if (!E.ChannelAt(r, c)) continue;
                         var p = Local(r, c) + new Vector2(0.5f * _tk, 0f);
-                        // Prototip boru: hücre ortasında düğüm + sağ/aşağı kanal komşusuna bağlantı; taşların üstünde ince, hücre boyamaz.
-                        float pw = cell * 0.2f;
-                        if (c + 1 < E.Cols && E.ChannelAt(r, c + 1))
-                        {
-                            var pr = UiFactory.Image("PipeR", _env, null, PipeEmpty); pr.raycastTarget = false;
-                            Place(pr.rectTransform, p.x + cell * 0.5f, p.y, cell, pw);
-                            _pipeR[r, c] = pr;
-                        }
-                        if (r + 1 < E.Rows && E.ChannelAt(r + 1, c))
-                        {
-                            var pd = UiFactory.Image("PipeD", _env, null, PipeEmpty); pd.raycastTarget = false;
-                            Place(pd.rectTransform, p.x, p.y - cell * 0.5f, pw, cell);
-                            _pipeD[r, c] = pd;
-                        }
-                        var liq = UiFactory.Image("Node", _env, UiArt.Circle, PipeEmpty);
+                        // Kanal (paket Batch05 channel_*): taşların üstünde ince boru (altında taşlar tamamen örtüyordu); komşu kanal hücrelerine, kaynağa (yukarı)
+                        // ve tahliyeye (aşağı) göre düz/köşe/T/artı parça seçilir ve döndürülür (kullanıcı 2026-12-12: "paketteki görselleri bağla").
+                        bool up = (r > 0 && E.ChannelAt(r - 1, c)) || IsSourceCell(r, c), dn = (r + 1 < E.Rows && E.ChannelAt(r + 1, c)) || E.OutletAt(r, c);
+                        bool lf = c > 0 && E.ChannelAt(r, c - 1), rt = c + 1 < E.Cols && E.ChannelAt(r, c + 1);
+                        var (pieceName, rot) = PipePiece(up, dn, lf, rt);
+                        var liq = UiFactory.Image("Pipe", _env, A7("channel_" + pieceName), Color.white);
                         liq.raycastTarget = false;
-                        Place(liq.rectTransform, p.x, p.y, cell * 0.34f, cell * 0.34f);
+                        // Düz parça boyuna uzatılıp ince tutulur (taş görünür kalır); köşe/T/artı kare çizilir.
+                        if (pieceName == "straight") Place(liq.rectTransform, p.x, p.y, cell * 0.5f, cell * 1.04f);
+                        else Place(liq.rectTransform, p.x, p.y, cell * 1.02f, cell * 1.02f);
+                        liq.rectTransform.localRotation = Quaternion.Euler(0, 0, rot);
                         _liquid[r, c] = liq;
                         SetLiquid(r, c, E.AmountAt(r, c), E.MatAt(r, c));
                         if (E.OutletAt(r, c))
                         {
-                            var o = UiFactory.Image("Outlet", _env, UiArt.Circle, new Color(0.1f, 0.2f, 0.35f, 0.85f));
-                            o.raycastTarget = false;
-                            Place(o.rectTransform, p.x, p.y - cell * 0.32f, cell * 0.5f, cell * 0.26f);
+                            // Tahliye (paket Batch05 channel_sink): hücrenin alt kenarında, taşların üstünde.
+                            var o = UiFactory.Image("Outlet", _env, A7("channel_sink"), Color.white);
+                            o.raycastTarget = false; o.preserveAspect = true;
+                            Place(o.rectTransform, p.x, p.y - cell * 0.5f, cell * 0.62f, cell * 0.62f);
                         }
                         var rock = UiFactory.Image("Rock", _env, A3("steel_cracked"), new Color(0.45f, 0.3f, 0.25f, 0.95f));
                         rock.raycastTarget = false; rock.preserveAspect = true;
@@ -1721,11 +1716,14 @@ namespace KatKat.UI
                 {
                     var sp = E.SourcePos(i);
                     var p = Local(sp.R, sp.C) + new Vector2(0.5f * _tk, 0f);
-                    var b = UiFactory.Image("Source", _env, UiArt.Circle, MatColor(E.SourceMat(i)) * new Color(1, 1, 1, 0) + new Color(0, 0, 0, 1f));
-                    b.color = new Color(MatColor(E.SourceMat(i)).r, MatColor(E.SourceMat(i)).g, MatColor(E.SourceMat(i)).b, 1f);
+                    // Kaynak (paket Batch05 channel_source): hücrenin üst kenarında; kalan miktar rozeti üstünde.
+                    var src = UiFactory.Image("Source", _env, A7("channel_source"), MaterialTint(E.SourceMat(i), 1f));
+                    src.raycastTarget = false; src.preserveAspect = true;
+                    Place(src.rectTransform, p.x, p.y + cell * 0.5f, cell * 0.66f, cell * 0.66f);
+                    var b = UiFactory.Image("SourceBadge", _env, UiArt.Circle, new Color(0.2f, 0.45f, 0.95f, 1f));
                     b.raycastTarget = false;
-                    Place(b.rectTransform, p.x, p.y + cell * 0.36f, cell * 0.46f, cell * 0.46f);
-                    var tx = UiFactory.Text("Left", b.rectTransform, E.SourceLeft(i).ToString(), Mathf.RoundToInt(cell * 0.24f), Color.white, TextAnchor.MiddleCenter);
+                    Place(b.rectTransform, p.x + cell * 0.3f, p.y + cell * 0.72f, cell * 0.34f, cell * 0.34f);
+                    var tx = UiFactory.Text("Left", b.rectTransform, E.SourceLeft(i).ToString(), Mathf.RoundToInt(cell * 0.2f), Color.white, TextAnchor.MiddleCenter);
                     UiFactory.Stretch(tx.rectTransform);
                     _srcText[i] = tx;
                 }
@@ -1749,12 +1747,41 @@ namespace KatKat.UI
         {
             var img = _liquid?[r, c];
             if (img == null) return;
-            float k = Mathf.Clamp01(amt / SwEngine.CellCapacity);
-            var col = m == '\0' || k <= 0f ? PipeEmpty : Color.Lerp(PipeEmpty, MatColor(m) * new Color(1, 1, 1, 0) + new Color(0, 0, 0, 1f), 0.45f + 0.55f * k);
-            img.color = col;
-            img.rectTransform.localScale = Vector3.one * (1f + 0.35f * k);
-            if (_pipeR[r, c] != null) _pipeR[r, c].color = col;
-            if (_pipeD[r, c] != null) _pipeD[r, c].color = col;
+            float k = m == '\0' ? 0f : Mathf.Clamp01(amt / SwEngine.CellCapacity);
+            img.color = MaterialTint(m, k);
+        }
+
+        /// <summary>Kanal görselinde su hep çizili: boşken sönük mor, doldukça tam renk; kum ve lav sıcak tona çeker.</summary>
+        private static Color MaterialTint(char m, float k)
+        {
+            var empty = new Color(0.5f, 0.45f, 0.68f, 1f);
+            var full = m == 's' ? new Color(1f, 0.86f, 0.55f, 1f) : m == 'l' ? new Color(1f, 0.62f, 0.4f, 1f) : Color.white;
+            return Color.Lerp(empty, full, k <= 0f ? 0f : 0.55f + 0.45f * k);
+        }
+
+        private bool IsSourceCell(int r, int c)
+        {
+            for (int i = 0; i < E.SourceCount; i++) { var sp = E.SourcePos(i); if (sp.R == r && sp.C == c) return true; }
+            return false;
+        }
+
+        /// <summary>Bağlantılara göre parça ve dönüş (görseller: düz dikey, köşe aşağı+sağ, T sol+sağ+aşağı; UI dönüşü saat yönü tersine).</summary>
+        private static (string name, float rot) PipePiece(bool u, bool d, bool l, bool r)
+        {
+            int n = (u ? 1 : 0) + (d ? 1 : 0) + (l ? 1 : 0) + (r ? 1 : 0);
+            if (n == 4) return ("cross", 0f);
+            if (n == 3) return ("t", !u ? 0f : !l ? 90f : !d ? 180f : 270f);
+            if (n == 2)
+            {
+                if (u && d) return ("straight", 0f);
+                if (l && r) return ("straight", 90f);
+                if (d && r) return ("corner", 0f);
+                if (u && r) return ("corner", 90f);
+                if (u && l) return ("corner", 180f);
+                return ("corner", 270f);
+            }
+            if (n == 1) return ("straight", u || d ? 0f : 90f);
+            return ("end", 90f);
         }
 
         /// <summary>Çevre adımı: seviyeler 350 ms'de yeni hacme akar; çıkışa ulaşan birimler hedef simgesine uçar.</summary>
@@ -1974,8 +2001,10 @@ namespace KatKat.UI
                     int a = E.AmountAt(r, c);
                     if (a <= 0) continue;
                     float k = a / (float)SwEngine.CellCapacity;
-                    float w = Mathf.Sin(time * 4f + c * 0.9f + r * 0.4f) * 0.06f;
-                    img.rectTransform.localScale = new Vector3(1f + 0.35f * k - w, 1f + 0.35f * k + w, 1f);
+                    // Kanal görseli ölçeklenmez: dolu kanal hafifçe parıldar.
+                    float w = 0.5f + 0.5f * Mathf.Sin(time * 3f + c * 0.9f + r * 0.6f);
+                    var baseCol = MaterialTint(E.MatAt(r, c), k);
+                    img.color = Color.Lerp(baseCol, baseCol * 1.12f, w * k);
                 }
         }
 
