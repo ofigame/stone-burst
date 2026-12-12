@@ -190,7 +190,8 @@ namespace KatKat.Tests
                 var m = SwipeScreen.CaptureMove(e);
                 bool done = false;
                 s.StartCoroutine(Run(s.PlayForTest(m.A, m.Tap ? m.A : m.B), () => done = true));
-                while (!done) yield return Shot();
+                // Aşama değişince ekran yeniden kurulur ve hamle eşyordamı durur: girdi yeniden açılınca sürer (en çok 8 sn).
+                for (int w = 0; !done && w < Fps * 8; w++) { yield return Shot(); if (w > Fps && s.InputOpenForTest) break; }
                 for (int i = 0; i < Fps / 3; i++) yield return Shot();   // hamleler arası kısa bekleme
             }
             for (int i = 0; i < Fps * 3; i++) yield return Shot();       // bitiş paneli

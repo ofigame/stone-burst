@@ -51,6 +51,7 @@ namespace KatKat.UI
         public bool Busy => _busy;
         public bool EndVisible => _endPanel != null;
 
+        public bool InputOpenForTest => InputOpen;
         private bool InputOpen => E != null && !_busy && E.Result == SwResult.Playing && _pause == null && _goalCard == null && _endPanel == null;
 
         // ---- kurulum (Rebuild çağırır) --------------------------------------------------------------------------------
@@ -2046,6 +2047,10 @@ namespace KatKat.UI
                         ar.rectTransform.localRotation = Quaternion.Euler(0, 0, rot);
                         _convArrows.Add((ar.rectTransform, ap, dir));
                     }
+            // Anahtarsız tahtada (ör. 1115 ikinci aşama) çıkış işareti yok: motor aşamalar boyu çıkış listesini tutar.
+            bool keyOn = false;
+            for (int r = 0; r < E.Rows && !keyOn; r++) for (int c = 0; c < E.Cols; c++) if (E.Cells[r, c].IsKey) { keyOn = true; break; }
+            if (!keyOn) { SetConveyorFlow(_convPhase); return; }
             for (int xi = 0; ModularKeys && xi < E.Level.Exits.Count; xi++) KtExit(top, E.Level.Exits[xi], xi);
             for (int xi = 0; ModularRuins && xi < E.Level.Exits.Count; xi++) MtExit(top, E.Level.Exits[xi]);
             foreach (var x in E.Level.Exits)
