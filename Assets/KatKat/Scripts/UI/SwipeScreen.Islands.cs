@@ -69,7 +69,7 @@ namespace KatKat.UI
         private void WiTint(Image img, float k)
         {
             if (ModularSand) { img.color = new Color(1f, 1f, 1f, k <= 0f ? 0.18f : 0.55f + 0.45f * k); return; }
-            if (img.name == "WiFall") { img.color = new Color(1f, 1f, 1f, k > 0f ? 0.95f : 0.55f); return; }
+            if (img.name == "WiFall") { img.color = new Color(1f, 1f, 1f, k > 0f ? 0.95f : 0f); return; } // su yokken şelale yok (kullanıcı 2026-12-12)
             img.color = Color.Lerp(new Color(0.3f, 0.5f, 0.75f, 0f), new Color(0.25f, 0.75f, 1f, 0.85f), k <= 0f ? 0f : 0.45f + 0.55f * k);
         }
 

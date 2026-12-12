@@ -23,7 +23,8 @@ namespace KatKat.UI
         private static readonly Dictionary<string, Sprite> BtSprites = new Dictionary<string, Sprite>();
         private readonly List<Image> _btTreads = new List<Image>();
         private readonly List<RectTransform> _btPulleys = new List<RectTransform>();
-        private RectTransform _btGear;
+        private RectTransform _btGear, _btMotor;
+        private float _btIdle, _btPulse, _btLastPhase = float.NaN;
 
         private static Sprite BtSprite(string path)
         {
@@ -68,7 +69,7 @@ namespace KatKat.UI
         /// <summary>Bant hücreleri (taşların altında), kasnaklar ve oklar (üstte), motor (tahtanın altında).</summary>
         private void BtBuild(RectTransform floor, RectTransform top)
         {
-            _btTreads.Clear(); _btPulleys.Clear(); _btGear = null;
+            _btTreads.Clear(); _btPulleys.Clear(); _btGear = null; _btMotor = null; _btPulse = 0f; _btLastPhase = float.NaN;
             float cell = Layout.Cell, P = cell + SwipeLayout.CellGap;
             for (int r = 0; r < E.Rows; r++)
                 for (int c = 0; c < E.Cols; c++)
@@ -101,8 +102,9 @@ namespace KatKat.UI
             var mid = Local(E.Rows - 1, (E.Cols - 1) / 2) + new Vector2(0.5f * _tk, 0f);
             float my = mid.y - BtMotorDy * P;
             BtPart(floor, "motor/drive_belt", mid.x + BtMotorW * 0.42f * P, my + BtMotorH * 0.05f * P, BtMotorW * 0.75f * P, BtMotorH * 0.55f * P, 0f, true);
-            BtPart(floor, "motor/body", mid.x, my, BtMotorW * P, BtMotorH * P, 0f, true);
-            _btGear = BtPart(floor, "motor/gear", mid.x + BtMotorW * 0.3f * P, my + BtMotorH * 0.1f * P, BtMotorH * 0.48f * P, BtMotorH * 0.48f * P, 0f, true).rectTransform;
+            _btMotor = BtPart(floor, "motor/body", mid.x, my, BtMotorW * P, BtMotorH * P, 0f, true).rectTransform;
+            // Çark motorun önünde ve büyük (kullanıcı 2026-12-12: "dönüyor ama anlaşılmıyor").
+            _btGear = BtPart(top, "motor/gear", mid.x + BtMotorW * 0.3f * P, my + BtMotorH * 0.1f * P, BtMotorH * 0.7f * P, BtMotorH * 0.7f * P, 0f, true).rectTransform;
             BtFlow(_convPhase);
         }
 
@@ -112,8 +114,30 @@ namespace KatKat.UI
             int frame = ((int)Mathf.Floor(phase * 4f) % 4 + 4) % 4;
             var spr = BtSprite("belt/straight_" + frame);
             foreach (var t in _btTreads) if (t) t.sprite = spr;
-            foreach (var pr in _btPulleys) if (pr) pr.localRotation = Quaternion.Euler(0, 0, -90f * phase);
-            if (_btGear) _btGear.localRotation = Quaternion.Euler(0, 0, -180f * phase);
+            if (!float.IsNaN(_btLastPhase) && Mathf.Abs(phase - _btLastPhase) > 0.001f) _btPulse = 1f;
+            _btLastPhase = phase;
+            BtApply(phase);
+        }
+
+        private void BtApply(float phase)
+        {
+            foreach (var pr in _btPulleys) if (pr) pr.localRotation = Quaternion.Euler(0, 0, -90f * phase - _btIdle);
+            if (_btGear)
+            {
+                _btGear.localRotation = Quaternion.Euler(0, 0, -180f * phase - _btIdle * 2f);
+                // Adımda çark büyür ve hızlanır, sonra küçülür; motor sarsılır.
+                _btGear.localScale = Vector3.one * (1f + 0.4f * Mathf.Sin(_btPulse * Mathf.PI * 0.5f));
+            }
+            if (_btMotor) _btMotor.localScale = new Vector3(1f + 0.04f * _btPulse * Mathf.Sin(Time.time * 60f), 1f + 0.05f * _btPulse, 1f);
+        }
+
+        /// <summary>Boşta çark ve kasnaklar yavaş döner (mekanizma canlı görünsün); adım sonrası nabız söner.</summary>
+        private void BtTick(float dt)
+        {
+            if (_btGear == null) return;
+            _btIdle += dt * 40f;
+            _btPulse = Mathf.Max(0f, _btPulse - dt / 0.6f);
+            BtApply(float.IsNaN(_btLastPhase) ? 0f : _btLastPhase);
         }
     }
 }

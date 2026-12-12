@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Collections;
 using KatKat.Core;
 using KatKat.Core.Swipe;
@@ -21,6 +22,12 @@ namespace KatKat.UI
 
         private Image _mtGlow;
         private float _mtT;
+        // Bekleyen kapı ve çıkış yuvası canlı (kullanıcı 2026-12-13: "anahtarı o deliğe getirmemiz gerektiği belli olsun,
+        // bekleyen kapı hareketli olsun"); anahtar yuvaya inince kapı büyür, anahtar kapıya uçar, kapı kalkar.
+        private Image _mtDoorBody, _mtDoorGlow, _mtSlotGlow;
+        private readonly List<Image> _mtChevrons = new List<Image>();
+        private Vector2 _mtExitAt, _mtExitCell;
+        private bool _mtDoorGrow, _mtKeyIn;
 
         private Sprite MtSprite(string path)
         {
@@ -48,20 +55,35 @@ namespace KatKat.UI
 
         private void MtDoor(RectTransform rt)
         {
+            float e = _stoneSize * 0.06f;
+            var gl = UiFactory.Image("DoorGlow", rt, UiArt.Circle, new Color(1f, 0.8f, 0.35f, 0f));
+            gl.raycastTarget = false;
+            UiFactory.Stretch(gl.rectTransform, -e * 5f, -e * 5f, -e * 5f, -e * 5f);
             var d = UiFactory.Image("DoorBody", rt, MtSprite("door/closed"), Color.white);
             d.raycastTarget = false; d.preserveAspect = true;
-            float e = _stoneSize * 0.06f;
             UiFactory.Stretch(d.rectTransform, -e, -e, -e, -e);
+            _mtDoorBody = d; _mtDoorGlow = gl;
         }
 
         private void MtExit(Transform top, SwPos x)
         {
             float P = Layout.Cell + SwipeLayout.CellGap;
             var p = Local(x.R, x.C) + new Vector2(0.5f * _tk, 0f);
+            var sg = UiFactory.Image("ExitSlotGlow", top, UiArt.Circle, new Color(1f, 0.85f, 0.35f, 0.5f));
+            sg.raycastTarget = false;
+            Place(sg.rectTransform, p.x, p.y - P * 0.95f, P * 1.35f, P * 1.35f);
+            _mtSlotGlow = sg;
             MtImg(top, "ExitSlot", "exit/empty", p.x, p.y - P * 0.95f, P * 0.85f, P * 0.85f);
-            var arrow = UiFactory.Image("ExitArrow", top, A6("conveyor_arrow"), new Color(1f, 0.85f, 0.35f, 0.95f));
-            arrow.raycastTarget = false; arrow.preserveAspect = true;
-            Place(arrow.rectTransform, p.x, p.y - Layout.Cell * 0.42f, Layout.Cell * 0.42f, Layout.Cell * 0.26f);
+            _mtExitAt = p + new Vector2(0f, -P * 0.95f); _mtExitCell = p;
+            // Yuvaya doğru akan üç ok (aşağı kayar, söner): anahtar buraya iner.
+            _mtChevrons.Clear();
+            for (int i = 0; i < 3; i++)
+            {
+                var arrow = UiFactory.Image("ExitArrow", top, A6("conveyor_arrow"), new Color(1f, 0.85f, 0.35f, 0.95f));
+                arrow.raycastTarget = false; arrow.preserveAspect = true;
+                Place(arrow.rectTransform, p.x, p.y, Layout.Cell * 0.55f, Layout.Cell * 0.34f);
+                _mtChevrons.Add(arrow);
+            }
         }
 
         /// <summary>Alınlık, meşaleler, kırık sütunlar; 2. aşamada dışa kayan duvar panelleri ve toz.</summary>
@@ -117,16 +139,81 @@ namespace KatKat.UI
             if (v == null) yield break;
             var body = v.Find("DoorBody")?.GetComponent<Image>();
             if (body == null) yield break;
+            // Anahtar uçuşu varsa sırayı bekle: kapı büyür, anahtar girer, kapı açılır ve kalkar.
+            for (float w = 0f; !_mtDoorGrow && w < 2.5f; w += Time.deltaTime) yield return null;
+            v.SetAsLastSibling();
+            body.rectTransform.localRotation = Quaternion.identity;
+            yield return Tween(0.3f, t => { if (v) v.localScale = Vector3.one * Mathf.Lerp(1f, 1.35f, EaseOut(t)); if (_mtDoorGlow) _mtDoorGlow.color = new Color(1f, 0.85f, 0.4f, 0.6f * t); });
+            for (float w = 0f; !_mtKeyIn && w < 2.5f; w += Time.deltaTime) yield return null;
             Sfx?.Invoke("crate-armor");
+            yield return Tween(0.15f, t => { if (v) v.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 60f) * 6f * (1f - t)); });
             yield return Tween(0.4f, t => { if (body) body.sprite = MtSprite("door/open_" + Mathf.Min(3, (int)(t * 4f))); });
-            yield return Tween(0.2f, t => { if (body) body.color = new Color(1f, 1f, 1f, 1f - t); });
+            var at = (Vector2)_fx.InverseTransformPoint(v.position);
+            var flash = UiFactory.Image("DoorFlash", _fx, UiArt.Circle, new Color(1f, 0.97f, 0.85f, 1f));
+            flash.raycastTarget = false;
+            Place(flash.rectTransform, at.x, at.y, Layout.Cell * 1.6f, Layout.Cell * 1.6f);
+            Go(FlashFx(flash, 0.35f));
+            for (int i = 0; i < 10; i++) { float a = i / 10f * Mathf.PI * 2f; Puff(at, new Color(0.85f, 0.75f, 0.6f, 0.8f), _stoneSize * 0.4f, 0.5f, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * Layout.Cell * 1.2f); }
+            yield return Tween(0.35f, t => { if (v) v.localScale = Vector3.one * Mathf.Lerp(1.35f, 1.9f, t); if (body) body.color = new Color(1f, 1f, 1f, 1f - t); if (_mtDoorGlow) _mtDoorGlow.color = new Color(1f, 0.85f, 0.4f, 0.6f * (1f - t)); });
         }
 
         private void MtTick(float dt)
         {
-            if (!ModularRuins || !_mtGlow) return;
+            if (!ModularRuins) return;
             _mtT += dt;
-            _mtGlow.color = new Color(1f, 1f, 1f, 0.55f + 0.45f * Mathf.Sin(_mtT * 4f));
+            if (_mtGlow) _mtGlow.color = new Color(1f, 1f, 1f, 0.55f + 0.45f * Mathf.Sin(_mtT * 4f));
+            if (ReducedMotion) return;
+            float P = Layout.Cell + SwipeLayout.CellGap;
+            for (int i = 0; i < _mtChevrons.Count; i++)
+            {
+                var a = _mtChevrons[i];
+                if (!a) continue;
+                float u = Mathf.Repeat(_mtT * 0.9f + i / 3f, 1f);
+                a.rectTransform.anchoredPosition = _mtExitCell + new Vector2(0f, Mathf.Lerp(P * 0.05f, -P * 0.75f, u));
+                a.color = new Color(1f, 0.85f, 0.35f, Mathf.Sin(u * Mathf.PI) * 0.95f);
+            }
+            if (_mtSlotGlow) { float k = 0.5f + 0.5f * Mathf.Sin(_mtT * 4.5f); _mtSlotGlow.color = new Color(1f, 0.85f, 0.35f, 0.25f + 0.4f * k); _mtSlotGlow.rectTransform.localScale = Vector3.one * (0.9f + 0.2f * k); }
+            // Bekleyen kapı: altın ışık nabzı, 2,4 sn'de bir kilit sallanır (anahtar bekliyor).
+            if (_mtDoorGlow && !_mtDoorGrow) _mtDoorGlow.color = new Color(1f, 0.8f, 0.35f, 0.2f + 0.25f * (0.5f + 0.5f * Mathf.Sin(_mtT * 3f)));
+            if (_mtDoorBody && !_mtDoorGrow)
+            {
+                float ph = Mathf.Repeat(_mtT, 2.4f);
+                _mtDoorBody.rectTransform.localRotation = Quaternion.Euler(0, 0, ph < 0.4f ? Mathf.Sin(ph * 40f) * 5f * (1f - ph / 0.4f) : 0f);
+                _mtDoorBody.rectTransform.localScale = Vector3.one * (1f + 0.04f * Mathf.Sin(_mtT * 3f));
+            }
+        }
+
+        /// <summary>Anahtar yuvaya iner (ışık), kapı büyür, anahtar ışık iziyle kapıya uçar ve içine girer.</summary>
+        private IEnumerator MtKeyToDoor(RectTransform v, Vector2 door)
+        {
+            _mtDoorGrow = false; _mtKeyIn = false;
+            if (v == null) { _mtDoorGrow = _mtKeyIn = true; yield break; }
+            ToFx(v);
+            Vector2 from = v.anchoredPosition, slot = _mtExitAt + new Vector2(Layout.Grid.X, Layout.Grid.Y);
+            Sfx?.Invoke("goal-collect");
+            yield return Tween(0.35f, t => { if (v) { v.anchoredPosition = Vector2.Lerp(from, slot, t * t); v.localScale = Vector3.one * Mathf.Lerp(1f, 0.8f, t); } });
+            Go(RingFx(slot, new Color(1f, 0.85f, 0.35f, 1f), Layout.Cell * 0.7f, 2.6f, 0.4f));
+            for (int i = 0; i < 8; i++) { float a = i / 8f * Mathf.PI * 2f; Puff(slot, new Color(1f, 0.9f, 0.5f, 0.95f), _stoneSize * 0.22f, 0.4f, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * Layout.Cell); }
+            HapticLevel(1);
+            yield return Tween(0.15f, t => { if (v) v.localRotation = Quaternion.Euler(0, 0, -90f * t); }); // anahtar yuvada döner: kilit açıldı
+            _mtDoorGrow = true;
+            yield return Wait(0.3f);
+            var ctrl = (slot + door) * 0.5f + new Vector2(0f, Layout.Cell * 2.2f);
+            float last = 0f;
+            yield return Tween(0.6f, t =>
+            {
+                if (!v) return;
+                float k = t * t * (3f - 2f * t);
+                v.anchoredPosition = (1 - k) * (1 - k) * slot + 2 * (1 - k) * k * ctrl + k * k * door;
+                v.localRotation = Quaternion.Euler(0, 0, -90f + 450f * k);
+                v.localScale = Vector3.one * Mathf.Lerp(0.8f, 1.15f, Mathf.Sin(k * Mathf.PI)) ;
+                if (t - last > 0.05f) { last = t; Puff(v.anchoredPosition, new Color(1f, 0.92f, 0.55f, 0.9f), _stoneSize * 0.3f, 0.4f, Vector2.zero); }
+            });
+            Sfx?.Invoke("star-gain");
+            Go(RingFx(door, new Color(1f, 0.95f, 0.7f, 1f), Layout.Cell * 0.8f, 3f, 0.4f));
+            _mtKeyIn = true;
+            yield return Tween(0.15f, t => { if (v) { v.localScale = Vector3.one * Mathf.Lerp(1f, 0.2f, t); SetAlpha(v, 1f - t); } });
+            if (v) UiFactory.Kill(v.gameObject);
         }
     }
 }

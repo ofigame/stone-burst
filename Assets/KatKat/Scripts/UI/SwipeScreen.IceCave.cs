@@ -58,9 +58,13 @@ namespace KatKat.UI
                 UiFactory.Stretch(img.rectTransform, -_stoneSize * 0.04f, -_stoneSize * 0.04f, -_stoneSize * 0.04f, -_stoneSize * 0.04f);
             }
             int idx = Mathf.Clamp(Mathf.CeilToInt(hp * 3f / Mathf.Max(1, maxHp)), 1, 3);
-            Layer("CageBack", "cage/back");
-            Layer("CageIce", "cage/ice_hp" + idx, 0.9f);
-            Layer("CageBars", "cage/front_bars");
+            // CAGES17: 1×2 / 2×1 bloklar kendi boyalı setini kullanır (dönmüş kare değil).
+            string d = CageOrient(rt);
+            if (d != null && IcSprite(d + "back") == null) d = null;
+            d ??= "cage/";
+            Layer("CageBack", d + "back");
+            Layer("CageIce", d + "ice_hp" + idx, 0.9f);
+            Layer("CageBars", d + "front_bars");
         }
 
         /// <summary>Kanal parçası görseli: düz = iç maske (suyla boyanır) + altına buzlu altın çerçeve; T = birleşim.</summary>

@@ -255,9 +255,14 @@ namespace KatKat.Core.Swipe
         public int[] GoalsAfter;
     }
 
+    /// <summary>D4 güçlendiricileri (alt sıra sırası).</summary>
+    public enum SwBooster { None = -1, Hammer = 0, Bomb = 1, Prism = 2, Swap = 3 }
+
     public sealed class SwTurn
     {
         public bool Valid;
+        /// <summary>Güçlendirici turu (hamle harcamaz); None: oyuncu hamlesi.</summary>
+        public SwBooster Booster = SwBooster.None;
         public bool IsTap;
         public SwPos A, B;
         public readonly List<SwWave> Waves = new List<SwWave>();

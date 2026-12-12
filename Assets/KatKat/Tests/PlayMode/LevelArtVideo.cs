@@ -65,13 +65,61 @@ namespace KatKat.Tests
         [UnityTest]
         public IEnumerator C01_KristalHilal() => Record(1101, "C01");
 
+        [UnityTest]
+        public IEnumerator W01_SuKanali() => Record(1102, "W01");
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator W02_Adalar() => Record(1103, "W02");
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator W03_Degirmen() => Record(1104, "W03");
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator M01_Tapinak() => Record(1115, "M01");
+
+        /// <summary>Güçlendiriciler: çekiç kasaya, bomba, prizma, swap (hamle harcamaz).</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator BS_Guclendirici() => Record(2, "BS", null, true);
+
+        [UnityTest]
+        public IEnumerator K01_AnahtarKulesi() => Record(1111, "K01");
+
+        [UnityTest]
+        public IEnumerator B01_Konveyor() => Record(1114, "B01");
+
+        [UnityTest]
+        public IEnumerator L01_Volkan() => Record(1107, "L01");
+
+        [UnityTest]
+        public IEnumerator T01_Hazine() => Record(1112, "T01");
+
+        [UnityTest]
+        public IEnumerator E01_Enerji() => Record(1110, "E01");
+
+        [UnityTest]
+        public IEnumerator I01_BuzMagarasi() => Record(1106, "I01");
+
+        /// <summary>Özel taş vitrini: bütün özel taşlar tahtada, sırayla ateşlenir; sonra birkaç birleştirme hamlesi.</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator SP_OzelTaslar() => Record(2, "SP", new[]
+        {
+            "RWBTRWB",
+            "WBTxRWBT",
+            "BThRTBlWT",
+            "TRWbBRTW",
+            "RvTWBRBW",
+            "kkWuRkk",
+            "kkkpTkkk",
+        });
+
         // ---- kayıt ----------------------------------------------------------------------------------------------------------
 
-        private IEnumerator Record(int level, string code)
+        private IEnumerator Record(int level, string code, string[] board = null, bool boosters = false)
         {
             _dir = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Logs", "levelart", code, "video");
             if (Directory.Exists(_dir)) Directory.Delete(_dir, true);
             Directory.CreateDirectory(_dir);
+            _frame = 0;
             _cam = Camera.main != null ? Camera.main : Object.FindAnyObjectByType<Camera>();
             _rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
             _tex = new Texture2D(W, H, TextureFormat.RGB24, false);
@@ -96,6 +144,46 @@ namespace KatKat.Tests
             s.SkipGoalCard();
             for (int i = 0; i < Fps / 2; i++) yield return Shot();
             var e = s.EngineForTest;
+            if (boosters)
+            {
+                foreach (var (k, a, b) in new[] { (SwBooster.Hammer, new SwPos(5, 0), new SwPos(5, 0)), (SwBooster.Bomb, new SwPos(3, 3), new SwPos(3, 3)),
+                                                  (SwBooster.Prism, new SwPos(1, 1), new SwPos(1, 1)), (SwBooster.Swap, new SwPos(2, 2), new SwPos(2, 3)) })
+                {
+                    bool ok = false;
+                    s.StartCoroutine(Run(s.BoosterForTest(k, a, b), () => ok = true));
+                    while (!ok) yield return Shot();
+                    for (int i = 0; i < Fps / 2; i++) yield return Shot();
+                }
+                yield break;
+            }
+            if (board != null)
+            {
+                e.SetBoardForTest(board);
+                e.SetMovesForTest(40);
+                s.Rebuild();
+                for (int i = 0; i < Fps / 2; i++) yield return Shot();
+                var order = new[] { SwSpecial.RocketH, SwSpecial.Bomb, SwSpecial.Lightning, SwSpecial.RocketV, SwSpecial.Hunter, SwSpecial.Prism, SwSpecial.Vortex };
+                foreach (var k in order)
+                {
+                    SwPos? at = null;
+                    for (int r = 0; r < e.Rows && at == null; r++) for (int c = 0; c < e.Cols; c++) if (e.Cells[r, c].Special == k) { at = new SwPos(r, c); break; }
+                    if (at == null || e.Result != SwResult.Playing) continue;
+                    bool fired = false;
+                    s.StartCoroutine(Run(s.PlayForTest(at.Value, at.Value), () => fired = true));
+                    while (!fired) yield return Shot();
+                    for (int i = 0; i < Fps / 2; i++) yield return Shot();
+                }
+                for (int n = 0; n < 6 && e.Result == SwResult.Playing; n++)
+                {
+                    var m = SwipeScreen.CaptureMove(e);
+                    bool done2 = false;
+                    s.StartCoroutine(Run(s.PlayForTest(m.A, m.Tap ? m.A : m.B), () => done2 = true));
+                    while (!done2) yield return Shot();
+                    for (int i = 0; i < Fps / 3; i++) yield return Shot();
+                }
+                for (int i = 0; i < Fps; i++) yield return Shot();
+                yield break;
+            }
             int guard = 0;
             while (e.Result == SwResult.Playing && guard++ < 60)
             {

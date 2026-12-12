@@ -189,7 +189,7 @@ namespace KatKat.Game
                 Grid = grid,
                 Goals = goals,
                 Progress = 0f,
-                Boosters = new[] { 3, 1, -1, -1 },
+                Boosters = new[] { 3, 2, 2, 2 }, // kullanıcı 2026-12-13: dördü de işlevsel (prizma ve swap açık)
                 Engine = e,
             };
         }

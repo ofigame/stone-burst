@@ -110,7 +110,7 @@ namespace KatKat.UI
         public static Sprite GoalSprite(char c) => c switch
         {
             'k' => CrateSprite,
-            's' => A3("steel_intact"),
+            's' => CrateSteelSprite,
             'i' => A3("ice_intact"),
             'c' => A3("ice_intact"),
             'g' => A3("chain_lock"),
@@ -155,6 +155,7 @@ namespace KatKat.UI
             int rows = _data.Grid.GetLength(0), cols = _data.Grid.GetLength(1);
             _views = new RectTransform[rows, cols];
             _shown = new SwCell[rows, cols];
+            _slotsOn = E != null && _scene == null;
             for (int r = 0; r < rows; r++)
                 for (int c = 0; c < cols; c++)
                 {
@@ -163,6 +164,50 @@ namespace KatKat.UI
                     if (KeyAt(r, c, cell) == null) continue;
                     _views[r, c] = MakePiece(cell, r, c);
                 }
+            BuildSlots();
+        }
+
+        private bool _slotsOn;
+
+        /// <summary>Yuva (ve karo/kasa) boyu hücreye oranı. Blok indirme 0,932; kullanıcı 2026-12-12 "boşluğu azalt": 0,97.</summary>
+        private const float SlotRatio = 0.97f;
+
+        /// <summary>
+        /// Sabit hücre yuvaları (kullanıcı 2026-12-12: "tüm hücrelerin blok indirme tahtalarındaki gibi hücre alanları olsun"):
+        /// her oynanır hücrenin altında taşla hareket etmeyen yuva; boşluk, kanal ve konsept sahnesi hücrelerinde yok.
+        /// </summary>
+        private void BuildSlots()
+        {
+            if (!_slotsOn) return;
+            var layer = UiFactory.Rect("Slots", _root);
+            Place(layer, Layout.Grid.CenterX, Layout.Grid.CenterY, Layout.Grid.W, Layout.Grid.H);
+            layer.SetSiblingIndex(_pieces.GetSiblingIndex());
+            float size = Layout.Cell * SlotRatio;
+            for (int r = 0; r < E.Rows; r++)
+                for (int c = 0; c < E.Cols; c++)
+                {
+                    if (E.IsVoid(r, c) || E.ChannelAt(r, c)) continue;
+                    var p = Local(r, c) + new Vector2(0.5f * _tk, 0f);
+                    var img = UiFactory.Image("Slot", layer, SlotSprite, new Color(0.40f, 0.29f, 0.60f, 1f), true);
+                    img.raycastTarget = false;
+                    Place(img.rectTransform, p.x, p.y, size, size);
+                }
+        }
+
+        private static Sprite _tileFace;
+
+        /// <summary>Beyaz karonun gölgesiz düz yüzü (164×172 görselden x 8–155, üstten y 5–155); karo görseli değişmez, kırpılır.</summary>
+        private static Sprite TileFace
+        {
+            get
+            {
+                if (_tileFace != null) return _tileFace;
+                var full = Resources.Load<Sprite>("DropRef/tile_empty");
+                if (full == null) return null;
+                var tr = full.textureRect;
+                float k = tr.width / 164f;
+                return _tileFace = Sprite.Create(full.texture, new Rect(tr.x + 8f * k, tr.y + 17f * k, 147f * k, 150f * k), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+            }
         }
 
         private static string Key(SwCell c) => c.IsEmpty ? null : $"{c.Color}{(int)c.Special}{(int)c.Obstacle}{c.Hp}{(int)c.Overlay}{c.OverlayHp}{c.Key}";
@@ -220,7 +265,8 @@ namespace KatKat.UI
                 // Karo kendi oranında; yüz merkezi taş merkezinde (hücre merkezi taşın 0,5 tk sağında).
                 var tile = UiFactory.Image("Tile", rt, _tileSprite, Color.white);
                 tile.raycastTarget = false;
-                Place(tile.rectTransform, _stoneSize * 0.5f + 0.5f * _tk, _stoneSize * 0.5f + _tileDy, 164f * _tk, _tileH);
+                // Gölgesiz yüz (kullanıcı 2026-12-12: "karoların gölgesi olmasın"): yalnız düz yüz, taş merkezinde.
+                Place(tile.rectTransform, _stoneSize * 0.5f, _stoneSize * 0.5f, 147f * _tk, 150f * _tk);
             }
             var st = UiFactory.Image("Stone", rt, StoneSprite(cell.Color), Color.white);
             st.preserveAspect = true;
@@ -238,7 +284,8 @@ namespace KatKat.UI
         /// </summary>
         private void AddCellBg(RectTransform rt)
         {
-            float size = Layout.Cell * (0.955f / 1.025f);
+            if (_slotsOn) return; // sabit yuva zaten altında
+            float size = Layout.Cell * SlotRatio;
             float cx = _stoneSize * 0.5f + 0.5f * _tk, cy = _stoneSize * 0.5f;
             var img = UiFactory.Image("CellBg", rt, SlotSprite, new Color(0.40f, 0.29f, 0.60f, 1f), true);
             img.raycastTarget = false;
@@ -326,18 +373,18 @@ namespace KatKat.UI
             {
                 case SwObstacle.Wood:
                     if (ModularVolcano && LvStone(rt, cell)) break;
-                    Full("Crate", cell.Hp < (lv?.HpWood ?? 1) ? A3("wood_cracked") ?? CrateSprite : CrateSprite);
+                    Full("Crate", CrateSprite); // blok indirme kasası (kullanıcı 2026-12-13)
                     break;
                 case SwObstacle.Steel:
                     int max = lv?.HpSteel ?? 2;
                     if (ModularMine) { MnPlug(rt, cell.Hp < max); break; }
                     if (ModularSand) { SdPlug(rt, cell.Hp, max); break; }
-                    Full("Crate", cell.Hp >= max ? A3("steel_intact") : cell.Hp == 1 ? CrateSprite : A3("steel_cracked"));
+                    Full("Crate", cell.Hp > 1 ? CrateSteelSprite : CrateSprite); // blok indirme: çelik kasa ilk vuruşta ahşaba döner
                     break;
                 case SwObstacle.IceCrate:
                     int icy = (lv?.HpIceCrate ?? 2) / 2; // önce buz katmanları, sonra ahşap
                     int woodHp = Mathf.Min(cell.Hp, (lv?.HpIceCrate ?? 2) - icy);
-                    Full("Crate", woodHp < (lv?.HpIceCrate ?? 2) - icy ? A3("wood_cracked") : CrateSprite);
+                    Full("Crate", CrateSprite);
                     if (cell.Hp > (lv?.HpIceCrate ?? 2) - icy) AddIce(rt, cell.Hp < (lv?.HpIceCrate ?? 2));
                     break;
                 case SwObstacle.Barrel:
@@ -434,9 +481,10 @@ namespace KatKat.UI
         private void AddIce(RectTransform rt, bool cracked)
         {
             if (ModularIceCave) { IcIce(rt, cracked); return; }
-            var ice = UiFactory.Image("Ice", rt, A3(cracked ? "ice_cracked" : "ice_intact"), new Color(1f, 1f, 1f, 0.72f));
+            // Blok indirmenin buz kapağı (kullanıcı 2026-12-13): saydam, kırağılı, kabarcıklı; kalın kat çatlaklı.
+            var ice = UiFactory.Image("Ice", rt, IceCapSprite(cracked ? 1 : 2), Color.white);
             ice.preserveAspect = true; ice.raycastTarget = false;
-            float e = (_crateSize - _stoneSize) * 0.5f;
+            float e = (_crateSize - _stoneSize) * 0.5f + _crateSize * 0.02f;
             UiFactory.Stretch(ice.rectTransform, -e, -e, -e, -e);
         }
 
@@ -547,6 +595,8 @@ namespace KatKat.UI
             ClearHint();
             _idle = 0f;
             if (!InputOpen || !ToLocal(e, out var lp) || !CellAt(lp, out var p)) return;
+            if (_armed != SwBooster.None && _armed != SwBooster.Swap) { Go(PlayBooster(_armed, p, p)); return; }
+            if (_armed == SwBooster.Swap && _swapFirst.HasValue && _swapFirst.Value.Adjacent(p)) { var a0 = _swapFirst.Value; Go(PlayBooster(SwBooster.Swap, a0, p)); return; }
             _dragging = true; _swiped = false; _down = p; _downLocal = lp;
         }
 
@@ -561,6 +611,7 @@ namespace KatKat.UI
                 ? new SwPos(_down.R, _down.C + (d.x > 0 ? 1 : -1))
                 : new SwPos(_down.R + (d.y > 0 ? -1 : 1), _down.C); // tuvalde y yukarı, satır 0 üstte
             if (!E.InBounds(to) || !E.At(_down).HasStone || !E.At(to).HasStone) { Sfx?.Invoke("ui-button"); return; }
+            if (_armed == SwBooster.Swap) { Go(PlayBooster(SwBooster.Swap, _down, to)); return; }
             Go(PlaySwap(_down, to));
         }
 
@@ -569,6 +620,7 @@ namespace KatKat.UI
             bool tap = _dragging && !_swiped;
             _dragging = false;
             if (!tap || !InputOpen) return;
+            if (_armed == SwBooster.Swap) { SwapPick(_down); return; }
             if (E.At(_down).IsSpecial) Go(PlayTap(_down));
         }
 
@@ -718,7 +770,12 @@ namespace KatKat.UI
         }
 
         /// <summary>Ateş merkezinden d hücre uzaktaki darbenin gecikmesi (s): roket 100 + 45/hücre (≤450), bomba 120 + halka, prizma 180 + 35 aralık.</summary>
-        private static float HitTime(SwSpecial k, int d) => k switch
+        /// <summary>Özel taş yavaşlatması (kullanıcı 2026-12-12: "çok hızlı olmasın"; normal kırılış ve düşüş hızlı kalır).</summary>
+        private const float SpK = 1.7f;
+
+        private static float HitTime(SwSpecial k, int d) => SpK * HitTime0(k, d);
+
+        private static float HitTime0(SwSpecial k, int d) => k switch
         {
             SwSpecial.RocketH or SwSpecial.RocketV => Mathf.Min(0.1f + d * 0.045f, 0.45f),
             SwSpecial.Bomb => 0.12f + d * 0.06f,
@@ -732,9 +789,9 @@ namespace KatKat.UI
         private static float HitTime(SwFire f, int d)
         {
             if (f.Targets.Count == 0) return HitTime(f.Kind, d);
-            if (!f.IsCombo && f.Kind == SwSpecial.Hunter) return 0.52f;                 // 120 kalkış + 400 kavis, sonra temas
-            if (!f.IsCombo && f.Kind == SwSpecial.Lightning) return 0.12f + d * 0.035f; // dallanan enerji, hedefler sırayla
-            return 0.3f + d * 0.03f;
+            if (!f.IsCombo && f.Kind == SwSpecial.Hunter) return SpK * 0.52f;                 // 120 kalkış + 400 kavis, sonra temas
+            if (!f.IsCombo && f.Kind == SwSpecial.Lightning) return SpK * (0.12f + d * 0.035f); // dallanan enerji, hedefler sırayla
+            return SpK * (0.3f + d * 0.03f);
         }
 
         private IEnumerator PlayWave(SwWave w, int waveIndex)
@@ -749,7 +806,7 @@ namespace KatKat.UI
             bool anyMatch = false;
             Vector2 energySum = Vector2.zero; int energyN = 0;
 
-            for (int i = 0; i < w.Fires.Count; i++) { Go(FireFx(w.Fires[i], start[i])); end = Mathf.Max(end, start[i] + (w.Fires[i].Kind == SwSpecial.Hunter ? 0.7f : 0.5f)); }
+            for (int i = 0; i < w.Fires.Count; i++) { Go(FireFx(w.Fires[i], start[i])); end = Mathf.Max(end, start[i] + SpK * (w.Fires[i].Kind == SwSpecial.Hunter ? 0.7f : 0.5f)); }
 
             // Prizma birleşimi: dönüşen taşlar özel görünüm alır (kendi ateşleri sonra kırar).
             var convKind = new Dictionary<SwPos, SwSpecial>();
@@ -760,6 +817,12 @@ namespace KatKat.UI
                     var v = _views[q.R, q.C];
                     if (v != null && convKind.TryGetValue(q, out var ck)) Go(ConvertFx(v, ck, start[i] + HitTime(w.Fires[i], q.Distance(w.Fires[i].P))));
                 }
+            // Büyük grup → özel taş: grubun taşları doğum hücresine akar (kullanıcı 2026-12-12: "özel nesne gelişi animasyonlu").
+            var mergeTo = MergeTargets(w);
+            // Tapınak (M01): anahtar çıkışta → kapıya uçar (kullanıcı 2026-12-13).
+            Vector2? doorAt = null;
+            if (ModularRuins && !ReducedMotion) foreach (var h in w.Hits) if (h.What == SwGoalKind.Door) { doorAt = RootPos(h.P.R, h.P.C); break; }
+            if (ModularRuins) { _mtDoorGrow = _mtKeyIn = true; } // anahtar uçuşu varsa MtKeyToDoor sıfırlar
             // Önce ateşlenen kaynak taşlar, sonra girdap çekimi, sonra diğer kırılışlar (motor sırası).
             var ordered = new List<SwClear>();
             foreach (var c in w.Clears) if (c.Source) ordered.Add(c);
@@ -785,7 +848,9 @@ namespace KatKat.UI
                 _views[c.P.R, c.P.C] = null; _shown[c.P.R, c.P.C] = default;
                 if (v == null) continue;
                 if (c.Goal < 0) { energySum += RootPos(c.P.R, c.P.C); energyN++; }
-                Go(ClearFx(v, c, at));
+                if (c.Fire < 0 && mergeTo.TryGetValue(c.P, out var mt)) { Go(MergeFx(v, c, mt)); end = Mathf.Max(end, 0.34f); }
+                else if (c.Color == 'K' && doorAt.HasValue) { Go(MtKeyToDoor(v, doorAt.Value)); end = Mathf.Max(end, 2.4f); }
+                else Go(ClearFx(v, c, at));
             }
             if (sources == w.Clears.Count)
                 for (int i = 0; i < w.Fires.Count; i++)
@@ -832,8 +897,8 @@ namespace KatKat.UI
                 var v = MakePiece(cell, b.P.R, b.P.C);
                 v.localScale = Vector3.zero;
                 _views[b.P.R, b.P.C] = v; _shown[b.P.R, b.P.C] = cell;
-                Go(BornFx(v, 0.2f));
-                end = Mathf.Max(end, 0.36f);
+                Go(BornFx(v, 0.34f));
+                end = Mathf.Max(end, 0.34f + 0.5f);
             }
             if (anyMatch) { Sfx?.Invoke("stone-break"); }
             if (energyN > 0) Go(EnergyFx(energySum / energyN, 0.18f, w.ScoreAfter));
@@ -1038,9 +1103,9 @@ namespace KatKat.UI
                 if (!ReducedMotion)
                 {
                     if (iceLayer && ModularChest) TrIceBreak(origin);
-                    else if (iceLayer) { IceCrack(origin); yield return Wait(0.1f); IceShards(origin, dir); }
+                    else if (iceLayer) IceBreakFx(origin, dir, h.HpAfter <= 0);
                     else if (h.What == SwGoalKind.Chest && ModularChest) TrHitSpark(origin);
-                    else if (metal) Sparks(origin, dir, 6);
+                    else if (metal) DropCrateBurst(origin, true, false, dir); // çelik → ahşap: çelik parçalar
                     else if (chain) ChainSnap(origin);
                     else Splinters(origin, dir, 4);
                     yield return Tween(0.14f, t => { if (v) v.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * Mathf.PI * 4f) * 8f * (1f - t)); });
@@ -1066,7 +1131,11 @@ namespace KatKat.UI
             if (h.What == SwGoalKind.Door && ModularRuins && !ReducedMotion) yield return MtDoorOpen(v);
             Sfx?.Invoke("crate-break");
             HapticLevel(1);
-            if (!ReducedMotion)
+            bool burst = !ReducedMotion && (h.What == SwGoalKind.Wood || h.What == SwGoalKind.Steel || h.What == SwGoalKind.IceCrate || h.What == SwGoalKind.Barrel);
+            bool dropCrate = burst && h.What != SwGoalKind.Barrel && !ModularVolcano && !ModularMine && !ModularSand;
+            if (dropCrate) { DropCrateBurst(origin, false, true, dir); if (v) v.gameObject.SetActive(false); }
+            else if (burst) { CrateBurst(v, origin, dir, metal); if (v) v.gameObject.SetActive(false); }
+            if (!ReducedMotion && !dropCrate)
             {
                 if (metal)
                 {
@@ -1085,7 +1154,13 @@ namespace KatKat.UI
                     Sparks(origin, dir, 6);
                 }
                 else if (chain) { ChainSnap(origin); Splinters(origin, dir, 6, true); }
-                else Splinters(origin, dir, 8);
+                else Splinters(origin, dir, burst ? 12 : 8);
+            }
+            if (burst)
+            {
+                if (v) UiFactory.Kill(v.gameObject);
+                if (h.Goal >= 0 && h.Goal < _goalIcons.Length && _goalIcons[h.Goal] != null) yield return FlyGoalIcon(h.Goal, origin);
+                yield break;
             }
             if (h.Goal >= 0 && h.Goal < _goalIcons.Length && _goalIcons[h.Goal] != null)
             {
@@ -1104,15 +1179,16 @@ namespace KatKat.UI
             float baseAng = Mathf.Atan2(dir.y, dir.x);
             for (int i = 0; i < n; i++)
             {
-                var sp = steelPieces ? SteelPiece(i) : WoodPiece(i % 6);
+                // CAGES17 boyalı parçalar (yalnız kaydırma modu taslak görseli); yoksa blok indirme parçaları.
+                var sp = (steelPieces ? FxSprite("steel/piece_" + (i % 4)) : FxSprite("wood/piece_" + (i % 6))) ?? (steelPieces ? SteelPiece(i) : WoodPiece(i % 6));
                 if (sp == null) continue;
                 var img = UiFactory.Image("Splinter", _fx, sp, Color.white);
                 img.raycastTarget = false;
-                float size = _crateSize * UnityEngine.Random.Range(0.26f, 0.4f);
+                float size = _crateSize * UnityEngine.Random.Range(0.32f, 0.5f);
                 Place(img.rectTransform, origin.x, origin.y, size, size * 0.55f);
                 float ang = baseAng + (i / (float)Mathf.Max(1, n - 1) - 0.5f) * 2.2f + UnityEngine.Random.Range(-0.15f, 0.15f);
                 var to = origin + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * _crateSize * UnityEngine.Random.Range(0.7f, 1.15f) + new Vector2(0f, -_crateSize * 0.25f);
-                Go(ShardFx(img.rectTransform, img, origin, to, UnityEngine.Random.Range(-320f, 320f), 0.28f));
+                Go(ShardFx(img.rectTransform, img, origin, to, UnityEngine.Random.Range(-320f, 320f), 0.5f));
             }
         }
 
@@ -1164,7 +1240,15 @@ namespace KatKat.UI
         {
             yield return Wait(at);
             Sfx?.Invoke("bomb-charge");
-            yield return Tween(0.16f, t => { if (v) v.localScale = Vector3.one * (t < 0.6f ? Mathf.Lerp(0f, 1.15f, t / 0.6f) : Mathf.Lerp(1.15f, 1f, (t - 0.6f) / 0.4f)); });
+            if (v && !ReducedMotion) SpecialBornBurst((Vector2)_fx.InverseTransformPoint(v.position));
+            yield return Tween(0.45f, t =>
+            {
+                if (!v) return;
+                float s = t < 0.45f ? Mathf.Lerp(0f, 1.35f, EaseOut(t / 0.45f)) : Mathf.Lerp(1.35f, 1f, (t - 0.45f) / 0.55f);
+                v.localScale = Vector3.one * s;
+                v.localRotation = Quaternion.Euler(0, 0, (1f - t) * (1f - t) * 360f);
+            });
+            if (v) v.localRotation = Quaternion.identity;
         }
 
         private IEnumerator FallFx(RectTransform v, float fromY, float toY, float delay, float dur, float toX = float.NaN)
@@ -1213,21 +1297,21 @@ namespace KatKat.UI
                     for (int s = -1; s <= 1; s += 2)
                     {
                         int cells = h ? (s < 0 ? f.P.C : E.Cols - 1 - f.P.C) : (s < 0 ? E.Rows - 1 - f.P.R : f.P.R);
-                        var img = UiFactory.Image("Rocket", _fx, DevSprite("b09_rocket"), Color.white);
+                        // Zeminsiz roket (kullanıcı 2026-12-12: "roketin altında çapraz kare olmasın"); görsel sağa bakar.
+                        var img = UiFactory.Image("Rocket", _fx, A3("rocket_horizontal"), Color.white);
                         img.raycastTarget = false; img.preserveAspect = true;
-                        Place(img.rectTransform, o.x, o.y, _stoneSize * 0.8f, _stoneSize * 0.8f);
-                        // Görsel 45° sağ-üst: sağ -45, sol 135, yukarı 45, aşağı -135.
-                        img.rectTransform.localRotation = Quaternion.Euler(0, 0, h ? (s > 0 ? -45f : 135f) : (s > 0 ? 45f : -135f));
+                        Place(img.rectTransform, o.x, o.y, _stoneSize * 0.95f, _stoneSize * 0.95f);
+                        img.rectTransform.localRotation = Quaternion.Euler(0, 0, h ? (s > 0 ? 0f : 180f) : (s > 0 ? 90f : -90f));
                         var dir = h ? new Vector2(s, 0) : new Vector2(0, s);
                         float dist = (cells + 1.5f) * Layout.Cell;
-                        float dur = Mathf.Min((cells + 1.5f) * 0.045f, 0.35f);
+                        float dur = SpK * Mathf.Min((cells + 1.5f) * 0.045f, 0.35f);
                         // K5: kırılmaz bariyerde (kapı) durur; boşluk üstünde uçuş sürer (tahta sonuna dek).
                         int stop = h ? (s < 0 ? f.StopLo : f.StopHi) : (s < 0 ? f.StopHi : f.StopLo);
                         if (stop >= 0)
                         {
                             float reach = Mathf.Abs(stop - (h ? f.P.C : f.P.R)) - 0.5f;
                             dist = reach * Layout.Cell;
-                            dur = Mathf.Min(reach * 0.045f, 0.35f);
+                            dur = SpK * Mathf.Min(reach * 0.045f, 0.35f);
                         }
                         Go(RocketFx(img.rectTransform, o, o + dir * dist, dur));
                     }
@@ -1235,14 +1319,7 @@ namespace KatKat.UI
                 }
                 case SwSpecial.Bomb:
                 {
-                    Sfx?.Invoke("bomb-blast");
-                    var ring = UiFactory.Image("Ring", _fx, UiArt.Circle, new Color(1f, 0.85f, 0.5f, 0.8f));
-                    ring.raycastTarget = false;
-                    Place(ring.rectTransform, o.x, o.y, Layout.Cell, Layout.Cell);
-                    var rt = ring.rectTransform;
-                    yield return Wait(0.12f);
-                    yield return Tween(0.25f, t => { if (rt) { rt.localScale = Vector3.one * Mathf.Lerp(0.4f, 3.2f, EaseOut(t)); ring.color = new Color(1f, 0.85f, 0.5f, 0.8f * (1f - t)); } });
-                    if (rt) UiFactory.Kill(rt.gameObject);
+                    yield return BombFx(o);
                     break;
                 }
                 case SwSpecial.Hunter:
@@ -1250,21 +1327,20 @@ namespace KatKat.UI
                     Sfx?.Invoke("rocket-sweep");
                     foreach (var t in f.Targets)
                     {
-                        var img = UiFactory.Image("Hunter", _fx, A3("hunter"), Color.white);
-                        img.raycastTarget = false; img.preserveAspect = true;
-                        Place(img.rectTransform, o.x, o.y, _stoneSize * 0.8f, _stoneSize * 0.8f);
-                        Go(f.IsCombo ? TrailFx(img.rectTransform, o, RootPos(t.R, t.C), 0.3f) : HunterFx(img.rectTransform, o, RootPos(t.R, t.C)));
+                        var drone = HunterDrone(o, _stoneSize * 0.9f);
+                        Go(f.IsCombo ? TrailFx(drone, o, RootPos(t.R, t.C), SpK * 0.3f) : HunterFx(drone, o, RootPos(t.R, t.C)));
                     }
                     break;
                 }
                 case SwSpecial.Lightning:
                 {
                     Sfx?.Invoke("booster-recolor");
+                    LightningCharge(o);
                     for (int i = 0; i < f.Targets.Count; i++)
                     {
                         var tp = f.Targets[i];
-                        float hit = f.IsCombo ? 0.3f + tp.Distance(f.P) * 0.03f : 0.12f + tp.Distance(f.P) * 0.035f;
-                        ZigBolt(o, RootPos(tp.R, tp.C), Mathf.Max(0f, hit - 0.07f), i);
+                        float hit = HitTime(f, tp.Distance(f.P));
+                        ZigBolt(o, RootPos(tp.R, tp.C), Mathf.Max(0f, hit - 0.16f), i);
                     }
                     break;
                 }
@@ -1275,22 +1351,24 @@ namespace KatKat.UI
                     img.raycastTarget = false; img.preserveAspect = true;
                     Place(img.rectTransform, o.x, o.y, Layout.Cell, Layout.Cell);
                     var rt = img.rectTransform;
-                    yield return Tween(0.3f, t => { if (rt) { rt.localRotation = Quaternion.Euler(0, 0, -540f * t); rt.localScale = Vector3.one * Mathf.Lerp(2.2f, 0.9f, EaseOut(t)); } });
-                    yield return Tween(0.18f, t => { if (rt) { rt.localRotation = Quaternion.Euler(0, 0, -540f - 360f * t); rt.localScale = Vector3.one * Mathf.Lerp(0.9f, 2.6f, t); img.color = new Color(1f, 1f, 1f, 1f - t); } });
+                    Go(VortexSwirl(o));
+                    yield return Tween(SpK * 0.3f, t => { if (rt) { rt.localRotation = Quaternion.Euler(0, 0, -540f * t); rt.localScale = Vector3.one * Mathf.Lerp(2.2f, 0.9f, EaseOut(t)); } });
+                    yield return Tween(SpK * 0.18f, t => { if (rt) { rt.localRotation = Quaternion.Euler(0, 0, -540f - 360f * t); rt.localScale = Vector3.one * Mathf.Lerp(0.9f, 2.6f, t); img.color = new Color(1f, 1f, 1f, 1f - t); } });
                     if (rt) UiFactory.Kill(rt.gameObject);
                     break;
                 }
                 case SwSpecial.Prism:
                 {
                     Sfx?.Invoke("booster-recolor");
-                    for (int i = 0; i < f.Area.Count && !ReducedMotion; i++) Bolt(o, RootPos(f.Area[i].R, f.Area[i].C), i * 0.035f, Color.HSVToRGB((i * 0.13f) % 1f, 0.45f, 1f));
+                    if (!ReducedMotion) Go(PrismBurst(o));
+                    for (int i = 0; i < f.Area.Count && !ReducedMotion; i++) Bolt(o, RootPos(f.Area[i].R, f.Area[i].C), SpK * i * 0.035f, Color.HSVToRGB((i * 0.13f) % 1f, 0.45f, 1f));
                     for (int i = 0; i < f.Area.Count; i++)
                     {
                         var q = RootPos(f.Area[i].R, f.Area[i].C);
                         var spark = UiFactory.Image("Spark", _fx, UiArt.Circle, new Color(0.9f, 0.95f, 1f, 0.9f));
                         spark.raycastTarget = false;
                         Place(spark.rectTransform, q.x, q.y, _stoneSize * 0.5f, _stoneSize * 0.5f);
-                        Go(SparkFx(spark, 0.18f + i * 0.035f));
+                        Go(SparkFx(spark, HitTime(SwSpecial.Prism, 0) + SpK * i * 0.035f));
                     }
                     break;
                 }
@@ -1316,30 +1394,6 @@ namespace KatKat.UI
             yield return Wait(delay);
             yield return Tween(dur, t => { if (img) img.color = new Color(col.r, col.g, col.b, 0.95f * (1f - t)); });
             if (img) UiFactory.Kill(img.gameObject);
-        }
-
-        /// <summary>Yıldırım (14_ACTION): 70 ms dallanan enerji; kırık çizgi (3 parça) ve hedefte parlama.</summary>
-        private void ZigBolt(Vector2 from, Vector2 to, float delay, int seed)
-        {
-            var rng = new System.Random(seed * 977 + 13);
-            var d = to - from; var n = new Vector2(-d.y, d.x).normalized;
-            var p1 = from + d * 0.33f + n * Layout.Cell * (float)(rng.NextDouble() - 0.5) * 0.8f;
-            var p2 = from + d * 0.66f + n * Layout.Cell * (float)(rng.NextDouble() - 0.5) * 0.8f;
-            var col = new Color(0.75f, 0.92f, 1f);
-            foreach (var (a, b) in new[] { (from, p1), (p1, p2), (p2, to) })
-            {
-                var img = UiFactory.Image("Zig", _fx, null, col);
-                img.raycastTarget = false;
-                var dd = b - a;
-                Place(img.rectTransform, (a.x + b.x) * 0.5f, (a.y + b.y) * 0.5f, dd.magnitude + _tk * 4f, Mathf.Max(4f, _tk * 8f));
-                img.rectTransform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(dd.y, dd.x) * Mathf.Rad2Deg);
-                img.color = new Color(col.r, col.g, col.b, 0f);
-                Go(BoltFx(img, delay, col, 0.14f));
-            }
-            var glow = UiFactory.Image("ZigHit", _fx, UiArt.Circle, new Color(0.85f, 0.95f, 1f, 0.9f));
-            glow.raycastTarget = false;
-            Place(glow.rectTransform, to.x, to.y, _stoneSize * 0.7f, _stoneSize * 0.7f);
-            Go(SparkFx(glow, delay + 0.07f));
         }
 
         private IEnumerator GrowIn(RectTransform v, float delay, float dur)
@@ -1379,37 +1433,23 @@ namespace KatKat.UI
             yield return Pulse(v, 1.15f, 0.12f);
         }
 
-        /// <summary>Roket (14_ACTION): 100 ms ateşleme (titreşim, parlama), sonra hücre başı 45 ms yönlü iz.</summary>
-        private IEnumerator RocketFx(RectTransform rt, Vector2 from, Vector2 to, float dur)
-        {
-            var baseRot = rt.localEulerAngles.z;
-            yield return Tween(0.1f, t => { if (rt) { rt.localScale = Vector3.one * (1f + 0.15f * t); rt.localEulerAngles = new Vector3(0, 0, baseRot + Mathf.Sin(t * 40f) * 4f); } });
-            if (!rt) yield break;
-            rt.localEulerAngles = new Vector3(0, 0, baseRot);
-            float lastPuff = 0f;
-            yield return Tween(dur, t =>
-            {
-                if (!rt) return;
-                rt.anchoredPosition = Vector2.Lerp(from, to, t);
-                if (t - lastPuff > 0.12f && !ReducedMotion) { lastPuff = t; Puff(rt.anchoredPosition, new Color(1f, 0.85f, 0.55f, 0.7f), _stoneSize * 0.3f, 0.22f, Vector2.zero); }
-            });
-            if (rt) UiFactory.Kill(rt.gameObject);
-        }
-
         /// <summary>Avcı (14_ACTION): 120 ms kalkış, 400 ms kavis, 120 ms temas.</summary>
         private IEnumerator HunterFx(RectTransform rt, Vector2 from, Vector2 to)
         {
-            yield return Tween(0.12f, t => { if (rt) { rt.anchoredPosition = from + new Vector2(0f, Layout.Cell * 0.4f * t); rt.localScale = Vector3.one * (1f + 0.2f * t); } });
+            yield return Tween(SpK * 0.12f, t => { if (rt) { rt.anchoredPosition = from + new Vector2(0f, Layout.Cell * 0.4f * t); rt.localScale = Vector3.one * (1f + 0.2f * t); } });
             var a = from + new Vector2(0f, Layout.Cell * 0.4f);
             var ctrl = (a + to) * 0.5f + new Vector2((to.x >= a.x ? -1f : 1f) * Layout.Cell * 1.2f, Layout.Cell * 1.8f);
-            yield return Tween(0.4f, t =>
+            float lastSpark = 0f;
+            yield return Tween(SpK * 0.4f, t =>
             {
                 if (!rt) return;
+                if (t - lastSpark > 0.07f && !ReducedMotion) { lastSpark = t; Puff(rt.anchoredPosition, new Color(1f, 0.9f, 0.5f, 0.8f), _stoneSize * 0.3f, 0.35f, Vector2.zero); }
                 float k = t * t * (3f - 2f * t);
                 var p = (1 - k) * (1 - k) * a + 2 * (1 - k) * k * ctrl + k * k * to;
                 var d = p - rt.anchoredPosition;
                 rt.anchoredPosition = p;
-                if (d.sqrMagnitude > 0.01f) rt.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg - 45f);
+                // Dik uçar, yan dönmez (kullanıcı 2026-12-12); yalnız gidiş yönüne hafif yatış.
+                if (d.sqrMagnitude > 0.01f) rt.localRotation = Quaternion.Euler(0, 0, Mathf.Clamp(-d.x * 0.6f, -12f, 12f));
             });
             if (!rt) yield break;
             Puff(to, new Color(1f, 0.95f, 0.75f, 0.95f), _stoneSize * 0.9f, 0.12f, Vector2.zero);
@@ -1844,6 +1884,7 @@ namespace KatKat.UI
                         rock.gameObject.SetActive(E.RockAt(r, c));
                         _rockImg[r, c] = rock;
                     }
+                BuildFlow();
                 _srcText = new Text[E.SourceCount];
                 for (int i = 0; i < E.SourceCount; i++)
                 {
@@ -1889,7 +1930,9 @@ namespace KatKat.UI
         {
             var img = _liquid?[r, c];
             if (img == null) return;
+            if (OnFlowPath(r, c)) { amt = Mathf.Max(amt, SwEngine.CellCapacity * 0.6f); if (m == '\0') m = _flowPathMat; } // açık yol: sürekli akış
             float k = m == '\0' ? 0f : Mathf.Clamp01(amt / SwEngine.CellCapacity);
+            FlowNote(r, c, k, m);
             if (IcLiquidTint(img, k)) return;
             img.color = MaterialTint(m, k);
         }

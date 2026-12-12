@@ -46,6 +46,19 @@ namespace KatKat.UI
 
         private void LvCage(RectTransform rt, int hp, int max)
         {
+            // CAGES17: boyalı bazalt arka + kızgın çatlaklı ön, dikey ve yatay ayrı set.
+            string d = CageOrient(rt);
+            if (d != null && WiSprite(d + "back") != null)
+            {
+                foreach (var (n, sp) in new[] { ("CageBack", d + "back"), ("CageFront", d + (hp >= max ? "front_hp2" : "front_hp1")) })
+                {
+                    var im = UiFactory.Image(n, rt, WiSprite(sp), Color.white);
+                    im.raycastTarget = false; im.preserveAspect = false;
+                    float m = _stoneSize * 0.04f;
+                    UiFactory.Stretch(im.rectTransform, -m, -m, -m, -m);
+                }
+                return;
+            }
             var bg = UiFactory.Image("CageBg", rt, null, new Color(0.08f, 0.05f, 0.05f, 0.55f));
             bg.raycastTarget = false;
             float i = _stoneSize * 0.06f;

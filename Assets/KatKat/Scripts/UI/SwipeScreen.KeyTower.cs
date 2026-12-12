@@ -22,7 +22,8 @@ namespace KatKat.UI
 
         private bool ModularKeys => E != null && E.Level.Theme == "keytower" && SwipeArt.TemporaryAllowed;
         /// <summary>Kuleler için tahtanın üstünde ayrılan yer (hücre adımı).</summary>
-        private float KtExtraTop => -KtTowerY + KtTowerH * 0.5f - 0.5f + 0.1f;
+        // Kule tepesi ile görev kartı arasında pay (kullanıcı 2026-12-12: "tahta görev alanının üstüne çıkıyor").
+        private float KtExtraTop => -KtTowerY + KtTowerH * 0.5f - 0.5f + 0.2f;
         private float KtExtraBottom => KtExitDy + KtExitH * 0.5f - 0.5f + 0.05f;
 
         private static readonly Dictionary<string, Sprite> KtSprites = new Dictionary<string, Sprite>();
@@ -104,9 +105,7 @@ namespace KatKat.UI
             KtPart(top, $"exit/exit_{n}_shadow", p.x, y - KtExitH * 0.45f * P, KtExitW * 1.15f * P, 0.3f * P, false);
             KtPart(top, $"exit/exit_{n}_mouth", p.x, y, KtExitW * P, KtExitH * P);
             // Hücrenin alt kenarında aşağı ok: anahtar buradan çıkar.
-            var arrow = UiFactory.Image("ExitArrow", top, A6("conveyor_arrow"), new Color(1f, 0.85f, 0.35f, 0.95f));
-            arrow.raycastTarget = false; arrow.preserveAspect = true;
-            Place(arrow.rectTransform, p.x, p.y - Layout.Cell * 0.42f, Layout.Cell * 0.42f, Layout.Cell * 0.26f);
+            ExitChevrons(top, p, y);
         }
 
         /// <summary>Kapı açılışı (MECHANICS): kilit fırlar ve söner (180 ms), kilit FX'i 6 kare × 40 ms, kanatlar katlanır (420 ms).</summary>

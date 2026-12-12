@@ -106,7 +106,7 @@ namespace KatKat.UI
         private void Update()
         {
             if (_data != null && CaptureSize == null && PixelSize != _builtFor && !_busy) { bool p = PauseVisible; Rebuild(); if (p) OpenPause(); }
-            if (_data != null && Application.isPlaying) { TickPlay(); TickModular(Time.deltaTime); EnTick(Time.deltaTime); WiTick(Time.deltaTime); MlTick(Time.deltaTime); SdTick(Time.deltaTime); DmTick(Time.deltaTime); MtTick(Time.deltaTime); CrTick(Time.deltaTime); LvTick(Time.deltaTime); PtTick(Time.deltaTime); }
+            if (_data != null && Application.isPlaying) { TickPlay(); TickModular(Time.deltaTime); EnTick(Time.deltaTime); WiTick(Time.deltaTime); MlTick(Time.deltaTime); SdTick(Time.deltaTime); DmTick(Time.deltaTime); MtTick(Time.deltaTime); CrTick(Time.deltaTime); LvTick(Time.deltaTime); PtTick(Time.deltaTime); BtTick(Time.deltaTime); FlowTick(Time.deltaTime); BlockTick(Time.deltaTime); IdleTick(Time.deltaTime); PTick(Time.deltaTime); }
         }
 
         public void Rebuild()
@@ -135,6 +135,7 @@ namespace KatKat.UI
             BuildTop();
             BuildGoals();
             BuildBoard();
+            FlowReset();
             BuildModular();
             BuildKeyTowers();
             BuildGenerator();
@@ -306,7 +307,9 @@ namespace KatKat.UI
             var L = Layout; int n = Mathf.Min(_data.Goals.Count, SwipeLayout.MaxGoals);
             if (n == 0) return;
             // Hedef kartları üst bölümün altına iner; tahta alanının üstte kullanılmayan payını da kullanır (küçük kalmasın).
-            float spare = Mathf.Max(0f, L.BoardArea.YMax - L.Frame.YMax - 16f);
+            // Tahtanın üstündeki mekanizma (kule, depo) payı kartın altında kalmalı: kart yalnız onun üstüne uzanır.
+            float deco = (ModularKeys ? KtExtraTop : ModularTanks ? ModularExtraTop : ModularRuins ? 1.25f : 0f) * (L.Cell + SwipeLayout.CellGap); // tapınak alınlığı (kullanıcı 2026-12-13)
+            float spare = Mathf.Max(0f, L.BoardArea.YMax - L.Frame.YMax - deco - 16f);
             float h = Mathf.Min(L.GoalRow.H + spare, L.GoalRow.H * 1.7f);
             const float aspect = 586f / 496f; // goal_panel_empty (kırpılmış)
             float gap = 14f;
@@ -356,19 +359,22 @@ namespace KatKat.UI
                 var frame = Sliced(UiFactory.Image("Frame", _root, DevSprite("b09_board_frame"), Color.white), fs);
                 Place(frame.rectTransform, L.Grid.CenterX, L.Grid.CenterY, L.Grid.W + inset * 2f, L.Grid.H + inset * 2f);
             }
-            _tileSprite = Resources.Load<Sprite>("DropRef/tile_empty");
+            _tileSprite = TileFace;
             int rows = _data.Grid.GetLength(0), cols = _data.Grid.GetLength(1);
             // Beyaz karo 164×172 (alt kenarda 3B dudak). Karo kendi oranında çizilir; düz yüzü (x 8–154, y 5–155 px,
             // merkez 81,5/80) hücre merkezine oturur. Taş, yüzün içinde dört kenardan eşit boşlukla durur.
             // Karo yüzü (147 px) hücreyi doldurur; görselin saydam payı komşuya taşar, karolar arası görünür boşluk yalnız
             // hücre aralığı kadar (kullanıcı 2026-12-12: "karolar arası boşluk çok fazla"; önceki tk = Cell/164).
-            float tk = L.Cell / 147f;
+            // Blok indirme ölçüsü (kullanıcı 2026-12-12: "hücreler arası boşluk blok indirmedeki gibi olsun, karoları ona göre ayarla"):
+            // yuva = hücre adımının 0,955/1,025'i; karo yüzü yuvayla aynı boyda, kasa da yuva boyunda.
+            float slot = L.Cell * SlotRatio;
+            float tk = slot / 147f;
             float tileH = 172f * tk, tileDy = (80f - 86f) * tk;           // yüz merkezi karo merkezinin 6 px üstünde
             float faceW = 147f * tk, faceH = 151f * tk;
             float margin = 10f * tk;                                       // dört kenarda eşit boşluk
             float stoneVisible = Mathf.Min(faceW, faceH) - 2f * margin;
             float stoneSize = stoneVisible * 256f / 248f;                  // taş görselinde her kenarda 4 px saydam pay
-            float crateSize = L.Cell; // kasa karo genişliğinde (kullanıcı 2026-12-12: "kasa çok küçük"; eski faceW×1,02)
+            float crateSize = slot; // kasa karo genişliğinde (kullanıcı 2026-12-12: "kasa çok küçük"; eski faceW×1,02)
             // Beyaz karo taşın parçası: taşla birlikte durur, düşer ve kırılınca kalkar; özel güç ve engelin altında karo yok
             // (kullanıcı kararı 2026-12-11).
             _tileH = tileH; _tileDy = tileDy;
@@ -382,6 +388,7 @@ namespace KatKat.UI
         {
             var L = Layout;
             float h = Mathf.Min(L.SlotSize, L.Bottom.H * 0.86f), w = h * 122f / 135f;
+            BoosterReset();
             for (int i = 0; i < SwipeLayout.BoosterSlots; i++)
             {
                 var (x, y) = L.SlotCenter(i);
@@ -414,12 +421,14 @@ namespace KatKat.UI
                 Place(badge.rectTransform, bx, by, bd, bd);
                 var t = UiFactory.Title("Count", badge.transform, count.ToString(), Mathf.RoundToInt(bd * 0.58f), Color.white, new Color(0.02f, 0.3f, 0.34f));
                 UiFactory.Stretch(t.rectTransform);
+                _bstTile[i] = tile.rectTransform; _bstIcon[i] = icon.rectTransform; _bstCount[i] = t;
                 var hit = UiFactory.Image("Hit" + i, _root, null, new Color(0, 0, 0, 0));
                 Place(hit.rectTransform, x, y, w, h);
                 hit.raycastTarget = true;
                 var btn = hit.gameObject.AddComponent<Button>();
                 btn.transition = Selectable.Transition.None;
-                btn.onClick.AddListener(() => { Sfx?.Invoke("ui-tap"); Haptic(); });
+                int slot = i;
+                btn.onClick.AddListener(() => { Sfx?.Invoke("ui-tap"); Haptic(); BoosterPressed(slot); });
             }
         }
 

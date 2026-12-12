@@ -69,6 +69,8 @@ namespace KatKat.Core.Swipe
         public char MatAt(int r, int c) => _mat == null ? '\0' : _mat[r, c];
         public bool ChannelAt(int r, int c) => _chan != null && _chan[r, c];
         public bool RockAt(int r, int c) => _rock != null && _rock[r, c];
+        /// <summary>Kanal hücresinden malzeme geçebilir mi (kaya, engel, kapalı geçit yok). Tıkanma ipucu için.</summary>
+        public bool ChannelOpen(int r, int c) => _chan != null && Open(r, c);
         public bool OutletAt(int r, int c) => _outlet != null && _outlet[r, c];
         /// <summary>Level Art W02/W03: su çarkı / seviye göstergesi hücresi (içinden geçen birimi sayar).</summary>
         public bool WheelAt(int r, int c) => _wheel != null && _wheel[r, c];
@@ -481,6 +483,64 @@ namespace KatKat.Core.Swipe
             TankStep(t);
             EnvTick(t);
             CreateCharged(t, matchWaves);
+            return Finish(t, true);
+        }
+
+        // ---- güçlendiriciler (D4: çekiç, bomba, prizma, swap; kullanıcı 2026-12-13 "işlevsel yapalım") ------------------
+
+        /// <summary>
+        /// Güçlendirici kullanımı: hamle harcamaz. Çekiç: tek hücre (taş kırılır, engel/örtü/kaya bir darbe alır, özel taş
+        /// ateşlenir). Bomba: normal taşta 3×3 bomba patlaması. Prizma: normal taşın rengindeki bütün taşlar. Swap: bitişik iki
+        /// taşı eşleşme şartı olmadan yer değiştirir. Geçersiz hedefte tahta değişmez (Valid=false).
+        /// </summary>
+        public SwTurn UseBooster(SwBooster kind, SwPos p, SwPos q)
+        {
+            var t = new SwTurn { A = p, B = kind == SwBooster.Swap ? q : p, IsTap = kind != SwBooster.Swap, Booster = kind };
+            if (Result != SwResult.Playing || !InBounds(p) || IsVoid(p.R, p.C)) return Finish(t, false);
+            var cell = Cells[p.R, p.C];
+            bool plain = cell.HasStone && !cell.IsSpecial && cell.Movable && cell.Overlay == SwOverlay.None && !cell.IsKey;
+            var fires = new List<FireReq>();
+            switch (kind)
+            {
+                case SwBooster.Hammer:
+                    if (cell.IsSpecial && cell.Movable) { fires.Add(new FireReq { P = p, Parent = -1 }); break; }
+                    bool hittable = RockAt(p.R, p.C) || (cell.Obstacle != SwObstacle.None && cell.Obstacle != SwObstacle.Door && cell.Obstacle != SwObstacle.Valve
+                        && cell.Obstacle != SwObstacle.Energy && cell.Obstacle != SwObstacle.Gear) || cell.Overlay != SwOverlay.None || plain;
+                    if (!hittable) return Finish(t, false);
+                    {
+                        var w = new SwWave();
+                        t.Waves.Add(w);
+                        if (RockAt(p.R, p.C)) HitRock(w, p, -1, 0);
+                        else if (plain) Collect(w, p, -1, 0);
+                        else HitBlocker(w, p, -1, 0, new HashSet<int>());
+                        while (_blasts.Count > 0) { var bl = _blasts[0]; _blasts.RemoveAt(0); var x0 = new WaveCtx { W = w }; BarrelBlast(x0, bl.P, bl.Fire, bl.Delay); while (x0.Queue.Count > 0) Fire(x0, x0.Queue.Dequeue()); }
+                        Gravity(w);
+                        w.ScoreAfter = Score;
+                        w.GoalsAfter = new int[Goals.Count];
+                        for (int i = 0; i < Goals.Count; i++) w.GoalsAfter[i] = Goals[i].Remaining;
+                    }
+                    break;
+                case SwBooster.Bomb:
+                    if (!plain) return Finish(t, false);
+                    Cells[p.R, p.C].Special = SwSpecial.Bomb;
+                    fires.Add(new FireReq { P = p, Parent = -1 });
+                    break;
+                case SwBooster.Prism:
+                    if (!plain) return Finish(t, false);
+                    char col = cell.Color;
+                    Cells[p.R, p.C].Special = SwSpecial.Prism;
+                    fires.Add(new FireReq { P = p, Target = col, Parent = -1 });
+                    break;
+                case SwBooster.Swap:
+                    if (!p.Adjacent(q) || !Movable(p) || !Movable(q) || !Cells[p.R, p.C].HasStone || !Cells[q.R, q.C].HasStone) return Finish(t, false);
+                    SwapCells(p, q);
+                    break;
+            }
+            t.Valid = true;
+            Turns++;
+            Resolve(t, kind == SwBooster.Swap ? q : p, p, fires);
+            TankStep(t);
+            EnvTick(t);
             return Finish(t, true);
         }
 

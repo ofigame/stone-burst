@@ -102,7 +102,7 @@ namespace KatKat.UI
 
         private bool MlWet()
         {
-            foreach (var q in _mlWheelCells) if (E.AmountAt(q.R, q.C) > 0) return true;
+            foreach (var q in _mlWheelCells) if (E.AmountAt(q.R, q.C) > 0 || OnFlowPath(q.R, q.C)) return true;
             return false;
         }
 

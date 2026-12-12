@@ -17,7 +17,7 @@ namespace KatKat.UI
     public sealed partial class SwipeScreen
     {
         private const string TrDir = "SwipeDraft/modular/T01/";
-        private const float TrChestSize = 1.22f; // hücre boyu cinsinden (600×600 kare; sandık gövdesi karenin ~%85'i)
+        private const float TrChestSize = 1.0f; // hücre boyu cinsinden (FIX16: 300×300 kare, sandık ~%90; kapak boşluğu yok)
 
         private bool ModularChest => E != null && E.Level.Theme == "treasure" && SwipeArt.TemporaryAllowed;
 
@@ -38,7 +38,7 @@ namespace KatKat.UI
             int idx = Mathf.Clamp(Mathf.CeilToInt(hp * 5f / Mathf.Max(1, maxHp)), 1, 5);
             var sh = UiFactory.Image("ChestShadow", rt, TrSprite("chest/shadow"), Color.white);
             sh.raycastTarget = false; sh.preserveAspect = true;
-            Place(sh.rectTransform, cx, cy - s * 0.04f, s * TrChestSize, s * TrChestSize);
+            Place(sh.rectTransform, cx, cy - s * 0.04f, s * 1.05f, s * 1.05f); // gölge eski 600 px karede
             var img = UiFactory.Image("Chest", rt, TrSprite("chest/hp" + idx), Color.white);
             img.raycastTarget = false; img.preserveAspect = true;
             Place(img.rectTransform, cx, cy + s * 0.04f, s * TrChestSize, s * TrChestSize);
@@ -84,7 +84,7 @@ namespace KatKat.UI
             light.raycastTarget = false; light.preserveAspect = true;
             Place(light.rectTransform, origin.x, origin.y + _stoneSize * 0.25f, _stoneSize * 1.6f, _stoneSize * 1.35f);
             Go(FadeKill(light, 0.5f));
-            yield return TrFrames("chest/reward_fx_", 5, 0.08f, origin + new Vector2(0f, _stoneSize * 0.3f), _stoneSize * 1.8f);
+            yield return TrFrames("chest/reward_fx_", 5, 0.08f, origin + new Vector2(0f, _stoneSize * 0.3f), _stoneSize * 1.3f);
         }
     }
 }

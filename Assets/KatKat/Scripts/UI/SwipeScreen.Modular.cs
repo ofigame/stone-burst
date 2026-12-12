@@ -155,12 +155,28 @@ namespace KatKat.UI
                 float cx = (tk.ColMin + tk.ColMax) * 0.5f;
                 float dc = tk.DrainCol >= 0 ? tk.DrainCol : cx;
                 var tc = At(cx, g.TankY);
-                float frameTop = -0.5f - 0.4f, boardBottom = E.Rows - 1 + 0.5f, dy = E.Rows - 1 + g.DrainDy;
+                // Boru tahta çerçevesine dek iner: depo sütununun ilk oynanır satırı (maskeli tahtada üst köşe boşsa daha aşağıda;
+                // kullanıcı 2026-12-12: "borunun devamı yok").
+                int firstRow = E.Rows - 1;
+                foreach (int col in new[] { Mathf.FloorToInt(cx), Mathf.CeilToInt(cx) })
+                    for (int r = 0; r < E.Rows; r++) if (col >= 0 && col < E.Cols && !E.IsVoid(r, col)) { firstRow = Mathf.Min(firstRow, r); break; }
+                float frameTop = firstRow - 0.5f - 0.4f, boardBottom = E.Rows - 1 + 0.5f, dy = E.Rows - 1 + g.DrainDy;
 
                 // Borular önce (depo, vana ve çerçevenin altında kalır): depo ağzı → vana → tahta kenarı; tahta altı → tahliye.
                 Pipe(under, cx, g.TankY + g.OutletY - 0.1f, g.ValveY);
                 Pipe(under, cx, g.ValveY, frameTop + 0.25f);
                 Pipe(under, dc, boardBottom, dy);
+                // Akış: boşalırken borularda kayan su, giderden aşağı şelale (kullanıcı 2026-12-12).
+                {
+                    var tv = v; float pw = g.PipeW * P * 0.55f;
+                    foreach (var (y0, y1, col) in new[] { (g.TankY + g.OutletY - 0.1f, g.ValveY, cx), (g.ValveY, frameTop + 0.25f, cx), (boardBottom, dy, dc) })
+                    {
+                        var fs = FlowStrip(under, At(col, y0), At(col, y1), pw, 'w');
+                        if (fs != null) fs.Level = () => tv.Flow;
+                    }
+                    var ff = FlowFall(under, At(dc, dy + g.Drain * 0.3f), g.Drain * P * 0.55f, P * 1.6f, 'w');
+                    if (ff != null) { ff.Level = () => tv.Flow > 0.05f ? 1f : 0f; ff.Img.transform.SetAsLastSibling(); }
+                }
 
                 // Depo: tüm parçalar aynı tuvalde merkez pivot.
                 Part(under, "tank/shadow", At(cx, g.TankY + 0.039f), g.TankW * 0.948f, g.TankH * 0.918f);

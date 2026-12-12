@@ -35,7 +35,9 @@ namespace KatKat.Game
         {
             _bgPick = -1; // ui3: menüden yeni girişte oyun zemini yeniden seçilir
             var items = new List<MenuView.TrialItem>();
-            for (int i = 0; i < PilotCount; i++)
+            // 2026-12-13 (kullanıcı: "test bölümlerinin tamamını kaldır bu 15 aile kalsın"): yeni mod izinliyken listede yalnız
+            // 15 aile; blok indirme bölümleri ve kodu yerinde kalır (silinmez), yalnız listeden gizli.
+            for (int i = 0; i < PilotCount && !SwipeMode.Allowed; i++)
             {
                 var d = Trial(i);
                 if (d == null) continue;
