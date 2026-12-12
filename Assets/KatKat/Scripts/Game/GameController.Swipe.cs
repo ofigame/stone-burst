@@ -29,6 +29,7 @@ namespace KatKat.Game
         /// </summary>
         private SwipeWinReward SwipeWon(SwEngine e)
         {
+            if (_swipeTest) return new SwipeWinReward(); // aile testi: ödül, yıldız ve kayıt yok (K2)
             SwipeEnd(e, true, false);
             int level = _swipeIndex + 1;
             int treasures = 0;
@@ -62,8 +63,40 @@ namespace KatKat.Game
         private bool SwipeTryOpen(int index)
         {
             if (!SwipeMode.On) return false;
+            _swipeTest = false;
             OpenSwipe(index);
             return true;
+        }
+
+        // ---- Level Art aile test bölümleri (K2, kullanıcı 2026-12-12) --------------------------------------------------------
+
+        /// <summary>15 aile 1101–1115 (paket sırası). Yalnız Test listesinden açılır; dünya haritası ilerlemesi, yıldız, ödül,
+        /// deneme sayacı ve oyuncu hunisi olayları yazılmaz. Onaydan sonra katalog bantlarına dağıtılır.</summary>
+        public const int FamilyBase = 1101;
+        public static readonly string[] FamilyCodes = { "C01", "W01", "W02", "W03", "W04", "I01", "L01", "S01", "G01", "E01", "K01", "T01", "P01", "B01", "M01" };
+
+        private bool _swipeTest;
+
+        /// <summary>Açık kaydırma bölümü aile testi mi (kayda yazılmaz).</summary>
+        public bool InSwipeTest => _swipeTest;
+
+        /// <summary>Test listesinden aile bölümü (levelNumber 1101–1115).</summary>
+        public void OpenSwipeTest(int levelNumber)
+        {
+            _swipeTest = true;
+            OpenSwipe(levelNumber - 1);
+        }
+
+        /// <summary>Var olan aile bölümleri (dosyası olanlar): (bölüm no, kod, başlık).</summary>
+        public static List<(int Level, string Code, string Title)> SwipeFamilies()
+        {
+            var list = new List<(int, string, string)>();
+            for (int i = 0; i < FamilyCodes.Length; i++)
+            {
+                var lv = LoadSwipeLevel(FamilyBase + i);
+                if (lv != null) list.Add((FamilyBase + i, FamilyCodes[i], lv.Title));
+            }
+            return list;
         }
 
         public void OpenSwipe(int index)
@@ -76,10 +109,10 @@ namespace KatKat.Game
                 _swipe.SetSound = v => { _save.Data.sound = v; _sound.Enabled = v; _music.Enabled = v; _save.Save(); };
                 _swipe.SetVibration = v => { _save.Data.vibration = v; Haptics.Enabled = v; _save.Save(); };
                 _swipe.Sfx = n => { if (!_sound.PlayV18(n) && !_sound.PlayV17(n)) KatKat.UI.Vr1Proto.Play(n); };
-                _swipe.ExitConfirmed += () => { SwipeQuit(); _swipe.Hide(); ShowLevels(); };
+                _swipe.ExitConfirmed += () => { SwipeQuit(); _swipe.Hide(); ShowLevels(); if (_swipeTest) ShowPilots(); };
                 _swipe.Lost = SwipeLost;
                 // A2: kayıt, kalp ve ödül değişmez (ödül/kayıt A5). Kazanınca harita; kaybedince aynı bölüm yeni denemeyle.
-                _swipe.WinContinue += () => { _swipe.Hide(); ShowLevels(); };
+                _swipe.WinContinue += () => { _swipe.Hide(); ShowLevels(); if (_swipeTest) ShowPilots(); };
                 _swipe.Retry += () => { _swipeAttempt++; OpenSwipeAttempt(_swipeIndex); };
                 _swipe.Won = SwipeWon;
                 _swipe.GetReducedMotion = () => _save.Data.reducedMotion;
@@ -97,7 +130,7 @@ namespace KatKat.Game
             _swipeAttemptId = System.Guid.NewGuid().ToString("N").Substring(0, 12); // kazanım işlem kimliği (deneme başına)
             var lv = LoadSwipeLevel(index + 1);
             _swipe.Show(lv != null ? SwipeData(lv, _swipeAttempt) : SwipeA1Level(index + 1));
-            if (lv == null) return;
+            if (lv == null || _swipeTest) return; // aile testi: deneme sayacı, kayıt ve huni olayı yok
             var sw = _save.Data.meta.swipe;
             int tries = sw.CountTry(index + 1);
             _save.Save();
@@ -115,10 +148,11 @@ namespace KatKat.Game
                 ("stars", success ? e.Stars : 0), ("goals_left", left), ("phase", e.Phase));
         }
 
-        private void SwipeLost(SwEngine e) => SwipeEnd(e, false, false);
+        private void SwipeLost(SwEngine e) { if (!_swipeTest) SwipeEnd(e, false, false); }
 
         private void SwipeQuit()
         {
+            if (_swipeTest) return;
             var e = _swipe?.Engine;
             if (e != null && e.Result == SwResult.Playing && e.Turns > 0) SwipeEnd(e, false, true);
         }

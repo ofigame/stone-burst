@@ -1,0 +1,27 @@
+# Level Art K01 (paket aileler/K01.md, 2026-12-12): İki kule, ayrı numaralı anahtar ve kapı; her kulenin altında kendi çıkışı. Kasa ve çelik anahtarı tutar; yanlış anahtar diğer kapıyı açmaz.
+# Maske paketten aynen. Test bölümü: yalnız Test listesinden açılır, kayda yazmaz (K2).
+id=1111
+title=Anahtar kuleleri
+theme=keytower
+size=7x6
+colors=RWBT
+moves=24
+goals=door:2
+specials=rocket,bomb,prism,hunter
+exits=5,1;5,5
+stars=700,1400,1900
+seed=111101
+mask:
+###.###
+###.###
+###.###
+###.###
+#######
+#######
+grid:
+.y...Y.
+.......
+.k...k.
+.......
+.......
+..d.D..

@@ -1,0 +1,32 @@
+# Level Art C01 "Kristal hilal" (aile testi 1101; paket 09/briefs/C01.json maskesi aynen). Tema cosmic.
+# İç kenar boyunca 11 ahşap kasa (üst kol 1. satır, alt kol 5. satır, sol bölge 2. sütun). Dış satırlar (0 ve 6) dar geçit:
+# açık kalır; 4'lü yatay eşleşme roket üretir, dikey roket iç boşluğu geçip karşı koldaki kasayı da vurur (K5).
+# Sol geniş bölge (0–2. sütun) özel üretim alanı. Uç kasalar (1,6) ve (5,6) yalnız özel güçle (1. ya da 5. satıra roket, bomba, avcı).
+# Ölçüm 2026-12-12 (tools/swgen measure, 400 tohum): 18 hamlede açgözlü %62, birleşik %68, rastgele %15; 60 hamlede açgözlü %100.
+id=1101
+title=Kristal hilal
+theme=crystalarc
+size=7x7
+colors=RWBT
+moves=18
+goals=wood:11
+specials=rocket,bomb,prism,hunter
+hp=wood:1
+stars=700,1100,1300
+seed=110101
+mask:
+..####.
+.######
+###....
+###....
+###....
+.######
+..####.
+grid:
+.......
+...kkkk
+..k....
+..k....
+..k....
+...kkkk
+.......

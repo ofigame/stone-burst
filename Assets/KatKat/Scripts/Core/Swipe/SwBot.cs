@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace KatKat.Core.Swipe
@@ -62,6 +63,17 @@ namespace KatKat.Core.Swipe
             return sum;
         }
 
+        /// <summary>Level Art su aileleri: kanal üstündeki engel canı (tıkaç ve vana); kırmak akışı açar.</summary>
+        private static int ChannelBlocks(SwEngine e)
+        {
+            if (!e.HasEnv) return 0;
+            int sum = 0;
+            for (int r = 0; r < e.Rows; r++)
+                for (int c = 0; c < e.Cols; c++)
+                    if (e.ChannelAt(r, c) && e.Cells[r, c].Obstacle != SwObstacle.None) sum += Math.Max(1, e.Cells[r, c].Hp);
+            return sum;
+        }
+
         public static SwResult PlayGreedy(SwEngine e, int salt = 1) => Play(e, salt, false);
 
         /// <summary>Kombinasyon arayan bot (08_LEVELS): hedefe ek olarak özel taş doğuran ve özel ateşleyen hamleleri öne alır.</summary>
@@ -78,10 +90,10 @@ namespace KatKat.Core.Swipe
                 for (int i = 0; i < moves.Count; i++)
                 {
                     var probe = e.CloneForSearch(salt + i);
-                    int before = GoalLeft(probe), sc0 = probe.Score, kd0 = KeyDistance(probe), en0 = EnergyLeft(probe);
+                    int before = GoalLeft(probe), sc0 = probe.Score, kd0 = KeyDistance(probe), en0 = EnergyLeft(probe), cb0 = ChannelBlocks(probe);
                     Apply(probe, moves[i]);
                     int v = (probe.Phase > e.Phase ? 50000 : (before - GoalLeft(probe)) * 1000) + (probe.Score - sc0) + (probe.Result == SwResult.Win ? 100000 : 0)
-                        + (kd0 - KeyDistance(probe)) * 300 + (en0 - EnergyLeft(probe)) * 300;
+                        + (kd0 - KeyDistance(probe)) * 300 + (en0 - EnergyLeft(probe)) * 300 + (cb0 - ChannelBlocks(probe)) * 400;
                     if (combo) v += ComboValue(Apply(e.CloneForSearch(salt + i), moves[i]));
                     if (v > bestScore) { bestScore = v; best = moves[i]; }
                 }

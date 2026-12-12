@@ -28,7 +28,7 @@ namespace KatKat.Core
         public const float BoardShare = 0.68f;
         public const float BottomShare = 0.14f;
         public const int MinCols = 7;
-        public const int MaxCols = 9;
+        public const int MaxCols = 14; // Level Art konsept sahneleri en çok 14 sütun (maskeli); normal bölümler ayrıştırıcıda 9 ile sınırlı
         public const int MaxGoals = 4;
         public const int BoosterSlots = 4;
         /// <summary>Sütun genişliği güvenli alan yüksekliğinin en çok bu katı (tablette tahta ve HUD aşırı yayılmaz).</summary>
@@ -58,10 +58,13 @@ namespace KatKat.Core
 
         /// <param name="safe">Güvenli alan (tuval birimi).</param>
         /// <param name="dp">1 dp'nin tuval birimi karşılığı (64 dp duraklat düğmesi için).</param>
-        public static SwipeLayout Compute(LayoutRect safe, int cols, int rows, float dp)
+        public static SwipeLayout Compute(LayoutRect safe, int cols, int rows, float dp) => Compute(safe, cols, rows, dp, 0f, 0f);
+
+        /// <summary>extraTop/extraBottom: tahtanın üstünde/altında yer isteyen mekanizmalar (hücre adımı cinsinden; modüler W01 depoları ve tahliyeleri). Izgara buna göre küçülür ve kayar.</summary>
+        public static SwipeLayout Compute(LayoutRect safe, int cols, int rows, float dp, float extraTop, float extraBottom)
         {
-            if (cols < MinCols || cols > MaxCols) throw new ArgumentOutOfRangeException(nameof(cols), "Tahta 7–9 sütun olmalı (05_UI_ART).");
-            if (rows < 1 || rows > 12) throw new ArgumentOutOfRangeException(nameof(rows));
+            if (cols < MinCols || cols > MaxCols) throw new ArgumentOutOfRangeException(nameof(cols), "Tahta en çok 14 sütun olmalı (05_UI_ART, Level Art).");
+            if (rows < 1 || rows > 14) throw new ArgumentOutOfRangeException(nameof(rows));
             var l = new SwipeLayout { Safe = safe, Cols = cols, Rows = rows };
 
             float colW = Math.Min(safe.W, safe.H * ColumnPerHeight);
@@ -78,11 +81,12 @@ namespace KatKat.Core
             // Hücre: çerçeve kalınlığı da sığacak biçimde; cell = (alan - 2*inset*cell - (n-1)*gap) / n.
             float aw = colW - 2f * SideMargin, ah = boardH - 2f * SideMargin;
             float byW = (aw - (cols - 1) * CellGap) / (cols + 2f * FrameInsetPerCell);
-            float byH = (ah - (rows - 1) * CellGap) / (rows + 2f * FrameInsetPerCell);
+            float byH = (ah - (rows - 1 + extraTop + extraBottom) * CellGap) / (rows + extraTop + extraBottom + 2f * FrameInsetPerCell);
             float cell = (float)Math.Floor(Math.Min(byW, byH));
             l.Cell = cell;
             float gw = cols * cell + (cols - 1) * CellGap, gh = rows * cell + (rows - 1) * CellGap;
-            l.Grid = new LayoutRect(l.BoardArea.CenterX - gw * 0.5f, l.BoardArea.CenterY - gh * 0.5f, gw, gh);
+            float shift = (extraTop - extraBottom) * (cell + CellGap) * 0.5f;
+            l.Grid = new LayoutRect(l.BoardArea.CenterX - gw * 0.5f, l.BoardArea.CenterY - gh * 0.5f - shift, gw, gh);
             float inset = cell * FrameInsetPerCell;
             l.Frame = new LayoutRect(l.Grid.X - inset, l.Grid.Y - inset, gw + 2f * inset, gh + 2f * inset);
 

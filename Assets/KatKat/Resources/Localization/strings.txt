@@ -654,3 +654,5 @@ swipe.phase	Aşama {0}	Stage {0}	Fase {0}	المرحلة {0}	Phase {0}	Fase {0}	
 swipe.reward.milestone	Kilometre taşı ödülü dahil	Milestone bonus included	Incluye bonus de hito	تشمل مكافأة المرحلة	Meilenstein-Bonus inklusive	Bonus traguardo incluso	Bonus d’étape inclus	マイルストーン報酬込み	마일스톤 보너스 포함
 swipe.reward.chest	Sandık: +{0} altın, +{1} çekiç	Chest: +{0} gold, +{1} hammer	Cofre: +{0} oro, +{1} martillo	صندوق: +{0} ذهب، +{1} مطرقة	Truhe: +{0} Gold, +{1} Hammer	Scrigno: +{0} oro, +{1} martello	Coffre : +{0} or, +{1} marteau	宝箱: 金+{0}、ハンマー+{1}	상자: 골드 +{0}, 망치 +{1}
 swipe.reward.replay	Tekrar oyunda altın verilmez	No gold on replays	Sin oro al repetir	لا ذهب عند الإعادة	Kein Gold bei Wiederholung	Nessun oro nelle ripetizioni	Pas d’or en rejouant	再プレイでは金なし	재도전 시 골드 없음
+swipe.draft	TASLAK	DRAFT	BORRADOR	مسودة	ENTWURF	BOZZA	BROUILLON	ドラフト	초안
+swipe.family.intro	Bölüm ailesi testi · kayda yazılmaz	Level family test · not saved	Prueba de familia · no se guarda	اختبار عائلة المراحل · لا يُحفظ	Familientest · wird nicht gespeichert	Test famiglia · non salvato	Test de famille · non enregistré	ファミリーテスト・保存されません	패밀리 테스트 · 저장 안 됨

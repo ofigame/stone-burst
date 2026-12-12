@@ -1,0 +1,120 @@
+# Level Art görsel bağlama tablosu (K1, kullanıcı 2026-12-12). Kod: Scripts/UI/SwipeArt.cs.
+# Nihai görsel gelince yalnız ilgili satır değişir (yol, durum final, ölçek ve çapa); kod ve bölüm geometrisi değişmez.
+# Nihai dosyalar Resources/SwipeArt altına, konseptler Resources/SwipeDraft altına (mağaza yapısında derleme dışı).
+# Durum: final (her yapı) | proto (Master V2 prototip, yalnız geliştirme/test) | draft (Level Art konsepti, yalnız geliştirme/test, TASLAK etiketi) | missing (pakette yok)
+# anahtar | yol (Resources altında, uzantısız) | durum | ölçek: bir hücre boyu kaç px | çapa x px | çapa y px (üstten) | not
+#
+# Arka planlar (tema). Batch02 forest_full ile cosmic_full aynı dosya (kozmik görsel); gerçek orman arka planı eksik.
+bg.cosmic | SwipeDev/bg_forest | proto | 0 | 0 | 0 | Batch02 cosmic_full (dosya adı tarihsel: bg_forest)
+bg.forest | SwipeDev/bg_forest | proto | 0 | 0 | 0 | Batch02 forest_full = cosmic_full kopyası; gerçek orman arka planı EKSİK
+#
+# Maskeli tahta çerçevesi (Level Art 01 konsepti, seam testi gerekli). Kenar: altın dış bant + mor iç bant; çapa altın/mor
+# sınırı (hücre sınırına oturur), altın ~0,155 hücre dışarıda. Ardışık kenarlar tek parça; orta tuğla (93–197 px) tekrarlanır.
+frame.edge | SwipeDraft/frame/edge_top | draft | 290 | 145 | 45 | Level Art 01 edge_top; üst kenar yönünde, diğer kenarlar döndürülür
+frame.corner_outer | SwipeDraft/frame/corner_outer_ne | draft | 290 | 203 | 50 | Level Art 01 corner_outer_ne; KD dış köşe, diğerleri döndürülür (ışık yanlış)
+frame.corner_inner | - | missing | 0 | 0 | 0 | İç (içbükey) köşe: paketteki corner_inner_sw dış köşe biçiminde; iki kenar üst üste biniyor
+# --- Su aileleri (K3, 2026-12-12): paket 02/03 konseptleri, taslak. Beyaz zeminler kenardan saydamlaştırıldı.
+water.tank_empty | SwipeDraft/water/tank_empty | draft | - | - | - | Paket 02 tanks/vertical_empty; boşluktaki hazne
+water.tank_half | SwipeDraft/water/tank_half | draft | - | - | - | Paket 02 tanks/vertical_half
+water.tank_full | SwipeDraft/water/tank_full | draft | - | - | - | Paket 02 tanks/vertical_full
+water.wheel | SwipeDraft/water/wheel | draft | - | - | - | Paket 03 wheel/idle (beyaz zemin silindi); dönüş karesi yok
+water.gauge_empty | SwipeDraft/water/gauge_empty | draft | - | - | - | Paket 03 level_gauge/empty (beyaz zemin silindi)
+water.gauge_half | SwipeDraft/water/gauge_half | draft | - | - | - | Paket 03 level_gauge/half
+water.gauge_full | SwipeDraft/water/gauge_full | draft | - | - | - | Paket 03 level_gauge/full
+water.gate_closed | SwipeDraft/water/gate_closed | draft | - | - | - | Paket 03 gate_vertical/closed (beyaz zemin silindi)
+water.gate_open | SwipeDraft/water/gate_open | draft | - | - | - | Paket 03 gate_vertical/open
+water.fall | SwipeDraft/water/fall | draft | - | - | - | Paket 02 water/fall_01; boşluktaki dikey boruda şelale
+water.foam | SwipeDraft/water/foam | draft | - | - | - | Paket 02 water/foam; şelale dibi
+water.pipe_full | SwipeDraft/water/pipe_full | draft | - | - | - | Paket 02 pipes/straight_full; boşluktaki boru
+water.pipe_empty | SwipeDraft/water/pipe_empty | draft | - | - | - | Paket 02 pipes/straight_empty
+water.pipe_corner | - | missing | - | - | - | Paket 02'de dolu/boş köşe ve T eşleşen takımı yok (elbow/tee tek durum)
+# --- Modüler paket W01 (2026-12-12, ChatGPT StoneBurst_Modular 00a–01e + 01b_v2; Paketler/Moduler). Taslak: yalnız dev/test.
+bg.reservoir | SwipeDraft/modular/W01/bg/bg_W01 | draft | 0 | 0 | 0 | 01a W01_background_native (941×1672, büyütülmemiş); tahtasız temiz arka plan
+frame.reservoir.edge | SwipeDraft/modular/W01/frame/edge_auto | draft | 150 | 75 | 60 | otomatik: kenardan dikişsiz kesim/gönyeli köşe (kullanıcı 2026-12-12 köşeler uyumsuz)
+frame.reservoir.corner_outer | SwipeDraft/modular/W01/frame/corner_outer_auto | draft | 150 | 0 | 60 | otomatik: kenardan dikişsiz kesim/gönyeli köşe (kullanıcı 2026-12-12 köşeler uyumsuz)
+frame.reservoir.corner_inner | SwipeDraft/modular/W01/frame/corner_inner_auto | draft | 150 | 0 | 0 | otomatik: kenardan dikişsiz kesim/gönyeli köşe (kullanıcı 2026-12-12 köşeler uyumsuz)
+floor.reservoir | SwipeDraft/modular/W01/frame/floor | draft | 0 | 0 | 0 | 01b_v2 floor_tile 150×150, yalnız # hücre altında
+# --- Modüler paket K01 (2026-12-12, ChatGPT StoneBurst_Modular_02_K01 v1; Paketler/Moduler/02_K01). Taslak: yalnız dev/test.
+bg.keytower | SwipeDraft/modular/K01/bg/bg_K01 | draft | 0 | 0 | 0 | 02 K01 bg 1080×1920, tapınak kemeri; tahta alanı sakin
+frame.keytower.edge | SwipeDraft/modular/K01/frame/edge_auto | draft | 300 | 150 | 120 | otomatik: kenardan dikişsiz kesim/gönyeli köşe (kullanıcı 2026-12-12 köşeler uyumsuz)
+frame.keytower.corner_outer | SwipeDraft/modular/K01/frame/corner_outer_auto | draft | 300 | 0 | 120 | otomatik: kenardan dikişsiz kesim/gönyeli köşe (kullanıcı 2026-12-12 köşeler uyumsuz)
+frame.keytower.corner_inner | SwipeDraft/modular/K01/frame/corner_inner_auto | draft | 300 | 0 | 0 | otomatik: kenardan dikişsiz kesim/gönyeli köşe (kullanıcı 2026-12-12 köşeler uyumsuz)
+floor.keytower | SwipeDraft/modular/K01/frame/floor_tile | draft | 0 | 0 | 0 | 02 K01 v2 floor_tile 300×300 taş karo
+# --- Modüler paket T01 (2026-12-12, ChatGPT StoneBurst_Modular_03_T01; Paketler/Moduler/03_T01). Taslak: yalnız dev/test.
+bg.treasure | SwipeDraft/modular/T01/bg/bg_T01 | draft | 0 | 0 | 0 | 03 T01 bg 1080×1920 hazine mağarası
+frame.treasure.edge | SwipeDraft/modular/T01/frame/edge_auto | draft | 300 | 150 | 120 | otomatik: kenardan dikişsiz kesim/gönyeli köşe (kullanıcı 2026-12-12 köşeler uyumsuz)
+frame.treasure.corner_outer | SwipeDraft/modular/T01/frame/corner_outer_auto | draft | 300 | 0 | 120 | otomatik: kenardan dikişsiz kesim/gönyeli köşe (kullanıcı 2026-12-12 köşeler uyumsuz)
+frame.treasure.corner_inner | SwipeDraft/modular/T01/frame/corner_inner_auto | draft | 300 | 0 | 0 | otomatik: kenardan dikişsiz kesim/gönyeli köşe (kullanıcı 2026-12-12 köşeler uyumsuz)
+floor.treasure | SwipeDraft/modular/T01/frame/floor_tile | draft | 0 | 0 | 0 | 03 T01 floor_tile 300×300 taş karo
+# --- Modüler paket B01 (2026-12-12, ChatGPT StoneBurst_Modular_04_B01; Paketler/Moduler/04_B01). Taslak: yalnız dev/test.
+bg.factory | SwipeDraft/modular/B01/bg/bg_B01 | draft | 0 | 0 | 0 | 04 B01 bg 1080×1920 atölye
+frame.factory.edge | SwipeDraft/modular/B01/frame/edge_auto | draft | 300 | 150 | 120 | otomatik: kenardan dikişsiz kesim/gönyeli köşe (kullanıcı 2026-12-12 köşeler uyumsuz)
+frame.factory.corner_outer | SwipeDraft/modular/B01/frame/corner_outer_auto | draft | 300 | 0 | 120 | otomatik: kenardan dikişsiz kesim/gönyeli köşe (kullanıcı 2026-12-12 köşeler uyumsuz)
+frame.factory.corner_inner | SwipeDraft/modular/B01/frame/corner_inner_auto | draft | 300 | 0 | 0 | otomatik: kenardan dikişsiz kesim/gönyeli köşe (kullanıcı 2026-12-12 köşeler uyumsuz)
+floor.factory | SwipeDraft/modular/B01/frame/floor_tile | draft | 0 | 0 | 0 | 04 B01 floor_tile 300×300
+# --- Modüler paket I01 (2026-12-12, ChatGPT StoneBurst_Modular_05_I01; Paketler/Moduler/05_I01). Taslak: yalnız dev/test.
+bg.icecave | SwipeDraft/modular/I01/bg/bg_I01 | draft | 0 | 0 | 0 | 05 I01 bg 1080×1920 buz mağarası
+frame.icecave.edge | SwipeDraft/modular/I01/frame/edge_auto | draft | 300 | 150 | 120 | otomatik: kenardan dikişsiz kesim/gönyeli köşe (kullanıcı 2026-12-12 köşeler uyumsuz)
+frame.icecave.corner_outer | SwipeDraft/modular/I01/frame/corner_outer_auto | draft | 300 | 0 | 120 | otomatik: kenardan dikişsiz kesim/gönyeli köşe (kullanıcı 2026-12-12 köşeler uyumsuz)
+frame.icecave.corner_inner | SwipeDraft/modular/I01/frame/corner_inner_auto | draft | 300 | 0 | 0 | otomatik: kenardan dikişsiz kesim/gönyeli köşe (kullanıcı 2026-12-12 köşeler uyumsuz)
+floor.icecave | SwipeDraft/modular/I01/frame/floor_tile | draft | 0 | 0 | 0 | 05 I01 floor_tile 300×300 buz taşı
+# --- Modüler paket E01 (2026-12-12, ChatGPT StoneBurst_Modular_06_E01; Paketler/Moduler/06_E01). Taslak: yalnız dev/test. fx/ ve generator/arc_* alfası bozuk (koyu kare zemin), kullanılmadı; cage/lock boş.
+bg.powerplant | SwipeDraft/modular/E01/bg/bg_E01 | draft | 0 | 0 | 0 | 06 E01 bg 1080×1920 enerji santrali
+frame.powerplant.edge | SwipeDraft/modular/E01/frame/edge_auto | draft | 300 | 150 | 120 | otomatik: kenardan dikişsiz kesim/gönyeli köşe (kullanıcı 2026-12-12 köşeler uyumsuz)
+frame.powerplant.corner_outer | SwipeDraft/modular/E01/frame/corner_outer_auto | draft | 300 | 0 | 120 | otomatik: kenardan dikişsiz kesim/gönyeli köşe (kullanıcı 2026-12-12 köşeler uyumsuz)
+frame.powerplant.corner_inner | SwipeDraft/modular/E01/frame/corner_inner_auto | draft | 300 | 0 | 0 | otomatik: kenardan dikişsiz kesim/gönyeli köşe (kullanıcı 2026-12-12 köşeler uyumsuz)
+floor.powerplant | SwipeDraft/modular/E01/frame/floor_tile | draft | 0 | 0 | 0 | 06 E01 floor_tile 300×300
+# --- Modüler paket G01 (2026-12-12, ChatGPT StoneBurst_Modular_07_G01; Paketler/Moduler/07_G01). Taslak: yalnız dev/test.
+bg.mine | SwipeDraft/modular/G01/bg/bg_G01 | draft | 0 | 0 | 0 | 07 G01 bg 1080×1920 maden
+frame.mine.edge | SwipeDraft/modular/G01/frame/edge_auto | draft | 300 | 150 | 120 | otomatik: kenardan dikişsiz kesim/gönyeli köşe (kullanıcı 2026-12-12 köşeler uyumsuz)
+frame.mine.corner_outer | SwipeDraft/modular/G01/frame/corner_outer_auto | draft | 300 | 0 | 120 | otomatik: kenardan dikişsiz kesim/gönyeli köşe (kullanıcı 2026-12-12 köşeler uyumsuz)
+frame.mine.corner_inner | SwipeDraft/modular/G01/frame/corner_inner_auto | draft | 300 | 0 | 0 | otomatik: kenardan dikişsiz kesim/gönyeli köşe (kullanıcı 2026-12-12 köşeler uyumsuz)
+floor.mine | SwipeDraft/modular/G01/frame/floor_tile | draft | 0 | 0 | 0 | 07 G01 floor_tile 300×300 kaya
+# --- Modüler paket W02 (2026-12-12, ChatGPT StoneBurst_Modular_08_W02; Paketler/Moduler/08_W02). Taslak: yalnız dev/test. Kenar uçları yuvarlak geldi: orta bölümden dikişsiz kesildi.
+bg.islands | SwipeDraft/modular/W02/bg/bg_W02 | draft | 0 | 0 | 0 | 08 W02 bg 1080×1920 uçan adalar
+frame.islands.edge | SwipeDraft/modular/W02/frame/edge_auto | draft | 300 | 150 | 120 | otomatik: kenardan dikişsiz kesim/gönyeli köşe (kullanıcı 2026-12-12 köşeler uyumsuz)
+frame.islands.corner_outer | SwipeDraft/modular/W02/frame/corner_outer_auto | draft | 300 | 0 | 120 | otomatik: kenardan dikişsiz kesim/gönyeli köşe (kullanıcı 2026-12-12 köşeler uyumsuz)
+frame.islands.corner_inner | SwipeDraft/modular/W02/frame/corner_inner_auto | draft | 300 | 0 | 0 | otomatik: kenardan dikişsiz kesim/gönyeli köşe (kullanıcı 2026-12-12 köşeler uyumsuz)
+floor.islands | SwipeDraft/modular/W02/frame/floor_tile | draft | 0 | 0 | 0 | 08 W02 floor_tile 300×300
+# --- Modüler paket W03 (2026-12-12, ChatGPT StoneBurst_Modular_09_W03; Paketler/Moduler/09_W03). Taslak: yalnız dev/test. Çerçeve tools/autoframe.js ile kenardan.
+bg.watermill | SwipeDraft/modular/W03/bg/bg_W03 | draft | 0 | 0 | 0 | 09 W03 bg 1080×1920 orman içi su değirmeni
+frame.watermill.edge | SwipeDraft/modular/W03/frame/edge_auto | draft | 300 | 150 | 120 | otomatik: kenardan dikişsiz kesim
+frame.watermill.corner_outer | SwipeDraft/modular/W03/frame/corner_outer_auto | draft | 300 | 0 | 120 | otomatik gönyeli dış köşe KD
+frame.watermill.corner_inner | SwipeDraft/modular/W03/frame/corner_inner_auto | draft | 300 | 0 | 0 | otomatik gönyeli iç köşe GD
+floor.watermill | SwipeDraft/modular/W03/frame/floor_tile | draft | 0 | 0 | 0 | 09 W03 floor_tile 300×300
+# --- Modüler paket S01 (2026-12-12, ChatGPT StoneBurst_Modular_10_S01; Paketler/Moduler/10_S01). Taslak: yalnız dev/test. Çerçeve tools/autoframe.js ile kenardan; fx dama kalıntılı, kullanılmadı.
+bg.hourglass | SwipeDraft/modular/S01/bg/bg_S01 | draft | 0 | 0 | 0 | 10 S01 bg 1080×1920 çöl gün batımı
+frame.hourglass.edge | SwipeDraft/modular/S01/frame/edge_auto | draft | 300 | 150 | 120 | otomatik: kenardan dikişsiz kesim
+frame.hourglass.corner_outer | SwipeDraft/modular/S01/frame/corner_outer_auto | draft | 300 | 0 | 120 | otomatik gönyeli dış köşe KD
+frame.hourglass.corner_inner | SwipeDraft/modular/S01/frame/corner_inner_auto | draft | 300 | 0 | 0 | otomatik gönyeli iç köşe GD
+floor.hourglass | SwipeDraft/modular/S01/frame/floor_tile | draft | 0 | 0 | 0 | 10 S01 floor_tile 300×300 kumtaşı
+# --- Modüler paket W04 (2026-12-12, ChatGPT StoneBurst_Modular_11_W04; Paketler/Moduler/11_W04). Taslak: yalnız dev/test. Çerçeve tools/autoframe.js ile kenardan.
+bg.dam | SwipeDraft/modular/W04/bg/bg_W04 | draft | 0 | 0 | 0 | 11 W04 bg 1080×1920 dağ barajı
+frame.dam.edge | SwipeDraft/modular/W04/frame/edge_auto | draft | 300 | 150 | 120 | otomatik: kenardan dikişsiz kesim
+frame.dam.corner_outer | SwipeDraft/modular/W04/frame/corner_outer_auto | draft | 300 | 0 | 120 | otomatik gönyeli dış köşe KD
+frame.dam.corner_inner | SwipeDraft/modular/W04/frame/corner_inner_auto | draft | 300 | 0 | 0 | otomatik gönyeli iç köşe GD
+floor.dam | SwipeDraft/modular/W04/frame/floor_tile | draft | 0 | 0 | 0 | 11 W04 floor_tile 300×300
+# --- Modüler paket M01 (2026-12-12, ChatGPT StoneBurst_Modular_12_M01; Paketler/Moduler/12_M01). Taslak: yalnız dev/test. Çerçeve tools/autoframe.js ile kenardan.
+bg.ruins | SwipeDraft/modular/M01/bg/bg_M01 | draft | 0 | 0 | 0 | 12 M01 bg 1080×1920 orman içi antik harabe
+frame.ruins.edge | SwipeDraft/modular/M01/frame/edge_auto | draft | 300 | 150 | 120 | otomatik: kenardan dikişsiz kesim
+frame.ruins.corner_outer | SwipeDraft/modular/M01/frame/corner_outer_auto | draft | 300 | 0 | 120 | otomatik gönyeli dış köşe KD
+frame.ruins.corner_inner | SwipeDraft/modular/M01/frame/corner_inner_auto | draft | 300 | 0 | 0 | otomatik gönyeli iç köşe GD
+floor.ruins | SwipeDraft/modular/M01/frame/floor_tile | draft | 0 | 0 | 0 | 12 M01 floor_tile 300×300 yosunlu taş
+# --- Modüler paket C01 (2026-12-12, ChatGPT StoneBurst_Modular_13_C01; Paketler/Moduler/13_C01). Taslak: yalnız dev/test. Çerçeve tools/autoframe.js ile kenardan; beam/ ve fx/ henüz bağlanmadı.
+bg.crystalarc | SwipeDraft/modular/C01/bg/bg_C01 | draft | 0 | 0 | 0 | 13 C01 bg 1080×1920 nebula, kristal adacıklar
+frame.crystalarc.edge | SwipeDraft/modular/C01/frame/edge_auto | draft | 300 | 150 | 120 | otomatik: kenardan dikişsiz kesim
+frame.crystalarc.corner_outer | SwipeDraft/modular/C01/frame/corner_outer_auto | draft | 300 | 0 | 120 | otomatik gönyeli dış köşe KD
+frame.crystalarc.corner_inner | SwipeDraft/modular/C01/frame/corner_inner_auto | draft | 300 | 0 | 0 | otomatik gönyeli iç köşe GD
+floor.crystalarc | SwipeDraft/modular/C01/frame/floor_tile | draft | 0 | 0 | 0 | 13 C01 floor_tile 300×300 koyu kristal
+# --- Modüler paket L01 (2026-12-12, ChatGPT StoneBurst_Modular_14_L01; Paketler/Moduler/14_L01). Taslak: yalnız dev/test. Çerçeve tools/autoframe.js ile kenardan; cage/back yeşil geldi, kullanılmadı.
+bg.volcano | SwipeDraft/modular/L01/bg/bg_L01 | draft | 0 | 0 | 0 | 14 L01 bg 1080×1920 volkan içi
+frame.volcano.edge | SwipeDraft/modular/L01/frame/edge_auto | draft | 300 | 150 | 120 | otomatik: kenardan dikişsiz kesim
+frame.volcano.corner_outer | SwipeDraft/modular/L01/frame/corner_outer_auto | draft | 300 | 0 | 120 | otomatik gönyeli dış köşe KD
+frame.volcano.corner_inner | SwipeDraft/modular/L01/frame/corner_inner_auto | draft | 300 | 0 | 0 | otomatik gönyeli iç köşe GD
+floor.volcano | SwipeDraft/modular/L01/frame/floor_tile | draft | 0 | 0 | 0 | 14 L01 floor_tile 300×300 bazalt
+# --- Modüler paket P01 (2026-12-12, ChatGPT StoneBurst_Modular_15_P01; Paketler/Moduler/15_P01). Taslak: yalnız dev/test. Çerçeve tools/autoframe.js ile kenardan; fx/ ve transit henüz bağlanmadı.
+bg.portal | SwipeDraft/modular/P01/bg/bg_P01 | draft | 0 | 0 | 0 | 15 P01 bg 1080×1920 yüzen adalar
+frame.portal.edge | SwipeDraft/modular/P01/frame/edge_auto | draft | 300 | 150 | 120 | otomatik: kenardan dikişsiz kesim
+frame.portal.corner_outer | SwipeDraft/modular/P01/frame/corner_outer_auto | draft | 300 | 0 | 120 | otomatik gönyeli dış köşe KD
+frame.portal.corner_inner | SwipeDraft/modular/P01/frame/corner_inner_auto | draft | 300 | 0 | 0 | otomatik gönyeli iç köşe GD
+floor.portal | SwipeDraft/modular/P01/frame/floor_tile | draft | 0 | 0 | 0 | 15 P01 floor_tile 300×300

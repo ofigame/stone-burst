@@ -122,6 +122,7 @@ namespace KatKat.UI
             'q' => TexSprite("SwipeDev/b09_gear"),
             'w' => WaterSprite,
             'a' => SandSprite,
+            'o' => A3("steel_cracked"), // Level Art L01: soğumuş kaya (nihai kaya simgesi eksik; kanaldaki kaya görseliyle aynı)
             _ => StoneSprite(c),
         };
 
@@ -138,7 +139,7 @@ namespace KatKat.UI
         {
             SwGoalKind.Wood => 'k', SwGoalKind.Steel => 's', SwGoalKind.Ice => 'i', SwGoalKind.IceCrate => 'c',
             SwGoalKind.Cage => 'g', SwGoalKind.Chest => 'j', SwGoalKind.Water => 'w', SwGoalKind.Sand => 'a',
-            SwGoalKind.Barrel => 'v', SwGoalKind.Door => 'd', SwGoalKind.Energy => 'n', SwGoalKind.Chain => 'z', SwGoalKind.Gear => 'q', _ => g.Color,
+            SwGoalKind.Barrel => 'v', SwGoalKind.Door => 'd', SwGoalKind.Energy => 'n', SwGoalKind.Chain => 'z', SwGoalKind.Gear => 'q', SwGoalKind.Rock => 'o', SwGoalKind.Tank => 'w', _ => g.Color,
         };
 
         /// <summary>Taş ve engel görünümlerini kurar (A1 statik verisi ya da motor tahtası).</summary>
@@ -200,6 +201,8 @@ namespace KatKat.UI
                 return rt;
             }
             if (cell.Special != SwSpecial.None) { AddCellBg(rt); AddSpecialOverlay(rt, cell.Special); return rt; }
+            if (cell.IsKey && ModularKeys) { AddCellBg(rt); KtKey(rt, cell.Key); return rt; }
+            if (cell.IsKey && ModularRuins) { AddCellBg(rt); MtKey(rt); return rt; }
             if (cell.IsKey)
             {
                 AddCellBg(rt);
@@ -217,7 +220,7 @@ namespace KatKat.UI
                 // Karo kendi oranında; yüz merkezi taş merkezinde (hücre merkezi taşın 0,5 tk sağında).
                 var tile = UiFactory.Image("Tile", rt, _tileSprite, Color.white);
                 tile.raycastTarget = false;
-                Place(tile.rectTransform, _stoneSize * 0.5f + 0.5f * _tk, _stoneSize * 0.5f + _tileDy, Layout.Cell, _tileH);
+                Place(tile.rectTransform, _stoneSize * 0.5f + 0.5f * _tk, _stoneSize * 0.5f + _tileDy, 164f * _tk, _tileH);
             }
             var st = UiFactory.Image("Stone", rt, StoneSprite(cell.Color), Color.white);
             st.preserveAspect = true;
@@ -317,14 +320,18 @@ namespace KatKat.UI
             // Görsel saydam payı: görünür alan hücrenin ~%86'sı olacak biçimde büyüt (hücre zemini çevresinde görünür kalır).
             float Grow(float visible, float target = 0.86f) => _crateSize * (target / visible - 1f) * 0.5f;
             bool crate = cell.Obstacle == SwObstacle.Wood || cell.Obstacle == SwObstacle.Steel || cell.Obstacle == SwObstacle.IceCrate || cell.Obstacle == SwObstacle.Cage;
-            if (!crate) AddCellBg(rt);
+            if (SceneObstacle(rt, cell, r, c)) return; // konsept sahnesi: engel konseptten kesitle
+            if (!crate && !(E != null && E.IsVoid(r, c))) AddCellBg(rt); // boşluk mekanizması yuvasız (Level Art)
             switch (cell.Obstacle)
             {
                 case SwObstacle.Wood:
+                    if (ModularVolcano && LvStone(rt, cell)) break;
                     Full("Crate", cell.Hp < (lv?.HpWood ?? 1) ? A3("wood_cracked") ?? CrateSprite : CrateSprite);
                     break;
                 case SwObstacle.Steel:
                     int max = lv?.HpSteel ?? 2;
+                    if (ModularMine) { MnPlug(rt, cell.Hp < max); break; }
+                    if (ModularSand) { SdPlug(rt, cell.Hp, max); break; }
                     Full("Crate", cell.Hp >= max ? A3("steel_intact") : cell.Hp == 1 ? CrateSprite : A3("steel_cracked"));
                     break;
                 case SwObstacle.IceCrate:
@@ -337,12 +344,16 @@ namespace KatKat.UI
                     Full("Barrel", A6("barrel_intact"), 1f, Grow(0.68f));
                     break;
                 case SwObstacle.Door:
+                    if (ModularKeys) { KtDoor(rt, cell.Key); break; }
+                    if (ModularEnergy) { EnDoor(rt); break; }
+                    if (ModularRuins) { MtDoor(rt); break; }
                     Full("Door", A6("door_intact"), 1f, Grow(0.70f));
                     if (HasTwoDoors()) NumberBadge(rt, cell.Key);
                     break;
                 case SwObstacle.Energy:
                 {
                     int maxE = lv?.HpEnergy ?? 3;
+                    if (ModularEnergy) { EnTube(rt, cell.Hp, maxE); break; }
                     Full("Energy", A6(cell.Hp >= maxE ? "energy_intact" : cell.Hp == 1 ? "energy_critical" : "energy_damaged"), 1f, Grow(0.71f));
                     if (cell.Color != '\0')
                     {
@@ -354,6 +365,15 @@ namespace KatKat.UI
                     Place(eh.rectTransform, _stoneSize * 0.8f, _stoneSize * 0.2f, _stoneSize * 0.4f, _stoneSize * 0.34f);
                     break;
                 }
+                case SwObstacle.Gear when E != null && E.IsVoid(r, c) && ModularMill:
+                    MlLever(rt, cell, lv?.HpGear ?? 4);
+                    break;
+                case SwObstacle.Gear when E != null && E.IsVoid(r, c) && ModularMine:
+                    MnGear(rt, cell, lv?.HpGear ?? 4);
+                    break;
+                case SwObstacle.Gear when E != null && E.IsVoid(r, c):
+                    BuildVoidGear(rt, cell, r, c);
+                    break;
                 case SwObstacle.Gear:
                 {
                     // Dişli (D6): her dönüş 90°; kalan dönüş sayısı ve eşleştiği kapı/vana numarası.
@@ -365,22 +385,33 @@ namespace KatKat.UI
                     if (cell.Key > 1) NumberBadge(rt, cell.Key);
                     break;
                 }
+                case SwObstacle.Valve when ModularMine || ModularMill:
+                    MnValve(rt);
+                    break;
                 case SwObstacle.Valve:
                     Full("Valve", A7("valve_closed"), 1f, Grow(0.96f, 0.86f));
                     if (cell.Key > 1) NumberBadge(rt, cell.Key);
                     break;
                 case SwObstacle.Chest:
+                    if (ModularChest) { TrChest(rt, cell.Hp, lv?.HpChest ?? 5); break; }
                     var ch = Full("Chest", A3("chest_closed"), 1f, Grow(0.57f));
                     if (cell.Hp < (lv?.HpChest ?? 2)) ch.color = new Color(0.85f, 0.8f, 0.75f);
                     break;
                 case SwObstacle.Cage:
                 {
                     // 2×2 tek parça: sol-üst hücre görünümü bloğun ortasına taşınır.
-                    var p1 = Local(r + 1, c + 1);
+                    var (bh, bw) = CageDims(r, c, cell); // 2×2 ya da Level Art dikdörtgen kapı/kafes
+                    var p1 = Local(r + bh - 1, c + bw - 1);
                     var p0 = Local(r, c);
                     rt.anchoredPosition = (p0 + p1) * 0.5f;
-                    float size = Mathf.Abs(p1.x - p0.x) + _crateSize;
-                    rt.sizeDelta = new Vector2(size, size);
+                    if (E != null && E.IsVoid(r, c)) rt.anchoredPosition = VoidCenter(r, c); // Level Art W04: boşluğun ortasında
+                    float size = Mathf.Abs(p1.y - p0.y) + _crateSize;
+                    rt.sizeDelta = new Vector2(Mathf.Abs(p1.x - p0.x) + _crateSize, size);
+                    if (ModularIceCave) { IcCage(rt, cell.Hp, lv?.HpCage ?? 3); break; }
+                    if (ModularEnergy) { EnCage(rt); break; }
+                    if (ModularMine) { MnCage(rt); break; }
+                    if (ModularDam) { DmCage(rt, cell.Hp, lv?.HpCage ?? 3); break; }
+                    if (ModularVolcano) { LvCage(rt, cell.Hp, lv?.HpCage ?? 2); break; }
                     var bg = UiFactory.Image("CageBg", rt, null, new Color(0.12f, 0.08f, 0.25f, 0.82f));
                     bg.raycastTarget = false; UiFactory.Stretch(bg.rectTransform);
                     for (int i = 0; i < 5; i++)
@@ -402,6 +433,7 @@ namespace KatKat.UI
         /// <summary>Buz örtüsü (taş ya da buzlu kasa üstünde); son katmanda çatlak görünüm.</summary>
         private void AddIce(RectTransform rt, bool cracked)
         {
+            if (ModularIceCave) { IcIce(rt, cracked); return; }
             var ice = UiFactory.Image("Ice", rt, A3(cracked ? "ice_cracked" : "ice_intact"), new Color(1f, 1f, 1f, 0.72f));
             ice.preserveAspect = true; ice.raycastTarget = false;
             float e = (_crateSize - _stoneSize) * 0.5f;
@@ -666,7 +698,8 @@ namespace KatKat.UI
             if (t.Env != null) yield return PlayEnv(t.Env);
             for (float w = 0; _flights > 0 && w < 1f; w += Time.deltaTime) yield return null;
             if (t.PhaseChanged) { yield return PlayPhase(); yield break; }
-            for (int i = 0; i < E.Goals.Count; i++) if (_shownGoals[i] != E.Goals[i].Remaining) { _shownGoals[i] = E.Goals[i].Remaining; SetGoalCount(i, _shownGoals[i], false); }
+            // Depo hedefleri sayacı su animasyonuyla birlikte iner (SwipeScreen.Modular ApplyModular).
+            for (int i = 0; i < E.Goals.Count; i++) if (_shownGoals[i] != E.Goals[i].Remaining && !(E.Goals[i].Kind == SwGoalKind.Tank && _tanks.Count > 0)) { _shownGoals[i] = E.Goals[i].Remaining; SetGoalCount(i, _shownGoals[i], false); }
             SetProgress(E.Progress);
             if (t.Shuffled) yield return PlayShuffle();
             if (t.SafetyRebuild) Debug.LogWarning("[SwipeA2] " + string.Join(" | ", E.Errors));
@@ -775,7 +808,7 @@ namespace KatKat.UI
                 {
                     _views[h.P.R, h.P.C] = null;
                     if (h.What == SwGoalKind.Cage)
-                        for (int dr = 0; dr < 2; dr++) for (int dc = 0; dc < 2; dc++) _shown[h.P.R + dr, h.P.C + dc] = default;
+                        foreach (var q in CageCells(h.P, sh.Group)) _shown[q.R, q.C] = default;
                     else _shown[h.P.R, h.P.C] = default;
                 }
                 else if (v == null || !sh.HasStone && sh.Obstacle == SwObstacle.None) { if (v != null) Go(HitFx(v, null, h, at, HitSource(w, h))); continue; }
@@ -783,7 +816,7 @@ namespace KatKat.UI
                 {
                     if (h.What == SwGoalKind.Ice || h.What == SwGoalKind.Chain) { sh.OverlayHp = h.HpAfter; if (h.HpAfter == 0) sh.Overlay = SwOverlay.None; }
                     else if (h.What == SwGoalKind.Cage)
-                        for (int dr = 0; dr < 2; dr++) for (int dc = 0; dc < 2; dc++) _shown[h.P.R + dr, h.P.C + dc].Hp = h.HpAfter;
+                        foreach (var q in CageCells(h.P, sh.Group)) _shown[q.R, q.C].Hp = h.HpAfter;
                     sh.Hp = h.What == SwGoalKind.Ice || h.What == SwGoalKind.Chain ? sh.Hp : h.HpAfter;
                     _shown[h.P.R, h.P.C] = sh;
                     nv = MakePiece(sh, h.P.R, h.P.C);
@@ -1004,7 +1037,9 @@ namespace KatKat.UI
                 Sfx?.Invoke(iceLayer ? "stone-break" : "crate-armor");
                 if (!ReducedMotion)
                 {
-                    if (iceLayer) { IceCrack(origin); yield return Wait(0.1f); IceShards(origin, dir); }
+                    if (iceLayer && ModularChest) TrIceBreak(origin);
+                    else if (iceLayer) { IceCrack(origin); yield return Wait(0.1f); IceShards(origin, dir); }
+                    else if (h.What == SwGoalKind.Chest && ModularChest) TrHitSpark(origin);
                     else if (metal) Sparks(origin, dir, 6);
                     else if (chain) ChainSnap(origin);
                     else Splinters(origin, dir, 4);
@@ -1025,6 +1060,10 @@ namespace KatKat.UI
                 yield break;
             }
             // Son kırılış.
+            if (h.What == SwGoalKind.Door && ModularKeys && !ReducedMotion) yield return KtDoorOpen(v);
+            if (h.What == SwGoalKind.Chest && ModularChest && !ReducedMotion) yield return TrChestOpen(v);
+            if (h.What == SwGoalKind.Door && ModularEnergy && !ReducedMotion) yield return EnDoorOpen(v);
+            if (h.What == SwGoalKind.Door && ModularRuins && !ReducedMotion) yield return MtDoorOpen(v);
             Sfx?.Invoke("crate-break");
             HapticLevel(1);
             if (!ReducedMotion)
@@ -1182,6 +1221,14 @@ namespace KatKat.UI
                         var dir = h ? new Vector2(s, 0) : new Vector2(0, s);
                         float dist = (cells + 1.5f) * Layout.Cell;
                         float dur = Mathf.Min((cells + 1.5f) * 0.045f, 0.35f);
+                        // K5: kırılmaz bariyerde (kapı) durur; boşluk üstünde uçuş sürer (tahta sonuna dek).
+                        int stop = h ? (s < 0 ? f.StopLo : f.StopHi) : (s < 0 ? f.StopHi : f.StopLo);
+                        if (stop >= 0)
+                        {
+                            float reach = Mathf.Abs(stop - (h ? f.P.C : f.P.R)) - 0.5f;
+                            dist = reach * Layout.Cell;
+                            dur = Mathf.Min(reach * 0.045f, 0.35f);
+                        }
                         Go(RocketFx(img.rectTransform, o, o + dir * dist, dur));
                     }
                     break;
@@ -1402,8 +1449,34 @@ namespace KatKat.UI
             if (rt) UiFactory.Kill(rt.gameObject);
         }
 
-        private Vector2 ViewPos(int r, int c, SwCell cell) =>
-            cell.Obstacle == SwObstacle.Cage && r + 1 < E.Rows && c + 1 < E.Cols ? (Local(r, c) + Local(r + 1, c + 1)) * 0.5f : Local(r, c);
+        private Vector2 ViewPos(int r, int c, SwCell cell)
+        {
+            if (cell.Obstacle != SwObstacle.Cage) return Local(r, c);
+            var (h, w) = CageDims(r, c, cell);
+            int r1 = Mathf.Min(E.Rows - 1, r + h - 1), c1 = Mathf.Min(E.Cols - 1, c + w - 1);
+            return (Local(r, c) + Local(r1, c1)) * 0.5f;
+        }
+
+        /// <summary>Kafes bloğunun boyu (satır, sütun): 2×2 kafes ya da Level Art dikdörtgen 'G' (1×2 kapı, 3×3 kafes).</summary>
+        private (int h, int w) CageDims(int r, int c, SwCell cell)
+        {
+            if (E != null && E.InBounds(new SwPos(r, c)) && E.Cells[r, c].Obstacle == SwObstacle.Cage && E.Cells[r, c].Group == cell.Group)
+                return E.CageSize(E.CageOrigin(new SwPos(r, c)));
+            return cell.Key == 9 ? (2, 1) : (2, 2);
+        }
+
+        /// <summary>Kafes bloğunun görünüm hücreleri (yalnız aynı grup).</summary>
+        private IEnumerable<SwPos> CageCells(SwPos o, int group)
+        {
+            for (int dr = 0; dr < 4; dr++)
+                for (int dc = 0; dc < 4; dc++)
+                {
+                    int rr = o.R + dr, cc = o.C + dc;
+                    if (rr >= E.Rows || cc >= E.Cols) continue;
+                    var s = _shown[rr, cc];
+                    if (s.Obstacle == SwObstacle.Cage && s.Group == group) yield return new SwPos(rr, cc);
+                }
+        }
 
         /// <summary>Tur sonunda görünümü motor tahtasıyla eşitler (yalnız farklı hücreleri yeniden kurar).</summary>
         private void SyncViews()
@@ -1636,21 +1709,67 @@ namespace KatKat.UI
         {
             for (int i = 0; i < n && E.Result == SwResult.Playing && (stop == null || !stop(E)); i++)
             {
-                var moves = SwBot.ValidMoves(E);
-                if (moves.Count == 0) break;
-                SwBot.Move best = moves[0]; int bestV = int.MinValue;
-                for (int k = 0; k < moves.Count; k++)
-                {
-                    var p = E.CloneForSearch(k + 1);
-                    int g0 = 0; foreach (var g in p.Goals) g0 += g.Remaining;
-                    int s0 = p.Score; var ph = p.Phase;
-                    SwBot.Apply(p, moves[k]);
-                    int g1 = 0; foreach (var g in p.Goals) g1 += g.Remaining;
-                    int v = (p.Phase > ph ? 50000 : (g0 - g1) * 1000) + p.Score - s0;
-                    if (v > bestV) { bestV = v; best = moves[k]; }
-                }
+                if (SwBot.ValidMoves(E).Count == 0) break;
+                var best = CaptureMove(E);
                 ApplyForCapture(best.A, best.Tap ? best.A : best.B);
             }
+        }
+
+        /// <summary>Yakalama/video hamle politikası: hedef ilerlemesi önce, sonra puan (arama kopyası gelecek dolumu görmez).</summary>
+        public static SwBot.Move CaptureMove(SwEngine e)
+        {
+            var moves = SwBot.ValidMoves(e);
+            SwBot.Move best = moves[0]; int bestV = int.MinValue;
+            for (int k = 0; k < moves.Count; k++)
+            {
+                var p = e.CloneForSearch(k + 1);
+                int g0 = 0; foreach (var g in p.Goals) g0 += g.Remaining;
+                int s0 = p.Score; var ph = p.Phase;
+                SwBot.Apply(p, moves[k]);
+                int g1 = 0; foreach (var g in p.Goals) g1 += g.Remaining;
+                int v = (p.Phase > ph ? 50000 : (g0 - g1) * 1000) + p.Score - s0;
+                if (v > bestV) { bestV = v; best = moves[k]; }
+            }
+            return best;
+        }
+
+        /// <summary>
+        /// Level Art teslim kaydı (K2): yakalama politikasıyla bütçe içinde kazanan ilk deneme; tercihen bir roketin (ya da
+        /// roket birleşiminin) boşluğun iki yanındaki hücreleri aynı ateşte vurduğu deneme. Yoksa -1.
+        /// </summary>
+        public static int WinningAttempt(SwLevel lv, int tries, out bool crossing, out int used)
+        {
+            int fallback = -1, fbUsed = 0;
+            for (int a = 0; a < tries; a++)
+            {
+                var e = new SwEngine(lv, a);
+                bool cross = false;
+                for (int guard = 0; e.Result == SwResult.Playing && guard < 80; guard++)
+                {
+                    if (SwBot.ValidMoves(e).Count == 0) break;
+                    var t = SwBot.Apply(e, CaptureMove(e));
+                    if (e.HasMask) foreach (var w in t.Waves) foreach (var f in w.Fires) if (CrossesVoid(e, f)) cross = true;
+                }
+                if (e.Result != SwResult.Win) continue;
+                if (cross) { crossing = true; used = lv.Moves - e.MovesLeft; return a; }
+                if (fallback < 0) { fallback = a; fbUsed = lv.Moves - e.MovesLeft; }
+            }
+            crossing = false; used = fbUsed;
+            return fallback;
+        }
+
+        /// <summary>Roket ateşi aynı satır/sütunda boşluğun iki yanındaki hücreleri vurdu mu (K5 gösterimi).</summary>
+        public static bool CrossesVoid(SwEngine e, SwFire f)
+        {
+            bool rocket = f.Kind == SwSpecial.RocketH || f.Kind == SwSpecial.RocketV || f.Kind2 == SwSpecial.RocketH || f.Kind2 == SwSpecial.RocketV;
+            if (!rocket) return false;
+            foreach (var a in f.Area)
+                foreach (var b in f.Area)
+                {
+                    if (a.R == b.R && b.C > a.C + 1) { for (int c = a.C + 1; c < b.C; c++) if (e.IsVoid(a.R, c)) return true; }
+                    else if (a.C == b.C && b.R > a.R + 1) { for (int r = a.R + 1; r < b.R; r++) if (e.IsVoid(r, a.C)) return true; }
+                }
+            return false;
         }
     
         // ---- A4 çevre katmanı (prototip görünüm; nihai akış/yüzey/köpük VFX A5) -----------------------------------------
@@ -1671,6 +1790,9 @@ namespace KatKat.UI
         private void BuildEnv()
         {
             _env = null; _liquid = null; _rockImg = null; _srcText = null; _pipeR = null; _pipeD = null;
+            _envUnder = null; _fallImg = null; _tankImg = null; _tankCap = null; _meters.Clear(); _gates.Clear();
+            bool scene = ScenePlate;
+            MnReset(); WiReset(); MlReset(); PtReset();
             if (E == null || (!E.HasEnv && E.Portals.Count == 0)) return;
             _env = UiFactory.Rect("Env", _root);
             Place(_env, Layout.Grid.CenterX, Layout.Grid.CenterY, Layout.Grid.W, Layout.Grid.H);
@@ -1684,21 +1806,32 @@ namespace KatKat.UI
                     for (int c = 0; c < E.Cols; c++)
                     {
                         if (!E.ChannelAt(r, c)) continue;
+                        // Konsept sahnesi: boşluktaki boru, hazne ve tahliye sahnede çizili; karo altı kanal isteğe bağlı.
+                        if (scene && (E.IsVoid(r, c) || !_scene.KeepChannel)) continue;
                         var p = Local(r, c) + new Vector2(0.5f * _tk, 0f);
                         // Kanal (paket Batch05 channel_*): taşların üstünde ince boru (altında taşlar tamamen örtüyordu); komşu kanal hücrelerine, kaynağa (yukarı)
                         // ve tahliyeye (aşağı) göre düz/köşe/T/artı parça seçilir ve döndürülür (kullanıcı 2026-12-12: "paketteki görselleri bağla").
                         bool up = (r > 0 && E.ChannelAt(r - 1, c)) || IsSourceCell(r, c), dn = (r + 1 < E.Rows && E.ChannelAt(r + 1, c)) || E.OutletAt(r, c);
                         bool lf = c > 0 && E.ChannelAt(r, c - 1), rt = c + 1 < E.Cols && E.ChannelAt(r, c + 1);
                         var (pieceName, rot) = PipePiece(up, dn, lf, rt);
-                        var liq = UiFactory.Image("Pipe", _env, A7("channel_" + pieceName), Color.white);
+                        // Level Art (K3, 2026-12-12): maskeli tahtada ince boru yok. Oynanabilir hücrede kanal karo ALTINDA (taş
+                        // aralarından ve boşalan hücrede görünür); boşlukta tam boy boru ve dikey akışta şelale.
+                        bool art = LevelArtEnv, inVoid = art && E.IsVoid(r, c);
+                        var liq = UiFactory.Image("Pipe", art && !inVoid ? EnvUnder : _env, A7("channel_" + pieceName), Color.white);
                         liq.raycastTarget = false;
+                        if (ModularStoneChannel) WiPipe(liq, pieceName, ModularIslands && inVoid && up && dn && !lf && !rt); else if (ModularChannel) IcPipe(liq, pieceName);
                         // Düz parça boyuna uzatılıp ince tutulur (taş görünür kalır); köşe/T/artı kare çizilir.
-                        if (pieceName == "straight") Place(liq.rectTransform, p.x, p.y, cell * 0.5f, cell * 1.04f);
+                        if (art) Place(liq.rectTransform, p.x, p.y, cell * (inVoid ? 0.62f : 1.02f), cell * 1.04f);
+                        else if (pieceName == "straight") Place(liq.rectTransform, p.x, p.y, cell * 0.5f, cell * 1.04f);
                         else Place(liq.rectTransform, p.x, p.y, cell * 1.02f, cell * 1.02f);
+                        if (art && inVoid && pieceName != "straight") liq.rectTransform.sizeDelta = new Vector2(cell * 1.02f, cell * 1.02f);
+                        if (art && inVoid && up && dn && !ModularStoneChannel) AddFall(r, c, p, cell);
                         liq.rectTransform.localRotation = Quaternion.Euler(0, 0, rot);
+                        if (ModularStoneChannel) WiPipeFrame(liq); else if (ModularChannel) IcPipeFrame(liq);
                         _liquid[r, c] = liq;
                         SetLiquid(r, c, E.AmountAt(r, c), E.MatAt(r, c));
-                        if (E.OutletAt(r, c))
+                        if (E.OutletAt(r, c) && ModularChannel) IcMouth(_env, p, cell, false);
+                        else if (E.OutletAt(r, c))
                         {
                             // Tahliye (paket Batch05 channel_sink): hücrenin alt kenarında, taşların üstünde.
                             var o = UiFactory.Image("Outlet", _env, A7("channel_sink"), Color.white);
@@ -1715,11 +1848,17 @@ namespace KatKat.UI
                 for (int i = 0; i < E.SourceCount; i++)
                 {
                     var sp = E.SourcePos(i);
+                    if (scene) continue; // hazne sahnede, doluluk su kesitiyle
                     var p = Local(sp.R, sp.C) + new Vector2(0.5f * _tk, 0f);
                     // Kaynak (paket Batch05 channel_source): hücrenin üst kenarında; kalan miktar rozeti üstünde.
-                    var src = UiFactory.Image("Source", _env, A7("channel_source"), MaterialTint(E.SourceMat(i), 1f));
-                    src.raycastTarget = false; src.preserveAspect = true;
-                    Place(src.rectTransform, p.x, p.y + cell * 0.5f, cell * 0.66f, cell * 0.66f);
+                    if (ModularChannel) IcMouth(_env, p, cell, true);
+                    else if (LevelArtEnv && E.IsVoid(sp.R, sp.C)) AddTank(i, p, cell);
+                    else
+                    {
+                        var src = UiFactory.Image("Source", _env, A7("channel_source"), MaterialTint(E.SourceMat(i), 1f));
+                        src.raycastTarget = false; src.preserveAspect = true;
+                        Place(src.rectTransform, p.x, p.y + cell * 0.5f, cell * 0.66f, cell * 0.66f);
+                    }
                     var b = UiFactory.Image("SourceBadge", _env, UiArt.Circle, new Color(0.2f, 0.45f, 0.95f, 1f));
                     b.raycastTarget = false;
                     Place(b.rectTransform, p.x + cell * 0.3f, p.y + cell * 0.72f, cell * 0.34f, cell * 0.34f);
@@ -1727,10 +1866,13 @@ namespace KatKat.UI
                     UiFactory.Stretch(tx.rectTransform);
                     _srcText[i] = tx;
                 }
+                if (LevelArtEnv && !scene) BuildWaterMechs(cell);
+                if (ModularMill) MlBuild(cell);
             }
             for (int i = 0; i < E.Portals.Count; i++)
             {
                 var (en, ex) = E.Portals[i];
+                if (ModularPortal) { PtPair(_env, Local(en.R, en.C) + new Vector2(0.5f * _tk, 0f), Local(ex.R, ex.C) + new Vector2(0.5f * _tk, 0f), cell); continue; }
                 foreach (var (q, isEntry) in new[] { (en, true), (ex, false) })
                 {
                     var p = Local(q.R, q.C) + new Vector2(0.5f * _tk, 0f);
@@ -1748,6 +1890,7 @@ namespace KatKat.UI
             var img = _liquid?[r, c];
             if (img == null) return;
             float k = m == '\0' ? 0f : Mathf.Clamp01(amt / SwEngine.CellCapacity);
+            if (IcLiquidTint(img, k)) return;
             img.color = MaterialTint(m, k);
         }
 
@@ -1818,6 +1961,7 @@ namespace KatKat.UI
 
         private void SetConveyorFlow(float phase)
         {
+            if (ModularBelt) BtFlow(phase);
             float f = phase - Mathf.Floor(phase);
             foreach (var a in _convArrows) if (a.arrow) a.arrow.anchoredPosition = a.basePos + a.dir * (f - 0.5f) * Layout.Cell * 0.12f;
         }
@@ -1833,7 +1977,8 @@ namespace KatKat.UI
             var top = UiFactory.Rect("FloorTop", _root); // taşların üstü (oklar, çıkış)
             Place(top, Layout.Grid.CenterX, Layout.Grid.CenterY, Layout.Grid.W, Layout.Grid.H);
             float cell = Layout.Cell;
-            if (E.HasConveyor)
+            if (ModularBelt) BtBuild(floor, top);
+            else if (E.HasConveyor)
                 for (int r = 0; r < E.Rows; r++)
                     for (int c = 0; c < E.Cols; c++)
                     {
@@ -1858,8 +2003,11 @@ namespace KatKat.UI
                         ar.rectTransform.localRotation = Quaternion.Euler(0, 0, rot);
                         _convArrows.Add((ar.rectTransform, ap, dir));
                     }
+            for (int xi = 0; ModularKeys && xi < E.Level.Exits.Count; xi++) KtExit(top, E.Level.Exits[xi], xi);
+            for (int xi = 0; ModularRuins && xi < E.Level.Exits.Count; xi++) MtExit(top, E.Level.Exits[xi]);
             foreach (var x in E.Level.Exits)
             {
+                if (ModularKeys || ModularRuins) break;
                 var p = Local(x.R, x.C) + new Vector2(0.5f * _tk, 0f);
                 var ring = UiFactory.Image("Exit", floor, UiArt.Circle, new Color(1f, 0.85f, 0.3f, 0.55f));
                 ring.raycastTarget = false;
@@ -1940,7 +2088,9 @@ namespace KatKat.UI
             for (int r = 0; r < rows; r++)
                 for (int c = 0; c < cols; c++)
                     if (_rockImg[r, c] != null) _rockImg[r, c].gameObject.SetActive(st.RockAfter[r, c]);
-            for (int i = 0; i < _srcText.Length; i++) _srcText[i].text = st.SourceLeft[i].ToString();
+            for (int i = 0; i < _srcText.Length; i++) if (_srcText[i] != null) _srcText[i].text = st.SourceLeft[i].ToString();
+            RefreshWaterMechs(st);
+            RefreshScene(st);
             int flights = 0;
             foreach (var col in st.Collected)
             {

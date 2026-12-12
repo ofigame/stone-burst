@@ -20,10 +20,13 @@ namespace KatKat.EditorTools
     public sealed class SwipeDevImporter : AssetPostprocessor
     {
         public const string Folder = "Assets/KatKat/Resources/SwipeDev";
+        /// <summary>Level Art konseptleri (K1, 2026-12-12): yalnız geliştirme/test yapısında, ekranda TASLAK; nihailer SwipeArt'ta.</summary>
+        public const string DraftFolder = "Assets/KatKat/Resources/SwipeDraft";
 
         private void OnPreprocessTexture()
         {
-            if (!assetPath.Replace('\\', '/').StartsWith(Folder + "/")) return;
+            var ap = assetPath.Replace('\\', '/');
+            if (!ap.StartsWith(Folder + "/") && !ap.StartsWith(DraftFolder + "/") && !ap.StartsWith("Assets/KatKat/Resources/SwipeArt/")) return;
             var ti = (TextureImporter)assetImporter;
             ti.textureType = TextureImporterType.Sprite;
             ti.spriteImportMode = SpriteImportMode.Single;
@@ -61,6 +64,8 @@ namespace KatKat.EditorTools
                 case "b09_btn_gold": return new Vector4(62, 0, 62, 0);
                 case "b09_progress_track": return new Vector4(160, 0, 30, 0);
                 case "b09_progress_fill": return new Vector4(24, 0, 24, 0);
+                // Level Art 01 kenar (290×123): uç tuğla + yuvarlak kapak korunur, orta tuğla (93–197 px) tekrarlanır.
+                case "edge_top": return new Vector4(93, 0, 93, 0);
                 default: return Vector4.zero;
             }
         }
@@ -69,6 +74,7 @@ namespace KatKat.EditorTools
     public sealed class SwipeDevBuildGuard : IPreprocessBuildWithReport, IPostprocessBuildWithReport
     {
         public const string Parked = "Assets/KatKat/SwipeDevParked";
+        public const string DraftParked = "Assets/KatKat/SwipeDraftParked";
         public int callbackOrder => -100;
 
         public void OnPreprocessBuild(BuildReport report)
@@ -78,7 +84,17 @@ namespace KatKat.EditorTools
             // (2026-12-12 kullanıcı: TestFlight'ta "arkaplanlar yok efektler yok, sadece taşlar ve kasalar var").
             bool testGold = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-katkatTestGold") is int i && i >= 0
                 && i + 1 < System.Environment.GetCommandLineArgs().Length && System.Environment.GetCommandLineArgs()[i + 1] == "1";
-            if (dev || testGold || !AssetDatabase.IsValidFolder(SwipeDevImporter.Folder)) return;
+            // Windows exe yalnız yerel deneme, mağazaya gitmez (kullanıcı 2026-12-12: "exede arkaplanlar yok konsept ailesinde").
+            bool windows = report.summary.platform == BuildTarget.StandaloneWindows64 || report.summary.platform == BuildTarget.StandaloneWindows;
+            if (dev || testGold || windows) return;
+            // Level Art taslakları (K1): mağaza yapısına kesinlikle girmez.
+            if (AssetDatabase.IsValidFolder(SwipeDevImporter.DraftFolder))
+            {
+                string derr = AssetDatabase.MoveAsset(SwipeDevImporter.DraftFolder, DraftParked);
+                if (!string.IsNullOrEmpty(derr)) throw new BuildFailedException("Taslak klasörü yayın derlemesinden çıkarılamadı: " + derr);
+                Debug.Log("[KatKat] Yayın derlemesi: Resources/SwipeDraft taslakları derleme dışı.");
+            }
+            if (!AssetDatabase.IsValidFolder(SwipeDevImporter.Folder)) return;
             string err = AssetDatabase.MoveAsset(SwipeDevImporter.Folder, Parked);
             if (!string.IsNullOrEmpty(err)) throw new BuildFailedException("Prototip klasörü yayın derlemesinden çıkarılamadı: " + err);
             Debug.Log("[KatKat] Yayın derlemesi: Resources/SwipeDev prototipleri derleme dışı.");
@@ -91,6 +107,11 @@ namespace KatKat.EditorTools
 
         public static void Restore()
         {
+            if (AssetDatabase.IsValidFolder(DraftParked) && !AssetDatabase.IsValidFolder(SwipeDevImporter.DraftFolder))
+            {
+                string derr = AssetDatabase.MoveAsset(DraftParked, SwipeDevImporter.DraftFolder);
+                if (!string.IsNullOrEmpty(derr)) Debug.LogError("[KatKat] SwipeDraft geri konamadı: " + derr);
+            }
             if (!AssetDatabase.IsValidFolder(Parked) || AssetDatabase.IsValidFolder(SwipeDevImporter.Folder)) return;
             string err = AssetDatabase.MoveAsset(Parked, SwipeDevImporter.Folder);
             if (!string.IsNullOrEmpty(err)) Debug.LogError("[KatKat] SwipeDev geri konamadı: " + err);
@@ -339,6 +360,86 @@ namespace KatKat.EditorTools
                 SwipeMode.Override = null;
             }
             Debug.Log("[KatKat] A5 ekran görüntüleri: " + Path.GetFullPath(Path.Combine(PeelCapture.OutDir, dir)));
+        }
+
+        /// <summary>
+        /// Level Art aile teslim görüntüleri (05_KABUL, K2; 2026-12-12): başlangıç (telefon 19.5:9 ve 16:9, tablet 4:3, iPad),
+        /// hedef kartı, ilk etkileşim, roketin boşluğu geçtiği an, zafer (telefon ve tablet). Test oturumu (kayda yazılmaz).
+        /// Deneme: yakalama politikasıyla bütçe içinde kazanan (video ile aynı). Çıktı Logs/captures/levelart_&lt;kod&gt;/.
+        /// Ortam: KATKAT_LEVELART=C01 yalnız o aile.
+        /// </summary>
+        [MenuItem("Kat Kat/Yeni mod/Level Art aile görüntüleri")]
+        public static void CaptureLevelArt()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var only = System.Environment.GetEnvironmentVariable("KATKAT_LEVELART");
+            try
+            {
+                foreach (var fam in GameController.SwipeFamilies())
+                    if (string.IsNullOrEmpty(only) || only == fam.Code) CaptureFamily(fam.Level, fam.Code);
+            }
+            finally
+            {
+                SwipeScreen.CaptureSize = null;
+                SwipeScreen.CaptureDensity = null;
+                SwipeMode.Override = null;
+            }
+        }
+
+        private static void CaptureFamily(int level, string code)
+        {
+            string dir = "levelart_" + code;
+            Directory.CreateDirectory(Path.Combine(PeelCapture.OutDir, dir));
+            var lv = GameController.LoadSwipeLevel(level);
+            int attempt = SwipeScreen.WinningAttempt(lv, 80, out bool cross, out int used);
+            if (attempt < 0) attempt = 0;
+            var notch = new Rect(0f, 0.018f, 1f, 1f - 0.018f - 0.045f);
+            System.Action<SwipeScreen> cross1 = s =>
+            {
+                var e = s.EngineForTest;
+                for (int i = 0; i < 80 && e.Result == KatKat.Core.Swipe.SwResult.Playing; i++)
+                {
+                    var m = SwipeScreen.CaptureMove(e);
+                    var t = s.ApplyForCapture(m.A, m.Tap ? m.A : m.B);
+                    bool hit = false;
+                    foreach (var w in t.Waves) foreach (var f in w.Fires) if (SwipeScreen.CrossesVoid(e, f)) hit = true;
+                    if (hit) break;
+                }
+            };
+            FamilyShot($"{dir}/01_baslangic_telefon_19.5x9.png", 1080, 2340, notch, 2.625f, null, false, level, attempt);
+            FamilyShot($"{dir}/02_baslangic_telefon_16x9.png", 1080, 1920, null, 2.625f, null, false, level, attempt);
+            FamilyShot($"{dir}/03_baslangic_tablet_4x3.png", 1620, 2160, null, 2f, null, false, level, attempt);
+            FamilyShot($"{dir}/04_baslangic_ipad_2048x2732.png", 2048, 2732, null, 2f, null, false, level, attempt);
+            FamilyShot($"{dir}/05_hedef_karti.png", 1080, 2340, notch, 2.625f, null, true, level, attempt);
+            FamilyShot($"{dir}/06_ilk_etkilesim.png", 1080, 2340, notch, 2.625f, s => s.GreedyForCapture(1), false, level, attempt);
+            FamilyShot($"{dir}/07_roket_boslugu_gecti.png", 1080, 2340, notch, 2.625f, cross1, false, level, attempt);
+            FamilyShot($"{dir}/08_zafer_telefon.png", 1080, 2340, notch, 2.625f, s => s.GreedyForCapture(80), false, level, attempt);
+            FamilyShot($"{dir}/09_zafer_tablet.png", 1620, 2160, null, 2f, s => s.GreedyForCapture(80), false, level, attempt);
+            if (lv.Tanks.Count > 0)
+            {
+                // Modüler depo: kapı kırıldığı hamleden sonra vana dönüşü ve tahliye, zaman adımlı kareler.
+                System.Func<KatKat.Core.Swipe.SwEngine, bool> opened = en => { for (int i = 0; i < en.Level.Tanks.Count; i++) if (en.TankOpen(i) && en.TankVolume(i) < en.Level.Tanks[i].Capacity) return true; return false; };
+                foreach (var sec in new[] { 0f, 0.12f, 0.35f, 1f, 2.5f })
+                    FamilyShot($"{dir}/1{(int)(sec * 100):000}_depo_{sec:0.00}s.png".Replace(",", "."), 1080, 2340, notch, 2.625f,
+                        s => { s.GreedyForCapture(80, opened); s.AdvanceModularForCapture(sec); }, false, level, attempt);
+            }
+            File.WriteAllText(Path.Combine(PeelCapture.OutDir, dir, "bilgi.txt"),
+                $"bölüm {level} ({code} {lv.Title})\ndeneme {attempt}\nroket boşluğu geçti: {cross}\nkullanılan hamle {used}/{lv.Moves}\n" +
+                $"taslak görsel: {SwipeArt.UsedDraft}\neksik bağlama: {string.Join(", ", SwipeArt.Missing)}\n");
+            Debug.Log("[KatKat] Level Art " + code + ": " + Path.GetFullPath(Path.Combine(PeelCapture.OutDir, dir)));
+        }
+
+        private static void FamilyShot(string file, int w, int h, Rect? safe, float density, System.Action<SwipeScreen> after, bool card, int level, int attempt)
+        {
+            GameCapture.ShotPublic(file, w, h, safe, gc =>
+            {
+                SwipeScreen.CaptureSize = new Vector2Int(w, h);
+                SwipeScreen.CaptureDensity = density;
+                SwipeMode.Override = true;
+                gc.OpenSwipeTest(level);
+                gc.Swipe.Show(GameController.SwipeData(GameController.LoadSwipeLevel(level), attempt), card);
+                after?.Invoke(gc.Swipe);
+            });
         }
 
         private static GameController Gc() => Object.FindAnyObjectByType<GameController>();

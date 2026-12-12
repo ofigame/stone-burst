@@ -10,29 +10,34 @@ namespace KatKat.Core.Swipe
     /// </summary>
     public static class SwLevelParser
     {
-        public const string GridChars = ".RWBPTikscjg>^*@%!&zvdDnyYqQmM";
+        public const string GridChars = ".RWBPTikKscjgG>^*@%!&zvdDnyYqQmM";
 
         public static SwLevel Parse(string text)
         {
             if (string.IsNullOrWhiteSpace(text)) throw new FormatException("Boş bölüm dosyası.");
             var lv = new SwLevel();
             var grid = new List<string>();
-            List<string> env = null, conv = null;
+            List<string> env = null, conv = null, mask = null;
             SwPhase phase = null;          // 2. ve sonraki aşamalar
-            List<string> phaseGrid = null;
-            int section = 0;               // 0 anahtar, 1 ızgara, 2 çevre, 3 konveyör
-            void ClosePhase() { if (phase != null) { phase.Grid = phaseGrid.ToArray(); lv.Phases.Add(phase); } }
+            List<string> phaseGrid = null, phaseMask = null;
+            int section = 0;               // 0 anahtar, 1 ızgara, 2 çevre, 3 konveyör, 4 maske
+            void ClosePhase() { if (phase != null) { phase.Grid = phaseGrid.ToArray(); phase.Mask = phaseMask?.ToArray(); lv.Phases.Add(phase); } }
             foreach (var raw in text.Replace("\r", "").Split('\n'))
             {
                 var line = raw.Trim();
-                if (line.Length == 0 || line.StartsWith("#")) continue;
-                if (line == "phase:") { ClosePhase(); phase = new SwPhase(); phaseGrid = new List<string>(); section = 0; continue; }
+                if (line.Length == 0) continue;
+                // Maske satırı "#" ile başlayabilir: maske bölümünde yalnız # ve . içeren satır yorum değildir.
+                if (section == 4 && line.Trim('#', '.').Length == 0) { (phase != null ? phaseMask : mask).Add(line); continue; }
+                if (line.StartsWith("#")) continue;
+                if (line == "phase:") { ClosePhase(); phase = new SwPhase(); phaseGrid = new List<string>(); phaseMask = null; section = 0; continue; }
+                if (line == "mask:") { if (phase != null) phaseMask = new List<string>(); else mask = new List<string>(); section = 4; continue; }
                 if (line == "grid:") { section = 1; continue; }
                 if (line == "env:") { if (phase != null) throw new FormatException("env yalnız 1. aşamada"); env = new List<string>(); section = 2; continue; }
                 if (line == "conveyor:") { if (phase != null) throw new FormatException("conveyor yalnız 1. aşamada"); conv = new List<string>(); section = 3; continue; }
                 if (section == 1) { (phase != null ? phaseGrid : grid).Add(line); continue; }
                 if (section == 2) { env.Add(line); continue; }
                 if (section == 3) { conv.Add(line); continue; }
+                if (section == 4) throw new FormatException("Maskede yalnız # ve . olur: " + line);
                 if (phase != null)
                 {
                     if (!line.StartsWith("goals=")) throw new FormatException("Aşamada yalnız goals= ve grid: olur: " + line);
@@ -47,6 +52,7 @@ namespace KatKat.Core.Swipe
                     case "id": lv.Id = Int(v); break;
                     case "version": lv.Version = Int(v); break;
                     case "title": lv.Title = v; break;
+                    case "theme": lv.Theme = v; break;
                     case "size":
                         var sz = v.Split('x');
                         if (sz.Length != 2) throw new FormatException("size: sütun x satır olmalı");
@@ -84,7 +90,7 @@ namespace KatKat.Core.Swipe
                             var p = h.Split(':');
                             if (p.Length != 2) throw new FormatException("hp: ad:can olmalı");
                             int hp = Int(p[1]);
-                            if (hp < 1 || hp > 6) throw new FormatException("hp 1–6 olmalı");
+                            if (hp < 1 || hp > (p[0].Trim() == "wheel" ? 24 : 6)) throw new FormatException("hp 1–6 olmalı (çark 1–24)");
                             switch (p[0].Trim())
                             {
                                 case "wood": lv.HpWood = hp; break;
@@ -97,6 +103,7 @@ namespace KatKat.Core.Swipe
                                 case "barrel": lv.HpBarrel = hp; break;
                                 case "energy": lv.HpEnergy = hp; break;
                                 case "gear": lv.HpGear = hp; break;
+                                case "wheel": lv.HpWheel = hp; break;
                                 default: throw new FormatException("Bilinmeyen engel: " + p[0]);
                             }
                         }
@@ -138,6 +145,18 @@ namespace KatKat.Core.Swipe
                         foreach (var pr in v.Split(';')) lv.Exits.Add(Pos(pr));
                         break;
                     case "energy": lv.EnergyColors = v; break;
+                    case "energyopens": lv.EnergyOpens = (byte)Int(v); break;
+                    case "tanks":
+                        // tanks=cmin-cmax/kapasite/hedef/taşbaşı/kapıR.kapıC;... (01e: 0-3/100/80/5/3.1;4-7/100/80/5/3.6)
+                        foreach (var tk in v.Split(';'))
+                        {
+                            var f = tk.Split('/');
+                            if (f.Length != 5 && f.Length != 6) throw new FormatException("tanks: cmin-cmax/kap/hedef/taş/r.c[/tahliyeSütunu] olmalı");
+                            var cr = f[0].Split('-'); var gp = f[4].Split('.');
+                            lv.Tanks.Add(new SwTank { ColMin = Int(cr[0]), ColMax = Int(cr[1]), Capacity = Int(f[1]), Target = Int(f[2]), PerStone = Int(f[3]), Gate = new SwPos(Int(gp[0]), Int(gp[1])), DrainCol = f.Length > 5 ? Int(f[5]) : -1 });
+                        }
+                        break;
+                    case "caps": foreach (var n in v.Split(',')) lv.SourceCaps.Add(Int(n)); break;
                     case "portals":
                         foreach (var pr in v.Split(';'))
                         {
@@ -153,6 +172,7 @@ namespace KatKat.Core.Swipe
             lv.Grid = grid.ToArray();
             lv.Env = env?.ToArray();
             lv.Conveyor = conv?.ToArray();
+            lv.Mask = mask?.ToArray();
             Validate(lv);
             return lv;
         }
@@ -188,7 +208,9 @@ namespace KatKat.Core.Swipe
                     "barrel" => SwGoalKind.Barrel,
                     "door" => SwGoalKind.Door,
                     "energy" => SwGoalKind.Energy,
+                    "tank" => SwGoalKind.Tank,
                     "gear" => SwGoalKind.Gear,
+                    "rock" => SwGoalKind.Rock,
                     _ => throw new FormatException("Bilinmeyen hedef: " + name),
                 };
                 list.Add(goal);
@@ -200,7 +222,7 @@ namespace KatKat.Core.Swipe
 
         public static void Validate(SwLevel lv)
         {
-            if (lv.Cols < 5 || lv.Cols > 9 || lv.Rows < 5 || lv.Rows > 11) throw new FormatException($"Tahta boyutu geçersiz: {lv.Cols}x{lv.Rows}");
+            if (lv.Cols < 5 || lv.Cols > (lv.Mask != null ? 14 : 9) || lv.Rows < 5 || lv.Rows > (lv.Mask != null ? 14 : 11)) throw new FormatException($"Tahta boyutu geçersiz: {lv.Cols}x{lv.Rows}");
             if (lv.Moves <= 0) throw new FormatException("moves > 0 olmalı");
             if (lv.Goals.Count == 0 || lv.Goals.Count > 4) throw new FormatException("1–4 hedef olmalı");
             if (lv.Colors.Length < 3) throw new FormatException("En az 3 renk");
@@ -227,15 +249,68 @@ namespace KatKat.Core.Swipe
                 foreach (var row in lv.Env)
                 {
                     if (row.Length != lv.Cols) throw new FormatException("env sütun sayısı farklı");
-                    foreach (var ch in row) if (".=wslo".IndexOf(ch) < 0) throw new FormatException("env: bilinmeyen işaret " + ch);
+                    foreach (var ch in row) if (".=wslohx".IndexOf(ch) < 0) throw new FormatException("env: bilinmeyen işaret " + ch);
                 }
             }
             ValidatePortals(lv);
             ValidateConveyor(lv);
             ValidateKeys(lv);
+            ValidateMask(lv);
             CheckCages(lv.Grid, lv);
             foreach (var ph in lv.Phases) CheckCages(ph.Grid, lv);
             if (!(lv.Stars[0] <= lv.Stars[1] && lv.Stars[1] <= lv.Stars[2])) throw new FormatException("stars artan olmalı");
+        }
+
+        /// <summary>Tema adları (arka plan ve çerçeve seti; Level Art paketleri).</summary>
+        public static readonly string[] Themes = { "forest", "cosmic", "waterfall", "temple", "ice", "lava", "desert", "reservoir", "keytower", "treasure", "factory", "icecave", "powerplant", "mine", "islands", "watermill", "hourglass", "dam", "ruins", "crystalarc", "volcano", "portal" };
+
+        /// <summary>
+        /// Level Art maskesi (2026-12-12): satır/sütun sayısı tahtayla aynı, yalnız '#' ve '.'; boşlukta ızgara '.', çevre ve
+        /// konveyör yok, portal ve çıkış yok. Aşama maskesi de aynı kurallarla kendi ızgarasına göre denetlenir.
+        /// </summary>
+        /// <summary>
+        /// Boşlukta durabilen mekanizmalar (Level Art, 2026-12-12): q/Q dişli (aynı numara tek gövde), n enerji hücresi, g kafes,
+        /// m/M vana (boşluktaki boru/şelale üstünde).
+        /// Kenarındaki ada eşleşmeleri ve boşluğu geçen roket bunlara ulaşır; taş, dolum ve yer çekimi yoktur. Kanal katmanı
+        /// (env) boşlukta görünür boru/şelale/hazne olarak akar.
+        /// </summary>
+        public const string VoidMechs = "qQngmM";
+
+        public static void ValidateMask(SwLevel lv)
+        {
+            if (lv.Theme.Length > 0 && Array.IndexOf(Themes, lv.Theme) < 0) throw new FormatException("Bilinmeyen tema: " + lv.Theme);
+            void Check(string[] mask, string[] grid, string where)
+            {
+                if (mask == null) return;
+                if (mask.Length != lv.Rows) throw new FormatException(where + "maske satır sayısı farklı");
+                int active = 0;
+                for (int r = 0; r < lv.Rows; r++)
+                {
+                    if (mask[r].Length != lv.Cols) throw new FormatException(where + "maske sütun sayısı farklı");
+                    for (int c = 0; c < lv.Cols; c++)
+                    {
+                        char m = mask[r][c];
+                        if (m != '#' && m != '.') throw new FormatException(where + "maskede bilinmeyen işaret: " + m);
+                        if (m == '#') { active++; continue; }
+                        if (grid[r][c] != '.' && VoidMechs.IndexOf(grid[r][c]) < 0) throw new FormatException($"{where}boşluk ({r},{c}) ızgarada '.' ya da boşluk mekanizması olmalı");
+                    }
+                }
+                if (active < 9) throw new FormatException(where + "maskede en az 9 oynanabilir hücre olmalı");
+            }
+            Check(lv.Mask, lv.Grid, "");
+            for (int i = 0; i < lv.Phases.Count; i++) Check(lv.Phases[i].Mask, lv.Phases[i].Grid, $"Aşama {i + 2}: ");
+            if (lv.Mask == null) return;
+            bool Void(int r, int c) => lv.Mask[r][c] == '.';
+            for (int r = 0; r < lv.Rows; r++)
+                for (int c = 0; c < lv.Cols; c++)
+                {
+                    if (!Void(r, c)) continue;
+                    if (lv.Conveyor != null && lv.Conveyor[r][c] != '.') throw new FormatException($"Boşluk ({r},{c}) üstünde konveyör olamaz");
+                }
+            foreach (var (en, ex) in lv.Portals)
+                if (Void(en.R, en.C) || Void(ex.R, ex.C)) throw new FormatException("Portal boşlukta olamaz");
+            foreach (var x in lv.Exits)
+                if (Void(x.R, x.C)) throw new FormatException("Anahtar çıkışı boşlukta olamaz");
         }
 
         /// <summary>Kafes 'g' hücreleri tam 2×2 bloklar oluşturmalı.</summary>
@@ -245,6 +320,21 @@ namespace KatKat.Core.Swipe
             for (int r = 0; r < lv.Rows; r++)
                 for (int c = 0; c < lv.Cols; c++)
                 {
+                    if (grid[r][c] == 'G' && !used[r, c])
+                    {
+                        // Level Art: dikdörtgen kapı/kafes (1×2 kapı, 3×3 kafes …): en az iki hücre, tam dikdörtgen
+                        int h = 1, w = 1;
+                        while (r + h < lv.Rows && grid[r + h][c] == 'G') h++;
+                        while (c + w < lv.Cols && grid[r][c + w] == 'G') w++;
+                        if (h * w < 2) throw new FormatException($"Kapı ({r},{c}) tek hücre");
+                        for (int y = r; y < r + h; y++)
+                            for (int x = c; x < c + w; x++)
+                            {
+                                if (grid[y][x] != 'G' || used[y, x]) throw new FormatException($"Kapı ({r},{c}) dikdörtgen değil");
+                                used[y, x] = true;
+                            }
+                        continue;
+                    }
                     if (grid[r][c] != 'g' || used[r, c]) continue;
                     if (r + 1 >= lv.Rows || c + 1 >= lv.Cols || grid[r][c + 1] != 'g' || grid[r + 1][c] != 'g' || grid[r + 1][c + 1] != 'g' || used[r, c + 1])
                         throw new FormatException($"Kafes ({r},{c}) 2×2 blok değil");
@@ -252,7 +342,7 @@ namespace KatKat.Core.Swipe
                 }
         }
 
-        private const string Blockers = "kKscjgizvdDnqQmM";
+        private const string Blockers = "kKscjgGizvdDnqQmM";
 
         /// <summary>Konveyör (04_PHYSICS): her yön hücresi tahtada bir konveyör hücresine gider, her hücrenin tek girişi vardır
         /// (eşzamanlı kapalı döngü); konveyör üstünde sabit engel ya da örtü olmaz.</summary>
@@ -293,6 +383,7 @@ namespace KatKat.Core.Swipe
             {
                 string all = string.Concat(grid);
                 bool k1 = all.IndexOf('y') >= 0, k2 = all.IndexOf('Y') >= 0, g1 = all.IndexOf('q') >= 0, g2 = all.IndexOf('Q') >= 0;
+                if (lv.EnergyOpens == 1) g1 = true; else if (lv.EnergyOpens == 2) g2 = true; // Level Art E01: enerji jeneratörü açar
                 if (all.IndexOf('d') >= 0 && !k1 && !g1) throw new FormatException("Kapı 1 (d) için anahtar (y) ya da dişli (q) yok");
                 if (all.IndexOf('D') >= 0 && !k2 && !g2) throw new FormatException("Kapı 2 (D) için anahtar (Y) ya da dişli (Q) yok");
                 if (all.IndexOf('m') >= 0 && !g1) throw new FormatException("Vana 1 (m) için dişli (q) yok");

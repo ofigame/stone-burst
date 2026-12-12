@@ -44,7 +44,11 @@ namespace KatKat.Game
                     Index = i, Title = TrialTitle(d), Intro = Loc.T("trial.intro." + d.TrialType), Rules = new List<string>(d.Rules), Done = TrialDone(i), Boss = d.TrialType == "boss",
                 });
             }
-            _menu.ShowTrials(items, StartV1);
+            // Level Art aile test bölümleri (K2): yalnız yeni mod izinliyken (geliştirme ve iOS test yapısı); satır no = bölüm no.
+            if (SwipeMode.Allowed)
+                foreach (var f in SwipeFamilies())
+                    items.Add(new MenuView.TrialItem { Index = f.Level - 1, Title = f.Code + " " + f.Title, Intro = Loc.T("swipe.family.intro"), Rules = new List<string>(), Done = false, Boss = false });
+            _menu.ShowTrials(items, i => { if (i >= FamilyBase - 1) OpenSwipeTest(i + 1); else StartV1(i); });
         }
 
         public static string TrialTitle(LevelData d) => d.TrialType == "drop3d" ? Loc.T("board3d.title." + d.Title, d.Title) : d.TrialType == "line3d" ? d.Title : Loc.T("trial.type." + d.TrialType, d.Title);

@@ -21,6 +21,8 @@ static class Program
     {
         if (a.Length > 0 && a[0] == "fix") return Fix(a.Skip(1).Select(int.Parse).ToList());
         if (a.Length > 0 && a[0] == "merge") { Merge(); return 0; }
+        if (a.Length > 0 && a[0] == "measure") return MeasureFile(a.Skip(1).ToArray());
+        if (a.Length > 0 && a[0] == "trace") return Trace(a.Skip(1).ToArray());
         int from = a.Length > 0 ? int.Parse(a[0]) : 31, to = a.Length > 1 ? int.Parse(a[1]) : 1000, n = a.Length > 2 ? int.Parse(a[2]) : 100;
         var catalog = SwGenerator.ParseCatalog(File.ReadAllText(Path.Combine(Root, "StoneBurst_Master_V2/levels/catalog.json"))).ToDictionary(x => x.Id);
         var ids = Enumerable.Range(from, to - from + 1).Where(catalog.ContainsKey).ToList();
@@ -195,5 +197,72 @@ static class Program
             if (SwBot.PlayRandom(new SwEngine(lv, i), i * 13 + 5) == SwResult.Win) rnd++;
         }
         return (g / (float)n, cb / (float)n, rnd / (float)n, used, scores);
+    }
+
+    /// <summary>
+    /// Level Art aile bölümü ölçümü (2026-12-12): dotnet run -c Release -- measure level_1101.txt [n=200] [hamle...]
+    /// Her hamle değeri için açgözlü/birleşik/rastgele kazanma ve açgözlünün kullandığı ortalama hamle.
+    /// </summary>
+    /// <summary>Level Art: açgözlü botla tek oyun; her tur hedefler, kaynaklar, çark ve geçit (takılma teşhisi).</summary>
+    static int Trace(string[] a)
+    {
+        var path = a[0].Contains("/") || a[0].Contains("\\") ? a[0] : Path.Combine(LevelDir, a[0]);
+        int seed = a.Length > 1 ? int.Parse(a[1]) : 0;
+        var lv = SwLevelParser.Parse(File.ReadAllText(path));
+        SwEngine e;
+        try { e = new SwEngine(lv, seed); } catch (Exception ex) { Console.WriteLine("KURULUM: " + ex.Message); return 1; }
+        if (a.Length > 2 && a[2] == "bot") SwBot.PlayGreedy(e, seed * 31 + 7);
+        for (int t = 0; t < lv.Moves + 2 && e.Result == SwResult.Playing; t++)
+        {
+            var moves = SwBot.ValidMoves(e);
+            if (moves.Count == 0) { Console.WriteLine("hamle yok"); break; }
+            SwBot.Move best = moves[0]; int bv = int.MinValue;
+            for (int k = 0; k < moves.Count; k++)
+            {
+                var p = e.CloneForSearch(k + 1);
+                int g0 = p.Goals.Sum(x => x.Remaining), s0 = p.Score;
+                SwBot.Apply(p, moves[k]);
+                int v = (g0 - p.Goals.Sum(x => x.Remaining)) * 1000 + p.Score - s0;
+                if (v > bv) { bv = v; best = moves[k]; }
+            }
+            try { SwBot.Apply(e, best); } catch (Exception ex) { Console.WriteLine("HATA: " + ex); return 1; }
+            var g = string.Join(" ", e.Goals.Select(x => (x.IsColor ? x.Color.ToString() : x.Kind.ToString()) + ":" + x.Remaining));
+            string src = "";
+            if (e.HasEnv) for (int i = 0; i < e.SourceCount; i++) src += " k" + i + "=" + e.SourceLeft(i);
+            Console.WriteLine($"tur {t + 1} kalan {e.MovesLeft} {g}{src} çark {e.WheelCount} geçit {e.GatesOpen} sonuç {e.Result}");
+        }
+        Console.WriteLine("son: " + string.Join(" ", e.Goals.Select(x => (x.IsColor ? x.Color.ToString() : x.Kind.ToString()) + ":" + x.Remaining)) + " " + e.Result + " kalan " + e.MovesLeft + " çark " + e.WheelCount);
+        for (int r = 0; r < e.Rows; r++)
+        {
+            var sb = new System.Text.StringBuilder();
+            for (int c = 0; c < e.Cols; c++)
+            {
+                var x = e.Cells[r, c];
+                char ch = x.Obstacle switch { SwObstacle.None => e.IsVoid(r, c) ? (char)32 : (x.Color == (char)0 ? (char)95 : x.Color), SwObstacle.Gear => (char)(48 + x.Hp), SwObstacle.Valve => (char)109, SwObstacle.Wood => (char)107, SwObstacle.Steel => (char)115, SwObstacle.Door => (char)100, SwObstacle.Energy => (char)(48 + x.Hp), SwObstacle.Cage => (char)103, _ => (char)63 };
+                sb.Append(ch);
+                sb.Append(e.HasEnv && e.ChannelAt(r, c) ? (char)(48 + e.AmountAt(r, c)) : (char)32);
+            }
+            Console.WriteLine(sb);
+        }
+        return 0;
+    }
+
+    static int MeasureFile(string[] a)
+    {
+        var path = a[0].Contains("/") || a[0].Contains("\\") ? a[0] : Path.Combine(LevelDir, a[0]);
+        int n = a.Length > 1 ? int.Parse(a[1]) : 200;
+        var text = File.ReadAllText(path);
+        var movesList = a.Length > 2 ? a.Skip(2).Select(int.Parse).ToList() : new List<int> { SwLevelParser.Parse(text).Moves };
+        foreach (var mv in movesList)
+        {
+            var lv = SwLevelParser.Parse(text);
+            lv.Moves = mv;
+            var m = SwBot.Measure3(lv, n);
+            var scores = new List<int>();
+            for (int i = 0; i < n; i++) { var e = new SwEngine(lv, i); if (SwBot.PlayGreedy(e, i * 31 + 7) == SwResult.Win) scores.Add(e.Score); }
+            var st = SwGenerator.StarsFrom(scores);
+            Console.WriteLine($"hamle {mv}: açgözlü %{m.greedy * 100:0} birleşik %{m.combo * 100:0} rastgele %{m.random * 100:0} kullanılan {m.usedGreedy:0.0} yıldız {st[0]},{st[1]},{st[2]}");
+        }
+        return 0;
     }
 }

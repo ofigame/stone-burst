@@ -69,7 +69,7 @@ namespace KatKat.Tests
         [Test]
         public void Parser_RejectsBadEnvAndPhase()
         {
-            Assert.Throws<System.FormatException>(() => Lv(5, 5, Dots(5, 5), Dots(5, 5, (0, 0, 'x'))));
+            Assert.Throws<System.FormatException>(() => Lv(5, 5, Dots(5, 5), Dots(5, 5, (0, 0, 'z')))); // x artık geçit (Level Art W02/W03)
             Assert.Throws<System.FormatException>(() => Lv(5, 5, Dots(5, 5), Dots(5, 4)));
             var bad = "id=1\nsize=5x5\ncolors=RWBT\nmoves=9\ngoals=R:3\nstars=1,2,3\nseed=1\ngrid:\n" + string.Join("\n", Dots(5, 5)) +
                       "\nphase:\ngoals=R:3\ngrid:\n" + string.Join("\n", Dots(5, 4));

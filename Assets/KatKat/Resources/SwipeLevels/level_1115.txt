@@ -1,0 +1,57 @@
+# Level Art M01 (paket aileler/M01.md, 2026-12-12; kullanıcı isteğiyle büyütüldü 2026-12-12): 1. aşama 5×5 tapınak odası,
+# anahtar tepede (0,3); yolu kesen 5 ahşap kasa; anahtar (4,3) çıkışına inince kapı açılır. 2. aşama: tahta 7×9'a açılır,
+# kalan hamle korunur, alt bölgede 10 kasa hedefi. Test bölümü: yalnız Test listesinden açılır, kayda yazmaz (K2).
+# Ölçüm 2026-12-12 (tools/swgen measure, 300 tohum): 15 hamlede açgözlü %90, birleşik %80, rastgele %9; 18 hamlede %94/%86/%18.
+id=1115
+title=Açılan tapınak
+theme=ruins
+size=7x9
+colors=RWBT
+moves=16
+goals=door:1
+specials=rocket,bomb,prism,hunter
+exits=4,3
+stars=750,1250,1650
+seed=111501
+mask:
+.#####.
+.#####.
+.#####.
+.#####.
+.#####.
+.......
+.......
+.......
+.......
+grid:
+...y...
+..k.k..
+...k...
+.k...k.
+.d.....
+.......
+.......
+.......
+.......
+phase:
+goals=wood:10
+mask:
+.#####.
+.#####.
+#######
+#######
+#######
+#######
+#######
+#######
+.#####.
+grid:
+.......
+.......
+.......
+.......
+.......
+k.k.k.k
+.k...k.
+k.k.k.k
+.......

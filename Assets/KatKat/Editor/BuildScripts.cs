@@ -206,7 +206,9 @@ namespace KatKat.EditorTools
         public static void BuildWindows()
         {
             // 2026-12-02 (kullanıcı: "test butonu görünmüyor"): Windows exe yalnız yerel deneme; Test Bölümleri görünsün.
-            _extraDefines = new[] { "KATKAT_VR1PROTO" };
+            // 2026-12-12 (kullanıcı: "exe derler misin kontrol edeceğim"): kaydırma modu ve Level Art taslak görselleri iOS test
+            // yapısındaki gibi açık (KATKAT_TEST_GOLD); exe mağazaya gitmez.
+            _extraDefines = new[] { "KATKAT_VR1PROTO", "KATKAT_TEST_GOLD", "KATKAT_UNLOCK_ALL" }; // kullanıcı 2026-12-12: "tüm bölümler açık olsun exe de"
             try { Build(BuildTarget.StandaloneWindows64, "Builds/Windows/StoneBurst.exe"); }
             finally { _extraDefines = null; }
         }

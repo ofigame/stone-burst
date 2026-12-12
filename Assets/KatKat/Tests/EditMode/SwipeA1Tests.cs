@@ -103,7 +103,7 @@ namespace KatKat.Tests
         {
             var safe = new LayoutRect(0, 0, 1080, 1920);
             Assert.Throws<ArgumentOutOfRangeException>(() => SwipeLayout.Compute(safe, 6, 7, 2.6f));
-            Assert.Throws<ArgumentOutOfRangeException>(() => SwipeLayout.Compute(safe, 10, 7, 2.6f));
+            Assert.Throws<ArgumentOutOfRangeException>(() => SwipeLayout.Compute(safe, 15, 7, 2.6f));
             var l = SwipeLayout.Compute(safe, 7, 6, 2.6f);
             Assert.Throws<ArgumentOutOfRangeException>(() => l.GoalCenter(0, 5, 100f));
             Assert.DoesNotThrow(() => l.GoalCenter(3, 4, 100f));

@@ -13,7 +13,7 @@ namespace KatKat.Core.Swipe
     public enum SwOverlay : byte { None, Ice, Chain }
 
     /// <summary>Hedef türü: renk ya da engel/örtü. Engel hedefi HP0 anında bir kez düşer.</summary>
-    public enum SwGoalKind : byte { Color, Wood, Steel, Ice, IceCrate, Cage, Chest, Water, Sand, Rock, Chain, Barrel, Door, Energy, Gear }
+    public enum SwGoalKind : byte { Color, Wood, Steel, Ice, IceCrate, Cage, Chest, Water, Sand, Rock, Chain, Barrel, Door, Energy, Gear, Tank }
 
     public enum SwResult { Playing, Win, Lose }
 
@@ -68,7 +68,9 @@ namespace KatKat.Core.Swipe
         public int Target;
         public int Remaining;
         public bool IsColor => Kind == SwGoalKind.Color;
-        public SwGoal Copy() => new SwGoal { Kind = Kind, Color = Color, Target = Target, Remaining = Remaining };
+        /// <summary>Modüler W01 depo hedefinde depo sırası (Kind == Tank).</summary>
+        public int Index;
+        public SwGoal Copy() => new SwGoal { Kind = Kind, Color = Color, Target = Target, Remaining = Remaining, Index = Index };
     }
 
     /// <summary>Bölüm verisi (09_TECH Level alanlarının A3 alt kümesi). Engel canları bölüm verisinden (D2).</summary>
@@ -90,6 +92,12 @@ namespace KatKat.Core.Swipe
         public int HpChain = 1, HpBarrel = 1, HpEnergy = 3;
         /// <summary>A7 dişli (D6): komşu eşleşmede dalga başına 90° döner; bu kadar dönüşte bağlı kapı/vana açılır.</summary>
         public int HpGear = 4;
+        /// <summary>Level Art W02/W03: çark/göstergeden geçmesi gereken su birimi; dolunca kanal geçitleri ('x') açılır.</summary>
+        public int HpWheel = 8;
+        /// <summary>Level Art E01: tüm enerji hücreleri dolunca açılan kapı/vana numarası (0 = yok).</summary>
+        public byte EnergyOpens;
+        /// <summary>Level Art K3: kaynak başına kapasite (okuma sırasıyla; hazneler farklı boyda). Boş = malzeme kapasitesi.</summary>
+        public List<int> SourceCaps = new List<int>();
         /// <summary>A6: anahtar çıkışları (anahtar bu hücrelere ulaşınca tüketilir, aynı numaralı kapı açılır).</summary>
         public List<SwPos> Exits = new List<SwPos>();
         /// <summary>A6: enerji hücrelerinin hedef renkleri, okuma sırasıyla ('.' ya da eksik = her renk).</summary>
@@ -104,7 +112,7 @@ namespace KatKat.Core.Swipe
         public string[] Grid;
 
         // ---- A4 fizik (04_PHYSICS) ----
-        /// <summary>Zemin kanal katmanı (yalnız 1. aşama): '.' yok, '=' kanal, w/s/l su/kum/lav kaynağı, o çıkış. Null = fizik yok.</summary>
+        /// <summary>Zemin kanal katmanı (yalnız 1. aşama): '.' yok, '=' kanal, w/s/l su/kum/lav kaynağı, o çıkış; Level Art: h çark/gösterge (geçen suyu sayar), x geçit (çark dolunca açılır). Null = fizik yok.</summary>
         public string[] Env;
         /// <summary>Kaynak başına kapasite (birim): cap=water:16,sand:12,lava:4.</summary>
         public int CapWater = 16, CapSand = 12, CapLava = 4;
@@ -114,12 +122,43 @@ namespace KatKat.Core.Swipe
         public List<(SwPos Entry, SwPos Exit)> Portals = new List<(SwPos, SwPos)>();
         /// <summary>Çok aşamalı görev: 2. ve sonraki aşamalar (hedef + ızgara). Kalan hamle korunur.</summary>
         public List<SwPhase> Phases = new List<SwPhase>();
+
+        // ---- Level Art (2026-12-12): maskeli tahta ----
+        /// <summary>
+        /// Tahta maskesi (satır 0 üst): '#' oynanabilir, '.' boşluk. Boşlukta taş, karo, dolum ve çarpışma yoktur; yer çekimi
+        /// boşluğu geçmez (her bölme kendi tepesinden dolar). Null = tam dikdörtgen (mevcut bölümler).
+        /// </summary>
+        public string[] Mask;
+        /// <summary>Görsel tema (arka plan ve çerçeve seti): forest, cosmic, waterfall, temple, ice, lava, desert. Boş = forest.</summary>
+        public string Theme = "";
+
+        // ---- Modüler paket W01 (2026-12-12, 01e MECHANICS) ----
+        /// <summary>Tahta dışı depolar: kapı (çelik) kırılınca vana açılır; açıkken kendi sütun aralığında kırılan her normal taş PerStone birim tahliye eder.</summary>
+        public List<SwTank> Tanks = new List<SwTank>();
+    }
+
+    public sealed class SwTank
+    {
+        public int ColMin, ColMax, Capacity = 100, Target = 80, PerStone = 5;
+        /// <summary>Vanayı kilitleyen kapı hücresi (çelik kasa); engel kalkınca vana açılır.</summary>
+        public SwPos Gate;
+        /// <summary>Görsel: tahliye çıkışının sütunu (tahtanın altında; 01e W01_Drain). -1 = depo merkezi.</summary>
+        public int DrainCol = -1;
+    }
+
+    /// <summary>Bir hamlenin depo adımı (görsel: tahliye animasyonu bu değerlerle).</summary>
+    public sealed class SwTankStep
+    {
+        public int[] Before, After;
+        public bool[] Opened;
     }
 
     public sealed class SwPhase
     {
         public List<SwGoal> Goals = new List<SwGoal>();
         public string[] Grid;
+        /// <summary>Bu aşamanın tahta maskesi (görev tamamlandıkça açılan alan); null = önceki maske sürer.</summary>
+        public string[] Mask;
     }
 
     /// <summary>Taşınabilir deterministik RNG (xorshift64*). Yalnız model kullanır; görsel efekt ayrı (09_TECH).</summary>
@@ -174,6 +213,8 @@ namespace KatKat.Core.Swipe
         public int Parent = -1;     // bu ateşi tetikleyen ateş (-1: oyuncu ya da eşleşme)
         public int ParentDelay;     // ebeveyn merkezinden uzaklık (hücre)
         public List<SwPos> Area = new List<SwPos>();
+        /// <summary>K5 (2026-12-12): tek roket kırılmaz bariyerde durursa bariyerin satır/sütun indeksi (Lo: sol/üst, Hi: sağ/alt; -1 durmadı).</summary>
+        public int StopLo = -1, StopHi = -1;
         /// <summary>Avcı, yıldırım ve birleşimlerin seçtiği hedefler (uçuş/şimşek görseli için).</summary>
         public List<SwPos> Targets = new List<SwPos>();
         /// <summary>Prizma birleşiminde özel taşa dönüşen hücreler.</summary>
@@ -229,8 +270,12 @@ namespace KatKat.Core.Swipe
         public bool SafetyRebuild;
         /// <summary>Çevre adımı (su/kum/lav); fizik yoksa null.</summary>
         public SwEnvStep Env;
+        /// <summary>Modüler W01 depo adımı; depo yoksa null.</summary>
+        public SwTankStep Tank;
         /// <summary>Aşama bitti, yeni tahta ve hedefler yüklendi (giriş kilitli geçiş).</summary>
         public bool PhaseChanged;
+        /// <summary>Aşama geçişinde tahta maskesi değişti (görev tamamlandıkça açılan alan).</summary>
+        public bool MaskChanged;
         /// <summary>A6 konveyör adımı: Waves[ConveyorAt..] adımdan sonraki dalgalar; -1 = konveyör yok.</summary>
         public int ConveyorAt = -1;
         public readonly List<SwMove> Conveyor = new List<SwMove>();
@@ -248,6 +293,9 @@ namespace KatKat.Core.Swipe
         public int[] SourceLeft;
         public readonly List<(SwPos Outlet, char Mat, int Units, int Goal)> Collected = new List<(SwPos, char, int, int)>();
         public int SubSteps;
+        /// <summary>Level Art W02/W03: bu adım sonunda çarktan geçen toplam (-1 değişmedi) ve geçitlerin açıldığı adım.</summary>
+        public int WheelAfter = -1;
+        public bool GatesOpened;
         public int[] GoalsAfter;
     }
 }

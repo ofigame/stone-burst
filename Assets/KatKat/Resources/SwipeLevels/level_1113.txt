@@ -1,0 +1,30 @@
+# Level Art P01 (paket aileler/P01.md, 2026-12-12): İki üst ada, alt alıcı alan; iki tek yönlü portal üst adaların dibinden alt alanın tepesine taşır. Alt alanın iki sütunu yalnız portaldan beslenir.
+# Maske paketten aynen. Test bölümü: yalnız Test listesinden açılır, kayda yazmaz (K2).
+# 2026-12-12 zorluk: 15 hamlede rastgele %26 geçiyordu; 13 hamle: açgözlü %42, birleşik %45, rastgele %15 (swgen measure, 300 tohum).
+id=1113
+title=Portal ikizleri
+theme=portal
+size=7x7
+colors=RWBT
+moves=13
+goals=wood:6,B:12
+specials=rocket,bomb,prism,hunter
+portals=2,1>4,2;2,5>4,4
+stars=500,750,900
+seed=111301
+mask:
+###.###
+###.###
+###.###
+.......
+.#####.
+.#####.
+.#####.
+grid:
+.......
+.......
+.......
+.......
+.......
+.k.k.k.
+.k.k.k.

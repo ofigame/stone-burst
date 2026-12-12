@@ -106,7 +106,7 @@ namespace KatKat.UI
         private void Update()
         {
             if (_data != null && CaptureSize == null && PixelSize != _builtFor && !_busy) { bool p = PauseVisible; Rebuild(); if (p) OpenPause(); }
-            if (_data != null && Application.isPlaying) TickPlay();
+            if (_data != null && Application.isPlaying) { TickPlay(); TickModular(Time.deltaTime); EnTick(Time.deltaTime); WiTick(Time.deltaTime); MlTick(Time.deltaTime); SdTick(Time.deltaTime); DmTick(Time.deltaTime); MtTick(Time.deltaTime); CrTick(Time.deltaTime); LvTick(Time.deltaTime); PtTick(Time.deltaTime); }
         }
 
         public void Rebuild()
@@ -124,15 +124,30 @@ namespace KatKat.UI
             var safe = new LayoutRect(n.x * cw, n.y * ch, n.width * cw, n.height * ch);
             float density = CaptureDensity ?? (Screen.dpi > 0 ? Screen.dpi / 160f : 2.625f);
             int rows = _data.Grid.GetLength(0), cols = _data.Grid.GetLength(1);
-            Layout = SwipeLayout.Compute(safe, cols, rows, density / scale);
+            Layout = ModularTanks ? SwipeLayout.Compute(safe, cols, rows, density / scale, ModularExtraTop, ModularExtraBottom)
+                : ModularKeys ? SwipeLayout.Compute(safe, cols, rows, density / scale, KtExtraTop, KtExtraBottom)
+                : ModularBelt ? SwipeLayout.Compute(safe, cols, rows, density / scale, 0.1f, BtExtraBottom)
+                : SwipeLayout.Compute(safe, cols, rows, density / scale);
 
+            SwipeArt.BeginScreen();
+            _scene = E != null && E.HasMask ? LoadScene(E.Level.Id) : null;
             BuildBackground(cw, ch);
             BuildTop();
             BuildGoals();
             BuildBoard();
+            BuildModular();
+            BuildKeyTowers();
+            BuildGenerator();
+            BuildIslands();
+            BuildHourglass();
+            BuildRuins();
+            BuildCrystal();
+            BuildVolcano();
+            BuildPortalIslands();
             BuildBoosters();
             var proto = UiFactory.Text("Prototype", _root, Loc.T("swipe.proto"), 26, new Color(1f, 1f, 1f, 0.55f), TextAnchor.LowerRight);
             Place(proto.rectTransform, safe.XMax - 170f, safe.Y + 22f, 320f, 40f);
+            AddDraftBadge(safe);
             AfterRebuild();
         }
 
@@ -170,7 +185,10 @@ namespace KatKat.UI
 
         private void BuildBackground(float cw, float ch)
         {
-            var bg = DevSprite("bg_forest");
+            // Level Art: bölüm teması bağlama tablosundan (bg.<tema>); tema yoksa eski görünüm.
+            if (SceneMode) { BuildSceneBackground(cw, ch); return; }
+            string theme = E != null && !string.IsNullOrEmpty(E.Level.Theme) ? E.Level.Theme : "forest";
+            var bg = SwipeArt.Get(out _, "bg." + theme, "bg.forest") ?? DevSprite("bg_forest");
             var img = UiFactory.Image("Background", _root, bg, Color.white);
             float aspect = bg != null ? bg.rect.width / bg.rect.height : 9f / 16f;
             float w = Mathf.Max(cw, ch * aspect), h = w / aspect; // kapla (cover)
@@ -329,15 +347,22 @@ namespace KatKat.UI
             // Batch09 taş-altın çerçeve (345×350, köşe dilimi 100 px; kristaller kenardan 90 px içeri taşar, oyuk 55 px'te).
             float inset = L.Frame.X < L.Grid.X ? L.Grid.X - L.Frame.X : 30f;
             float fs = inset / 90f;
-            var well = UiFactory.Image("Well", _root, UiArt.Box, new Color(0.16f, 0.08f, 0.28f, 0.9f), true);
-            Place(well.rectTransform, L.Grid.CenterX, L.Grid.CenterY, L.Grid.W + inset * 1.0f, L.Grid.H + inset * 1.0f);
-            var frame = Sliced(UiFactory.Image("Frame", _root, DevSprite("b09_board_frame"), Color.white), fs);
-            Place(frame.rectTransform, L.Grid.CenterX, L.Grid.CenterY, L.Grid.W + inset * 2f, L.Grid.H + inset * 2f);
+            if (ScenePlate) { } // konsept sahnesinde tahta zemini ve çerçeve sahneden
+            else if (E != null && (E.HasMask || ModularKeys || ModularBelt)) { BuildMaskBoard(); BuildSceneFront(); } // Level Art: maskeden otomatik çerçeve, boşlukta zemin yok
+            else
+            {
+                var well = UiFactory.Image("Well", _root, UiArt.Box, new Color(0.16f, 0.08f, 0.28f, 0.9f), true);
+                Place(well.rectTransform, L.Grid.CenterX, L.Grid.CenterY, L.Grid.W + inset * 1.0f, L.Grid.H + inset * 1.0f);
+                var frame = Sliced(UiFactory.Image("Frame", _root, DevSprite("b09_board_frame"), Color.white), fs);
+                Place(frame.rectTransform, L.Grid.CenterX, L.Grid.CenterY, L.Grid.W + inset * 2f, L.Grid.H + inset * 2f);
+            }
             _tileSprite = Resources.Load<Sprite>("DropRef/tile_empty");
             int rows = _data.Grid.GetLength(0), cols = _data.Grid.GetLength(1);
             // Beyaz karo 164×172 (alt kenarda 3B dudak). Karo kendi oranında çizilir; düz yüzü (x 8–154, y 5–155 px,
             // merkez 81,5/80) hücre merkezine oturur. Taş, yüzün içinde dört kenardan eşit boşlukla durur.
-            float tk = L.Cell / 164f;
+            // Karo yüzü (147 px) hücreyi doldurur; görselin saydam payı komşuya taşar, karolar arası görünür boşluk yalnız
+            // hücre aralığı kadar (kullanıcı 2026-12-12: "karolar arası boşluk çok fazla"; önceki tk = Cell/164).
+            float tk = L.Cell / 147f;
             float tileH = 172f * tk, tileDy = (80f - 86f) * tk;           // yüz merkezi karo merkezinin 6 px üstünde
             float faceW = 147f * tk, faceH = 151f * tk;
             float margin = 10f * tk;                                       // dört kenarda eşit boşluk

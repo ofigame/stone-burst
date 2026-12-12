@@ -1,0 +1,29 @@
+# Level Art T01 (paket aileler/T01.md, 2026-12-12): Merkezde hazine sandığı (5 vuruş); çevresinde buzlu kasa ve ahşap katmanı. Tek ödül.
+# Maske paketten aynen. Test bölümü: yalnız Test listesinden açılır, kayda yazmaz (K2).
+id=1112
+title=Hazine odası
+theme=treasure
+size=7x7
+colors=RWBT
+moves=10
+goals=chest:1,icecrate:4,wood:4
+specials=rocket,bomb,prism,hunter
+hp=chest:5,icecrate:2,wood:2
+stars=850,1250,1400
+seed=111201
+mask:
+..###..
+.#####.
+#######
+#######
+#######
+.#####.
+..###..
+grid:
+.......
+.......
+..kck..
+..cjc..
+..kck..
+.......
+.......

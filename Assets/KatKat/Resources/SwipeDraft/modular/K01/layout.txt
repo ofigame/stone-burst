@@ -1,0 +1,454 @@
+{
+  "family": "K01",
+  "test_id": 1111,
+  "rows": 6,
+  "cols": 7,
+  "mask": [
+    "#######",
+    "#######",
+    "#######",
+    "#######",
+    "#######",
+    "#######"
+  ],
+  "cell_step_reference_px": 150,
+  "asset_scale_target": 2,
+  "frame_thickness_cells": 0.4,
+  "canvas": [
+    1080,
+    1920
+  ],
+  "ui3_ratios": [
+    0.18,
+    0.68,
+    0.14
+  ],
+  "coordinates": "x=c,y=r; y down; rotation clockwise",
+  "objects": [
+    {
+      "id": "tower1",
+      "asset": "tower/tower_1_body.png",
+      "center_cells": [
+        1,
+        -1.35
+      ],
+      "size_cells": [
+        1.35,
+        1.7
+      ],
+      "layer": "UNDER_BOARD",
+      "rotation_deg": 0
+    },
+    {
+      "id": "key1",
+      "asset": "key/key_1_body.png",
+      "center_cells": [
+        1,
+        0
+      ],
+      "size_cells": [
+        0.82,
+        0.48
+      ],
+      "layer": "STONE",
+      "rotation_deg": 0,
+      "initial": "falling",
+      "target": "exit1"
+    },
+    {
+      "id": "gate1",
+      "asset": "door/door_1_back.png",
+      "center_cells": [
+        2,
+        5
+      ],
+      "size_cells": [
+        1,
+        1
+      ],
+      "layer": "UNDER_STONE",
+      "rotation_deg": 0,
+      "initial": "locked",
+      "trigger": "key1.collected"
+    },
+    {
+      "id": "gate1_left",
+      "asset": "door/door_1_leaf_left.png",
+      "center_cells": [
+        1.78,
+        5
+      ],
+      "size_cells": [
+        0.44,
+        0.78
+      ],
+      "layer": "OVER_STONE",
+      "rotation_deg": 0,
+      "parent": "gate1"
+    },
+    {
+      "id": "gate1_right",
+      "asset": "door/door_1_leaf_right.png",
+      "center_cells": [
+        2.22,
+        5
+      ],
+      "size_cells": [
+        0.44,
+        0.78
+      ],
+      "layer": "OVER_STONE",
+      "rotation_deg": 0,
+      "parent": "gate1"
+    },
+    {
+      "id": "lock1",
+      "asset": "door/door_1_lock.png",
+      "center_cells": [
+        2,
+        5
+      ],
+      "size_cells": [
+        0.32,
+        0.36
+      ],
+      "layer": "OVER_STONE",
+      "rotation_deg": 0,
+      "parent": "gate1"
+    },
+    {
+      "id": "plate1",
+      "asset": "door/door_1_plate.png",
+      "center_cells": [
+        2,
+        4.63
+      ],
+      "size_cells": [
+        0.32,
+        0.32
+      ],
+      "layer": "OVER_STONE",
+      "rotation_deg": 0,
+      "parent": "gate1",
+      "runtime_label": "1"
+    },
+    {
+      "id": "exit1",
+      "asset": "exit/exit_1_mouth.png",
+      "center_cells": [
+        1,
+        5
+      ],
+      "size_cells": [
+        1,
+        1
+      ],
+      "layer": "UNDER_STONE",
+      "rotation_deg": 0,
+      "initial": "ready"
+    },
+    {
+      "id": "chute1",
+      "asset": "exit/exit_1_chute.png",
+      "center_cells": [
+        1,
+        5.85
+      ],
+      "size_cells": [
+        0.55,
+        0.75
+      ],
+      "layer": "UNDER_BOARD",
+      "rotation_deg": 0
+    },
+    {
+      "id": "tower2",
+      "asset": "tower/tower_2_body.png",
+      "center_cells": [
+        5,
+        -1.35
+      ],
+      "size_cells": [
+        1.35,
+        1.7
+      ],
+      "layer": "UNDER_BOARD",
+      "rotation_deg": 0
+    },
+    {
+      "id": "key2",
+      "asset": "key/key_2_body.png",
+      "center_cells": [
+        5,
+        0
+      ],
+      "size_cells": [
+        0.82,
+        0.48
+      ],
+      "layer": "STONE",
+      "rotation_deg": 0,
+      "initial": "falling",
+      "target": "exit2"
+    },
+    {
+      "id": "gate2",
+      "asset": "door/door_2_back.png",
+      "center_cells": [
+        4,
+        5
+      ],
+      "size_cells": [
+        1,
+        1
+      ],
+      "layer": "UNDER_STONE",
+      "rotation_deg": 0,
+      "initial": "locked",
+      "trigger": "key2.collected"
+    },
+    {
+      "id": "gate2_left",
+      "asset": "door/door_2_leaf_left.png",
+      "center_cells": [
+        3.78,
+        5
+      ],
+      "size_cells": [
+        0.44,
+        0.78
+      ],
+      "layer": "OVER_STONE",
+      "rotation_deg": 0,
+      "parent": "gate2"
+    },
+    {
+      "id": "gate2_right",
+      "asset": "door/door_2_leaf_right.png",
+      "center_cells": [
+        4.22,
+        5
+      ],
+      "size_cells": [
+        0.44,
+        0.78
+      ],
+      "layer": "OVER_STONE",
+      "rotation_deg": 0,
+      "parent": "gate2"
+    },
+    {
+      "id": "lock2",
+      "asset": "door/door_2_lock.png",
+      "center_cells": [
+        4,
+        5
+      ],
+      "size_cells": [
+        0.32,
+        0.36
+      ],
+      "layer": "OVER_STONE",
+      "rotation_deg": 0,
+      "parent": "gate2"
+    },
+    {
+      "id": "plate2",
+      "asset": "door/door_2_plate.png",
+      "center_cells": [
+        4,
+        4.63
+      ],
+      "size_cells": [
+        0.32,
+        0.32
+      ],
+      "layer": "OVER_STONE",
+      "rotation_deg": 0,
+      "parent": "gate2",
+      "runtime_label": "2"
+    },
+    {
+      "id": "exit2",
+      "asset": "exit/exit_2_mouth.png",
+      "center_cells": [
+        5,
+        5
+      ],
+      "size_cells": [
+        1,
+        1
+      ],
+      "layer": "UNDER_STONE",
+      "rotation_deg": 0,
+      "initial": "ready"
+    },
+    {
+      "id": "chute2",
+      "asset": "exit/exit_2_chute.png",
+      "center_cells": [
+        5,
+        5.85
+      ],
+      "size_cells": [
+        0.55,
+        0.75
+      ],
+      "layer": "UNDER_BOARD",
+      "rotation_deg": 0
+    },
+    {
+      "id": "key1_shadow",
+      "asset": "key/key_1_shadow.png",
+      "center_cells": [
+        1,
+        0
+      ],
+      "size_cells": [
+        0.8,
+        0.3
+      ],
+      "layer": "UNDER_STONE",
+      "rotation_deg": 0
+    },
+    {
+      "id": "key1_glow",
+      "asset": "key/key_1_glow.png",
+      "center_cells": [
+        1,
+        0
+      ],
+      "size_cells": [
+        1,
+        1
+      ],
+      "layer": "FX",
+      "rotation_deg": 0
+    },
+    {
+      "id": "tower1_shadow",
+      "asset": "tower/tower_1_shadow.png",
+      "center_cells": [
+        1,
+        -0.55
+      ],
+      "size_cells": [
+        1.3,
+        0.4
+      ],
+      "layer": "UNDER_BOARD",
+      "rotation_deg": 0
+    },
+    {
+      "id": "gate1_shadow",
+      "asset": "door/door_1_shadow.png",
+      "center_cells": [
+        2,
+        5
+      ],
+      "size_cells": [
+        0.95,
+        0.4
+      ],
+      "layer": "UNDER_STONE",
+      "rotation_deg": 0
+    },
+    {
+      "id": "exit1_shadow",
+      "asset": "exit/exit_1_shadow.png",
+      "center_cells": [
+        1,
+        5
+      ],
+      "size_cells": [
+        0.95,
+        0.4
+      ],
+      "layer": "UNDER_BOARD",
+      "rotation_deg": 0
+    },
+    {
+      "id": "key2_shadow",
+      "asset": "key/key_2_shadow.png",
+      "center_cells": [
+        5,
+        0
+      ],
+      "size_cells": [
+        0.8,
+        0.3
+      ],
+      "layer": "UNDER_STONE",
+      "rotation_deg": 0
+    },
+    {
+      "id": "key2_glow",
+      "asset": "key/key_2_glow.png",
+      "center_cells": [
+        5,
+        0
+      ],
+      "size_cells": [
+        1,
+        1
+      ],
+      "layer": "FX",
+      "rotation_deg": 0
+    },
+    {
+      "id": "tower2_shadow",
+      "asset": "tower/tower_2_shadow.png",
+      "center_cells": [
+        5,
+        -0.55
+      ],
+      "size_cells": [
+        1.3,
+        0.4
+      ],
+      "layer": "UNDER_BOARD",
+      "rotation_deg": 0
+    },
+    {
+      "id": "gate2_shadow",
+      "asset": "door/door_2_shadow.png",
+      "center_cells": [
+        4,
+        5
+      ],
+      "size_cells": [
+        0.95,
+        0.4
+      ],
+      "layer": "UNDER_STONE",
+      "rotation_deg": 0
+    },
+    {
+      "id": "exit2_shadow",
+      "asset": "exit/exit_2_shadow.png",
+      "center_cells": [
+        5,
+        5
+      ],
+      "size_cells": [
+        0.95,
+        0.4
+      ],
+      "layer": "UNDER_BOARD",
+      "rotation_deg": 0
+    }
+  ],
+  "goals": [
+    {
+      "kind": "key_collected",
+      "count": 2
+    },
+    {
+      "kind": "door_opened",
+      "count": 2
+    }
+  ],
+  "moves_candidate": 20,
+  "frame_rule": "W01 exposed edges; rotate top edge clockwise; floor only #",
+  "background": "bg/bg_K01.png"
+}

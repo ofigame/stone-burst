@@ -1,0 +1,56 @@
+# Level Art W02 (2026-12-12, konsept ekranına göre yeniden: paket 09/screens/W02_concept.png): üstte ortak hazne, iki
+# vanalı boru üst adalara iner. Su karo altından adanın kasasını geçip şelaleyle alt adaya düşer, alt sırada kilit
+# kutusunu geçip ortadaki kemerden havuza dökülür. Orta ada buzlu taşlar ve zincirli kasalarla. Test bölümü: yalnız Test
+# listesinden açılır, kayda yazmaz (K2).
+id=1103
+title=Şelale adaları
+theme=islands
+size=11x12
+colors=RWBPT
+moves=24
+goals=water:16,wood:4,ice:2
+specials=rocket,bomb,prism,hunter
+hp=steel:2
+caps=12,12
+rate=water:2
+stars=1400,2600,3600
+seed=110301
+mask:
+...........
+###.....###
+####...####
+####...####
+...........
+...#####...
+..#######..
+..#######..
+...........
+#####.#####
+####...####
+#####.#####
+grid:
+...........
+...........
+...........
+kk.......kk
+...........
+...........
+..is...si..
+..i....i...
+...........
+...........
+...s...s...
+...........
+env:
+.w.......w.
+.=.......=.
+.=.......=.
+.=.......=.
+.=.......=.
+.=.......=.
+.=.......=.
+.=.......=.
+.=.......=.
+.=.......=.
+.====o====.
+...........

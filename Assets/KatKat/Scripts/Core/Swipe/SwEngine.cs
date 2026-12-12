@@ -70,6 +70,15 @@ namespace KatKat.Core.Swipe
         public bool ChannelAt(int r, int c) => _chan != null && _chan[r, c];
         public bool RockAt(int r, int c) => _rock != null && _rock[r, c];
         public bool OutletAt(int r, int c) => _outlet != null && _outlet[r, c];
+        /// <summary>Level Art W02/W03: su çarkı / seviye göstergesi hücresi (içinden geçen birimi sayar).</summary>
+        public bool WheelAt(int r, int c) => _wheel != null && _wheel[r, c];
+        /// <summary>Kanal geçidi: çark/gösterge tamamlanana dek kapalı (akış yok).</summary>
+        public bool GateAt(int r, int c) => _gateCell != null && _gateCell[r, c];
+        public bool GatesOpen => _gatesOpen;
+        /// <summary>Çarktan geçen toplam birim.</summary>
+        public int WheelCount { get; private set; }
+        private bool[,] _wheel, _gateCell;
+        private bool _gatesOpen;
         public int SourceCount => _src?.Length ?? 0;
         public SwPos SourcePos(int i) => _src[i];
         public char SourceMat(int i) => _srcMat[i];
@@ -94,7 +103,14 @@ namespace KatKat.Core.Swipe
             Rows = level.Rows; Cols = level.Cols;
             MovesLeft = level.Moves;
             Goals = new List<SwGoal>();
-            foreach (var g in level.Goals) Goals.Add(new SwGoal { Kind = g.Kind, Color = g.Color, Target = g.Target, Remaining = g.Target });
+            int tankGoal = 0;
+            foreach (var g in level.Goals) Goals.Add(new SwGoal { Kind = g.Kind, Color = g.Color, Target = g.Target, Remaining = g.Target, Index = g.Kind == SwGoalKind.Tank ? tankGoal++ : 0 });
+            if (level.Tanks.Count > 0)
+            {
+                _tankVol = new int[level.Tanks.Count]; _tankOpen = new bool[level.Tanks.Count];
+                for (int i = 0; i < _tankVol.Length; i++) _tankVol[i] = level.Tanks[i].Capacity;
+            }
+            _void = BuildMask(level.Mask);
             Cells = BuildInitial(level, level.Grid, level.Seed);
             _rng = new SwRng(level.Seed * 7919 + attempt * 104729 + 17);
             Portals = new List<(SwPos, SwPos)>(level.Portals);
@@ -118,10 +134,12 @@ namespace KatKat.Core.Swipe
                     if (ch == '.') continue;
                     _chan[r, c] = true;
                     if (ch == 'o') _outlet[r, c] = true;
+                    if (ch == 'h') { _wheel ??= new bool[Rows, Cols]; _wheel[r, c] = true; }
+                    if (ch == 'x') { _gateCell ??= new bool[Rows, Cols]; _gateCell[r, c] = true; }
                     if (ch == 'w' || ch == 's' || ch == 'l')
                     {
                         src.Add(new SwPos(r, c)); mats.Add(ch);
-                        left.Add(ch == 'w' ? lv.CapWater : ch == 's' ? lv.CapSand : lv.CapLava);
+                        left.Add(src.Count - 1 < lv.SourceCaps.Count ? lv.SourceCaps[src.Count - 1] : ch == 'w' ? lv.CapWater : ch == 's' ? lv.CapSand : lv.CapLava);
                         rate.Add(ch == 'w' ? lv.RateWater : ch == 's' ? lv.RateSand : lv.RateLava);
                     }
                 }
@@ -137,11 +155,13 @@ namespace KatKat.Core.Swipe
             foreach (var g in o.Goals) Goals.Add(g.Copy());
             MovesLeft = o.MovesLeft; Score = o.Score; Result = o.Result; Turns = o.Turns; Energy = o.Energy; Charge = o.Charge;
             _rng = o._rng.Clone(); _nextId = o._nextId; _nextGroup = o._nextGroup;
-            Phase = o.Phase; Portals = o.Portals; _conv = o._conv;
+            Phase = o.Phase; Portals = o.Portals; _conv = o._conv; _void = o._void; _islands = o._islands;
+            if (o._tankVol != null) { _tankVol = (int[])o._tankVol.Clone(); _tankOpen = (bool[])o._tankOpen.Clone(); }
             if (o._chan != null)
             {
                 _chan = o._chan; _outlet = o._outlet; _src = o._src; _srcMat = o._srcMat; _srcRate = o._srcRate;
                 _rock = (bool[,])o._rock.Clone(); _amt = (int[,])o._amt.Clone(); _mat = (char[,])o._mat.Clone(); _srcLeft = (int[])o._srcLeft.Clone();
+                _wheel = o._wheel; _gateCell = o._gateCell; _gatesOpen = o._gatesOpen; WheelCount = o.WheelCount;
                 _envTicks = o._envTicks; CollectedWater = o.CollectedWater; CollectedSand = o.CollectedSand; CollectedLava = o.CollectedLava; Drained = o.Drained; EnvTotal = o.EnvTotal;
             }
         }
@@ -182,14 +202,23 @@ namespace KatKat.Core.Swipe
             _ => SwGoalKind.Color,
         };
 
-        /// <summary>Kafes hücresinin 2×2 bloğunun sol-üst hücresi.</summary>
+        /// <summary>Kafes bloğunun sol-üst hücresi (2×2 kafes ya da Level Art dikdörtgen kapı/kafes 'G').</summary>
         public SwPos CageOrigin(SwPos p)
         {
             int g = Cells[p.R, p.C].Group;
             int r = p.R, c = p.C;
-            if (r > 0 && Cells[r - 1, c].Obstacle == SwObstacle.Cage && Cells[r - 1, c].Group == g) r--;
-            if (c > 0 && Cells[r, c - 1].Obstacle == SwObstacle.Cage && Cells[r, c - 1].Group == g) c--;
+            while (r > 0 && Cells[r - 1, c].Obstacle == SwObstacle.Cage && Cells[r - 1, c].Group == g) r--;
+            while (c > 0 && Cells[r, c - 1].Obstacle == SwObstacle.Cage && Cells[r, c - 1].Group == g) c--;
             return new SwPos(r, c);
+        }
+
+        /// <summary>Kafes bloğunun boyu (satır, sütun); sol-üst hücreden.</summary>
+        public (int rows, int cols) CageSize(SwPos o)
+        {
+            int g = Cells[o.R, o.C].Group, h = 1, w = 1;
+            while (o.R + h < Rows && Cells[o.R + h, o.C].Obstacle == SwObstacle.Cage && Cells[o.R + h, o.C].Group == g) h++;
+            while (o.C + w < Cols && Cells[o.R, o.C + w].Obstacle == SwObstacle.Cage && Cells[o.R, o.C + w].Group == g) w++;
+            return (h, w);
         }
 
         private static int Rank(SwSpecial s) => s switch
@@ -212,6 +241,7 @@ namespace KatKat.Core.Swipe
                 case 'c': return new SwCell { Obstacle = SwObstacle.IceCrate, Hp = lv.HpIceCrate, Id = _nextId++ };
                 case 'j': return new SwCell { Obstacle = SwObstacle.Chest, Hp = lv.HpChest, Id = _nextId++ };
                 case 'g': return new SwCell { Obstacle = SwObstacle.Cage, Hp = lv.HpCage, Id = _nextId++ };
+                case 'G': return new SwCell { Obstacle = SwObstacle.Cage, Hp = lv.HpCage, Id = _nextId++, Key = 9 }; // Level Art: 1×2 kilitli kapı (dikey)
                 case 'v': return new SwCell { Obstacle = SwObstacle.Barrel, Hp = lv.HpBarrel, Id = _nextId++ };
                 case 'd': return new SwCell { Obstacle = SwObstacle.Door, Hp = 1, Key = 1, Id = _nextId++ };
                 case 'D': return new SwCell { Obstacle = SwObstacle.Door, Hp = 1, Key = 2, Id = _nextId++ };
@@ -247,9 +277,21 @@ namespace KatKat.Core.Swipe
                 {
                     if (Cells[r, c].Obstacle != SwObstacle.Cage || Cells[r, c].Group != 0) continue;
                     int g = _nextGroup++;
+                    if (Cells[r, c].Key == 9)
+                    {
+                        // Level Art 'G': bitişik 'G' hücreleri tek blok (1×2 kapı, 3×3 kafes …).
+                        var st = new Stack<SwPos>(); st.Push(new SwPos(r, c)); Cells[r, c].Group = g;
+                        while (st.Count > 0)
+                        {
+                            var q = st.Pop();
+                            foreach (var n in Neighbors(q))
+                                if (Cells[n.R, n.C].Obstacle == SwObstacle.Cage && Cells[n.R, n.C].Key == 9 && Cells[n.R, n.C].Group == 0) { Cells[n.R, n.C].Group = g; st.Push(n); }
+                        }
+                        continue;
+                    }
                     for (int dr = 0; dr < 2; dr++)
                         for (int dc = 0; dc < 2; dc++)
-                            if (r + dr < Rows && c + dc < Cols && Cells[r + dr, c + dc].Obstacle == SwObstacle.Cage) Cells[r + dr, c + dc].Group = g;
+                            if (r + dr < Rows && c + dc < Cols && Cells[r + dr, c + dc].Obstacle == SwObstacle.Cage && Cells[r + dr, c + dc].Group == 0 && Cells[r + dr, c + dc].Key != 9) Cells[r + dr, c + dc].Group = g;
                 }
         }
 
@@ -270,6 +312,7 @@ namespace KatKat.Core.Swipe
                     for (int c = 0; c < Cols; c++)
                     {
                         char ch = grid[r][c];
+                        if (IsVoid(r, c)) { g[r, c] = SwLevelParser.VoidMechs.IndexOf(ch) >= 0 ? FixedCell(lv, ch) : default; continue; }
                         if ("RWBPT".IndexOf(ch) >= 0) g[r, c] = new SwCell { Color = ch, Id = _nextId++ };
                         else g[r, c] = FixedCell(lv, ch);
                     }
@@ -278,6 +321,7 @@ namespace KatKat.Core.Swipe
                     for (int c = 0; c < Cols; c++)
                     {
                         char ch = grid[r][c];
+                        if (IsVoid(r, c)) continue;
                         var sp = GridSpecial(ch);
                         if (ch != '.' && ch != 'i' && ch != 'z' && sp == SwSpecial.None) continue;
                         int start = rng.Next(lv.Colors.Length);
@@ -418,6 +462,7 @@ namespace KatKat.Core.Swipe
             else if (sb) fires.Add(new FireReq { P = a, Target = Cells[b.R, b.C].Color, Parent = -1 });
             int matchWaves = Resolve(t, b, a, fires);
             matchWaves += ConveyorStep(t);
+            TankStep(t);
             EnvTick(t);
             CreateCharged(t, matchWaves);
             return Finish(t, true);
@@ -433,9 +478,47 @@ namespace KatKat.Core.Swipe
             Turns++;
             int matchWaves = Resolve(t, p, p, new List<FireReq> { new FireReq { P = p, Parent = -1 } });
             matchWaves += ConveyorStep(t);
+            TankStep(t);
             EnvTick(t);
             CreateCharged(t, matchWaves);
             return Finish(t, true);
+        }
+
+// ---- Modüler W01 depoları (01e MECHANICS, 2026-12-12) ----------------------------------------------------------
+
+        private int[] _tankVol;
+        private bool[] _tankOpen;
+
+        public bool HasTanks => _tankVol != null;
+        public int TankVolume(int i) => _tankVol[i];
+        public bool TankOpen(int i) => _tankOpen[i];
+
+        /// <summary>
+        /// Hamle sonu depo adımı. Kapı (çelik) kalktıysa vana açılır ve kalıcı açık kalır. Açık depoda bu hamlede kendi sütun
+        /// aralığında kırılan her normal taş (cascade dahil, özel taş ve engel hariç) PerStone birim tahliye eder; kapıyı kıran
+        /// hamle de sayılır. Tahliye depo hacmiyle sınırlı; depo hedefi Target - tahliye.
+        /// </summary>
+        private void TankStep(SwTurn t)
+        {
+            if (_tankVol == null) return;
+            var step = new SwTankStep { Before = (int[])_tankVol.Clone(), Opened = new bool[_tankVol.Length] };
+            for (int i = 0; i < _tankVol.Length; i++)
+            {
+                var tk = Level.Tanks[i];
+                if (!_tankOpen[i] && Cells[tk.Gate.R, tk.Gate.C].Obstacle != SwObstacle.Steel) { _tankOpen[i] = true; step.Opened[i] = true; }
+                if (!_tankOpen[i]) continue;
+                int n = 0;
+                foreach (var w in t.Waves)
+                    foreach (var c in w.Clears)
+                        if (c.Special == SwSpecial.None && c.P.C >= tk.ColMin && c.P.C <= tk.ColMax) n++;
+                int out1 = Math.Min(_tankVol[i], n * tk.PerStone);
+                _tankVol[i] -= out1;
+                int drained = tk.Capacity - _tankVol[i];
+                foreach (var g in Goals)
+                    if (g.Kind == SwGoalKind.Tank && g.Index == i) g.Remaining = Math.Max(0, g.Target - drained);
+            }
+            step.After = (int[])_tankVol.Clone();
+            t.Tank = step;
         }
 
         private SwTurn Finish(SwTurn t, bool evaluate)
@@ -468,6 +551,7 @@ namespace KatKat.Core.Swipe
             Phase++;
             Goals = new List<SwGoal>();
             foreach (var g in ph.Goals) Goals.Add(new SwGoal { Kind = g.Kind, Color = g.Color, Target = g.Target, Remaining = g.Target });
+            if (ph.Mask != null) { _void = BuildMask(ph.Mask); _islands = null; t.MaskChanged = true; }
             Cells = BuildInitial(Level, ph.Grid, Level.Seed + 7777 * Phase);
             // Çevre ve portallar yalnız 1. aşamada.
             _chan = null; _rock = null; _amt = null; _mat = null; _outlet = null; _src = null; _srcMat = null; _srcLeft = null; _srcRate = null;
@@ -615,7 +699,13 @@ namespace KatKat.Core.Swipe
                 var cageDone = new HashSet<int>();
                 foreach (var o in Sorted(normal)) HitBlocker(w, o, -1, 0, cageDone);
                 foreach (var o in Sorted(rocks)) HitRock(w, o, -1, 0);
-                foreach (var o in Sorted(energy)) ChargeEnergy(w, o);
+                // Boşluk dişlisi (Level Art G01): aynı numaralı boşluk dişli hücreleri tek büyük dişlidir; dalga başına bir kez döner.
+                var voidGear = new HashSet<byte>();
+                foreach (var o in Sorted(energy))
+                {
+                    if (IsVoid(o.R, o.C) && Cells[o.R, o.C].Obstacle == SwObstacle.Gear && !voidGear.Add(Cells[o.R, o.C].Key)) continue;
+                    ChargeEnergy(w, o);
+                }
 
                 // Özel kuyruğu: kaynak kimliğiyle tek çalışır; farklı özel kaynaklar ayrı hasar verir. Varil patlamaları kuyruk
                 // boşaldıkça sırayla (patlama yeni özel ya da varil tetikleyebilir).
@@ -684,11 +774,14 @@ namespace KatKat.Core.Swipe
                 int hp = cell.Hp - 1;
                 Score += ScoreObstacle;
                 var h = new SwHit { P = o, What = SwGoalKind.Cage, HpAfter = hp, Fire = fire, Delay = delay };
-                for (int dr = 0; dr < 2; dr++)
-                    for (int dc = 0; dc < 2; dc++)
+                var (ch, cw) = CageSize(o);
+                for (int dr = 0; dr < ch; dr++)
+                    for (int dc = 0; dc < cw; dc++)
                     {
-                        if (hp <= 0) Cells[o.R + dr, o.C + dc] = default; // karakter çıkar; hücreler dolum için açılır
-                        else Cells[o.R + dr, o.C + dc].Hp = hp;
+                        int rr = o.R + dr, cc = o.C + dc;
+                        if (rr >= Rows || cc >= Cols || Cells[rr, cc].Obstacle != SwObstacle.Cage || Cells[rr, cc].Group != cell.Group) continue; // 1×2 kapıda komşu korunur
+                        if (hp <= 0) Cells[rr, cc] = default; // karakter çıkar; hücreler dolum için açılır
+                        else Cells[rr, cc].Hp = hp;
                     }
                 if (hp <= 0) h.Goal = TakeGoal(SwGoalKind.Cage);
                 w.Hits.Add(h);
@@ -730,7 +823,8 @@ namespace KatKat.Core.Swipe
             if (!RockAt(p.R, p.C)) return;
             _rock[p.R, p.C] = false;
             Score += ScoreObstacle;
-            w.Hits.Add(new SwHit { P = p, What = SwGoalKind.Rock, HpAfter = 0, Fire = fire, Delay = delay });
+            // Level Art L01: soğumuş kaya hedefi (rock:N) kırılınca düşer.
+            w.Hits.Add(new SwHit { P = p, What = SwGoalKind.Rock, HpAfter = 0, Fire = fire, Delay = delay, Goal = TakeGoal(SwGoalKind.Rock) });
         }
 
 /// <summary>Enerji hücresi (03_OBSTACLES): komşu hedef renk eşleşmesi dalga başına bir şarj; dolunca açılır (hedef +1).</summary>
@@ -745,6 +839,13 @@ namespace KatKat.Core.Swipe
             if (cell.Hp == 0) { h.Goal = TakeGoal(SwGoalKind.Energy); cell = default; }
             Cells[p.R, p.C] = cell;
             w.Hits.Add(h);
+            // Level Art E01: son enerji hücresi dolunca jeneratör bağlı kapıyı (energyopens=N) açar.
+            if (cell.Hp == 0 && Level.EnergyOpens > 0)
+            {
+                bool any = false;
+                for (int r = 0; r < Rows && !any; r++) for (int c = 0; c < Cols; c++) if (Cells[r, c].Obstacle == SwObstacle.Energy) { any = true; break; }
+                if (!any) OpenLinked(w, Level.EnergyOpens);
+            }
         }
 
         /// <summary>Dişli (D6): dalga başına 90° (Hp bir azalır); son dönüşte aynı numaralı kapı ve vanalar açılır, dişli hedefi +1.</summary>
@@ -752,6 +853,7 @@ namespace KatKat.Core.Swipe
         {
             var cell = Cells[p.R, p.C];
             if (cell.Hp <= 0) return;
+            if (IsVoid(p.R, p.C)) { TurnVoidGear(w, cell.Key); return; }
             cell.Hp--;
             Score += ScoreObstacle;
             var h = new SwHit { P = p, What = SwGoalKind.Gear, HpAfter = cell.Hp };
@@ -761,6 +863,31 @@ namespace KatKat.Core.Swipe
             h.Goal = TakeGoal(SwGoalKind.Gear);
             Cells[p.R, p.C] = default; // görevini yapan dişli yerinden çıkar, hücre boşalır
             OpenLinked(w, cell.Key);
+        }
+
+        /// <summary>
+        /// Boşluk dişlisi (Level Art G01, 2026-12-12): boşluktaki aynı numaralı dişli hücreleri tek gövdedir. Kenarındaki ada
+        /// eşleşmesi dalga başına 90° döndürür (her hücrenin canı birlikte azalır, olay ilk hücrede); son dönüşte bağlı kapı ve
+        /// vanalar açılır, dişli hedefi +1, gövde boşluk olarak kalır.
+        /// </summary>
+        private void TurnVoidGear(SwWave w, byte key)
+        {
+            SwHit first = null; int hp = 0;
+            for (int r = 0; r < Rows; r++)
+                for (int c = 0; c < Cols; c++)
+                {
+                    var g = Cells[r, c];
+                    if (!IsVoid(r, c) || g.Obstacle != SwObstacle.Gear || g.Key != key || g.Hp <= 0) continue;
+                    g.Hp--; hp = g.Hp;
+                    Cells[r, c] = g;
+                    if (first == null) { first = new SwHit { P = new SwPos(r, c), What = SwGoalKind.Gear, HpAfter = g.Hp }; w.Hits.Add(first); Score += ScoreObstacle; }
+                }
+            if (first == null || hp > 0) return;
+            first.Goal = TakeGoal(SwGoalKind.Gear);
+            for (int r = 0; r < Rows; r++)
+                for (int c = 0; c < Cols; c++)
+                    if (IsVoid(r, c) && Cells[r, c].Obstacle == SwObstacle.Gear && Cells[r, c].Key == key) Cells[r, c] = default;
+            OpenLinked(w, key);
         }
 
         /// <summary>Aynı numaralı kapı ve vanaları açar (kapı hedefi numara başına +1, vana hedef değildir).</summary>
@@ -908,8 +1035,8 @@ namespace KatKat.Core.Swipe
             {
                 switch (k1)
                 {
-                    case SwSpecial.RocketH: HitAll(Row(p.R)); break;
-                    case SwSpecial.RocketV: HitAll(Col(p.C)); break;
+                    case SwSpecial.RocketH: HitAll(Sweep(p, true, fire)); break;
+                    case SwSpecial.RocketV: HitAll(Sweep(p, false, fire)); break;
                     case SwSpecial.Bomb: HitAll(Box(p, 1)); break;
                     case SwSpecial.Prism:
                         fire.TargetColor = req.Target != '\0' ? req.Target : MostFrequentColor();
@@ -928,24 +1055,24 @@ namespace KatKat.Core.Swipe
                         break;
                 }
             }
-            else if (IsRocket(k1) && IsRocket(kb)) HitAll(Concat(Row(p.R), Col(p.C)));
+            else if (IsRocket(k1) && IsRocket(kb)) HitAll(Concat(Sweep(p, true), Sweep(p, false)));
             else if (IsRocket(k1) && kb == SwSpecial.Bomb)
             {
                 var l = new List<SwPos>();
-                for (int d = -1; d <= 1; d++) { l.AddRange(Row(p.R + d)); l.AddRange(Col(p.C + d)); }
+                for (int d = -1; d <= 1; d++) { l.AddRange(Sweep(new SwPos(p.R + d, p.C), true)); l.AddRange(Sweep(new SwPos(p.R, p.C + d), false)); }
                 HitAll(l);
             }
             else if (IsRocket(k1) && kb == SwSpecial.Prism) Convert(q => (q.R + q.C) % 2 == 0 ? SwSpecial.RocketH : SwSpecial.RocketV);
             else if (IsRocket(k1) && kb == SwSpecial.Hunter)
             {
-                foreach (var t in PickTargets(x, p, 1, false)) { fire.Targets.Add(t); HitAll(Line(rocket, t)); }
+                foreach (var t in PickTargets(x, p, 1, false)) { fire.Targets.Add(t); HitAll(Sweep(t, rocket == SwSpecial.RocketH)); }
             }
             else if (IsRocket(k1) && kb == SwSpecial.Lightning)
             {
                 fire.Targets.AddRange(PickTargets(x, p, 5, true));
-                foreach (var t in fire.Targets) HitAll(Line(rocket, t));
+                foreach (var t in fire.Targets) HitAll(Sweep(t, rocket == SwSpecial.RocketH));
             }
-            else if (IsRocket(k1) && kb == SwSpecial.Vortex) { Pull(x, fire, p, 1); HitAll(Concat(Row(p.R), Col(p.C))); }
+            else if (IsRocket(k1) && kb == SwSpecial.Vortex) { Pull(x, fire, p, 1); HitAll(Concat(Sweep(p, true), Sweep(p, false))); }
             else if (k1 == SwSpecial.Bomb && kb == SwSpecial.Bomb) HitAll(Box(p, 2));
             else if (k1 == SwSpecial.Bomb && kb == SwSpecial.Prism) Convert(q => SwSpecial.Bomb);
             else if (k1 == SwSpecial.Bomb && kb == SwSpecial.Hunter)
@@ -1015,7 +1142,7 @@ namespace KatKat.Core.Swipe
         private void HitCells(WaveCtx x, SwFire fire, int fi, IEnumerable<SwPos> cells, HashSet<int> cageDone)
         {
             var list = new List<SwPos>();
-            foreach (var q in cells) if (InBounds(q) && !fire.Area.Contains(q)) list.Add(q);
+            foreach (var q in cells) if (InBounds(q) && (!IsVoid(q.R, q.C) || Cells[q.R, q.C].Obstacle != SwObstacle.None) && !fire.Area.Contains(q)) list.Add(q); // K5: boşlukta darbe yok (boşluk mekanizması gerçek hedeftir)
             SortByDistance(list, fire.P);
             foreach (var q in list)
             {
@@ -1050,7 +1177,32 @@ namespace KatKat.Core.Swipe
 
         private IEnumerable<SwPos> Row(int r) { if (r >= 0 && r < Rows) for (int c = 0; c < Cols; c++) yield return new SwPos(r, c); }
         private IEnumerable<SwPos> Col(int c) { if (c >= 0 && c < Cols) for (int r = 0; r < Rows; r++) yield return new SwPos(r, c); }
-        private IEnumerable<SwPos> Line(SwSpecial rocket, SwPos t) => rocket == SwSpecial.RocketV ? Col(t.C) : Row(t.R);
+        /// <summary>
+        /// Roket süpürmesi (K5, kullanıcı 2026-12-12): başlangıçtan iki yana; oynanabilir hücre olmayan boşluk roketi durdurmaz
+        /// (karşı adadaki hedefler vurulur, boşlukta darbe yok), kırılmaz fiziksel bariyer (kapalı kapı) durdurur. Kombinasyonlar
+        /// da bu süpürmeyi kullanır. Başlangıç bariyer ya da tahta dışıysa süpürme yok.
+        /// </summary>
+        private List<SwPos> Sweep(SwPos s, bool horizontal, SwFire record = null)
+        {
+            var l = new List<SwPos>();
+            if (!InBounds(s) || StopsRocket(s)) return l;
+            l.Add(s);
+            int dr = horizontal ? 0 : 1, dc = horizontal ? 1 : 0;
+            for (int sign = -1; sign <= 1; sign += 2)
+                for (var q = new SwPos(s.R + dr * sign, s.C + dc * sign); InBounds(q); q = new SwPos(q.R + dr * sign, q.C + dc * sign))
+                {
+                    if (StopsRocket(q))
+                    {
+                        if (record != null) { int i = horizontal ? q.C : q.R; if (sign < 0) record.StopLo = i; else record.StopHi = i; }
+                        break;
+                    }
+                    l.Add(q);
+                }
+            return l;
+        }
+
+        /// <summary>K5: kırılmaz fiziksel bariyer (roketi durdurur). Kapı yalnız anahtar/bağlı tetikle açılır, darbe almaz.</summary>
+        private bool StopsRocket(SwPos q) => !IsVoid(q.R, q.C) && Cells[q.R, q.C].Obstacle == SwObstacle.Door;
         private static IEnumerable<SwPos> Concat(IEnumerable<SwPos> a, IEnumerable<SwPos> b) { foreach (var p in a) yield return p; foreach (var p in b) yield return p; }
 
         private IEnumerable<SwPos> Box(SwPos p, int rad)
@@ -1141,7 +1293,7 @@ namespace KatKat.Core.Swipe
                 var qc = Cells[q.R, q.C];
                 if (!qc.Movable || x.Cleared.Contains(q) || x.Newborn.Contains(q)) continue;
                 var to = new SwPos(q.R - Math.Sign(q.R - center.R), q.C - Math.Sign(q.C - center.C));
-                if (!Cells[to.R, to.C].IsEmpty) continue;
+                if (IsVoid(to.R, to.C) || !Cells[to.R, to.C].IsEmpty) continue;
                 Cells[to.R, to.C] = qc;
                 Cells[q.R, q.C] = default;
                 x.Cleared.Remove(to);
@@ -1216,6 +1368,57 @@ namespace KatKat.Core.Swipe
 
         private bool IsPortalExit(int r, int c) { foreach (var p in Portals) if (p.Exit.R == r && p.Exit.C == c) return true; return false; }
 
+        // ---- Level Art maskesi (2026-12-12) ------------------------------------------------------------------------------
+
+        private bool[,] _void;
+        private int[,] _islands;
+
+        /// <summary>Tahtada boşluk (oynanamaz hücre) var mı.</summary>
+        public bool HasMask => _void != null;
+
+        /// <summary>Oynanamaz boşluk: taş, karo, dolum ve çarpışma yok.</summary>
+        public bool IsVoid(int r, int c) => _void != null && _void[r, c];
+
+        /// <summary>Yer çekimini bölen hücre: boşluk, sabit engel ya da örtülü taş (boşluğu geçen düşüş yok).</summary>
+        private bool Blk(int r, int c) => IsVoid(r, c) || Cells[r, c].Blocks;
+
+        private bool[,] BuildMask(string[] mask)
+        {
+            if (mask == null) return null;
+            var v = new bool[Rows, Cols];
+            for (int r = 0; r < Rows; r++) for (int c = 0; c < Cols; c++) v[r, c] = mask[r][c] == '.';
+            return v;
+        }
+
+        /// <summary>Ada kimliği (4 komşulu bağlı oynanabilir bölge, 1'den; boşluk 0). Maskesiz tahta tek ada.</summary>
+        public int IslandOf(int r, int c)
+        {
+            if (IsVoid(r, c)) return 0;
+            if (_void == null) return 1;
+            if (_islands == null)
+            {
+                var isl = new int[Rows, Cols];
+                int n = 0;
+                var stack = new Stack<SwPos>();
+                for (int r0 = 0; r0 < Rows; r0++)
+                    for (int c0 = 0; c0 < Cols; c0++)
+                    {
+                        if (_void[r0, c0] || isl[r0, c0] != 0) continue;
+                        n++;
+                        isl[r0, c0] = n;
+                        stack.Push(new SwPos(r0, c0));
+                        while (stack.Count > 0)
+                        {
+                            var p = stack.Pop();
+                            foreach (var q in Neighbors(p))
+                                if (!_void[q.R, q.C] && isl[q.R, q.C] == 0) { isl[q.R, q.C] = n; stack.Push(q); }
+                        }
+                    }
+                _islands = isl;
+            }
+            return _islands[r, c];
+        }
+
         /// <summary>
         /// Yer çekimi ve dolum (01_CORE, 04_PHYSICS): sütun aşağı; sabit engel ve buzlu taş bölmeleri ayırır. Her bölmenin açık
         /// dolum kaynağı vardır: bölme tepesi (tahta üstü ya da engelin altı) ya da tepesi portal çıkışıysa yalnız portal. Portal
@@ -1235,7 +1438,7 @@ namespace KatKat.Core.Swipe
                     int wr = -1;
                     for (int r = Rows - 1; r >= 0; r--)
                     {
-                        if (Cells[r, c].Blocks) { wr = -1; continue; }
+                        if (Blk(r, c)) { wr = -1; continue; }
                         if (wr < 0) wr = r;
                         if (!Cells[r, c].HasStone) continue;
                         if (r != wr)
@@ -1264,9 +1467,9 @@ namespace KatKat.Core.Swipe
                 for (int c = 0; c < Cols; c++)
                     for (int r = 0; r < Rows; r++)
                     {
-                        if (Cells[r, c].Blocks || Cells[r, c].HasStone) continue;
+                        if (Blk(r, c) || Cells[r, c].HasStone) continue;
                         int top = r;
-                        while (top - 1 >= 0 && !Cells[top - 1, c].Blocks) top--;
+                        while (top - 1 >= 0 && !Blk(top - 1, c)) top--;
                         if (IsPortalExit(top, c)) continue;
                         int key = top * 64 + c;
                         spawnK.TryGetValue(key, out int k);
@@ -1294,7 +1497,8 @@ namespace KatKat.Core.Swipe
 
         // ---- çevre adımı (04_PHYSICS) ---------------------------------------------------------------------------------
 
-        private bool Open(int r, int c) => r >= 0 && r < Rows && c >= 0 && c < Cols && _chan[r, c] && !_rock[r, c] && Cells[r, c].Obstacle == SwObstacle.None;
+        private bool Open(int r, int c) => r >= 0 && r < Rows && c >= 0 && c < Cols && _chan[r, c] && !_rock[r, c] && Cells[r, c].Obstacle == SwObstacle.None
+            && !(_gateCell != null && _gateCell[r, c] && !_gatesOpen);
 
         /// <summary>
         /// Her geçerli hamle sonrası kararlı tahtada çevre adımı: kaynaklar boşalır, malzeme kanalda akar (en fazla 32 alt adım;
@@ -1390,7 +1594,8 @@ namespace KatKat.Core.Swipe
                 {
                     d[r, c] = Far;
                     if (!Open(r, c)) continue;
-                    if (_outlet[r, c]) { d[r, c] = 0; q.Enqueue((r, c)); }
+                    // Level Art W03: geçitler kapalıyken çark da hedeftir (su çarka yönelir, sayaç dolar).
+                    if (_outlet[r, c] || (_wheel != null && _wheel[r, c] && !_gatesOpen)) { d[r, c] = 0; q.Enqueue((r, c)); }
                 }
             while (q.Count > 0)
             {
@@ -1437,6 +1642,13 @@ namespace KatKat.Core.Swipe
                     moved = Math.Min(n, CellCapacity - _amt[tr, tc]);
                     if (moved <= 0) return 0;
                     _amt[tr, tc] += moved; _mat[tr, tc] = m;
+                    if (_wheel != null && _wheel[tr, tc] && m == 'w')
+                    {
+                        // Level Art W03: çarktan geçen su sayılır; eşik dolunca bağlı geçitler açılır (bir kez).
+                        WheelCount += moved;
+                        step.WheelAfter = WheelCount;
+                        if (!_gatesOpen && WheelCount >= Level.HpWheel) { _gatesOpen = true; step.GatesOpened = true; }
+                    }
                 }
             }
             _amt[r, c] -= moved;
@@ -1459,11 +1671,34 @@ namespace KatKat.Core.Swipe
                     if (Cells[r, c].Movable && !Cells[r, c].IsSpecial && !Cells[r, c].IsKey) { pos.Add(new SwPos(r, c)); colors.Add(Cells[r, c].Color); }
             for (int attempt = 0; attempt < 100; attempt++)
             {
-                for (int i = colors.Count - 1; i > 0; i--) { int j = _rng.Next(i + 1); var t = colors[i]; colors[i] = colors[j]; colors[j] = t; }
-                for (int i = 0; i < pos.Count; i++) Cells[pos[i].R, pos[i].C].Color = colors[i];
+                if (_void == null)
+                {
+                    for (int i = colors.Count - 1; i > 0; i--) { int j = _rng.Next(i + 1); var t = colors[i]; colors[i] = colors[j]; colors[j] = t; }
+                    for (int i = 0; i < pos.Count; i++) Cells[pos[i].R, pos[i].C].Color = colors[i];
+                }
+                else ShuffleIslands(pos);
                 if (!AnyMatch() && HasValidMove()) return;
             }
             SafeRebuild();
+        }
+
+        /// <summary>Maskeli tahta (Level Art): renkler yalnız kendi adası içinde karışır; adalar arası taş geçişi olmaz.</summary>
+        private void ShuffleIslands(List<SwPos> pos)
+        {
+            var by = new SortedDictionary<int, List<SwPos>>();
+            foreach (var p in pos)
+            {
+                int id = IslandOf(p.R, p.C);
+                if (!by.TryGetValue(id, out var l)) by[id] = l = new List<SwPos>();
+                l.Add(p);
+            }
+            foreach (var l in by.Values)
+            {
+                var cols = new List<char>();
+                foreach (var p in l) cols.Add(Cells[p.R, p.C].Color);
+                for (int i = cols.Count - 1; i > 0; i--) { int j = _rng.Next(i + 1); var t = cols[i]; cols[i] = cols[j]; cols[j] = t; }
+                for (int i = 0; i < l.Count; i++) Cells[l[i].R, l[i].C].Color = cols[i];
+            }
         }
 
         /// <summary>Normal taşları eşleşmesiz yeniden doldurur ve en az bir hamle garanti eder (deterministik).</summary>
