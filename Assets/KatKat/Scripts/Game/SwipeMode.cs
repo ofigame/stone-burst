@@ -14,9 +14,17 @@ namespace KatKat.Game
         /// <summary>Testler ve ekran yakalama için zorlama; null ise kayıtlı tercih.</summary>
         public static bool? Override;
 
+#if KATKAT_TEST_GOLD
+        // iOS test yapısı ("Sınırsız SB Gold", App Store'a gönderilmez; kullanıcı 2026-12-12: "iOS gönder test edeyim"): mod izinli
+        // ve varsayılan açık. Mağaza yapısında bu blok derlenmez.
+        public static bool Allowed => true;
+        private const int Default = 1;
+#else
         public static bool Allowed => Application.isEditor || Debug.isDebugBuild;
+        private const int Default = 0;
+#endif
 
-        public static bool On => Allowed && (Override ?? PlayerPrefs.GetInt(PrefKey, 0) == 1);
+        public static bool On => Allowed && (Override ?? PlayerPrefs.GetInt(PrefKey, Default) == 1);
 
         public static void Set(bool on)
         {
