@@ -37,7 +37,10 @@ namespace KatKat.UI
             }
         }
 
-        public override Texture mainTexture => Tex;
+        /// <summary>Sert kenar (düz renk şerit; boru gövdesi).</summary>
+        public bool Hard;
+
+        public override Texture mainTexture => Hard ? Texture2D.whiteTexture : Tex;
 
         public void Clear() { Pts.Clear(); W.Clear(); C.Clear(); }
         public void Add(Vector2 p, float w, Color c) { Pts.Add(p); W.Add(w); C.Add(c); }

@@ -15,9 +15,10 @@ namespace KatKat.Tests
         private static readonly (int id, string code, string mask0)[] Families =
         {
             // W01: modüler paket 01e maskesi (2026-12-12). W02–E01: konsept ekranına göre yeniden (2026-12-12, "konsepte olabildiğince benzesin"); geometri konsept sahnesinden.
-            (1101, "C01", "..####."), (1102, "W01", "..###..."), (1103, "W02", "..........."), (1104, "W03", ".###.....###."),
-            (1105, "W04", "..........."), (1106, "I01", ".........."), (1107, "L01", "..........."), (1108, "S01", "#######"),
-            (1109, "G01", "..#....#.."), (1110, "E01", "..........."), (1111, "K01", "###.###"), (1112, "T01", "..###.."),
+            // Su aileleri (W02, W03, W04, I01, L01, G01) 2026-12-13: kenar borusu, dikdörtgen tahta (kullanıcı: "su boruları tahtanın kenarlarından").
+            (1101, "C01", "..####."), (1102, "W01", "..###..."), (1103, "W02", "########"), (1104, "W03", "#########"),
+            (1105, "W04", "#########"), (1106, "I01", "#########"), (1107, "L01", "#########"), (1108, "S01", "#######"),
+            (1109, "G01", "#########"), (1110, "E01", "..........."), (1111, "K01", "###.###"), (1112, "T01", "..###.."),
             (1113, "P01", "###.###"), (1114, "B01", "#######"), (1115, "M01", ".#####."),
         };
 
@@ -51,6 +52,7 @@ namespace KatKat.Tests
                 lv.Moves = 60;
                 int win = 0;
                 for (int s = 0; s < 12; s++) if (SwBot.PlayGreedy(new SwEngine(lv, s), s * 31 + 7) == SwResult.Win) win++;
+                Debug.Log($"[Açgözlü] {code} {id}: {win}/12");
                 Assert.GreaterOrEqual(win, 9, $"{code}: 60 hamlede 12 tohumun en az 9'u çözülmeli ({win})");
             }
         }
@@ -60,13 +62,18 @@ namespace KatKat.Tests
         {
             // Mantıkla çözülsün: rastgele hamleyle kazanma bütçe içinde açgözlüden belirgin düşük. G01'de dişli her eşleşmeyle
             // döner (paket kuralı), şans payı yüksektir; sınır geniş tutulur ve raporda bildirilir.
+            var bad = new System.Collections.Generic.List<string>();
             foreach (var (id, code, _) in Families)
             {
                 var lv = Load(id);
                 int rnd = 0;
                 for (int s = 0; s < 40; s++) if (SwBot.PlayRandom(new SwEngine(lv, s), s * 13 + 5) == SwResult.Win) rnd++;
-                Assert.LessOrEqual(rnd, code == "G01" ? 26 : 18, $"{code}: rastgele kazanma {rnd}/40");
+                int g = 0;
+                for (int s = 0; s < 20; s++) if (SwBot.PlayGreedy(new SwEngine(lv, s), s * 31 + 7) == SwResult.Win) g++;
+                Debug.Log($"[Rastgele] {code} {id}: {rnd}/40, açgözlü bütçeyle {g}/20");
+                if (rnd > (code == "G01" ? 26 : 18)) bad.Add($"{code}: rastgele kazanma {rnd}/40");
             }
+            Assert.IsEmpty(bad, string.Join("; ", bad));
         }
 
         // ---- boşluk mekanizmaları ----------------------------------------------------------------------------------------

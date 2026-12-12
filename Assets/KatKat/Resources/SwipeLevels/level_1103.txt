@@ -1,56 +1,37 @@
-# Level Art W02 (2026-12-12, konsept ekranına göre yeniden: paket 09/screens/W02_concept.png): üstte ortak hazne, iki
-# vanalı boru üst adalara iner. Su karo altından adanın kasasını geçip şelaleyle alt adaya düşer, alt sırada kilit
-# kutusunu geçip ortadaki kemerden havuza dökülür. Orta ada buzlu taşlar ve zincirli kasalarla. Test bölümü: yalnız Test
-# listesinden açılır, kayda yazmaz (K2).
+# Kenar borusu (kullanıcı 2026-12-13): su taşların altından değil, tahtanın dışında kenar boyunca borudan akar. Vananın
+# yanındaki kenar hücrelerinde (vana hücresi ve kenar boyunca iki yanı) eşleşme ya da darbe vanaya vuruş verir; su ilk
+# kapalı vanada bekler, hepsi açılınca her hamle rate kadar su hedefe sayılır. Zemin sade (blok indirme gibi), tahta dikdörtgen.
+# Eski kanal dizilimi Logs/eski_su_bolumleri altında. Test bölümü: yalnız Test listesinden açılır, kayda yazmaz (K2).
+# W02 tanıtım: iki vana (üst, sağ), tek vuruş.
 id=1103
 title=Şelale adaları
 theme=islands
-size=11x12
+size=8x8
 colors=RWBPT
-moves=24
-goals=water:16,wood:4,ice:2
+moves=15
+goals=water:8,wood:6,ice:2
 specials=rocket,bomb,prism,hunter
 hp=steel:2
-caps=12,12
-rate=water:2
-stars=1400,2600,3600
+rate=water:4
+pipe=T2,B5
+taps=T5,R4
+stars=900,1500,2100
 seed=110301
 mask:
-...........
-###.....###
-####...####
-####...####
-...........
-...#####...
-..#######..
-..#######..
-...........
-#####.#####
-####...####
-#####.#####
+########
+########
+########
+########
+########
+########
+########
+########
 grid:
-...........
-...........
-...........
-kk.......kk
-...........
-...........
-..is...si..
-..i....i...
-...........
-...........
-...s...s...
-...........
-env:
-.w.......w.
-.=.......=.
-.=.......=.
-.=.......=.
-.=.......=.
-.=.......=.
-.=.......=.
-.=.......=.
-.=.......=.
-.=.......=.
-.====o====.
-...........
+........
+........
+.k....k.
+........
+..i..i..
+.k....k.
+........
+...kk...

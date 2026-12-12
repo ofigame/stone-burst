@@ -269,9 +269,18 @@ namespace KatKat.UI
                 // Gölgesiz yüz (kullanıcı 2026-12-12: "karoların gölgesi olmasın"): yalnız düz yüz, taş merkezinde.
                 Place(tile.rectTransform, _stoneSize * 0.5f, _stoneSize * 0.5f, 147f * _tk, 150f * _tk);
             }
+            // Blok indirme taşı (kullanıcı 2026-12-13: "taşlar blok indirmedeki gibi hareketli olsun ... taşlar biraz küçülecek karo
+            // içinde"): taş karo yüzünün %80'i (BoardRenderer3D.StoneOnTop), altında sağ-alta kaymış yumuşak gölge; taş yerinde yalpalar,
+            // karo içinde küçük daire çizerek kayar ve süzülür (BoardRenderer3D.Sway).
+            var shadow = UiFactory.Image("GemShadow", rt, KatKat.View.FxKit.Glow, new Color(0f, 0f, 0f, 0.42f));
+            shadow.raycastTarget = false;
+            UiFactory.Stretch(shadow.rectTransform);
             var st = UiFactory.Image("Stone", rt, StoneSprite(cell.Color), Color.white);
             st.preserveAspect = true;
             UiFactory.Stretch(st.rectTransform);
+            st.rectTransform.localScale = Vector3.one * StoneInK;
+            if (!ReducedMotion) SwGemSway.Attach(st.rectTransform, shadow.rectTransform, Layout.Cell, StoneInK);
+            else { shadow.rectTransform.anchoredPosition = new Vector2(0.14f, -0.14f) * Layout.Cell; shadow.rectTransform.localScale = Vector3.one * StoneInK * 0.8f; }
             if (cell.Overlay == SwOverlay.Ice) AddIce(rt, cell.OverlayHp < (E?.Level.HpIce ?? 1));
             if (cell.Overlay == SwOverlay.Chain) AddChain(rt);
             return rt;
@@ -481,7 +490,6 @@ namespace KatKat.UI
         /// <summary>Buz örtüsü (taş ya da buzlu kasa üstünde); son katmanda çatlak görünüm.</summary>
         private void AddIce(RectTransform rt, bool cracked)
         {
-            if (ModularIceCave) { IcIce(rt, cracked); return; }
             // Blok indirmenin buz kapağı (kullanıcı 2026-12-13): saydam, kırağılı, kabarcıklı; kalın kat çatlaklı.
             var ice = UiFactory.Image("Ice", rt, IceCapSprite(cracked ? 1 : 2), Color.white);
             ice.preserveAspect = true; ice.raycastTarget = false;
@@ -524,6 +532,7 @@ namespace KatKat.UI
             var L = Layout;
             BuildFloor();
             BuildEnv();
+            BuildPipe();
             var hit = UiFactory.Image("Input", _root, null, new Color(0, 0, 0, 0));
             Place(hit.rectTransform, L.Grid.CenterX, L.Grid.CenterY, L.Grid.W, L.Grid.H);
             hit.raycastTarget = true;
@@ -681,11 +690,11 @@ namespace KatKat.UI
 
         private IEnumerator Track(IEnumerator e) { _anims++; try { yield return e; } finally { _anims--; } }
 
-        private IEnumerator Wait(float s) { for (float t = 0; t < s;) { if (_pause == null) t += Time.deltaTime; yield return null; } }
+        private IEnumerator Wait(float s) { for (float t = 0; t < s;) { if (_pause == null) t += Time.deltaTime * Pace; yield return null; } }
 
         private IEnumerator Tween(float dur, Action<float> step)
         {
-            for (float t = 0; t < dur;) { if (_pause == null) t += Time.deltaTime; step(Mathf.Clamp01(t / dur)); yield return null; }
+            for (float t = 0; t < dur;) { if (_pause == null) t += Time.deltaTime * Pace; step(Mathf.Clamp01(t / dur)); yield return null; }
             step(1f);
         }
 
@@ -748,8 +757,9 @@ namespace KatKat.UI
                 yield return Pulse(v, 1.2f, 0.2f);
             }
             if (!t.PhaseChanged) SyncViews();   // aşama değiştiyse motor yeni tahtada: görünüm PlayPhase ile yeniden kurulur
+            if (t.Pipe != null) yield return PlayPipe(t.Pipe);
             if (t.Env != null) yield return PlayEnv(t.Env);
-            for (float w = 0; _flights > 0 && w < 1f; w += Time.deltaTime) yield return null;
+            for (float w = 0; FxFlying && w < 1.6f; w += Time.deltaTime) yield return null;
             if (t.PhaseChanged) { yield return PlayPhase(); yield break; }
             // Depo hedefleri sayacı su animasyonuyla birlikte iner (SwipeScreen.Modular ApplyModular).
             for (int i = 0; i < E.Goals.Count; i++) if (_shownGoals[i] != E.Goals[i].Remaining && !(E.Goals[i].Kind == SwGoalKind.Tank && _tanks.Count > 0)) { _shownGoals[i] = E.Goals[i].Remaining; SetGoalCount(i, _shownGoals[i], false); }
@@ -778,7 +788,7 @@ namespace KatKat.UI
 
         private static float HitTime0(SwSpecial k, int d) => k switch
         {
-            SwSpecial.RocketH or SwSpecial.RocketV => Mathf.Min(0.1f + d * 0.045f, 0.45f),
+            SwSpecial.RocketH or SwSpecial.RocketV => KatKat.View.BoosterFxConfig.Current.RocketArriveMs(d) / 1000f / SpK, // blok indirme roketi (DropStatics)
             SwSpecial.Bomb => 0.12f + d * 0.06f,
             SwSpecial.Prism => 0.18f + d * 0.035f,
             SwSpecial.Hunter or SwSpecial.Lightning => 0.3f + d * 0.03f,
@@ -805,6 +815,7 @@ namespace KatKat.UI
             }
             float end = 0.27f;
             bool anyMatch = false;
+            var dplan = DropPlan(w, start, waveIndex);
             Vector2 energySum = Vector2.zero; int energyN = 0;
 
             for (int i = 0; i < w.Fires.Count; i++) { Go(FireFx(w.Fires[i], start[i])); end = Mathf.Max(end, start[i] + SpK * (w.Fires[i].Kind == SwSpecial.Hunter ? 0.7f : 0.5f)); }
@@ -848,10 +859,17 @@ namespace KatKat.UI
                 var v = _views[c.P.R, c.P.C];
                 _views[c.P.R, c.P.C] = null; _shown[c.P.R, c.P.C] = default;
                 if (v == null) continue;
-                if (c.Goal < 0) { energySum += RootPos(c.P.R, c.P.C); energyN++; }
+                bool merge = c.Fire < 0 && mergeTo.ContainsKey(c.P);
                 if (c.Fire < 0 && mergeTo.TryGetValue(c.P, out var mt)) { Go(MergeFx(v, c, mt)); end = Mathf.Max(end, 0.34f); }
                 else if (c.Color == 'K' && doorAt.HasValue) { Go(MtKeyToDoor(v, doorAt.Value)); end = Mathf.Max(end, 2.4f); }
+                else if (dplan.TryGetValue(c, out var dp))
+                {
+                    // Blok indirme kırılışı (StoneBlast): taş yükselir, gerilir, kırılır; her taş hedefine uçar.
+                    Go(DropClear(v, c, dp.Start, dp.Args));
+                    end = Mathf.Max(end, dp.Start + dp.Args.BurstAt / 1000f + 0.04f);
+                }
                 else Go(ClearFx(v, c, at));
+                if (c.Goal < 0 && !merge && !dplan.ContainsKey(c)) { energySum += RootPos(c.P.R, c.P.C); energyN++; }
             }
             if (sources == w.Clears.Count)
                 for (int i = 0; i < w.Fires.Count; i++)
@@ -1103,8 +1121,7 @@ namespace KatKat.UI
                 Sfx?.Invoke(iceLayer ? "stone-break" : "crate-armor");
                 if (!ReducedMotion)
                 {
-                    if (iceLayer && ModularChest) TrIceBreak(origin);
-                    else if (iceLayer) IceBreakFx(origin, dir, h.HpAfter <= 0);
+                    if (iceLayer) IceBreakFx(origin, dir, h.HpAfter <= 0);
                     else if (h.What == SwGoalKind.Chest && ModularChest) TrHitSpark(origin);
                     else if (metal) DropCrateBurst(origin, true, false, dir); // çelik → ahşap: çelik parçalar
                     else if (chain) ChainSnap(origin);
@@ -1133,7 +1150,7 @@ namespace KatKat.UI
             Sfx?.Invoke("crate-break");
             HapticLevel(1);
             bool burst = !ReducedMotion && (h.What == SwGoalKind.Wood || h.What == SwGoalKind.Steel || h.What == SwGoalKind.IceCrate || h.What == SwGoalKind.Barrel);
-            bool dropCrate = burst && h.What != SwGoalKind.Barrel && !ModularVolcano && !ModularMine && !ModularSand;
+            bool dropCrate = burst && h.What != SwGoalKind.Barrel; // blok indirme kasa kırılışı her ailede (kullanıcı 2026-12-13)
             if (dropCrate) { DropCrateBurst(origin, false, true, dir); if (v) v.gameObject.SetActive(false); }
             else if (burst) { CrateBurst(v, origin, dir, metal); if (v) v.gameObject.SetActive(false); }
             if (!ReducedMotion && !dropCrate)
@@ -1285,13 +1302,19 @@ namespace KatKat.UI
                 }
             }
             if (f.Targets.Count > 0 && f.Kind != SwSpecial.Hunter && f.Kind != SwSpecial.Lightning)
-                for (int i = 0; i < f.Targets.Count; i++) Bolt(o, RootPos(f.Targets[i].R, f.Targets[i].C), i * 0.03f);
+            {
+                if (!ReducedMotion && DFx != null)
+                    for (int i = 0; i < f.Targets.Count; i++)
+                        DFx.Bolt(WorldOf(o), WorldOf(RootPos(f.Targets[i].R, f.Targets[i].C)), new Color(0.6f, 0.85f, 1f), Mathf.Max(80f, HitTime(f, f.Targets[i].Distance(f.P)) * 1000f), 1000 + i * 7919);
+                else for (int i = 0; i < f.Targets.Count; i++) Bolt(o, RootPos(f.Targets[i].R, f.Targets[i].C), i * 0.03f);
+            }
             if (f.Converted.Count > 0) Sfx?.Invoke("booster-recolor");
             switch (f.Kind)
             {
                 case SwSpecial.RocketH:
                 case SwSpecial.RocketV:
                 {
+                    if (!f.IsCombo && !ReducedMotion && DFx != null) { DropRocket(f); break; }
                     Sfx?.Invoke("rocket-sweep");
                     bool h = f.Kind == SwSpecial.RocketH;
                     int n = h ? E.Cols : E.Rows;
@@ -1320,6 +1343,7 @@ namespace KatKat.UI
                 }
                 case SwSpecial.Bomb:
                 {
+                    if (!ReducedMotion && DFx != null) { yield return DropBomb(o); break; }
                     yield return BombFx(o);
                     break;
                 }
@@ -1336,6 +1360,7 @@ namespace KatKat.UI
                 case SwSpecial.Lightning:
                 {
                     Sfx?.Invoke("booster-recolor");
+                    if (!ReducedMotion && DFx != null) { var ff = f; DropLightning(f, tp => HitTime(ff, tp.Distance(ff.P))); break; }
                     LightningCharge(o);
                     for (int i = 0; i < f.Targets.Count; i++)
                     {
@@ -1725,7 +1750,7 @@ namespace KatKat.UI
         public IEnumerator PlayForTest(SwPos a, SwPos b)
         {
             yield return a == b ? PlayTap(a) : PlaySwap(a, b);
-            while (_anims > 0 || _flights > 0) yield return null;
+            while (_anims > 0 || FxFlying) yield return null;
         }
 
         // ---- ekran yakalama -------------------------------------------------------------------------------------------

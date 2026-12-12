@@ -90,16 +90,24 @@ namespace KatKat.Core.Swipe
                 for (int i = 0; i < moves.Count; i++)
                 {
                     var probe = e.CloneForSearch(salt + i);
-                    int before = GoalLeft(probe), sc0 = probe.Score, kd0 = KeyDistance(probe), en0 = EnergyLeft(probe), cb0 = ChannelBlocks(probe);
+                    int before = GoalLeft(probe), sc0 = probe.Score, kd0 = KeyDistance(probe), en0 = EnergyLeft(probe), cb0 = ChannelBlocks(probe), tp0 = TapLeft(probe);
                     Apply(probe, moves[i]);
                     int v = (probe.Phase > e.Phase ? 50000 : (before - GoalLeft(probe)) * 1000) + (probe.Score - sc0) + (probe.Result == SwResult.Win ? 100000 : 0)
-                        + (kd0 - KeyDistance(probe)) * 300 + (en0 - EnergyLeft(probe)) * 300 + (cb0 - ChannelBlocks(probe)) * 400;
+                        + (kd0 - KeyDistance(probe)) * 300 + (en0 - EnergyLeft(probe)) * 300 + (cb0 - ChannelBlocks(probe)) * 400 + (tp0 - TapLeft(probe)) * 700;
                     if (combo) v += ComboValue(Apply(e.CloneForSearch(salt + i), moves[i]));
                     if (v > bestScore) { bestScore = v; best = moves[i]; }
                 }
                 Apply(e, best);
             }
             return e.Result;
+        }
+
+        /// <summary>Kenar borusu: kapalı vanaların kalan canı (sıradaki vana önde; açılınca su her hamle sayılır).</summary>
+        private static int TapLeft(SwEngine e)
+        {
+            int n = 0;
+            for (int i = 0; i < e.TapCount; i++) n += e.TapHp(i);
+            return n;
         }
 
         private static int ComboValue(SwTurn t)

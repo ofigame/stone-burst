@@ -156,6 +156,27 @@ namespace KatKat.Core.Swipe
                             lv.Tanks.Add(new SwTank { ColMin = Int(cr[0]), ColMax = Int(cr[1]), Capacity = Int(f[1]), Target = Int(f[2]), PerStone = Int(f[3]), Gate = new SwPos(Int(gp[0]), Int(gp[1])), DrainCol = f.Length > 5 ? Int(f[5]) : -1 });
                         }
                         break;
+                    case "pipe":
+                    {
+                        // pipe=T1,B6[,ccw]: kaynak ve tahliye yeri (kenar harfi + sıra), varsayılan saat yönü.
+                        var f = v.Split(',');
+                        if (f.Length < 2) throw new FormatException("pipe: kaynak,tahliye[,ccw] olmalı (ör. T1,B6)");
+                        lv.Pipe ??= new SwPipe();
+                        (lv.Pipe.SrcSide, lv.Pipe.SrcIdx) = Spot(f[0]);
+                        (lv.Pipe.OutSide, lv.Pipe.OutIdx) = Spot(f[1]);
+                        lv.Pipe.Ccw = f.Length > 2 && f[2].Trim() == "ccw";
+                        break;
+                    }
+                    case "taps":
+                        // taps=T4,R3:2,B9 — kenar vanaları (isteğe bağlı :can).
+                        lv.Pipe ??= new SwPipe();
+                        foreach (var tp in v.Split(','))
+                        {
+                            var hp = tp.Split(':');
+                            var (sd, ix) = Spot(hp[0]);
+                            lv.Pipe.Taps.Add(new SwTap { Side = sd, Idx = ix, Hp = hp.Length > 1 ? Int(hp[1]) : 1 });
+                        }
+                        break;
                     case "caps": foreach (var n in v.Split(',')) lv.SourceCaps.Add(Int(n)); break;
                     case "portals":
                         foreach (var pr in v.Split(';'))
@@ -217,6 +238,13 @@ namespace KatKat.Core.Swipe
             }
             return list;
         }
+        private static (char, int) Spot(string t)
+        {
+            t = t.Trim();
+            if (t.Length < 2 || "TRBL".IndexOf(t[0]) < 0) throw new FormatException("boru yeri T/R/B/L + sıra olmalı: " + t);
+            return (t[0], int.Parse(t.Substring(1), System.Globalization.CultureInfo.InvariantCulture));
+        }
+
 
         private static int Int(string s) => int.Parse(s.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture);
 

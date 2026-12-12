@@ -61,7 +61,10 @@ namespace KatKat.Core
         public static SwipeLayout Compute(LayoutRect safe, int cols, int rows, float dp) => Compute(safe, cols, rows, dp, 0f, 0f);
 
         /// <summary>extraTop/extraBottom: tahtanın üstünde/altında yer isteyen mekanizmalar (hücre adımı cinsinden; modüler W01 depoları ve tahliyeleri). Izgara buna göre küçülür ve kayar.</summary>
-        public static SwipeLayout Compute(LayoutRect safe, int cols, int rows, float dp, float extraTop, float extraBottom)
+        public static SwipeLayout Compute(LayoutRect safe, int cols, int rows, float dp, float extraTop, float extraBottom) => Compute(safe, cols, rows, dp, extraTop, extraBottom, 0f);
+
+        /// <summary>extraSide: tahtanın iki yanında ek pay (hücre adımı; kenar borusu).</summary>
+        public static SwipeLayout Compute(LayoutRect safe, int cols, int rows, float dp, float extraTop, float extraBottom, float extraSide)
         {
             if (cols < MinCols || cols > MaxCols) throw new ArgumentOutOfRangeException(nameof(cols), "Tahta en çok 14 sütun olmalı (05_UI_ART, Level Art).");
             if (rows < 1 || rows > 14) throw new ArgumentOutOfRangeException(nameof(rows));
@@ -80,7 +83,7 @@ namespace KatKat.Core
 
             // Hücre: çerçeve kalınlığı da sığacak biçimde; cell = (alan - 2*inset*cell - (n-1)*gap) / n.
             float aw = colW - 2f * SideMargin, ah = boardH - 2f * SideMargin;
-            float byW = (aw - (cols - 1) * CellGap) / (cols + 2f * FrameInsetPerCell);
+            float byW = (aw - (cols - 1 + 2f * extraSide) * CellGap) / (cols + 2f * extraSide + 2f * FrameInsetPerCell);
             float byH = (ah - (rows - 1 + extraTop + extraBottom) * CellGap) / (rows + extraTop + extraBottom + 2f * FrameInsetPerCell);
             float cell = (float)Math.Floor(Math.Min(byW, byH));
             l.Cell = cell;

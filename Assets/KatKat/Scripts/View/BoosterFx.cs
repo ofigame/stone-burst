@@ -20,7 +20,7 @@ namespace KatKat.View
         /// <summary>Titreşim: 0 hafif, 1 orta, 2 güçlü.</summary>
         public Action<int> Haptic;
 
-        private BoardView _board;
+        private IFxBoard _board;
         private float _clock;
         private readonly List<(float T, Action A)> _plan = new List<(float, Action)>();
         private readonly Stack<LineRenderer> _linePool = new Stack<LineRenderer>();
@@ -40,6 +40,16 @@ namespace KatKat.View
         {
             var go = new GameObject("BoosterFx");
             go.transform.SetParent(board.transform, false);
+            var fx = go.AddComponent<BoosterFx>();
+            fx._board = board;
+            return fx;
+        }
+
+        /// <summary>Tahtasız sunucu (kaydırma modu): efekt nesneleri <paramref name="parent"/> altında.</summary>
+        public static BoosterFx Attach(IFxBoard board, Transform parent)
+        {
+            var go = new GameObject("BoosterFx");
+            go.transform.SetParent(parent, false);
             var fx = go.AddComponent<BoosterFx>();
             fx._board = board;
             return fx;

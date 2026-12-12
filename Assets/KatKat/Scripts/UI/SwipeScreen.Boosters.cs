@@ -209,7 +209,7 @@ namespace KatKat.UI
             for (float t = 0f; t < 0.7f; t += Time.deltaTime) yield return null;
             if (kind == SwBooster.Swap) { SwapPick(a); for (float t = 0f; t < 0.4f; t += Time.deltaTime) yield return null; }
             yield return PlayBooster(kind, a, b);
-            while (_anims > 0 || _flights > 0) yield return null;
+            while (_anims > 0 || FxFlying) yield return null;
         }
     }
 }

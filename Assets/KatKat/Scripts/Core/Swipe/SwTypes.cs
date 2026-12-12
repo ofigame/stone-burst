@@ -135,6 +135,41 @@ namespace KatKat.Core.Swipe
         // ---- Modüler paket W01 (2026-12-12, 01e MECHANICS) ----
         /// <summary>Tahta dışı depolar: kapı (çelik) kırılınca vana açılır; açıkken kendi sütun aralığında kırılan her normal taş PerStone birim tahliye eder.</summary>
         public List<SwTank> Tanks = new List<SwTank>();
+
+        // ---- Kenar borusu (kullanıcı 2026-12-13): su taşların altından değil, tahtanın dışında kenar boyunca ----
+        /// <summary>Tahta dışı boru: kaynaktan tahliyeye kenar boyunca; vanalar sırayla açılır. Null = boru yok.</summary>
+        public SwPipe Pipe;
+    }
+
+    /// <summary>
+    /// Kenar borusu. Yerler kenar+sıra: T sütun (üst), R satır (sağ), B sütun (alt), L satır (sol). Boru kaynaktan saat yönünde
+    /// (Ccw: tersine) tahtanın çevresinden tahliyeye gider. Vananın tetik hücreleri: kenardaki komşu hücre ve kenar boyunca iki yanı;
+    /// orada kırılan taş ya da darbe alan engel vanaya dalga başına bir vuruş verir. Su ilk kapalı vanada bekler; hepsi açılınca her
+    /// hamle RateWater birim su hedefine sayılır.
+    /// </summary>
+    public sealed class SwPipe
+    {
+        public char SrcSide = 'T', OutSide = 'B';
+        public int SrcIdx, OutIdx;
+        public bool Ccw;
+        public List<SwTap> Taps = new List<SwTap>();
+    }
+
+    public sealed class SwTap
+    {
+        public char Side;
+        public int Idx;
+        public int Hp = 1;
+    }
+
+    /// <summary>Bir hamlenin boru adımı: vana canları önce/sonra, su cephesi (ilk kapalı vana sırası), toplanan su.</summary>
+    public sealed class SwPipeStep
+    {
+        public int[] HpBefore, HpAfter;
+        public int FrontBefore, FrontAfter;
+        public int Units;
+        public int Goal = -1;
+        public int[] GoalsAfter;
     }
 
     public sealed class SwTank
@@ -277,6 +312,8 @@ namespace KatKat.Core.Swipe
         public SwEnvStep Env;
         /// <summary>Modüler W01 depo adımı; depo yoksa null.</summary>
         public SwTankStep Tank;
+        /// <summary>Kenar borusu adımı; boru yoksa null.</summary>
+        public SwPipeStep Pipe;
         /// <summary>Aşama bitti, yeni tahta ve hedefler yüklendi (giriş kilitli geçiş).</summary>
         public bool PhaseChanged;
         /// <summary>Aşama geçişinde tahta maskesi değişti (görev tamamlandıkça açılan alan).</summary>

@@ -106,7 +106,7 @@ namespace KatKat.UI
         private void Update()
         {
             if (_data != null && CaptureSize == null && PixelSize != _builtFor && !_busy) { bool p = PauseVisible; Rebuild(); if (p) OpenPause(); }
-            if (_data != null && Application.isPlaying) { TickPlay(); TickModular(Time.deltaTime); EnTick(Time.deltaTime); WiTick(Time.deltaTime); MlTick(Time.deltaTime); SdTick(Time.deltaTime); DmTick(Time.deltaTime); MtTick(Time.deltaTime); CrTick(Time.deltaTime); LvTick(Time.deltaTime); PtTick(Time.deltaTime); BtTick(Time.deltaTime); FlowTick(Time.deltaTime); BlockTick(Time.deltaTime); IdleTick(Time.deltaTime); PTick(Time.deltaTime); }
+            if (_data != null && Application.isPlaying) { TickPlay(); TickModular(Time.deltaTime); EnTick(Time.deltaTime); WiTick(Time.deltaTime); MlTick(Time.deltaTime); SdTick(Time.deltaTime); DmTick(Time.deltaTime); MtTick(Time.deltaTime); CrTick(Time.deltaTime); LvTick(Time.deltaTime); PtTick(Time.deltaTime); BtTick(Time.deltaTime); FlowTick(Time.deltaTime); BlockTick(Time.deltaTime); IdleTick(Time.deltaTime); PipeTick(Time.deltaTime); PTick(Time.deltaTime); }
         }
 
         public void Rebuild()
@@ -127,6 +127,7 @@ namespace KatKat.UI
             Layout = ModularTanks ? SwipeLayout.Compute(safe, cols, rows, density / scale, ModularExtraTop, ModularExtraBottom)
                 : ModularKeys ? SwipeLayout.Compute(safe, cols, rows, density / scale, KtExtraTop, KtExtraBottom)
                 : ModularBelt ? SwipeLayout.Compute(safe, cols, rows, density / scale, 0.1f, BtExtraBottom)
+                : PipeMode ? SwipeLayout.Compute(safe, cols, rows, density / scale, PipeExtraTop, PipeExtraBottom, PipeExtraSide)
                 : SwipeLayout.Compute(safe, cols, rows, density / scale);
 
             SwipeArt.BeginScreen();
@@ -308,7 +309,7 @@ namespace KatKat.UI
             if (n == 0) return;
             // Hedef kartları üst bölümün altına iner; tahta alanının üstte kullanılmayan payını da kullanır (küçük kalmasın).
             // Tahtanın üstündeki mekanizma (kule, depo) payı kartın altında kalmalı: kart yalnız onun üstüne uzanır.
-            float deco = (ModularKeys ? KtExtraTop : ModularTanks ? ModularExtraTop : ModularRuins ? 1.25f : 0f) * (L.Cell + SwipeLayout.CellGap); // tapınak alınlığı (kullanıcı 2026-12-13)
+            float deco = (ModularKeys ? KtExtraTop : ModularTanks ? ModularExtraTop : ModularRuins ? 1.25f : PipeMode ? PipeExtraTop : 0f) * (L.Cell + SwipeLayout.CellGap); // tapınak alınlığı (kullanıcı 2026-12-13)
             float spare = Mathf.Max(0f, L.BoardArea.YMax - L.Frame.YMax - deco - 16f);
             float h = Mathf.Min(L.GoalRow.H + spare, L.GoalRow.H * 1.7f);
             const float aspect = 586f / 496f; // goal_panel_empty (kırpılmış)

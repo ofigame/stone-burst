@@ -47,17 +47,21 @@ namespace KatKat.UI
                     lip.raycastTarget = false;
                     Place(lip.rectTransform, x, y + P * 0.06f, P * 0.86f, P * 0.86f);
                 }
-            // 1) Oynanabilir hücre zemini (boşlukta yok). Modüler temada paket zemin dokusu (floor.<tema>), yoksa düz renk.
+            // 1) Oynanabilir hücre zemini (boşlukta yok): blok indirmedeki gibi sade (kullanıcı 2026-12-13: "tahta zemini hep
+            // blok indirmedeki gibi sade olacak; konsepte göre yalnız rengi değişebilir"). Koyu tema rengi, ince açık ızgara.
             string ftheme = string.IsNullOrEmpty(e.Level.Theme) ? "forest" : e.Level.Theme;
-            var floor = SwipeArt.Get(out _, $"floor.{ftheme}");
+            var (fdark, fline) = FloorColors(ftheme);
             for (int r = 0; r < rows; r++)
                 for (int c = 0; c < cols; c++)
                 {
                     if (!On(r, c)) continue;
                     var (x, y) = Ctr(r, c);
-                    var w = UiFactory.Image($"Well{r}_{c}", board, floor, floor != null ? Color.white : WellColor);
+                    var g = UiFactory.Image($"Grid{r}_{c}", board, null, fline);
+                    g.raycastTarget = false;
+                    Place(g.rectTransform, x, y, P + 1f, P + 1f);
+                    var w = UiFactory.Image($"Well{r}_{c}", board, null, fdark);
                     w.raycastTarget = false;
-                    Place(w.rectTransform, x, y, P, P);
+                    Place(w.rectTransform, x, y, P - 2f, P - 2f);
                 }
 
             string theme = string.IsNullOrEmpty(e.Level.Theme) ? "forest" : e.Level.Theme;
@@ -171,6 +175,27 @@ namespace KatKat.UI
             }
         }
 
+        /// <summary>Sade zemin rengi (koyu yuva, ızgara çizgisi): blok indirmenin lacivert-mor zemini, temaya göre ton.</summary>
+        private static (Color dark, Color line) FloorColors(string theme)
+        {
+            Color b = theme switch
+            {
+                "reservoir" or "islands" or "dam" => new Color(0.09f, 0.14f, 0.3f),
+                "watermill" => new Color(0.08f, 0.18f, 0.2f),
+                "icecave" => new Color(0.1f, 0.17f, 0.32f),
+                "volcano" => new Color(0.22f, 0.08f, 0.1f),
+                "hourglass" => new Color(0.22f, 0.14f, 0.1f),
+                "mine" => new Color(0.16f, 0.12f, 0.12f),
+                "powerplant" or "portal" => new Color(0.16f, 0.08f, 0.28f),
+                "treasure" => new Color(0.07f, 0.17f, 0.2f),
+                "factory" => new Color(0.12f, 0.13f, 0.18f),
+                "ruins" => new Color(0.16f, 0.15f, 0.12f),
+                "keytower" => new Color(0.12f, 0.1f, 0.26f),
+                _ => new Color(0.12f, 0.08f, 0.24f),                  // blok indirme: koyu lacivert-mor
+            };
+            return (new Color(b.r, b.g, b.b, 0.94f), new Color(b.r * 1.9f + 0.06f, b.g * 1.9f + 0.06f, b.b * 1.9f + 0.08f, 0.94f));
+        }
+
         /// <summary>Taslak görsel kullanılan ekranda görünür TASLAK etiketi (K1).</summary>
         private void AddDraftBadge(LayoutRect safe)
         {
@@ -180,7 +205,7 @@ namespace KatKat.UI
             // Tahtanın sol üstü: tepsi ve hedef kartıyla çakışmaz (ilk denemede çekiç düğmesini örtüyordu).
             // Konsept sahnesinde tahtanın üstü sahne (hazneler): etiket güçlendirici sırasının hemen üstünde, ortada.
             if (SceneMode) Place(bg.rectTransform, Layout.Column.CenterX, Layout.Bottom.YMax + 34f, 200f, 46f);
-            else if (ModularTanks || ModularKeys || ModularBelt) Place(bg.rectTransform, safe.X + 130f, Layout.Bottom.YMax + 30f, 220f, 52f); // depolar ve vanalar tahtanın üstünde
+            else if (ModularTanks || ModularKeys || ModularBelt || PipeMode) Place(bg.rectTransform, safe.X + 130f, Layout.Bottom.YMax + 30f, 220f, 52f); // depolar ve vanalar tahtanın üstünde
             else Place(bg.rectTransform, Mathf.Max(safe.X + 120f, Layout.Grid.X + 110f), Layout.Grid.YMax + 70f, 220f, 52f);
             var t = UiFactory.Text("DraftLabel", bg.transform, Loc.T("swipe.draft"), 30, Color.white);
             t.raycastTarget = false;

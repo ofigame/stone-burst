@@ -9,7 +9,7 @@ namespace KatKat.View
     /// Tahtanın görünümü. Kural çalıştırmaz: mantıksal durumdan çizer (Sync) ve kural motorunun ürettiği
     /// olay planını (MoveResult) dalga dalga oynatır. Hücre nesneleri bölüm boyunca yeniden kullanılır.
     /// </summary>
-    public sealed partial class BoardView : MonoBehaviour
+    public sealed partial class BoardView : MonoBehaviour, IFxBoard
     {
         public const float FaceRatio = 0.95f;
         // v5: dalgalar arası nefes uzadı (kullanıcı: animasyonları yavaşlat); domino yine hızlanır.

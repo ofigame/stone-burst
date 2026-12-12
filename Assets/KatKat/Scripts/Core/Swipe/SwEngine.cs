@@ -12,7 +12,7 @@ namespace KatKat.Core.Swipe
     /// yoksa taşlar karıştırılır (engel, buzlu taş ve özel sabit, hamle tüketmez).
     /// A3: avcı (2×2), yıldırım (enerji), girdap (şarj), 21 birleşim; çelik, buz örtüsü, buzlu kasa, hazine, 2×2 kafes.
     /// </summary>
-    public sealed class SwEngine
+    public sealed partial class SwEngine
     {
         public const int MaxWaves = 50;
         public const int ScoreStone = 10, ScoreObstacle = 20, ScoreSpecial = 30;
@@ -113,6 +113,7 @@ namespace KatKat.Core.Swipe
                 for (int i = 0; i < _tankVol.Length; i++) _tankVol[i] = level.Tanks[i].Capacity;
             }
             _void = BuildMask(level.Mask);
+            InitPipe(level);
             Cells = BuildInitial(level, level.Grid, level.Seed);
             _rng = new SwRng(level.Seed * 7919 + attempt * 104729 + 17);
             Portals = new List<(SwPos, SwPos)>(level.Portals);
@@ -159,6 +160,7 @@ namespace KatKat.Core.Swipe
             _rng = o._rng.Clone(); _nextId = o._nextId; _nextGroup = o._nextGroup;
             Phase = o.Phase; Portals = o.Portals; _conv = o._conv; _void = o._void; _islands = o._islands;
             if (o._tankVol != null) { _tankVol = (int[])o._tankVol.Clone(); _tankOpen = (bool[])o._tankOpen.Clone(); }
+            if (o._tapHp != null) { _tapHp = (int[])o._tapHp.Clone(); _tapTrig = o._tapTrig; _tapCell = o._tapCell; _tapDist = o._tapDist; _tapLevel = o._tapLevel; PipeLength = o.PipeLength; }
             if (o._chan != null)
             {
                 _chan = o._chan; _outlet = o._outlet; _src = o._src; _srcMat = o._srcMat; _srcRate = o._srcRate;
@@ -399,6 +401,7 @@ namespace KatKat.Core.Swipe
                         SwapCells(p, q);
                         bool ok = MatchAt(p) || MatchAt(q);
                         int score = ok ? Math.Max(RunScore(p), RunScore(q)) : -1;
+                        if (ok && (TapRunTouch(p) || TapRunTouch(q))) score += 100; // kenar borusu: sıradaki vanayı açan hamle önce
                         SwapCells(p, q);
                         if (ok && score > best) { best = score; a = p; b = q; found = true; }
                     }
@@ -465,6 +468,7 @@ namespace KatKat.Core.Swipe
             int matchWaves = Resolve(t, b, a, fires);
             matchWaves += ConveyorStep(t);
             TankStep(t);
+            PipeStep(t);
             EnvTick(t);
             CreateCharged(t, matchWaves);
             return Finish(t, true);
@@ -481,6 +485,7 @@ namespace KatKat.Core.Swipe
             int matchWaves = Resolve(t, p, p, new List<FireReq> { new FireReq { P = p, Parent = -1 } });
             matchWaves += ConveyorStep(t);
             TankStep(t);
+            PipeStep(t);
             EnvTick(t);
             CreateCharged(t, matchWaves);
             return Finish(t, true);
@@ -540,6 +545,7 @@ namespace KatKat.Core.Swipe
             Turns++;
             Resolve(t, kind == SwBooster.Swap ? q : p, p, fires);
             TankStep(t);
+            PipeStep(t);
             EnvTick(t);
             return Finish(t, true);
         }

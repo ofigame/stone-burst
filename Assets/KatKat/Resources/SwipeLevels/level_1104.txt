@@ -1,56 +1,39 @@
-# Level Art W03 (2026-12-12, konsept ekranına göre yeniden: paket 09/screens/W03_concept.png): ortada büyük su çarkı,
-# dört köşede taş bölge. Yandaki borulardan gelen su vanada bekler; vanayı, bölgelerin iç köşesindeki ok düzenekleri
-# (aynı taraftakiler tek gövde) komşu kırılışlarla döndürüp açar. Çarktan geçen su sayılır; eşik dolunca çarkın altındaki
-# kapı açılır ve su havuza dökülür. Test bölümü: yalnız Test listesinden açılır, kayda yazmaz (K2).
+# Kenar borusu (kullanıcı 2026-12-13): su taşların altından değil, tahtanın dışında kenar boyunca borudan akar. Vananın
+# yanındaki kenar hücrelerinde (vana hücresi ve kenar boyunca iki yanı) eşleşme ya da darbe vanaya vuruş verir; su ilk
+# kapalı vanada bekler, hepsi açılınca her hamle rate kadar su hedefe sayılır. Zemin sade (blok indirme gibi), tahta dikdörtgen.
+# Eski kanal dizilimi Logs/eski_su_bolumleri altında. Test bölümü: yalnız Test listesinden açılır, kayda yazmaz (K2).
+# W03: boru soldan iner, alttan tahliyeye; üç vana.
 id=1104
 title=Su değirmeni
 theme=watermill
-size=13x12
+size=9x9
 colors=RWBPT
-moves=30
-goals=water:12,wood:8,ice:8
+moves=19
+goals=water:12,wood:8,ice:4
 specials=rocket,bomb,prism,hunter
-hp=gear:1,steel:2,wheel:6
-caps=12,12
-rate=water:3
-stars=1400,2600,3600
+hp=steel:2
+rate=water:4
+pipe=T1,B7,ccw
+taps=L2,L6,B4
+stars=1200,2000,2800
 seed=110401
 mask:
-.###.....###.
-#####...#####
-#####...#####
-####.....####
-.##.......##.
-.............
-.............
-.##.......##.
-####.....####
-#####...#####
-#####...#####
-.###.....###.
+#########
+#########
+#########
+#########
+#########
+#########
+#########
+#########
+#########
 grid:
-.............
-.............
-...k.....k...
-ii..q...Q..ii
-.kk.......kk.
-m...........M
-.............
-...q.....Q...
-.............
-...s.....s...
-i..k.....k..i
-.iss.....ssi.
-env:
-.............
-.............
-.............
-.............
-w...........w
-=====hhh=====
-......=......
-......=......
-......=......
-......x......
-......x......
-......o......
+.........
+.k.....k.
+..i...i..
+.k.....k.
+.........
+.k.....k.
+..i...i..
+.k.....k.
+.........
