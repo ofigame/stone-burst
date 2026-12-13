@@ -645,3 +645,5 @@ cage.shuffle	Taşlar yenilendi	Stones refreshed	Piedras renovadas	تم تجدي�
 dmm.goals	Görevler	Goals	Objetivos	المهام	Ziele	Obiettivi	Objectifs	もくひょう	목표
 dmm.noenergy	Enerji yok! Eşleşme yap	No energy! Make a match	¡Sin energía! Haz una combinación	لا توجد طاقة! كوّن تطابقًا	Keine Energie! Bilde eine Reihe	Niente energia! Fai un abbinamento	Plus d'énergie ! Fais une combinaison	エネルギーがない！そろえよう	에너지가 없어요! 맞춰 보세요
 dmm.crate	Kasa yerinde! +2 enerji	Crate delivered! +2 energy	¡Caja entregada! +2 energía	تم توصيل الصندوق! +2 طاقة	Kiste abgeliefert! +2 Energie	Cassa consegnata! +2 energia	Caisse livrée ! +2 énergie	箱をとどけた！+2エネルギー	상자 배달 완료! +2 에너지
+board3d.title.dmmworker	İşçi ve Görev Kasası (Prototip)	Worker & Task Crate (Prototype)	Obrero y caja (prototipo)	العامل وصندوق المهمة (نموذج)	Arbeiter & Kiste (Prototyp)	Operaio e cassa (prototipo)	Ouvrier et caisse (prototype)	さぎょういんと箱（試作）	일꾼과 상자 (시제품)
+board3d.title.dmmsnake	Enerjili Yılan (Prototip)	Energy Snake (Prototype)	Serpiente de energía (prototipo)	ثعبان الطاقة (نموذج)	Energie-Schlange (Prototyp)	Serpente energetico (prototipo)	Serpent d'énergie (prototype)	エネルギーヘビ（試作）	에너지 뱀 (시제품)

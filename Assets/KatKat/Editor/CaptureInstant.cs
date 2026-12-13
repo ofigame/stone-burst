@@ -32,7 +32,7 @@ namespace KatKat.EditorTools
             gc.FxStepForTest(0.05f);
             gc.Hud.FinishDropAnims(); // yerleşim (işçi katmanı da)
             foreach (var c in UnityEngine.Object.FindObjectsByType<UnityEngine.Camera>(UnityEngine.FindObjectsSortMode.None))
-                if (c.name == "WorkerCam") c.Render();
+                if (c.name == "WorkerCam" || c.name == "SnakeCam") c.Render();
         }
 
         public static void RunBatch()
@@ -44,21 +44,33 @@ namespace KatKat.EditorTools
                 Vr1Proto.Override = true;
                 GameController.DropCrateLayoutOverride = 0;
                 GameController.DropSeedOverride = 11;
-                for (int lv = 19; lv <= 21; lv++)
+                for (int lv = 0; lv < GameController.PilotCount; lv++)
                 {
                     int l = lv;
                     GameCapture.ShotPublic($"instant/{l + 1:00}_a_acilis.png", 1080, 2340, gc => { GameController.ToursOverride = false; gc.StartV1(l); gc.Hud.HideRuleCard(false); Worker(gc); GameController.ToursOverride = null; });
+                    if (l >= 2) continue; // önizleme ve özel taş çekimleri yalnız A bölümlerinde
                     GameCapture.ShotPublic($"instant/{l + 1:00}_b_onizleme.png", 1080, 2340, gc => { GameController.ToursOverride = false; Aim(gc, l, 3); Worker(gc); GameController.ToursOverride = null; });
                     GameCapture.ShotPublic($"instant/{l + 1:00}_c_ozel.png", 1080, 2340, gc => { GameController.ToursOverride = false; Aim(gc, l, 4); Worker(gc); GameController.ToursOverride = null; });
                 }
                 // Prototip B: işçi bir adım yürüyüp kasayı bir kez itmiş.
-                GameCapture.ShotPublic("instant/22_d_isci.png", 1080, 2340, gc =>
+                GameCapture.ShotPublic("instant/03_d_isci.png", 1080, 2340, gc =>
                 {
                     GameController.ToursOverride = false;
-                    gc.StartV1(21); gc.Hud.HideRuleCard(false);
+                    gc.StartV1(2); gc.Hud.HideRuleCard(false);
                     gc.DmmSetEnergyForTest(6);
                     gc.DmmWorkerStepForTest(new UnityEngine.Vector2Int(1, 0));
                     gc.DmmWorkerStepForTest(new UnityEngine.Vector2Int(1, 0));
+                    Worker(gc);
+                    GameController.ToursOverride = null;
+                });
+                // Prototip C: yılan iki adım atmış (biri taş kırarak).
+                GameCapture.ShotPublic("instant/06_d_yilan.png", 1080, 2340, gc =>
+                {
+                    GameController.ToursOverride = false;
+                    gc.StartV1(5); gc.Hud.HideRuleCard(false);
+                    gc.DmmSetEnergyForTest(6);
+                    gc.DmmSnakeStepForTest(new UnityEngine.Vector2Int(1, 0));
+                    gc.DmmSnakeStepForTest(new UnityEngine.Vector2Int(0, 1));
                     Worker(gc);
                     GameController.ToursOverride = null;
                 });

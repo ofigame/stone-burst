@@ -83,7 +83,6 @@ namespace KatKat.Game
             if (_hud == null) return;
             bool on = DropClearRule && _session.State.DropTotal > 0;
             int ice = on ? DropIceNeed : -1, crate = on ? DropCrateNeed : -1;
-            if (DmmWorkerOn) crate = Mathf.Max(0, crate) + (_dmmCrateDone ? 0 : 1); // 2026-12-13 prototip B: görev kasası kutusu
             if (ice == _clearIceShown && crate == _clearCrateShown && _hud.DropClearChipsAlive) return;
             _clearIceShown = ice;
             _clearCrateShown = crate;

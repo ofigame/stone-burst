@@ -32,9 +32,20 @@ namespace KatKat.Game
         /// </summary>
         /// <remarks>2026-12-06 (kullanıcı: "7 kolonlu kolay ... orta ... zor bölüm ... Bu mantığı diğer bölümlere de yay. Test bölüm
         /// sayısını bu mantığa göre kaç bölüm oluyorsa o kadar olsun"): 7–11 kolonun her birinde kolay, orta, zor (5 × 3 = 15).</remarks>
-        public const int DropCount = 22; // 2026-12-13: 20–22 Drop, Match & Move prototipi A (dropInstant); 2026-12-06: 16 ve 17 yılan bölümleri; 2026-12-10: 18 ve 19 akvaryum kurtarma
+        /// <remarks>2026-12-13 (kullanıcı: "test alanında sadece bu yaptıklarımız olsun diğer 19 bölümü sil"): liste yalnız Drop, Match &amp;
+        /// Move prototipi: A (anında eşleşme, özel taş, enerji) 2, B (tahtada işçi) 3, C (enerjiyle yılan) 3 bölüm. Eski 19 bölüm
+        /// Resources/Test3D/eski klasöründe, listede yok; yalnız otomatik testler okur (<see cref="OldTestLevels"/>).</remarks>
+        public static readonly string[] PilotFiles = { "drop_20", "drop_21", "drop_22", "drop_23", "drop_24", "drop_25", "drop_26", "drop_27" };
 
-        private static string V1Path(int i) => $"Test3D/drop_{i + 1:00}";
+        public const int DropCount = 8;
+
+        /// <summary>Eski blok indirme test bölümlerinin sayısı (Resources/Test3D/eski/drop_01–19).</summary>
+        public const int OldDropCount = 19;
+
+        /// <summary>Testler: StartV1 eski 19 bölümü açar (listede değiller).</summary>
+        public static bool OldTestLevels;
+
+        private static string V1Path(int i) => OldTestLevels ? $"Test3D/eski/drop_{i + 1:00}" : "Test3D/" + PilotFiles[i];
 
         private LevelData V1Level(int i)
         {

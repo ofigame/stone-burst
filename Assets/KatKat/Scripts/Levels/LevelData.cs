@@ -60,6 +60,10 @@ namespace KatKat.Levels
         public int DropInstant;
         /// <summary>2026-12-13 prototip B: "işçiX,işçiY;kasaX,kasaY;hedefX,hedefY" (boşsa işçi yok).</summary>
         public string DmmWorker;
+        /// <summary>2026-12-13 prototip: açılışta taş konacak hücreler, çelik kasalar ("x,y;x,y"), yılan gövdesi (baş önce), mamalar,
+        /// başlangıç enerjisi (0: 2).</summary>
+        public string DmmStones, DmmSteel, DmmSnake, DmmFood;
+        public int DmmEnergy;
         /// <summary>2026-12-05 kar bölümü: donma süresi (sn) ve püskürtme hızı (yüzde hücre/sn); 0 → varsayılan.</summary>
         public int DropSnowFreeze, DropSnowRate;
         public readonly List<string> DropColors = new List<string>();

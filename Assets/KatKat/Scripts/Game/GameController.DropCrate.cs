@@ -39,6 +39,7 @@ namespace KatKat.Game
             _crateNoSnow = false;
             _crateIncoming.Clear();
             if (!DropSwapPlay) return;
+            if (_level != null && _level.DropInstant > 0) { DropStartRows(); return; } // 2026-12-13 prototip: dizilim kartı yok, iki hazır sıra
             if (_level != null && (_level.DropSnake > 0 || _level.DropWorker > 0)) { DropStartRows(); return; } // yılan bölümünde kasa dizilimi seçimi yok
             if (_level != null && _level.DropMap != null && _level.DropMap.Length > 0) { DropMapApply(_level.DropMap); return; }
             if (_level != null && _level.DropLevel > 0) { DropStartRows(); return; } // ana bölüm: dizilim dosyada, seçim kartı yok

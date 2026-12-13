@@ -70,7 +70,7 @@ namespace KatKat.UI
             if (_snakeHeart != null) UiFactory.Kill(_snakeHeart.transform.parent.gameObject); // eski bölümün kalbi üstte sönük kalmasın
             _snakeHeart = _snakeHeartGone = null;
             _snakeShieldCells.Clear(); _snakeBurn01 = -1f; _snakeShieldLeft = 0f; _snakeGrace = false;
-            _snakeIdle = on; _snakeIdleW = on ? 1f : 0f;
+            _snakeIdle = on && !noCage; _snakeIdleW = _snakeIdle ? 1f : 0f; // kafessizde (prototip) kıvrılı bekleyiş yok
             _snakeCur.Clear(); _snakeFoodCells.Clear();
             _snakeDoor = 0f;
             if (KatKat.Board3D.Board3DBridge.IsOn && KatKat.Board3D.Board3DBridge.Instance.Renderer != null)

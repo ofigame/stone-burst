@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "drop_22",
-  "title": "instant",
+  "title": "dmmworker",
   "trialType": "drop3d",
   "capabilities": [
     "specials"

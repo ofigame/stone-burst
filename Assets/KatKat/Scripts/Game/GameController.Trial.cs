@@ -22,6 +22,7 @@ namespace KatKat.Game
 
         public LevelData Trial(int i)
         {
+            if (OldTestLevels) return i >= 0 && i < OldDropCount ? V1Level(i) : null;
             if (i < 0 || i >= PilotCount) return null;
             return _pilots[i] ?? (_pilots[i] = V1Level(i));
         }

@@ -23,21 +23,60 @@ namespace KatKat.Game
         /// <summary>Görev kasası hedefte mi (işçisiz bölümde her zaman true).</summary>
         public bool DmmWorkerDone => !DmmWorkerOn || _dmmCrateDone;
 
+        /// <summary>Prototip görevleri (görev kasası ve mamalar) bitti mi.</summary>
+        private bool DmmDone => DmmWorkerDone && DmmSnakeDone;
+
+        /// <summary>Bölüm dosyasındaki "x,y;x,y" listesi (tahta dışındakiler atlanır).</summary>
+        private System.Collections.Generic.List<Vector2Int> DmmPoints(string spec)
+        {
+            var list = new System.Collections.Generic.List<Vector2Int>();
+            if (string.IsNullOrEmpty(spec)) return list;
+            var b = _session.State.Board;
+            foreach (var part in spec.Split(';'))
+            {
+                var xy = part.Split(',');
+                if (xy.Length < 2 || !int.TryParse(xy[0].Trim(), out int x) || !int.TryParse(xy[1].Trim(), out int y) || !b.InBounds(x, y)) continue;
+                list.Add(new Vector2Int(x, y));
+            }
+            return list;
+        }
+
+        /// <summary>Prototip açılışı: koridor taşları (komşusuyla aynı renk değil), çelik kasalar, işçi ve yılan.</summary>
         private void DmmWorkerBegin()
         {
             _dmmWork = _dmmCrateDone = _dmmHeld = false;
             _dmmQueued = null;
-            if (!DmmOn || _level == null || string.IsNullOrEmpty(_level.DmmWorker)) return;
-            var parts = _level.DmmWorker.Split(';');
-            if (parts.Length < 3) return;
-            var pts = new Vector2Int[3];
+            _hud.DropDmmGoals(-1, -1);
+            DmmSnakeClear();
+            if (!DmmOn || _level == null) return;
             var b = _session.State.Board;
-            for (int i = 0; i < 3; i++)
+            foreach (var p in DmmPoints(_level.DmmSteel))
             {
-                var xy = parts[i].Split(',');
-                if (xy.Length < 2 || !int.TryParse(xy[0], out int x) || !int.TryParse(xy[1], out int y) || !b.InBounds(x, y)) return;
-                pts[i] = new Vector2Int(x, y);
+                var cell = b[p.x, p.y];
+                cell.Layers.Clear(); cell.Special = SpecialKind.None; cell.Mystery = false;
+                cell.Crate = 2; cell.CrateFixed = false; // çelik: ilk vuruşta ahşaba döner
             }
+            foreach (var p in DmmPoints(_level.DmmStones))
+            {
+                var cell = b[p.x, p.y];
+                if (cell.Layers.Count > 0 || cell.Crate > 0) continue;
+                var pool = new System.Collections.Generic.List<LayerColor>();
+                foreach (var col in _dropPalette)
+                {
+                    bool bad = false;
+                    foreach (var d in new[] { Vector2Int.left, Vector2Int.right, Vector2Int.up, Vector2Int.down })
+                    {
+                        var q = p + d;
+                        if (b.InBounds(q.x, q.y) && b[q.x, q.y].Layers.Count > 0 && b[q.x, q.y].Top == col) { bad = true; break; }
+                    }
+                    if (!bad) pool.Add(col);
+                }
+                if (pool.Count == 0) pool.AddRange(_dropPalette);
+                if (pool.Count > 0) cell.Layers.Add(pool[_dropRng.Next(pool.Count)]);
+            }
+            DmmSnakeBegin();
+            var pts = DmmPoints(_level.DmmWorker);
+            if (pts.Count < 3) { _board.Sync(_session.State); return; }
             Vector2Int w = pts[0], c = pts[1], t = pts[2];
             foreach (var p in new[] { w, c })
             {
@@ -55,6 +94,7 @@ namespace KatKat.Game
             _workMoveT = 1f; _workBump = -1f; _workHappy = -1f; _workParty = -1f; _workPushing = false;
             _dmmWork = true;
             _hud.DropSnakeShow(true, true, true);
+            _hud.DropDmmGoals(1, -1);
             _board.Sync(_session.State);
             DmmWorkerShow();
         }
@@ -62,6 +102,8 @@ namespace KatKat.Game
         /// <summary>Her kare (DropTick): adım animasyonu, sıradaki yön, görünüm.</summary>
         private void DmmWorkerTick(float dt)
         {
+            DmmSnakeTick(dt);
+            if (DmmOn) _hud.DropDmmGoals(DmmWorkerOn ? (_dmmCrateDone ? 0 : 1) : -1, DmmSnakeOn ? DmmSnakeFoodLeft : -1);
             if (!DmmWorkerOn) return;
             if (_workBump >= 0f) { _workBump += dt; if (_workBump > 0.25f) _workBump = -1f; }
             if (_workHappy >= 0f) { _workHappy += dt; if (_workHappy > 1.6f) _workHappy = -1f; }
@@ -170,6 +212,7 @@ namespace KatKat.Game
         /// <summary>İşçinin hücresinden başlayan kaydırma: bir adım. İşlediyse true (blok ve takas girdisi o dokunuşu görmez).</summary>
         private bool DmmWorkerInput()
         {
+            if (DmmSnakeInput()) return true;
             if (!DmmWorkerOn || _dmmCrateDone) { _dmmHeld = false; return false; }
             bool touch = Input.touchCount > 0;
             bool down = touch ? Input.GetTouch(0).phase != TouchPhase.Ended && Input.GetTouch(0).phase != TouchPhase.Canceled : Input.GetMouseButton(0);

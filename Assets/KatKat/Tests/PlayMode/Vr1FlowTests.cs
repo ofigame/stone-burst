@@ -25,6 +25,7 @@ namespace KatKat.Tests
         public IEnumerator SetUp()
         {
             GameController.RequestedLevel = -1;
+            GameController.OldTestLevels = false;
             GameController.ToursOverride = false;
             GameController.DropCrateLayoutOverride = 0; // kasa seçim kartı açılmasın (kasasız, iki hazır sıra)
             GameController.SaveDirectoryOverride = Path.Combine(Application.temporaryCachePath, "katkat_vr1_test");
@@ -39,6 +40,7 @@ namespace KatKat.Tests
         public void TearDown()
         {
             Vr1Proto.Override = null;
+            GameController.OldTestLevels = false;
             GameController.DropCrateLayoutOverride = null;
             KatKat.UI.Vr2.Enabled = true;
             GameController.ToursOverride = null;
@@ -93,7 +95,7 @@ namespace KatKat.Tests
         {
             Vr1Proto.Override = true;
             GameController.DropSeedOverride = 11;
-            _gc.StartV1(0);
+            GameController.OldTestLevels = true; _gc.StartV1(0);
             yield return null;
             _gc.Hud.HideRuleCard(false);
             Assert.IsTrue(_gc.Hud.DropHeader, "blok indirme üst alanı");
@@ -137,7 +139,7 @@ namespace KatKat.Tests
         {
             Vr1Proto.Override = true;
             GameController.DropSeedOverride = 7;
-            _gc.StartV1(2); // 3. bölüm zor: blokta sürpriz taş
+            GameController.OldTestLevels = true; _gc.StartV1(2); // 3. bölüm zor: blokta sürpriz taş
             yield return null;
             _gc.Hud.HideRuleCard(false);
             var s = _gc.Session.State;
@@ -191,7 +193,7 @@ namespace KatKat.Tests
         {
             Vr1Proto.Override = true;
             GameController.DropSeedOverride = 11;
-            _gc.StartV1(19);
+            _gc.StartV1(0);
             yield return null;
             _gc.Hud.HideRuleCard(false);
             var s = _gc.Session.State;
@@ -230,7 +232,7 @@ namespace KatKat.Tests
         {
             Vr1Proto.Override = true;
             GameController.DropSeedOverride = 11;
-            _gc.StartV1(20);
+            _gc.StartV1(1);
             yield return null;
             _gc.Hud.HideRuleCard(false);
             var s = _gc.Session.State;
@@ -280,7 +282,7 @@ namespace KatKat.Tests
         {
             Vr1Proto.Override = true;
             GameController.DropSeedOverride = 11;
-            _gc.StartV1(21);
+            _gc.StartV1(2);
             yield return null;
             _gc.Hud.HideRuleCard(false);
             var b = _gc.Session.State.Board;
@@ -303,6 +305,46 @@ namespace KatKat.Tests
         }
 
         /// <summary>
+        /// 2026-12-13 prototip C (Test 6): yılan baştan tahtada; her adım 1 enerji; önündeki taşı kırarak geçer; çelik kasaya ve kendi
+        /// gövdesine giremez; mama +1 enerji; bütün mamalar yenmeden bölüm bitmez. Test listesinde yalnız 8 prototip bölümü var.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator DropInstant_DmmSnake_ChewsAndEats()
+        {
+            Assert.AreEqual(8, GameController.PilotCount, "test listesi yalnız prototip");
+            Vr1Proto.Override = true;
+            GameController.DropSeedOverride = 11;
+            _gc.StartV1(5); // drop_25: yılan 2,10;1,10;0,10, mama 5,11
+            yield return null;
+            _gc.Hud.HideRuleCard(false);
+            var b = _gc.Session.State.Board;
+            Assert.IsTrue(_gc.DmmSnakeOn, "yılan tahtada");
+            Assert.AreEqual(3, b[2, 10].Dmm, "baş hücresi");
+            Assert.AreEqual(3, _gc.DmmEnergy, "bölümün başlangıç enerjisi");
+            Assert.AreEqual(3, _gc.DmmSnakeFoodLeft);
+            _gc.DmmSnakeStepForTest(new Vector2Int(-1, 0));
+            Assert.AreEqual(new Vector2Int(2, 10), _gc.DmmSnakeBody[0], "geri, kendi gövdesine dönemez");
+            Assert.AreEqual(3, _gc.DmmEnergy, "giremediği adım enerji yemez");
+            _gc.DmmSnakeStepForTest(new Vector2Int(1, 0));
+            _gc.DmmSnakeStepForTest(new Vector2Int(1, 0));
+            Assert.AreEqual(new Vector2Int(4, 10), _gc.DmmSnakeBody[0]);
+            Assert.AreEqual(0, b[0, 10].Dmm, "kuyruğun boşalttığı hücre");
+            Assert.AreEqual(1, _gc.DmmEnergy, "iki adım 2 enerji");
+            _gc.DmmSnakeStepForTest(new Vector2Int(0, 1)); // 4,11: taş kırarak tünel
+            Assert.AreEqual(new Vector2Int(4, 11), _gc.DmmSnakeBody[0]);
+            Assert.AreEqual(0, b[4, 11].Layers.Count, "taş kırıldı");
+            Assert.AreEqual(0, _gc.DmmEnergy);
+            _gc.DmmSnakeStepForTest(new Vector2Int(1, 0));
+            Assert.AreEqual(new Vector2Int(4, 11), _gc.DmmSnakeBody[0], "enerji yokken ilerlemez");
+            _gc.DmmSetEnergyForTest(1);
+            _gc.DmmSnakeStepForTest(new Vector2Int(1, 0)); // 5,11: mama
+            Assert.AreEqual(2, _gc.DmmSnakeFoodLeft, "mama yendi");
+            Assert.AreEqual(1, _gc.DmmEnergy, "adım -1, mama +1");
+            Assert.IsFalse(_gc.DmmSnakeDone, "mama kaldı");
+            GameController.DropSeedOverride = null;
+        }
+
+        /// <summary>
         /// 2026-12-05 kar bölümü (kullanıcı: "Su bölümündeki mekanizma olacak. ve suyun aktığı ağız kar püskürtecek"; "altta beyaz boyadığım
         /// gibi yağacak kar"): 1. bölümde vana açılınca kar alttan birikir; sürpriz taşlar büründükten sonra başlar.
         /// </summary>
@@ -316,7 +358,7 @@ namespace KatKat.Tests
             Vr1Proto.Override = true;
             GameController.DropSeedOverride = 5;
             GameController.DropCrateLayoutOverride = 1;
-            _gc.StartV1(4); // drop_05: 8 kolon orta, su; zırh alttaki iki sıra ahşap
+            GameController.OldTestLevels = true; _gc.StartV1(4); // drop_05: 8 kolon orta, su; zırh alttaki iki sıra ahşap
             yield return null;
             _gc.Hud.HideRuleCard(false);
             var s = _gc.Session.State;
@@ -346,7 +388,7 @@ namespace KatKat.Tests
             Vr1Proto.Override = true;
             GameController.DropSeedOverride = 5;
             GameController.DropCrateLayoutOverride = 1;
-            _gc.StartV1(0);
+            GameController.OldTestLevels = true; _gc.StartV1(0);
             yield return null;
             _gc.Hud.HideRuleCard(false);
             var s = _gc.Session.State;
@@ -369,7 +411,7 @@ namespace KatKat.Tests
             Vr1Proto.Override = true;
             GameController.DropSeedOverride = 3;
             GameController.DropCrateLayoutOverride = 0; // kasasız: kar açık
-            _gc.StartV1(0);
+            GameController.OldTestLevels = true; _gc.StartV1(0);
             yield return null;
             _gc.Hud.HideRuleCard(false);
             var s = _gc.Session.State;
@@ -398,7 +440,7 @@ namespace KatKat.Tests
             foreach (int lv in new[] { 0, 14 })
             {
                 GameController.DropSeedOverride = 5;
-                _gc.StartV1(lv);
+                GameController.OldTestLevels = true; _gc.StartV1(lv);
                 yield return null;
                 _gc.Hud.HideRuleCard(false);
                 _gc.DropStepsForTest(40);

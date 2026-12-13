@@ -76,11 +76,11 @@ namespace KatKat.Tests
         [Test]
         public void DropLevels_Snake()
         {
-            Assert.AreEqual(22, KatKat.Game.GameController.DropCount); // 18–19 akvaryum kurtarma, 20–22 Drop, Match & Move prototipi
+            Assert.AreEqual(19, KatKat.Game.GameController.OldDropCount); // 2026-12-13: eski bölümler Test3D/eski (listede yalnız prototip)
             for (int i = 16; i <= 17; i++)
             {
                 string id = $"drop_{i:00}";
-                string path = System.IO.Path.Combine(UnityEngine.Application.dataPath, "KatKat/Resources/Test3D", id + ".json");
+                string path = System.IO.Path.Combine(UnityEngine.Application.dataPath, "KatKat/Resources/Test3D/eski", id + ".json");
                 var d = KatKat.Levels.LevelParser.Parse(System.IO.File.ReadAllText(path), id);
                 Assert.AreEqual(i - 15, d.DropSnake, id + " yılan türü");
                 Assert.Greater(d.DropSnakeFood, 0, id + " mama hedefi");
@@ -96,7 +96,7 @@ namespace KatKat.Tests
             for (int i = 18; i <= 19; i++)
             {
                 string id = $"drop_{i:00}";
-                string path = System.IO.Path.Combine(UnityEngine.Application.dataPath, "KatKat/Resources/Test3D", id + ".json");
+                string path = System.IO.Path.Combine(UnityEngine.Application.dataPath, "KatKat/Resources/Test3D/eski", id + ".json");
                 var d = KatKat.Levels.LevelParser.Parse(System.IO.File.ReadAllText(path), id);
                 Assert.Greater(d.DropCage, 0, id + " kafes vuruşu");
                 Assert.Greater(d.MoveLimit, 0, id + " hamle sınırı");
@@ -138,10 +138,10 @@ namespace KatKat.Tests
         public void DropLevels_ColumnsGrow_7To11_AndValidate()
         {
             int prev = 0;
-            for (int i = 1; i <= KatKat.Game.GameController.DropCount; i++)
+            for (int i = 1; i <= KatKat.Game.GameController.OldDropCount; i++)
             {
                 string id = $"drop_{i:00}";
-                string path = System.IO.Path.Combine(UnityEngine.Application.dataPath, "KatKat/Resources/Test3D", id + ".json");
+                string path = System.IO.Path.Combine(UnityEngine.Application.dataPath, "KatKat/Resources/Test3D/eski", id + ".json");
                 var d = KatKat.Levels.LevelParser.Parse(System.IO.File.ReadAllText(path), id);
                 d.TrialType = "drop3d";
                 if (i <= MainDropLevels)
@@ -271,10 +271,10 @@ namespace KatKat.Tests
         [Test]
         public void DropLevels_TiersAndSnow()
         {
-            for (int i = 1; i <= KatKat.Game.GameController.DropCount; i++)
+            for (int i = 1; i <= KatKat.Game.GameController.OldDropCount; i++)
             {
                 string id = $"drop_{i:00}";
-                string path = System.IO.Path.Combine(UnityEngine.Application.dataPath, "KatKat/Resources/Test3D", id + ".json");
+                string path = System.IO.Path.Combine(UnityEngine.Application.dataPath, "KatKat/Resources/Test3D/eski", id + ".json");
                 var d = KatKat.Levels.LevelParser.Parse(System.IO.File.ReadAllText(path), id);
                 if (i > MainDropLevels) continue;
                 int tier = KatKat.Game.GameController.DropTier(i);
@@ -631,10 +631,10 @@ namespace KatKat.Tests
         [Test]
         public void DropWater_FlowKinds()
         {
-            for (int i = 1; i <= KatKat.Game.GameController.DropCount; i++)
+            for (int i = 1; i <= KatKat.Game.GameController.OldDropCount; i++)
             {
                 string id = $"drop_{i:00}";
-                string path = System.IO.Path.Combine(UnityEngine.Application.dataPath, "KatKat/Resources/Test3D", id + ".json");
+                string path = System.IO.Path.Combine(UnityEngine.Application.dataPath, "KatKat/Resources/Test3D/eski", id + ".json");
                 var d = KatKat.Levels.LevelParser.Parse(System.IO.File.ReadAllText(path), id);
                 if (i > MainDropLevels) { Assert.AreEqual(0, d.DropWater, id + " yılan bölümünde akış yok"); continue; }
                 // 2026-12-06 akış türleri (15 bölüm): 7 kolon kar, 8 su, 9 kum, 10 çakıl, 11 kolon lav, lav, kar; görev yalnız akış.

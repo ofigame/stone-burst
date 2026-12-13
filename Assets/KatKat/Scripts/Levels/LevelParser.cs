@@ -64,6 +64,11 @@ namespace KatKat.Levels
             if (o.ContainsKey("dropCage")) d.DropCage = Int(o, "dropCage", where);
             if (o.ContainsKey("dropInstant")) d.DropInstant = Int(o, "dropInstant", where);
             d.DmmWorker = OptStr(o, "dmmWorker");
+            d.DmmStones = OptStr(o, "dmmStones");
+            d.DmmSteel = OptStr(o, "dmmSteel");
+            d.DmmSnake = OptStr(o, "dmmSnake");
+            d.DmmFood = OptStr(o, "dmmFood");
+            if (o.ContainsKey("dmmEnergy")) d.DmmEnergy = Int(o, "dmmEnergy", where);
             if (o.ContainsKey("dropSnowFreeze")) d.DropSnowFreeze = Int(o, "dropSnowFreeze", where);
             if (o.ContainsKey("dropSnowRate")) d.DropSnowRate = Int(o, "dropSnowRate", where);
             if (o.ContainsKey("dropWaterTank")) d.DropWaterTank = Int(o, "dropWaterTank", where);

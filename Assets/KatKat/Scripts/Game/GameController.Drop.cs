@@ -144,7 +144,7 @@ namespace KatKat.Game
             _hud.DropLevelNo = _level != null && _level.Id != null && _level.Id.StartsWith("drop_") ? lv : 0; // rozet: bölüm numarası
             DropLimitColors(lv);
             _dropTier = DropTier(lv);
-            _dropSame = Mathf.Lerp(DropSameEasy, DropSameHard, Mathf.Clamp01((lv - 1) / (_level != null && _level.DropLevel > 0 ? 99f : DropCount - 1f)));
+            _dropSame = Mathf.Lerp(DropSameEasy, DropSameHard, Mathf.Clamp01((lv - 1) / (_level != null && _level.DropLevel > 0 ? 99f : 21f)));
             DropCrateBegin(lv);
             DropScrollBegin(); // kayan tahta (dropView)
             // İlk blok pencerede hazır bekler, kısa süre sonra şişerek çıkar.
@@ -251,10 +251,10 @@ namespace KatKat.Game
             // Su bölümü: görev su tahliyesi (taşların hepsi bitse de su akıp bitene kadar beklenir).
             var wj = DropWaterJudge(over, Time.deltaTime);
             if (wj.HasValue) return wj.Value;
-            if (p >= 0.999f && DmmWorkerDone) { DropWin(); return false; }
+            if (p >= 0.999f && DmmDone) { DropWin(); return false; }
             // 2026-12-06 (kullanıcı: "görev yerine geldiğinde bölüm bitsin otomatik patlamalara geçsin ardından sonraki bölüm"): görevler
             // (ve buz) bitince tahta tıkanmayı beklemeden bölüm kazanılır; kutlama kalan hamleleri otomatik patlatır, sonra zafer kartı.
-            if (s.Goals.Count > 0 && DropGoalsDone && DropClearDone && DmmWorkerDone)
+            if (s.Goals.Count > 0 && DropGoalsDone && DropClearDone && DmmDone)
             {
                 // Yılan bölümü: renk görevi bitince kazanç yerine kafes açılır, mama görevi başlar (GameController.DropSnake).
                 if (DropSnakeKind > 0) { DropSnakeBegin(); return false; }
@@ -264,7 +264,7 @@ namespace KatKat.Game
             }
             if (!over) return true;
             // 2026-12-05 (kullanıcı: "tüm buzu çözmek zorunlu olacak").
-            bool ok = (s.Goals.Count > 0 ? DropGoalsDone : DropBlocks.StarsFor(p) >= 1) && DropClearDone && DmmWorkerDone;
+            bool ok = (s.Goals.Count > 0 ? DropGoalsDone : DropBlocks.StarsFor(p) >= 1) && DropClearDone && DmmDone;
             if (ok) DropWin(); else DropLose();
             return false;
         }

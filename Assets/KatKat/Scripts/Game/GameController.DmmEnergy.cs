@@ -25,7 +25,7 @@ namespace KatKat.Game
         private void DmmBegin()
         {
             _dmmChain = 0;
-            _dmmEnergy = DmmOn ? KatKat.UI.HudView.ProtoEnergyStart : 0;
+            _dmmEnergy = DmmOn ? (_level != null && _level.DmmEnergy > 0 ? Mathf.Min(_level.DmmEnergy, KatKat.UI.HudView.ProtoEnergyMax) : KatKat.UI.HudView.ProtoEnergyStart) : 0;
             if (DmmOn) _hud.SetDropEnergy(_dmmEnergy);
         }
 

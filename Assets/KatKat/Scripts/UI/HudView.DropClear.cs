@@ -88,6 +88,8 @@ namespace KatKat.UI
             if (red >= 0 && white >= 0 && red > white) { var t = row[red]; row[red] = row[white]; row[white] = t; }
             if (_clearIce != null && _clearIce.Root != null) row.Add(_clearIce.Root);
             if (_clearCrate != null && _clearCrate.Root != null) row.Add(_clearCrate.Root);
+            if (_dmmCrateChip != null && _dmmCrateChip.Root != null) row.Add(_dmmCrateChip.Root);
+            if (_dmmFoodChip != null && _dmmFoodChip.Root != null) row.Add(_dmmFoodChip.Root);
             int n = row.Count;
             for (int i = 0; i < n; i++) row[i].anchoredPosition = new Vector2((i - (n - 1) * 0.5f) * (DropGoalSize + DropGoalGap), 0f);
         }
