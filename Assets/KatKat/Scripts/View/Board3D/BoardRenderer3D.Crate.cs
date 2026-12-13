@@ -61,7 +61,7 @@ namespace KatKat.Board3D
             }
         }
 
-        private Material CrateMat(int hits) => Mat(9000000 + hits, _crateTex[Mathf.Clamp(hits, 1, 2)], 3020);
+        private Material CrateMat(int hits) => hits == 3 ? Mat(9000003, KatKat.View.DropTheme.Texture("taskcrate") ?? _crateTex[1], 3020) : Mat(9000000 + hits, _crateTex[Mathf.Clamp(hits, 1, 2)], 3020);
 
         /// <summary>
         /// 2026-12-06 (kullanıcı: "Kasaların altı boşaldığında kasalar aşağıya doğru konumlansın"): kasa görünümü başka hücreye kayar
@@ -95,7 +95,7 @@ namespace KatKat.Board3D
                 for (int c = 0; c < _cols; c++)
                 {
                     int i = r * _cols + c;
-                    int want = b[c, r].Active ? b[c, r].Crate : 0;
+                    int want = b[c, r].Active ? (b[c, r].Dmm == 2 ? 3 : b[c, r].Crate) : 0; // 3: prototip B görev kasası
                     _crates.TryGetValue(i, out var v);
                     if (v == null && want <= 0) continue;
                     if (v == null)
@@ -250,7 +250,7 @@ namespace KatKat.Board3D
             var s = S;
             var root = _cellRoots[i];
             var list = new List<Texture2D>();
-            if (from >= 2) list.AddRange(_steelPieces);
+            if (from == 2) list.AddRange(_steelPieces);
             if (to <= 0) list.AddRange(_woodPieces);
             Vector3 down = Vector3.back; // ekranın altı (satır artınca z azalır)
             float cell = s.CellSizeX;

@@ -43,7 +43,7 @@ namespace KatKat.Game
                 var b = _session.State.Board;
                 int n = 0;
                 int top = _session.State.DropViewTop;
-                for (int i = 0; i < b.Count; i++) if (b[i].Active && b[i].Crate > 0 && b.Y(i) >= top) n++;
+                for (int i = 0; i < b.Count; i++) if (b[i].Active && b[i].Crate > 0 && b[i].Dmm == 0 && b.Y(i) >= top) n++;
                 return n;
             }
         }
@@ -70,7 +70,7 @@ namespace KatKat.Game
             if (_session == null) return 0;
             var b = _session.State.Board;
             int n = 0;
-            for (int i = 0; i < b.Count; i++) if (b[i].Active && (b[i].IceHitsRemaining > 0 || b[i].Crate > 0)) n++;
+            for (int i = 0; i < b.Count; i++) if (b[i].Active && b[i].Dmm == 0 && (b[i].IceHitsRemaining > 0 || b[i].Crate > 0)) n++;
             foreach (var o in _loose) if (o.Ice || o.Crate) n++;
             return n;
         }
@@ -83,6 +83,7 @@ namespace KatKat.Game
             if (_hud == null) return;
             bool on = DropClearRule && _session.State.DropTotal > 0;
             int ice = on ? DropIceNeed : -1, crate = on ? DropCrateNeed : -1;
+            if (DmmWorkerOn) crate = Mathf.Max(0, crate) + (_dmmCrateDone ? 0 : 1); // 2026-12-13 prototip B: görev kasası kutusu
             if (ice == _clearIceShown && crate == _clearCrateShown && _hud.DropClearChipsAlive) return;
             _clearIceShown = ice;
             _clearCrateShown = crate;

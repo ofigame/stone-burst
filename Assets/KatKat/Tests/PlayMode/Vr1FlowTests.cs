@@ -183,6 +183,126 @@ namespace KatKat.Tests
             GameController.DropSeedOverride = null;
         }
         /// <summary>
+        /// 2026-12-13 Drop, Match &amp; Move prototipi A (Test listesi 20): dizme aşamasında oturan blok eşleşme kurarsa hemen kırılır,
+        /// inen blok için önizleme görünür, sayaç blok hakkını gösterir; hak bitince dolum ve kaydırma aşaması başlar.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator DropInstant_PrototypeA_MatchesBeforeFill()
+        {
+            Vr1Proto.Override = true;
+            GameController.DropSeedOverride = 11;
+            _gc.StartV1(19);
+            yield return null;
+            _gc.Hud.HideRuleCard(false);
+            var s = _gc.Session.State;
+            Assert.IsTrue(_gc.DropInstantOn, "prototip açık");
+            Assert.AreEqual(12, _gc.DropInstantLeft, "blok hakkı");
+            var rend = KatKat.Board3D.Board3DBridge.Instance.Renderer;
+            int moves = s.MovesLeft, popFrames = 0, previewSeen = 0, pieceFrames = 0;
+            float t0 = Time.realtimeSinceStartup;
+            while (!s.DropFilled && s.Status == KatKat.Core.GameStatus.Idle && Time.realtimeSinceStartup - t0 < 150f)
+            {
+                if (_gc.DropPieceActive)
+                {
+                    pieceFrames++;
+                    if (rend.DropPreviewVisible) previewSeen++;
+                    if (pieceFrames == 2) _gc.DropAimForTest();
+                    if (pieceFrames > 3) _gc.DropFastDrop();
+                }
+                else pieceFrames = 0;
+                if (_gc.CurrentPhase == GameController.Phase.Animating) popFrames++;
+                yield return null;
+            }
+            GameController.DropSeedOverride = null;
+            Assert.IsTrue(s.DropFilled, "blok hakkı bitince dolum");
+            Assert.Greater(previewSeen, 0, "inen bloğun önizlemesi görünür");
+            Assert.Greater(popFrames, 0, "dizme aşamasında eşleşme kırıldı");
+            Assert.AreEqual(moves, s.MovesLeft, "dizmedeki kırılışlar hamle harcamaz");
+            Assert.IsFalse(rend.DropPreviewVisible, "dolumda önizleme kalkar");
+        }
+
+        /// <summary>
+        /// 2026-12-13 ChatGPT özel taş ve enerji kuralları (prototip, Test 21): dizme aşamasında tahtadaki özel taşa dokunulur (blok hakkı
+        /// harcamaz), eşleşmeler ve özel taş enerji verir (2'den başlar, en çok 6).
+        /// </summary>
+        [UnityTest]
+        public IEnumerator DropInstant_Dmm_SpecialTapAndEnergy()
+        {
+            Vr1Proto.Override = true;
+            GameController.DropSeedOverride = 11;
+            _gc.StartV1(20);
+            yield return null;
+            _gc.Hud.HideRuleCard(false);
+            var s = _gc.Session.State;
+            Assert.IsTrue(s.DmmRules, "prototip kuralları açık");
+            Assert.AreEqual(2, _gc.DmmEnergy, "başlangıç enerjisi");
+            int pieceFrames = 0, tapped = 0, maxEnergy = 0;
+            float t0 = Time.realtimeSinceStartup;
+            while (!s.DropFilled && s.Status == KatKat.Core.GameStatus.Idle && Time.realtimeSinceStartup - t0 < 150f)
+            {
+                maxEnergy = Mathf.Max(maxEnergy, _gc.DmmEnergy);
+                if (tapped == 0 && _gc.CurrentPhase == GameController.Phase.Idle)
+                {
+                    int sc = _gc.DmmFirstSpecialCell();
+                    if (sc >= 0)
+                    {
+                        int left = _gc.DropInstantLeft, e = _gc.DmmEnergy;
+                        _gc.OnCellPressed(s.Board.X(sc), s.Board.Y(sc));
+                        if (_gc.CurrentPhase == GameController.Phase.Animating)
+                        {
+                            tapped++;
+                            Assert.AreEqual(left, _gc.DropInstantLeft, "özel taş blok hakkı harcamaz");
+                            Assert.Greater(_gc.DmmEnergy, Mathf.Min(e, 5), "özel taş enerji verir");
+                        }
+                    }
+                }
+                if (_gc.DropPieceActive)
+                {
+                    pieceFrames++;
+                    if (pieceFrames == 2) _gc.DropAimForTest();
+                    if (pieceFrames > 3) _gc.DropFastDrop();
+                }
+                else pieceFrames = 0;
+                yield return null;
+            }
+            GameController.DropSeedOverride = null;
+            Assert.Greater(maxEnergy, 2, "eşleşmeler enerji verir");
+            Assert.LessOrEqual(maxEnergy, 6, "enerji en çok 6");
+            Assert.Greater(tapped, 0, "dizme aşamasında özel taş ateşlendi");
+        }
+
+        /// <summary>
+        /// 2026-12-13 prototip B (Test 22): işçi baştan tahtada; her adım 1 enerji; enerji yoksa yürümez; görev kasası hedefe varınca kalkar,
+        /// +2 enerji; görev kasası patlamadan zarar görmez (yerçekimiyle de inmez).
+        /// </summary>
+        [UnityTest]
+        public IEnumerator DropInstant_DmmWorker_EnergySteps()
+        {
+            Vr1Proto.Override = true;
+            GameController.DropSeedOverride = 11;
+            _gc.StartV1(21);
+            yield return null;
+            _gc.Hud.HideRuleCard(false);
+            var b = _gc.Session.State.Board;
+            Assert.IsTrue(_gc.DmmWorkerOn, "işçi tahtada");
+            Assert.AreEqual(new Vector2Int(0, 10), _gc.DropWorkerPos, "işçinin yeri");
+            Assert.AreEqual(2, b[2, 10].Dmm, "görev kasası");
+            Assert.IsTrue(KatKat.Core.DropBlocks.Solid(b[0, 10]), "işçinin hücresine taş inmez");
+            _gc.DmmSetEnergyForTest(0);
+            _gc.DmmWorkerStepForTest(new Vector2Int(1, 0));
+            Assert.AreEqual(new Vector2Int(0, 10), _gc.DropWorkerPos, "enerji yokken yürümez");
+            _gc.DmmSetEnergyForTest(6);
+            _gc.DmmWorkerStepForTest(new Vector2Int(1, 0));
+            Assert.AreEqual(new Vector2Int(1, 10), _gc.DropWorkerPos, "bir adım");
+            Assert.AreEqual(5, _gc.DmmEnergy, "adım 1 enerji");
+            for (int i = 0; i < 5; i++) _gc.DmmWorkerStepForTest(new Vector2Int(1, 0));
+            Assert.IsTrue(_gc.DmmWorkerDone, "kasa hedefte, tahtadan kalktı");
+            Assert.AreEqual(0, b[7, 10].Crate, "kasa kalktı");
+            Assert.AreEqual(2, _gc.DmmEnergy, "kasa hedefte +2");
+            GameController.DropSeedOverride = null;
+        }
+
+        /// <summary>
         /// 2026-12-05 kar bölümü (kullanıcı: "Su bölümündeki mekanizma olacak. ve suyun aktığı ağız kar püskürtecek"; "altta beyaz boyadığım
         /// gibi yağacak kar"): 1. bölümde vana açılınca kar alttan birikir; sürpriz taşlar büründükten sonra başlar.
         /// </summary>

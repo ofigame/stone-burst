@@ -72,6 +72,9 @@ namespace KatKat.Core
         /// <summary>2026-12-08 (kullanıcı: "4. Bölümde görev taşını tamamlamama rağmen bölüm başarısız bitti"): buz inen bloktan geldi;
         /// bölüm sonunda çözülmüş olması gerekmez (yalnız bölümün kendi buzu zorunlu).</summary>
         public bool BlockIce;
+        /// <summary>2026-12-13 Drop, Match &amp; Move prototipi B: 1 işçinin durduğu hücre, 2 görev kasası. İkisi de yerçekimiyle inmez,
+        /// taş üstlerine oturur; patlama ve özel taş görev kasasına işlemez.</summary>
+        public byte Dmm;
 
         public static int Bit(LayerColor c) => 1 << (int)c;
 
@@ -92,7 +95,7 @@ namespace KatKat.Core
                 HasEnvelope = HasEnvelope, EnvelopeColor = EnvelopeColor, HasRotor = HasRotor,
                 Special = Special, SpecialColor = SpecialColor,
                 SpongeNeed = SpongeNeed, SpongeHave = SpongeHave, LinkId = LinkId, LinkHits = LinkHits,
-                ButtonGate = ButtonGate, GateId = GateId, Protected = Protected, Area = Area, Moss = Moss, Gravel = Gravel, Quiet = Quiet, Mystery = Mystery, Crate = Crate, CrateFixed = CrateFixed, BlockIce = BlockIce,
+                ButtonGate = ButtonGate, GateId = GateId, Protected = Protected, Area = Area, Moss = Moss, Gravel = Gravel, Quiet = Quiet, Mystery = Mystery, Crate = Crate, CrateFixed = CrateFixed, BlockIce = BlockIce, Dmm = Dmm,
             };
             c.Layers.AddRange(Layers);
             c.GateLayers.AddRange(GateLayers);

@@ -103,7 +103,7 @@ namespace KatKat.Core
         public static bool Occupied(BoardState b, int x, int y, int k) => b[x, y].Active && (b[x, y].Layers.Count > k || k == 0 && Solid(b[x, y]));
 
         /// <summary>Dolu sayılan ve düşmeyen hücre: kasa (altında taş) ya da taşsız hücrede duran özel taş.</summary>
-        public static bool Solid(CellState c) => c.Crate > 0 || c.HasSpecial && c.Layers.Count == 0;
+        public static bool Solid(CellState c) => c.Crate > 0 || c.Dmm != 0 || c.HasSpecial && c.Layers.Count == 0;
 
         public static bool Fits(BoardState b, Piece p, int k, int row)
         {

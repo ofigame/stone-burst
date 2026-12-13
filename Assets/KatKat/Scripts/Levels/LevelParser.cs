@@ -62,6 +62,8 @@ namespace KatKat.Levels
             if (o.ContainsKey("workerPulls")) d.DropWorkerPulls = Int(o, "workerPulls", where);
             if (o.ContainsKey("dropView")) d.DropView = Int(o, "dropView", where);
             if (o.ContainsKey("dropCage")) d.DropCage = Int(o, "dropCage", where);
+            if (o.ContainsKey("dropInstant")) d.DropInstant = Int(o, "dropInstant", where);
+            d.DmmWorker = OptStr(o, "dmmWorker");
             if (o.ContainsKey("dropSnowFreeze")) d.DropSnowFreeze = Int(o, "dropSnowFreeze", where);
             if (o.ContainsKey("dropSnowRate")) d.DropSnowRate = Int(o, "dropSnowRate", where);
             if (o.ContainsKey("dropWaterTank")) d.DropWaterTank = Int(o, "dropWaterTank", where);

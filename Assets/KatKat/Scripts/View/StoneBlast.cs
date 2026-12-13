@@ -75,7 +75,7 @@ namespace KatKat.View
         /// <summary>2026-12-06: 3D kırılışta taş çatladı (oyun kırılma sesini çalar).</summary>
         public static Action Cracked;
 
-        private IFxBoard _board;
+        private BoardView _board;
         private readonly List<Burst> _bursts = new List<Burst>();
         private readonly List<Flight> _flights = new List<Flight>();
         private readonly Stack<SpriteRenderer> _pool = new Stack<SpriteRenderer>(), _poolAdd = new Stack<SpriteRenderer>();
@@ -91,53 +91,6 @@ namespace KatKat.View
             var b = go.AddComponent<StoneBlast>();
             b._board = board;
             return b;
-        }
-
-        /// <summary>Tahtasız sunucu (kaydırma modu).</summary>
-        public static StoneBlast Attach(IFxBoard board, Transform parent)
-        {
-            var go = new GameObject("StoneBlast");
-            go.transform.SetParent(parent, false);
-            var b = go.AddComponent<StoneBlast>();
-            b._board = board;
-            return b;
-        }
-
-        /// <summary>
-        /// 2026-12-13 kaydırma modu: yığınsız patlama. Taşın kendisi <paramref name="proxy"/> ile (arayüz taşı) yükselir, çatlar,
-        /// bütün (kırmızı/beyaz) ise hedefe uçar; diğerleri 3D kırılış gibi parçalanır. Zamanlama ve parçacıklar blok indirmeyle aynı.
-        /// </summary>
-        public void PlayAt(Vector3 pos, float size, LayerColor color, Args a, IStone3D proxy, object handle)
-        {
-            var b = _burstPool.Count > 0 ? _burstPool.Pop() : new Burst();
-            b.Stack = null;
-            b.Free = true;
-            b.Pos = pos;
-            b.Color = color;
-            b.S3 = proxy;
-            b.H3 = proxy != null ? handle : null;
-            b.In3D = b.H3 != null;
-            Palette(b.Color, out b.Main, out b.Accent, out b.ExtraStars);
-            b.Size = size;
-            b.Age = Mathf.Max(0f, a.LateMs);
-            b.BurstAt = Mathf.Max(1f, a.BurstAt);
-            b.Tapped = a.Tapped;
-            b.Special = a.Special;
-            b.Popped = false;
-            b.Charge = a.Charge;
-            b.RiseMs = a.RiseMs;
-            b.Lift = a.Lift > 0f ? a.Lift : 1f;
-            b.Tier = a.Tier;
-            b.Nudge = a.Nudge;
-            b.HasFlight = a.HasFlight;
-            b.Plan = a.Flight;
-            b.FaceSprite = UiStoneArt.Chip(b.Color);
-            b.Face = Take(b.FaceSprite, false, FaceOrder);
-            b.Bright = Take(b.FaceSprite, true, FaceOrder + 1);
-            b.Glow = Take(FxKit.Glow, true, FaceOrder - 1);
-            b.Rim = Take(FxKit.Ring, true, FaceOrder + 2);
-            _bursts.Add(b);
-            PoseBurst(b);
         }
 
         /// <summary>Taşın yığın tarafı sürüyor mu (tahta bu sürede yeniden çizilmez).</summary>
@@ -312,8 +265,6 @@ namespace KatKat.View
             public Sprite FaceSprite;
             public SpriteRenderer Face, Bright, Glow, Rim;
             public object H3;
-            public IStone3D S3;
-            public bool Free;
         }
 
         /// <summary>
@@ -325,11 +276,9 @@ namespace KatKat.View
             var b = _burstPool.Count > 0 ? _burstPool.Pop() : new Burst();
             int top = stack.Layers.Count - 1;
             b.Stack = stack;
-            b.Free = false;
-            b.S3 = Stone3D;
             b.Pos = stack.transform.TransformPoint(stack.FaceCenterLocal(top));
             b.Color = stack.DetachTop(b);
-            b.H3 = b.S3?.Begin(stack);
+            b.H3 = Stone3D?.Begin(stack);
             b.In3D = b.H3 != null;
             Palette(b.Color, out b.Main, out b.Accent, out b.ExtraStars);
             b.Size = stack.Size * Mathf.Abs(stack.transform.lossyScale.x);
@@ -429,7 +378,7 @@ namespace KatKat.View
             bright *= pale; glow *= pale;
             var p = b.Pos + off;
             p.z -= 0.01f;
-            if (b.In3D && b.S3 != null)
+            if (b.In3D && Stone3D != null)
             {
                 // 2026-12-06 (kullanıcı: "Grup oluştuğunda önce taşlar yuvalarından yükselecek ve kırılacaklar. Ardından parçalar hedefe
                 // gidecek"): 3D taş sürenin ilk Rise3DEnd payında yuvasından tepeye çıkar, kalan sürede tepede gerilerek titrer
@@ -443,7 +392,7 @@ namespace KatKat.View
                 if (b.RiseMs > 0f && a > riseEnd && a < B) lift += Mathf.Sin((a - riseEnd) * 0.012f) * 0.03f * b.Lift;
                 bool popped = a >= B;
                 float shake = popped ? 0f : Mathf.Sin(a * 0.9f) * 0.035f * strain;
-                var top = b.H3 != null ? b.S3.Rise(b.H3, Mathf.Min(1f, lift) + shake, 1f + Rise3DGrow * lift + 0.06f * strain, !popped) : b.Pos;
+                var top = b.H3 != null ? Stone3D.Rise(b.H3, Mathf.Min(1f, lift) + shake, 1f + Rise3DGrow * lift + 0.06f * strain, !popped) : b.Pos;
                 bright = Mathf.Max(bright, 0.35f * strain);
                 glow = Mathf.Max(glow, 0.45f * strain);
                 rim = Mathf.Max(rim, c.RimGlow * strain);
@@ -458,8 +407,6 @@ namespace KatKat.View
             }
             var gc = Color.Lerp(b.Main, Color.white, 0.3f);
             float gs = Mathf.Max(sx, sy);
-            // Kaydırma modu (yığınsız): 3D'de ışık taşın arkasında kalır; arayüz taşının üstünde eklemeli ışık taşı beyaza boğar.
-            if (b.Free) { glow = 0f; rim = 0f; }
             Place(b.Glow, p, b.Size * 1.7f * gs, 1f, 1f, new Color(gc.r, gc.g, gc.b, glow * alpha));
             var rc = Color.Lerp(b.Main, b.Accent, 0.4f);
             Place(b.Rim, p, b.Size * 1.12f * gs, 1f, 1f, new Color(rc.r, rc.g, rc.b, rim * alpha));
@@ -481,22 +428,22 @@ namespace KatKat.View
             // Bomba: taş havada patlar; parçalar ve hedef uçuşu yükseldiği yerden başlar.
             if (b.Charge) b.Pos += new Vector3(0f, PeelSequence.LiftHeight * b.Size, 0f);
             // 3D: parçalar ve uçuş kalkmış 3D taşın ekran konumundan.
-            if (b.H3 != null && b.S3 != null) { var t3 = b.S3.Rise(b.H3, 1f, 1f, true); b.Pos = new Vector3(t3.x, t3.y, b.Pos.z); }
+            if (b.H3 != null && Stone3D != null) { var t3 = Stone3D.Rise(b.H3, 1f, 1f, true); b.Pos = new Vector3(t3.x, t3.y, b.Pos.z); }
             if (b.Stack != null) b.Stack.ReleaseDetachedRim(b);
             var c = C;
             // 2026-12-08 (kullanıcı: "Kırmızı ve beyaz taşlar parçalanmadan bütün olarak gitsin"): kırmızı (Coral) ve beyaz/inci (Yellow)
             // taş 3D'de kırılmaz; taşın kendisi bütün olarak hedefe uçar, kırık parça saçılmaz.
-            bool whole = b.H3 != null && b.S3 != null && (b.Color == LayerColor.Coral || b.Color == LayerColor.Yellow);
+            bool whole = b.H3 != null && Stone3D != null && (b.Color == LayerColor.Coral || b.Color == LayerColor.Yellow);
             if (whole)
             {
                 if (b.HasFlight) Launch(b, -1);
-                else { b.S3.End(b.H3); b.H3 = null; }
+                else { Stone3D.End(b.H3); b.H3 = null; }
             }
-            else if (b.H3 != null && b.S3 != null)
+            else if (b.H3 != null && Stone3D != null)
             {
                 // 3D kırılış: taşın kendisi uçmaz; kırılır ve parçaları hedefe gider (öndeki parça görevi sayar).
                 Cracked?.Invoke();
-                b.S3.End(b.H3);
+                Stone3D.End(b.H3);
                 b.H3 = null;
                 if (b.HasFlight)
                     for (int i = 0; i < Pieces3D; i++) Launch(b, i);
@@ -588,8 +535,6 @@ namespace KatKat.View
             public float Scale = 1f;
             public Color Tint = Color.white;
             public object H3;
-            public IStone3D S3;
-            public bool Free;
         }
 
         /// <summary>3D kırılışta taşın yükselme payı (kalanı tepede çatlama).</summary>
@@ -660,13 +605,11 @@ namespace KatKat.View
             f.Visible = plan.Visible && _flights.Count < C.MaxConcurrent;
             // 3D eski yol (-1): taşın kendisi uçar (tutamak patlamadan uçuşa geçer); 2B kopya yok, hale kalır. Parçada tutamak yok.
             f.H3 = piece < 0 ? b.H3 : null;
-            f.S3 = b.S3;
-            f.Free = b.Free;
             if (piece < 0) b.H3 = null;
             if (f.Visible)
             {
                 if (f.H3 == null) f.Sr = Take(piece >= 0 ? StoneShatter.Chip(piece + (int)(plan.Seed * 3f)) : b.FaceSprite, false, FlyOrder + 2);
-                if (!f.Shard && !f.Free) f.Halo = Take(FxKit.Glow, true, FlyOrder);
+                if (!f.Shard) f.Halo = Take(FxKit.Glow, true, FlyOrder);
             }
             _flights.Add(f);
             PoseFlight(f);
@@ -723,7 +666,7 @@ namespace KatKat.View
                     Emit(FxKit.Glow, true, FlyOrder - 1, pos, Vector3.zero, c.TrailLife, size * c.TrailSize * 1.4f, size * 0.15f,
                         new Color(tc.r, tc.g, tc.b, c.TrailAlpha), new Color(tc.r, tc.g, tc.b, 0f));
                     // Işık çekirdeği: beyaza yakın, ince, izin ortasında (parçada yok: beyaz ışık istenmedi).
-                    if (!f.Shard && !f.Free) Emit(FxKit.Glow, true, FlyOrder - 1, pos, Vector3.zero, c.TrailLife * 0.7f, size * c.TrailSize * 0.75f, size * 0.12f,
+                    if (!f.Shard) Emit(FxKit.Glow, true, FlyOrder - 1, pos, Vector3.zero, c.TrailLife * 0.7f, size * c.TrailSize * 0.75f, size * 0.12f,
                         new Color(1f, 1f, 1f, 0.95f), new Color(tc.r, tc.g, tc.b, 0f)); // 2026-11-28: daha parlak çekirdek
                 }
                 // İz boyunca dökülen küçük pırıltılar.
@@ -736,10 +679,10 @@ namespace KatKat.View
                 }
                 if (u >= 1f) return true;
             }
-            if (f.H3 != null && f.S3 != null)
+            if (f.H3 != null && Stone3D != null)
             {
                 float fu = t < f.Hold ? 0f : Mathf.Clamp01((t - f.Hold) / f.Fly);
-                f.S3.Fly(f.H3, pos, size / Mathf.Max(1e-4f, f.Size), rot, fu);
+                Stone3D.Fly(f.H3, pos, size / Mathf.Max(1e-4f, f.Size), rot, fu);
                 if (f.Halo != null)
                 {
                     var hp = pos; hp.z -= 0.03f;
@@ -823,7 +766,7 @@ namespace KatKat.View
             {
                 var b = _bursts[i];
                 b.Age += ms;
-                if (b.Stack == null && !b.Free) { EndBurst(i); continue; }
+                if (b.Stack == null) { EndBurst(i); continue; }
                 PoseBurst(b);
                 if (b.Age >= b.BurstAt + c.BurstMs) EndBurst(i);
             }
@@ -847,7 +790,7 @@ namespace KatKat.View
             if (!b.Popped) Pop(b);
             if (b.Stack != null) b.Stack.ReleaseDetachedRim(b);
             Give(ref b.Face, false); Give(ref b.Bright, true); Give(ref b.Glow, true); Give(ref b.Rim, true);
-            if (b.H3 != null) { b.S3?.End(b.H3); b.H3 = null; }
+            if (b.H3 != null) { Stone3D?.End(b.H3); b.H3 = null; }
             b.Stack = null;
             _burstPool.Push(b);
         }
@@ -856,7 +799,7 @@ namespace KatKat.View
         {
             Give(ref f.Sr, false);
             Give(ref f.Halo, true);
-            if (f.H3 != null) { f.S3?.End(f.H3); f.H3 = null; }
+            if (f.H3 != null) { Stone3D?.End(f.H3); f.H3 = null; }
             _flightPool.Push(f);
         }
 
@@ -872,7 +815,7 @@ namespace KatKat.View
                 if (b.Stack != null) b.Stack.ReleaseDetachedRim(b);
                 b.Popped = true; // iptalde parçacık yok
                 Give(ref b.Face, false); Give(ref b.Bright, true); Give(ref b.Glow, true); Give(ref b.Rim, true);
-                if (b.H3 != null) { b.S3?.End(b.H3); b.H3 = null; }
+                if (b.H3 != null) { Stone3D?.End(b.H3); b.H3 = null; }
                 b.Stack = null;
                 _burstPool.Push(b);
             }

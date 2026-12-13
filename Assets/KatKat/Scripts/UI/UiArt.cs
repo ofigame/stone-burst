@@ -83,26 +83,6 @@ namespace KatKat.UI
             }
         }
 
-        private static Sprite _ring;
-
-        /// <summary>Yumuşak kenarlı halka (şok dalgası, doğuş halkası): dış yarıçap 62, kalınlık ~12 px.</summary>
-        public static Sprite Ring
-        {
-            get
-            {
-                if (_ring) return _ring;
-                const int s = 128;
-                var tex = Draw(s, (x, y) =>
-                {
-                    float d = new Vector2(x - s * 0.5f, y - s * 0.5f).magnitude;
-                    float k = 1f - Mathf.Abs(d - 55f) / 8f;
-                    return Mathf.Clamp01(k * 1.6f);
-                });
-                _ring = Sprite.Create(tex, new Rect(0, 0, s, s), new Vector2(0.5f, 0.5f), 100f);
-                return _ring;
-            }
-        }
-
         public static Sprite Icon(UiIcon icon)
         {
             if (Icons.TryGetValue(icon, out var sp) && sp) return sp;

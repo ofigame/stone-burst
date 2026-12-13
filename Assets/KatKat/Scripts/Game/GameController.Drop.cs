@@ -158,6 +158,7 @@ namespace KatKat.Game
             DropSnakeReset();
             DropWorkerReset();
             CageBegin(); // 2026-12-11 buzlu cam kafes (GameController.DropCage)
+            DropInstantBegin(); // 2026-12-13 Drop, Match & Move prototipi A (GameController.DropInstant)
         }
 
         private int NextTotal => _dropNext == null ? 0 : _dropNext.Count * DropBlocks.Layers;
@@ -185,6 +186,7 @@ namespace KatKat.Game
             if (s.DropFilled) return;
             s.DropFilled = true;
             _hud.DropChevronOn = false; // 2026-12-08 kullanıcı: "Blok inme bittikten sonra ok ortadan kalksın"
+            DropInstantEnd();
             _dropNext = null;
             _hud.DropNextEmerge();
             var b = s.Board;
@@ -249,10 +251,10 @@ namespace KatKat.Game
             // Su bölümü: görev su tahliyesi (taşların hepsi bitse de su akıp bitene kadar beklenir).
             var wj = DropWaterJudge(over, Time.deltaTime);
             if (wj.HasValue) return wj.Value;
-            if (p >= 0.999f) { DropWin(); return false; }
+            if (p >= 0.999f && DmmWorkerDone) { DropWin(); return false; }
             // 2026-12-06 (kullanıcı: "görev yerine geldiğinde bölüm bitsin otomatik patlamalara geçsin ardından sonraki bölüm"): görevler
             // (ve buz) bitince tahta tıkanmayı beklemeden bölüm kazanılır; kutlama kalan hamleleri otomatik patlatır, sonra zafer kartı.
-            if (s.Goals.Count > 0 && DropGoalsDone && DropClearDone)
+            if (s.Goals.Count > 0 && DropGoalsDone && DropClearDone && DmmWorkerDone)
             {
                 // Yılan bölümü: renk görevi bitince kazanç yerine kafes açılır, mama görevi başlar (GameController.DropSnake).
                 if (DropSnakeKind > 0) { DropSnakeBegin(); return false; }
@@ -262,7 +264,7 @@ namespace KatKat.Game
             }
             if (!over) return true;
             // 2026-12-05 (kullanıcı: "tüm buzu çözmek zorunlu olacak").
-            bool ok = (s.Goals.Count > 0 ? DropGoalsDone : DropBlocks.StarsFor(p) >= 1) && DropClearDone;
+            bool ok = (s.Goals.Count > 0 ? DropGoalsDone : DropBlocks.StarsFor(p) >= 1) && DropClearDone && DmmWorkerDone;
             if (ok) DropWin(); else DropLose();
             return false;
         }
@@ -303,15 +305,18 @@ namespace KatKat.Game
             DropHelpTick(dt);
             DropScrollTick(dt);
             DropClearHud(); // 2026-12-08 görev şeridinde buz ve kasa sayısı
+            DmmWorkerTick(dt); // 2026-12-13 prototip B: tahtadaki işçi
             // Yılan aşaması: taşlar donuk; yalnız yılan ilerler.
             if (_snakeOn || _snakeWon) { if (CurrentPhase == Phase.Idle) DropSnakeTick(dt); return; }
             if (_workOn || _workWon) { if (CurrentPhase == Phase.Idle) DropWorkerTick(dt); return; }
+            DropPreviewTick(dt); // prototip A: inen bloğun önizlemesi
             // Patlama oynarken de taşlar iner (akış durmaz); tahtaya oturma ve yeni blok patlama bitince.
             if (CurrentPhase == Phase.Animating) { DropSim(Mathf.Min(dt, 0.05f), false); DropShow(); return; }
             if (CurrentPhase != Phase.Idle) return;
             if (!DropSim(Mathf.Min(dt, 0.05f))) return;
             DropShow();
             if (DropScrollBusy) return; // pencere dibe dönerken kırılış beklenir
+            if (DropInstantPop()) return; // prototip A: dizme aşamasında da eşleşme hemen kırılır
             if (CageTopUp()) return; // kafes bölümü: boşalan hücrelere yeni taşlar (kafesin altına kafesin içinden)
             if (DropAutoPop()) return;
             DropJudge();
@@ -396,6 +401,7 @@ namespace KatKat.Game
         private bool DropSpawn()
         {
             var s = _session.State;
+            if (DropInstantSpent) return false; // prototip A: blok hakkı bitti, kalan boşluklar dolar
             var p = _dropNext ?? DropMake();
             if (!DropBlocks.PlaceCentered(s.Board, p, DropTopRow)) { if (DropScrollMakeRoom()) { _dropWait = 0.15f; return true; } return false; }
             // Bekleyen blok pencereden şişerek çıkar; yerine yenisi üretilmeye başlar.
@@ -411,6 +417,7 @@ namespace KatKat.Game
                     _loose.Add(new Loose { X = p.Column + p.Dx(i), Y = DropTopRow + p.Dy(i), K = k, L = k, V = v, C = p.Colors[k][i], Piece = true, Mystery = p.IsMystery(i), Ice = p.IsIce(i), Crate = p.IsCrate(i) });
             _pieceLeft = p.Count * DropBlocks.Layers;
             _dropCount++;
+            DropInstantSpawned();
             _dropFast = false;
             return true;
         }
@@ -486,6 +493,7 @@ namespace KatKat.Game
             _loose.Remove(o);
             _dropDirty = true;
             DropSnowLanded(o.X, o.Y);
+            if (o.Piece) DropInstantLanded(o.X, o.Y);
             if (!o.Piece) return;
             _pieceTouched = true; // bloğun taşları otururken jöle sesi çalmaz; blok bütünüyle oturunca tuğla sesi
             if (--_pieceLeft > 0) return;
@@ -580,7 +588,7 @@ namespace KatKat.Game
                 for (int x = 0; x < b.Width; x++)
                 {
                     var c = b[x, y];
-                    bool crate = c.Active && c.Crate > 0 && !c.CrateFixed && c.IceHitsRemaining <= 0 && !DropPhase2;
+                    bool crate = c.Active && c.Crate > 0 && c.Dmm == 0 && !c.CrateFixed && c.IceHitsRemaining <= 0 && !DropPhase2;
                     if (!crate && (c.Layers.Count > 0 || !c.Active || !c.HasSpecial || c.Crate > 0 || c.IceHitsRemaining > 0)) continue;
                     if (!b[x, y + 1].Active || DropBlocks.Occupied(b, x, y + 1, 0) || crate && b[x, y + 1].HasSpecial) continue;
                     DropLoosen();
@@ -626,6 +634,7 @@ namespace KatKat.Game
             }
             if (_snakeOn || _snakeWon) return DropSnakeInput();
             if (_workOn || _workWon) return DropWorkerInput();
+            if (DmmWorkerInput()) return true; // 2026-12-13 prototip B: işçiden başlayan kaydırma işçiyi yürütür
             if (_waterFlushT >= 0f) { _dropHeld = false; return true; } // %80 sonrası boşaltma: hamle yok
             if (_dropQueued && CurrentPhase == Phase.Idle)
             {

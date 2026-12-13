@@ -994,7 +994,7 @@ namespace KatKat.Core
                     if (_state.DropLineMatch)
                         for (int i = 0; i < _board.Count; i++)
                         {
-                            if (_board[i].Crate <= 0) continue;
+                            if (_board[i].Crate <= 0 || _board[i].Dmm != 0) continue;
                             if (_board[i].IceHitsRemaining > 0) continue; // 2026-12-08 buzlu kasa: önce buz (dalganın doğrudan vuruşu eritir)
                             _board[i].Crate = 0;
                             _state.Score += Scoring.CoverHit;
@@ -1080,7 +1080,7 @@ namespace KatKat.Core
                 {
                     if (i == p.Cell || i == p.ComboCell) continue;
                     var c = _board[i];
-                    if (!c.Active || c.Gravel) continue;
+                    if (!c.Active || c.Gravel || c.Dmm != 0) continue;
                     if (c.Layers.Count > 0 || c.Crate > 0 || c.IceHitsRemaining > 0) cand.Add(i);
                 }
                 Visible(cand);
@@ -1258,7 +1258,7 @@ namespace KatKat.Core
                     if (d) pw.DirectHits.Add(new Coord(board.X(i), board.Y(i)));
                     // 2026-12-06 kasa: yanında patlama (her dalga) ya da doğrudan vuruş (roket) dalga başına bir vuruş.
                     // 2026-12-08 buzlu kasa (kullanıcı: "Buzlu kasalarda yap önce buz erir sonra kasa kırılır 2 vuruş yani"): vuruş önce buzu eritir.
-                    if (c.Crate > 0 && (d || NextToPeeled(board, i, _peeled))) { if (c.IceHitsRemaining > 0) iceHits.Add(i); else crateHits.Add(i); continue; }
+                    if (c.Crate > 0 && c.Dmm == 0 && (d || NextToPeeled(board, i, _peeled))) { if (c.IceHitsRemaining > 0) iceHits.Add(i); else crateHits.Add(i); continue; }
                     if (c.ClipHitsRemaining > 0 && (d || NextToPeeled(board, i, _peeled))) clipHits.Add(i);
                     else if (c.IceHitsRemaining > 0 && (d || NextToPeeled(board, i, _peeled))) iceHits.Add(i); // 2026-12-08 blok indirmede de kasa gibi: doğrudan vuruş ya da bitişik kırılış (roket dalgası dahil)
                     else if (c.LockRemaining > 0 && (d || removedByColor[(int)c.LockColor] > 0)) lockHits.Add(i);
@@ -1423,6 +1423,7 @@ namespace KatKat.Core
                     // iki ayrı rengin sırası birlikte gelir; sıra ve L yalnız kaydırılan taşın rengindeki hücrelerle ölçülür.
                     // Her renk ayrı ölçülür; en güçlü özel taş (prizma > roket) o rengin hücresinde doğar (kaydırılan taşınki önce).
                     int bestRank = 0, bestAt = -1;
+                    List<int> bestGroup = null;
                     var tones = new List<LayerColor>();
                     tones.Add(_removedColor[tapped]);
                     foreach (int gi in group) if (_peeled[gi] && !tones.Contains(_removedColor[gi])) tones.Add(_removedColor[gi]);
@@ -1441,6 +1442,7 @@ namespace KatKat.Core
                         int rank = run >= 6 || (cross && same.Count >= 6) ? 3 : run >= 5 || cross ? 2 : run >= 4 || LineMatch.Square(_board, same) ? 1 : 0;
                         if (rank <= bestRank) continue;
                         bestRank = rank;
+                        bestGroup = new List<int>(same); // same her renkte yeniden doldurulur
                         if (same.Contains(tapped)) bestAt = tapped;
                         else
                         {
@@ -1455,6 +1457,8 @@ namespace KatKat.Core
                     if (bestRank == 0 || bestAt < 0) return;
                     tapped = bestAt;
                     var dk = bestRank == 3 ? SpecialKind.Rainbow : bestRank == 2 ? SpecialKind.Bomb : SpecialKind.RocketRow;
+                    // 2026-12-13 prototip (ChatGPT kuralları): 4'lü dikey sıra dikey roket.
+                    if (dk == SpecialKind.RocketRow && _state.DmmRules && bestGroup != null && LineMatch.LongestRun(_board, bestGroup) >= 4 && LineMatch.LongestIsVertical(_board, bestGroup)) dk = SpecialKind.RocketColumn;
                     var dc = _board[tapped];
                     if (dc.Layers.Count > 0 || dc.HasSpecial) return;
                     dc.Special = dk;

@@ -56,6 +56,10 @@ namespace KatKat.Levels
         public int DropView;
         /// <summary>2026-12-10 akvaryum kurtarma (kullanıcı: "blok inmeyi kaldırıyoruz Taşlar kurulu gelecek ... akvaryuma düşmüş işçimiz ve yavaş yavaş akvaryumda yükselen su"): akvaryumun boşken ağzına kadar dolma süresi (sn); 0 → akvaryum yok.</summary>
         public int DropCage;
+        /// <summary>2026-12-13 "Drop, Match &amp; Move" prototipi: blok oturunca eşleşme hemen kırılır; değer blok hakkı (0: kapalı).</summary>
+        public int DropInstant;
+        /// <summary>2026-12-13 prototip B: "işçiX,işçiY;kasaX,kasaY;hedefX,hedefY" (boşsa işçi yok).</summary>
+        public string DmmWorker;
         /// <summary>2026-12-05 kar bölümü: donma süresi (sn) ve püskürtme hızı (yüzde hücre/sn); 0 → varsayılan.</summary>
         public int DropSnowFreeze, DropSnowRate;
         public readonly List<string> DropColors = new List<string>();

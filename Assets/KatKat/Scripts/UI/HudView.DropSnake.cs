@@ -55,9 +55,10 @@ namespace KatKat.UI
         private static readonly Color CageGoldDark = new Color32(0x9A, 0x62, 0x1E, 0xFF);
 
         /// <summary>Yılan bölümü kafesini kurar ya da kaldırır (bölüm başında).</summary>
-        public void DropSnakeShow(bool on, bool worker = false)
+        public void DropSnakeShow(bool on, bool worker = false, bool noCage = false)
         {
             _snakeCage = on;
+            _cageHidden = on && noCage;
             WorkerKill();
             _cageWorker = on && worker;
             if (_snakeChip != null) { UiFactory.Kill(_snakeChip.Root.gameObject); _snakeChip = null; }
@@ -73,7 +74,7 @@ namespace KatKat.UI
             _snakeCur.Clear(); _snakeFoodCells.Clear();
             _snakeDoor = 0f;
             if (KatKat.Board3D.Board3DBridge.IsOn && KatKat.Board3D.Board3DBridge.Instance.Renderer != null)
-                KatKat.Board3D.Board3DBridge.Instance.Renderer.WellNotchCells = on ? CageW * 0.5f : 0f;
+                KatKat.Board3D.Board3DBridge.Instance.Renderer.WellNotchCells = on && !noCage ? CageW * 0.5f : 0f;
             LayoutDropTray();
             if (!on) return;
 
@@ -103,7 +104,11 @@ namespace KatKat.UI
             Bar(_cageDoor, "DoorRailTop", new Vector2(0.04f, 0.92f), new Vector2(0.96f, 0.92f), false);
             Bar(_cageDoor, "DoorRailBottom", new Vector2(0.04f, 0.08f), new Vector2(0.96f, 0.08f), false);
             Bar(_cageBars, "BarsRail", new Vector2(0.06f, 0.96f), new Vector2(0.94f, 0.96f), false);
+            if (_cageHidden) _cage.gameObject.SetActive(false); // 2026-12-13 prototip B: işçi baştan tahtada, kafes yok
         }
+
+        /// <summary>2026-12-13 prototip B: işçi kafessiz (yalnız işçi, hedef halkası ve kasa).</summary>
+        private bool _cageHidden;
 
         private static void Stretch(RectTransform rt)
         {

@@ -390,25 +390,6 @@ namespace KatKat.Board3D
         /// (taşın rengi solmaz), kalınlık kenarda kırılan ışık bandı ve parlak kenar çizgisiyle görünür; içinde donmuş hava kabarcıkları,
         /// çapraz parlama şeritleri, kenarda ince topaklı kırağı. Kat arttıkça buz bulutlanır, kenar bandı kalınlaşır, çatlaklar çıkar.
         /// </summary>
-        /// <summary>Kaydırma modu (2026-12-13, kullanıcı: "buz kütlesi blok indirmedeki gibi olsa daha iyi"): aynı buz kapağı
-        /// dokusu, arayüz için ön çarpımsız kopya (Image normal karışımla çizer). Blok indirmenin kendi dokusu değişmez.</summary>
-        public static Sprite IceUiSprite(int hits)
-        {
-            var src = IceTexture(hits);
-            var px = src.GetPixels32();
-            for (int i = 0; i < px.Length; i++)
-            {
-                var p = px[i];
-                if (p.a == 0) continue;
-                float k = 255f / p.a;
-                px[i] = new Color32((byte)Mathf.Min(255f, p.r * k), (byte)Mathf.Min(255f, p.g * k), (byte)Mathf.Min(255f, p.b * k), p.a);
-            }
-            var t = new Texture2D(src.width, src.height, TextureFormat.RGBA32, false) { name = "IceUi" + hits, hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
-            t.SetPixels32(px);
-            t.Apply(false, true);
-            return Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(0.5f, 0.5f), 100f);
-        }
-
         private static Texture2D IceTexture(int hits)
         {
             if (IceTex[hits] != null) return IceTex[hits];

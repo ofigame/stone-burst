@@ -38,6 +38,24 @@ namespace KatKat.View
         public static int? Override;
 
         public static int Index => _index;
+
+        /// <summary>2026-12-13 Drop, Match &amp; Move prototipi (kullanıcı: "Yeni üst ve alt ekranı yap, assetleri oyuna tak"): yalnız Test
+        /// listesindeki anında eşleşme bölümlerinde (dropInstant) Resources/DropThemes/dmm önce aranır (tools/dmm_tema.ps1 üretir);
+        /// eksik parça mor temadan gelir. Ana oyunda null.</summary>
+        public static string ProtoFolder { get; private set; }
+        public static bool ProtoOn => ProtoFolder != null;
+
+        /// <summary>Tema ya da prototip değiştikçe artar (taş görseli önbellekleri buna göre yenilenir).</summary>
+        public static int Version { get; private set; }
+
+        public static void SetProto(string folder)
+        {
+            if (folder == ProtoFolder) return;
+            ProtoFolder = folder;
+            _info = null;
+            Version++;
+            Changed?.Invoke();
+        }
         public static string Folder => Folders[Mathf.Clamp(_index, 0, Folders.Length - 1)];
 
         /// <summary>Bölüm numarasına (1 tabanlı) göre tema: 1–10 mor, 11–20 ikinci tema … sırayla döner.</summary>
@@ -49,17 +67,20 @@ namespace KatKat.View
             if (want == _index && _info != null) return;
             _index = want;
             _info = null;
+            Version++;
             Changed?.Invoke();
         }
 
         public static Sprite Sprite(string name)
         {
+            if (ProtoFolder != null) { var p = Resources.Load<Sprite>(ProtoFolder + "/" + name); if (p != null) return p; }
             var s = _index > 0 ? Resources.Load<Sprite>(Folder + "/" + name) : null;
             return s != null ? s : Resources.Load<Sprite>(Base + "/" + name);
         }
 
         public static Texture2D Texture(string name)
         {
+            if (ProtoFolder != null) { var p = Resources.Load<Texture2D>(ProtoFolder + "/" + name); if (p != null) return p; }
             var t = _index > 0 ? Resources.Load<Texture2D>(Folder + "/" + name) : null;
             return t != null ? t : Resources.Load<Texture2D>(Base + "/" + name);
         }
@@ -71,7 +92,7 @@ namespace KatKat.View
             {
                 if (_info != null) return _info;
                 _info = new Info();
-                var json = _index > 0 ? Resources.Load<TextAsset>(Folder + "/theme") : null;
+                var json = ProtoFolder != null ? Resources.Load<TextAsset>(ProtoFolder + "/theme") : _index > 0 ? Resources.Load<TextAsset>(Folder + "/theme") : null;
                 if (json != null)
                 {
                     try { JsonUtility.FromJsonOverwrite(json.text, _info); } catch (Exception e) { Debug.LogWarning("DropTheme: " + e.Message); }

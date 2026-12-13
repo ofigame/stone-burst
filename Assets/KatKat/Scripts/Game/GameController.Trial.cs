@@ -35,9 +35,7 @@ namespace KatKat.Game
         {
             _bgPick = -1; // ui3: menüden yeni girişte oyun zemini yeniden seçilir
             var items = new List<MenuView.TrialItem>();
-            // 2026-12-13 (kullanıcı: "test bölümlerinin tamamını kaldır bu 15 aile kalsın"): yeni mod izinliyken listede yalnız
-            // 15 aile; blok indirme bölümleri ve kodu yerinde kalır (silinmez), yalnız listeden gizli.
-            for (int i = 0; i < PilotCount && !SwipeMode.Allowed; i++)
+            for (int i = 0; i < PilotCount; i++)
             {
                 var d = Trial(i);
                 if (d == null) continue;
@@ -46,11 +44,7 @@ namespace KatKat.Game
                     Index = i, Title = TrialTitle(d), Intro = Loc.T("trial.intro." + d.TrialType), Rules = new List<string>(d.Rules), Done = TrialDone(i), Boss = d.TrialType == "boss",
                 });
             }
-            // Level Art aile test bölümleri (K2): yalnız yeni mod izinliyken (geliştirme ve iOS test yapısı); satır no = bölüm no.
-            if (SwipeMode.Allowed)
-                foreach (var f in SwipeFamilies())
-                    items.Add(new MenuView.TrialItem { Index = f.Level - 1, Title = f.Code + " " + f.Title, Intro = Loc.T("swipe.family.intro"), Rules = new List<string>(), Done = false, Boss = false });
-            _menu.ShowTrials(items, i => { if (i >= FamilyBase - 1) OpenSwipeTest(i + 1); else StartV1(i); });
+            _menu.ShowTrials(items, StartV1);
         }
 
         public static string TrialTitle(LevelData d) => d.TrialType == "drop3d" ? Loc.T("board3d.title." + d.Title, d.Title) : d.TrialType == "line3d" ? d.Title : Loc.T("trial.type." + d.TrialType, d.Title);

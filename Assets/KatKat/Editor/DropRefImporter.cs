@@ -14,7 +14,7 @@ namespace KatKat.EditorTools
         /// <summary>2026-12-07: diğer temalar (tools/drop-theme.js) aynı ayarlarla.</summary>
         private const string ThemesDir = "Assets/KatKat/Resources/DropThemes/";
 
-        public override uint GetVersion() => 2;
+        public override uint GetVersion() => 3;
 
         private void OnPreprocessTexture()
         {
@@ -53,6 +53,8 @@ namespace KatKat.EditorTools
                 case "goalpanel": return new Vector4(56f, 0f, 56f, 0f);
                 case "fill": return new Vector4(22f, 0f, 22f, 0f);
                 case "base": return new Vector4(280f, 0f, 280f, 0f);
+                case "toppanel": return new Vector4(70f, 70f, 70f, 70f); // 2026-12-13 prototip üst paneli (DropThemes/dmm)
+                case "goalbox": return new Vector4(64f, 64f, 64f, 64f); // 2026-12-13 prototip görev/yıldız kutusu
                 default: return Vector4.zero;
             }
         }

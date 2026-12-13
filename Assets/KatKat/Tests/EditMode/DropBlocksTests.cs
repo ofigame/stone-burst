@@ -76,7 +76,7 @@ namespace KatKat.Tests
         [Test]
         public void DropLevels_Snake()
         {
-            Assert.AreEqual(19, KatKat.Game.GameController.DropCount); // 18–19 akvaryum kurtarma
+            Assert.AreEqual(22, KatKat.Game.GameController.DropCount); // 18–19 akvaryum kurtarma, 20–22 Drop, Match & Move prototipi
             for (int i = 16; i <= 17; i++)
             {
                 string id = $"drop_{i:00}";

@@ -47,7 +47,7 @@ namespace KatKat.UI
 
         /// <summary>Aşağı ok (dizme aşaması); 2026-12-08 kullanıcı: "Blok inme bittikten sonra ok ortadan kalksın".</summary>
         public bool DropChevronOn { get; set; } = true;
-        private float DropHeadBottom => DropGoalsTop + DropGoalsH + (DropFlowRow ? DropPipeRowH : DropArrowRowH);
+        private float DropHeadBottom => ProtoOn ? ProtoHeadH : DropGoalsTop + DropGoalsH + (DropFlowRow ? DropPipeRowH : DropArrowRowH);
         private const float DropRowY = 88f; // 2026-12-07 referans: üst sıra merkezi (yıldızlar çubuğun üstüne taşar)
         /// <summary>
         /// Taş zemin görselinin oranı (gezegen zeminleri 1600 × 320). 2026-12-07 (kullanıcı: "taş zemin ince uzun duruyor. kalınlaştıralım
@@ -70,7 +70,7 @@ namespace KatKat.UI
         /// Kuyunun altında her ekranda aynı pay (tuval birimi): yuva sırası + taş zeminin ekranda görünen boyu (zemin genişliği
         /// ekran genişliği 1080, altta boşluk yok). 3D köprü kuyuyu bunun üstüne yaslar.
         /// </summary>
-        public static float DropBottomReserve => DropSlotRowH + 1080f * LedgeAspect;
+        public static float DropBottomReserve => ProtoOn ? ProtoBottomH : DropSlotRowH + 1080f * LedgeAspect;
 
         private RectTransform _dropGoals;
         private Image _dropGoalPanel;
@@ -149,6 +149,7 @@ namespace KatKat.UI
             var o = KatKat.View.DropTheme.Current.Outline;
             if (_dropPct != null) UiTypography.StyleTitle(_dropPct, o);
             if (_dropCounter != null) UiTypography.StyleTitle(_dropCounter, o);
+            SyncDropProto();
         }
 
         private void BuildDropHead()
@@ -483,7 +484,7 @@ namespace KatKat.UI
             // nokta zemin üstüdür; DropBottomReserve).
             // Zeminin alt kenarı ekranın altında (boşluk yok, kırpılma yok); yuvalar kuyu ile zemin arasında.
             float ledgeTop = rr.yMin + h;
-            _dropLedge.gameObject.SetActive(true);
+            _dropLedge.gameObject.SetActive(!ProtoOn); // 2026-12-13 prototip: alt bölge koyu zemin + düğme sırası (ChatGPT konsepti)
             _dropLedge.sizeDelta = new Vector2(w, h);
             // Referans tabanı 9 dilim: kaideler yükseklikle orantılı, aradaki şerit uzar.
             if (_dropLedgeImg != null && _dropLedgeImg.sprite != null && _dropLedgeImg.sprite.border.x > 0f)
@@ -521,10 +522,12 @@ namespace KatKat.UI
             }
             LayoutWaterRig(br, Local);
             LayoutSnake(br, Local);
+            LayoutDropProto(); // 2026-12-13 prototip üst paneli ve maskot
             if (_skillBar != null)
             {
                 // Tam orta: kuyunun alt kenarı ile taş döşemenin üst kenarı (görselin üstünden ~%40; uçlardaki gezegen süsleri sayılmaz).
                 float mid = (bottom.y + ledgeTop - h * LedgeFloorTop) * 0.5f;
+                if (ProtoOn) mid = ledgeTop - h * 0.55f; // 2026-12-13 prototip: yuvalar alt panelin ortasında
                 // Geniş tuvalde (tablet/yatay) taban yükselir; yuvalar tahtanın alt sırasına binmesin (dokunuş taşa gitsin).
                 mid = Mathf.Min(mid, bottom.y - TraySlot * DropSlotScale * 0.5f - 8f);
                 float c = SafeY(new Vector2(0f, mid));
@@ -577,6 +580,7 @@ namespace KatKat.UI
                 _dropCounter.rectTransform.localScale = Vector3.one * (1f + 0.3f * Mathf.Sin(_dropCounterPop * Mathf.PI));
             }
             if (_dropFillTrack != null && _dropFillTrack.rect.width > 0f) SizeDropFill();
+            TickDropProto(dt);
             TickDropWater(dt);
         }
 
@@ -589,6 +593,7 @@ namespace KatKat.UI
         // 2026-12-06 (kullanıcı: "Tahtanın alt kısmındaki roket alanımızda 2 yer olsun"): kaydırma oyununda da iki yuva.
         public static int DropSlotCount => 2;
         private static readonly float[] DropSlotXs2 = { -105f, 105f };
+        private static readonly float[] DropSlotXsProto = { -130f, 130f };
         private readonly Image[] _dropSockets = new Image[LevelState.TrayCapacity];
         private static readonly Color DropSocketColor = new Color32(0x16, 0x0B, 0x2E, 0xB8);
 
@@ -605,8 +610,8 @@ namespace KatKat.UI
             _trayRoot.anchorMin = _trayRoot.anchorMax = new Vector2(0.5f, 0.5f);
             _trayRoot.anchoredPosition = Vector2.zero;
             _trayRoot.sizeDelta = new Vector2(RefWidth, TraySlot + 24f);
-            _bottomScale = DropSlotScale;
-            var xs = DropSlotCount == 2 ? (_snakeCage ? DropSlotXsSnake : DropSlotXs2) : DropSlotXs;
+            _bottomScale = ProtoOn ? 1f : DropSlotScale; // 2026-12-13 prototip: alt paneldeki büyük düğmeler
+            var xs = DropSlotCount == 2 ? (_snakeCage ? DropSlotXsSnake : ProtoOn ? DropSlotXsProto : DropSlotXs2) : DropSlotXs;
             for (int i = 0; i < LevelState.TrayCapacity; i++)
             {
                 if (i >= xs.Length || i >= DropSlotCount) { _traySlots[i].gameObject.SetActive(false); continue; }

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using KatKat.Core;
 using UnityEngine;
@@ -680,7 +680,7 @@ namespace KatKat.Board3D
         private float FitPadTopDown => 2f * WellPad;
         /// <summary>2026-12-07 (kullanıcı: "yanlarda border olmasın ve full ekran olsun tahta"): referans görünümünde yan çerçeve yok;
         /// yatay sığdırmada yalnız ızgara ile ekran kenarı arası ince pay.</summary>
-        private bool NoSideFrame => TopDown && NaturalGems;
+        private bool NoSideFrame => TopDown && NaturalGems && !KatKat.View.DropTheme.ProtoOn; // 2026-12-13 prototip: dört yanı çerçeveli tahta (ChatGPT konsepti)
         private float FitPadX => NoSideFrame ? 2f * RefGap : FitPadTopDown;
 
         /// <summary>Dik kamerada kuyunun kenarsız derinliği (ızgara + pay; alt kalın kenar hariç).</summary>

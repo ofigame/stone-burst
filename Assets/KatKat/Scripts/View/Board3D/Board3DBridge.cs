@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using KatKat.Core;
 using KatKat.View;
 using UnityEngine;
@@ -250,7 +250,12 @@ namespace KatKat.Board3D
                 float pxPerRef = KatKat.UI.HudView.WorldPerRef * _mainCam.pixelHeight / Mathf.Max(1e-4f, 2f * _mainCam.orthographicSize);
                 my = Mathf.Clamp(KatKat.UI.HudView.DropBottomReserve * pxPerRef / h, 0f, 0.5f);
                 float vh = 1f - my - top, need = (1f - 2f * mx) * w / Mathf.Max(0.05f, _renderer.FitAspect) / h;
-                if (need < vh) top = 1f - my - need;
+                if (need < vh)
+                {
+                    // 2026-12-13 prototip (ChatGPT konsepti): artan yükseklik üst ve alt bölge arasında eşit (tahta ortada).
+                    if (KatKat.View.DropTheme.ProtoOn) { float extra = vh - need; my += extra * 0.5f; top = extra * 0.5f; }
+                    else top = 1f - my - need;
+                }
             }
             _renderer.ViewportOverride = new Rect(mx, my, 1f - 2f * mx, 1f - my - top);
             _renderer.FitCamera();
