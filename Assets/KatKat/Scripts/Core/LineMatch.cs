@@ -58,20 +58,6 @@ namespace KatKat.Core
         }
 
         /// <summary>Gruptaki en uzun düz (yatay ya da dikey) sıra; yalnız grubun hücrelerine bakar (taşlar kalkmış olabilir).</summary>
-        /// <summary>2026-12-13 prototip (ChatGPT kuralları): en uzun sıra dikey mi (eşitse yatay sayılır).</summary>
-        public static bool LongestIsVertical(BoardState b, List<int> group)
-        {
-            var set = new HashSet<int>(group);
-            int h = 0, v = 0;
-            foreach (int i in group)
-            {
-                int x = b.X(i), y = b.Y(i);
-                if (!(x > 0 && set.Contains(i - 1))) { int n = 1; while (x + n < b.Width && set.Contains(i + n)) n++; if (n > h) h = n; }
-                if (!(y > 0 && set.Contains(i - b.Width))) { int n = 1; while (y + n < b.Height && set.Contains(i + n * b.Width)) n++; if (n > v) v = n; }
-            }
-            return v > h;
-        }
-
         public static int LongestRun(BoardState b, List<int> group)
         {
             var set = new HashSet<int>(group);

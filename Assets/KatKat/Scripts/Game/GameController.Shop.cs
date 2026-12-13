@@ -35,6 +35,7 @@ namespace KatKat.Game
             _menu.BuyProductPressed = id => _menu.ShowToast(Loc.T("shop.earn.note"));
             _menu.BuyHeartsPressed = o => BuyHearts(o, null);
             _hud.BoosterPressed += OnBoosterPressed;
+            _hud.ReinforcePressed += OnReinforcePressed;
             if (TestUnlockAll)
             {
                 // Deneme APK'sı (kullanıcı 2026-11-20: "tüm bölümler açık olsun ve hamlelerde açık olsun deneyeyim"):
@@ -144,7 +145,8 @@ namespace KatKat.Game
         /// <summary>Normal bölümde ve en az bir güçlendirici açıldıysa şerit görünür.</summary>
         // 2026-12-04 kullanıcı: "güçlendirici alanını yeniden açalım" — Test listesinde (3D dahil) güçlendiriciler hep açık (BoosterOpen).
         // 2026-12-04 blok indirme (kullanıcı: "alt kısımdaki güçlendiriciyi kaldır. Ekranın altına fulle"): güçlendirici çubuğu yok.
-        private bool BoostersVisible => (_sessionKind == SessionKind.Normal || _v1Test) && !Drop3DActive && BoosterOpen(Booster.Moves);
+        // 2026-12-13 Crystal Satin maketi (kullanıcı onayı): blok indirmede güçlendiriciler alt panelde yeniden görünür.
+        private bool BoostersVisible => (_sessionKind == SessionKind.Normal || _v1Test) && (!Drop3DActive || KatKat.UI.Satin.On) && BoosterOpen(Booster.Moves);
 
         /// <summary>Açık mı (deneme APK'sında hep açık).</summary>
         private bool BoosterOpen(Booster b) => TestUnlockAll || _v1Test || Wallet.Unlocked(b, LevelNumberNow);
@@ -178,6 +180,8 @@ namespace KatKat.Game
         private void OnBoosterPressed(Booster b)
         {
             if (CurrentPhase != Phase.Idle || _session.State.Status != GameStatus.Idle) return;
+            // 2026-12-13 Burst Flow: blok indirmede güçlendiriciler kırma aşamasında (dizmede kırılış yok).
+            if (Drop3DActive && (!_session.State.DropFilled || _pieceLeft > 0)) { _hud.ShowToast(Loc.T("burst.boost.later"), 2.2f); return; }
             if (!BoosterOpen(b))
             {
                 _hud.ShowToast(Loc.F("shop.unlock", ShopCatalog.UnlockLevel(b)));

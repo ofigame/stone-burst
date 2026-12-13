@@ -39,7 +39,6 @@ namespace KatKat.Game
             _crateNoSnow = false;
             _crateIncoming.Clear();
             if (!DropSwapPlay) return;
-            if (_level != null && _level.DropInstant > 0) { DropStartRows(); return; } // 2026-12-13 prototip: dizilim kartı yok, iki hazır sıra
             if (_level != null && (_level.DropSnake > 0 || _level.DropWorker > 0)) { DropStartRows(); return; } // yılan bölümünde kasa dizilimi seçimi yok
             if (_level != null && _level.DropMap != null && _level.DropMap.Length > 0) { DropMapApply(_level.DropMap); return; }
             if (_level != null && _level.DropLevel > 0) { DropStartRows(); return; } // ana bölüm: dizilim dosyada, seçim kartı yok
@@ -113,6 +112,7 @@ namespace KatKat.Game
                     char ch = row[x];
                     if (ch == 'G' && b[x, y].Active) { CageMapMark(b, x, y); continue; } // 2026-12-11 buzlu kafes hücresi
                     if (ch == '.' || !b[x, y].Active) continue;
+                    if (ch >= '0' && ch <= '5') { b[x, y].Layers.Add((LayerColor)(ch - '0')); continue; } // 2026-12-13 elle bölüm: o renkte hazır taş
                     if (ch == 'w') b[x, y].Crate = 1;
                     else if (ch == 's') b[x, y].Crate = 2;
                     else if (ch == 'W' || ch == 'S') { b[x, y].Crate = ch == 'S' ? 2 : 1; b[x, y].CrateFixed = true; } // ortadaki sabit kasa
@@ -217,7 +217,7 @@ namespace KatKat.Game
             {
                 _crateIncoming.TryGetValue(i, out int inc);
                 // 2026-12-08 (kullanıcı: "Büyük grup patlamalarından kasaya giden yarım roket buzada gider"): hedef kasa ya da buzlu taş.
-                if (b[i].Active && b[i].Dmm == 0 && b[i].Crate + b[i].IceHitsRemaining > inc) cand.Add(i); // buzlu kasa: önce buz, sonra kasa
+                if (b[i].Active && b[i].Crate + b[i].IceHitsRemaining > inc) cand.Add(i); // buzlu kasa: önce buz, sonra kasa
             }
             if (cand.Count == 0 && CageLaunch(from, kind, count)) return; // kasa yoksa buzlu kafese
             var br = Board3DBridge.IsOn ? Board3DBridge.Instance : null;
@@ -268,14 +268,13 @@ namespace KatKat.Game
             if (_session == null) return;
             var b = _session.State.Board;
             if (target < 0 || target >= b.Count) return;
-            if (b[target].Dmm != 0) return; // 2026-12-13 görev kasası vuruş almaz
             // 2026-12-08: hedef bu arada temizlendiyse vuruş boşa gitmez, en yakın buza ya da kasaya geçer.
             if (b[target].IceHitsRemaining <= 0 && b[target].Crate <= 0)
             {
                 int best = -1, bd = int.MaxValue;
                 for (int i = 0; i < b.Count; i++)
                 {
-                    if (!b[i].Active || b[i].Dmm != 0 || (b[i].IceHitsRemaining <= 0 && b[i].Crate <= 0)) continue;
+                    if (!b[i].Active || (b[i].IceHitsRemaining <= 0 && b[i].Crate <= 0)) continue;
                     int dd = Mathf.Abs(b.X(i) - b.X(target)) + Mathf.Abs(b.Y(i) - b.Y(target));
                     if (dd < bd) { bd = dd; best = i; }
                 }

@@ -19,7 +19,6 @@ namespace KatKat.View
         /// taş simgeleri (görev rozeti, sıradaki blok, uçan taşlar) tahtadaki taş görselleriyle aynı (Resources/DropRef/stones).</summary>
         public static bool DropStones;
         private static readonly Sprite[] DropChips = new Sprite[LayerColors.Count];
-        private static int _dropChipVer = -1;
         private static readonly string[] DropNames = { "coral", "blue", "yellow", "purple", "green", "navy" }; // LayerColor sırası
 
         /// <summary>Blok indirme taş görseli (sprite); yoksa null.</summary>
@@ -27,9 +26,8 @@ namespace KatKat.View
         {
             int i = (int)color;
             if (i < 0 || i >= DropNames.Length || i >= DropChips.Length) return null;
-            if (_dropChipVer != DropTheme.Version) { _dropChipVer = DropTheme.Version; System.Array.Clear(DropChips, 0, DropChips.Length); }
             if (DropChips[i]) return DropChips[i];
-            var tex = DropTheme.Texture("stones/stone_" + DropNames[i]); // 2026-12-13: prototip temasının taşları (yoksa DropRef)
+            var tex = Resources.Load<Texture2D>("DropRef/stones/stone_" + DropNames[i]);
             if (tex == null) return null;
             var sp = Sprite.Create(tex, new Rect(0f, 0f, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
             sp.name = "KatKat Drop " + color;

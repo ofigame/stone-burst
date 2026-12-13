@@ -560,6 +560,9 @@ fs.mkdirSync(OUT, { recursive: true });
 const rowsOut = ['bolum\tgenislik\tyukseklik\takis\tmiktar\tkasa\tbuz\tyilan\tzor\tkasaDizilim\tbuzDizilim\ttanitim'];
 for (let lv = 1; lv <= COUNT; lv++) {
     const { d, f, info } = level(lv);
+    // 2026-12-13 Burst Flow V2: 1–10 elle tasarlandı (tools/drop-hand.py → tools/drop-hand/); üretici onları ezmez, elle olanı kopyalar.
+    const hand = path.join('tools/drop-hand', d.id + '.json');
+    if (fs.existsSync(hand)) { fs.copyFileSync(hand, path.join(OUT, d.id + '.json')); continue; }
     fs.writeFileSync(path.join(OUT, d.id + '.json'), JSON.stringify(d));
     rowsOut.push([lv, cat(f), d.width, d.height, f.flow || '', d.dropWater || '', f.crate || '', f.ice || '', f.snake ? f.snake + (f.shield ? '+kalkan' : '') : f.worker ? 'işçi' : '',
         f.hard ? 'zor' : '', info.crateShape || '', info.iceShape || '', f.intro || ''].join('\t'));

@@ -217,16 +217,6 @@ namespace KatKat.UI
                 var rt = _wTargetImgs[i].rectTransform;
                 rt.sizeDelta = Vector2.one * cs * (full ? 0.98f : 0.78f) * k;
                 _wTargetImgs[i].color = full ? new Color(0.35f, 1f, 0.45f, 0.14f + 0.06f * Mathf.Sin(t * 6f)) : new Color(1f, 0.82f, 0.25f, 0.85f);
-                var tgt = _cageHidden && KatKat.View.DropTheme.ProtoOn ? PArt("target") : null; // prototip: ChatGPT'nin turkuaz halkası
-                if (tgt != null)
-                {
-                    _wTargetImgs[i].sprite = tgt;
-                    _wTargetImgs[i].color = Color.white;
-                    rt.sizeDelta = Vector2.one * cs * 0.98f * k;
-                    _wTargetCores[i].gameObject.SetActive(false);
-                    Put(rt, cell(_wTargets[i]));
-                    continue;
-                }
                 var cr = _wTargetCores[i].rectTransform;
                 cr.anchorMin = cr.anchorMax = new Vector2(0.5f, 0.5f);
                 cr.sizeDelta = rt.sizeDelta * 0.72f;
@@ -235,46 +225,7 @@ namespace KatKat.UI
                 Put(rt, cell(_wTargets[i]));
             }
             LayoutWorkerGuide(cell, cs, t);
-            // 2026-12-13 (kullanıcı: "İşçi chatgptnin verdiği tasarımda çocuktu"): prototipte baretli çocuk (2D, yön ve itiş kareleri).
-            if (_cageHidden && KatKat.View.DropTheme.ProtoOn && KidLayout(cell, cs, t)) Worker3DKill();
-            else Worker3DLayout(cell, cs, w, h, t);
-        }
-
-        private Image _wKid;
-        private float _wKidFlip = 1f;
-
-        /// <summary>Prototip işçisi: kid1 ön, kid3/4 arka, kid5 sol, kid7/8 sağ (sol itiş aynalanır), kid9 sevinç.</summary>
-        private bool KidLayout(System.Func<Vector2, Vector2> cell, float cs, float t)
-        {
-            var root = (RectTransform)transform;
-            if (PArt("kid1") == null) return false;
-            if (_wKid == null)
-            {
-                _wKid = UiFactory.Image("Kid", _snakeRoot, PArt("kid1"), Color.white);
-                _wKid.raycastTarget = false;
-                _wKid.preserveAspect = true;
-            }
-            bool moving = _wAnim == 1 || _wAnim == 2, joy = _wAnim == 3 || _wAnim == 4;
-            bool step = moving && Mathf.Repeat(t * 7f, 1f) < 0.5f;
-            string n; float flip = 1f;
-            if (joy) n = "kid9";
-            else if (_wDir.y < 0) n = moving ? "kid4" : "kid3";              // yukarı (ekranda): arkası dönük
-            else if (_wDir.x > 0) n = moving ? (step || _wAnim == 2 ? "kid8" : "kid6") : "kid7";
-            else if (_wDir.x < 0) { n = moving ? "kid8" : "kid5"; if (moving) flip = -1f; }
-            else n = _wAnim == 2 ? "kid2" : "kid1";                          // aşağı: yüzü bize dönük
-            var sp = PArt(n);
-            if (sp != null && _wKid.sprite != sp) _wKid.sprite = sp;
-            var rt = _wKid.rectTransform;
-            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.pivot = new Vector2(0.5f, 0.06f);
-            rt.sizeDelta = new Vector2(cs * 1.36f * 240f / 360f, cs * 1.36f);
-            _wKidFlip = flip;
-            float bob = moving ? Mathf.Abs(Mathf.Sin(t * 14f)) * 0.06f * cs : joy ? Mathf.Abs(Mathf.Sin(t * 6f)) * 0.18f * cs : Mathf.Sin(t * 2.4f) * 0.012f * cs;
-            rt.localScale = new Vector3(flip, 1f + (moving ? 0f : Mathf.Sin(t * 2.4f) * 0.012f), 1f);
-            rt.localRotation = Quaternion.identity;
-            rt.position = root.TransformPoint(cell(_wPos) + new Vector2(0f, -0.42f * cs + bob));
-            rt.SetAsLastSibling();
-            return true;
+            Worker3DLayout(cell, cs, w, h, t);
         }
 
         private bool Worker3DReady()

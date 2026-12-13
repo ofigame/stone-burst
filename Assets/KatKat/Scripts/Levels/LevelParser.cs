@@ -62,13 +62,6 @@ namespace KatKat.Levels
             if (o.ContainsKey("workerPulls")) d.DropWorkerPulls = Int(o, "workerPulls", where);
             if (o.ContainsKey("dropView")) d.DropView = Int(o, "dropView", where);
             if (o.ContainsKey("dropCage")) d.DropCage = Int(o, "dropCage", where);
-            if (o.ContainsKey("dropInstant")) d.DropInstant = Int(o, "dropInstant", where);
-            d.DmmWorker = OptStr(o, "dmmWorker");
-            d.DmmStones = OptStr(o, "dmmStones");
-            d.DmmSteel = OptStr(o, "dmmSteel");
-            d.DmmSnake = OptStr(o, "dmmSnake");
-            d.DmmFood = OptStr(o, "dmmFood");
-            if (o.ContainsKey("dmmEnergy")) d.DmmEnergy = Int(o, "dmmEnergy", where);
             if (o.ContainsKey("dropSnowFreeze")) d.DropSnowFreeze = Int(o, "dropSnowFreeze", where);
             if (o.ContainsKey("dropSnowRate")) d.DropSnowRate = Int(o, "dropSnowRate", where);
             if (o.ContainsKey("dropWaterTank")) d.DropWaterTank = Int(o, "dropWaterTank", where);
@@ -79,6 +72,17 @@ namespace KatKat.Levels
                 d.DropMap = new string[dml.Count];
                 for (int i = 0; i < dml.Count; i++) d.DropMap[i] = dml[i] as string ?? throw new FormatException($"{where}: dropMap satırı metin olmalı");
             }
+            if (o.TryGetValue("dropBlocks", out var dbk) && dbk != null)
+            {
+                if (!(dbk is List<object> dbl)) throw new FormatException($"{where}: dropBlocks dizi olmalı");
+                d.DropBlocks = new string[dbl.Count];
+                for (int i = 0; i < dbl.Count; i++) d.DropBlocks[i] = dbl[i] as string ?? throw new FormatException($"{where}: dropBlocks elemanı metin olmalı");
+            }
+            if (o.ContainsKey("dropSeed")) d.DropSeed = Int(o, "dropSeed", where);
+            if (o.ContainsKey("dropWaves")) d.DropWaves = Int(o, "dropWaves", where);
+            if (o.TryGetValue("dropGoalsFixed", out var dgf) && dgf is bool dgfb) d.DropGoalsFixed = dgfb;
+            if (o.TryGetValue("dropNoRescue", out var dnr) && dnr is bool dnrb) d.DropNoRescue = dnrb;
+            if (o.TryGetValue("dropTip", out var dtp) && dtp is string dtps) d.DropTip = dtps;
             if (o.TryGetValue("dropColors", out var dc) && dc is List<object> dcl)
                 foreach (var c in dcl) d.DropColors.Add(c as string ?? throw new FormatException($"{where}: dropColors elemanı metin olmalı"));
             if (o.TryGetValue("rules", out var rules) && rules != null)

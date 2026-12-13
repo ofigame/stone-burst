@@ -57,6 +57,7 @@ namespace KatKat.Game
             if (_tdOn || CurrentPhase != Phase.Idle || _session == null) return;
             var tray = _session.State.Tray;
             if (slot < 0 || slot >= tray.Count) return;
+            if (Drop3DActive && !_session.State.DropFilled) { _hud.ShowToast(Loc.T("burst.tray.later"), 2.2f); return; } // dizmede kırılış yok
             if (_traySlot != slot && !TourAllowsSlot(slot)) return;
             if (_paintMode) { _paintMode = false; _hud.HidePalette(); _hud.SetPaint(_session.State.PaintLeft, false); }
             _aimOn = false;

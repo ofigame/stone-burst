@@ -34,16 +34,13 @@ namespace KatKat.Board3D
         private const float StoneOnTop = 0.8f;
         private static readonly string[] StoneNames = { "coral", "blue", "yellow", "purple", "green", "navy" }; // LayerColor sırası
         private static readonly Material[] _stoneMats = new Material[6];
-        private static int _stoneMatVer = -1;
 
         /// <summary>Renk → saten taş malzemesi (düz alfa, karo ve gölgenin üstünde).</summary>
         private static Material StoneMat(LayerColor c)
         {
             int i = Mathf.Clamp((int)c, 0, StoneNames.Length - 1);
-            // 2026-12-13: prototip temasında (DropTheme.ProtoFolder) taşlar o temanın; tema değişince malzeme yenilenir.
-            if (_stoneMatVer != KatKat.View.DropTheme.Version) { _stoneMatVer = KatKat.View.DropTheme.Version; System.Array.Clear(_stoneMats, 0, _stoneMats.Length); }
             if (_stoneMats[i] != null) return _stoneMats[i];
-            var tex = KatKat.View.DropTheme.Texture("stones/stone_" + StoneNames[i]);
+            var tex = Resources.Load<Texture2D>("DropRef/stones/stone_" + StoneNames[i]);
             if (tex == null) { Debug.LogWarning("[Board3D] taş görseli yok: " + StoneNames[i]); return null; }
             var m = new Material(Resources.Load<Shader>("Shaders/KatKatTile")) { name = "Stone_" + StoneNames[i], hideFlags = HideFlags.DontSave, mainTexture = tex };
             m.SetFloat("_ZTest", (float)UnityEngine.Rendering.CompareFunction.LessEqual);
@@ -115,12 +112,7 @@ namespace KatKat.Board3D
             nt.gameObject.SetActive(true);
             nt.localScale = new Vector3(1f / Mathf.Max(1e-4f, s.StoneWidth), 1f / Mathf.Max(1e-4f, s.StoneHeight), 1f / Mathf.Max(1e-4f, s.StoneDepth));
             st.Gem.GetComponent<MeshRenderer>().sharedMaterial = StoneMat(c);
-            // 2026-12-13 prototip (kullanıcı: "Karo yoktu o tasarımda"): karo yok, taş hücreyi doldurur.
-            bool proto = KatKat.View.DropTheme.ProtoOn;
-            float gk = proto ? 1.0f : StoneOnTop;
-            st.GemScale = new Vector3(gk * TileBody * s.CellSizeX, 1f, gk * TileBody * s.CellSizeZ);
-            st.Gem.localScale = st.GemScale;
-            st.Platform.gameObject.SetActive(!proto);
+            st.Platform.gameObject.SetActive(true);
             NaturalMystery(st);
         }
 
@@ -226,11 +218,20 @@ namespace KatKat.Board3D
         /// <summary>Izgara ile çerçevenin iç kenarı arası (hücre oranı).</summary>
         private const float RefGap = 0.09f;
         /// <summary>Kuyu payı: iç boşluk + çerçevenin görünen kalınlığı (hücre oranı).</summary>
-        private const float RefPad = RefGap + 0.53f;
+        // 2026-12-13 Crystal Satin (kullanıcı: "oyun tahtasının borderları olmasın", "ekranın yanlarına full olsun"): çerçeve yok, pay
+        // yalnız ızgaranın çevresindeki ince boşluk.
+        private static float RefPad => RefGap + (KatKat.UI.Satin.On ? 0f : 0.53f);
         /// <summary>Çerçeve görseli (Resources/DropRef/frame, 575 × 787): iç kenara uzaklıklar ve 9 dilim kenarları (piksel); hücre başına
         /// görsel pikseli (referansta çerçeve kalınlığı hücrenin yarısı).</summary>
         // 2026-12-07: ölçüler temanın çerçeve görselinden (DropTheme; morda 575 × 787, iç kenar 56/58/59/59, dilim 200/200/200/64, 105 px/hücre).
-        private static KatKat.View.DropTheme.FrameInfo Fr => KatKat.View.DropTheme.Current.frame;
+        private static KatKat.View.DropTheme.FrameInfo Fr => KatKat.UI.Satin.On ? SatinFrame : KatKat.View.DropTheme.Current.frame;
+        /// <summary>Crystal Satin tahta çerçevesi (Resources/DropSatin/board_frame, ChatGPT paftası 5; 627 × 811, iç kenar ~51 px).</summary>
+        private static readonly KatKat.View.DropTheme.FrameInfo SatinFrame = new KatKat.View.DropTheme.FrameInfo
+        {
+            texW = 627f, texH = 811f, inL = 51f, inT = 50f, inR = 52f, inB = 53f,
+            sliceL = 112f, sliceR = 112f, sliceT = 112f, sliceB = 112f, pxPerCell = 232f,
+        };
+        private static Texture FrameTexture => KatKat.UI.Satin.On ? Resources.Load<Texture2D>("DropSatin/board_frame") : KatKat.View.DropTheme.Texture("frame");
         private static float FrameTexW => Fr.texW; private static float FrameTexH => Fr.texH;
         private static float FrameInL => Fr.inL; private static float FrameInT => Fr.inT; private static float FrameInR => Fr.inR; private static float FrameInB => Fr.inB;
         private static float FrameSliceL => Fr.sliceL; private static float FrameSliceR => Fr.sliceR; private static float FrameSliceT => Fr.sliceT; private static float FrameSliceB => Fr.sliceB;
@@ -248,7 +249,7 @@ namespace KatKat.Board3D
             var s = S;
             const int px = 64;
             int tw = Mathf.RoundToInt(w / s.CellSizeX * px), th = Mathf.RoundToInt(d / s.CellSizeZ * px);
-            int key = tw * 7919 + th * 31 + _cols * 3 + _rows + Mathf.RoundToInt(_wellNotch * 100f) * 104729 + KatKat.View.DropTheme.Version * 15485863;
+            int key = tw * 7919 + th * 31 + _cols * 3 + _rows + Mathf.RoundToInt(_wellNotch * 100f) * 104729 + KatKat.View.DropTheme.Index * 15485863;
             if (_refFloorTex != null && _refFloorKey == key) { _well.sharedMaterial.mainTexture = _refFloorTex; return; }
             if (_refFloorTex != null) { if (Application.isPlaying) Destroy(_refFloorTex); else DestroyImmediate(_refFloorTex); }
             _refFloorTex = new Texture2D(tw, th, TextureFormat.RGBA32, false) { name = "RefFloor", hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp };
@@ -311,12 +312,13 @@ namespace KatKat.Board3D
                 _refFrame = go.AddComponent<MeshRenderer>();
                 _refFrame.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 _refFrame.receiveShadows = false;
-                var m = new Material(Resources.Load<Shader>("Shaders/KatKatTile")) { name = "RefFrame", hideFlags = HideFlags.DontSave, mainTexture = KatKat.View.DropTheme.Texture("frame") };
+                var m = new Material(Resources.Load<Shader>("Shaders/KatKatTile")) { name = "RefFrame", hideFlags = HideFlags.DontSave, mainTexture = FrameTexture };
                 m.SetFloat("_ZTest", (float)UnityEngine.Rendering.CompareFunction.Always);
                 m.renderQueue = 3245; // maskeden (3240) sonra
                 _refFrame.sharedMaterial = m;
             }
-            _refFrame.sharedMaterial.mainTexture = KatKat.View.DropTheme.Texture("frame");
+            if (KatKat.UI.Satin.On) { _refFrame.gameObject.SetActive(false); return; } // saten görünümde çerçeve yok
+            _refFrame.sharedMaterial.mainTexture = FrameTexture;
             _refFrame.transform.SetParent(GridRoot, false);
             _refFrame.transform.localPosition = new Vector3(0f, 0.002f, WindowZ(FixTop)); // kayan tahta: çerçeve ekranda sabit
             _refFrame.transform.localRotation = Quaternion.identity;

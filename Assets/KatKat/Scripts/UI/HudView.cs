@@ -840,7 +840,8 @@ namespace KatKat.UI
                     prt.sizeDelta = new Vector2(2f * bstep + s + 44f, s + 30f);
                 }
             }
-            else if (extras.Count > 0)
+            if (boosters && _dropOn && Satin.On) LayoutSatinBoosters(); // 2026-12-13 Crystal Satin alt paneli
+            else if (extras.Count > 0 && !boosters)
             {
                 float step = Mathf.Min(244f, 1000f / extras.Count);
                 _extraScale = Mathf.Clamp((step - 12f) / (TraySlot * 1.3f), 0.5f, 1f);
@@ -1601,6 +1602,7 @@ namespace KatKat.UI
         {
             HidePanel();
             CoverTutorial();
+            ResultPanel.SatinNext = _dropOn;
             _panel = ResultPanel.Create(transform, ResultPanel.Style.Victory, title, null, goals, next, _theme, buttons);
             _panel.SetStars(stars);
         }

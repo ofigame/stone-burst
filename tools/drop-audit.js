@@ -20,6 +20,8 @@ function check(d, file, main) {
     const id = d.id || file;
     if (d.trialType !== 'drop3d') err(id, 'trialType ' + d.trialType);
     if (!(d.width >= 7 && d.width <= 10)) err(id, 'genişlik ' + d.width);
+    // 2026-12-13 Burst Flow V2: elle tasarlanan bölümler (dropBlocks) kısa tahta, rakamlı harita ve oluk düzeni kullanır.
+    const hand = Array.isArray(d.dropBlocks) && d.dropBlocks.length > 0;
     if (!(d.height >= 10 && d.height <= 32)) err(id, 'yükseklik ' + d.height + ' (oyunun doğrulayıcısı 6–32 kabul eder)');
     if (!(d.moveLimit > 0)) err(id, 'hamle ' + d.moveLimit);
     if (d.cells.length !== d.width * d.height) err(id, 'hücre sayısı');
@@ -37,14 +39,14 @@ function check(d, file, main) {
     const m = d.dropMap || [];
     let crates = 0, ice = 0, iceCrate = 0, stones = 0;
     if (m.length) {
-        if (m.length > (d.dropView ? view - 1 : view - 4)) err(id, `harita çok yüksek (${m.length} satır, görünen ${view}${d.dropView ? ', kayan' : ''})`);
+        if (!hand && m.length > (d.dropView ? view - 1 : view - 4)) err(id, `harita çok yüksek (${m.length} satır, görünen ${view}${d.dropView ? ', kayan' : ''})`);
         for (const r of m) if (r.length !== d.width) err(id, 'harita satır genişliği ' + r.length);
         for (const r of m) for (const c of r) {
-            if (!'.oiIwsWSck'.includes(c)) err(id, 'bilinmeyen harita harfi ' + c);
+            if (!'.oiIwsWSck'.includes(c) && !(hand && c >= '0' && c <= '5')) err(id, 'bilinmeyen harita harfi ' + c);
             if ('wsWS'.includes(c)) crates++;
             if ('iI'.includes(c)) ice++;
             if ('ck'.includes(c)) { iceCrate++; crates++; }
-            if ('oiI'.includes(c)) stones++;
+            if ('oiI'.includes(c) || (c >= '0' && c <= '5')) stones++;
         }
         // Havada duran yok: her sütunda dolu hücrenin altı dolu (sabit orta kasa W/S hariç: içinden geçilir).
         for (let x = 0; x < d.width; x++) {
@@ -58,7 +60,7 @@ function check(d, file, main) {
     }
     if (d.dropWorker) { if (!(d.workerCrates >= 1 && d.workerCrates <= 5)) err(id, 'işçi kasa ' + d.workerCrates); if (d.width % 2 === 0) err(id, 'işçi çift genişlik'); }
     if (d.dropSnake) { if (!(d.snakeFood >= 10 && d.snakeFood <= 45)) err(id, 'yılan yem ' + d.snakeFood); if (d.width % 2 === 0) err(id, 'yılan çift genişlik'); }
-    return { id, lv, view, crates, ice, iceCrate, stones, worker: !!d.dropWorker, snake: !!d.dropSnake, flow: d.dropWater > 0 ? (d.dropFlow || 'water') : '', scroll: !!d.dropView, w: d.width, moves: d.moveLimit, goals: goals.length };
+    return { id, lv, view, crates, ice, iceCrate, stones, worker: !!d.dropWorker, snake: !!d.dropSnake, flow: d.dropWater > 0 ? (d.dropFlow || 'water') : '', scroll: !!d.dropView, w: d.width, moves: d.moveLimit, goals: goals.length, hand };
 }
 
 // Ana bölümler
@@ -83,7 +85,7 @@ for (let i = 0; i < kind.length;) {
 if (info[34] && !info[34].worker) err('drop_0035', 'işçi değil');
 // İlk 20: bol kasa, buzlu bölümde yoğun buz
 for (const x of info.slice(0, 20)) {
-    if (x.crates < (x.ice > 0 ? 10 : 12)) err(x.id, 'ilk 20 bölümde kasa az: ' + x.crates); // buzlu bölümde kasa dengelenir (en az 10)
+    if (!x.hand && x.crates < (x.ice > 0 ? 10 : 12)) err(x.id, 'ilk 20 bölümde kasa az: ' + x.crates); // buzlu bölümde kasa dengelenir (en az 10)
 }
 // 2026-12-08 dengeli buz/kasa (kullanıcı: "kasa çoksa buz sayısını dengeleyelim"): kasa + buz, drop-levels.js obstacleBudget'ı geçmez
 // (fazla buz silinir; buzlu bölümde en az 3 buz kalır). Kasalar tek başına hedefi geçerse uyarı.
@@ -92,7 +94,7 @@ for (const x of info) {
     if (x.worker || x.snake) continue;
     const b = budgetOf(x);
     if (x.ice > 3 && x.crates + x.ice > b) err(x.id, `kasa+buz ${x.crates}+${x.ice} > ${b}`);
-    if (x.crates > b) warn(x.id, `kasa tek başına çok: ${x.crates} > ${b}`);
+    if (!x.hand && x.crates > b) warn(x.id, `kasa tek başına çok: ${x.crates} > ${b}`);
 }
 
 // Günlük

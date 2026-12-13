@@ -56,14 +56,6 @@ namespace KatKat.Levels
         public int DropView;
         /// <summary>2026-12-10 akvaryum kurtarma (kullanıcı: "blok inmeyi kaldırıyoruz Taşlar kurulu gelecek ... akvaryuma düşmüş işçimiz ve yavaş yavaş akvaryumda yükselen su"): akvaryumun boşken ağzına kadar dolma süresi (sn); 0 → akvaryum yok.</summary>
         public int DropCage;
-        /// <summary>2026-12-13 "Drop, Match &amp; Move" prototipi: blok oturunca eşleşme hemen kırılır; değer blok hakkı (0: kapalı).</summary>
-        public int DropInstant;
-        /// <summary>2026-12-13 prototip B: "işçiX,işçiY;kasaX,kasaY;hedefX,hedefY" (boşsa işçi yok).</summary>
-        public string DmmWorker;
-        /// <summary>2026-12-13 prototip: açılışta taş konacak hücreler, çelik kasalar ("x,y;x,y"), yılan gövdesi (baş önce), mamalar,
-        /// başlangıç enerjisi (0: 2).</summary>
-        public string DmmStones, DmmSteel, DmmSnake, DmmFood;
-        public int DmmEnergy;
         /// <summary>2026-12-05 kar bölümü: donma süresi (sn) ve püskürtme hızı (yüzde hücre/sn); 0 → varsayılan.</summary>
         public int DropSnowFreeze, DropSnowRate;
         public readonly List<string> DropColors = new List<string>();
@@ -72,6 +64,19 @@ namespace KatKat.Levels
         /// <summary>2026-12-07 açılış dizilimi, satırlar yukarıdan aşağı, tahta genişliğinde: "." boş, "o" taş, "w" ahşap kasa, "W"/"S" ortadaki sabit kasa (içinden geçilir),
         /// "s" çelik kasa, "i" buzlu taş, "I" çift buzlu taş. Varsa kasa seçim kartı açılmaz; üretici (tools/drop-levels.js) yazar.</summary>
         public string[] DropMap;
+        /// <summary>2026-12-13 elle tasarlanan bölüm (Burst Flow V2, 1–10): sırayla inen bloklar; her blok satırları "/" ile ayrılmış,
+        /// rakam renk (LayerColor: 0 mercan, 1 mavi, 2 inci, 3 mor, 4 yeşil, 5 lacivert), "." boş. Bitince bloklar rastgele.
+        /// Haritada (<see cref="DropMap"/>) da rakam o renkte hazır taştır.</summary>
+        public string[] DropBlocks;
+        /// <summary>Sabit tohum (0: rastgele): dolum ve sonraki bloklar her oynayışta aynı.</summary>
+        public int DropSeed;
+        /// <summary>Görev sayıları dosyadaki gibi kalır (tahtaya göre yeniden hesaplanmaz; yalnız tahtanın verebileceğine kırpılır).</summary>
+        public bool DropGoalsFixed;
+        /// <summary>Takviye dalgası sayısı (-1: varsayılan 2; 0: yok) ve kurtarma bloğu kapalı mı.</summary>
+        public int DropWaves = -1;
+        public bool DropNoRescue;
+        /// <summary>Öğretici ipucu anahtarı: dizme başında "tip.&lt;anahtar&gt;.place", kırma başında "tip.&lt;anahtar&gt;.break" (varsa).</summary>
+        public string DropTip;
         /// <summary>v12 deneme: oyuncuya gösterilen kurallar ("exact", "protect", "noSpecials", "scarce"). v14: "chainOnly" kaldırıldı, doğrulayıcı reddeder.</summary>
         public readonly List<string> Rules = new List<string>();
         public readonly List<GoalData> Goals = new List<GoalData>();

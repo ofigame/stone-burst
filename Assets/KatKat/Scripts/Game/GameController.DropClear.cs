@@ -43,7 +43,7 @@ namespace KatKat.Game
                 var b = _session.State.Board;
                 int n = 0;
                 int top = _session.State.DropViewTop;
-                for (int i = 0; i < b.Count; i++) if (b[i].Active && b[i].Crate > 0 && b[i].Dmm == 0 && b.Y(i) >= top) n++;
+                for (int i = 0; i < b.Count; i++) if (b[i].Active && b[i].Crate > 0 && b.Y(i) >= top) n++;
                 return n;
             }
         }
@@ -70,7 +70,7 @@ namespace KatKat.Game
             if (_session == null) return 0;
             var b = _session.State.Board;
             int n = 0;
-            for (int i = 0; i < b.Count; i++) if (b[i].Active && b[i].Dmm == 0 && (b[i].IceHitsRemaining > 0 || b[i].Crate > 0)) n++;
+            for (int i = 0; i < b.Count; i++) if (b[i].Active && (b[i].IceHitsRemaining > 0 || b[i].Crate > 0)) n++;
             foreach (var o in _loose) if (o.Ice || o.Crate) n++;
             return n;
         }

@@ -78,8 +78,6 @@ namespace KatKat.Game
         {
             _board.DropVeil();
             if (CurrentPhase != Phase.Idle) return;
-            DmmNeighbor(x, y, dir, out int nx, out int ny);
-            SpecialKind dmmA = DmmKindAt(x, y), dmmB = DmmKindAt(nx, ny);
             var r = _session.Submit(Command.Swap(x, y, dir));
             if (!r.Accepted)
             {
@@ -95,7 +93,6 @@ namespace KatKat.Game
             }
             HeartOnMove();
             TourOnAccepted(r);
-            DmmEnergyOnSwap(dmmA, dmmB, r); // 2026-12-13 prototip enerjisi
             Play(r);
         }
     }

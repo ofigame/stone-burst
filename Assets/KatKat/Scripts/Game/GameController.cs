@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using KatKat.Core;
 using KatKat.Levels;
 using KatKat.Save;
@@ -408,8 +408,6 @@ namespace KatKat.Game
             // Kullanıcı 2026-11-15: "arkaplan blurlu olsun" → VR2 dokusu da bulanık (BlurredBackdrop: 1/4 boyut, iki geçiş;
             // tema başına bir kez üretilir). Bulanıklaştırma başarısızsa keskin doku kalır.
             if (Vr2.Ready && !Drop3DActive) { var vbg = Vr2.Background(vr2); background = (Vr2.BlurBackground ? BlurredBackdrop.For(vbg) : null) ?? vbg ?? background; }
-            // 2026-12-13 Drop, Match & Move prototipi: anında eşleşme bölümlerinde (yalnız Test listesi) ChatGPT varlıklarıyla tema.
-            KatKat.View.DropTheme.SetProto(Drop3DActive && _level != null && _level.DropInstant > 0 ? "DropThemes/dmm" : null);
             if (_session.State.CrystalDig) _backdrop.SetDigSand();
             else if (Drop3DActive)
             {
@@ -462,6 +460,7 @@ namespace KatKat.Game
             _hud.DropFlowRow = Drop3DActive && _level != null && _level.DropWater > 0; // 2026-12-07: boru sırası yalnız akıtmalı bölümde
             KatKat.UI.HudView.DropSnakeReserve = DropSnakeKind > 0 || DropWorkerKind > 0; // yılan kafesi için alt pay geniş kalır
             _hud.DropHeader = Drop3DActive; // 2026-12-04 blok indirme üst alanı (tahta alanı buna göre)
+            if (Drop3DActive) _hud.SatinFit(_session.State.Board.Width, DropViewRows > 0 ? DropViewRows : _session.State.Board.Height); // tahta tam genişlik
             if (Drop3DActive) _hud.ApplyDropTheme();
             RivalReserve(); // 2026-12-03 rakip yarışı şeridi
             // 2026-12-04 gerçek 3D tahta: yalnız Test listesindeki 3D bölümler (düzen 3D izdüşümünü kullanır; ana bölümler 2B).
@@ -613,14 +612,12 @@ namespace KatKat.Game
                 return;
             }
             if (CurrentPhase != Phase.Idle) return;
-            // blok indirme: dizme aşamasında patlatma yok; prototipte (ChatGPT kuralları) tahtadaki özel taşa dokunulabilir.
-            if (Drop3DActive && !_session.State.DropFilled) { DmmTapSpecialWhileDropping(x, y); return; }
+            if (Drop3DActive && !_session.State.DropFilled) return; // blok indirme: dizme aşamasında patlatma yok
             if (!TourAllowsCell(x, y)) return;
             if (BoosterCellPressed(x, y)) return; // Bomba hedefi ya da Taş Değiştir seçimi
             if (TryPlaceAt(x, y)) return; // reklam ödülü: seçili taşı koy
             if (_paintMode) { PickPaintCell(x, y); return; }
             if (_traySlot >= 0) { UseTraySlot(x, y); return; }
-            var dmmKind = DmmKindAt(x, y);
             var r = _session.Submit(Command.Tap(x, y));
             if (!r.Accepted && r.Reason == RejectReason.SpecialNeedsDrag)
             {
@@ -671,7 +668,6 @@ namespace KatKat.Game
             {
                 HeartOnMove();
                 TourOnAccepted(r);
-                DmmEnergyOnTap(dmmKind); // 2026-12-13 prototip enerjisi
             }
             Play(r);
         }
@@ -959,6 +955,7 @@ namespace KatKat.Game
             if (CurrentPhase != Phase.Idle || _session == null) return;
             var tray = _session.State.Tray;
             if (slot < 0 || slot >= tray.Count) return;
+            if (Drop3DActive && !_session.State.DropFilled) { _hud.ShowToast(Loc.T("burst.tray.later"), 2.2f); return; } // dizmede kırılış yok
             if (!TourAllowsSlot(slot)) return;
             if (_paintMode) { _paintMode = false; _hud.HidePalette(); _hud.SetPaint(_session.State.PaintLeft, false); }
             _traySlot = _traySlot == slot ? -1 : slot;
@@ -1339,6 +1336,7 @@ namespace KatKat.Game
                         ThemeDefinition.ForLevel(_levelIndex + 1) != ThemeDefinition.ForLevel(_levelIndex))
                     : new NextLevelPreviewView.Data(null, null, 0);
             float winShown = Time.unscaledTime; // 2026-12-02 continue_clicked süresi
+            if (Drop3DActive && KatKat.UI.Satin.On && _sessionKind == KatKat.Meta.SessionKind.Normal) SatinWinRows();
             _hud.ShowVictory(chain ? Loc.T("win.big") : Loc.T("win.title"), _session.State.Goals, next, EarnedStars,
                 new HudView.PanelButton(hasNext ? Loc.T("btn.continue") : Loc.T("btn.levels"), UiIcon.Play, true, () => { AnalyticsContinue(winShown); AfterWinContinue(() => { if (hasNext) StartLevel(_levelIndex + 1); else ShowLevels(); }); }),
                 new HudView.PanelButton(Loc.T("btn.replay"), UiIcon.Restart, false, () => StartLevel(_levelIndex)));

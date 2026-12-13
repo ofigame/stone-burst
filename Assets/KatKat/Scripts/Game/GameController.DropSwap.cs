@@ -42,7 +42,7 @@ namespace KatKat.Game
             bool touch = Input.touchCount > 0;
             bool down = touch ? Input.GetTouch(0).phase != TouchPhase.Ended && Input.GetTouch(0).phase != TouchPhase.Canceled : Input.GetMouseButton(0);
             Vector2 cur = touch ? Input.GetTouch(0).position : (Vector2)Input.mousePosition;
-            if (!_swDone && _swX >= 0)
+            if (!_swDone && _swX >= 0 && _boosterMode == null) // güçlendirici seçiliyken kaydırma yok, dokunuş hedef seçer
             {
                 float pitch = Mathf.Max(1f, DropColumnPixels());
                 float dx = (cur.x - _swPress.x) / pitch, dy = (cur.y - _swPress.y) / pitch; // yukarı +
@@ -63,6 +63,12 @@ namespace KatKat.Game
         private void DropSwapTap(int x, int y)
         {
             var b = _session.State.Board;
+            // 2026-12-13: Bomba / Taş Değiştir hedefi (kırma aşamasında, taşlar otururken değil).
+            if (_boosterMode != null)
+            {
+                if (b.InBounds(x, y) && CurrentPhase == Phase.Idle && !_specialMoving && _loose.Count == 0 && _session.State.DropFilled) OnCellPressed(x, y);
+                return;
+            }
             if (!b.InBounds(x, y) || !b[x, y].HasSpecial || CurrentPhase != Phase.Idle || _specialMoving) return;
             // 2026-12-08 (534 incelemesi): dolum sürerken ya da blok inerken dokunuş alınmaz (kaydırmadaki kural gibi); yoksa roket büyüyüp
             // ateşlenmeden büyük kalıyordu.
@@ -441,6 +447,7 @@ namespace KatKat.Game
                 if (!_dropSettled)
                 {
                     _dropSettled = true;
+                    BurstTip("break");
                     DropReveal();
                     DropSetGoals(true);
                     return true;
@@ -500,6 +507,7 @@ namespace KatKat.Game
                 }
                 // 2026-12-08: tahtada o renk kalmadıysa görev şimdiye dek toplananla tamam sayılır (önce en az 1 kalıyor, bölüm kazanılamıyordu).
                 int want = (n > 0 ? Mathf.Max(1, Mathf.RoundToInt(n * DropGoalShareFor(_dropTier))) : 0) + g.Progress;
+                if (_level != null && _level.DropGoalsFixed) want = g.Amount; // elle tasarlanan bölüm: dosyadaki sayı
                 if (want <= 0) want = 1;
                 // Sürpriz taşlar bürününce (kendiliğinden patlamalardan sonra) o renge dönenler de sayıya eklenir; sayı hiç azalmaz.
                 g.Amount = afterReveal ? Mathf.Max(g.Amount, want) : want;
@@ -578,6 +586,8 @@ namespace KatKat.Game
         /// <summary>Sıradaki blok; kaydırma oyununda bir taşı sürpriz taş.</summary>
         private DropBlocks.Piece DropMake()
         {
+            var hand = BurstFixedPiece();
+            if (hand != null) return hand;
             bool small = _session != null && _session.State.Board.Width <= DropSmallBoardWidth;
             var p = DropBlocks.Make(_dropRng, _dropPalette, _dropSame, small);
             // 2026-12-06 (kullanıcı: "Bloklarda 2 değil 1 soru işaretli taş olsun. Diğer taşlarda aynı renkte olmasın"): tek sürpriz taş;

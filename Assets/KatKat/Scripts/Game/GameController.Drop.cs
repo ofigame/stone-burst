@@ -122,7 +122,8 @@ namespace KatKat.Game
             DropHookBreakSound();
             DropHookCrateSound();
             if (Board3DBridge.IsOn) Board3DBridge.Instance.Renderer.PrismSpark = DropPrismSpark;
-            _dropRng = new System.Random(DropSeedOverride ?? System.Environment.TickCount);
+            _dropRng = new System.Random(DropSeedOverride ?? (_level != null && _level.DropSeed > 0 ? _level.DropSeed : System.Environment.TickCount));
+            _dropFixed = 0; // elle tasarlanan bölümün blok sırası (GameController.BurstFlow)
             // Renkler: hedef renkleri + açılış tahtasındaki renkler.
             _dropPalette.Clear();
             foreach (var g in _session.State.Goals)
@@ -144,11 +145,12 @@ namespace KatKat.Game
             _hud.DropLevelNo = _level != null && _level.Id != null && _level.Id.StartsWith("drop_") ? lv : 0; // rozet: bölüm numarası
             DropLimitColors(lv);
             _dropTier = DropTier(lv);
-            _dropSame = Mathf.Lerp(DropSameEasy, DropSameHard, Mathf.Clamp01((lv - 1) / (_level != null && _level.DropLevel > 0 ? 99f : 21f)));
+            _dropSame = Mathf.Lerp(DropSameEasy, DropSameHard, Mathf.Clamp01((lv - 1) / (_level != null && _level.DropLevel > 0 ? 99f : DropCount - 1f)));
             DropCrateBegin(lv);
             DropScrollBegin(); // kayan tahta (dropView)
             // İlk blok pencerede hazır bekler, kısa süre sonra şişerek çıkar.
             _dropNext = DropMake();
+            _dropAfter = DropMake(); // 2026-12-13 Burst Flow: sıradaki 2 blok görünür
             _nextBuilt = NextTotal;
             _nextBuildT = 0f;
             _hud.SetDropNext(_dropNext.Cells, _dropNext.Colors, _nextBuilt, _dropNext.MysteryMask, _dropNext.IceMask, _dropNext.CrateMask);
@@ -158,7 +160,7 @@ namespace KatKat.Game
             DropSnakeReset();
             DropWorkerReset();
             CageBegin(); // 2026-12-11 buzlu cam kafes (GameController.DropCage)
-            DropInstantBegin(); // 2026-12-13 Drop, Match & Move prototipi A (GameController.DropInstant)
+            BurstBegin(); // 2026-12-13 Burst Flow (GameController.BurstFlow)
         }
 
         private int NextTotal => _dropNext == null ? 0 : _dropNext.Count * DropBlocks.Layers;
@@ -186,8 +188,9 @@ namespace KatKat.Game
             if (s.DropFilled) return;
             s.DropFilled = true;
             _hud.DropChevronOn = false; // 2026-12-08 kullanıcı: "Blok inme bittikten sonra ok ortadan kalksın"
-            DropInstantEnd();
             _dropNext = null;
+            _dropAfter = null;
+            BurstShowNext();
             _hud.DropNextEmerge();
             var b = s.Board;
             // 2026-12-05 (kullanıcı: "rasgele inen taşlar mümkün olduğunca gruplar oluşturmasın"): taşların oturacağı yer bilinir
@@ -247,14 +250,16 @@ namespace KatKat.Game
             if (cj.HasValue) return cj.Value;
             // 2026-12-06: alt taraf (her sütunda en çok iki taş) kilitlendiyse kapsülden yeni blok (bkz. DropRefillTry). Kullanıcı: "Oyun
             // tıkandığında blok inmiyor" — yuvada roket varken de kaydırma kalmadıysa blok iner (roket sonra da kullanılabilir).
+            // 2026-12-13 Burst Flow: kaydırma kalmadı, tepsi boş, hamle var → erken dalga, takviye ya da kurtarma bloğu.
+            if (stuck && s.MovesLeft > 0 && s.Tray.Count == 0 && BurstRescue()) return true;
             if (stuck && DropRefillTry()) return true;
             // Su bölümü: görev su tahliyesi (taşların hepsi bitse de su akıp bitene kadar beklenir).
             var wj = DropWaterJudge(over, Time.deltaTime);
             if (wj.HasValue) return wj.Value;
-            if (p >= 0.999f && DmmDone) { DropWin(); return false; }
+            if (p >= 0.999f) { DropWin(); return false; }
             // 2026-12-06 (kullanıcı: "görev yerine geldiğinde bölüm bitsin otomatik patlamalara geçsin ardından sonraki bölüm"): görevler
             // (ve buz) bitince tahta tıkanmayı beklemeden bölüm kazanılır; kutlama kalan hamleleri otomatik patlatır, sonra zafer kartı.
-            if (s.Goals.Count > 0 && DropGoalsDone && DropClearDone && DmmDone)
+            if (s.Goals.Count > 0 && DropGoalsDone && DropClearDone)
             {
                 // Yılan bölümü: renk görevi bitince kazanç yerine kafes açılır, mama görevi başlar (GameController.DropSnake).
                 if (DropSnakeKind > 0) { DropSnakeBegin(); return false; }
@@ -264,7 +269,7 @@ namespace KatKat.Game
             }
             if (!over) return true;
             // 2026-12-05 (kullanıcı: "tüm buzu çözmek zorunlu olacak").
-            bool ok = (s.Goals.Count > 0 ? DropGoalsDone : DropBlocks.StarsFor(p) >= 1) && DropClearDone && DmmDone;
+            bool ok = (s.Goals.Count > 0 ? DropGoalsDone : DropBlocks.StarsFor(p) >= 1) && DropClearDone;
             if (ok) DropWin(); else DropLose();
             return false;
         }
@@ -305,20 +310,18 @@ namespace KatKat.Game
             DropHelpTick(dt);
             DropScrollTick(dt);
             DropClearHud(); // 2026-12-08 görev şeridinde buz ve kasa sayısı
-            DmmWorkerTick(dt); // 2026-12-13 prototip B: tahtadaki işçi
             // Yılan aşaması: taşlar donuk; yalnız yılan ilerler.
             if (_snakeOn || _snakeWon) { if (CurrentPhase == Phase.Idle) DropSnakeTick(dt); return; }
             if (_workOn || _workWon) { if (CurrentPhase == Phase.Idle) DropWorkerTick(dt); return; }
-            DropPreviewTick(dt); // prototip A: inen bloğun önizlemesi
             // Patlama oynarken de taşlar iner (akış durmaz); tahtaya oturma ve yeni blok patlama bitince.
             if (CurrentPhase == Phase.Animating) { DropSim(Mathf.Min(dt, 0.05f), false); DropShow(); return; }
             if (CurrentPhase != Phase.Idle) return;
             if (!DropSim(Mathf.Min(dt, 0.05f))) return;
             DropShow();
             if (DropScrollBusy) return; // pencere dibe dönerken kırılış beklenir
-            if (DropInstantPop()) return; // prototip A: dizme aşamasında da eşleşme hemen kırılır
             if (CageTopUp()) return; // kafes bölümü: boşalan hücrelere yeni taşlar (kafesin altına kafesin içinden)
             if (DropAutoPop()) return;
+            if (BurstTick(Mathf.Min(dt, 0.05f))) return; // takviye dalgası / kurtarma bloğu
             DropJudge();
         }
 
@@ -401,23 +404,24 @@ namespace KatKat.Game
         private bool DropSpawn()
         {
             var s = _session.State;
-            if (DropInstantSpent) return false; // prototip A: blok hakkı bitti, kalan boşluklar dolar
             var p = _dropNext ?? DropMake();
             if (!DropBlocks.PlaceCentered(s.Board, p, DropTopRow)) { if (DropScrollMakeRoom()) { _dropWait = 0.15f; return true; } return false; }
             // Bekleyen blok pencereden şişerek çıkar; yerine yenisi üretilmeye başlar.
             _hud.DropNextEmerge();
             // 2026-12-06 (kullanıcı: "blok çıkma sesi olmasın"): blok pencereden çıkarken ses yok (yalnız yerine oturunca).
-            _dropNext = DropMake();
+            _dropNext = _dropAfter ?? DropMake();
+            _dropAfter = DropMake();
             _nextBuilt = 0;
             _nextBuildT = 0f;
             if (_dropNext != null) _hud.SetDropNext(_dropNext.Cells, _dropNext.Colors, 0, _dropNext.MysteryMask, _dropNext.IceMask, _dropNext.CrateMask);
+            BurstShowNext();
             float v = 1f / DropInterval;
             for (int k = 0; k < DropBlocks.Layers; k++)
                 for (int i = 0; i < p.Count; i++)
                     _loose.Add(new Loose { X = p.Column + p.Dx(i), Y = DropTopRow + p.Dy(i), K = k, L = k, V = v, C = p.Colors[k][i], Piece = true, Mystery = p.IsMystery(i), Ice = p.IsIce(i), Crate = p.IsCrate(i) });
             _pieceLeft = p.Count * DropBlocks.Layers;
+            if (_dropCount == 0) BurstTip("place");
             _dropCount++;
-            DropInstantSpawned();
             _dropFast = false;
             return true;
         }
@@ -493,8 +497,8 @@ namespace KatKat.Game
             _loose.Remove(o);
             _dropDirty = true;
             DropSnowLanded(o.X, o.Y);
-            if (o.Piece) DropInstantLanded(o.X, o.Y);
             if (!o.Piece) return;
+            BurstLanded(o.X, o.Y);
             _pieceTouched = true; // bloğun taşları otururken jöle sesi çalmaz; blok bütünüyle oturunca tuğla sesi
             if (--_pieceLeft > 0) return;
             HeartOnMove(); // 2026-12-07: oyuncunun yönlendirdiği ilk blok oturunca deneme başlamış sayılır (bırakılırsa can gider)
@@ -503,6 +507,7 @@ namespace KatKat.Game
             // Blok tamamen oturdu: bir taş en üst sıraya vardıysa dizme biter, boşluklar dolar.
             _dropWait = DropSpawnDelay;
             DropIceCheck();
+            if (!s.DropFilled) BurstPlaced(); // yerleşim ustalığı
             for (int x = 0; x < s.Board.Width; x++)
                 if (s.Board[x, 0].Layers.Count > 0) { DropFill(); break; }
         }
@@ -588,7 +593,7 @@ namespace KatKat.Game
                 for (int x = 0; x < b.Width; x++)
                 {
                     var c = b[x, y];
-                    bool crate = c.Active && c.Crate > 0 && c.Dmm == 0 && !c.CrateFixed && c.IceHitsRemaining <= 0 && !DropPhase2;
+                    bool crate = c.Active && c.Crate > 0 && !c.CrateFixed && c.IceHitsRemaining <= 0 && !DropPhase2;
                     if (!crate && (c.Layers.Count > 0 || !c.Active || !c.HasSpecial || c.Crate > 0 || c.IceHitsRemaining > 0)) continue;
                     if (!b[x, y + 1].Active || DropBlocks.Occupied(b, x, y + 1, 0) || crate && b[x, y + 1].HasSpecial) continue;
                     DropLoosen();
@@ -634,7 +639,6 @@ namespace KatKat.Game
             }
             if (_snakeOn || _snakeWon) return DropSnakeInput();
             if (_workOn || _workWon) return DropWorkerInput();
-            if (DmmWorkerInput()) return true; // 2026-12-13 prototip B: işçiden başlayan kaydırma işçiyi yürütür
             if (_waterFlushT >= 0f) { _dropHeld = false; return true; } // %80 sonrası boşaltma: hamle yok
             if (_dropQueued && CurrentPhase == Phase.Idle)
             {
@@ -990,7 +994,10 @@ namespace KatKat.Game
             var buttons = new List<HudView.PanelButton>();
             if (offer) buttons.Add(new HudView.PanelButton(Loc.T("ad.drop.rockets"), UiIcon.Play, true, OnDropAdRockets, true));
             buttons.Add(new HudView.PanelButton(Loc.T("btn.retry"), UiIcon.Restart, !offer, Restart));
+            KatKat.UI.ResultPanel.SatinNext = true; // Crystal Satin kayıp kartı (maket 04)
+            KatKat.UI.ResultPanel.SatinLoseGoalsNext = _session.State.Goals;
             _hud.ShowPanel(DropLoseTitle, DropLoseBody, buttons.ToArray());
+            _hud.PanelGoals(_session.State.Goals); // kalan görevler satırı
         }
 
         /// <summary>Testler: n iniş aralığı kadar fiziği oyun akışı koşulları olmadan ilerletir (kayıp/kazançta durur).</summary>

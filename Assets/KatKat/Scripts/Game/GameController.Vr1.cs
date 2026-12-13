@@ -162,5 +162,30 @@ namespace KatKat.Game
             var s = _stones.Find(g.StoneId);
             if (s != null) _hud.ShowToast(Loc.F("vr1.can.unlock", Loc.T(s.NameKey)), 2f);
         }
+
+        /// <summary>
+        /// 2026-12-13 Crystal Satin zafer kartı satırları (maket 03), yalnız gerçek veriden: kazanılan yıldız, sıradaki koleksiyon taşının
+        /// yıldız ilerlemesi ve bölüm puanı/ZPE. Lig ve ustalık satırları blok indirmede verisi olmadığı için yok.
+        /// </summary>
+        private void SatinWinRows()
+        {
+            var rows = new List<ResultPanel.SatinRow>();
+            rows.Add(new ResultPanel.SatinRow("icon_gift", Loc.T("satin.rewards"), Loc.F("satin.stars", EarnedStars)));
+            // 2026-12-13 Burst Flow: yerleşim ustalığı puanı.
+            if (BurstOn) rows.Add(new ResultPanel.SatinRow("icon_mastery", Loc.T("satin.mastery"), Mathf.Min(_burstPts, BurstMax) + " / " + BurstMax, Mathf.Clamp01(_burstPts / (float)BurstMax)));
+            if (_stones != null)
+            {
+                var g = CollectionProgress.NextStarGoal(_stones, _save.Data.meta.stones, _save.Data.TotalStars);
+                var st = g.Has ? _stones.Find(g.StoneId) : null;
+                if (st != null)
+                {
+                    float p = g.To > g.From ? (g.Stars - g.From) / (float)(g.To - g.From) : 1f;
+                    rows.Add(new ResultPanel.SatinRow("icon_planet", Loc.T(st.NameKey), g.Stars + "/" + g.To + " ★", p));
+                }
+            }
+            string zpe = ZpeChangeText();
+            if (!string.IsNullOrEmpty(zpe)) rows.Add(new ResultPanel.SatinRow("icon_rank_up", Loc.T("satin.score"), zpe));
+            ResultPanel.SatinRowsNext = rows;
+        }
     }
 }

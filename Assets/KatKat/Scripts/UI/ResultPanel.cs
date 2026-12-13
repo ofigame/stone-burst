@@ -68,8 +68,33 @@ namespace KatKat.UI
             return p;
         }
 
+        /// <summary>2026-12-13 Crystal Satin (maket 03_zafer, 04_kayip): blok indirme kartı; açan kod bir sonraki kart için işaretler.</summary>
+        public static bool SatinNext;
+        private bool _satin;
+
+        /// <summary>Saten kart satırı (maket 03: simge, başlık, sağda değer; isteğe bağlı ilerleme çubuğu). Yalnız gerçek veri.</summary>
+        public readonly struct SatinRow
+        {
+            public readonly string Icon, Title, Value;
+            public readonly float Progress; // < 0: çubuk yok
+            public SatinRow(string icon, string title, string value, float progress = -1f) { Icon = icon; Title = title; Value = value; Progress = progress; }
+        }
+
+        /// <summary>Bir sonraki saten kartın satırları (zafer) ya da kalan görevleri (kayıp); kart kurulunca temizlenir.</summary>
+        public static List<SatinRow> SatinRowsNext;
+        public static IList<GoalState> SatinLoseGoalsNext;
+        private List<SatinRow> _satinRows;
+        private IList<GoalState> _satinLoseGoals;
+        private RectTransform _satinGoalArea;
+
         private void Build(RectTransform root, string title, string subtitle, IList<GoalState> goals, NextLevelPreviewView.Data? preview, HudView.PanelButton[] buttons)
         {
+            _satin = SatinNext && Satin.On;
+            _satinRows = _satin ? SatinRowsNext : null;
+            _satinLoseGoals = _satin ? SatinLoseGoalsNext : null;
+            SatinNext = false;
+            SatinRowsNext = null;
+            SatinLoseGoalsNext = null;
             if (Ui3.Ready) _dimColor = Ui3.ScrimColor; // ui3: bütün modallar #111C24 / 0.72 (tema rengi yok)
             _dim = root.gameObject.AddComponent<Image>();
             _dim.color = new Color(_dimColor.r, _dimColor.g, _dimColor.b, 0f);
@@ -366,12 +391,20 @@ namespace KatKat.UI
             HudView.PanelButton[] buttons, bool victory, bool hasPreview)
         {
             _u3 = true;
-            const float W = 860f;
+            float W = _satin ? 980f : 860f; // saten kart maket 03/04'te ekranın %92'si
             var bg = _card.Find("Bg").GetComponent<Image>();
             // Seramik modal tek katsayıyla (635 px → 860); üst omuz kartın 32 üstüne yükselir.
             bg.pixelsPerUnitMultiplier = bg.sprite.rect.width / W;
             UiFactory.Stretch(bg.rectTransform, 0f, 0f, -32f, 0f);
-            Ui3Layers(_card);
+            if (_satin)
+            {
+                // Saten kart: krem gövde, altın çift kenar (card_bg 518 px → 860; köşe 90 px).
+                bg.sprite = Satin.Sprite("card_bg");
+                bg.type = Image.Type.Sliced;
+                bg.pixelsPerUnitMultiplier = 518f / W;
+                UiFactory.Stretch(bg.rectTransform, -10f, -10f, -10f, -10f);
+            }
+            else Ui3Layers(_card);
             float Y(float top, float h) => -(top + h * 0.5f); // kart yerel üstten → çapa (0.5,1) merkez y
             float y;
             float groupAbove = 32f, groupBelow = 0f;
@@ -383,7 +416,7 @@ namespace KatKat.UI
                 UiFactory.Place(mascot.rectTransform, new Vector2(0.5f, 1f), new Vector2(-300f, 70f), new Vector2(220f, 210f));
                 var rib = UiFactory.Rect("Ribbon", _card);
                 UiFactory.Place(rib, new Vector2(0.5f, 1f), new Vector2(0f, Y(16f, 152f) - 6f), new Vector2(900f, 282f));
-                var band = UiFactory.Image("Band", rib, Ui1.Art("victory-ribbon"), Color.white);
+                var band = UiFactory.Image("Band", rib, _satin ? Satin.Sprite("ribbon_purple") : Ui1.Art("victory-ribbon"), Color.white);
                 band.preserveAspect = true;
                 UiFactory.Stretch(band.rectTransform);
                 var t = UiFactory.Text("Title", rib, Ui1.Case(title, false), 58, Ui3.OnTeal);
@@ -411,9 +444,73 @@ namespace KatKat.UI
                     _previewGroup.blocksRaycasts = false;
                     y += 300f + 36f;
                 }
-                _u1BadgeY = Y(y, 72f);
-                y += 72f + 52f;
+                if (_satin && _satinRows != null && _satinRows.Count > 0)
+                {
+                    // Maket 03: görevlerin altında krem satırlar; bölüm puanı da satır olduğundan alt rozet yok.
+                    foreach (var r in _satinRows) { SatinRowUi(r, Y(y, 118f), 118f); y += 118f + 18f; }
+                    y += 22f;
+                }
+                else
+                {
+                    _u1BadgeY = Y(y, 72f);
+                    y += 72f + 52f;
+                }
                 groupAbove = 124f; // yıldızlar kartın üstünde
+            }
+            else if (_satin)
+            {
+                // Kırmızı kurdele kartın üst kenarına oturur (maket 04: kurdele kartı iki yandan aşar); maskot üstünden bakar.
+                var m = UiFactory.Image("Mascot", _card, SpecialArt.Mascot(SpecialArt.Mood.Happy), Color.white);
+                m.preserveAspect = true;
+                m.raycastTarget = false;
+                UiFactory.Place(m.rectTransform, new Vector2(0.5f, 1f), new Vector2(-190f, 120f), new Vector2(230f, 220f));
+                var rib = UiFactory.Rect("Ribbon", _card);
+                UiFactory.Place(rib, new Vector2(0.5f, 1f), new Vector2(0f, -20f), new Vector2(920f, 254f));
+                var band = UiFactory.Image("Band", rib, Satin.Sprite("ribbon_red"), Color.white);
+                band.preserveAspect = true;
+                band.raycastTarget = false;
+                UiFactory.Stretch(band.rectTransform);
+                var t = UiFactory.Title("Title", rib, Ui1.Case(title, false), 62, Color.white, new Color(0.55f, 0.08f, 0.1f, 1f));
+                t.raycastTarget = false;
+                UiFactory.Stretch(t.rectTransform, 150f, 150f, 50f, 96f);
+                t.enableAutoSizing = true; t.fontSizeMax = 62; t.fontSizeMin = 34;
+                _ribbon = rib;
+                y = 150f;
+                if (!string.IsNullOrEmpty(subtitle))
+                {
+                    var sub = Ui1.Label("Lead", _card, subtitle, 34, Satin.Ink);
+                    UiFactory.Place(sub.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, Y(y, 90f)), new Vector2(740f, 90f));
+                    sub.enableAutoSizing = true; sub.fontSizeMax = 34; sub.fontSizeMin = 22;
+                    y += 90f + 24f;
+                }
+                var lg = _satinLoseGoals;
+                if (lg != null && lg.Count > 0)
+                {
+                    // Maket 04 "Kalan Görevler": başlık, görev simgeleri ve kalan sayı; azsa "Çok yaklaştın" uyarı satırı.
+                    int left = 0;
+                    foreach (var g in lg) left += Mathf.Max(0, g.Amount - g.Progress);
+                    bool close = left > 0 && left <= 3;
+                    float ch = close ? 270f : 200f;
+                    _u1Chip = Ui1.Chip("SubtitleChip", _card, new Vector2(0.5f, 1f), new Vector2(0f, Y(y, ch)), new Vector2(860f, ch));
+                    _u1Subtitle = Ui1.Label("Subtitle", _u1Chip.transform, "", 30, Satin.Ink);
+                    UiFactory.Stretch(_u1Subtitle.rectTransform, 36, 36, 6, 8);
+                    var head = Ui1.Label("LeftTitle", _u1Chip.transform, Loc.T("satin.left"), 36, Satin.Ink);
+                    UiFactory.Place(head.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -36f), new Vector2(700f, 50f));
+                    _satinGoalArea = UiFactory.Rect("GoalArea", _u1Chip.transform);
+                    UiFactory.Place(_satinGoalArea, new Vector2(0.5f, 1f), new Vector2(0f, -122f), new Vector2(780f, 110f));
+                    if (close)
+                    {
+                        var warn = UiFactory.Image("Warning", _u1Chip.transform, Satin.Sprite("row_warning"), Color.white, true);
+                        warn.raycastTarget = false;
+                        warn.pixelsPerUnitMultiplier = 96f / 62f;
+                        UiFactory.Place(warn.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -218f), new Vector2(780f, 62f));
+                        var wt = Ui1.Label("Text", warn.transform, Loc.F("satin.close", left), 34, new Color32(0xD6, 0x2B, 0x2B, 0xFF));
+                        UiFactory.Stretch(wt.rectTransform, 20, 20, 4, 6);
+                        wt.enableAutoSizing = true; wt.fontSizeMax = 34; wt.fontSizeMin = 22;
+                    }
+                    y += ch + 36f;
+                }
+                groupAbove = 160f;
             }
             else
             {
@@ -452,12 +549,13 @@ namespace KatKat.UI
                 string text = victory && i == 0 && hasPreview && !preview.Value.IsEnd
                     ? Loc.T("ui.next").Replace("\\n", " ").Replace("\n", " ") : Ui1.Case(b.Label, true);
                 float bh = b.ShowsAdIcon ? 136f : 116f; // reklam düğmesi biraz daha yüksek (2026-11-09)
-                var btn = Ui1.Button(b.Label, btnRoot, text, b.Primary, new Vector2(0.5f, 1f), new Vector2(0f, Y(y, bh)), new Vector2(748f, bh), guarded,
+                var btn = Ui1.Button(b.Label, btnRoot, text, b.Primary, new Vector2(0.5f, 1f), new Vector2(0f, Y(y, bh)), new Vector2(_satin ? 860f : 748f, bh), guarded,
                     b.ShowsAdIcon ? UiArt.Icon(UiIcon.Play) : null, 44);
                 y += bh;
                 _buttons.Add(btn);
             }
             float h = y + 56f;
+            if (_satin) SatinButtons();
             _card.sizeDelta = new Vector2(W, h);
             float H = root.rect.height > 100f ? root.rect.height : HudView.RefHeight;
             float group = groupAbove + h + groupBelow;
@@ -531,8 +629,103 @@ namespace KatKat.UI
         }
 
         /// <summary>ui1/15: kayıp kartında alt başlık kapsülü kalan hedef özetine döner (gerçek hedeften).</summary>
+        /// <summary>Saten düğmeler: birincil turkuaz (button_primary), ikincil krem (button_secondary); hedef satırları card_row.</summary>
+        private void SatinButtons()
+        {
+            for (int i = 0; i < _buttons.Count; i++)
+            {
+                var b = _buttons[i];
+                var bg = b.transform.Find("Bg")?.GetComponent<Image>();
+                if (bg == null) continue;
+                bool primary = bg.sprite == Ui1.Art("button-primary");
+                float h = ((RectTransform)b.transform).sizeDelta.y;
+                bg.sprite = Satin.Sprite(primary ? "button_primary" : "button_secondary");
+                bg.type = Image.Type.Sliced;
+                bg.pixelsPerUnitMultiplier = (primary ? 122f : 99f) / h;
+                var t = b.transform.Find("Text")?.GetComponent<TMPro.TextMeshProUGUI>();
+                if (t != null) t.color = primary ? Color.white : Satin.Ink;
+                // Maket 04: reklam düğmesinde video simgesi, "Tekrar dene"de kalp.
+                var ic = b.transform.Find("Icon")?.GetComponent<Image>();
+                if (ic != null) ic.sprite = Satin.Sprite("icon_ad");
+                else if (b.name == Loc.T("btn.retry") && t != null)
+                {
+                    var heart = UiFactory.Image("Icon", b.transform, Satin.Sprite("icon_heart"), Color.white);
+                    heart.preserveAspect = true;
+                    heart.raycastTarget = false;
+                    float s = h * 0.62f;
+                    UiFactory.Place(heart.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-150f, 2f), new Vector2(s, s));
+                    t.rectTransform.anchoredPosition += new Vector2(40f, 0f);
+                }
+            }
+            foreach (var chip in _card.GetComponentsInChildren<Image>(true))
+            {
+                if (chip.name != "GoalChip" && chip.name != "SubtitleChip") continue;
+                chip.sprite = Satin.Sprite("card_row");
+                chip.type = Image.Type.Sliced;
+                chip.color = Color.white;
+                chip.pixelsPerUnitMultiplier = 114f / chip.rectTransform.sizeDelta.y;
+            }
+        }
+
+        /// <summary>Saten satırı: card_row zemin, solda simge, başlık ve sağda değer; ilerleme varsa altta çubuk.</summary>
+        private void SatinRowUi(SatinRow r, float centerY, float h)
+        {
+            var row = UiFactory.Image("SatinRow", _card, Satin.Sprite("card_row"), Color.white, true);
+            row.raycastTarget = false;
+            row.pixelsPerUnitMultiplier = 114f / h;
+            const float rw = 860f;
+            UiFactory.Place(row.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, centerY), new Vector2(rw, h));
+            var ic = UiFactory.Image("Icon", row.transform, Satin.Sprite(r.Icon), Color.white);
+            ic.preserveAspect = true;
+            ic.raycastTarget = false;
+            UiFactory.Place(ic.rectTransform, new Vector2(0f, 0.5f), new Vector2(76f, 0f), new Vector2(84f, 84f));
+            bool bar = r.Progress >= 0f;
+            float textY = bar ? 20f : 0f;
+            // Uzun değer (bölüm puanı ve ZPE) başlıktan yer alır.
+            float vw = r.Value != null && r.Value.Length > 14 ? 470f : 300f, tw0 = rw - 140f - 40f - vw - 10f;
+            var t = Ui1.Label("Title", row.transform, r.Title, 36, Satin.Ink);
+            t.alignment = TMPro.TextAlignmentOptions.MidlineLeft;
+            UiFactory.Place(t.rectTransform, new Vector2(0f, 0.5f), new Vector2(140f + tw0 * 0.5f, textY), new Vector2(tw0, 50f));
+            t.enableAutoSizing = true; t.fontSizeMax = 36; t.fontSizeMin = 22;
+            var v = Ui1.Label("Value", row.transform, r.Value, 36, Satin.Teal);
+            v.alignment = TMPro.TextAlignmentOptions.MidlineRight;
+            UiFactory.Place(v.rectTransform, new Vector2(1f, 0.5f), new Vector2(-40f - vw * 0.5f, textY), new Vector2(vw, 50f));
+            v.enableAutoSizing = true; v.fontSizeMax = 36; v.fontSizeMin = 24;
+            if (!bar) return;
+            var track = UiFactory.Image("Track", row.transform, Satin.Sprite("mastery_bar_track"), Color.white, true);
+            track.raycastTarget = false;
+            track.pixelsPerUnitMultiplier = 87f / 30f;
+            var trt = track.rectTransform;
+            trt.anchorMin = trt.anchorMax = new Vector2(0f, 0.5f);
+            trt.pivot = new Vector2(0f, 0.5f);
+            trt.anchoredPosition = new Vector2(140f, -24f);
+            float tw = rw - 140f - 40f;
+            trt.sizeDelta = new Vector2(tw, 30f);
+            var fill = UiFactory.Image("Fill", track.transform, Satin.Sprite("mastery_bar_fill"), Color.white, true);
+            fill.raycastTarget = false;
+            fill.pixelsPerUnitMultiplier = 60f / 20f;
+            var frt = fill.rectTransform;
+            frt.anchorMin = frt.anchorMax = new Vector2(0f, 0.5f);
+            frt.pivot = new Vector2(0f, 0.5f);
+            frt.anchoredPosition = new Vector2(5f, 0f);
+            frt.sizeDelta = new Vector2(Mathf.Max(20f, (tw - 10f) * Mathf.Clamp01(r.Progress)), 20f);
+        }
+
         public void SetGoalSummary(IList<GoalState> goals)
         {
+            if (_satin && _satinGoalArea != null && goals != null && goals.Count > 0)
+            {
+                // Kalan görevler: simge ve kalan sayı (tamamlanana onay), başlığın altında ortalı.
+                FillGoals(_satinGoalArea, goals, true, 100f);
+                foreach (Transform c in _satinGoalArea)
+                {
+                    if (c.name != "Count") continue;
+                    var tx = c.GetComponent<TMPro.TextMeshProUGUI>();
+                    if (tx != null) tx.color = Satin.Ink;
+                }
+                return;
+            }
+            if (_satin && _u1Chip != null && goals != null && goals.Count > 0) _u1Chip.gameObject.SetActive(true);
             if (!_u1 || _u1Chip == null || goals == null || goals.Count == 0) return;
             _u1Subtitle.gameObject.SetActive(false);
             float w = Mathf.Clamp(goals.Count * 250f + 90f, 605f, 760f);
@@ -692,6 +885,7 @@ namespace KatKat.UI
             _starsWon = Mathf.Clamp(won, 0, 3);
             if (_medal != null) _medal.gameObject.SetActive(false);
             var sprite = PremiumArt.Get("icon_star") ?? ProceduralArt.StarSprite;
+            if (_satin) sprite = Satin.Sprite("big_star_on");
             var pos = new[] { new Vector2(-190f, 105f), new Vector2(0f, 160f), new Vector2(190f, 105f) };
             var size = new[] { 170f, 220f, 170f };
             if (_u1 && _style != Style.Victory)
@@ -714,7 +908,8 @@ namespace KatKat.UI
             }
             for (int i = 0; i < 3; i++)
             {
-                var img = UiFactory.Image("Star" + (i + 1), _card, sprite, i < _starsWon ? Color.white : new Color(0.5f, 0.48f, 0.55f, 0.9f));
+                var img = UiFactory.Image("Star" + (i + 1), _card, _satin && i >= _starsWon ? Satin.Sprite("big_star_off") : sprite,
+                    i < _starsWon || _satin ? Color.white : new Color(0.5f, 0.48f, 0.55f, 0.9f));
                 img.preserveAspect = true;
                 UiFactory.Place(img.rectTransform, new Vector2(0.5f, 1f), pos[i], new Vector2(size[i], size[i]));
                 img.rectTransform.SetSiblingIndex(1);
@@ -739,6 +934,7 @@ namespace KatKat.UI
         public void SetBadge(string text)
         {
             if (string.IsNullOrEmpty(text) || _card == null) return;
+            if (_satin && _satinRows != null && _satinRows.Count > 0) return; // saten kartta puan satırda
             if (_u1 && !float.IsNaN(_u1BadgeY)) { BadgeUi1(text); return; }
             if (_u3)
             {

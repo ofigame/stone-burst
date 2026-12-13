@@ -221,8 +221,60 @@ namespace KatKat.UI
             var mark = UiFactory.Image("Mark", check.transform, UiArt.Icon(UiIcon.Check), Color.white);
             UiFactory.Stretch(mark.rectTransform, 5, 5, 5, 5);
             c._check = check.rectTransform;
+            if (Satin.On) c.SatinSkin(size);
             c.Set(goal.Progress, false);
             return c;
+        }
+
+        /// <summary>
+        /// 2026-12-13 Crystal Satin maketi: krem yuva (DropSatin/goal_slot), taş üstte, kalan sayı altında koyu yazıyla (rozet hapı yok);
+        /// tamamlanınca yeşil onay rozeti.
+        /// </summary>
+        private void SatinSkin(float size)
+        {
+            var bg = Root.Find("Bg")?.GetComponent<Image>();
+            if (bg != null) { bg.sprite = Satin.Sprite("goal_slot"); bg.type = Image.Type.Sliced; bg.pixelsPerUnitMultiplier = 178f / size; }
+            float iconSize = size * 0.44f; // maket: simge kutunun üst yarısında, sayı altında kutu içinde
+            Icon.anchoredPosition = new Vector2(0f, size * 0.15f);
+            Icon.sizeDelta = Vector2.one * iconSize;
+            if (_glow != null) _glow.rectTransform.anchoredPosition = Icon.anchoredPosition;
+            if (_badge != null)
+            {
+                var b = _badge.GetComponent<Image>();
+                if (b != null) b.enabled = false;
+                var brt = (RectTransform)_badge.transform;
+                brt.anchorMin = new Vector2(0f, 0f);
+                brt.anchorMax = new Vector2(1f, 0f);
+                brt.pivot = new Vector2(0.5f, 0f);
+                brt.sizeDelta = new Vector2(0f, size * 0.34f);
+                brt.anchoredPosition = new Vector2(0f, size * 0.10f);
+            }
+            if (_count != null)
+            {
+                UiFactory.Stretch(_count.rectTransform);
+                _count.color = Satin.Ink;
+                _count.outlineWidth = 0f;
+                // 2026-12-13 (kullanıcı: "görevlerdeki sayı okunmuyor"): sabit, kalın, büyük rakam.
+                _count.enableAutoSizing = false;
+                _count.fontSize = Mathf.RoundToInt(size * 0.32f);
+                _count.fontStyle = TMPro.FontStyles.Bold;
+                _count.alignment = TMPro.TextAlignmentOptions.Center;
+                _count.overflowMode = TMPro.TextOverflowModes.Overflow;
+            }
+            if (_check != null)
+            {
+                var ck = _check.GetComponent<Image>();
+                var sp = Satin.Sprite("icon_check");
+                if (ck != null && sp != null)
+                {
+                    ck.sprite = sp; ck.color = Color.white; ck.preserveAspect = true;
+                    var ol = ck.GetComponent<Outline>(); if (ol != null) ol.enabled = false;
+                    var mk = _check.Find("Mark"); if (mk != null) mk.gameObject.SetActive(false);
+                }
+                _check.anchorMin = _check.anchorMax = new Vector2(1f, 0f);
+                _check.anchoredPosition = new Vector2(-size * 0.12f, size * 0.12f);
+                _check.sizeDelta = Vector2.one * size * 0.4f;
+            }
         }
 
         // v14 (kullanıcı 2026-11-16: zincir tamamen kaldırılsın): zincir hedefinin zincir işareti kalktı.
