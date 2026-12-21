@@ -1,0 +1,2603 @@
+{
+  "schema": "sb.glass.view.1.1.1",
+  "purpose": "Expected Unity PlayMode presentation for the internal Test list. No changes to rules, scene layout or saves. This is test data, not an executable runner.",
+  "conventions": {
+    "grid": "7 columns x 9 rows. Coordinates are [column,row] from bottom left, both one-based. Compare cell sets without order. Frame arrays are in authored order.",
+    "action": "D column = paid drop. S c1 r1 c2 r2 = swap. A c r = special tap. T row = free tray shot. Start each case fresh with no rockets.",
+    "glass": "One character per authored frame. Dot means closed. B blue, Y yellow, C coral, P purple, G green. The original captured glass must persist regardless of current occupant.",
+    "snapshot": "After each settled action, before the next gesture or before the win sheet covers the board. For win, litStars is the final count after animation. An occupied open frame still has its smooth rim and check above the stone.",
+    "preview": "Use one held pointer to sweep through the listed columns in order BEFORE the action. Settle on each column for one rendered frame. Inspect visible preview objects after Canvas update, including ones outside the current target set. The last column is the actual drop. Run an independent cancel pass and assert no logical mutations before committing.",
+    "expected": "Each preview frame must have exactly the indicated first-wave outlines, plus two landing ghosts. On acceptance, cancellation, focus loss or switch to tray targeting, the preview is empty by the next rendered frame. Dedicated L01 ready slots, persistent frame rims and tray row targeting are separate layers.",
+    "evidence": "Video timestamps are seek locations in seconds, not simulation times. Assertions target rendered objects, including visibility, clipping, final alpha and sort order. Counts from the model alone do not pass.",
+    "provenance": "The supplied board reference verifies D, S and A. The L07 tray shot was checked separately against the six occupants and gravity. No Unity run is implied."
+  },
+  "evidence": [
+    {
+      "video": "V11_B.mp4",
+      "seconds": [
+        6.8,
+        7.6,
+        14.1
+      ],
+      "issue": "Stale match outlines from prior columns. At 14.10 only one closed frame and two open panes are expected, with zero drop previews."
+    },
+    {
+      "video": "V11_C.mp4",
+      "seconds": [
+        4.2,
+        7.533,
+        9.967
+      ],
+      "issue": "Open panes disappear. Expected two, three, then four open panes. At 9.967 the empty cells [4,3] and [4,4] must have no preview."
+    }
+  ],
+  "limits": {
+    "clearOldPreviewBeforeNextRender": true,
+    "minimumPreviewStrokeUnits": 4,
+    "frameSidePitch": 0.94,
+    "refilledFacePitch": 0.74,
+    "checkBoxPitch": 0.18,
+    "checkDiscPitch": 0.24,
+    "checkCenterInsetPitch": 0.136,
+    "openRim": "#767676",
+    "checkDisc": "#343434",
+    "check": "#FFFFFF",
+    "frameGoalPill": "#343434",
+    "colorGoalPill": "#08716F",
+    "hudChipMaxAfterCatchMs": 80,
+    "rocketTravelMs": 164,
+    "rocketCleanupDeadlineMs": 180
+  },
+  "cases": [
+    {
+      "caseId": "witness_01",
+      "level": 1,
+      "frames": [
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "baseMoves": 4,
+      "steps": [
+        {
+          "number": 1,
+          "action": [
+            "D",
+            4
+          ],
+          "pairBottomFirst": "BY",
+          "previewSweep": [
+            {
+              "column": 4,
+              "ghostCellsBottomFirst": [
+                [
+                  4,
+                  2
+                ],
+                [
+                  4,
+                  3
+                ]
+              ],
+              "matchOutlineCells": [
+                [
+                  2,
+                  2
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  4,
+                  2
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  3,
+                  3
+                ],
+                [
+                  4,
+                  3
+                ]
+              ]
+            },
+            {
+              "column": 1,
+              "ghostCellsBottomFirst": [
+                [
+                  1,
+                  4
+                ],
+                [
+                  1,
+                  5
+                ]
+              ],
+              "matchOutlineCells": []
+            },
+            {
+              "column": 4,
+              "ghostCellsBottomFirst": [
+                [
+                  4,
+                  2
+                ],
+                [
+                  4,
+                  3
+                ]
+              ],
+              "matchOutlineCells": [
+                [
+                  2,
+                  2
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  4,
+                  2
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  3,
+                  3
+                ],
+                [
+                  4,
+                  3
+                ]
+              ]
+            }
+          ],
+          "settled": {
+            "glass": "BY",
+            "closed": [],
+            "open": [
+              {
+                "cell": [
+                  2,
+                  2
+                ],
+                "ink": "B",
+                "occupant": "."
+              },
+              {
+                "cell": [
+                  3,
+                  3
+                ],
+                "ink": "Y",
+                "occupant": "."
+              }
+            ],
+            "matchOutlineCells": [],
+            "aimGhostCells": [],
+            "aimLineVisible": false,
+            "phase": "win",
+            "movesLeft": 3,
+            "rockets": 0,
+            "litStars": 3,
+            "pairIndex": 1
+          }
+        }
+      ]
+    },
+    {
+      "caseId": "witness_02",
+      "level": 2,
+      "frames": [
+        [
+          2,
+          2
+        ],
+        [
+          4,
+          2
+        ]
+      ],
+      "baseMoves": 4,
+      "steps": [
+        {
+          "number": 1,
+          "action": [
+            "S",
+            3,
+            3,
+            3,
+            2
+          ],
+          "settled": {
+            "glass": "CC",
+            "closed": [],
+            "open": [
+              {
+                "cell": [
+                  2,
+                  2
+                ],
+                "ink": "C",
+                "occupant": "B"
+              },
+              {
+                "cell": [
+                  4,
+                  2
+                ],
+                "ink": "C",
+                "occupant": "C"
+              }
+            ],
+            "matchOutlineCells": [],
+            "aimGhostCells": [],
+            "aimLineVisible": false,
+            "phase": "win",
+            "movesLeft": 3,
+            "rockets": 0,
+            "litStars": 3,
+            "pairIndex": 0
+          }
+        }
+      ]
+    },
+    {
+      "caseId": "witness_03",
+      "level": 3,
+      "frames": [
+        [
+          2,
+          3
+        ],
+        [
+          6,
+          1
+        ]
+      ],
+      "baseMoves": 6,
+      "steps": [
+        {
+          "number": 1,
+          "action": [
+            "D",
+            4
+          ],
+          "pairBottomFirst": "BC",
+          "previewSweep": [
+            {
+              "column": 4,
+              "ghostCellsBottomFirst": [
+                [
+                  4,
+                  3
+                ],
+                [
+                  4,
+                  4
+                ]
+              ],
+              "matchOutlineCells": [
+                [
+                  2,
+                  3
+                ],
+                [
+                  3,
+                  3
+                ],
+                [
+                  4,
+                  3
+                ]
+              ]
+            }
+          ],
+          "settled": {
+            "glass": "B.",
+            "closed": [
+              [
+                6,
+                1
+              ]
+            ],
+            "open": [
+              {
+                "cell": [
+                  2,
+                  3
+                ],
+                "ink": "B",
+                "occupant": "."
+              }
+            ],
+            "matchOutlineCells": [],
+            "aimGhostCells": [],
+            "aimLineVisible": false,
+            "phase": "playing",
+            "movesLeft": 5,
+            "rockets": 0,
+            "litStars": 0,
+            "pairIndex": 1
+          }
+        },
+        {
+          "number": 2,
+          "action": [
+            "S",
+            6,
+            1,
+            6,
+            2
+          ],
+          "settled": {
+            "glass": "BB",
+            "closed": [],
+            "open": [
+              {
+                "cell": [
+                  2,
+                  3
+                ],
+                "ink": "B",
+                "occupant": "."
+              },
+              {
+                "cell": [
+                  6,
+                  1
+                ],
+                "ink": "B",
+                "occupant": "C"
+              }
+            ],
+            "matchOutlineCells": [],
+            "aimGhostCells": [],
+            "aimLineVisible": false,
+            "phase": "win",
+            "movesLeft": 4,
+            "rockets": 0,
+            "litStars": 3,
+            "pairIndex": 1
+          }
+        }
+      ]
+    },
+    {
+      "caseId": "witness_04",
+      "level": 4,
+      "frames": [
+        [
+          1,
+          2
+        ],
+        [
+          7,
+          2
+        ]
+      ],
+      "baseMoves": 6,
+      "steps": [
+        {
+          "number": 1,
+          "action": [
+            "S",
+            4,
+            3,
+            4,
+            2
+          ],
+          "settled": {
+            "glass": "..",
+            "closed": [
+              [
+                1,
+                2
+              ],
+              [
+                7,
+                2
+              ]
+            ],
+            "open": [],
+            "matchOutlineCells": [],
+            "aimGhostCells": [],
+            "aimLineVisible": false,
+            "phase": "playing",
+            "movesLeft": 5,
+            "rockets": 0,
+            "litStars": 0,
+            "pairIndex": 0
+          }
+        },
+        {
+          "number": 2,
+          "action": [
+            "A",
+            4,
+            2
+          ],
+          "settled": {
+            "glass": "YC",
+            "closed": [],
+            "open": [
+              {
+                "cell": [
+                  1,
+                  2
+                ],
+                "ink": "Y",
+                "occupant": "C"
+              },
+              {
+                "cell": [
+                  7,
+                  2
+                ],
+                "ink": "C",
+                "occupant": "B"
+              }
+            ],
+            "matchOutlineCells": [],
+            "aimGhostCells": [],
+            "aimLineVisible": false,
+            "phase": "win",
+            "movesLeft": 4,
+            "rockets": 0,
+            "litStars": 3,
+            "pairIndex": 0
+          }
+        }
+      ]
+    },
+    {
+      "caseId": "witness_05",
+      "level": 5,
+      "frames": [
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          5,
+          2
+        ]
+      ],
+      "baseMoves": 7,
+      "steps": [
+        {
+          "number": 1,
+          "action": [
+            "D",
+            4
+          ],
+          "pairBottomFirst": "CY",
+          "previewSweep": [
+            {
+              "column": 4,
+              "ghostCellsBottomFirst": [
+                [
+                  4,
+                  3
+                ],
+                [
+                  4,
+                  4
+                ]
+              ],
+              "matchOutlineCells": [
+                [
+                  2,
+                  3
+                ],
+                [
+                  3,
+                  3
+                ],
+                [
+                  4,
+                  3
+                ],
+                [
+                  5,
+                  3
+                ],
+                [
+                  6,
+                  3
+                ]
+              ]
+            }
+          ],
+          "settled": {
+            "glass": "...",
+            "closed": [
+              [
+                3,
+                2
+              ],
+              [
+                4,
+                2
+              ],
+              [
+                5,
+                2
+              ]
+            ],
+            "open": [],
+            "matchOutlineCells": [],
+            "aimGhostCells": [],
+            "aimLineVisible": false,
+            "phase": "playing",
+            "movesLeft": 6,
+            "rockets": 0,
+            "litStars": 0,
+            "pairIndex": 1
+          }
+        },
+        {
+          "number": 2,
+          "action": [
+            "A",
+            4,
+            3
+          ],
+          "settled": {
+            "glass": "YBY",
+            "closed": [],
+            "open": [
+              {
+                "cell": [
+                  3,
+                  2
+                ],
+                "ink": "Y",
+                "occupant": "."
+              },
+              {
+                "cell": [
+                  4,
+                  2
+                ],
+                "ink": "B",
+                "occupant": "."
+              },
+              {
+                "cell": [
+                  5,
+                  2
+                ],
+                "ink": "Y",
+                "occupant": "."
+              }
+            ],
+            "matchOutlineCells": [],
+            "aimGhostCells": [],
+            "aimLineVisible": false,
+            "phase": "win",
+            "movesLeft": 5,
+            "rockets": 0,
+            "litStars": 3,
+            "pairIndex": 1
+          }
+        }
+      ]
+    },
+    {
+      "caseId": "witness_06",
+      "level": 6,
+      "frames": [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          5,
+          3
+        ]
+      ],
+      "baseMoves": 7,
+      "steps": [
+        {
+          "number": 1,
+          "action": [
+            "S",
+            1,
+            1,
+            1,
+            2
+          ],
+          "settled": {
+            "glass": ".PC",
+            "closed": [
+              [
+                1,
+                2
+              ]
+            ],
+            "open": [
+              {
+                "cell": [
+                  3,
+                  1
+                ],
+                "ink": "P",
+                "occupant": "B"
+              },
+              {
+                "cell": [
+                  5,
+                  3
+                ],
+                "ink": "C",
+                "occupant": "B"
+              }
+            ],
+            "matchOutlineCells": [],
+            "aimGhostCells": [],
+            "aimLineVisible": false,
+            "phase": "playing",
+            "movesLeft": 6,
+            "rockets": 0,
+            "litStars": 0,
+            "pairIndex": 0
+          }
+        },
+        {
+          "number": 2,
+          "action": [
+            "D",
+            1
+          ],
+          "pairBottomFirst": "YY",
+          "previewSweep": [
+            {
+              "column": 1,
+              "ghostCellsBottomFirst": [
+                [
+                  1,
+                  3
+                ],
+                [
+                  1,
+                  4
+                ]
+              ],
+              "matchOutlineCells": [
+                [
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  2
+                ],
+                [
+                  1,
+                  3
+                ],
+                [
+                  1,
+                  4
+                ]
+              ]
+            }
+          ],
+          "settled": {
+            "glass": "YPC",
+            "closed": [],
+            "open": [
+              {
+                "cell": [
+                  1,
+                  2
+                ],
+                "ink": "Y",
+                "occupant": "."
+              },
+              {
+                "cell": [
+                  3,
+                  1
+                ],
+                "ink": "P",
+                "occupant": "B"
+              },
+              {
+                "cell": [
+                  5,
+                  3
+                ],
+                "ink": "C",
+                "occupant": "B"
+              }
+            ],
+            "matchOutlineCells": [],
+            "aimGhostCells": [],
+            "aimLineVisible": false,
+            "phase": "win",
+            "movesLeft": 5,
+            "rockets": 0,
+            "litStars": 3,
+            "pairIndex": 1
+          }
+        }
+      ]
+    },
+    {
+      "caseId": "witness_07",
+      "level": 7,
+      "frames": [
+        [
+          2,
+          3
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          6,
+          3
+        ]
+      ],
+      "baseMoves": 7,
+      "steps": [
+        {
+          "number": 1,
+          "action": [
+            "S",
+            5,
+            2,
+            5,
+            3
+          ],
+          "settled": {
+            "glass": "..P",
+            "closed": [
+              [
+                2,
+                3
+              ],
+              [
+                5,
+                2
+              ]
+            ],
+            "open": [
+              {
+                "cell": [
+                  6,
+                  3
+                ],
+                "ink": "P",
+                "occupant": "."
+              }
+            ],
+            "matchOutlineCells": [],
+            "aimGhostCells": [],
+            "aimLineVisible": false,
+            "phase": "playing",
+            "movesLeft": 6,
+            "rockets": 0,
+            "litStars": 0,
+            "pairIndex": 0
+          }
+        },
+        {
+          "number": 2,
+          "action": [
+            "S",
+            5,
+            2,
+            6,
+            2
+          ],
+          "settled": {
+            "glass": ".BP",
+            "closed": [
+              [
+                2,
+                3
+              ]
+            ],
+            "open": [
+              {
+                "cell": [
+                  5,
+                  2
+                ],
+                "ink": "B",
+                "occupant": "B"
+              },
+              {
+                "cell": [
+                  6,
+                  3
+                ],
+                "ink": "P",
+                "occupant": "."
+              }
+            ],
+            "matchOutlineCells": [],
+            "aimGhostCells": [],
+            "aimLineVisible": false,
+            "phase": "playing",
+            "movesLeft": 5,
+            "rockets": 0,
+            "litStars": 0,
+            "pairIndex": 0
+          }
+        },
+        {
+          "number": 3,
+          "action": [
+            "S",
+            5,
+            1,
+            5,
+            2
+          ],
+          "settled": {
+            "glass": ".BP",
+            "closed": [
+              [
+                2,
+                3
+              ]
+            ],
+            "open": [
+              {
+                "cell": [
+                  5,
+                  2
+                ],
+                "ink": "B",
+                "occupant": "."
+              },
+              {
+                "cell": [
+                  6,
+                  3
+                ],
+                "ink": "P",
+                "occupant": "."
+              }
+            ],
+            "matchOutlineCells": [],
+            "aimGhostCells": [],
+            "aimLineVisible": false,
+            "phase": "playing",
+            "movesLeft": 4,
+            "rockets": 1,
+            "litStars": 0,
+            "pairIndex": 0
+          }
+        },
+        {
+          "number": 4,
+          "action": [
+            "D",
+            2
+          ],
+          "pairBottomFirst": "YY",
+          "previewSweep": [
+            {
+              "column": 2,
+              "ghostCellsBottomFirst": [
+                [
+                  2,
+                  4
+                ],
+                [
+                  2,
+                  5
+                ]
+              ],
+              "matchOutlineCells": [
+                [
+                  2,
+                  3
+                ],
+                [
+                  2,
+                  4
+                ],
+                [
+                  2,
+                  5
+                ]
+              ]
+            }
+          ],
+          "settled": {
+            "glass": "YBP",
+            "closed": [],
+            "open": [
+              {
+                "cell": [
+                  2,
+                  3
+                ],
+                "ink": "Y",
+                "occupant": "."
+              },
+              {
+                "cell": [
+                  5,
+                  2
+                ],
+                "ink": "B",
+                "occupant": "."
+              },
+              {
+                "cell": [
+                  6,
+                  3
+                ],
+                "ink": "P",
+                "occupant": "."
+              }
+            ],
+            "matchOutlineCells": [],
+            "aimGhostCells": [],
+            "aimLineVisible": false,
+            "phase": "win",
+            "movesLeft": 3,
+            "rockets": 1,
+            "litStars": 3,
+            "pairIndex": 1
+          }
+        }
+      ]
+    },
+    {
+      "caseId": "witness_08",
+      "level": 8,
+      "frames": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          7,
+          2
+        ]
+      ],
+      "baseMoves": 8,
+      "steps": [
+        {
+          "number": 1,
+          "action": [
+            "S",
+            2,
+            1,
+            2,
+            2
+          ],
+          "settled": {
+            "glass": "PP..",
+            "closed": [
+              [
+                6,
+                2
+              ],
+              [
+                7,
+                2
+              ]
+            ],
+            "open": [
+              {
+                "cell": [
+                  1,
+                  2
+                ],
+                "ink": "P",
+                "occupant": "C"
+              },
+              {
+                "cell": [
+                  2,
+                  2
+                ],
+                "ink": "P",
+                "occupant": "Y"
+              }
+            ],
+            "matchOutlineCells": [],
+            "aimGhostCells": [],
+            "aimLineVisible": false,
+            "phase": "playing",
+            "movesLeft": 7,
+            "rockets": 0,
+            "litStars": 0,
+            "pairIndex": 0
+          }
+        },
+        {
+          "number": 2,
+          "action": [
+            "S",
+            4,
+            2,
+            4,
+            3
+          ],
+          "settled": {
+            "glass": "PP..",
+            "closed": [
+              [
+                6,
+                2
+              ],
+              [
+                7,
+                2
+              ]
+            ],
+            "open": [
+              {
+                "cell": [
+                  1,
+                  2
+                ],
+                "ink": "P",
+                "occupant": "C"
+              },
+              {
+                "cell": [
+                  2,
+                  2
+                ],
+                "ink": "P",
+                "occupant": "Y"
+              }
+            ],
+            "matchOutlineCells": [],
+            "aimGhostCells": [],
+            "aimLineVisible": false,
+            "phase": "playing",
+            "movesLeft": 6,
+            "rockets": 0,
+            "litStars": 0,
+            "pairIndex": 0
+          }
+        },
+        {
+          "number": 3,
+          "action": [
+            "D",
+            5
+          ],
+          "pairBottomFirst": "BP",
+          "previewSweep": [
+            {
+              "column": 5,
+              "ghostCellsBottomFirst": [
+                [
+                  5,
+                  1
+                ],
+                [
+                  5,
+                  2
+                ]
+              ],
+              "matchOutlineCells": [
+                [
+                  5,
+                  2
+                ],
+                [
+                  6,
+                  2
+                ],
+                [
+                  7,
+                  2
+                ]
+              ]
+            }
+          ],
+          "settled": {
+            "glass": "PPPP",
+            "closed": [],
+            "open": [
+              {
+                "cell": [
+                  1,
+                  2
+                ],
+                "ink": "P",
+                "occupant": "C"
+              },
+              {
+                "cell": [
+                  2,
+                  2
+                ],
+                "ink": "P",
+                "occupant": "Y"
+              },
+              {
+                "cell": [
+                  6,
+                  2
+                ],
+                "ink": "P",
+                "occupant": "C"
+              },
+              {
+                "cell": [
+                  7,
+                  2
+                ],
+                "ink": "P",
+                "occupant": "Y"
+              }
+            ],
+            "matchOutlineCells": [],
+            "aimGhostCells": [],
+            "aimLineVisible": false,
+            "phase": "win",
+            "movesLeft": 5,
+            "rockets": 1,
+            "litStars": 3,
+            "pairIndex": 1
+          }
+        }
+      ]
+    },
+    {
+      "caseId": "witness_09",
+      "level": 9,
+      "frames": [
+        [
+          2,
+          3
+        ],
+        [
+          5,
+          3
+        ]
+      ],
+      "baseMoves": 6,
+      "steps": [
+        {
+          "number": 1,
+          "action": [
+            "A",
+            2,
+            2
+          ],
+          "settled": {
+            "glass": "Y.",
+            "closed": [
+              [
+                5,
+                3
+              ]
+            ],
+            "open": [
+              {
+                "cell": [
+                  2,
+                  3
+                ],
+                "ink": "Y",
+                "occupant": "."
+              }
+            ],
+            "matchOutlineCells": [],
+            "aimGhostCells": [],
+            "aimLineVisible": false,
+            "phase": "playing",
+            "movesLeft": 5,
+            "rockets": 0,
+            "litStars": 0,
+            "pairIndex": 0
+          }
+        },
+        {
+          "number": 2,
+          "action": [
+            "A",
+            5,
+            2
+          ],
+          "settled": {
+            "glass": "YY",
+            "closed": [],
+            "open": [
+              {
+                "cell": [
+                  2,
+                  3
+                ],
+                "ink": "Y",
+                "occupant": "."
+              },
+              {
+                "cell": [
+                  5,
+                  3
+                ],
+                "ink": "Y",
+                "occupant": "."
+              }
+            ],
+            "matchOutlineCells": [],
+            "aimGhostCells": [],
+            "aimLineVisible": false,
+            "phase": "win",
+            "movesLeft": 4,
+            "rockets": 0,
+            "litStars": 3,
+            "pairIndex": 0
+          }
+        }
+      ]
+    },
+    {
+      "caseId": "witness_10",
+      "level": 10,
+      "frames": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          7,
+          2
+        ]
+      ],
+      "baseMoves": 9,
+      "steps": [
+        {
+          "number": 1,
+          "action": [
+            "S",
+            3,
+            3,
+            3,
+            4
+          ],
+          "settled": {
+            "glass": ".Y...",
+            "closed": [
+              [
+                1,
+                2
+              ],
+              [
+                4,
+                2
+              ],
+              [
+                6,
+                3
+              ],
+              [
+                7,
+                2
+              ]
+            ],
+            "open": [
+              {
+                "cell": [
+                  2,
+                  3
+                ],
+                "ink": "Y",
+                "occupant": "."
+              }
+            ],
+            "matchOutlineCells": [],
+            "aimGhostCells": [],
+            "aimLineVisible": false,
+            "phase": "playing",
+            "movesLeft": 8,
+            "rockets": 0,
+            "litStars": 0,
+            "pairIndex": 0
+          }
+        },
+        {
+          "number": 2,
+          "action": [
+            "S",
+            1,
+            1,
+            2,
+            1
+          ],
+          "settled": {
+            "glass": "CY...",
+            "closed": [
+              [
+                4,
+                2
+              ],
+              [
+                6,
+                3
+              ],
+              [
+                7,
+                2
+              ]
+            ],
+            "open": [
+              {
+                "cell": [
+                  1,
+                  2
+                ],
+                "ink": "C",
+                "occupant": "."
+              },
+              {
+                "cell": [
+                  2,
+                  3
+                ],
+                "ink": "Y",
+                "occupant": "."
+              }
+            ],
+            "matchOutlineCells": [],
+            "aimGhostCells": [],
+            "aimLineVisible": false,
+            "phase": "playing",
+            "movesLeft": 7,
+            "rockets": 0,
+            "litStars": 0,
+            "pairIndex": 0
+          }
+        },
+        {
+          "number": 3,
+          "action": [
+            "S",
+            5,
+            1,
+            5,
+            2
+          ],
+          "settled": {
+            "glass": "CY..P",
+            "closed": [
+              [
+                4,
+                2
+              ],
+              [
+                6,
+                3
+              ]
+            ],
+            "open": [
+              {
+                "cell": [
+                  1,
+                  2
+                ],
+                "ink": "C",
+                "occupant": "."
+              },
+              {
+                "cell": [
+                  2,
+                  3
+                ],
+                "ink": "Y",
+                "occupant": "."
+              },
+              {
+                "cell": [
+                  7,
+                  2
+                ],
+                "ink": "P",
+                "occupant": "B"
+              }
+            ],
+            "matchOutlineCells": [],
+            "aimGhostCells": [],
+            "aimLineVisible": false,
+            "phase": "playing",
+            "movesLeft": 6,
+            "rockets": 1,
+            "litStars": 0,
+            "pairIndex": 0
+          }
+        },
+        {
+          "number": 4,
+          "action": [
+            "S",
+            4,
+            2,
+            4,
+            3
+          ],
+          "settled": {
+            "glass": "CY..P",
+            "closed": [
+              [
+                4,
+                2
+              ],
+              [
+                6,
+                3
+              ]
+            ],
+            "open": [
+              {
+                "cell": [
+                  1,
+                  2
+                ],
+                "ink": "C",
+                "occupant": "."
+              },
+              {
+                "cell": [
+                  2,
+                  3
+                ],
+                "ink": "Y",
+                "occupant": "."
+              },
+              {
+                "cell": [
+                  7,
+                  2
+                ],
+                "ink": "P",
+                "occupant": "B"
+              }
+            ],
+            "matchOutlineCells": [],
+            "aimGhostCells": [],
+            "aimLineVisible": false,
+            "phase": "playing",
+            "movesLeft": 5,
+            "rockets": 1,
+            "litStars": 0,
+            "pairIndex": 0
+          }
+        },
+        {
+          "number": 5,
+          "action": [
+            "D",
+            4
+          ],
+          "pairBottomFirst": "PP",
+          "previewSweep": [
+            {
+              "column": 4,
+              "ghostCellsBottomFirst": [
+                [
+                  4,
+                  3
+                ],
+                [
+                  4,
+                  4
+                ]
+              ],
+              "matchOutlineCells": [
+                [
+                  4,
+                  2
+                ],
+                [
+                  4,
+                  3
+                ],
+                [
+                  4,
+                  4
+                ]
+              ]
+            },
+            {
+              "column": 3,
+              "ghostCellsBottomFirst": [
+                [
+                  3,
+                  4
+                ],
+                [
+                  3,
+                  5
+                ]
+              ],
+              "matchOutlineCells": []
+            },
+            {
+              "column": 4,
+              "ghostCellsBottomFirst": [
+                [
+                  4,
+                  3
+                ],
+                [
+                  4,
+                  4
+                ]
+              ],
+              "matchOutlineCells": [
+                [
+                  4,
+                  2
+                ],
+                [
+                  4,
+                  3
+                ],
+                [
+                  4,
+                  4
+                ]
+              ]
+            }
+          ],
+          "settled": {
+            "glass": "CYP.P",
+            "closed": [
+              [
+                6,
+                3
+              ]
+            ],
+            "open": [
+              {
+                "cell": [
+                  1,
+                  2
+                ],
+                "ink": "C",
+                "occupant": "."
+              },
+              {
+                "cell": [
+                  2,
+                  3
+                ],
+                "ink": "Y",
+                "occupant": "."
+              },
+              {
+                "cell": [
+                  4,
+                  2
+                ],
+                "ink": "P",
+                "occupant": "."
+              },
+              {
+                "cell": [
+                  7,
+                  2
+                ],
+                "ink": "P",
+                "occupant": "B"
+              }
+            ],
+            "matchOutlineCells": [],
+            "aimGhostCells": [],
+            "aimLineVisible": false,
+            "phase": "playing",
+            "movesLeft": 4,
+            "rockets": 1,
+            "litStars": 0,
+            "pairIndex": 1
+          }
+        },
+        {
+          "number": 6,
+          "action": [
+            "A",
+            3,
+            3
+          ],
+          "settled": {
+            "glass": "CYPYP",
+            "closed": [],
+            "open": [
+              {
+                "cell": [
+                  1,
+                  2
+                ],
+                "ink": "C",
+                "occupant": "."
+              },
+              {
+                "cell": [
+                  2,
+                  3
+                ],
+                "ink": "Y",
+                "occupant": "."
+              },
+              {
+                "cell": [
+                  4,
+                  2
+                ],
+                "ink": "P",
+                "occupant": "."
+              },
+              {
+                "cell": [
+                  6,
+                  3
+                ],
+                "ink": "Y",
+                "occupant": "B"
+              },
+              {
+                "cell": [
+                  7,
+                  2
+                ],
+                "ink": "P",
+                "occupant": "B"
+              }
+            ],
+            "matchOutlineCells": [],
+            "aimGhostCells": [],
+            "aimLineVisible": false,
+            "phase": "win",
+            "movesLeft": 3,
+            "rockets": 2,
+            "litStars": 3,
+            "pairIndex": 1
+          }
+        }
+      ]
+    },
+    {
+      "caseId": "actual_loss",
+      "level": 1,
+      "frames": [
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "baseMoves": 4,
+      "steps": [
+        {
+          "number": 1,
+          "action": [
+            "D",
+            1
+          ],
+          "pairBottomFirst": "BY",
+          "previewSweep": [
+            {
+              "column": 1,
+              "ghostCellsBottomFirst": [
+                [
+                  1,
+                  4
+                ],
+                [
+                  1,
+                  5
+                ]
+              ],
+              "matchOutlineCells": []
+            }
+          ],
+          "settled": {
+            "glass": "..",
+            "closed": [
+              [
+                2,
+                2
+              ],
+              [
+                3,
+                3
+              ]
+            ],
+            "open": [],
+            "matchOutlineCells": [],
+            "aimGhostCells": [],
+            "aimLineVisible": false,
+            "phase": "playing",
+            "movesLeft": 3,
+            "rockets": 0,
+            "litStars": 0,
+            "pairIndex": 1
+          }
+        },
+        {
+          "number": 2,
+          "action": [
+            "D",
+            2
+          ],
+          "pairBottomFirst": "YY",
+          "previewSweep": [
+            {
+              "column": 2,
+              "ghostCellsBottomFirst": [
+                [
+                  2,
+                  4
+                ],
+                [
+                  2,
+                  5
+                ]
+              ],
+              "matchOutlineCells": [
+                [
+                  2,
+                  3
+                ],
+                [
+                  2,
+                  4
+                ],
+                [
+                  2,
+                  5
+                ]
+              ]
+            }
+          ],
+          "settled": {
+            "glass": "..",
+            "closed": [
+              [
+                2,
+                2
+              ],
+              [
+                3,
+                3
+              ]
+            ],
+            "open": [],
+            "matchOutlineCells": [],
+            "aimGhostCells": [],
+            "aimLineVisible": false,
+            "phase": "playing",
+            "movesLeft": 2,
+            "rockets": 0,
+            "litStars": 0,
+            "pairIndex": 2
+          }
+        },
+        {
+          "number": 3,
+          "action": [
+            "D",
+            3
+          ],
+          "pairBottomFirst": "BC",
+          "previewSweep": [
+            {
+              "column": 3,
+              "ghostCellsBottomFirst": [
+                [
+                  3,
+                  4
+                ],
+                [
+                  3,
+                  5
+                ]
+              ],
+              "matchOutlineCells": []
+            }
+          ],
+          "settled": {
+            "glass": "..",
+            "closed": [
+              [
+                2,
+                2
+              ],
+              [
+                3,
+                3
+              ]
+            ],
+            "open": [],
+            "matchOutlineCells": [],
+            "aimGhostCells": [],
+            "aimLineVisible": false,
+            "phase": "playing",
+            "movesLeft": 1,
+            "rockets": 0,
+            "litStars": 0,
+            "pairIndex": 3
+          }
+        },
+        {
+          "number": 4,
+          "action": [
+            "D",
+            4
+          ],
+          "pairBottomFirst": "CC",
+          "previewSweep": [
+            {
+              "column": 4,
+              "ghostCellsBottomFirst": [
+                [
+                  4,
+                  2
+                ],
+                [
+                  4,
+                  3
+                ]
+              ],
+              "matchOutlineCells": [
+                [
+                  4,
+                  2
+                ],
+                [
+                  5,
+                  2
+                ],
+                [
+                  4,
+                  3
+                ],
+                [
+                  5,
+                  3
+                ]
+              ]
+            }
+          ],
+          "settled": {
+            "glass": "..",
+            "closed": [
+              [
+                2,
+                2
+              ],
+              [
+                3,
+                3
+              ]
+            ],
+            "open": [],
+            "matchOutlineCells": [],
+            "aimGhostCells": [],
+            "aimLineVisible": false,
+            "phase": "loss",
+            "movesLeft": 0,
+            "rockets": 0,
+            "litStars": 0,
+            "pairIndex": 4
+          }
+        }
+      ]
+    },
+    {
+      "caseId": "free_rocket_at_zero",
+      "level": 7,
+      "frames": [
+        [
+          2,
+          3
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          6,
+          3
+        ]
+      ],
+      "baseMoves": 7,
+      "steps": [
+        {
+          "number": 1,
+          "action": [
+            "S",
+            5,
+            2,
+            5,
+            3
+          ],
+          "settled": {
+            "glass": "..P",
+            "closed": [
+              [
+                2,
+                3
+              ],
+              [
+                5,
+                2
+              ]
+            ],
+            "open": [
+              {
+                "cell": [
+                  6,
+                  3
+                ],
+                "ink": "P",
+                "occupant": "."
+              }
+            ],
+            "matchOutlineCells": [],
+            "aimGhostCells": [],
+            "aimLineVisible": false,
+            "phase": "playing",
+            "movesLeft": 6,
+            "rockets": 0,
+            "litStars": 0,
+            "pairIndex": 0
+          }
+        },
+        {
+          "number": 2,
+          "action": [
+            "S",
+            5,
+            2,
+            6,
+            2
+          ],
+          "settled": {
+            "glass": ".BP",
+            "closed": [
+              [
+                2,
+                3
+              ]
+            ],
+            "open": [
+              {
+                "cell": [
+                  5,
+                  2
+                ],
+                "ink": "B",
+                "occupant": "B"
+              },
+              {
+                "cell": [
+                  6,
+                  3
+                ],
+                "ink": "P",
+                "occupant": "."
+              }
+            ],
+            "matchOutlineCells": [],
+            "aimGhostCells": [],
+            "aimLineVisible": false,
+            "phase": "playing",
+            "movesLeft": 5,
+            "rockets": 0,
+            "litStars": 0,
+            "pairIndex": 0
+          }
+        },
+        {
+          "number": 3,
+          "action": [
+            "S",
+            5,
+            1,
+            5,
+            2
+          ],
+          "settled": {
+            "glass": ".BP",
+            "closed": [
+              [
+                2,
+                3
+              ]
+            ],
+            "open": [
+              {
+                "cell": [
+                  5,
+                  2
+                ],
+                "ink": "B",
+                "occupant": "."
+              },
+              {
+                "cell": [
+                  6,
+                  3
+                ],
+                "ink": "P",
+                "occupant": "."
+              }
+            ],
+            "matchOutlineCells": [],
+            "aimGhostCells": [],
+            "aimLineVisible": false,
+            "phase": "playing",
+            "movesLeft": 4,
+            "rockets": 1,
+            "litStars": 0,
+            "pairIndex": 0
+          }
+        },
+        {
+          "number": 4,
+          "action": [
+            "D",
+            1
+          ],
+          "pairBottomFirst": "YY",
+          "previewSweep": [
+            {
+              "column": 2,
+              "ghostCellsBottomFirst": [
+                [
+                  2,
+                  4
+                ],
+                [
+                  2,
+                  5
+                ]
+              ],
+              "matchOutlineCells": [
+                [
+                  2,
+                  3
+                ],
+                [
+                  2,
+                  4
+                ],
+                [
+                  2,
+                  5
+                ]
+              ]
+            },
+            {
+              "column": 1,
+              "ghostCellsBottomFirst": [
+                [
+                  1,
+                  5
+                ],
+                [
+                  1,
+                  6
+                ]
+              ],
+              "matchOutlineCells": []
+            }
+          ],
+          "settled": {
+            "glass": ".BP",
+            "closed": [
+              [
+                2,
+                3
+              ]
+            ],
+            "open": [
+              {
+                "cell": [
+                  5,
+                  2
+                ],
+                "ink": "B",
+                "occupant": "."
+              },
+              {
+                "cell": [
+                  6,
+                  3
+                ],
+                "ink": "P",
+                "occupant": "."
+              }
+            ],
+            "matchOutlineCells": [],
+            "aimGhostCells": [],
+            "aimLineVisible": false,
+            "phase": "playing",
+            "movesLeft": 3,
+            "rockets": 1,
+            "litStars": 0,
+            "pairIndex": 1
+          }
+        },
+        {
+          "number": 5,
+          "action": [
+            "D",
+            3
+          ],
+          "pairBottomFirst": "BC",
+          "previewSweep": [
+            {
+              "column": 4,
+              "ghostCellsBottomFirst": [
+                [
+                  4,
+                  2
+                ],
+                [
+                  4,
+                  3
+                ]
+              ],
+              "matchOutlineCells": []
+            },
+            {
+              "column": 3,
+              "ghostCellsBottomFirst": [
+                [
+                  3,
+                  4
+                ],
+                [
+                  3,
+                  5
+                ]
+              ],
+              "matchOutlineCells": []
+            }
+          ],
+          "settled": {
+            "glass": ".BP",
+            "closed": [
+              [
+                2,
+                3
+              ]
+            ],
+            "open": [
+              {
+                "cell": [
+                  5,
+                  2
+                ],
+                "ink": "B",
+                "occupant": "."
+              },
+              {
+                "cell": [
+                  6,
+                  3
+                ],
+                "ink": "P",
+                "occupant": "."
+              }
+            ],
+            "matchOutlineCells": [],
+            "aimGhostCells": [],
+            "aimLineVisible": false,
+            "phase": "playing",
+            "movesLeft": 2,
+            "rockets": 1,
+            "litStars": 0,
+            "pairIndex": 2
+          }
+        },
+        {
+          "number": 6,
+          "action": [
+            "D",
+            5
+          ],
+          "pairBottomFirst": "CB",
+          "previewSweep": [
+            {
+              "column": 4,
+              "ghostCellsBottomFirst": [
+                [
+                  4,
+                  2
+                ],
+                [
+                  4,
+                  3
+                ]
+              ],
+              "matchOutlineCells": [
+                [
+                  2,
+                  2
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  4,
+                  2
+                ]
+              ]
+            },
+            {
+              "column": 5,
+              "ghostCellsBottomFirst": [
+                [
+                  5,
+                  2
+                ],
+                [
+                  5,
+                  3
+                ]
+              ],
+              "matchOutlineCells": []
+            }
+          ],
+          "settled": {
+            "glass": ".BP",
+            "closed": [
+              [
+                2,
+                3
+              ]
+            ],
+            "open": [
+              {
+                "cell": [
+                  5,
+                  2
+                ],
+                "ink": "B",
+                "occupant": "C"
+              },
+              {
+                "cell": [
+                  6,
+                  3
+                ],
+                "ink": "P",
+                "occupant": "."
+              }
+            ],
+            "matchOutlineCells": [],
+            "aimGhostCells": [],
+            "aimLineVisible": false,
+            "phase": "playing",
+            "movesLeft": 1,
+            "rockets": 1,
+            "litStars": 0,
+            "pairIndex": 3
+          }
+        },
+        {
+          "number": 7,
+          "action": [
+            "D",
+            6
+          ],
+          "pairBottomFirst": "PP",
+          "previewSweep": [
+            {
+              "column": 4,
+              "ghostCellsBottomFirst": [
+                [
+                  4,
+                  2
+                ],
+                [
+                  4,
+                  3
+                ]
+              ],
+              "matchOutlineCells": [
+                [
+                  4,
+                  1
+                ],
+                [
+                  4,
+                  2
+                ],
+                [
+                  4,
+                  3
+                ]
+              ]
+            },
+            {
+              "column": 5,
+              "ghostCellsBottomFirst": [
+                [
+                  5,
+                  4
+                ],
+                [
+                  5,
+                  5
+                ]
+              ],
+              "matchOutlineCells": []
+            },
+            {
+              "column": 6,
+              "ghostCellsBottomFirst": [
+                [
+                  6,
+                  2
+                ],
+                [
+                  6,
+                  3
+                ]
+              ],
+              "matchOutlineCells": []
+            }
+          ],
+          "settled": {
+            "glass": ".BP",
+            "closed": [
+              [
+                2,
+                3
+              ]
+            ],
+            "open": [
+              {
+                "cell": [
+                  5,
+                  2
+                ],
+                "ink": "B",
+                "occupant": "C"
+              },
+              {
+                "cell": [
+                  6,
+                  3
+                ],
+                "ink": "P",
+                "occupant": "P"
+              }
+            ],
+            "matchOutlineCells": [],
+            "aimGhostCells": [],
+            "aimLineVisible": false,
+            "phase": "freeShot",
+            "movesLeft": 0,
+            "rockets": 1,
+            "litStars": 0,
+            "pairIndex": 4
+          }
+        },
+        {
+          "number": 8,
+          "action": [
+            "T",
+            3
+          ],
+          "hitCells": [
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              5,
+              3
+            ],
+            [
+              6,
+              3
+            ],
+            [
+              7,
+              3
+            ]
+          ],
+          "spentMoves": 0,
+          "lossFrames": 0,
+          "settled": {
+            "glass": "YBP",
+            "closed": [],
+            "open": [
+              {
+                "cell": [
+                  2,
+                  3
+                ],
+                "ink": "Y",
+                "occupant": "."
+              },
+              {
+                "cell": [
+                  5,
+                  2
+                ],
+                "ink": "B",
+                "occupant": "C"
+              },
+              {
+                "cell": [
+                  6,
+                  3
+                ],
+                "ink": "P",
+                "occupant": "."
+              }
+            ],
+            "matchOutlineCells": [],
+            "aimGhostCells": [],
+            "aimLineVisible": false,
+            "phase": "win",
+            "movesLeft": 0,
+            "rockets": 0,
+            "litStars": 1,
+            "pairIndex": 4
+          }
+        }
+      ]
+    }
+  ],
+  "extraChecks": [
+    {
+      "caseId": "witness_10",
+      "afterStep": 5,
+      "operation": "Undo once while playable",
+      "expectedStepRestored": 4,
+      "assertion": "Restore CY..P with three open rims and checks. Remove only the pane at [4,2]. Restore previous pair, cost, tray and zero preview."
+    },
+    {
+      "caseId": "free_rocket_at_zero",
+      "afterStep": 7,
+      "operation": "Arm the rocket, then cancel off the board",
+      "expectedStepRestored": 7,
+      "assertion": "No spent rocket, no match outlines, End visible again and no loss sheet."
+    },
+    {
+      "caseId": "witness_01",
+      "afterStep": 0,
+      "operation": "Aim at column 4, sweep to 1, cancel, then repeat with application focus loss",
+      "expectedStepRestored": 0,
+      "assertion": "Four moves and pair BY remain. Exactly two hollow ready slots at [4,2] and [4,3]. No targeting faces or outline strokes."
+    }
+  ],
+  "awardBoundaries": [
+    {
+      "previousBestSumAcrossNine": 16,
+      "level10FirstClearStars": 3,
+      "finalBest": 19,
+      "ownedPieces": 10,
+      "leadSprite": "Butterfly_Lead",
+      "showMosaicCrown": false
+    },
+    {
+      "previousBestSumAcrossNine": 17,
+      "level10FirstClearStars": 3,
+      "finalBest": 20,
+      "ownedPieces": 10,
+      "leadSprite": "Butterfly_Gold",
+      "showMosaicCrown": false
+    },
+    {
+      "previousBestSumAcrossNine": 26,
+      "level10FirstClearStars": 3,
+      "finalBest": 29,
+      "ownedPieces": 10,
+      "leadSprite": "Butterfly_Gold",
+      "showMosaicCrown": false
+    },
+    {
+      "previousBestSumAcrossNine": 27,
+      "level10FirstClearStars": 3,
+      "finalBest": 30,
+      "ownedPieces": 10,
+      "leadSprite": "Butterfly_Gold",
+      "showMosaicCrown": true
+    }
+  ],
+  "receiptAudit": {
+    "firstClearGoldByLevel": [
+      2,
+      2,
+      12,
+      2,
+      7,
+      2,
+      7,
+      2,
+      2,
+      12
+    ],
+    "distinctFirstClearTotal": 50,
+    "repeatDelta": 0,
+    "liveWalletDelta": 0,
+    "tools": [
+      {
+        "level": 5,
+        "id": "Swap",
+        "count": 1
+      },
+      {
+        "level": 7,
+        "id": "Bomb",
+        "count": 1
+      },
+      {
+        "level": 10,
+        "id": "ExtraMoves",
+        "count": 1,
+        "movesEach": 3,
+        "iconLabelKey": "tray.moves.plus"
+      }
+    ]
+  }
+}

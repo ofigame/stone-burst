@@ -74,7 +74,7 @@ namespace KatKat.Game
             // 2026-12-08 (kullanıcı: "Tüm bölümlerde satır sayısı görünenin iki katı olacak"): kayan tahtada akış yalnız görünen satırlarda
             // (kar hariç; kar tahtanın tamamında).
             _wOff = kind != DropFlowKind.Snow && DropViewRows > 0 ? b.Height - DropViewRows : 0;
-            _water = new DropWater(b.Width, b.Height - _wOff, tank, tank) { Endless = true };
+            _water = new DropWater(b.Width, b.Height - _wOff, tank, tank) { Endless = !PlatformEscape }; // kaçış: yığın bir kez akar, tank boşalınca kapı açılır
             _water.Configure(kind);
             if (kind == DropFlowKind.Snow)
             {
@@ -434,7 +434,7 @@ namespace KatKat.Game
         {
             if (_water == null || _session == null || _waterFlushT >= 0f) return;
             var st = _session.State;
-            if (_water.Kind == DropFlowKind.Snow || !_water.Done || _dropLost || !st.DropFilled || st.Status != GameStatus.Idle || CurrentPhase == Phase.Ended) return;
+            if (_water.Kind == DropFlowKind.Snow || !WaterGoalMet || _dropLost || !st.DropFilled || st.Status != GameStatus.Idle || CurrentPhase == Phase.Ended) return;
             DropWaterFlushStart();
         }
 
@@ -521,6 +521,9 @@ namespace KatKat.Game
         }
 
         private float _waterRest;
+
+        /// <summary>Görev tamam: tahliye payı (DoneShare) ya da Kaçış Odası'nda yığının tamamı tahtaya aktı (tank boş).</summary>
+        private bool WaterGoalMet => _water.Done || PlatformEscape && _water.Started && _water.Tank <= 1e-3f;
 
         /// <summary>Kalıntı sınırı: tahtada en çok bu kadar (hücre birimi; görevin %10'u ya da 1 hücre) kaldıysa ve akış durduysa silinir.</summary>
         public const float WaterRestShare = 0.1f, WaterRestMin = 1f, WaterRestWait = 1.2f;
@@ -627,7 +630,7 @@ namespace KatKat.Game
             // 2026-12-06 (kullanıcı: "boşalma yüzdesine ulaşıldığında önce kalan tümü tahtadan boşalsın sonra bölüm kazanılsın"):
             // görev tamam → vana kapanır, bölüm kazanılır; kalan malzeme kutlamada dibe çöker (DropWaterSettleTick).
             if (_waterFlushT >= 0f) return true;
-            if (_water.Done) { DropWaterFlushStart(); return true; }
+            if (WaterGoalMet) { DropWaterFlushStart(); return true; }
             if (!over) { _waterSettle = 0f; return true; }
             _waterSettle += dt;
             if (_water.Draining || (_water.Moving && _waterSettle < 8f)) return true;

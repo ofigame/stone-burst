@@ -14,7 +14,7 @@ namespace KatKat.Game
     public sealed partial class GameController
     {
         /// <summary>Test listesindeki bölüm sayısı (0: düğme gizli).</summary>
-        public const int PilotCount = DropCount;
+        public static readonly int PilotCount = DropCount + PlatformLevels + GlassLevels + TideLevels; // + 2026-12-21 Home Tide (TideSlot…) // + 2026-12-20 Cam Atlas 1–10 (GlassSlot…) // + platform bölümleri (PlatformSlot…)
         private readonly LevelData[] _pilots = new LevelData[PilotCount];
         private int _trialIndex = -1;
 
@@ -35,13 +35,18 @@ namespace KatKat.Game
         {
             _bgPick = -1; // ui3: menüden yeni girişte oyun zemini yeniden seçilir
             var items = new List<MenuView.TrialItem>();
-            for (int i = 0; i < PilotCount; i++)
+            // 2026-12-20 (kullanıcı: "testte sadece bu 20 bölüm olsun. Eski test bölümlerini kaldır"): listede yalnız Cam Atlas 1–20.
+            // 2026-12-21 (kullanıcı: "hemen test etmek istiyorum"): Home Tide listenin başında, ardından Cam Atlas 1–20.
+            var order = new List<int>();
+            for (int i = TideSlot; i < PilotCount; i++) order.Add(i);
+            for (int i = GlassSlot; i < TideSlot; i++) order.Add(i);
+            foreach (int i in order)
             {
                 var d = Trial(i);
                 if (d == null) continue;
                 items.Add(new MenuView.TrialItem
                 {
-                    Index = i, Title = TrialTitle(d), Intro = Loc.T("trial.intro." + d.TrialType), Rules = new List<string>(d.Rules), Done = TrialDone(i), Boss = d.TrialType == "boss",
+                    Index = i, Title = TrialTitle(d), Intro = Loc.T(i >= TideSlot ? "trial.intro.tide" : i >= GlassSlot ? "trial.intro.glass" : i == PlatformSlot ? "trial.intro.platform" : i == PlatformSlot + 1 ? "trial.intro.platform.bridge" : i >= PlatformSlot + 2 ? "trial.intro.platform.escape" : "trial.intro." + d.TrialType), Rules = new List<string>(d.Rules), Done = TrialDone(i), Boss = d.TrialType == "boss",
                 });
             }
             _menu.ShowTrials(items, StartV1);

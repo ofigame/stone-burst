@@ -638,6 +638,12 @@ rival.target.won	Hedefi geçtin: +{0} SB Gold!	You beat the target: +{0} SB Gold
 rival.result.target	Hedef geçildi	Target beaten	Objetivo superado	تم تجاوز الهدف	Ziel geschafft	Obiettivo superato	Objectif dépassé	目標クリア	목표 달성
 board3d.title.cage	Buzlu Kafes	Ice Cage	Jaula de hielo	القفص الجليدي	Eiskäfig	Gabbia di ghiaccio	Cage de glace	氷の檻	얼음 우리
 board3d.title.cage2	Buzlu Kafes: Karışık Kasalar	Ice Cage: Mixed Crates	Jaula de hielo: cajas mixtas	القفص الجليدي: صناديق مختلطة	Eiskäfig: gemischte Kisten	Gabbia di ghiaccio: casse miste	Cage de glace : caisses mixtes	氷の檻：いろいろな箱	얼음 우리: 섞인 상자
+board3d.title.bugswarm	Böcek Sürüsü	Bug Swarm	Enjambre de bichos	سرب الحشرات	Käferschwarm	Sciame di insetti	Essaim d'insectes	むしのむれ	벌레 떼
+platform.tap	Silahı kurmak için dokun!	Tap to build the cannon!	¡Toca para montar el cañón!	اضغط لتركيب المدفع!	Tippe, um die Kanone zu bauen!	Tocca per montare il cannone!	Touche pour installer le canon !	タップして大砲をせっちしよう！	탭해서 대포를 설치해요!
+trial.intro.platform	İşçi yürürken engele takılır. Silah yuvasına dokun, taşları kaydırıp aynı renkte 3 taşı yan yana getirerek görevi bitir; silah kurulsun, yol açılsın.	The worker gets stuck at an obstacle. Tap the cannon socket, swap stones to match 3 of a colour and finish the goals to build the cannon and clear the way.	El obrero se topa con un obstáculo. Toca el soporte del cañón, intercambia piedras para juntar 3 del mismo color y cumple los objetivos para montar el cañón y abrir el camino.	يتوقف العامل أمام عائق. اضغط على قاعدة المدفع وبدّل الحجارة لتجمع 3 من نفس اللون وأكمل المهام ليُركَّب المدفع ويُفتح الطريق.	Der Arbeiter steckt an einem Hindernis fest. Tippe auf den Kanonensockel, tausche Steine für 3 gleiche Farben und erfülle die Ziele, damit die Kanone steht und der Weg frei wird.	L'operaio si ferma davanti a un ostacolo. Tocca il supporto del cannone, scambia le pietre per allinearne 3 dello stesso colore e completa gli obiettivi per montare il cannone e liberare la strada.	L'ouvrier est bloqué par un obstacle. Touche le socle du canon, échange les pierres pour en aligner 3 de la même couleur et remplis les objectifs pour installer le canon et dégager la voie.	はたらきてがしょうがいぶつでとまったよ。大砲のだいをタップして、石をいれかえて同じ色を3つそろえ、もくひょうをたっせいすると大砲ができて道がひらくよ。	일꾼이 장애물에 막혔어요. 대포 받침을 탭하고 돌을 바꿔 같은 색 3개를 맞춰 목표를 끝내면 대포가 설치되고 길이 열려요.
+board3d.title.brokenpier	Kırık İskele	Broken Pier	Muelle roto	الرصيف المكسور	Kaputter Steg	Pontile rotto	Ponton cassé	こわれたさんばし	부서진 부두
+platform.tap.bridge	İskeleyi onarmak için dokun!	Tap to fix the pier!	¡Toca para reparar el muelle!	اضغط لإصلاح الرصيف!	Tippe, um den Steg zu reparieren!	Tocca per riparare il pontile!	Touche pour réparer le ponton !	タップしてさんばしをなおそう！	탭해서 부두를 고쳐요!
+trial.intro.platform.bridge	İskelede bir boşluk var. Dokun, taşları kaydırıp aynı renkte 3 taşı yan yana getir; kasaların yanında taş kırınca içlerindeki tahtalar çıkar ve iskele onarılır.	There is a gap in the pier. Tap, swap stones to match 3 of a colour; breaking stones next to the crates frees the planks inside and the pier gets fixed.	Hay un hueco en el muelle. Toca e intercambia piedras para juntar 3 del mismo color; al romper piedras junto a las cajas salen las tablas y se repara el muelle.	هناك فجوة في الرصيف. اضغط وبدّل الحجارة لتجمع 3 من نفس اللون؛ كسر الحجارة بجانب الصناديق يُخرج الألواح ويُصلح الرصيف.	Im Steg ist eine Lücke. Tippe und tausche Steine für 3 gleiche Farben; zerbrichst du Steine neben den Kisten, kommen die Bretter heraus und der Steg wird repariert.	C'è un buco nel pontile. Tocca e scambia le pietre per allinearne 3 dello stesso colore; rompendo pietre accanto alle casse escono le assi e il pontile si ripara.	Il y a un trou dans le ponton. Touche et échange les pierres pour en aligner 3 de la même couleur ; casser des pierres près des caisses libère les planches et répare le ponton.	さんばしにあながあいているよ。タップして石をいれかえ、同じ色を3つそろえよう。はこのとなりの石をわると中の板が出て、さんばしがなおるよ。	부두에 구멍이 났어요. 탭하고 돌을 바꿔 같은 색 3개를 맞추세요. 상자 옆 돌을 깨면 판자가 나와 부두가 고쳐져요.
 cage.start	İşçiyi kurtar! Kafesin yanında taş kır.	Free the worker! Break stones next to the cage.	¡Libera al obrero! Rompe piedras junto a la jaula.	حرّر العامل! اكسر الأحجار بجانب القفص.	Befreie den Arbeiter! Zerbrich Steine neben dem Käfig.	Libera l'operaio! Rompi le pietre vicino alla gabbia.	Libère l'ouvrier ! Casse des pierres près de la cage.	作業員を助けよう！檻の隣の石を割ろう。	작업자를 구하세요! 우리 옆의 돌을 깨세요.
 cage.saved	Kurtarıldı!	Rescued!	¡Rescatado!	تم الإنقاذ!	Gerettet!	Salvato!	Sauvé !	救出！	구출!
 cage.shuffle	Taşlar yenilendi	Stones refreshed	Piedras renovadas	تم تجديد الأحجار	Steine erneuert	Pietre rinnovate	Pierres renouvelées	石を入れ替えました	돌이 새로 고쳐졌어요
@@ -676,3 +682,156 @@ tip.v2_07.place	Ustalık çubuğunun ortası takviye bloğu verir; sıkışınca
 tip.v2_08.break	İki özel taşı birbirine kaydır: birlikte patlarlar.	Swap two special stones together: they blast as one.	Junta dos piedras especiales: explotan juntas.	بدّل حجرين خاصين معًا: ينفجران معًا.	Tausche zwei Spezialsteine miteinander: sie explodieren zusammen.	Scambia due pietre speciali tra loro: esplodono insieme.	Échange deux pierres spéciales : elles explosent ensemble.	とくべつないしどうしをいれかえると、いっしょにばくはつするよ	특수 돌 두 개를 바꾸면 함께 터져요.
 tip.v2_09.break	Hamle kalmadan sıkışırsan kurtarma bloğu bir kez gelir.	If you get stuck with moves left, a rescue block comes once.	Si te atascas con movimientos, llega un bloque de rescate una vez.	إذا تعثرت ولديك حركات، تأتي كتلة إنقاذ مرة واحدة.	Steckst du mit Zügen fest, kommt einmal ein Rettungsblock.	Se resti bloccato con mosse, arriva una volta un blocco di salvataggio.	Si tu bloques avec des coups restants, un bloc de secours arrive une fois.	うごかせなくなったら、1かいだけたすけブロックがくるよ	수가 남았는데 막히면 구조 블록이 한 번 와요.
 tip.v2_10.place	Final: öğrendiğin her şey bu bölümde.	Final: everything you learned is here.	Final: todo lo que aprendiste está aquí.	النهاية: كل ما تعلمته هنا.	Finale: alles Gelernte kommt hier vor.	Finale: tutto ciò che hai imparato è qui.	Finale : tout ce que tu as appris est là.	さいご：ならったことぜんぶつかおう	마지막: 배운 걸 모두 써봐요.
+board3d.title.escape1	Kaçış Odası	Escape Room	Sala de escape	غرفة الهروب	Fluchtraum	Stanza della fuga	Salle d'évasion	だっしゅつべや	탈출의 방
+board3d.title.escape2	Daralan Tavan	Closing Ceiling	Techo que baja	السقف الهابط	Sinkende Decke	Soffitto che scende	Plafond qui descend	せまるてんじょう	내려오는 천장
+platform.tap.escape	Kapıyı açmak için dokun!	Tap to open the door!	¡Toca para abrir la puerta!	اضغط لفتح الباب!	Tippe, um die Tür zu öffnen!	Tocca per aprire la porta!	Touche pour ouvrir la porte !	タップしてドアをあけよう！	탭해서 문을 열어요!
+trial.intro.platform.escape	Kapının önünü çakıl kapattı, sivri duvar yaklaşıyor. Taşları kaydırıp aynı renkte 3 taşı yan yana getir; kırılan taşların yerine yeni taş gelmez, boşluğa çakıl akar. Yığının tamamı tahtaya akınca kapı açılır.	Gravel blocks the door and a spiked wall is closing in. Swap stones to line up 3 of a color; no new stones fall in, gravel flows into the gaps. When the whole pile has flowed into the board, the door opens.	La grava bloquea la puerta y una pared con pinchos se acerca. Intercambia piedras para alinear 3 del mismo color; no caen piedras nuevas, la grava llena los huecos. Cuando toda la pila fluye al tablero, la puerta se abre.	الحصى يسد الباب وجدار مسنن يقترب. بدّل الأحجار لتصطف 3 من نفس اللون؛ لا تسقط أحجار جديدة، والحصى يملأ الفراغات. عندما يتدفق الكوم كله إلى اللوحة يُفتح الباب.	Kies blockiert die Tür und eine Stachelwand rückt näher. Tausche Steine, um 3 gleiche Farben zu reihen; es fallen keine neuen Steine nach, Kies füllt die Lücken. Ist der ganze Haufen ins Brett geflossen, öffnet sich die Tür.	La ghiaia blocca la porta e un muro chiodato si avvicina. Scambia le pietre per allinearne 3 dello stesso colore; non cadono pietre nuove, la ghiaia riempie i vuoti. Quando tutto il mucchio è finito nel tabellone, la porta si apre.	Le gravier bloque la porte et un mur à pointes approche. Échange les pierres pour en aligner 3 de la même couleur ; aucune pierre ne tombe, le gravier remplit les trous. Quand tout le tas a coulé dans le plateau, la porte s'ouvre.	じゃりがドアをふさぎ、トゲのかべがせまってくる。石を入れかえて同じ色を3つならべよう。新しい石は来ず、すきまにじゃりが流れこむ。じゃりがぜんぶ流れたらドアがひらく。	자갈이 문을 막고 가시벽이 다가와요. 돌을 바꿔 같은 색 3개를 맞춰요. 새 돌은 내려오지 않고 빈칸에 자갈이 흘러들어요. 자갈 더미가 모두 흘러가면 문이 열려요.
+# Cam Atlas prototipi (2026-12-20, Test listesi; diğer diller İngilizceye düşer)
+trial.intro.glass	Cam Atlas (yeni tasarım): her hamlede ya raydaki çifti bir sütuna bırak ya da yan yana iki taşın yerini değiştir. Altın çerçeveli taşı kırınca çerçeve açılır, taşın rengi kelebeğe cam olarak işlenir.	Glass Atlas (new design): each turn either drop the pair from the rail into a column or swap two neighboring stones. Break a stone in a gold frame to open it; its color becomes glass in the butterfly.							
+glass.moves	Hamle	Moves							
+glass.next	Sıradaki	Next							
+glass.cue.1	Boşluğa bırak	Drop into the gap							
+glass.cue.2	Yer değiştir, üçlü yap	Swap to make three							
+glass.cue.3	İki altın çerçeveyi aç	Open both gold frames							
+glass.cue.4	Dört taş yan yana: roket	Four in a row makes a rocket							
+glass.cue.5	Beş taş yan yana: bomba	Five in a row makes a bomb							
+glass.cue.6	Mor taş da geldi	Purple joins the palette							
+glass.tray.aim	Roketi atmak için bir satıra dokun	Tap a row to fire the rocket							
+glass.booster.swap	Değiştir	Swap							
+glass.booster.bomb	Bomba	Bomb							
+glass.booster.plus3	+3 Hamle	+3 Moves							
+glass.lose.moves	Hamlen kalmadı. Geri alıp başka bir yol deneyebilirsin.	No moves left. Undo and try another way.							
+glass.lose.stuck	Yapılacak hamle kalmadı. Geri al ya da ücretsiz yeniden başla.	No moves are possible. Undo or restart for free.							
+glass.win.sub	Kelebeğin {0}. parçası	Butterfly piece {0}							
+glass.name.1	İki kurdele	Two ribbons							
+glass.name.2	Kayıp mercan	The missing coral							
+glass.name.3	Kanat uçları	Wing tips							
+glass.name.4	İpek iplik	Silk thread							
+glass.name.5	Beşli sıra	Five in a row							
+glass.name.6	Merdiven	The stair							
+glass.name.7	Mavi çiller	Blue freckles							
+glass.name.8	Ayna kanatlar	Mirror wings							
+glass.name.9	İki ışın	Two beams							
+glass.name.10	İlk uçuş	First flight							
+glass.name.11	Tek mandal	A single latch
+glass.name.12	İkiz kilit	Twin locks
+glass.name.13	Köprü	The bridge
+glass.name.14	Bal ışığı	Honey light
+glass.name.15	Çatı makası	Roof truss
+glass.name.16	Çiy	Dew
+glass.name.17	Üç damla	Three droplets
+glass.name.18	Bölünmüş cam	Split pane
+glass.name.19	Açık ufuk	Clear horizon
+glass.name.20	Sera	The glasshouse
+# 2026-12-20 ChatGPT "Gameplay Art Pack V1" metinleri (paket/Localization/strings.json)
+sb.hud.pause	Duraklat	Pause	Pausa	إيقاف مؤقت	Pause	Pausa	Pause	一時停止	일시 정지
+sb.hud.moves.label	Hamle	Moves	Jugadas	الحركات	Züge	Mosse	Coups	手数	이동 횟수
+sb.hud.moves.value	{moves}	{moves}	{moves}	⁦{moves}⁩	{moves}	{moves}	{moves}	{moves}	{moves}
+sb.hud.goal.value	{remaining}	{remaining}	{remaining}	⁦{remaining}⁩	{remaining}	{remaining}	{remaining}	{remaining}	{remaining}
+sb.hud.goal.water	{done}/{target}	{done}/{target}	{done}/{target}	⁦{done}/{target}⁩	{done}/{target}	{done}/{target}	{done}/{target}	{done}/{target}	{done}/{target}
+sb.hud.goal.frames	Çerçevedeki taşı kır. Rengi fark etmez.	Break the stone in the frame. Any color works.	Rompe la piedra del marco. Vale cualquier color.	اكسر الحجر داخل الإطار مهما كان لونه.	Zerbrich den Stein im Rahmen. Jede Farbe zählt.	Rompi la pietra nella cornice. Va bene ogni colore.	Brise la pierre dans le cadre. Peu importe sa couleur.	枠の中の石を消そう。何色でもいいよ。	테두리 안의 돌을 깨세요. 어떤 색이든 돼요.
+sb.hud.goal.color	Gösterilen rengi temizle	Clear the marked color	Elimina el color indicado	أزل أحجار اللون المحدد	Räume die gezeigte Farbe ab	Elimina il colore indicato	Élimine la couleur indiquée	指定の色を消そう	표시된 색을 지우세요
+sb.hud.goal.crates	Tüm kasaları kır	Break all crates	Rompe todas las cajas	حطّم كل الصناديق	Zerstöre alle Kisten	Rompi tutte le casse	Brise toutes les caisses	すべての箱を壊そう	상자를 모두 부수세요
+sb.hud.goal.ice	Tüm buzları kır	Break all ice	Rompe todo el hielo	حطّم كل الجليد	Zerbrich das ganze Eis	Rompi tutto il ghiaccio	Brise toute la glace	すべての氷を割ろう	얼음을 모두 깨세요
+sb.hud.goal.drain	Dört havuzu boşalt	Drain four pools	Vacía cuatro depósitos	أفرغ أربعة أحواض	Leere vier Becken	Svuota quattro vasche	Vide quatre bassins	水を4つの池から流そう	물웅덩이 네 곳을 비우세요
+sb.hud.goal.done	Tamamlandı	Complete	Completado	مكتمل	Geschafft	Completato	Terminé	達成	완료
+sb.hud.moves.tip	Bırakma veya takas bir hamle	One move per drop or swap	Soltar o cambiar cuesta una jugada	كل إسقاط أو تبديل يستهلك حركة	Ablegen oder Tauschen kostet einen Zug	Lasciare o scambiare costa una mossa	Poser ou échanger coûte un coup	落とすか入れ替えると1手使うよ	놓거나 바꿀 때마다 한 번씩 차감돼요
+sb.hud.star.tip	Bitir · 1 hamle artır · 2 hamle artır	Finish · Save 1 move · Save 2 moves	Termina · Guarda 1 jugada · Guarda 2	أنهِ المستوى · وفّر حركة · وفّر حركتين	Ziel · 1 Zug übrig · 2 Züge übrig	Finisci · Avanza 1 mossa · Avanzane 2	Finis · Garde 1 coup · Garde 2 coups	クリア · 残り1手 · 残り2手	완료 · 1회 남기기 · 2회 남기기
+sb.rail.preview	Sonraki ikili	Next pair	Siguiente par	الزوج التالي	Nächstes Paar	Prossima coppia	Paire suivante	次のペア	다음 두 돌
+sb.rail.handle	Sürükle ve bırak	Drag to drop	Arrastra y suelta	اسحب ثم أفلت	Ziehen und ablegen	Trascina e rilascia	Glisse et relâche	ドラッグして落とす	끌어서 놓기
+sb.lesson.01	Boşluğa bırak	Drop into the gap	Suelta en el hueco	أسقط القطعتين في الفراغ	Lass das Paar in die Lücke fallen	Lascia la coppia nello spazio	Lâche les pierres dans le creux	すき間に落とそう	빈칸에 떨어뜨리세요
+sb.lesson.02	Yer değiştir, üçlü yap	Swap to make three.	Intercambia y alinea tres.	بدّل لتصفّ ثلاثة أحجار.	Tausche für eine Dreierreihe.	Scambia e allineane tre.	Échange pour en aligner trois.	入れ替えて3個並べよう。	바꿔서 세 개를 맞추세요.
+sb.lesson.03	İki çerçeveyi de aç	Open both frames.	Abre los dos marcos.	افتح الإطارين.	Öffne beide Rahmen.	Apri le due cornici.	Ouvre les deux cadres.	両方の枠を開けよう。	테두리 두 개를 모두 여세요.
+sb.lesson.04	Rokete dokun.	Tap the rocket.	Toca el cohete.	اضغط على الصاروخ.	Tippe auf die Rakete.	Tocca il razzo.	Touche la fusée.	ロケットをタップしよう。	로켓을 누르세요.
+sb.lesson.05	Beşli eşleşme bomba yapar	Five makes a bomb	Cinco crean una bomba	خمسة أحجار تصنع قنبلة	Fünf ergeben eine Bombe	Con cinque ottieni una bomba	Cinq pierres font une bombe	5個で爆弾ができるよ	다섯 개를 맞추면 폭탄이 생겨요
+sb.lesson.07	Art arda üç hamlede taş kır, roket kazan	Three clearing moves earn a rocket	Elimina en tres jugadas seguidas y gana un cohete	أزل الأحجار في ثلاث حركات متتالية لتربح صاروخًا	Räume dreimal in Folge ab und erhalte eine Rakete	Elimina per tre mosse di fila e ottieni un razzo	Élimine des pierres trois fois de suite pour une fusée	3手連続で消すとロケットがもらえるよ	세 번 연속으로 지우면 로켓을 받아요
+sb.hud.undo	Geri al	Undo	Deshacer	تراجع	Rückgängig	Annulla	Annuler	元に戻す	실행 취소
+sb.tray.rocket	Roket	Rocket	Cohete	صاروخ	Rakete	Razzo	Fusée	ロケット	로켓
+sb.tray.rocket.aim	Satır seç	Choose a row	Elige una fila	اختر صفًا	Reihe wählen	Scegli una riga	Choisis une ligne	横一列を選ぼう	가로줄을 고르세요
+sb.tray.moves.label	+3 Hamle	+3 Moves	+3 jugadas	⁦+٣⁩ حركات	+3 Züge	+3 mosse	+3 coups	+3手	+3회
+sb.tray.moves.plus	+3	+3	+3	⁦+٣⁩	+3	+3	+3	+3	+3
+sb.tray.swap.label	Taş Takası	Swap Stone	Intercambio	تبديل حجر	Steintausch	Scambio	Échange	石を交換	돌 바꾸기
+sb.tray.bomb.label	Bomba	Bomb	Bomba	قنبلة	Bombe	Bomba	Bombe	爆弾	폭탄
+sb.tray.stock	{count}	{count}	{count}	⁦{count}⁩	{count}	{count}	{count}	{count}	{count}
+sb.tray.stock.capped	99+	99+	99+	⁦٩٩+⁩	99+	99+	99+	99+	99+
+sb.tray.price	{price}	{price}	{price}	⁦{price}⁩	{price}	{price}	{price}	{price}	{price}
+sb.win.title	Bölüm tamamlandı!	Level complete!	¡Nivel superado!	اكتمل المستوى!	Level geschafft!	Livello superato!	Niveau réussi !	レベルクリア！	레벨 완료!
+sb.win.continue	Devam et	Continue	Continuar	متابعة	Weiter	Continua	Continuer	続ける	계속
+sb.win.keep	Yeni renkleri koru	Keep new colors	Guardar nuevos colores	احتفظ بالألوان الجديدة	Neue Farben behalten	Mantieni i nuovi colori	Garder les nouvelles couleurs	新しい色を保存	새 색상 유지
+sb.win.gold	+{gold}	+{gold}	+{gold}	⁦+{gold}⁩	+{gold}	+{gold}	+{gold}	+{gold}	+{gold}
+sb.win.tool	+{count}	+{count}	+{count}	⁦+{count}⁩	+{count}	+{count}	+{count}	+{count}	+{count}
+sb.win.chest	Ödül sandığı	Reward chest	Cofre de premio	صندوق المكافآت	Belohnungstruhe	Forziere premio	Coffre de récompense	報酬の宝箱	보상 상자
+sb.win.gold.name	Altın	Gold	Oro	ذهب	Gold	Oro	Or	ゴールド	골드
+sb.win.piece	Parça {piece}/{total}	Piece {piece}/{total}	Pieza {piece}/{total}	القطعة ⁦{piece}/{total}⁩	Teil {piece}/{total}	Tessera {piece}/{total}	Pièce {piece}/{total}	ピース {piece}/{total}	조각 {piece}/{total}
+sb.win.rival	{name} · {score}	{name} · {score}	{name} · {score}	⁨{name}⁩ · ⁦{score}⁩	{name} · {score}	{name} · {score}	{name} · {score}	{name} · {score}	{name} · {score}
+sb.win.pending	Sonuç bekleniyor	Result pending	Resultado pendiente	بانتظار النتيجة	Ergebnis ausstehend	Risultato in attesa	Résultat en attente	結果を確認中	결과 확인 중
+sb.win.open	Aç	Open	Abrir	فتح	Öffnen	Apri	Ouvrir	開ける	열기
+sb.tray.confirm	Onayla	Confirm	Confirmar	تأكيد	Bestätigen	Conferma	Confirmer	確認	확인
+sb.tray.cancel	İptal	Cancel	Cancelar	إلغاء	Abbrechen	Annulla	Annuler	キャンセル	취소
+sb.hud.undo.tip	Duraklatıp geri al	Undo in Pause	Deshaz desde la pausa	تراجع من قائمة الإيقاف	Im Pausenmenü rückgängig machen	Annulla dal menu di pausa	Annule depuis le menu de pause	一時停止から元に戻せるよ	일시 정지에서 되돌리세요
+sb.tray.moves.proposed	{before} → {after}	{before} → {after}	{before} → {after}	⁦{before} → {after}⁩	{before} → {after}	{before} → {after}	{before} → {after}	{before} → {after}	{before} → {after}
+sb.tray.swap.tip	İki taş seç	Choose two stones	Elige dos piedras	اختر حجرين	Wähle zwei Steine	Scegli due pietre	Choisis deux pierres	石を2個選ぼう	돌 두 개를 고르세요
+sb.tray.bomb.tip	Bir kare seç	Choose a square	Elige una casilla	اختر خانة	Wähle ein Feld	Scegli una casella	Choisis une case	マスを選ぼう	칸을 고르세요
+# 2026-12-20 Glass Atlas V1.1 (ChatGPT QA belgesi: lesson.bombTap, tray.end; kartlar cümle düzeninde)
+sb.lesson.bombTap	Bombaya dokun.	Tap the bomb.	Toca la bomba.	اضغط على القنبلة.	Tippe auf die Bombe.	Tocca la bomba.	Touche la bombe.	爆弾をタップ	폭탄을 탭하세요.
+sb.tray.end	Bitir	End	Terminar	إنهاء	Beenden	Termina	Terminer	終了	종료
+glass.paused	Duraklatıldı	Paused	En pausa	متوقف مؤقتًا	Pausiert	In pausa	En pause	一時停止中	일시 정지됨
+glass.outofmoves	Hamleler bitti	Out of moves	Sin movimientos	انتهت الحركات	Keine Züge mehr	Mosse finite	Plus de coups	手数切れ	이동 횟수 소진
+glass.restart	Yeniden başla	Restart	Reiniciar	إعادة البدء	Neu starten	Ricomincia	Recommencer	最初から	다시 시작
+glass.retry	Tekrar dene	Try again	Reintentar	حاول مجددًا	Nochmal versuchen	Riprova	Réessayer	もう一度	다시 시도
+glass.play	Oyna	Play	Jugar	العب	Spielen	Gioca	Jouer	プレイ	플레이
+# 2026-12-20 Cam Atlas V1.2 (11–20)
+sb.lesson.brace	Kasanın yanında taş kır	Clear beside the crate	Rompe piedras junto al soporte	اكسر الأحجار بجوار الدعامة	Entferne Steine neben der Strebe	Rompi pietre accanto al supporto	Brise des pierres près du renfort	支えの隣で石を消そう	버팀대 옆의 돌을 깨세요
+sb.lesson.square	2×2 kare roket yapar	A 2×2 square makes a rocket	Un cuadrado de 2×2 crea un cohete	مربع ٢×٢ يصنع صاروخًا	Ein 2×2-Quadrat erzeugt eine Rakete	Un quadrato 2×2 crea un razzo	Un carré de 2×2 crée une fusée	2×2の正方形でロケットができる	2×2 정사각형으로 로켓을 만드세요
+sb.lesson.frost	Buzlu taş sabit. Onu eşleştir.	Frozen stones stay put. Match them.	Las piedras heladas no se mueven. Combínalas.	الأحجار المتجمدة ثابتة. طابقها.	Vereiste Steine sitzen fest. Kombiniere sie.	Le pietre gelate sono fisse. Abbinale.	Les pierres gelées sont fixes. Aligne-les.	氷の中の石は動かせないよ。そろえて消そう。	언 돌은 움직이지 않아요. 짝을 맞춰 깨세요.
+sb.lesson.triangle	Üç üçgeni eşleştir	Match three triangles	Combina tres triángulos	طابق ثلاثة مثلثات	Kombiniere drei Dreiecke	Abbina tre triangoli	Aligne trois triangles	三角の石を3つそろえよう	삼각형 세 개를 맞추세요
+sb.hud.goal.brace	Tüm kasaları kır	Break all crates	Quita todos los soportes	أزل كل الدعامات	Entferne alle Streben	Elimina tutti i supporti	Retire tous les renforts	支えをすべて壊そう	버팀대를 모두 없애세요
+sb.hud.goal.frost	Tüm buzları kır	Clear all frost	Elimina todo el hielo	أزل كل الجليد	Entferne alles Eis	Elimina tutto il ghiaccio	Élimine tout le givre	氷をすべて消そう	얼음을 모두 없애세요
+sb.atlas.02	Sera	Glasshouse	Invernadero	الدفيئة	Gewächshaus	Serra	Serre	温室	온실
+sb.atlas.03	Deniz Feneri	Lighthouse	Faro	المنارة	Leuchtturm	Faro	Phare	灯台	등대
+sb.atlas.04	Yelkenli	Sailboat	Velero	قارب شراعي	Segelboot	Barca a vela	Voilier	帆船	돛단배
+sb.atlas.05	Yalıçapkını	Kingfisher	Martín pescador	الرفراف	Eisvogel	Martin pescatore	Martin-pêcheur	カワセミ	물총새
+# Cam Atlas P0.1 Renk Şeridi ve güvenli dönüş (ChatGPT Ribbon_9.csv)
+sb.ribbon.title	Şerit	Ribbon	Cinta	الشريط	Band	Nastro	Ruban	リボン	리본
+sb.lesson.ribbon	Gösterilen renkten 3 taş kır	Clear 3 of the shown color	Elimina 3 del color indicado	أزل ٣ أحجار باللون المعروض	Entferne 3 der gezeigten Farbe	Elimina 3 pietre del colore indicato	Élimine 3 pierres de la couleur indiquée	表示された色の石を3個消そう	표시된 색의 돌 3개를 깨세요
+sb.ribbon.help	Tek hamlede gösterilen renkten en az 3 normal taş kır. Tahtanın her yerinde eşleşmelerle, zincirleme tepkimelerle, özel taşlarla ve tepsideki roketlerle kırılan taşlar birlikte sayılır. Her hamlede en fazla bir kutu dolar. Sayım her hamlede sıfırlanır. Çerçeveler her renkle açılır.	Clear at least 3 regular stones of the shown color in one move. Count them anywhere on the board, including matches, cascades, special effects and tray rockets. Each move fills at most one slot. The count resets every move. Any color opens a frame.	Elimina al menos 3 piedras normales del color indicado en una jugada. Suma las de todo el tablero, incluidas las que elimines con combinaciones, cascadas, efectos especiales y cohetes de la bandeja. Cada jugada llena como máximo una casilla y el recuento vuelve a cero. Cualquier color abre los marcos.	أزل ٣ أحجار عادية على الأقل باللون المعروض في حركة واحدة. يُحتسب كل ما تزيله من هذا اللون في أي مكان بالمطابقات والتفاعلات المتتالية والتأثيرات الخاصة وصواريخ الدرج. تمتلئ خانة واحدة على الأكثر ويبدأ العد من الصفر في كل حركة. أي لون يفتح الإطارات.	Entferne in einem Zug mindestens 3 normale Steine der gezeigten Farbe. Auf dem ganzen Feld zählen Treffer durch Kombinationen, Kettenreaktionen, Spezialeffekte und Raketen aus der Ablage zusammen. Pro Zug füllt sich höchstens ein Feld. Die Zählung beginnt bei jedem Zug von vorn. Jede Farbe öffnet einen Rahmen.	Elimina almeno 3 pietre normali del colore indicato in una sola mossa. Somma quelle eliminate su tutto il tabellone con abbinamenti, reazioni a catena, effetti speciali e razzi del vassoio. Ogni mossa riempie al massimo una casella e il conteggio riparte da zero. Per le cornici va bene qualsiasi colore.	Élimine au moins 3 pierres ordinaires de la couleur indiquée en un coup. Additionne les pierres éliminées partout sur le plateau par les combinaisons, les cascades, les effets spéciaux et les fusées de la réserve. Chaque coup remplit au plus une case. Le compteur repart de zéro à chaque coup. Toutes les couleurs ouvrent les cadres.	表示された色の普通の石を1手で3個以上消そう。盤面のどこでも、マッチや連鎖、特殊効果、トレイのロケットで消した石を合計するよ。1手で埋まるのは1マスまで。次の手ではまた0個から。枠はどの色でも開くよ。	표시된 색의 일반 돌을 한 번에 3개 이상 깨세요. 보드 어디서든 매치, 연쇄 반응, 특수 효과, 트레이 로켓으로 깬 돌을 모두 합산해요. 한 번에 최대 한 칸만 채울 수 있고 매번 0개부터 다시 세요. 테두리는 어떤 색으로든 열 수 있어요.
+sb.ribbon.status	Şimdi {current}. Sırada {next}. Kalan kutu sayısı {remaining}.	Now {current}. Next {next}. Slots left, {remaining}.	Ahora, {current}. Después, {next}. Casillas restantes, {remaining}.	الآن {current}. التالي {next}. عدد الخانات المتبقية ⁦{remaining}⁩.	Jetzt {current}. Danach {next}. Verbleibende Felder, {remaining}.	Ora, {current}. Poi, {next}. Caselle rimaste, {remaining}.	Maintenant, {current}. Ensuite, {next}. Cases restantes, {remaining}.	今は{current}。次は{next}。残り{remaining}マス。	현재 {current}. 다음 {next}. 남은 칸은 {remaining}개예요.
+sb.ribbon.last	Son kutu, {current}.	Last slot, {current}.	Última casilla, {current}.	الخانة الأخيرة، {current}.	Letztes Feld, {current}.	Ultima casella, {current}.	Dernière case, {current}.	最後のマスは{current}。	마지막 칸은 {current}.
+sb.ribbon.complete	Şerit tamam	Ribbon complete	Cinta completa	اكتمل الشريط	Band fertig	Nastro completo	Ruban terminé	リボン完成	리본 완성
+sb.hint.matchReady	Yeni eşleşme hazır	New match ready	Nueva combinación lista	تطابق جديد جاهز	Neue Kombination bereit	Nuova combinazione pronta	Nouvelle combinaison prête	新しいマッチができるよ	새로 맞출 수 있어요
+sb.hint.undo	Son hamleni geri alabilirsin	You can undo your last move	Puedes deshacer tu última jugada	يمكنك التراجع عن حركتك الأخيرة	Du kannst den letzten Zug zurücknehmen	Puoi annullare la tua ultima mossa	Tu peux annuler ton dernier coup	直前の手を元に戻せるよ	마지막 행동을 되돌릴 수 있어요
+sb.hint.ribbonThree	Tek hamlede 3 taş kır	Clear 3 in one move	Elimina 3 en una jugada	أزل ٣ أحجار في حركة واحدة	Entferne 3 in einem Zug	Eliminane 3 in una mossa	Élimine 3 pierres en un coup	1手で3個消そう	한 번에 3개를 깨세요
+sb.recovery.safeUndo	Güvenli noktaya dön	Back to safe point	Volver al punto seguro	العودة إلى نقطة آمنة	Zum sicheren Punkt	Torna al punto sicuro	Retour au point sûr	安全な地点に戻る	안전 지점으로 돌아가기
+sb.recovery.safeUndoHelp	Son hamlelerini ücretsiz geri alıp hâlâ kazanabileceğin bir noktaya dön.	Undo recent moves for free and return to a point where you can still win.	Deshaz gratis las últimas jugadas y vuelve a un punto en el que aún puedes ganar.	تراجع عن الحركات الأخيرة مجانًا وعُد إلى نقطة لا يزال بإمكانك الفوز منها.	Mache die letzten Züge kostenlos rückgängig und kehre zu einem Punkt zurück, an dem du noch gewinnen kannst.	Annulla gratis le ultime mosse e torna a un punto in cui puoi ancora vincere.	Annule gratuitement tes derniers coups pour revenir à un point où tu peux encore gagner.	直前の手を無料で取り消して、まだクリアできるところまで戻ろう。	최근 행동을 무료로 되돌려 아직 클리어할 수 있는 지점으로 돌아가세요.
+# 2026-12-21 Home Tide (Test listesi)
+trial.intro.tide	Komşu iki taşı kaydır, aynı renkten üç ya da daha fazlasını kır. Dörtlü dalga, kare inci, L/T girdap, beşli gelgit güçlerini kur; engelleri temizle, yavruyu annesine kavuştur.	Swap two neighbouring stones to break three or more of a colour. Make waves, pearls, whirlpools and tides; clear the obstacles and reunite the pup with its mother.							
+coast.title	Bölüm {0} • {1}	Level {0} • {1}							
+coast.goals	Hedefler	Goals							
+coast.win.title	Harika!	Wonderful!							
+coast.lose.title	Hamleler bitti	Out of moves							
+coast.next	Sonraki bölüm	Next level							
+tide.name.1	İlk Yüzüş	First Swim							
+tide.goal	Üç yavruyu kurtar	Rescue the three pups							
+tide.build	Aynı renkten üç taş birleştir	Join three stones of one colour							
+tide.link	İki rengi birbirine değdir	Make two colours touch							
+tide.ready	Akıntı hazır!	The current is ready!							
+tide.aim	Yavrunun üstüne bırak	Drop above a pup							
+tide.aim.current	Akıntı yavruya ulaşacak!	The current will reach the pup!							
+tide.aim.clear	Yol açık, bırak!	The way is clear, drop!							
+tide.weak	Önce taşları birleştir	Join the stones first							
+tide.strong	Güçlü akıntı!	Strong current!							
+tide.burst	Gruplar kırıldı	The groups broke							
+tide.miss	Yavru hâlâ bekliyor	The pup is still waiting							
+tide.saved.1	İlk yavru kurtuldu!	First pup rescued!							
+tide.saved.2	İkinci yavru kurtuldu!	Second pup rescued!							
+tide.saved.3	Üçüncü yavru kurtuldu!	Third pup rescued!							
+tide.saved.4	Dördüncü yavru kurtuldu!	Fourth pup rescued!							
+tide.saved.5	Beşinci yavru kurtuldu!	Fifth pup rescued!							
+tide.family	Aile kavuştu!	Family reunited!							
+tide.win.title	Aile kavuştu!	Family reunited!							
+tide.win.continue	Devam et	Continue							
+tide.lose.title	Bir akıntı daha!	One more current!							
+tide.retry	Tekrar dene	Try again							
+tide.home	Ana sayfa	Home							
+tide.resume	Devam et	Resume							
+tide.restart	Baştan başla	Restart							

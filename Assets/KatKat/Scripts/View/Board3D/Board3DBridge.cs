@@ -42,6 +42,9 @@ namespace KatKat.Board3D
         public Rect QuadRect => _rect;
 
         /// <summary>3D tahtayı açar; ardından <see cref="BoardView.Build"/> çağrılır (düzen 3D izdüşümünü kullanır).</summary>
+        /// <summary>Bölüme özel görünüm ayarı (platform prototipi: dar aralık, gölgesiz karo); null: varsayılan.</summary>
+        public static BoardVisualSettings SettingsOverride;
+
         public static void Enter(BoardView board, Camera mainCam, LevelState state)
         {
             if (_instance == null)
@@ -73,6 +76,7 @@ namespace KatKat.Board3D
                 root.transform.SetParent(transform, false);
                 _renderer = root.AddComponent<BoardRenderer3D>();
             }
+            _renderer.Settings = SettingsOverride != null ? SettingsOverride : BoardVisualSettings.Default;
             var b = state.Board;
             _renderer.OpenFloor = state.MatchTopLines || state.DropMode;
             _renderer.TopDown = state.DropMode;
@@ -236,7 +240,7 @@ namespace KatKat.Board3D
             // full olsun ama tam sıfır olmasın"): yanlarda ve altta ekran boyuna göre ince pay.
             var vs = _renderer.Settings;
             float mx = Mathf.Clamp(vs.ScreenSideMargin, 0f, 0.2f), my = Mathf.Clamp01(vs.ScreenBottomLift * Screen.height / Mathf.Max(1f, h));
-            if (_renderer.TopDown) { mx = 0f; my = 0f; }
+            if (_renderer.TopDown) { mx = SettingsOverride != null ? mx : 0f; my = 0f; } // platform prototipi: yanlarda pay, tahta küçük
             // 2026-12-04 blok indirme (kullanıcı: "roket ve prizma alanını koru"): uzun kuyu üstteki özel taş tepsisini örtmesin.
             // Sonra (kullanıcı: "O alanı roket ve prizma alanı yapalım"): tepsi hedef kartının yerinde; tahta alanından pay gerekmez.
             float top = 0f;

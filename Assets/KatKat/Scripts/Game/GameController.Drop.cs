@@ -136,13 +136,13 @@ namespace KatKat.Game
             // rengin modeliyle çizilir (yeşil → turkuaz); aynı görünen iki renk birlikte grup olmaz. Aynı modele düşen renkten biri alınır.
             DropWaterPalette();
             var seen = new HashSet<string>();
-            _dropPalette.RemoveAll(c => !seen.Add(BoardRenderer3D.PrefabName(c)));
+            _dropPalette.RemoveAll(c => !seen.Add(PlatformOn ? c.ToString() : BoardRenderer3D.PrefabName(c))); // platform tahtası düz taş görseli: yeşil ayrı renk
             if (_dropPalette.Count == 0) { _dropPalette.Add(LayerColor.Coral); _dropPalette.Add(LayerColor.Purple); _dropPalette.Add(LayerColor.Blue); }
             int lv = 1;
             if (_level != null && _level.DropLevel > 0) lv = _level.DropLevel;
             else if (_level != null && _level.Id != null && _level.Id.StartsWith("drop_")) int.TryParse(_level.Id.Substring(5), out lv);
             _dropLv = lv;
-            _hud.DropLevelNo = _level != null && _level.Id != null && _level.Id.StartsWith("drop_") ? lv : 0; // rozet: bölüm numarası
+            _hud.DropLevelNo = _level != null && _level.Id != null && _level.Id.StartsWith("drop_") ? lv : PlatformOn ? PlatformSlot + PlatformIndex + 1 : 0; // rozet: bölüm numarası (platform: Test listesi satırı)
             DropLimitColors(lv);
             _dropTier = DropTier(lv);
             _dropSame = Mathf.Lerp(DropSameEasy, DropSameHard, Mathf.Clamp01((lv - 1) / (_level != null && _level.DropLevel > 0 ? 99f : DropCount - 1f)));
@@ -161,13 +161,14 @@ namespace KatKat.Game
             DropWorkerReset();
             CageBegin(); // 2026-12-11 buzlu cam kafes (GameController.DropCage)
             BurstBegin(); // 2026-12-13 Burst Flow (GameController.BurstFlow)
+            PlatformDropBegin(); // 2026-12-13 platform prototipi: dizme yok, sahne (GameController.Platform)
         }
 
         private int NextTotal => _dropNext == null ? 0 : _dropNext.Count * DropBlocks.Layers;
 
         /// <summary>Tamamlanma: patlatma aşamasında temizlenen taş oranı (havadaki taşlar kalan sayılır); dizme aşamasında 0.</summary>
         // Kazanılan bölümde çubuk tam dolar, üç yıldız yanar (kutlamadaki otomatik kırılışlar sırasında da öyle kalır).
-        private void DropProgress(bool animate) => _hud.SetDropProgress(_session.State.Status == GameStatus.Won ? 1f : CageOn ? CageProgress : DropClearedNow, animate);
+        private void DropProgress(bool animate) => _hud.SetDropProgress(_session.State.Status == GameStatus.Won ? 1f : CageOn ? CageProgress : PlatformOn ? PlatformProgress() : DropClearedNow, animate);
 
         private float DropClearedNow
         {
@@ -259,6 +260,13 @@ namespace KatKat.Game
             if (p >= 0.999f) { DropWin(); return false; }
             // 2026-12-06 (kullanıcı: "görev yerine geldiğinde bölüm bitsin otomatik patlamalara geçsin ardından sonraki bölüm"): görevler
             // (ve buz) bitince tahta tıkanmayı beklemeden bölüm kazanılır; kutlama kalan hamleleri otomatik patlatır, sonra zafer kartı.
+            // Platform prototipi: bütün kasalar kırılıp parçalar yuvaya varınca silah kurulur.
+            if (PlatformOn && _platCrateTotal > 0 && PlatformCratesLeft == 0)
+            {
+                if (_plat != null && _plat.PartsFlying) return true;
+                DropWin();
+                return false;
+            }
             if (s.Goals.Count > 0 && DropGoalsDone && DropClearDone)
             {
                 // Yılan bölümü: renk görevi bitince kazanç yerine kafes açılır, mama görevi başlar (GameController.DropSnake).
@@ -306,7 +314,7 @@ namespace KatKat.Game
             var s = _session.State;
             if (s.Status == GameStatus.Won) { DropWaterSettleTick(Mathf.Min(dt, 0.05f)); return; } // kutlamada kalan akış dibe çöker
             if (s.Status != GameStatus.Idle) return;
-            if (_hud.PanelOpen || _menu.IsOpen || _hud.RuleCardOpen || _celebrating) return;
+            if (_hud.PanelOpen || _menu.IsOpen || _hud.RuleCardOpen || _celebrating || PlatformHold) return;
             DropHelpTick(dt);
             DropScrollTick(dt);
             DropClearHud(); // 2026-12-08 görev şeridinde buz ve kasa sayısı
@@ -492,7 +500,7 @@ namespace KatKat.Game
                 ls.Add(o.C); s.Board[o.X, o.Y].Mystery = o.Mystery;
                 // 2026-12-08: buzlu/kasalı taş oturduğu yerde donar (düşmez, kendiliğinden gruba girmez).
                 if (o.Ice) { var ic = s.Board[o.X, o.Y]; ic.IceHitsRemaining = Mathf.Max(1, o.IceHits); ic.BlockIce = !o.LevelIce; DropIceShow(); }
-                if (o.Crate) { s.Board[o.X, o.Y].Crate = 1; _board.Sync(s); }
+                if (o.Crate) { s.Board[o.X, o.Y].Crate = 1; s.Board[o.X, o.Y].CrateKind = 0; _board.Sync(s); }
             }
             _loose.Remove(o);
             _dropDirty = true;
@@ -580,6 +588,7 @@ namespace KatKat.Game
             foreach (var l in _loose) if (l.X == x && l.Y >= y) return false;
             var t = b[x, ty];
             t.Crate = c.Crate; c.Crate = 0;
+            t.CrateKind = c.CrateKind; c.CrateKind = 0;
             t.Layers.Clear(); t.Layers.AddRange(c.Layers); c.Layers.Clear();
             t.Mystery = c.Mystery; c.Mystery = false;
             br?.Renderer?.ShiftCrate(b.Index(x, y), b.Index(x, ty), 0.1f + 0.07f * (ty - y));
@@ -921,6 +930,7 @@ namespace KatKat.Game
                 if (!_workOn && !_workLost) DropWorkerBegin();
                 return;
             }
+            if (PlatformWin()) return; // platform prototipi: kutlama yerine silah sahnesi
             var s = _session.State;
             s.Status = GameStatus.Won;
             DropShow();

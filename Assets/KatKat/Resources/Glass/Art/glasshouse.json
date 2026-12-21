@@ -1,0 +1,340 @@
+{
+  "schema": "stoneburst.glasshouse.v1",
+  "master": {
+    "w": 1024,
+    "h": 1024
+  },
+  "map": {
+    "cx": 540,
+    "cy": 828,
+    "diameter": 560,
+    "pictureWidth": 480
+  },
+  "win": {
+    "cx": 540,
+    "cy": 894,
+    "maxSide": 312
+  },
+  "palette": {
+    "B": "1463CF",
+    "Y": "F9C225",
+    "C": "ED5338",
+    "P": "AB40DD",
+    "Q": "18B38F",
+    "G": "63A73D"
+  },
+  "slots": [
+    {
+      "level": 11,
+      "name": "Art_02_Glass_01",
+      "source": {
+        "x": 376,
+        "y": 498,
+        "w": 269,
+        "h": 358
+      },
+      "map": {
+        "cx": 539.2969,
+        "cy": 905.3438,
+        "w": 126.0938,
+        "h": 167.8125
+      },
+      "win": {
+        "w": 234.4358,
+        "h": 312
+      },
+      "sampleFrameColors": [
+        "C",
+        "C"
+      ],
+      "sampleBandPixels": [
+        31096,
+        30817
+      ],
+      "part": "Door"
+    },
+    {
+      "level": 12,
+      "name": "Art_02_Glass_02",
+      "source": {
+        "x": 146,
+        "y": 762,
+        "w": 245,
+        "h": 116
+      },
+      "map": {
+        "cx": 425.8594,
+        "cy": 972.375,
+        "w": 114.8438,
+        "h": 54.375
+      },
+      "win": {
+        "w": 312,
+        "h": 147.7224
+      },
+      "sampleFrameColors": [
+        "B",
+        "B"
+      ],
+      "sampleBandPixels": [
+        13716,
+        11630
+      ],
+      "part": "West wall"
+    },
+    {
+      "level": 13,
+      "name": "Art_02_Glass_03",
+      "source": {
+        "x": 628,
+        "y": 762,
+        "w": 248,
+        "h": 116
+      },
+      "map": {
+        "cx": 652.5,
+        "cy": 972.375,
+        "w": 116.25,
+        "h": 54.375
+      },
+      "win": {
+        "w": 312,
+        "h": 145.9355
+      },
+      "sampleFrameColors": [
+        "P",
+        "Y",
+        "P"
+      ],
+      "sampleBandPixels": [
+        7479,
+        9481,
+        9302
+      ],
+      "part": "East wall"
+    },
+    {
+      "level": 14,
+      "name": "Art_02_Glass_04",
+      "source": {
+        "x": 144,
+        "y": 325,
+        "w": 245,
+        "h": 162
+      },
+      "map": {
+        "cx": 424.9219,
+        "cy": 778.3125,
+        "w": 114.8438,
+        "h": 75.9375
+      },
+      "win": {
+        "w": 312,
+        "h": 206.302
+      },
+      "sampleFrameColors": [
+        "Y",
+        "B",
+        "P",
+        "C"
+      ],
+      "sampleBandPixels": [
+        2718,
+        5247,
+        7698,
+        4712
+      ],
+      "part": "Left roof"
+    },
+    {
+      "level": 15,
+      "name": "Art_02_Glass_05",
+      "source": {
+        "x": 632,
+        "y": 325,
+        "w": 246,
+        "h": 162
+      },
+      "map": {
+        "cx": 653.9063,
+        "cy": 778.3125,
+        "w": 115.3125,
+        "h": 75.9375
+      },
+      "win": {
+        "w": 312,
+        "h": 205.4634
+      },
+      "sampleFrameColors": [
+        "P",
+        "Y",
+        "Y",
+        "C"
+      ],
+      "sampleBandPixels": [
+        4994,
+        7810,
+        5308,
+        2765
+      ],
+      "part": "Right roof"
+    },
+    {
+      "level": 16,
+      "name": "Art_02_Glass_06",
+      "source": {
+        "x": 366,
+        "y": 198,
+        "w": 292,
+        "h": 96
+      },
+      "map": {
+        "cx": 540,
+        "cy": 703.3125,
+        "w": 136.875,
+        "h": 45
+      },
+      "win": {
+        "w": 312,
+        "h": 102.5753
+      },
+      "sampleFrameColors": [
+        "B",
+        "C"
+      ],
+      "sampleBandPixels": [
+        9338,
+        9284
+      ],
+      "part": "Ridge"
+    },
+    {
+      "level": 17,
+      "name": "Art_02_Glass_07",
+      "source": {
+        "x": 167,
+        "y": 515,
+        "w": 179,
+        "h": 225
+      },
+      "map": {
+        "cx": 420.2344,
+        "cy": 882.1406,
+        "w": 83.9063,
+        "h": 105.4688
+      },
+      "win": {
+        "w": 248.2133,
+        "h": 312
+      },
+      "sampleFrameColors": [
+        "C",
+        "Y",
+        "P"
+      ],
+      "sampleBandPixels": [
+        12045,
+        13233,
+        12184
+      ],
+      "part": "Left pane"
+    },
+    {
+      "level": 18,
+      "name": "Art_02_Glass_08",
+      "source": {
+        "x": 676,
+        "y": 515,
+        "w": 180,
+        "h": 225
+      },
+      "map": {
+        "cx": 659.0625,
+        "cy": 882.1406,
+        "w": 84.375,
+        "h": 105.4688
+      },
+      "win": {
+        "w": 249.6,
+        "h": 312
+      },
+      "sampleFrameColors": [
+        "C",
+        "Y",
+        "P",
+        "Y"
+      ],
+      "sampleBandPixels": [
+        8817,
+        10050,
+        10060,
+        8631
+      ],
+      "part": "Right pane"
+    },
+    {
+      "level": 19,
+      "name": "Art_02_Glass_09",
+      "source": {
+        "x": 363,
+        "y": 801,
+        "w": 289,
+        "h": 91
+      },
+      "map": {
+        "cx": 537.8906,
+        "cy": 984.7969,
+        "w": 135.4688,
+        "h": 42.6563
+      },
+      "win": {
+        "w": 312,
+        "h": 98.2422
+      },
+      "sampleFrameColors": [
+        "P",
+        "C"
+      ],
+      "sampleBandPixels": [
+        7973,
+        7990
+      ],
+      "part": "Vine"
+    },
+    {
+      "level": 20,
+      "name": "Art_02_Glass_10",
+      "source": {
+        "x": 420,
+        "y": 316,
+        "w": 180,
+        "h": 183
+      },
+      "map": {
+        "cx": 539.0625,
+        "cy": 779.0156,
+        "w": 84.375,
+        "h": 85.7813
+      },
+      "win": {
+        "w": 306.8852,
+        "h": 312
+      },
+      "sampleFrameColors": [
+        "B",
+        "Y",
+        "P",
+        "P",
+        "Y"
+      ],
+      "sampleBandPixels": [
+        3516,
+        5896,
+        6551,
+        6021,
+        3776
+      ],
+      "part": "Sun window"
+    }
+  ]
+}

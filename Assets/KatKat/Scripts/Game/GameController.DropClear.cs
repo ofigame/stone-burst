@@ -18,7 +18,7 @@ namespace KatKat.Game
 
         /// <summary>Bu bölümde buz ve kasa temizliği zorunlu mu.</summary>
         /// Akışlı bölümler (su, kum, çakıl, lav, kar) hariç: onlarda kazanç akış görevine bağlı (DropWaterJudge).
-        public bool DropClearRule => Drop3DActive && _session != null && _dropLv > DropClearFrom && DropSnakeKind == 0 && DropWorkerKind == 0 && _water == null && (_level == null || _level.DropWater <= 0 && _level.DropCage <= 0);
+        public bool DropClearRule => Drop3DActive && _session != null && (PlatformOn || _dropLv > DropClearFrom) && DropSnakeKind == 0 && DropWorkerKind == 0 && _water == null && (_level == null || _level.DropWater <= 0 && _level.DropCage <= 0);
 
         /// <summary>Kırılması gereken buzlu hücre sayısı (zorunlu değilse 0).</summary>
         public int DropIceNeed
@@ -82,7 +82,7 @@ namespace KatKat.Game
         {
             if (_hud == null) return;
             bool on = DropClearRule && _session.State.DropTotal > 0;
-            int ice = on ? DropIceNeed : -1, crate = on ? DropCrateNeed : -1;
+            int ice = on && !(PlatformOn && DropIceNeed == 0) ? DropIceNeed : -1, crate = on ? (PlatformOn && _platCrateTotal > 0 ? PlatformCratesLeft : DropCrateNeed) : -1; // platform: kalan parça
             if (ice == _clearIceShown && crate == _clearCrateShown && _hud.DropClearChipsAlive) return;
             _clearIceShown = ice;
             _clearCrateShown = crate;

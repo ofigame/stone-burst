@@ -62,7 +62,7 @@ namespace KatKat.Game
                 _crateNoSnow = true;
                 DropWaterBegin();
             }
-            for (int i = 0; i < b.Count; i++) { b[i].Layers.Clear(); b[i].Mystery = false; b[i].Crate = 0; }
+            for (int i = 0; i < b.Count; i++) { b[i].Layers.Clear(); b[i].Mystery = false; b[i].Crate = 0; b[i].CrateKind = 0; }
             int w = b.Width;
             for (int x = 0; x < w; x++)
             {
@@ -99,7 +99,7 @@ namespace KatKat.Game
         private void DropMapApply(string[] map)
         {
             var b = _session.State.Board;
-            for (int i = 0; i < b.Count; i++) { b[i].Layers.Clear(); b[i].Mystery = false; b[i].Crate = 0; b[i].CrateFixed = false; b[i].IceHitsRemaining = 0; b[i].BlockIce = false; }
+            for (int i = 0; i < b.Count; i++) { b[i].Layers.Clear(); b[i].Mystery = false; b[i].Crate = 0; b[i].CrateKind = 0; b[i].CrateFixed = false; b[i].IceHitsRemaining = 0; b[i].BlockIce = false; }
             CageMapReset();
             int off = b.Height - map.Length;
             for (int r = map.Length - 1; r >= 0; r--)
@@ -119,6 +119,11 @@ namespace KatKat.Game
                     else if (ch == 'c' || ch == 'k') { b[x, y].Crate = ch == 'k' ? 2 : 1; b[x, y].IceHitsRemaining = 1; } // 2026-12-08 buzlu ahşap/çelik kasa
                     else if (ch == 'i') b[x, y].IceHitsRemaining = 1;
                     else if (ch == 'I') b[x, y].IceHitsRemaining = 2;
+                    else if (ch == 'x' || ch == 'y') // 2026-12-13 Kristal Kaya (4 vuruş) / Katmanlı Kaya (3 vuruş)
+                    {
+                        b[x, y].CrateKind = ch == 'x' ? CellState.CrateKindCrystal : CellState.CrateKindLayer;
+                        b[x, y].Crate = CellState.CrateKindHits(b[x, y].CrateKind);
+                    }
                     b[x, y].Layers.Add(CrateStone(b, x, y));
                 }
             }
@@ -253,9 +258,23 @@ namespace KatKat.Game
         }
 
         /// <summary>2026-12-06: 3D kasa vuruş aldığında ses — kırılınca ahşap kırılma, çelik zırh düşüp ahşaba dönünce metal çınlama.</summary>
-        private void DropHookCrateSound() => KatKat.Board3D.BoardRenderer3D.CrateBroke = (from, to) =>
+        private void DropHookCrateSound() => KatKat.Board3D.BoardRenderer3D.CrateBroke = (from, to, kind) =>
         {
             if (_sound == null) return;
+            // 2026-12-13 (kullanıcı: "seste ekle kristal sesi"): Kristal Kaya açılınca taş çatlar ve kristal çınlar; her kristal
+            // kırılışında çınlama bir ton yükselir. Katmanlı Kaya: taş çatlaması, altın çekirdek açılınca hafif çınlama.
+            if (kind == CellState.CrateKindCrystal)
+            {
+                if (from >= 4) _sound.PlayV18("rock-crack", 0f, 0.9f);
+                _sound.PlayV18("crystal-chime", (4 - from) * 2f, from >= 4 ? 0.8f : 0.65f);
+                return;
+            }
+            if (kind == CellState.CrateKindLayer)
+            {
+                if (!_sound.PlayV18("rock-crack", (3 - from) * 1.5f, 0.9f)) _sound.Play(Sfx.Peel, 0, 0.8f);
+                if (to == 1) _sound.PlayV18("crystal-chime", -5f, 0.4f);
+                return;
+            }
             string clip = to <= 0 ? "crate-break" : "crate-armor";
             if (!_sound.PlayV18(clip)) _sound.Play(Sfx.Peel, 0, 0.8f);
         };
@@ -295,6 +314,7 @@ namespace KatKat.Game
             if (b[target].Crate <= 0) return;
             if (Board3DBridge.IsOn) Board3DBridge.Instance.Renderer?.CrateHitNow(target);
             b[target].Crate--;
+            if (b[target].Crate <= 0) b[target].CrateKind = 0;
             _session.State.Score += Scoring.CoverHit;
             if (!Board3DBridge.IsOn) _sound.Play(Sfx.Peel, 0, 0.8f); // 3D'de ses kasa görünümü kırılınca (DropHookCrateSound)
             Haptics.Light();

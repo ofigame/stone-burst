@@ -12,7 +12,7 @@ namespace KatKat.Board3D
     /// </summary>
     public sealed partial class BoardRenderer3D
     {
-        private sealed class CrateView { public Transform Root; public MeshRenderer Top, Face, Shadow; public int Hits; public float Shake = -1f; public int Pending = -1; public float Wait; public Vector3 MoveFrom; public float MoveT = -1f, MoveDur; public bool MoveSmooth; }
+        private sealed class CrateView { public Transform Root; public MeshRenderer Top, Face, Shadow; public int Hits; public float Shake = -1f; public int Pending = -1; public float Wait; public Vector3 MoveFrom; public float MoveT = -1f, MoveDur; public bool MoveSmooth; public int Kind; public MeshRenderer[] Glints; public float[] GlintPh; }
 
         /// <summary>
         /// 2026-12-06 (kullanıcı: "kasa yanında olan patlamada ise taş ile tamamen aynı anda değil de önce grup taş sonra kasa patlayacak";
@@ -37,16 +37,19 @@ namespace KatKat.Board3D
 
         /// <summary>2026-12-06 (kullanıcı: "kasa kırılma sesi … ve çelik kasadan normal kasaya geçiş sesi"): kasa görünümü vuruş aldığı an
         /// (önceki, yeni vuruş sayısı); ses buradan çalınır.</summary>
-        public static System.Action<int, int> CrateBroke;
+        public static System.Action<int, int, int> CrateBroke;
 
         /// <summary>Gecikmeli kasa kırılışı bekliyor mu.</summary>
         public bool CrateBusy { get { foreach (var kv in _crates) if (kv.Value.Pending >= 0) return true; return false; } }
         private readonly Dictionary<int, CrateView> _crates = new Dictionary<int, CrateView>();
 
-        private sealed class Shard { public Transform T; public MeshRenderer R; public Vector3 V; public float Spin, Age, Life, Grow, Size; }
+        private sealed class Shard { public Transform T; public MeshRenderer R; public Vector3 V; public float Spin, Age, Life, Grow, Size; public bool Float; }
         private readonly List<Shard> _shards = new List<Shard>();
 
         private static Texture2D[] _crateTex, _woodPieces, _steelPieces;
+        // 2026-12-13 Kristal Kaya (4 aşama) ve Katmanlı Kaya (3 aşama) görünümleri ve kırılma parçaları.
+        private static Texture2D[] _geodeTex, _layerTex, _geodePieces, _layerPieces, _goldPieces;
+        private static Texture2D _crystalPiece;
 
         private static void LoadCrateArt()
         {
@@ -59,9 +62,40 @@ namespace KatKat.Board3D
                 _woodPieces[i] = Resources.Load<Texture2D>("DropHud/Crate/WoodPiece" + i);
                 _steelPieces[i] = Resources.Load<Texture2D>("DropHud/Crate/SteelPiece" + i);
             }
+            _geodeTex = new Texture2D[4];
+            _layerTex = new Texture2D[3];
+            for (int i = 0; i < 4; i++) _geodeTex[i] = Resources.Load<Texture2D>("DropHud/Crate/Geode" + i);
+            for (int i = 0; i < 3; i++) _layerTex[i] = Resources.Load<Texture2D>("DropHud/Crate/Layer" + i);
+            _geodePieces = new Texture2D[4];
+            _layerPieces = new Texture2D[4];
+            _goldPieces = new Texture2D[4];
+            for (int i = 0; i < 4; i++)
+            {
+                _geodePieces[i] = Resources.Load<Texture2D>("DropHud/Crate/GeodePiece" + i);
+                _layerPieces[i] = Resources.Load<Texture2D>("DropHud/Crate/LayerPiece" + i);
+                _goldPieces[i] = Resources.Load<Texture2D>("DropHud/Crate/GoldPiece" + i);
+            }
+            _crystalPiece = Resources.Load<Texture2D>("DropHud/Crate/CrystalPiece");
         }
 
         private Material CrateMat(int hits) => Mat(9000000 + hits, _crateTex[Mathf.Clamp(hits, 1, 2)], 3020);
+
+        /// <summary>Türe göre kasa yüzü: Kristal Kaya kalan 4 → kapalı kaya, 3/2/1 → üç/iki/tek kristal; Katmanlı Kaya 3 → mor katman,
+        /// 2 → mavi damar, 1 → altın çekirdek. Görsel yoksa ahşap/çelik.</summary>
+        private Material CrateMat(int hits, int kind)
+        {
+            if (kind == CellState.CrateKindCrystal && _geodeTex != null)
+            {
+                int st = Mathf.Clamp(4 - hits, 0, 3);
+                if (_geodeTex[st] != null) return Mat(9000040 + st, _geodeTex[st], 3020);
+            }
+            if (kind == CellState.CrateKindLayer && _layerTex != null)
+            {
+                int st = Mathf.Clamp(3 - hits, 0, 2);
+                if (_layerTex[st] != null) return Mat(9000050 + st, _layerTex[st], 3020);
+            }
+            return CrateMat(Mathf.Clamp(hits, 1, 2));
+        }
 
         /// <summary>
         /// 2026-12-06 (kullanıcı: "Kasaların altı boşaldığında kasalar aşağıya doğru konumlansın"): kasa görünümü başka hücreye kayar
@@ -96,11 +130,12 @@ namespace KatKat.Board3D
                 {
                     int i = r * _cols + c;
                     int want = b[c, r].Active ? b[c, r].Crate : 0;
+                    int kind = b[c, r].Active ? b[c, r].CrateKind : 0;
                     _crates.TryGetValue(i, out var v);
                     if (v == null && want <= 0) continue;
                     if (v == null)
                     {
-                        v = MakeCrate(i, want);
+                        v = MakeCrate(i, want, kind);
                         _crates[i] = v;
                         continue;
                     }
@@ -110,6 +145,13 @@ namespace KatKat.Board3D
                         v.Pending = want;
                         if (_crateNow.Remove(i)) v.Wait = 0f;
                         continue;
+                    }
+                    if (want > 0 && kind != v.Kind && want == v.Hits)
+                    {
+                        // Tür değişti (aynı hücreye başka kasa geldi): görünüm yenilenir.
+                        v.Kind = kind;
+                        v.Top.sharedMaterial = CrateMat(want, kind);
+                        CrateGlints(v, i);
                     }
                     if (want == v.Hits) { _crateNow.Remove(i); continue; }
                     if (want < v.Hits && !_crateNow.Remove(i) && CrateHitDelay > 0f) { v.Pending = want; v.Wait = _crateWaitNext.TryGetValue(i, out var wn) ? wn : CrateHitDelay; _crateWaitNext.Remove(i); continue; }
@@ -130,12 +172,12 @@ namespace KatKat.Board3D
         /// 2026-12-06 (kullanıcı: "Kasalar taşlardan daha yüksekteymiş gibi olsun"): tepeden bakışta yükseklik hissi için kapak taş
         /// kapağından yukarıda, biraz büyük; altında (ekranda aşağıda) koyu ön yüz şeridi ve yumuşak gölge alttaki taşın üstüne düşer.
         /// </summary>
-        private CrateView MakeCrate(int i, int hits)
+        private CrateView MakeCrate(int i, int hits, int kind = 0)
         {
             var s = S;
             var root = new GameObject("CrateRoot").transform;
             root.SetParent(_cellRoots[i], false);
-            var v = new CrateView { Root = root, Hits = hits };
+            var v = new CrateView { Root = root, Hits = hits, Kind = kind };
             float face = s.CellSizeZ * CrateFace;
             // 2026-12-07 (kullanıcı: "kasaların gölgeleri sağ ve üst kısımlara düşecek"): sağ-üste düşen yumuşak gölge; komşu taşın
             // üstüne düşer, kasa kapakları (sıra 3020) onu örter.
@@ -146,7 +188,7 @@ namespace KatKat.Board3D
             FitCrateShadow(v, i);
             // 2026-12-07 (kullanıcı: "kasaların alt kısmında bir parça var"): referans kasa görseli kendi derinliğini taşıdığı için
             // altındaki koyu ön yüz şeridi artık yalnız NaturalGems dışı (eski) görünümde çizilir.
-            if (!NaturalGems)
+            if (!NaturalGems && kind == 0)
             {
                 v.Face = Quad(root, "CrateFace", s.StoneHeight + 0.008f, new Vector3(s.StoneWidth * 1.06f, 1f, face));
                 v.Face.transform.localPosition = new Vector3(0f, s.StoneHeight + 0.008f, -(s.StoneDepth * 0.53f + face * 0.5f) + s.CellSizeZ * CrateLift);
@@ -160,8 +202,9 @@ namespace KatKat.Board3D
             var size = NaturalGems ? new Vector3(TileBody * s.CellSizeX, 1f, TileBody * s.CellSizeZ) : new Vector3(s.StoneWidth * 1.08f, 1f, s.StoneDepth * 1.08f);
             v.Top = Quad(root, "Crate", ty, size);
             v.Top.transform.localPosition = new Vector3(0f, ty, s.CellSizeZ * Lift);
-            v.Top.sharedMaterial = CrateMat(hits);
+            v.Top.sharedMaterial = CrateMat(hits, kind);
             Fade(v.Top, 1f);
+            CrateGlints(v, i);
             return v;
         }
 
@@ -244,14 +287,32 @@ namespace KatKat.Board3D
         /// 2026-12-06 (kullanıcı: "Kasaların parçalanması çok sönük görünmüyor bile, daha belirgin ve parçalar daha büyük olsun"): her
         /// parça iki kez, hücrenin %55–85'i boyunda, daha hızlı ve uzun uçar; vuruşta büyüyüp sönen sıcak parlama.
         /// </summary>
-        private void CrateBurst(int i, int from, int to)
+        private void CrateBurst(int i, int from, int to, int kind = 0)
         {
-            CrateBroke?.Invoke(from, to);
+            CrateBroke?.Invoke(from, to, kind);
             var s = S;
             var root = _cellRoots[i];
             var list = new List<Texture2D>();
-            if (from >= 2) list.AddRange(_steelPieces);
-            if (to <= 0) list.AddRange(_woodPieces);
+            if (kind == CellState.CrateKindCrystal)
+            {
+                // Kaya açılırken kaya parçaları; sonraki vuruşlarda kristal kıymıkları (bir kristal kırılır).
+                if (from >= 4) list.AddRange(_geodePieces);
+                else { list.Add(_crystalPiece); list.Add(_crystalPiece); list.Add(_crystalPiece); }
+                if (to <= 0) list.AddRange(_geodePieces);
+                CrateSparkleBurst(i, from >= 4 ? 10 : 7);
+            }
+            else if (kind == CellState.CrateKindLayer)
+            {
+                if (from >= 2) list.AddRange(_layerPieces);
+                if (to <= 0) list.AddRange(_goldPieces);
+                if (to == 2) CrateSparkleBurst(i, 5);  // mavi damar açıldı
+                if (to <= 1) CrateSparkleBurst(i, 8);  // altın çekirdek açıldı ya da kırıldı
+            }
+            else
+            {
+                if (from >= 2) list.AddRange(_steelPieces);
+                if (to <= 0) list.AddRange(_woodPieces);
+            }
             Vector3 down = Vector3.back; // ekranın altı (satır artınca z azalır)
             float cell = s.CellSizeX;
             // Parlama: hücrede büyüyerek söner.
@@ -366,7 +427,7 @@ namespace KatKat.Board3D
         /// <summary>Kasa görünümüne vuruş: kırılma parçaları; sıfırsa kasa kalkar (sözlükten <see cref="_crateDead"/> ile çıkar).</summary>
         private void CrateApply(int i, CrateView v, int want)
         {
-            if (want < v.Hits) CrateBurst(i, v.Hits, want);
+            if (want < v.Hits) CrateBurst(i, v.Hits, want, v.Kind);
             v.Hits = want;
             v.Pending = -1;
             if (want <= 0)
@@ -375,7 +436,9 @@ namespace KatKat.Board3D
                 _crateDead.Add(i);
                 return;
             }
-            v.Top.sharedMaterial = CrateMat(want);
+            v.Top.sharedMaterial = CrateMat(want, v.Kind);
+            v.Hits = want;
+            CrateGlints(v, i);
             if (v.Face != null) v.Face.sharedMaterial = Mat(9000010 + want, CrateFaceTex(want), 3016);
             v.Shake = 0f;
         }
@@ -413,6 +476,7 @@ namespace KatKat.Board3D
                 v.Root.localRotation = Quaternion.Euler(0f, Mathf.Sin(u * Mathf.PI * 3f) * 7f * (1f - u), 0f);
                 if (u >= 1f) v.Shake = -1f;
             }
+            GlintTick(dt);
             if (_shards.Count == 0) return;
             float grav = S.CellSizeX * 9f;
             for (int k = _shards.Count - 1; k >= 0; k--)
@@ -421,7 +485,16 @@ namespace KatKat.Board3D
                 sh.Age += dt;
                 if (sh.T == null) { _shards.RemoveAt(k); continue; }
                 float u = sh.Age / sh.Life;
-                if (sh.Grow > 0f)
+                if (sh.Float)
+                {
+                    // Işıltı: yukarı süzülür, parlayıp söner, döner.
+                    sh.T.localPosition += sh.V * dt;
+                    sh.T.localRotation *= Quaternion.Euler(0f, sh.Spin * dt, 0f);
+                    float pk = Mathf.Sin(Mathf.Clamp01(u) * Mathf.PI);
+                    sh.T.localScale = Vector3.one * sh.Size * (0.4f + 0.8f * pk);
+                    Fade(sh.R, pk);
+                }
+                else if (sh.Grow > 0f)
                 {
                     // Parlama: büyüyüp söner.
                     sh.T.localScale = Vector3.one * sh.Size * (1f + sh.Grow * u);

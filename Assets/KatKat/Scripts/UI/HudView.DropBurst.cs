@@ -194,8 +194,9 @@ namespace KatKat.UI
             bool on = total > 0;
             _satWaveGroup.gameObject.SetActive(on);
             float mx = (on ? 452f : 515f) - 343f;
-            if (_satMovesLabel != null) _satMovesLabel.anchoredPosition = new Vector2(mx * Satin.K, _satMovesLabel.anchoredPosition.y);
-            if (_satMovesBox != null) _satMovesBox.anchoredPosition = new Vector2(mx * Satin.K, _satMovesBox.anchoredPosition.y);
+            if (_platApplied) PlatformLayout(true); // platform prototipi: hamle kutusu bilgi şeridinin sağında kalır
+            else if (_satMovesLabel != null) _satMovesLabel.anchoredPosition = new Vector2(mx * Satin.K, _satMovesLabel.anchoredPosition.y);
+            if (!_platApplied && _satMovesBox != null) _satMovesBox.anchoredPosition = new Vector2(mx * Satin.K, _satMovesBox.anchoredPosition.y);
             if (!on) return;
             _satWaveText.text = wave + "/" + total;
             for (int i = 0; i < _satWaveDots.Length; i++)

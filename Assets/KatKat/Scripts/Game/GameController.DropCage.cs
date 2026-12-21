@@ -203,7 +203,8 @@ namespace KatKat.Game
         /// </summary>
         private bool CageTopUp()
         {
-            if (!CageOn || _cageBroken) return false;
+            bool cage = CageOn && !_cageBroken;
+            if (!cage && !(PlatformOn && !PlatformEscape)) return false; // kaçış odası: yeni taş yok, boşluğa çakıl akar // platform prototipi: kırılan yerlere üstten yeni taş (boşluk kalmaz)
             var s = _session.State;
             if (!s.DropFilled || s.DropTotal <= 0 || _loose.Count > 0 || CurrentPhase != Phase.Idle || _specialMoving) return false;
             if (Board3DBridge.IsOn && Board3DBridge.Instance.Renderer.SwapAnimating) return false;
@@ -219,7 +220,7 @@ namespace KatKat.Game
                 int e = Empties(b, x, 0);
                 if (e > 0) { Spawn(b, fin, x, 0, e, e, false); any = true; }
                 // Kafesin altı: kafesin dibinden aşağı (bir turda en çok kafes boyu kadar; kalanı sonraki turda).
-                if (x >= _cageX0 && x <= _cageX1 && _cageY1 + 1 < b.Height)
+                if (cage && x >= _cageX0 && x <= _cageX1 && _cageY1 + 1 < b.Height)
                 {
                     int top = _cageY1 + 1, e2 = Empties(b, x, top);
                     if (e2 > 0) { Spawn(b, fin, x, top, e2, Mathf.Min(e2, _cageY1 - _cageY0 + 1), true); any = true; }

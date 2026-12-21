@@ -265,6 +265,7 @@ namespace KatKat.Game
 
         public void ShowLevels()
         {
+            PlatformKill();
             LeaveBoardFx();
             RivalHide(); // 2026-12-03 rakip şeridi haritada kalmasın
             HeartForfeit();
@@ -460,8 +461,11 @@ namespace KatKat.Game
             _hud.DropFlowRow = Drop3DActive && _level != null && _level.DropWater > 0; // 2026-12-07: boru sırası yalnız akıtmalı bölümde
             KatKat.UI.HudView.DropSnakeReserve = DropSnakeKind > 0 || DropWorkerKind > 0; // yılan kafesi için alt pay geniş kalır
             _hud.DropHeader = Drop3DActive; // 2026-12-04 blok indirme üst alanı (tahta alanı buna göre)
+            KatKat.UI.HudView.PlatformLayoutOn = PlatformOn; // platform prototipi: tahta altı payı güçlendirici sırası kadar
+            KatKat.Board3D.Board3DBridge.SettingsOverride = PlatformOn ? PlatformBoardLook() : null;
             if (Drop3DActive) _hud.SatinFit(_session.State.Board.Width, DropViewRows > 0 ? DropViewRows : _session.State.Board.Height); // tahta tam genişlik
             if (Drop3DActive) _hud.ApplyDropTheme();
+            _hud.PlatformLayout(PlatformOn);
             RivalReserve(); // 2026-12-03 rakip yarışı şeridi
             // 2026-12-04 gerçek 3D tahta: yalnız Test listesindeki 3D bölümler (düzen 3D izdüşümünü kullanır; ana bölümler 2B).
             KatKat.Board3D.Board3DBridge.StateSource = () => _session?.State;
@@ -544,6 +548,7 @@ namespace KatKat.Game
             ComboFxTick(Time.deltaTime); // 2026-12-02 kombo ve kutlama efektleri
             TourRetryTick();
             AnalyticsAccountTick();
+            Telemetry.Tick(Time.unscaledDeltaTime); // 2026-12-20 analitik 2.0 oturum süresi
             // 2026-11-21 (kullanıcı: "Taş kaydırmayı iptal edelim oyunun dinamiğini bozuyor"): sürükle-değiştir girdisi kapalı.
             if (_screen.x != Screen.width || _screen.y != Screen.height)
             {
@@ -1348,6 +1353,7 @@ namespace KatKat.Game
 
         private void ShowLost(GameStatus status)
         {
+            PlatformKill();
             _sound.SetPulse(0);
             if (!(Drop3DActive && _sound.PlayV18("lose-jingle"))) _sound.Play(Sfx.Lose);
             OutcomeFinish(false);
@@ -1464,6 +1470,8 @@ namespace KatKat.Game
             // Yarım soyulmuş katmanda kalmamak için animasyonu bitirip mantıksal son durumdan çiz.
             if (paused && CurrentPhase == Phase.Animating) _board.CompleteImmediately();
             if (paused) AnalyticsBackgrounded(); // 2026-12-02
+            if (paused) Telemetry.Background(); // 2026-12-20 analitik 2.0
+            else if (Telemetry.Started) Telemetry.Foreground(true);
             if (paused && _save != null) { _cloudDirty = true; CloudAutoSave(true); }
             // Yerel bildirimler: arka planda planlanır, öne gelince temizlenir (oyundayken bildirim yok).
             if (paused) ScheduleNotifications();

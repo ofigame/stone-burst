@@ -997,6 +997,7 @@ namespace KatKat.Core
                             if (_board[i].Crate <= 0) continue;
                             if (_board[i].IceHitsRemaining > 0) continue; // 2026-12-08 buzlu kasa: önce buz (dalganın doğrudan vuruşu eritir)
                             _board[i].Crate = 0;
+                            _board[i].CrateKind = 0;
                             _state.Score += Scoring.CoverHit;
                         }
                 }
@@ -1289,6 +1290,7 @@ namespace KatKat.Core
                 foreach (var i in crateHits)
                 {
                     board[i].Crate--;
+                    if (board[i].Crate <= 0) board[i].CrateKind = 0;
                     score += Scoring.CoverHit;
                     pw.CrateHits.Add(new ClipHit(board.X(i), board.Y(i), board[i].Crate));
                 }

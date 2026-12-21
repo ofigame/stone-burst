@@ -69,6 +69,13 @@ namespace KatKat.Core
         /// <summary>2026-12-07 tahtanın ortasındaki sabit kasa (kullanıcı: "Kasanın içinden geçer"): altı boşalınca inmez; inen taşlar
         /// içinden geçip alttaki boş hücreye oturur.</summary>
         public bool CrateFixed;
+        /// <summary>2026-12-13 (kullanıcı: "bu ikisinide oyuna ekle kasa gibi kırıla kırıla açılsınlar"): kasanın türü. 0 ahşap/çelik kasa,
+        /// <see cref="CrateKindCrystal"/> Kristal Kaya (4 vuruş: kaya açılır, içindeki üç kristal birer birer kırılır),
+        /// <see cref="CrateKindLayer"/> Katmanlı Kaya (3 vuruş: mor katman, mavi damar, altın çekirdek). Kalan vuruş <see cref="Crate"/>.</summary>
+        public int CrateKind;
+        public const int CrateKindCrystal = 1, CrateKindLayer = 2;
+        /// <summary>Türün tam vuruş sayısı (0 türü için 0: ahşap 1 / çelik 2 Crate değerinden gelir).</summary>
+        public static int CrateKindHits(int kind) => kind == CrateKindCrystal ? 4 : kind == CrateKindLayer ? 3 : 0;
         /// <summary>2026-12-08 (kullanıcı: "4. Bölümde görev taşını tamamlamama rağmen bölüm başarısız bitti"): buz inen bloktan geldi;
         /// bölüm sonunda çözülmüş olması gerekmez (yalnız bölümün kendi buzu zorunlu).</summary>
         public bool BlockIce;
@@ -92,7 +99,7 @@ namespace KatKat.Core
                 HasEnvelope = HasEnvelope, EnvelopeColor = EnvelopeColor, HasRotor = HasRotor,
                 Special = Special, SpecialColor = SpecialColor,
                 SpongeNeed = SpongeNeed, SpongeHave = SpongeHave, LinkId = LinkId, LinkHits = LinkHits,
-                ButtonGate = ButtonGate, GateId = GateId, Protected = Protected, Area = Area, Moss = Moss, Gravel = Gravel, Quiet = Quiet, Mystery = Mystery, Crate = Crate, CrateFixed = CrateFixed, BlockIce = BlockIce,
+                ButtonGate = ButtonGate, GateId = GateId, Protected = Protected, Area = Area, Moss = Moss, Gravel = Gravel, Quiet = Quiet, Mystery = Mystery, Crate = Crate, CrateKind = CrateKind, CrateFixed = CrateFixed, BlockIce = BlockIce,
             };
             c.Layers.AddRange(Layers);
             c.GateLayers.AddRange(GateLayers);
@@ -106,7 +113,7 @@ namespace KatKat.Core
                 || HasEnvelope != o.HasEnvelope || (HasEnvelope && EnvelopeColor != o.EnvelopeColor) || HasRotor != o.HasRotor
                 || Special != o.Special || (Special == SpecialKind.Rainbow && SpecialColor != o.SpecialColor)
                 || SpongeNeed != o.SpongeNeed || SpongeHave != o.SpongeHave || LinkId != o.LinkId || LinkHits != o.LinkHits
-                || ButtonGate != o.ButtonGate || GateId != o.GateId || Protected != o.Protected || Area != o.Area || Moss != o.Moss || Gravel != o.Gravel || Mystery != o.Mystery || Crate != o.Crate || CrateFixed != o.CrateFixed || Quiet != o.Quiet || GateLayers.Count != o.GateLayers.Count) return false;
+                || ButtonGate != o.ButtonGate || GateId != o.GateId || Protected != o.Protected || Area != o.Area || Moss != o.Moss || Gravel != o.Gravel || Mystery != o.Mystery || Crate != o.Crate || CrateKind != o.CrateKind || CrateFixed != o.CrateFixed || Quiet != o.Quiet || GateLayers.Count != o.GateLayers.Count) return false;
             for (int i = 0; i < GateLayers.Count; i++) if (GateLayers[i] != o.GateLayers[i]) return false;
             if (Layers.Count != o.Layers.Count) return false;
             for (int i = 0; i < Layers.Count; i++) if (Layers[i] != o.Layers[i]) return false;

@@ -209,9 +209,9 @@ namespace KatKat.View
             {
                 case LayerColor.Coral: accent = new Color(1f, 0.62f, 0.3f, 1f); break;            // mercan + sıcak turuncu
                 case LayerColor.Blue: accent = new Color(0.62f, 1f, 0.84f, 1f); break;              // turkuaz + nane
-                case LayerColor.Yellow:                                                            // inci: krem ve pastel inci
-                    main = Color.Lerp(main, new Color(1f, 0.96f, 0.86f, 1f), 0.55f);
-                    accent = new Color(0.97f, 0.9f, 1f, 1f); break;
+                case LayerColor.Yellow:                                                            // 2026-12-13 altın taş (kullanıcı: "beyaz taş yerine bunu koy"): altın turuncu + parlak sarı, yıldız pırıltısı
+                    main = new Color(1f, 0.66f, 0.08f, 1f);
+                    accent = new Color(1f, 0.92f, 0.45f, 1f); extraStars = 2; break;
                 case LayerColor.Purple: accent = new Color(0.86f, 0.72f, 1f, 1f); extraStars = 2; break; // mor + lila, kristal parıltı
                 case LayerColor.Green: accent = new Color(0.82f, 1f, 0.56f, 1f); break;
                 case LayerColor.Navy: accent = new Color(0.6f, 0.9f, 1f, 1f); extraStars = 2; break;     // mavi + açık camgöbeği, yıldız

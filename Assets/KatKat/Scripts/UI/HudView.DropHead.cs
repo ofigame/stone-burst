@@ -71,7 +71,7 @@ namespace KatKat.UI
         /// Kuyunun altında her ekranda aynı pay (tuval birimi): yuva sırası + taş zeminin ekranda görünen boyu (zemin genişliği
         /// ekran genişliği 1080, altta boşluk yok). 3D köprü kuyuyu bunun üstüne yaslar.
         /// </summary>
-        public static float DropBottomReserve => Satin.On ? SatBottomH : DropSlotRowH + 1080f * LedgeAspect;
+        public static float DropBottomReserve => Satin.On ? (PlatformLayoutOn ? PlatBottomReserve : SatBottomH) : DropSlotRowH + 1080f * LedgeAspect;
 
         private RectTransform _dropGoals;
         private Image _dropGoalPanel;
@@ -361,6 +361,7 @@ namespace KatKat.UI
             float minW = 44f;
             _dropFill.gameObject.SetActive(_dropFillP > 0f);
             _dropFill.sizeDelta = new Vector2(Mathf.Max(minW, w * _dropFillP), _dropFill.sizeDelta.y);
+            PlatformGunAt(w * _dropFillP);
         }
 
         private float _dropFillP;

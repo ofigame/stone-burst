@@ -267,6 +267,12 @@ namespace KatKat.UI
             _satBottom.gameObject.SetActive(true); // blok indirme dışında TickSatin gizler
         }
 
+        /// <summary>Platform prototipi: bulmaca kipinde sahne önizlemesinin oturduğu alt kart.</summary>
+        public RectTransform PlatformCard => _satBoosterCard != null ? _satBoosterCard.rectTransform : null;
+
+        /// <summary>Platform prototipi: aşama şeridi (bulmaca kipinde sahne şeritten tahtaya dek uzanır).</summary>
+        public RectTransform PhaseStrip => _satStrip;
+
         private void LayoutSatinBottom()
         {
             if (_satBottom == null) return;
@@ -285,7 +291,7 @@ namespace KatKat.UI
         private void TickSatin(float dt)
         {
             if (!Satin.On || _dropHead == null) return;
-            if (_satBottom != null) _satBottom.gameObject.SetActive(_dropOn);
+            if (_satBottom != null) _satBottom.gameObject.SetActive(_dropOn && !_platApplied);
             SetSatinPhase(!DropChevronOn);
             TickBurst(dt);
             if (_satStrip != null)
@@ -354,10 +360,10 @@ namespace KatKat.UI
                 rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
                 // Maket 02 (alt bölge ölçüldü): düğme 215 birim genişlik, kartın üst ve alt kenarından ~22 birim içeride, kartta dikey ortalı.
                 float cardBottom = (1568f - 1556f) * Kv, cardH = (1556f - 1401f) * Kv;
-                rt.anchoredPosition = new Vector2((xs[i] - 343f) * Satin.K, cardBottom + cardH * 0.5f - barMid);
+                rt.anchoredPosition = new Vector2((xs[i] - 343f) * Satin.K, (_platApplied ? PlatBoosterY : cardBottom + cardH * 0.5f) - barMid);
                 rt.sizeDelta = new Vector2(215f, cardH - 44f);
                 _boosterScale = 1f;
-                rt.localScale = Vector3.one * (i == _boosterSelected ? TraySelScale : 1f);
+                rt.localScale = Vector3.one * (i == _boosterSelected ? TraySelScale : 1f) * (_platApplied ? PlatBoosterScale : 1f);
                 var bg = (Image)btn.targetGraphic;
                 if (bg.sprite != Satin.Sprite("booster_button_normal"))
                 {
