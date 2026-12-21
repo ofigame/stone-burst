@@ -19,6 +19,10 @@ on:
         description: "Tüm bölümler açık (yalnız test; bu yapı App Store'a gönderilmez)"
         type: boolean
         default: false
+      version:
+        description: "Sürüm (CFBundleShortVersionString; App Store'daki onaylı sürümden yüksek olmalı)"
+        type: string
+        default: "1.0.1"
 
 env:
   UNITY_VERSION: 6000.6.4f1
@@ -125,11 +129,14 @@ jobs:
           # App Store Connect ikinci yüklemeyi "bundle version must be higher" diye reddetti. Numara burada yazılır.
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${{ github.run_number }}" xcode/Info.plist
           /usr/libexec/PlistBuddy -c "Print :CFBundleVersion" xcode/Info.plist
+          # Run 116: 1.0.0 onaylandıktan sonra aynı sürüm numarası reddedildi (90062); sürüm girdiden yazılır.
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString ${{ inputs.version }}" xcode/Info.plist
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" xcode/Info.plist
           if [ -d xcode/Unity-iPhone.xcworkspace ]; then SRC="-workspace xcode/Unity-iPhone.xcworkspace"; else SRC="-project xcode/Unity-iPhone.xcodeproj"; fi
           xcodebuild $SRC -scheme Unity-iPhone -configuration Release \
             -archivePath "$RUNNER_TEMP/StoneBurst.xcarchive" -destination 'generic/platform=iOS' \
             DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Distribution" \
-            CURRENT_PROJECT_VERSION="${{ github.run_number }}" archive
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" MARKETING_VERSION="${{ inputs.version }}" archive
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/StoneBurst.xcarchive" \
             -exportOptionsPlist /tmp/ExportOptions.plist -exportPath "$RUNNER_TEMP/ipa"
       - name: IPA yolu
