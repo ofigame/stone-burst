@@ -119,7 +119,7 @@ namespace KatKat.Game
 
         /// <summary>
         /// Bant ana oyunu (2026-12-25, kullanıcı: "puan istemeyi aktif edelim"): ilk kez kazanılan bölümden sonra, o geçişte
-        /// geçiş reklamı yoksa. Aynı <see cref="ReviewRules"/>: en az 15 bant bölümü, 120 gün arayla, en çok 3 kez.
+        /// geçiş reklamı yoksa. Aynı <see cref="ReviewRules"/>: 20. bant bölümünden itibaren (kullanıcı 2026-12-25), 120 gün arayla, en çok 3 kez.
         /// Bant oyununda yıldız/yardım yok; her ilk kazanım "mutlu an" sayılır.
         /// </summary>
         private void MaybeRequestTapeReview()

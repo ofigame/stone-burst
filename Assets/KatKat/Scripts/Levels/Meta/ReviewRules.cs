@@ -11,7 +11,7 @@ namespace KatKat.Meta
     /// </summary>
     public static class ReviewRules
     {
-        public const int MinCompleted = 15;
+        public const int MinCompleted = 20;
         public const int GapDays = 120;
         public const int MaxAsks = 3;
 

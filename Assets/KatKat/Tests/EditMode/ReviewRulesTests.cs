@@ -11,8 +11,8 @@ namespace KatKat.Tests
         [Test]
         public void AsksOnlyAfterEnoughLevels_ThreeStars_Unassisted()
         {
-            Assert.IsFalse(ReviewRules.ShouldAsk(14, 3, false, 0, 0, T), "15 bölümden önce yok");
-            Assert.IsTrue(ReviewRules.ShouldAsk(15, 3, false, 0, 0, T));
+            Assert.IsFalse(ReviewRules.ShouldAsk(19, 3, false, 0, 0, T), "20 bölümden önce yok");
+            Assert.IsTrue(ReviewRules.ShouldAsk(20, 3, false, 0, 0, T));
             Assert.IsFalse(ReviewRules.ShouldAsk(30, 2, false, 0, 0, T), "3 yıldız değil");
             Assert.IsFalse(ReviewRules.ShouldAsk(30, 3, true, 0, 0, T), "reklam/geri alma/ipucu ile kazanım");
         }
