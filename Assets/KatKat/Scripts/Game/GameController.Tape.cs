@@ -180,9 +180,11 @@ namespace KatKat.Game
                 string key = TapeId(id) + "#v1";
                 bool first = !_save.Data.meta.trialDone.Contains(key);
                 if (first) { _save.Data.meta.trialDone.Add(key); _save.Save(); }
+                TapeLogEnd(id, true, first);
                 TapeMarkWin(id, first);
             };
             WireTapeMain(_tape);
+            TapeLogStart(i - TapeSlot + 1);
             _tapePackBack = (i - TapeSlot) / TapePack;
             _tape.Exit = () => TapeAfterWin(() => { TapeKill(); ShowLevels(); if (TapeIsMain) return; if (_tapeFromMap) ShowTapeMap(); else if (_tapePackBack >= 0) ShowTapePack(_tapePackBack); else ShowSet(); });
             Telemetry.SetMode("tape", "board");

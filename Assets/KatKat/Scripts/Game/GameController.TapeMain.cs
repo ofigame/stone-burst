@@ -68,7 +68,7 @@ namespace KatKat.Game
         /// <summary>StartTape içinden: can ve reklam kancaları.</summary>
         private void WireTapeMain(TapeStage tape)
         {
-            tape.Lost = k => TapeHeartSpend(k);
+            tape.Lost = k => { TapeLogEnd(k, false, false); TapeHeartSpend(k); };
             // SB Gold ile araç satın alma (ChatGPT E01/E05, 2026-12-25).
             tape.GoldNow = () => Meta.ingots;
             tape.SpendGold = (cost, what) =>
@@ -93,6 +93,23 @@ namespace KatKat.Game
                 }
                 go();
             });
+        }
+
+        /// <summary>
+        /// 2026-12-25: bant ana oyunu level_start/level_end göndermiyordu; Google Ads "level5_win" dönüşümü (GA4: level_end +
+        /// level_number=5 + success=1) bu yüzden hiç oluşmuyordu. Eski bloklu oyunla aynı ad ve parametreler; kind = "tape".
+        /// </summary>
+        private void TapeLogStart(int k)
+        {
+            GameAnalytics.Log("level_start", ("level_number", k), ("level_id", TapeId(k)), ("kind", "tape"),
+                ("first_attempt", _save.Data.meta.trialDone.Contains(TapeId(k) + "#v1") ? 0 : 1));
+        }
+
+        private void TapeLogEnd(int k, bool success, bool firstWin)
+        {
+            GameAnalytics.Log("level_end", ("level_number", k), ("level_id", TapeId(k)), ("kind", "tape"),
+                ("success", success ? 1 : 0), ("first_win", firstWin ? 1 : 0));
+            if (success && firstWin) GameAnalytics.Property("highest_level", k.ToString());
         }
 
         private void TapeHeartSpend(int k)
