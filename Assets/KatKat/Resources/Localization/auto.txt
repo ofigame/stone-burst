@@ -250,3 +250,4 @@ Geri yüklenecek satın alım yok.	No purchases to restore.	No hay compras para 
 İLK 10	TOP 10	TOP 10	أفضل 10	TOP 10	TOP 10	TOP 10	トップ10	TOP 10
 ZPE {0}	ZPE {0}	ZPE {0}	ZPE {0}	ZPE {0}	ZPE {0}	ZPE {0}	ZPE {0}	ZPE {0}
 Yıldız {0}	Stars {0}	Estrellas {0}	النجوم {0}	Sterne {0}	Stelle {0}	Étoiles {0}	スター {0}	별 {0}
+Kilitli	Locked	Bloqueado	مقفل	Gesperrt	Bloccato	Verrouillé	ロック中	잠김

@@ -18,7 +18,7 @@ namespace KatKat.Game.Ads
     {
         private RewardedAd _rewarded;
         private InterstitialAd _interstitial;
-        private bool _started, _loadingRewarded, _loadingInterstitial;
+        private bool _started, _loadingRewarded, _loadingInterstitial, _rewardDiag, _interDiag;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Boot()
@@ -34,22 +34,55 @@ namespace KatKat.Game.Ads
             var req = new ConsentRequestParameters();
             ConsentInformation.Update(req, updateError =>
             {
-                if (updateError != null) Debug.LogWarning("[KatKat] UMP güncellenemedi: " + updateError.Message);
+                if (updateError != null)
+                {
+                    Debug.LogWarning("[KatKat] UMP güncellenemedi: " + updateError.Message);
+                    Diag("consent_error", updateError.Message);
+                    StartIfConsentNotRequired("update_error");
+                    return;
+                }
                 ConsentForm.LoadAndShowConsentFormIfRequired(formError =>
                 {
-                    if (formError != null) Debug.LogWarning("[KatKat] Rıza formu: " + formError.Message);
+                    if (formError != null) { Debug.LogWarning("[KatKat] Rıza formu: " + formError.Message); Diag("consent_form_error", formError.Message); }
+                    Diag("consent", ConsentInformation.ConsentStatus + (ConsentInformation.CanRequestAds() ? " ok" : " no"));
                     if (ConsentInformation.CanRequestAds()) TrackingThenStart();
+                    else StartIfConsentNotRequired("form");
                 });
             });
             // Önceki oturumdan rıza varsa formu beklemeden başla.
             if (ConsentInformation.CanRequestAds()) TrackingThenStart();
+            // 2026-12-25 (kullanıcı: "apple da reklam çıkmıyor"; AdMob iOS 7 günde 0 istek): rıza akışı hiç dönmez ya da
+            // hata verirse SDK hiç başlamıyordu. Rıza zorunlu değilse (AB dışı) 10 sn sonra yine başlatılır.
+            Delay.Run(10f, () => StartIfConsentNotRequired("timeout"));
+        }
+
+        private void StartIfConsentNotRequired(string why)
+        {
+            if (_started || _trackingAsked) return;
+            if (ConsentInformation.ConsentStatus == ConsentStatus.Required) { Diag("consent_required", why); return; }
+            Diag("consent_fallback", why);
+            TrackingThenStart();
+        }
+
+        /// <summary>Teşhis: Firebase'de "ad_sdk" olayı (adım + ayrıntı). iOS'ta reklam isteği gelmemesinin nedeni buradan görülür.</summary>
+        private static void Diag(string step, string detail = null)
+        {
+            string d = detail ?? "";
+            if (d.Length > 90) d = d.Substring(0, 90);
+            GameAnalytics.Log("ad_sdk", ("step", step), ("detail", d),
+#if UNITY_IOS
+                ("os", "ios"));
+#else
+                ("os", "android"));
+#endif
         }
 
         private void Start()
         {
             if (_started) return;
             _started = true;
-            MobileAds.Initialize(_ => { LoadRewarded(); LoadInterstitial(); });
+            Diag("init_start");
+            MobileAds.Initialize(_ => { Diag("init_done"); LoadRewarded(); LoadInterstitial(); });
         }
 
         // ---- App Tracking Transparency (iOS; 2026-11-09) ----------------------------------------------------------
@@ -67,6 +100,8 @@ namespace KatKat.Game.Ads
             _trackingAsked = true;
             _trackingOwner = this;
             KatKat_RequestTracking(OnTracking);
+            // ATT geri çağrısı gelmezse reklam yine başlar (rıza yanıtı yalnız kişiselleştirmeyi etkiler).
+            Delay.Run(12f, () => { if (!_started) { Diag("att_timeout"); Start(); } });
 #else
             Start();
 #endif
@@ -90,6 +125,7 @@ namespace KatKat.Game.Ads
                 return;
             }
             Debug.Log("[KatKat] ATT durumu: " + status);
+            Diag("att", status.ToString());
             net.Start();
         }
 #endif
@@ -127,7 +163,7 @@ namespace KatKat.Game.Ads
             RewardedAd.Load(AdUnits.Rewarded, new AdRequest(), (ad, error) =>
             {
                 _loadingRewarded = false;
-                if (error != null || ad == null) { Debug.LogWarning("[KatKat] Ödüllü reklam yüklenemedi: " + error?.GetMessage()); return; }
+                if (error != null || ad == null) { Debug.LogWarning("[KatKat] Ödüllü reklam yüklenemedi: " + error?.GetMessage()); if (!_rewardDiag) { _rewardDiag = true; Diag("rewarded_fail", error?.GetCode() + " " + error?.GetMessage()); } return; }
                 _rewarded = ad;
             });
         }
@@ -139,7 +175,7 @@ namespace KatKat.Game.Ads
             InterstitialAd.Load(AdUnits.Interstitial, new AdRequest(), (ad, error) =>
             {
                 _loadingInterstitial = false;
-                if (error != null || ad == null) { Debug.LogWarning("[KatKat] Geçiş reklamı yüklenemedi: " + error?.GetMessage()); return; }
+                if (error != null || ad == null) { Debug.LogWarning("[KatKat] Geçiş reklamı yüklenemedi: " + error?.GetMessage()); if (!_interDiag) { _interDiag = true; Diag("interstitial_fail", error?.GetCode() + " " + error?.GetMessage()); } return; }
                 _interstitial = ad;
             });
         }

@@ -78,7 +78,15 @@ namespace KatKat.EditorTools
             {
                 var wh = sz.Split('x');
                 int w = int.Parse(wh[0]), h = int.Parse(wh[1]);
-                void S(string name, Action<GameController> act) => GameCapture.ShotPublic("magaza/" + sz + "/" + name + ".png", w, h, act);
+                // KATKAT_TAPE_SAFE=x,y,w,h (0..1, alttan): cihaz güvenli alanı (ör. iPhone çentiği) taklidi.
+                Rect? safe = null;
+                var sf = System.Environment.GetEnvironmentVariable("KATKAT_TAPE_SAFE");
+                if (!string.IsNullOrEmpty(sf))
+                {
+                    var q = Array.ConvertAll(sf.Split(','), x => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture));
+                    safe = new Rect(q[0], q[1], q[2], q[3]);
+                }
+                void S(string name, Action<GameController> act) => GameCapture.ShotPublic("magaza/" + sz + "/" + name + ".png", w, h, safe, act);
                 foreach (var l in lvs.Split(','))
                 {
                     if (!int.TryParse(l, out int n)) continue;
@@ -111,6 +119,7 @@ namespace KatKat.EditorTools
                         case "akvaryum": S("akvaryum", gc => { gc.ShowTapeMapForTest(60); gc.ShowAquariumForTest(new System.Collections.Generic.Dictionary<string, int> { { "penguin", 24 }, { "seal", 15 }, { "otter", 12 }, { "turtle", 18 }, { "clownfish", 9 }, { "puffin", 7 }, { "seahorse", 6 }, { "dolphin", 4 }, { "octopus", 3 }, { "axolotl", 2 } }); gc.AquariumForTest.Tick(1.2f); }); break;
                         case "kazan": S("kazan", gc => { var st = Open(gc, 3); foreach (var id in st.LevelForTest.Solution) { st.TapForTest(id); st.FastForward(); } Run(st, 3.5f); }); break;
                         case "bolgeler": S("bolgeler", gc => { gc.ShowTapeMapForTest(260); gc.TapeMapForTest.Tick(0.4f); gc.TapePopupForTest("bolgeler"); }); break;
+                        case "bolumler": S("bolumler", gc => { gc.ShowTapeMapForTest(6); gc.TapeMapForTest.Tick(0.4f); gc.ShowTapeLevelsForTest(0); }); break;
                     }
                 }
             }

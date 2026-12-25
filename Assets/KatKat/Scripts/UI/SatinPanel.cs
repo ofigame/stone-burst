@@ -178,9 +178,10 @@ namespace KatKat.UI
         }
 
         /// <summary>Şablon satırları <paramref name="dy"/> kaydırarak kurar (liste satırı); satır kartı ve ok tek dokunma hedefi.</summary>
-        public static void Press(RectTransform parent, List<SatinKit.Row> tpl, float dy, Func<SatinKit.Row, string> text, Action click)
+        public static void Press(RectTransform parent, List<SatinKit.Row> tpl, float dy, Func<SatinKit.Row, string> text, Action click, float alpha = 1f)
         {
             Image hit = null;
+            int first = parent.childCount;
             foreach (var r0 in tpl)
             {
                 var r = new SatinKit.Row { File = r0.File, Id = r0.Id, Text = r0.Text, Color = r0.Color, X = r0.X, Y = r0.Y + dy, Wd = r0.Wd, Ht = r0.Ht, Px = r0.Px, Py = r0.Py, Font = r0.Font, Stroke = r0.Stroke, Layer = r0.Layer };
@@ -188,6 +189,12 @@ namespace KatKat.UI
                 var img = SatinKit.Img(parent, r, null, Dir);
                 if (r.File == "ui/entry.png") hit = img;
             }
+            if (alpha < 1f) // kilitli satır: soluk
+                for (int i = first; i < parent.childCount; i++)
+                {
+                    var cg = parent.GetChild(i).gameObject.AddComponent<CanvasGroup>();
+                    cg.alpha = alpha;
+                }
             if (hit) SatinKit.Tap(hit, () => click?.Invoke());
         }
 

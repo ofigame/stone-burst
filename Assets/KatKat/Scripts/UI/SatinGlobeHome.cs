@@ -127,6 +127,24 @@ namespace KatKat.UI
         private static SatinKit.Row Row(string id, float x, float y, float w, float h, float font, string color) =>
             new SatinKit.Row { Id = id, X = x, Y = y, Wd = w, Ht = h, Px = 0.5f, Py = 0.5f, Font = font, Color = color };
 
+        /// <summary>Güvenli alan tasarımdan geniş oranlıysa (iPhone çentikli ekran, 2026-12-25 kullanıcı: "yanlar full değil")
+        /// sahne genişliği doldurur; sığmayan yükseklik kadar alt menü yukarı alınır (zemin menünün arkasında kırpılır).
+        /// Tablette yukarı alma <see cref="MaxLift"/> ile sınırlı, kalanı eski gibi yanlarda boşluk.</summary>
+        private const float FullH = 2290f, MaxLift = 440f;
+        private float _lift;
+        private float DockTop => 1954f - _lift;
+
+        private void FillWidth(RectTransform root)
+        {
+            _lift = 0f;
+            var r = root.rect;
+            if (r.width <= 1f || r.height <= 1f) return;
+            float s = Mathf.Min(r.width / SatinKit.W, r.height / (FullH - MaxLift));
+            if (s <= _stage.localScale.x + 0.0001f) return;
+            _stage.localScale = new Vector3(s, s, 1f);
+            _lift = Mathf.Max(0f, FullH - r.height / s);
+        }
+
         private void Build()
         {
             foreach (Transform c in transform) Destroy(c.gameObject);
@@ -135,6 +153,7 @@ namespace KatKat.UI
             var root = (RectTransform)transform;
             // Zemin ekranı taşar (çentik ve uzun ekran): gökyüzü üstte, kıyı altta.
             _stage = SatinKit.Stage(root, "Globe", false, 2290f); // V5 alt menü: OYNA alt kenarı ≈2257
+            FillWidth(root);
             // Dönen zemin (ChatGPT saten_zemin, kurulum_tr.md): sabit gökyüzü, küreye sarılı zemin ve taş yol (P ile akar),
             // sabit kıyı ve köprü; bantlar ve yan nesneler bunların üstünde.
             _sky = Fixed("Sky", 0f, 760f, true); _sky2 = Fixed("Sky2", 0f, 760f, true);
@@ -158,7 +177,7 @@ namespace KatKat.UI
             Put(_bands, SatinKit.W / 2f, SatinKit.H / 2f, SatinKit.W, SatinKit.H);
             for (int i = 0; i < 11; i++) _pool.Add(NewBand(_bands, i));
             // V4 alt menü: bağımsız dock (iskele ve alt şerit kalktı); yol arkasında biter. Kaynağın alt satırı aşağı uzar.
-            Pic(_stage, "Dock", "dock", 0f, 1900f, 1080f, 500f);
+            Pic(_stage, "Dock", "dock", 0f, 1900f - _lift, 1080f, 500f);
             var dock = S("dock");
             if (dock)
             {
@@ -167,7 +186,7 @@ namespace KatKat.UI
                 ext.texture = dock.texture;
                 ext.uvRect = new Rect(0f, 0f, 1f, 0.01f);
                 ext.raycastTarget = false;
-                Put(ext.rectTransform, 540f, 2299f + 350f, 1080f, 700f);
+                Put(ext.rectTransform, 540f, 2299f - _lift + 350f, 1080f, 700f);
             }
             BuildHit();
             BuildHud();
@@ -236,7 +255,7 @@ namespace KatKat.UI
         {
             bool cur = level == _a, done = !cur && Done(level);
             b.Pose = pose;
-            if (!pose.Visible || pose.Y - pose.H * 0.5f >= 1954f || level < 1 || level > Total) { b.Root.gameObject.SetActive(false); b.Level = -1; return; }
+            if (!pose.Visible || pose.Y - pose.H * 0.5f >= DockTop || level < 1 || level > Total) { b.Root.gameObject.SetActive(false); b.Level = -1; return; }
             b.Root.gameObject.SetActive(true);
             if (b.Level != level)
             {
@@ -395,7 +414,7 @@ namespace KatKat.UI
             // Dock opak alanı: küreye dokunuş geçmez (düğmeler üstte).
             var blk = UiFactory.Image("DockBlock", _stage, null, new Color(1f, 1f, 1f, 0f));
             blk.raycastTarget = true;
-            Put(blk.rectTransform, 540f, 1954f + 500f, 1080f, 1000f);
+            Put(blk.rectTransform, 540f, DockTop + 500f, 1080f, 1000f);
             var d = hit.gameObject.AddComponent<GlobeInput>();
             d.Owner = this;
         }
@@ -439,7 +458,7 @@ namespace KatKat.UI
             if (best == null) { HopSide(local); return; }
             int L = best.Level;
             // V4 Dokunulur: alfa ≥ 0,9, h ≥ 64, dock üstünde; değilse önce merkeze getirilir.
-            if (best.Pose.H < 64f || best.Pose.Alpha < 0.9f || best.Pose.Y + best.Pose.H * 0.5f >= 1954f) { Go(L, 0.52f); return; }
+            if (best.Pose.H < 64f || best.Pose.Alpha < 0.9f || best.Pose.Y + best.Pose.H * 0.5f >= DockTop) { Go(L, 0.52f); return; }
             if (L == _a || Done(L)) { Play?.Invoke(L); return; }
             var bb = best;
             _anim.Add(0.32f, k => bb.Shake = k >= 1f ? 0f : k);
@@ -500,20 +519,20 @@ namespace KatKat.UI
             Pic(_stage, "Plaque", "plaque", 195f, 241f, 690f, 148f);
             Pic(_stage, "Beacon", "beacon", 244f, 259f, 112f, 112f);
             _region = SatinKit.Text(_stage, Row("region", 354f, 276f, 480f, 78f, 50f, "#00524F"), SatinHome.RegionNames[RegionOf(_a)]);
-            Pic(_stage, "CtaShadow", "underlay", 155f, 2087f, 767f, 242f);
-            var play = Pic(_stage, "Play", "map_play_normal", 273f, 2045f, 534f, 212f);
+            Pic(_stage, "CtaShadow", "underlay", 155f, 2087f - _lift, 767f, 242f);
+            var play = Pic(_stage, "Play", "map_play_normal", 273f, 2045f - _lift, 534f, 212f);
             play.raycastTarget = true;
             SatinKit.Button(play, () => Play?.Invoke(_a), S("map_play_pressed"));
-            SatinKit.Text(_stage, Row("play", 315f, 2042f, 450f, 150f, 96f, "#FFFFFF"), "OYNA");
-            _playLabel = SatinKit.Text(_stage, Row("play_label", 335f, 2158f, 410f, 69f, 44f, "#FFFFFF"), "Bölüm " + _a);
-            var aq = Pic(_stage, "Aquarium", "map_aquarium", 62f, 2031f, 164f, 158f);
+            SatinKit.Text(_stage, Row("play", 315f, 2042f - _lift, 450f, 150f, 96f, "#FFFFFF"), "OYNA");
+            _playLabel = SatinKit.Text(_stage, Row("play_label", 335f, 2158f - _lift, 410f, 69f, 44f, "#FFFFFF"), "Bölüm " + _a);
+            var aq = Pic(_stage, "Aquarium", "map_aquarium", 62f, 2031f - _lift, 164f, 158f);
             aq.raycastTarget = true;
             SatinKit.Button(aq, () => Aquarium?.Invoke());
-            var rg = Pic(_stage, "Regions", "map_regions", 855f, 2031f, 164f, 158f);
+            var rg = Pic(_stage, "Regions", "map_regions", 855f, 2031f - _lift, 164f, 158f);
             rg.raycastTarget = true;
             SatinKit.Button(rg, () => Regions?.Invoke());
-            SatinKit.Text(_stage, Row("aquarium", 9f, 2193f, 270f, 64f, 41f, "#00524F"), "Akvaryum");
-            SatinKit.Text(_stage, Row("regions", 805f, 2193f, 265f, 64f, 41f, "#00524F"), "Bölgeler");
+            SatinKit.Text(_stage, Row("aquarium", 9f, 2193f - _lift, 270f, 64f, 41f, "#00524F"), "Akvaryum");
+            SatinKit.Text(_stage, Row("regions", 805f, 2193f - _lift, 265f, 64f, 41f, "#00524F"), "Bölgeler");
         }
 
         private static string Clock(int sec) { sec = Mathf.Max(0, sec); return sec >= 3600 ? (sec / 3600) + ":" + (sec % 3600 / 60).ToString("00") + ":" + (sec % 60).ToString("00") : (sec / 60).ToString("00") + ":" + (sec % 60).ToString("00"); }

@@ -202,19 +202,21 @@ namespace KatKat.Game
             sr.content = content; sr.horizontal = false; sr.vertical = true; sr.movementType = UnityEngine.UI.ScrollRect.MovementType.Elastic;
             sr.scrollSensitivity = 40f; sr.viewport = view;
             SatinKit.PanelShadow();
+            int open = TestUnlockAll ? TapeLevelCount : TapeCurrent(); // ilk bitirilmemiş bölüme dek açık, sonrası kilitli
             for (int i = 0; i < count; i++)
             {
                 int k = first + i;
                 var lv = TapeStage.Levels[k - 1];
                 bool done = _save.Data.meta.trialDone.Contains(TapeId(k) + "#v1");
+                bool locked = k > open;
                 float dy = i * Step - Top + 24f; // içerik yereli: görünüm üstü = Top
                 SatinPanel.Press(content, tpl, dy, r =>
                 {
                     if (r.Id.StartsWith("score_")) return done ? "✓" : "–";
                     if (r.Id.StartsWith("left_level_")) return "Bölüm " + k;
-                    if (r.Id.StartsWith("left_detail_")) return $"{lv.Tapes.Count} bant · {lv.Animals.Count} canlı" + (lv.Limited ? $" · {lv.Moves} hamle" : "");
+                    if (r.Id.StartsWith("left_detail_")) return locked ? "Kilitli" : $"{lv.Tapes.Count} bant · {lv.Animals.Count} canlı" + (lv.Limited ? $" · {lv.Moves} hamle" : "");
                     return null;
-                }, () => { SatinListKill(); TapePlay(k); });
+                }, locked ? (System.Action)null : () => { SatinListKill(); TapePlay(k); }, locked ? 0.45f : 1f);
             }
             p.Click("back_15", () => ShowTapeRegions(), "left_regions");
             p.Click("circle_3", () => ShowTapeRegions());
