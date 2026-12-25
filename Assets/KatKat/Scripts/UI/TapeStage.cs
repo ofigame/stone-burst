@@ -63,9 +63,11 @@ namespace KatKat.UI
             get => _hapticOut == null ? null : (Action<int>)HapticGate;
             set => _hapticOut = value;
         }
+        /// <summary>Yakalama (tanıtım videosu): ses süzgecinin saati; batch'te Time.unscaledTime ilerlemez.</summary>
+        public static Func<float> SoundClockForTest;
         private void SoundGate(string name, float st, float v)
         {
-            float now = Time.unscaledTime;
+            float now = SoundClockForTest?.Invoke() ?? Time.unscaledTime;
             bool jingle = name.EndsWith("jingle");
             if (!jingle && _sfxLast.TryGetValue(name, out var l) && now - l < 0.075f) return;
             while (_sfxRecent.Count > 0 && now - _sfxRecent.Peek() > 0.1f) _sfxRecent.Dequeue();
@@ -3896,6 +3898,62 @@ namespace KatKat.UI
         /// <summary>Yakalama: rulo bandın boyunun bu oranına gelecek kadar sürükler.</summary>
         public void DragToForTest(float frac) { if (_drag != null) DragTo(_drag.Down + _drag.Dir * (frac * _drag.L / _drag.Gain)); }
         public void DragEndForTest() => EndDrag();
+
+        // ---- Tanıtım videosu (2026-12-25): sahne parmağı; öğretici el kapalı ----------------------------------------------------
+        private RectTransform _tFinger;
+        private Image _tfHand, _tfShadow, _tfRing;
+        /// <summary>Tanıtım kaydı: öğretici el ve ipucu parlaması gösterilmez.</summary>
+        public void TrailerModeForTest() { _tutorialDone = true; HideHand(); }
+        /// <summary>Bandın tutma noktası (Fx katmanı, y aşağı).</summary>
+        public Vector2 GrabForTest(string id)
+        {
+            int t = TapeRules.IndexOf(_lv, id.TrimEnd('<'));
+            return t < 0 ? new Vector2(540f, BY + _lv.Rows * P / 2f) : CellC(_lv.Tapes[t].Start);
+        }
+        /// <summary>Sürüklenen bant için parmağın konumu (boyun <paramref name="frac"/> oranı); sürükleme yoksa null.</summary>
+        public Vector2? DragFingerForTest(float frac)
+        {
+            if (_drag == null) return null;
+            var p = _drag.Down + _drag.Dir * (frac * _drag.L / _drag.Gain);
+            return new Vector2(p.x + 540f, BY + _lv.Rows * P / 2f - p.y);
+        }
+        /// <summary>Tanıtım parmağı: konum (Fx, y aşağı), basma 0–1, görünürlük 0–1, dokunma halkası 0–1.</summary>
+        public void TrailerFingerForTest(Vector2 pos, float press, float alpha, float ring)
+        {
+            if (!_tFinger)
+            {
+                var sp = TapeArt.S("Tutorial/TutorialHand_Drag");
+                _tFinger = UiFactory.Rect("TrailerFinger", _fx);
+                _tFinger.anchorMin = _tFinger.anchorMax = new Vector2(0f, 1f);
+                _tFinger.sizeDelta = Vector2.zero;
+                _tfRing = Art("Ring", _tFinger, "Tutorial/TutorialTouchRing");
+                _tfRing.raycastTarget = false;
+                _tfRing.rectTransform.anchorMin = _tfRing.rectTransform.anchorMax = new Vector2(0f, 1f);
+                _tfRing.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+                _tfShadow = UiFactory.Image("HandShadow", _tFinger, sp, new Color(0f, 0.1f, 0.15f, 0f));
+                _tfHand = UiFactory.Image("Hand", _tFinger, sp, Color.white);
+                foreach (var im in new[] { _tfShadow, _tfHand })
+                {
+                    im.raycastTarget = false;
+                    var r = im.rectTransform;
+                    r.anchorMin = r.anchorMax = new Vector2(0f, 1f);
+                    r.pivot = new Vector2(0.305f, 0.922f);
+                    r.sizeDelta = new Vector2(150f, 188f);
+                }
+            }
+            _tFinger.SetAsLastSibling();
+            float k = Mathf.Lerp(1.06f, 0.92f, press);
+            var lift = new Vector2(0f, -14f * (1f - press));
+            _tfHand.rectTransform.anchoredPosition = new Vector2(pos.x + lift.x, -(pos.y + lift.y));
+            _tfHand.rectTransform.localScale = Vector3.one * k;
+            _tfHand.color = new Color(1f, 1f, 1f, Mathf.Clamp01(alpha));
+            _tfShadow.rectTransform.anchoredPosition = new Vector2(pos.x + 6f, -(pos.y + 12f));
+            _tfShadow.rectTransform.localScale = Vector3.one * k;
+            _tfShadow.color = new Color(0f, 0.1f, 0.15f, 0.25f * Mathf.Clamp01(alpha) * (0.6f + 0.4f * press));
+            _tfRing.rectTransform.anchoredPosition = new Vector2(pos.x, -pos.y);
+            _tfRing.rectTransform.sizeDelta = Vector2.one * Mathf.Lerp(60f, 130f, ring);
+            _tfRing.color = new Color(1f, 1f, 1f, ring > 0f ? 0.85f * (1f - ring) * Mathf.Clamp01(alpha) : 0f);
+        }
         public void LoadForTest(int index) => Load(index);
         public void UndoForTest() => DoUndo();
         public void HintForTest() => DoHint();
