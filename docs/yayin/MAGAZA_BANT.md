@@ -449,3 +449,7 @@ YENİ:
 - App Store (2026-12-25, iş akışı "App Store bilgileri" #2): 1.2.0 sürümü oluşturuldu; 9 dil açıklama/anahtar kelime/yenilikler/Marketing URL https://ofigame.com; 9 dil ad ve alt başlık; eski 6,1" ve iPad görüntüleri silindi, yeni 7 iPhone 6,9" + 7 iPad 13" yüklendi (COMPLETE). İncelemeye gönderilmedi; iOS derlemesi #118 TestFlight'a yükleniyor.
 - Play AAB: Builds/Android/StoneBurst-1.2.0-34.aab (gerçek AdMob), henüz yüklenmedi.
 - Play üretim (2026-12-25): 34 (1.2.0) AAB yüklendi, 9 dil sürüm notu, tam kullanıma sunma; Google incelemesine gönderildi (yönetilen yayınlama kapalı, onaylanınca otomatik yayına girer).
+- Play: 34 geri çekildi; puan isteği (20. bant bölümünden, reklamsız geçişte) eklenip 35 (1.2.0) üretime yüklendi ve incelemeye gönderildi (2026-12-25). iOS #120 aynı kodla TestFlight'a gidiyor.
+- 35 (1.2.0) Play'de onaylandı ve 2026-12-25'te yayına girdi.
+- 36 (1.2.0, 2026-12-25): bant oyununa level_start/level_end analitik olayları (Google Ads level5_win dönüşümü için). Play üretime yüklendi, incelemeye gönderildi. iOS #121 aynı kodla TestFlight'a gidiyor (App Store incelemesine gönderim ASC oturumu ister).
+- Not: D: diski dolu olduğu için AAB GRADLE_USER_HOME=E:\gradle_home ile derlendi.
