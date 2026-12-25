@@ -453,3 +453,4 @@ YENİ:
 - 35 (1.2.0) Play'de onaylandı ve 2026-12-25'te yayına girdi.
 - 36 (1.2.0, 2026-12-25): bant oyununa level_start/level_end analitik olayları (Google Ads level5_win dönüşümü için). Play üretime yüklendi, incelemeye gönderildi. iOS #121 aynı kodla TestFlight'a gidiyor (App Store incelemesine gönderim ASC oturumu ister).
 - Not: D: diski dolu olduğu için AAB GRADLE_USER_HOME=E:\gradle_home ile derlendi.
+- 37 (1.2.0, 2026-12-25): yeni ana sayfa Kurtarma Panosu (ChatGPT katmanlı paket; küre kaldırıldı, ≈40 MB küçüldü), üst alan/alt menü ve oyun HUD'u her ekranda yanlardan tam genişlik, bölüm listesinde kilit, iOS reklam başlatma yedeği + ad_sdk tanılama. 36 yayınlandı; 37 Play üretime yüklendi. iOS #123 TestFlight'a gidiyor.
