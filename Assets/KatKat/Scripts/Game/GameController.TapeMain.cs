@@ -106,11 +106,22 @@ namespace KatKat.Game
         private void TapeMarkWin(int k, bool firstTime)
         {
             _tapeAdDue = firstTime && TapeAdAfter(k) && !_save.Data.meta.noAds;
+            _tapeReviewDue = firstTime;
         }
+
+        /// <summary>İlk kez kazanılan bölümden sonraki geçişte puan isteği adayı (reklam gösterilen geçişte sorulmaz).</summary>
+        private bool _tapeReviewDue;
 
         private void TapeAfterWin(System.Action next)
         {
-            if (!_tapeAdDue) { next(); return; }
+            bool review = _tapeReviewDue;
+            _tapeReviewDue = false;
+            if (!_tapeAdDue)
+            {
+                if (review) MaybeRequestTapeReview();
+                next();
+                return;
+            }
             _tapeAdDue = false;
             GameAnalytics.Log("tape_interstitial");
             Ads.ShowInterstitial(AdPlacements.LevelComplete, shown =>

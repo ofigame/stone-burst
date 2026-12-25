@@ -117,6 +117,29 @@ namespace KatKat.Game
             else RequestStoreReview();
         }
 
+        /// <summary>
+        /// Bant ana oyunu (2026-12-25, kullanıcı: "puan istemeyi aktif edelim"): ilk kez kazanılan bölümden sonra, o geçişte
+        /// geçiş reklamı yoksa. Aynı <see cref="ReviewRules"/>: en az 15 bant bölümü, 120 gün arayla, en çok 3 kez.
+        /// Bant oyununda yıldız/yardım yok; her ilk kazanım "mutlu an" sayılır.
+        /// </summary>
+        private void MaybeRequestTapeReview()
+        {
+            if (ReviewRequester == null && !StoreReviewSupported) return;
+            long now = ReviewClock?.Invoke() ?? System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var m = _save.Data.meta;
+            int won = 0;
+            foreach (var key in m.trialDone)
+                if (key != null && key.StartsWith("tape_") && key.EndsWith("#v1")) won++;
+            if (!ReviewRules.ShouldAsk(won, 3, false, m.reviewAsks, m.reviewLast, now)) return;
+            m.reviewAsks++;
+            m.reviewLast = now;
+            _save.Save();
+            GameAnalytics.Log("review_prompt", ("level_number", won), ("ask", m.reviewAsks));
+            ReviewRequestsForTest++;
+            if (ReviewRequester != null) ReviewRequester();
+            else RequestStoreReview();
+        }
+
         /// <summary>Sistem puan penceresi bu derlemede var mı: iOS (SKStoreReviewController) ve Google Play (In-App Review).</summary>
         private static bool StoreReviewSupported =>
 #if UNITY_IOS && !UNITY_EDITOR

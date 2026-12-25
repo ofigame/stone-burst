@@ -446,3 +446,6 @@ YENİ:
 - Google Play: metinler 9 dil, ikon (yeni penguen), öne çıkan görsel, telefon + 7" + 10" tablet görüntüleri yüklendi; 32 değişiklik incelemeye gönderildi. İkon ve öne çıkan görsel "yapay zekâyla üretildi" etiketli.
 - App Store Connect ve AppGallery: ofigame65 profilinde oturum yok, yapılmadı.
 - AdMob iOS (Stone Burst: Puzzle Game, App Store 6832378501): "İnceleme gerekli / sınırlı reklam". ofigame.com/app-ads.txt doğru (pub-2558895513508689) ama App Store kaydında geliştirici sitesi yok (iTunes lookup sellerUrl boş). 1.2.0 gönderiminde Marketing URL = https://ofigame.com yazılacak, yayınlanınca AdMob → Uygulamayı doğrula → Güncellemeleri kontrol edin.
+- App Store (2026-12-25, iş akışı "App Store bilgileri" #2): 1.2.0 sürümü oluşturuldu; 9 dil açıklama/anahtar kelime/yenilikler/Marketing URL https://ofigame.com; 9 dil ad ve alt başlık; eski 6,1" ve iPad görüntüleri silindi, yeni 7 iPhone 6,9" + 7 iPad 13" yüklendi (COMPLETE). İncelemeye gönderilmedi; iOS derlemesi #118 TestFlight'a yükleniyor.
+- Play AAB: Builds/Android/StoneBurst-1.2.0-34.aab (gerçek AdMob), henüz yüklenmedi.
+- Play üretim (2026-12-25): 34 (1.2.0) AAB yüklendi, 9 dil sürüm notu, tam kullanıma sunma; Google incelemesine gönderildi (yönetilen yayınlama kapalı, onaylanınca otomatik yayına girer).
