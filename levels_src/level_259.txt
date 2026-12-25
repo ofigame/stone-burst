@@ -1,18 +1,18 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil L; çözüm 5 + 5 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,13
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil L; çözüm 8 + 4 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_259
 moves: 10
 roll: off
 specials: on
 refill: 30 2-3
-goals: navy 23, coral 38, envelope 3
+goals: navy 25, coral 33, envelope 3
 grid:
-nbp   nbc   ypc   ypb   ypb   #     #     #
-nyp   yyp   ync   yyp   pyb   #     #     #
-bpy   npy   yny   ncc   ycn   #     #     #
-bpn   nyp   cyp   ncp   pcbEy #     #     #
-cbn   cyn   cyb   ncb   pcb   pyp   pnp   bnc
-bbc   bcb   bnb   ynp   bcy   bpcEp pcb   pnp
-pcc   pcc   yny   cbc   bnc   bpy   ccyLn3 ccc
-ncc   cyc   ync   cby   cnp   ppy   pnc   cncEp
-nyc   pyn   cyn   ccn   ccc   npc   pnc   ybc
-solution: 2,4 ; use 0,0,5 ; 3,4 ; use 0,0,6 ; 2,6 ; use 0,4,0 ; 7,6 ; use 0,1,0 ; 5,4 ; use 0,2,1
+nbp   nbc   ypcLn5 ppb   ypn   #     #     #
+nyp   yyp   cnc   yyb   pyb   #     #     #
+bpy   npyEn yny   ncn   pcb   #     #     #
+bpn   nyp   cyp   npp   pcy   #     #     #
+cbn   cyn   cyy   ncb   ypb   pypEn pnp   bny
+bby   ycb   bnbEb bnp   bcb   cpn   pcb   pnc
+pcc   pcc   ynn   cbc   pnp   bpy   ccy   ccc
+ncc   cyb   ync   nby   cnc   ppy   pnc   cnb
+nyp   cyn   cyn   ccn   ccy   ypp   pnc   ybc
+solution: 5,6 ; 7,5 ; use 0,1,0 ; 1,1 ; use 0,2,0 ; 1,7 ; 1,4 ; use 0,4,0 ; 5,4 ; 6,7 ; use 0,2,0 ; 6,5

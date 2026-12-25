@@ -1,18 +1,18 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil elmas; çözüm 5 + 3 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,19
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil kenar çentikleri; çözüm 6 + 3 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,04
 id: level_254
 moves: 10
 roll: off
 specials: on
-refill: 24 2-2
-goals: purple 16, star 3, envelope 3
+refill: 32 2-2
+goals: navy 17, star 3, envelope 3
 grid:
-#     #     #     yyEb  yy    #     #     #
-#     #     pc    pc    pn    pp    #     #
-#     py    py    bn    by*   yb*   cb    #
-by    bp    bbEy  yy    bn    yb    yb    yp
-by    ny    by    yn    nn*   nc    bc    bp
-bp    yy    yp    by    by    cc    cb    cc
-#     yb    yy    by    pc    pn    pb    #
-#     #     ny    bnEc  pn    py    #     #
-#     #     #     nn    nc    #     #     #
-solution: 5,4 ; 5,2 ; use 0,3,0 ; 0,3 ; use 0,1,2 ; 1,3 ; use 0,3,0 ; 4,3
+bn    #     #     #     #     pc    nb    bb
+yc    #     #     cpEy  bb    pbEy  nn    bb*
+yc    yc    bp    bp    bcEc  yb    yn    bb
+yp    cc    py    pn    cn    yc    yn    bn
+cc    cb    bb    bc    bb    nc    bc    py
+yy    bb    bc    ny    yc    yn    bc    py
+nb    cy    bc    cc    cp    bn    bn    cn
+cb    cy    py    pn    cb    cb    pb    pb
+cb*   #     #     pn    pn*   yn    py    ny
+solution: 6,0 ; 6,0 ; 3,7 ; use 0,4,1 ; 4,3 ; use 0,0,1 ; 5,4 ; 0,6 ; use 0,0,0

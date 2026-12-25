@@ -1,0 +1,23 @@
+﻿file,x,y,w,h,layer,pivot_x,pivot_y,id,text,font_px,color,stroke_px
+ui/shade.png,0,0,1080,2340,1,0.5,0.5,shade_1,,,,
+ui/full_shadow.png,30,586,1020,1210,2,0.5,0.5,full_shadow_2,,,,
+ui/full.png,80,636,920,1110,3,0.5,0.5,full_3,,,,
+ui/satin_mint.png,114,672,852,168,4,0.5,0.5,satin_mint_4,,,,
+TMP,185,708,711,100,5,0.5,0.5,title,Kalpler,64,#FFFFFF,2.24
+ui/switchheart.png,427,835,226,202,6,0.5,0.5,switchheart_6,,,,
+TMP,454,846,173,153,7,0.5,0.5,balance,3,98,#FFFFFF,3.43
+TMP,130,1046,820,85,8,0.5,0.5,status,Kalplerin dolu!,54,#00524F,1.89
+TMP,106,1146,868,55,9,0.5,0.5,rule_1,Bölüm 6’dan itibaren kaybedince veya yarıda,35,#315D61,0.28
+TMP,105,1197,870,54,10,0.5,0.5,rule_2,bırakınca 1 kalp gider. Her 30 dakikada 1 kalp dolar.,34,#315D61,0.27
+ui/deal.png,146,1293,788,122,11,0.5,0.5,hour_11,,,,
+ui/gold.png,183,1318,84,73,12,0.5,0.5,gold_12,,,,
+TMP,263,1319,118,71,13,0.5,0.5,hour_price,90,45,#775018,1.58
+ui/line.png,399,1326,3,57,14,0.5,0.5,line_14,,,,
+TMP,410,1323,491,63,15,0.5,0.5,hour_name,Sınırsız kalp · 1 saat,40,#624718,1.4
+ui/deal.png,146,1437,788,122,16,0.5,0.5,three_hours_16,,,,
+ui/gold.png,183,1462,84,73,17,0.5,0.5,gold_17,,,,
+TMP,263,1463,118,71,18,0.5,0.5,three_hours_price,220,45,#775018,1.58
+ui/line.png,399,1470,3,57,19,0.5,0.5,line_19,,,,
+TMP,410,1467,491,63,20,0.5,0.5,three_hours_name,Sınırsız kalp · 3 saat,40,#624718,1.4
+ui/flat.png,170,1589,740,112,21,0.5,0.5,close_21,,,,
+TMP,230,1604,620,77,22,0.5,0.5,close_label,Kapat,49,#00524F,1.72

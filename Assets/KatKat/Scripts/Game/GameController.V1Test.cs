@@ -38,8 +38,7 @@ namespace KatKat.Game
 
         private LevelData V1Level(int i)
         {
-            if (i >= TideSlot) return TideTrial(i); // 2026-12-21 Home Tide (GameController.Tide)
-            if (i >= GlassSlot) return GlassTrial(i); // 2026-12-20 Cam Atlas (GameController.Glass)
+            if (i >= TapeSlot) return TapeTrial(i); // 2026-12-22 Bant Kurtarma (GameController.Tape)
             if (i >= PlatformSlot) return PlatformLevel(i); // 2026-12-13 platform hibrit prototipi (GameController.Platform)
             var asset = KatKat.View.Res.Load<TextAsset>(V1Path(i));
             if (asset == null) return null;
@@ -61,10 +60,8 @@ namespace KatKat.Game
         {
             var d = Trial(i);
             if (d == null) { ShowContentError(Loc.T("err.notfound")); return; }
-            if (i >= TideSlot) { StartTide(i); return; }
-            TideKill();
-            if (i >= GlassSlot) { StartGlass(i); return; }
-            GlassKill();
+            if (i >= TapeSlot) { StartTape(i); return; }
+            TapeKill();
             _trialIndex = i;
             _v1Slot = i;
             _menu.Hide();

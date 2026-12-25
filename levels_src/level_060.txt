@@ -1,19 +1,19 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil çatı (ayna); çözüm 6 + 4 tepsi / sınır 12; rastgele 0,010; açgözlü kaybeder; yumuşak 0,15
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil kenar çentikleri; çözüm 6 + 3 tepsi / sınır 10; rastgele 0,040; açgözlü kaybeder; yumuşak 0,17
 id: level_060
-moves: 12
+moves: 10
 roll: off
 specials: on
-refill: 31 2-3
+refill: 26 2-3
 type: boss
 rules: protect
-goals: yellow 30, coral 24, purple 28
+goals: coral 14, purple 14
 grid:
-#     #     #     yyc   yyc   #     #     #
-#     ccb   pcb   pyp   ybp   cyp   bcp   #
-yyy   yyb   pcb   yyp   pcp   bcy   bpy   pcy
-yyy   yyy   pcc   ccb   pbb   pyy   pyc   pcc
-ypb   ppc   byc   byb   bpc   ybc   yyb   pcb
-ypb   ppc   bbb   byb   byb   ycc   ppb   ycb
-cbb   ppb   ppy   cbpG  pypG  ypc   ccp   ccp
-pbbP  pbb   ppcG  ybcG  yypG  pyy   pbp   cbcP
-solution: 1,1 ; 1,1 ; use 1,6,1 ; 7,2 ; 2,1 ; use 2,0,4 ; 5,1 ; use 1,2,1 ; use 1,1,1 ; 0,2
+bcpP  #     #     #     #     pbbP
+ycc   #     #     #     #     pcb
+ypy   ycc   ycb   bpb   byp   pcy
+ycy   ypp   bpy   yby   bcb   pbb
+ypb   bbb   bcp   ccy   ppc   pcy
+bpb   bpy   cbb   ycb   bbb   bcy
+byb   #     #     #     #     cpb
+byp   #     #     #     #     byb
+solution: 2,3 ; 1,3 ; 2,2 ; use 0,0,2 ; 1,2 ; 0,4 ; use 0,0,4 ; use 0,0,0 ; 2,2

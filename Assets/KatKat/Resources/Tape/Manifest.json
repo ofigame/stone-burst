@@ -1,0 +1,5240 @@
+{
+ "canvas": [
+  1080,
+  2340
+ ],
+ "assets": [
+  {
+   "path": "Board/rim.png",
+   "size": [
+    1004,
+    1152
+   ],
+   "borderLTRB": [
+    164,
+    166,
+    164,
+    175
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "Board/well.png",
+   "size": [
+    960,
+    1260
+   ],
+   "borderLTRB": [
+    120,
+    120,
+    120,
+    120
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "Board/aperture.png",
+   "size": [
+    932,
+    1232
+   ],
+   "borderLTRB": [
+    74,
+    74,
+    74,
+    74
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "Board/ambient.png",
+   "size": [
+    932,
+    1232
+   ],
+   "borderLTRB": [
+    74,
+    74,
+    74,
+    74
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "HUD/undo.png",
+   "size": [
+    166,
+    166
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "HUD/hint.png",
+   "size": [
+    166,
+    166
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "HUD/restart.png",
+   "size": [
+    166,
+    166
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "HUD/pause.png",
+   "size": [
+    102,
+    102
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "Special/whalePortrait.png",
+   "size": [
+    102,
+    89
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "Special/lock.png",
+   "size": [
+    78,
+    106
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "Special/frozenKey.png",
+   "size": [
+    152,
+    142
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "Special/key.png",
+   "size": [
+    116,
+    76
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "Special/whalePeek.png",
+   "size": [
+    750,
+    570
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.155
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "Tape/mint_up.png",
+   "size": [
+    270,
+    720
+   ],
+   "borderLTRB": [
+    0,
+    226,
+    0,
+    96
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    135,
+    360
+   ],
+   "alpha": 1,
+   "mode": "Sliced"
+  },
+  {
+   "path": "Tape/mint_down.png",
+   "size": [
+    270,
+    720
+   ],
+   "borderLTRB": [
+    0,
+    96,
+    0,
+    226
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    135,
+    360
+   ],
+   "alpha": 1,
+   "mode": "Sliced"
+  },
+  {
+   "path": "Tape/mint_left.png",
+   "size": [
+    720,
+    300
+   ],
+   "borderLTRB": [
+    252,
+    0,
+    96,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    360,
+    150
+   ],
+   "alpha": 1,
+   "mode": "Sliced"
+  },
+  {
+   "path": "Tape/mint_right.png",
+   "size": [
+    720,
+    300
+   ],
+   "borderLTRB": [
+    96,
+    0,
+    252,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    360,
+    150
+   ],
+   "alpha": 1,
+   "mode": "Sliced"
+  },
+  {
+   "path": "Tape/mint_roll1.png",
+   "size": [
+    374,
+    80
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Tape/mint_roll2.png",
+   "size": [
+    374,
+    116
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Tape/mint_roll3.png",
+   "size": [
+    374,
+    148
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Tape/mint_roll4.png",
+   "size": [
+    374,
+    178
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Tape/mint_lift.png",
+   "size": [
+    392,
+    382
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Tape/purple_up.png",
+   "size": [
+    270,
+    720
+   ],
+   "borderLTRB": [
+    0,
+    226,
+    0,
+    96
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    135,
+    360
+   ],
+   "alpha": 1,
+   "mode": "Sliced"
+  },
+  {
+   "path": "Tape/purple_down.png",
+   "size": [
+    270,
+    720
+   ],
+   "borderLTRB": [
+    0,
+    96,
+    0,
+    226
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    135,
+    360
+   ],
+   "alpha": 1,
+   "mode": "Sliced"
+  },
+  {
+   "path": "Tape/purple_left.png",
+   "size": [
+    720,
+    300
+   ],
+   "borderLTRB": [
+    252,
+    0,
+    96,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    360,
+    150
+   ],
+   "alpha": 1,
+   "mode": "Sliced"
+  },
+  {
+   "path": "Tape/purple_right.png",
+   "size": [
+    720,
+    300
+   ],
+   "borderLTRB": [
+    96,
+    0,
+    252,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    360,
+    150
+   ],
+   "alpha": 1,
+   "mode": "Sliced"
+  },
+  {
+   "path": "Tape/purple_roll1.png",
+   "size": [
+    374,
+    80
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Tape/purple_roll2.png",
+   "size": [
+    374,
+    116
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Tape/purple_roll3.png",
+   "size": [
+    374,
+    148
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Tape/purple_roll4.png",
+   "size": [
+    374,
+    178
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Tape/purple_lift.png",
+   "size": [
+    392,
+    382
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Tape/red_up.png",
+   "size": [
+    270,
+    720
+   ],
+   "borderLTRB": [
+    0,
+    226,
+    0,
+    96
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    135,
+    360
+   ],
+   "alpha": 1,
+   "mode": "Sliced"
+  },
+  {
+   "path": "Tape/red_down.png",
+   "size": [
+    270,
+    720
+   ],
+   "borderLTRB": [
+    0,
+    96,
+    0,
+    226
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    135,
+    360
+   ],
+   "alpha": 1,
+   "mode": "Sliced"
+  },
+  {
+   "path": "Tape/red_left.png",
+   "size": [
+    720,
+    300
+   ],
+   "borderLTRB": [
+    252,
+    0,
+    96,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    360,
+    150
+   ],
+   "alpha": 1,
+   "mode": "Sliced"
+  },
+  {
+   "path": "Tape/red_right.png",
+   "size": [
+    720,
+    300
+   ],
+   "borderLTRB": [
+    96,
+    0,
+    252,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    360,
+    150
+   ],
+   "alpha": 1,
+   "mode": "Sliced"
+  },
+  {
+   "path": "Tape/red_roll1.png",
+   "size": [
+    374,
+    80
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Tape/red_roll2.png",
+   "size": [
+    374,
+    116
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Tape/red_roll3.png",
+   "size": [
+    374,
+    148
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Tape/red_roll4.png",
+   "size": [
+    374,
+    178
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Tape/red_lift.png",
+   "size": [
+    392,
+    382
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Tape/yellow_up.png",
+   "size": [
+    270,
+    720
+   ],
+   "borderLTRB": [
+    0,
+    226,
+    0,
+    96
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    135,
+    360
+   ],
+   "alpha": 1,
+   "mode": "Sliced"
+  },
+  {
+   "path": "Tape/yellow_down.png",
+   "size": [
+    270,
+    720
+   ],
+   "borderLTRB": [
+    0,
+    96,
+    0,
+    226
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    135,
+    360
+   ],
+   "alpha": 1,
+   "mode": "Sliced"
+  },
+  {
+   "path": "Tape/yellow_left.png",
+   "size": [
+    720,
+    300
+   ],
+   "borderLTRB": [
+    252,
+    0,
+    96,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    360,
+    150
+   ],
+   "alpha": 1,
+   "mode": "Sliced"
+  },
+  {
+   "path": "Tape/yellow_right.png",
+   "size": [
+    720,
+    300
+   ],
+   "borderLTRB": [
+    96,
+    0,
+    252,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    360,
+    150
+   ],
+   "alpha": 1,
+   "mode": "Sliced"
+  },
+  {
+   "path": "Tape/yellow_roll1.png",
+   "size": [
+    374,
+    80
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Tape/yellow_roll2.png",
+   "size": [
+    374,
+    116
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Tape/yellow_roll3.png",
+   "size": [
+    374,
+    148
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Tape/yellow_roll4.png",
+   "size": [
+    374,
+    178
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Tape/yellow_lift.png",
+   "size": [
+    392,
+    382
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Tape/contact.png",
+   "size": [
+    240,
+    240
+   ],
+   "borderLTRB": [
+    86,
+    86,
+    86,
+    86
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Tape/cast.png",
+   "size": [
+    240,
+    240
+   ],
+   "borderLTRB": [
+    86,
+    86,
+    86,
+    86
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Animal/otter_free.png",
+   "size": [
+    512,
+    512
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "Animal/otter_peek.png",
+   "size": [
+    512,
+    368
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "Animal/otter_portrait.png",
+   "size": [
+    256,
+    256
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "Animal/penguin_free.png",
+   "size": [
+    512,
+    512
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "Animal/penguin_jump.png",
+   "size": [
+    360,
+    358
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "Animal/penguin_peek.png",
+   "size": [
+    512,
+    368
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "Animal/penguin_portrait.png",
+   "size": [
+    256,
+    256
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "Animal/penguin_refPeek.png",
+   "size": [
+    288,
+    172
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "Animal/seal_free.png",
+   "size": [
+    512,
+    512
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "Animal/seal_peek.png",
+   "size": [
+    512,
+    368
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "Animal/seal_portrait.png",
+   "size": [
+    256,
+    256
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "Animal/turtle_free.png",
+   "size": [
+    512,
+    512
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "Animal/turtle_peek.png",
+   "size": [
+    512,
+    368
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "Animal/turtle_portrait.png",
+   "size": [
+    256,
+    256
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "HUD/badge.png",
+   "size": [
+    116,
+    116
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "HUD/base.png",
+   "size": [
+    320,
+    320
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "HUD/counter.png",
+   "size": [
+    450,
+    196
+   ],
+   "borderLTRB": [
+    100,
+    94,
+    100,
+    94
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "HUD/moves.png",
+   "size": [
+    456,
+    116
+   ],
+   "borderLTRB": [
+    60,
+    54,
+    60,
+    54
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "HUD/penguin_ref.png",
+   "size": [
+    180,
+    152
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "HUD/socket.png",
+   "size": [
+    200,
+    200
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "Board/water.png",
+   "size": [
+    1080,
+    2340
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "FX/aqua.png",
+   "size": [
+    512,
+    512
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "FX/arrow.png",
+   "size": [
+    82,
+    104
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "FX/bubble.png",
+   "size": [
+    96,
+    96
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "FX/dust.png",
+   "size": [
+    48,
+    48
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "FX/glint.png",
+   "size": [
+    22,
+    32
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "FX/ice2.png",
+   "size": [
+    46,
+    45
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "FX/ice3.png",
+   "size": [
+    36,
+    36
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "FX/residue.png",
+   "size": [
+    270,
+    300
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "FX/ring.png",
+   "size": [
+    192,
+    192
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "FX/shard.png",
+   "size": [
+    72,
+    80
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "FX/star.png",
+   "size": [
+    128,
+    128
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "FX/strand.png",
+   "size": [
+    32,
+    180
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "Dialog/LosePanel.png",
+   "size": [
+    952,
+    833
+   ],
+   "display": [
+    870,
+    780
+   ],
+   "ppu": 170,
+   "borderLTRB": [
+    156,
+    156,
+    156,
+    156
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "path": "Dialog/Undo.png",
+   "size": [
+    936,
+    216
+   ],
+   "display": [
+    680,
+    128
+   ],
+   "ppu": 169,
+   "borderLTRB": [
+    148,
+    54,
+    148,
+    54
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "path": "Dialog/Retry.png",
+   "size": [
+    936,
+    216
+   ],
+   "display": [
+    680,
+    112
+   ],
+   "ppu": 193,
+   "borderLTRB": [
+    148,
+    54,
+    148,
+    54
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "path": "Dialog/Levels.png",
+   "size": [
+    936,
+    216
+   ],
+   "display": [
+    680,
+    112
+   ],
+   "ppu": 193,
+   "borderLTRB": [
+    148,
+    54,
+    148,
+    54
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "path": "Peek/PeekOpeningShadow.png",
+   "size": [
+    300,
+    216
+   ],
+   "display": [
+    150,
+    108
+   ],
+   "ppu": 200,
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.18518518518518517
+   ]
+  },
+  {
+   "path": "Peek/Red_PeekLip.png",
+   "size": [
+    300,
+    100
+   ],
+   "display": [
+    150,
+    50
+   ],
+   "ppu": 200,
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.85
+   ]
+  },
+  {
+   "path": "Peek/Yellow_PeekLip.png",
+   "size": [
+    300,
+    100
+   ],
+   "display": [
+    150,
+    50
+   ],
+   "ppu": 200,
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.85
+   ]
+  },
+  {
+   "path": "Peek/Mint_PeekLip.png",
+   "size": [
+    300,
+    100
+   ],
+   "display": [
+    150,
+    50
+   ],
+   "ppu": 200,
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.85
+   ]
+  },
+  {
+   "path": "Peek/Purple_PeekLip.png",
+   "size": [
+    300,
+    100
+   ],
+   "display": [
+    150,
+    50
+   ],
+   "ppu": 200,
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.85
+   ]
+  },
+  {
+   "path": "Tape/TapeMicroGrain_Tile.png",
+   "size": [
+    512,
+    512
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 400,
+   "display": [
+    128,
+    128
+   ],
+   "alpha": 0.075,
+   "mode": "Simple"
+  },
+  {
+   "path": "Peek/red_PeekLip_H.png",
+   "size": [
+    300,
+    100
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.85
+   ],
+   "ppu": 200,
+   "display": [
+    150,
+    50
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Peek/red_PeekLip_V.png",
+   "size": [
+    300,
+    100
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.85
+   ],
+   "ppu": 200,
+   "display": [
+    150,
+    50
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Peek/purple_PeekLip_H.png",
+   "size": [
+    300,
+    100
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.85
+   ],
+   "ppu": 200,
+   "display": [
+    150,
+    50
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Peek/purple_PeekLip_V.png",
+   "size": [
+    300,
+    100
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.85
+   ],
+   "ppu": 200,
+   "display": [
+    150,
+    50
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Peek/yellow_PeekLip_H.png",
+   "size": [
+    300,
+    100
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.85
+   ],
+   "ppu": 200,
+   "display": [
+    150,
+    50
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Peek/yellow_PeekLip_V.png",
+   "size": [
+    300,
+    100
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.85
+   ],
+   "ppu": 200,
+   "display": [
+    150,
+    50
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Peek/mint_PeekLip_H.png",
+   "size": [
+    300,
+    100
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.85
+   ],
+   "ppu": 200,
+   "display": [
+    150,
+    50
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Peek/mint_PeekLip_V.png",
+   "size": [
+    300,
+    100
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.85
+   ],
+   "ppu": 200,
+   "display": [
+    150,
+    50
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "FX/RollShadow_up.png",
+   "size": [
+    528,
+    312
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    264,
+    156
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "FX/RollShadow_right.png",
+   "size": [
+    312,
+    528
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    156,
+    264
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/red_lift_right.png",
+   "size": [
+    382,
+    392
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    191,
+    196
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/purple_lift_right.png",
+   "size": [
+    382,
+    392
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    191,
+    196
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/yellow_lift_right.png",
+   "size": [
+    382,
+    392
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    191,
+    196
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/mint_lift_right.png",
+   "size": [
+    382,
+    392
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    191,
+    196
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/red_roll1_right.png",
+   "size": [
+    96,
+    436
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    32,
+    174
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/purple_roll1_right.png",
+   "size": [
+    96,
+    436
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    32,
+    174
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/yellow_roll1_right.png",
+   "size": [
+    96,
+    436
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    32,
+    174
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/mint_roll1_right.png",
+   "size": [
+    96,
+    436
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    32,
+    174
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/red_roll2_right.png",
+   "size": [
+    136,
+    436
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    64,
+    194
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/purple_roll2_right.png",
+   "size": [
+    136,
+    436
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    64,
+    194
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/yellow_roll2_right.png",
+   "size": [
+    136,
+    436
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    64,
+    194
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/mint_roll2_right.png",
+   "size": [
+    136,
+    436
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    64,
+    194
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/red_roll3_right.png",
+   "size": [
+    172,
+    436
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    82,
+    204
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/purple_roll3_right.png",
+   "size": [
+    172,
+    436
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    82,
+    204
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/yellow_roll3_right.png",
+   "size": [
+    172,
+    436
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    82,
+    204
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/mint_roll3_right.png",
+   "size": [
+    172,
+    436
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    82,
+    204
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/red_roll4_right.png",
+   "size": [
+    216,
+    436
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    108,
+    218
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/purple_roll4_right.png",
+   "size": [
+    216,
+    436
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    108,
+    218
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/yellow_roll4_right.png",
+   "size": [
+    216,
+    436
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    108,
+    218
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/mint_roll4_right.png",
+   "size": [
+    216,
+    436
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    108,
+    218
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "FX/RollShadow_down.png",
+   "size": [
+    528,
+    312
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    264,
+    156
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/red_lift_down.png",
+   "size": [
+    392,
+    382
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    196,
+    191
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/purple_lift_down.png",
+   "size": [
+    392,
+    382
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    196,
+    191
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/yellow_lift_down.png",
+   "size": [
+    392,
+    382
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    196,
+    191
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/mint_lift_down.png",
+   "size": [
+    392,
+    382
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    196,
+    191
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/red_roll1_down.png",
+   "size": [
+    436,
+    96
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    174,
+    32
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/purple_roll1_down.png",
+   "size": [
+    436,
+    96
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    174,
+    32
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/yellow_roll1_down.png",
+   "size": [
+    436,
+    96
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    174,
+    32
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/mint_roll1_down.png",
+   "size": [
+    436,
+    96
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    174,
+    32
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/red_roll2_down.png",
+   "size": [
+    436,
+    136
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    194,
+    64
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/purple_roll2_down.png",
+   "size": [
+    436,
+    136
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    194,
+    64
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/yellow_roll2_down.png",
+   "size": [
+    436,
+    136
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    194,
+    64
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/mint_roll2_down.png",
+   "size": [
+    436,
+    136
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    194,
+    64
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/red_roll3_down.png",
+   "size": [
+    436,
+    172
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    204,
+    82
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/purple_roll3_down.png",
+   "size": [
+    436,
+    172
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    204,
+    82
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/yellow_roll3_down.png",
+   "size": [
+    436,
+    172
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    204,
+    82
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/mint_roll3_down.png",
+   "size": [
+    436,
+    172
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    204,
+    82
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/red_roll4_down.png",
+   "size": [
+    436,
+    216
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    218,
+    108
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/purple_roll4_down.png",
+   "size": [
+    436,
+    216
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    218,
+    108
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/yellow_roll4_down.png",
+   "size": [
+    436,
+    216
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    218,
+    108
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/mint_roll4_down.png",
+   "size": [
+    436,
+    216
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    218,
+    108
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "FX/RollShadow_left.png",
+   "size": [
+    312,
+    528
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    156,
+    264
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/red_lift_left.png",
+   "size": [
+    382,
+    392
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    191,
+    196
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/purple_lift_left.png",
+   "size": [
+    382,
+    392
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    191,
+    196
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/yellow_lift_left.png",
+   "size": [
+    382,
+    392
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    191,
+    196
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/mint_lift_left.png",
+   "size": [
+    382,
+    392
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    191,
+    196
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/red_roll1_left.png",
+   "size": [
+    96,
+    436
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    32,
+    174
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/purple_roll1_left.png",
+   "size": [
+    96,
+    436
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    32,
+    174
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/yellow_roll1_left.png",
+   "size": [
+    96,
+    436
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    32,
+    174
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/mint_roll1_left.png",
+   "size": [
+    96,
+    436
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    32,
+    174
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/red_roll2_left.png",
+   "size": [
+    136,
+    436
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    64,
+    194
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/purple_roll2_left.png",
+   "size": [
+    136,
+    436
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    64,
+    194
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/yellow_roll2_left.png",
+   "size": [
+    136,
+    436
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    64,
+    194
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/mint_roll2_left.png",
+   "size": [
+    136,
+    436
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    64,
+    194
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/red_roll3_left.png",
+   "size": [
+    172,
+    436
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    82,
+    204
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/purple_roll3_left.png",
+   "size": [
+    172,
+    436
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    82,
+    204
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/yellow_roll3_left.png",
+   "size": [
+    172,
+    436
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    82,
+    204
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/mint_roll3_left.png",
+   "size": [
+    172,
+    436
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    82,
+    204
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/red_roll4_left.png",
+   "size": [
+    216,
+    436
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    108,
+    218
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/purple_roll4_left.png",
+   "size": [
+    216,
+    436
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    108,
+    218
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/yellow_roll4_left.png",
+   "size": [
+    216,
+    436
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    108,
+    218
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/mint_roll4_left.png",
+   "size": [
+    216,
+    436
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    108,
+    218
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "FX/TapeOverlapShadow.png",
+   "size": [
+    366,
+    366
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    183,
+    183
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "FX/TapeBridgeHighlight.png",
+   "size": [
+    270,
+    330
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    135,
+    165
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "FX/RescueContactShadow.png",
+   "size": [
+    240,
+    48
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    120,
+    24
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "HUD/UndoDisabled.png",
+   "size": [
+    166,
+    166
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100,
+   "display": [
+    193,
+    193
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Mask/LiftOcclusionMask_up.png",
+   "size": [
+    392,
+    382
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    196,
+    191
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/red_lift_up.png",
+   "size": [
+    392,
+    382
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    196,
+    191
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/purple_lift_up.png",
+   "size": [
+    392,
+    382
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    196,
+    191
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/yellow_lift_up.png",
+   "size": [
+    392,
+    382
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    196,
+    191
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tape/mint_lift_up.png",
+   "size": [
+    392,
+    382
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    196,
+    191
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Mask/LiftOcclusionMask_right.png",
+   "size": [
+    382,
+    392
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    191,
+    196
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Mask/LiftOcclusionMask_down.png",
+   "size": [
+    392,
+    382
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    196,
+    191
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Mask/LiftOcclusionMask_left.png",
+   "size": [
+    382,
+    392
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    191,
+    196
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "FX/ActiveArrow.png",
+   "size": [
+    144,
+    200
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    72,
+    100
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "FX/ArrowGlow.png",
+   "size": [
+    280,
+    300
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    140,
+    150
+   ],
+   "alpha": 0.41,
+   "mode": "Simple"
+  },
+  {
+   "path": "FX/TapeBridgeSoft_v3.png",
+   "size": [
+    270,
+    414
+   ],
+   "borderLTRB": [
+    0,
+    100,
+    0,
+    100
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    135,
+    207
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "FX/TapeSurfaceSheen.png",
+   "size": [
+    270,
+    512
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    135,
+    256
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Pocket/CreatureLip_Red.png",
+   "size": [
+    300,
+    64
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    150,
+    22
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Pocket/CreatureLip_Mint.png",
+   "size": [
+    300,
+    64
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    150,
+    22
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Pocket/CreatureLip_Purple.png",
+   "size": [
+    300,
+    64
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    150,
+    22
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Pocket/CreatureLip_Yellow.png",
+   "size": [
+    300,
+    64
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    150,
+    22
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Pocket/CreatureLip_ContactShadow.png",
+   "size": [
+    300,
+    32
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    150,
+    14
+   ],
+   "alpha": 0.28,
+   "mode": "Simple"
+  },
+  {
+   "path": "Pocket/CreaturePocket_Interior.png",
+   "size": [
+    300,
+    180
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    150,
+    90
+   ],
+   "alpha": 0.75,
+   "mode": "Simple"
+  },
+  {
+   "path": "Pocket/CreaturePocket_SoftMask.png",
+   "size": [
+    300,
+    200
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    150,
+    100
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "FX/TapeReleaseShine.png",
+   "size": [
+    128,
+    384
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    34,
+    150
+   ],
+   "alpha": 0.32,
+   "mode": "Simple"
+  },
+  {
+   "path": "FX/TapeBlockContactGlow.png",
+   "size": [
+    320,
+    320
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    140,
+    140
+   ],
+   "alpha": 0.24,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tutorial/TutorialTouchRing.png",
+   "size": [
+    192,
+    192
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200,
+   "display": [
+    84,
+    84
+   ],
+   "alpha": 1,
+   "mode": "Simple"
+  },
+  {
+   "path": "Tutorial/TutorialHand_Drag.png",
+   "size": [
+    256,
+    320
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.305,
+    0.922
+   ],
+   "ppu": 200,
+   "display": [
+    120,
+    150
+   ],
+   "alpha": 0.94,
+   "mode": "Simple"
+  },
+  {
+   "path": "Double/UnderEdge.png",
+   "size": [
+    300,
+    48
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Double/LayerSeam.png",
+   "size": [
+    300,
+    24
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Double/PeelReveal.png",
+   "size": [
+    128,
+    300
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Ice/Ice_1.png",
+   "size": [
+    1080,
+    270
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Ice/Ice_2.png",
+   "size": [
+    1080,
+    270
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Ice/Ice_3.png",
+   "size": [
+    1080,
+    270
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Ice/Crack_1.png",
+   "size": [
+    270,
+    280
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Ice/Crack_2.png",
+   "size": [
+    270,
+    280
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Ice/Crack_3.png",
+   "size": [
+    270,
+    280
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Ice/Shard_1.png",
+   "size": [
+    96,
+    96
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Ice/Shard_2.png",
+   "size": [
+    96,
+    96
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Ice/Shard_3.png",
+   "size": [
+    96,
+    96
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Ice/Shard_4.png",
+   "size": [
+    96,
+    96
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Ice/Shard_5.png",
+   "size": [
+    96,
+    96
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Ice/Shard_6.png",
+   "size": [
+    96,
+    96
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Animal/clownfish_portrait.png",
+   "size": [
+    256,
+    256
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Animal/puffin_portrait.png",
+   "size": [
+    256,
+    256
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Animal/seahorse_portrait.png",
+   "size": [
+    256,
+    256
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Split/PerforationMask.png",
+   "size": [
+    96,
+    270
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Split/PerforationRim.png",
+   "size": [
+    96,
+    270
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Split/EndMaskA.png",
+   "size": [
+    96,
+    270
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Split/EndShadeA.png",
+   "size": [
+    96,
+    270
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Split/EndMaskB.png",
+   "size": [
+    96,
+    270
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Split/EndShadeB.png",
+   "size": [
+    96,
+    270
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Animal/whale_portrait.png",
+   "size": [
+    256,
+    256
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Bidir/TipActive.png",
+   "size": [
+    280,
+    270
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Bidir/TipDim.png",
+   "size": [
+    240,
+    270
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Bidir/DirectionSweep.png",
+   "size": [
+    192,
+    270
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Animal/dolphin_portrait.png",
+   "size": [
+    256,
+    256
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Glue/Lip.png",
+   "size": [
+    280,
+    60
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Glue/Gleam.png",
+   "size": [
+    280,
+    60
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Glue/Bridge.png",
+   "size": [
+    280,
+    44
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Glue/Stretch.png",
+   "size": [
+    280,
+    84
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Glue/Break.png",
+   "size": [
+    280,
+    60
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Glue/Bead.png",
+   "size": [
+    40,
+    48
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Animal/pufferfish_portrait.png",
+   "size": [
+    256,
+    256
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Transition/Color2Mask.png",
+   "size": [
+    270,
+    270
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Transition/BoundaryLight.png",
+   "size": [
+    270,
+    270
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Transition/RollMask.png",
+   "size": [
+    192,
+    270
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Transition/CrossingLight.png",
+   "size": [
+    270,
+    270
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Animal/axolotl_portrait.png",
+   "size": [
+    256,
+    256
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Fold/Flap.png",
+   "size": [
+    160,
+    270
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Fold/Highlight.png",
+   "size": [
+    160,
+    270
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Fold/Crease.png",
+   "size": [
+    160,
+    270
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Fold/Contact.png",
+   "size": [
+    208,
+    316
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Fold/UnfoldLight.png",
+   "size": [
+    160,
+    270
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Animal/octopus_portrait.png",
+   "size": [
+    256,
+    256
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "Animal/manta_portrait.png",
+   "size": [
+    256,
+    256
+   ],
+   "borderLTRB": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 200
+  },
+  {
+   "path": "R3/Board/board_frame.png",
+   "size": [
+    886,
+    1034
+   ],
+   "borderLTRB": [
+    98,
+    98,
+    98,
+    98
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "A31/Hud/board_bed_dark.png",
+   "size": [
+    940,
+    1240
+   ],
+   "borderLTRB": [
+    56,
+    56,
+    56,
+    56
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "A31/Hud/board_frame_thin.png",
+   "size": [
+    944,
+    1244
+   ],
+   "borderLTRB": [
+    60,
+    60,
+    60,
+    60
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "A31/Hud/board_inner_shadow.png",
+   "size": [
+    944,
+    1244
+   ],
+   "borderLTRB": [
+    60,
+    60,
+    60,
+    60
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "A31/Hud/board_outer_shadow.png",
+   "size": [
+    1008,
+    1308
+   ],
+   "borderLTRB": [
+    96,
+    96,
+    96,
+    96
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "A31/Hud/hud_glass.png",
+   "size": [
+    1080,
+    240
+   ],
+   "borderLTRB": [
+    52,
+    0,
+    52,
+    52
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "A31/Special/special.png",
+   "size": [
+    750,
+    135
+   ],
+   "borderLTRB": [
+    72,
+    0,
+    72,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "A31/Special/special_contact.png",
+   "size": [
+    790,
+    175
+   ],
+   "borderLTRB": [
+    86,
+    0,
+    86,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  },
+  {
+   "path": "A31/Special/special_edge_glow.png",
+   "size": [
+    790,
+    175
+   ],
+   "borderLTRB": [
+    86,
+    0,
+    86,
+    0
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "ppu": 100
+  }
+ ]
+}

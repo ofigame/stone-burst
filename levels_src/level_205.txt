@@ -1,18 +1,18 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil dalga; çözüm 5 + 4 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,42
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil dalga; çözüm 7 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,02
 id: level_205
 moves: 10
 roll: off
 specials: on
 refill: 32 2-3
-goals: purple 18, blue 23, envelope 3
+goals: purple 20, blue 23, envelope 3
 grid:
-#     yyy   #     cyn   #     pcn   #     nbc
-ypni1 yyy   yyy   pyn   pnyEp ppb   ypy   ybc
-ycn   ycp   ycp   pyp   nyb   bpy   cyyi1 yyy
-nyy   npy   npc   pbc   pbb   bbb   ccy   pyc
-yyn   nyy   nnc   byn   cyb   bpb   ybb   ypc
-ynn   yyyi1 pnn   yyn   cnb   ynn   yyn   ycb
-ypb   npp   npnEy ynn   cnc   cyn   cynEy cyb
-ypb   ycy   nyy   ync   bnc   byp   bybi2 cyb
-cnb   #     pnc   #     bnc   #     bny   #
-solution: 4,2 ; 4,6 ; 3,4 ; use 0,4,1 ; 5,1 ; use 1,0,6 ; use 0,5,3 ; 6,1 ; use 0,3,0
+#     ypy   #     cyn   #     pcn   #     nbc
+pnn   yyy   yyy   pcni1 byc   ppb   ypy   cbc
+ycn   ycp   ycp   pypEc ncb   bpy   cbc   ycy
+nyy   ppyEb npc   pbc   pbb   bbb   ccy   yyc
+yyn   nyy   nnc   byn   nyb   bnpi1 nyb   ypc
+nnn   yyy   pnni2 yyc   cnp   ycn   yyn   nbb
+ypb   npp   npn   ybn   cnci1 pyn   cpn   cyb
+ypb   ycy   nny   yyc   nnc   bpp   bcb   cnb
+cnb   #     pncEb #     bnc   #     byy   #
+solution: 2,3 ; 4,2 ; 1,2 ; use 0,1,0 ; use 0,0,8 ; 1,1 ; use 0,4,1 ; 2,3 ; use 0,1,0 ; 7,5 ; use 0,4,1 ; 4,1 ; use 0,4,1

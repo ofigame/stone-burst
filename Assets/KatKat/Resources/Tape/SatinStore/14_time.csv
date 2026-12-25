@@ -1,0 +1,24 @@
+﻿file,x,y,w,h,layer,pivot_x,pivot_y,id,text,font_px,color,stroke_px
+ui/shade.png,0,0,1080,2340,1,0.5,0.5,shade_1,,,,
+ui/tool_shadow.png,30,470,1020,1400,2,0.5,0.5,tool_shadow_2,,,,
+ui/tool.png,80,520,920,1300,3,0.5,0.5,tool_3,,,,
+ui/satin_mint.png,114,566,852,168,4,0.5,0.5,satin_mint_4,,,,
+TMP,185,597,711,110,5,0.5,0.5,title,Ekstra süre,70,#FFFFFF,2.45
+ui/extra_normal.png,415,759,250,250,6,0.5,0.5,extra_normal_6,,,,
+TMP,118,1039,845,66,7,0.5,0.5,line1,Bu denemeye 20 saniye ekler.,42,#315D61,0.63
+TMP,115,1099,850,66,8,0.5,0.5,line2,Her denemede bir kez kullanılır.,42,#315D61,0.63
+ui/wallet.png,285,1199,510,104,9,0.5,0.5,wallet_9,,,,
+ui/gold.png,314,1216,84,71,10,0.5,0.5,gold_10,,,,
+TMP,398,1217,188,61,11,0.5,0.5,balance_text,SB Gold,39,#315D61,1.37
+TMP,593,1207,162,80,12,0.5,0.5,balance,140,51,#00524F,1.79
+ui/ad.png,146,1351,788,126,13,0.5,0.5,offer_0_13,,,,
+TMP,205,1374,212,75,14,0.5,0.5,left_offer_0_qty,1 adet,48,#FFFFFF,1.68
+ui/gold.png,690,1380,78,65,15,0.5,0.5,offer_0_gold_15,,,,
+TMP,757,1371,161,80,16,0.5,0.5,offer_0_price,50,51,#FFFFFF,1.79
+ui/ad.png,146,1502,788,126,17,0.5,0.5,offer_1_17,,,,
+TMP,205,1525,212,75,18,0.5,0.5,left_offer_1_qty,3 adet,48,#FFFFFF,1.68
+TMP,400,1536,240,54,19,0.5,0.5,offer_1_discount,20 daha az,34,#FFFFFF,1.19
+ui/gold.png,690,1531,78,65,20,0.5,0.5,offer_1_gold_20,,,,
+TMP,757,1522,161,80,21,0.5,0.5,offer_1_price,130,51,#FFFFFF,1.79
+TMP,124,1655,832,54,22,0.5,0.5,hint,Satın alınan araçlar stoğuna eklenir.,34,#315D61,0.41
+TMP,360,1727,360,71,23,0.5,0.5,close,Kapat,45,#00524F,1.58

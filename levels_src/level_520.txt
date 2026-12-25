@@ -1,18 +1,18 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil zikzak; çözüm 25 + 0 tepsi / sınır 28; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil zikzak; çözüm 21 + 1 tepsi / sınır 24; rastgele 0,005; açgözlü kaybeder; yumuşak 0,02
 id: level_520
-moves: 28
+moves: 24
 roll: off
 refill: 25 2-3
 type: boss
 rules: noSpecials
-goals: coral 45, purple 43, navy 40, sponge 1
+goals: coral 30, purple 25, navy 23
 grid:
-#     cncK1:1 ypc   cyc   ppp   pcp   nyp   ypp
-ycn   cyn   cpc   ppp   cpp   pcy   nyn   #
-#     cyn   ppy   cpy   ynp   ycc   ycp   yyp
-cyn   cyn   pnn   nny   yyn   cyn   ccp   #
-#     nnp   pnc   pcn   ynn   npn   ncp   ynp
-ncy   ncc   nnn   ccy   ppn   cynK1:1 ypp   #
-#     nccK1:1 ccn   cpc   yppSyc ynp   ycn   pcy
-pyn   nyc   nyc   cyc   cyy   cpc   pcp   #
-solution: 0,1 ; 1,5 ; 1,7 ; 1,1 ; 2,3 ; 4,0 ; 6,2 ; 2,5 ; 1,0 ; 2,2 ; 2,4 ; 5,2 ; 4,4 ; 4,5 ; 3,6 ; 1,4 ; 1,0 ; 2,0 ; 2,5 ; 4,2 ; 5,1 ; 2,2 ; 2,1 ; 6,1 ; 4,4
+#     cnc   ypc   cpc   pnp   pcn   nyp   ypp
+ycn   cynG  cpc   pyp   cpp   pcy   nyn   #
+#     cynG  ppyG  cny   ycc   ncc   ypp   yyp
+cynG  cycG  pnnG  ncy   yyn   cyn   cny   #
+#     nnp   pnc   pcn   ycc   npnK1:1 ncp   ycp
+ncy   cccK1:1 nnn   cyy   ppn   cnc   ypy   #
+#     ncy   ccn   ppy   ypp   ycp   ycp   pcy
+pyn   nyc   npc   cyc   cyc   cpn   pcc   #
+solution: 1,0 ; 2,0 ; 4,6 ; 5,5 ; 4,3 ; use 0,1,0 ; 1,0 ; 1,7 ; 1,1 ; 1,0 ; 4,2 ; 4,0 ; 4,0 ; 4,0 ; 3,1 ; 3,0 ; 3,1 ; 4,1 ; 3,2 ; 4,0 ; 2,3

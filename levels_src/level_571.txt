@@ -1,18 +1,18 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil T (ayna); çözüm 6 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,08
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil T (ayna); çözüm 13 + 9 tepsi / sınır 15; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_571
-moves: 10
+moves: 15
 roll: off
 specials: on
 refill: 23 2-3
-goals: navy 21, yellow 29, coral 28, star 3
+goals: navy 18, yellow 23, coral 20, star 3
 grid:
-ppp   ppp   ppc   ypb   ypb   npp   cnp
-pyc   pyp   cnc   yyb   ncb   nny   cny
-npc   npc   ppc   bcy   pcp   pcb   ccb
-npb   nyb   pbb   pcp*  cyp   pnp   cbn
-bpb   bcb   bpb   cyn   cpn   ncn   ycn
-bpb   bcp   ycc   yyb   cpc*  cpy   ccn
-#     #     ypn   yynK1:2 ppn   #     #
-#     #     cpn   yyb*  npp   #     #
-#     #     yyy   yyyK1:2 ppy   #     #
-solution: 0,3 ; use 0,3,0 ; 2,0 ; 0,0 ; use 0,0,0 ; use 0,2,0 ; 4,3 ; 3,5 ; 1,4 ; use 0,2,0 ; use 1,0,0 ; use 0,0,0
+pbp   npp   pyc   ypb   ynb   nyp   cnp
+pyc   pyp   cpc   ycb   ncb   nny*  cny
+nnc*  nbb   ppc   bcy   pyp   ppb   cyb
+nyb   nnyK1:1 ppb   pbp   ccp   pcp   cbn
+bpc   ycb   bbc   cyn   cpb   nbn   ycn
+byb   bcb   ycp   yyn   cnc   cpy   cbn*
+#     #     npn   yypK1:1 ppn   #     #
+#     #     cpp   ybn   npp   #     #
+#     #     yyy   byy   ppy   #     #
+solution: 6,3 ; 5,2 ; 4,2 ; use 0,0,5 ; 4,3 ; use 0,3,0 ; 3,4 ; 2,0 ; use 0,4,0 ; 2,4 ; 4,4 ; use 1,3,0 ; 2,3 ; use 1,2,0 ; 0,0 ; 2,0 ; use 0,0,1 ; use 0,6,1 ; 5,2 ; 4,3 ; use 1,0,0 ; use 0,0,3

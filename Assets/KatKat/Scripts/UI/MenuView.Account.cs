@@ -101,7 +101,8 @@ namespace KatKat.UI
         public void ShowDeleteAccountConfirm()
         {
             CloseDeleteAccountConfirm();
-            const float W = 860f, H = 690f;
+            if (SatinSettings) { ShowDeleteAccountSatin(); return; } // Saten 22
+            const float W = 860f, H = 760f - 70f;
             var card = U3Modal(_page, "DeleteAccountCard", W, H, CloseDeleteAccountConfirm, out var root);
             _deleteCard = root;
             var title = U3Text("Title", card, Loc.T("acct.delete.title"), 52, true, Ui3.Ink);
@@ -167,6 +168,7 @@ namespace KatKat.UI
         public void ShowNameEditor(string current, bool firstTime, Action<string> save, Action later)
         {
             CloseNameEditor();
+            if (SatinSettings) { ShowNameEditorSatin(current, firstTime, save, later); return; } // Saten 23
             const float W = 860f, H = 760f;
             Action skip = () => { CloseNameEditor(); later?.Invoke(); };
             var card = U3Modal(_page, "NameCard", W, H, skip, out var root);

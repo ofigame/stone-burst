@@ -1,21 +1,21 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:resource; şekil merdiven; çözüm 7 + 5 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:resource; şekil merdiven; çözüm 7 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_767
 moves: 10
 roll: off
 specials: on
 paint: 2
-refill: 28 2-2
+refill: 28 2-3
 type: resource
 rules: exact
-goals: navy 30, purple 27, blue 31
+goals: navy 28, purple 31, blue 32
 grid:
-pn    yn    cb    pb    #     #     #     #
-py    py    py    nb    cb    #     #     #
-nc    pb    pb    pb    yp    pp    #     #
-py    bn    bn    yn    pp    pn    ny    #
-nb    bb    nc    yc    bp    pb    pp    cy
-pbG   bnG   nn    yy    ny    nc    pb    cy
-ncG   nnG   ybG   yy    pb    nb    ny    ny
-nb    nbG   yn    cb    cy    np    ny    cy
-nb    nc    cb    cb    pb    pb    yc    cy
-solution: 7,4 ; use 0,4,1 ; 4,5 ; 5,3 ; use 1,2,0 ; 7,5 ; use 1,0,0 ; 4,5 ; 4,2 ; use 0,0,3 ; 2,4 ; use 0,5,2
+ynp   pny   pcy   nby   #     #     #     #
+pyp   pyp   byy   pcb   cbn   #     #     #
+bpp   ybc   pbp   pbc   ypb   ppp   #     #
+pyy   bny   bny   ynb   ppp   pyp   nyy   #
+cnn   bbb   ncb   ycp   ppb   bnb   yby   cyp
+nbn   bnp   nnn   yyn   byp   ncp   pyn   cyn
+nbn   nny   yby   yyy   pbc   nbn   cpn   nyy
+ybn   ppc   ycy   cbc   cyc   bpb   nyp   ccy
+nbb   ncy   cbb   cbb   pby   pny   nyy   cyc
+solution: paint 4,4,p ; 5,2 ; use 0,1,0 ; 0,4 ; use 0,1,0 ; 1,3 ; use 0,0,0 ; 5,3 ; use 0,1,0 ; 4,2 ; 2,0 ; use 1,0,0 ; use 0,1,0

@@ -20,6 +20,8 @@ namespace KatKat.UI
             public string Title, Intro;
             public List<string> Rules;
             public bool Done, Boss;
+            /// <summary>Satır numarası (null: liste sırası Index + 1; "" : numarasız).</summary>
+            public string Num;
         }
 
         private RectTransform _trialModal;
@@ -29,6 +31,7 @@ namespace KatKat.UI
         {
             if (_trialModal != null) UiFactory.Kill(_trialModal.gameObject);
             _trialModal = null;
+            TapeListTitle = TapeListSub = null;
         }
 
         public void ShowTrials(IList<TrialItem> items, Action<int> pick)
@@ -67,7 +70,7 @@ namespace KatKat.UI
                 var num = UiFactory.Image("Num", row.transform, UiArt.Circle, it.Boss ? new Color32(0xF2, 0xB8, 0x3A, 0xFF) : new Color32(0x14, 0x86, 0x9A, 0xFF));
                 num.raycastTarget = false;
                 UiFactory.Place(num.rectTransform, new Vector2(0f, 0.5f), new Vector2(56f, 0f), new Vector2(72f, 72f));
-                var nt = UiFactory.Title("N", num.transform, (idx + 1).ToString(), 36, Color.white, V11Navy);
+                var nt = UiFactory.Title("N", num.transform, it.Num ?? (idx + 1).ToString(), 36, Color.white, V11Navy);
                 nt.raycastTarget = false;
                 UiFactory.Stretch(nt.rectTransform);
                 var tt = UiFactory.Text("Name", row.transform, it.Title, 36, V11Navy, TextAnchor.MiddleLeft);

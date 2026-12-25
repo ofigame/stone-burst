@@ -1,4 +1,4 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:exact; şekil zikzak; çözüm 8 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,02; döndürmeyle başlar;
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:exact; şekil zikzak; çözüm 7 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_357
 moves: 10
 roll: off
@@ -6,15 +6,15 @@ specials: on
 refill: 28 2-3
 type: exact
 rules: exact
-goals: yellow 29, navy 40, blue 25
+goals: navy 24, blue 29, yellow 32
 grid:
-npp   ncp   ncp   cpn   cpni2 cpn   nnb   #
-#     yyy   nycR  nnni2 bnn   bbb   ppp   cnp
-byy   yyy   ccy   nnn   byy   pyyi1 ppp   #
-#     ncp   pcp   nbp   bpp   bpy   bppi1 npcR
-nyc   nnc   cnc   cnc   ppc   cyb   cyn   #
-#     ynyR  ynn   pnn   pbb   nyb   nbni1 pyn
-bpb   bnn   bbn   bbp   bbb   byb   byn   #
-#     pny   ncp   ycp   ycbi1 yyp   pnn   pnc
-cyc   cnc   cbn   cbn   ybn   yyn   ycc   #
-solution: rot 2,1 ; 5,4 ; use 0,1,0 ; 1,4 ; 6,4 ; use 0,1,1 ; 4,5 ; use 1,3,0 ; 6,3 ; use 0,5,0 ; 3,0 ; 4,1 ; use 1,4,0 ; use 1,0,2
+#     yyy   pcb   pnc   ybc   ynn   ybn   ybb
+nynR  bby   pbb   yny   pnc   ccb   cyn   #
+#     ncc   npb   cby   cpb   pnn   pcpi1 pbn
+nyp   cyc   npc   cpp   ccp   cpn   ccc   #
+#     bbc   bbb   pypi1 pyp   ynyR  yyn   cnn
+cbb   pcb   bbp   nyb   cbb   ccbi2 pnci1 #
+#     yybi1 pyy   bcn   cbn   nbn   yny   nnc
+pcy   pcyi2 yynR  npc   ypc   ycy   ccc   #
+#     ncp   ypb   ycb   bpb   ccb   ycc   ybb
+solution: rot 5,4 ; 5,2 ; use 0,2,0 ; 2,4 ; use 0,1,0 ; 2,0 ; use 0,1,0 ; 3,5 ; 2,0 ; use 1,1,0 ; 1,0 ; use 1,1,0 ; use 0,1,4

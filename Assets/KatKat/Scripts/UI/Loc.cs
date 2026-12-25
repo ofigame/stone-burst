@@ -82,6 +82,77 @@ namespace KatKat.UI
             return fallback ?? key;
         }
 
+        // ---- Otomatik çeviri: Türkçe kaynak metin → geçerli dil (Localization/auto.txt, ilk sütun tr) ----------------------
+        private static Dictionary<string, string[]> _auto;
+        private static string[] _autoCols;
+        private static readonly System.Text.RegularExpressions.Regex Num = new System.Text.RegularExpressions.Regex(@"[₺$€]?\d+(?:[.,:]\d+)*");
+        private static readonly string[] Seps = { "  ·  ", " · " };
+
+        private static void LoadAuto()
+        {
+            if (_auto != null) return;
+            _auto = new Dictionary<string, string[]>();
+            _autoCols = new string[0];
+            var asset = KatKat.View.Res.Load<TextAsset>("Localization/auto");
+            if (asset == null) return;
+            foreach (var raw in asset.text.Replace("\r\n", "\n").Split('\n'))
+            {
+                if (raw.Length == 0 || raw[0] == '#') continue;
+                var cells = raw.Split('\t');
+                if (_autoCols.Length == 0) { _autoCols = cells; continue; }
+                var v = new string[_autoCols.Length];
+                for (int i = 0; i < v.Length; i++) v[i] = i < cells.Length ? cells[i].Replace("\\n", "\n") : "";
+                _auto[v[0]] = v;
+            }
+        }
+
+        private static string AutoCell(string tr)
+        {
+            if (!_auto.TryGetValue(tr, out var row)) return null;
+            int col = Array.IndexOf(_autoCols, Code);
+            if (col < 0 || col >= row.Length || string.IsNullOrEmpty(row[col])) col = Array.IndexOf(_autoCols, Fallback);
+            return col >= 0 && col < row.Length && !string.IsNullOrEmpty(row[col]) ? row[col] : null;
+        }
+
+        private static string AutoPart(string s)
+        {
+            if (s.Length == 0) return s;
+            var hit = AutoCell(s);
+            if (hit != null) return hit;
+            var nums = new List<string>();
+            string tpl = Num.Replace(s, m => { nums.Add(m.Value); return "{" + (nums.Count - 1) + "}"; });
+            if (nums.Count > 0 && (hit = AutoCell(tpl)) != null)
+            {
+                for (int i = 0; i < nums.Count; i++) hit = hit.Replace("{" + i + "}", nums[i]);
+                return hit;
+            }
+            return s;
+        }
+
+        /// <summary>
+        /// Türkçe yazılmış arayüz metnini geçerli dile çevirir: önce tam eşleşme, sonra sayılar {0}… yapılarak kalıp; " · "
+        /// ile ayrılmış parçalar ayrı çevrilir. Tabloda yoksa metin olduğu gibi kalır.
+        /// </summary>
+        public static string Auto(string s)
+        {
+            if (string.IsNullOrEmpty(s) || Code == Source) return s;
+            LoadAuto();
+            var whole = AutoPart(s);
+            if (!ReferenceEquals(whole, s) || s.IndexOf('·') < 0) return whole;
+            foreach (var sep in Seps)
+                if (s.Contains(sep))
+                {
+                    var parts = s.Split(new[] { sep }, StringSplitOptions.None);
+                    for (int i = 0; i < parts.Length; i++) parts[i] = Auto(parts[i]);
+                    return string.Join(sep, parts);
+                }
+            return whole;
+        }
+
+        /// <summary>Kalıbı çevirip biçimlendirir (ör. "{0} kurtarıldı").</summary>
+        public static string AutoF(string template, params object[] args) => string.Format(Code == Source ? template : (LoadAutoAnd(template)), args);
+        private static string LoadAutoAnd(string t) { LoadAuto(); return AutoCell(t) ?? t; }
+
         public static bool Has(string key) { Load(); return key != null && _rows.ContainsKey(key); }
 
         public static string F(string key, params object[] args) => string.Format(CultureInfo.InvariantCulture, T(key), args);

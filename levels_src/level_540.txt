@@ -1,20 +1,20 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil elmas; çözüm 6 + 5 tepsi / sınır 10; rastgele 0,010; açgözlü kaybeder; yumuşak 0,23
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil elmas; çözüm 10 + 6 tepsi / sınır 14; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_540
-moves: 10
+moves: 14
 roll: off
 specials: on
 refill: 22 2-3
 type: boss
 rules: protect
-goals: purple 23, blue 28, coral 23, sponge 1
+goals: purple 25, blue 27, coral 25, sponge 1
 grid:
-#     #     #     pbnK1:1 bbn   #     #     #
-#     #     ynb   ppnSy npnK1:1 ybp   #     #
-#     bnc   bpb   ypn   nbnK1:1 ybp   ypp   #
-bybP  bnc   nyc   ypc   pbb   yyy   byp   bcn
-byb   bnn   nnc   cpc   ccb   ycb   cbb   pcb
-yyb   bbc   nyp   npp   nyp   ccp   cyp   pcbP
-#     nbc   ncc   bcc   pbc   pyp   byp   #
-#     #     bcc   bcc   pyy   nyc   #     #
-#     #     #     pcb   pcnP  #     #     #
-solution: 1,5 ; 1,2 ; use 0,2,1 ; 2,2 ; use 1,5,1 ; 2,6 ; 3,0 ; use 2,3,0 ; use 0,6,2 ; 5,4 ; use 1,0,5
+#     #     #     pbnP  bbnP  #     #     #
+#     #     ynb   ppy   npn   ybp   #     #
+#     bnc   bpb   ynn   nbc   cbpK1:2 ypp   #
+bybK1:2 bnp   ncc   ypc   pbb   yyy   bbp   bcnP
+bybK1:2 bnn   nnc   cpc   ccb   ycb   cyb   pcc
+yyb   pby   ypp   npn   ybp   ccn   cyp   pcb
+#     nbc   ncb   bcc   pyc   pnp   byp   #
+#     #     bcc   bpc   pby   nyc   #     #
+#     #     #     pcySb ccp   #     #     #
+solution: 4,3 ; 2,3 ; 6,5 ; 5,3 ; use 1,4,0 ; 5,1 ; use 1,3,0 ; 6,4 ; use 0,0,3 ; 3,0 ; use 0,0,4 ; 1,3 ; use 0,4,0 ; 3,2 ; 1,3 ; use 1,2,1

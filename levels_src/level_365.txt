@@ -1,18 +1,18 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil merdiven (ayna); çözüm 6 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,21
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil merdiven (ayna); çözüm 7 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_365
 moves: 10
 roll: off
 specials: on
 refill: 28 2-3
-goals: purple 24, coral 30, yellow 28
+goals: purple 25, coral 28, yellow 27
 grid:
-#     #     #     #     ynpi1 ynp   ynp   ycp
-#     #     #     cbp   cny   cbpi2 bbp   pcp
-#     #     pby   cbyi1 cny   cby   byc   pcc
-#     ybb   ppp   ppb   ppc   ync   nnb   nnn
-bcn   bcy   cpy   pny   pnc   cnb   nbb   ncb
-nny   yny   byc   ppn   nnc   ncc   cnn   ccc
-nyy   nyn   pnn   byn   nyc   nyn   ypc   ccc
-pyb   ppp   npp   bcbi1 bby   cbc   ybc   yyc
-pyc   yyc   bpyi2 bcbi1 ccy   cbb   pbb   ybn
-solution: 1,4 ; 0,4 ; use 1,6,2 ; use 0,0,7 ; 1,5 ; use 0,4,1 ; 4,0 ; use 0,0,7 ; 4,0 ; use 0,3,1 ; 4,5 ; use 0,7,0
+#     #     #     #     ypp   ynp   yny   ycp
+#     #     #     cbp   cnyi2 cbbi1 bbp   pcp
+#     #     pby   cbyi1 cnp   cby   byc   pcc
+#     ybb   ppn   npp   ppb   ync   nnb   nnn
+bcn   bcp   cpy   pny   pcp   cnb   npb   ncb
+nny   yny   byc   cnn   nnc   ncc   cnc   ccc
+nyyi1 nyn   pnn   byn   nyp   nyn   ypy   ccb
+pbb   ppp   npp   ccb   bby   cbc   ybp   yyc
+pyci2 yyc   bpy   bcb   ccy   cbbi1 pnb   ybn
+solution: 6,3 ; 7,4 ; use 0,0,5 ; 0,4 ; use 0,4,0 ; 5,4 ; 2,4 ; use 1,6,0 ; 3,6 ; use 1,7,0 ; 7,4 ; use 1,7,0 ; use 0,2,2

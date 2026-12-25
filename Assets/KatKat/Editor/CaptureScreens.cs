@@ -56,7 +56,7 @@ namespace KatKat.EditorTools
             try
             {
                 EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-                System.IO.Directory.CreateDirectory(System.IO.Path.Combine(PeelCapture.OutDir, "ekranlar"));
+                System.IO.Directory.CreateDirectory(System.IO.Path.Combine("Logs/captures", "ekranlar"));
                 foreach (int i in new[] { 0, 1, 5, 9 })
                 {
                     int k = i;
@@ -75,7 +75,7 @@ namespace KatKat.EditorTools
             try
             {
                 EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-                System.IO.Directory.CreateDirectory(System.IO.Path.Combine(PeelCapture.OutDir, "ekranlar"));
+                System.IO.Directory.CreateDirectory(System.IO.Path.Combine("Logs/captures", "ekranlar"));
                 Shot("kaya_acilis", gc => { CaptureV13Pages.Progress(gc, 6); Level(gc, 6, 0); });
                 Shot("kaya_asamalar", gc =>
                 {
@@ -98,7 +98,7 @@ namespace KatKat.EditorTools
             try
             {
                 EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-                System.IO.Directory.CreateDirectory(System.IO.Path.Combine(PeelCapture.OutDir, "ekranlar"));
+                System.IO.Directory.CreateDirectory(System.IO.Path.Combine("Logs/captures", "ekranlar"));
                 void Open(GameController gc)
                 {
                     GameController.ToursOverride = false;
@@ -150,170 +150,13 @@ namespace KatKat.EditorTools
             catch (Exception e) { UnityEngine.Debug.LogError(e); EditorApplication.Exit(1); }
         }
 
-        /// <summary>2026-12-21 Home Tide 3.2 Kıyı Hazineleri (L01, L42, L52): maketlerle karşılaştırma kareleri (1080×2340).
-        /// Komut: Unity -batchmode -executeMethod KatKat.EditorTools.CaptureScreens.RunTide → Logs/captures/tide/*.png</summary>
-        public static void RunTide()
-        {
-            try
-            {
-                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-                System.IO.Directory.CreateDirectory(System.IO.Path.Combine(PeelCapture.OutDir, "tide"));
-                KatKat.UI.CoastStage Open(GameController gc, int n)
-                {
-                    GameController.ToursOverride = false;
-                    gc.StartV1(GameController.TideSlot + n - 1);
-                    var st = gc.CoastStageForTest;
-                    st.Tick(0.1f);
-                    st.FastForward();
-                    return st;
-                }
-                void Run(KatKat.UI.CoastStage st, float sec) { for (float t = 0f; t < sec; t += 1f / 60f) st.Tick(1f / 60f); }
-                void G(string name, Action<GameController> act) => GameCapture.ShotPublic("tide/" + name + ".png", W, H, act);
-                for (int n = 1; n <= 3; n++)
-                {
-                    int nn = n;
-                    G($"L{nn}_01_acilis", gc => Open(gc, nn));
-                    G($"L{nn}_02_takas", gc => { var st = Open(gc, nn); st.PlayBestForTest(); Run(st, 0.12f); });
-                    G($"L{nn}_03_kirilis", gc => { var st = Open(gc, nn); st.PlayBestForTest(); Run(st, 0.27f); });
-                    G($"L{nn}_04_dolum", gc => { var st = Open(gc, nn); st.PlayBestForTest(); Run(st, 0.48f); });
-                    G($"L{nn}_05_uc_hamle", gc => { var st = Open(gc, nn); for (int k = 0; k < 3; k++) { st.PlayBestForTest(); st.FastForward(); } Run(st, 0.2f); });
-                    G($"L{nn}_06_on_hamle", gc => { var st = Open(gc, nn); for (int k = 0; k < 10; k++) { st.PlayBestForTest(); st.FastForward(); } Run(st, 0.2f); });
-                }
-                G("L1_07_guc", gc => { var st = Open(gc, 1); st.TapFirstPowerForTest(); Run(st, 0.32f); });
-                G("L1_08_kurtarma", gc => { var st = Open(gc, 1); st.ClearGoalForTest("wood"); st.PlayBestForTest(); Run(st, 1.4f); });
-                G("L1_09_zafer", gc => { var st = Open(gc, 1); st.WinForTest(); Run(st, 1.2f); });
-                G("L1_10_kayip", gc => { var st = Open(gc, 1); st.LoseForTest(); Run(st, 0.6f); });
-                G("L1_11_duraklat", gc => { var st = Open(gc, 1); st.OpenPauseForTest(); Run(st, 0.5f); });
-                EditorApplication.Exit(0);
-            }
-            catch (Exception e) { UnityEngine.Debug.LogError(e); EditorApplication.Exit(1); }
-        }
-
-        /// <summary>2026-12-20 Cam Atlas 1–10 (Test listesi): ChatGPT kalite incelemesi için ekranlar ve kare dizileri.
-        /// Komut: Unity -batchmode -executeMethod KatKat.EditorTools.CaptureScreens.RunGlass → Logs/captures/cam/*.png, cam/video_*.jpg</summary>
-        public static void RunGlass()
-        {
-            try
-            {
-                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-                System.IO.Directory.CreateDirectory(System.IO.Path.Combine(PeelCapture.OutDir, "cam"));
-                KatKat.UI.GlassStage.ClearSavedForTest();
-                KatKat.UI.GlassStage Open(GameController gc, int n)
-                {
-                    GameController.ToursOverride = false;
-                    gc.StartV1(GameController.GlassSlot + n - 1);
-                    var st = gc.GlassStageForTest;
-                    st.Tick(0.5f);
-                    return st;
-                }
-                void Play(KatKat.UI.GlassStage st, int steps)
-                {
-                    var l = st.LevelForTest;
-                    for (int k = 0; k < steps && k < l.Witness.Count; k++) { st.ApplyForTest(l.Witness[k]); st.FastForward(); }
-                }
-                void Run(KatKat.UI.GlassStage st, float sec) { for (float t = 0f; t < sec; t += 1f / 60f) st.Tick(1f / 60f); }
-                void G(string name, Action<GameController> act) => GameCapture.ShotPublic("cam/" + name + ".png", W, H, act);
-                KatKat.Levels.GlassAction D(int c) => KatKat.Levels.GlassAction.Drop(c);
-                KatKat.Levels.GlassAction S(int a, int b, int c, int d) => KatKat.Levels.GlassAction.Swap(a, b, c, d);
-                // V1.1 P0.3: L07 son roket yolu — üç tanık takası, D1 D3 D5 D6 → 0 hamle, 1 roket, 1 çerçeve.
-                var l07 = new[] { S(5, 2, 5, 3), S(5, 2, 6, 2), S(5, 1, 5, 2), D(1), D(3), D(5), D(6) };
-                void Apply(KatKat.UI.GlassStage st, KatKat.Levels.GlassAction[] acts) { foreach (var a in acts) { st.ApplyForTest(a); st.FastForward(); } }
-                // Temiz profil (P0.4): ilk zafer yalnız gövdeyi ve 1/10'u göstermeli.
-                G("L01_acilis", gc => Open(gc, 1));
-                G("L01_hazir_ipucu", gc => { var st = Open(gc, 1); st.IdleForTest(4.1f); Run(st, 0.2f); });
-                G("L01_surukle", gc => { var st = Open(gc, 1); st.PreviewDropForTest(3); Run(st, 0.05f); });
-                G("L01_kirilis", gc => { var st = Open(gc, 1); st.ApplyForTest(D(4)); Run(st, 0.46f); });
-                G("L01_cerceve", gc => { var st = Open(gc, 1); st.ApplyForTest(D(4)); Run(st, 0.78f); });
-                G("L01_zafer_akis", gc => { var st = Open(gc, 1); st.ApplyForTest(D(4)); Run(st, 1.15f); });
-                G("L01_zafer", gc => { var st = Open(gc, 1); Play(st, 9); Run(st, 0.4f); st.FastForward(); });
-                KatKat.UI.GlassStage.ClearSavedForTest();
-                G("L01_koleksiyon", gc => { var st = Open(gc, 1); Play(st, 9); st.FastForward(); st.ContinueForTest(); Run(st, 1.0f); st.FastForward(); });
-                G("kayip", gc => { var st = Open(gc, 1); st.LoseForTest(); st.FastForward(); });
-                G("duraklat", gc => { var st = Open(gc, 4); st.OpenPauseForTest(); st.FastForward(); });
-                G("L02_ipucu", gc => { var st = Open(gc, 2); st.IdleForTest(4.1f); Run(st, 0.3f); });
-                G("L03_acilis", gc => Open(gc, 3));
-                G("L04_roket", gc => { var st = Open(gc, 4); Play(st, 1); });
-                G("L05_bomba", gc => { var st = Open(gc, 5); Play(st, 1); Run(st, 0.3f); });
-                G("L06_acilis", gc => Open(gc, 6));
-                G("L07_tepsi", gc => { var st = Open(gc, 7); Play(st, 2); Run(st, 0.3f); });
-                G("L07_sonsans", gc => { var st = Open(gc, 7); Apply(st, l07); Run(st, 0.5f); });
-                G("L07_zafer", gc => { var st = Open(gc, 7); Apply(st, l07); st.ApplyForTest(KatKat.Levels.GlassAction.Shot(3)); Run(st, 0.4f); st.FastForward(); });
-                G("L08_acilis", gc => Open(gc, 8));
-                for (int n = 1; n <= 9; n++) KatKat.UI.GlassStage.SaveSolvedForTest(n);
-                G("L10_acilis", gc => Open(gc, 10));
-                G("L10_ortasi", gc => { var st = Open(gc, 10); Play(st, 3); });
-                G("L10_zafer", gc => { var st = Open(gc, 10); Play(st, 9); Run(st, 0.4f); st.FastForward(); });
-                G("L10_koleksiyon", gc => { var st = Open(gc, 10); Play(st, 9); st.FastForward(); st.ContinueForTest(); Run(st, 1.3f); st.FastForward(); });
-                // V1.2: 11–20 (destek, buz örtüsü, Sera).
-                foreach (int n in new[] { 11, 12, 14, 16, 18, 20 }) G($"L{n}_acilis", gc => Open(gc, n));
-                G("L11_kirilis", gc => { var st = Open(gc, 11); st.ApplyForTest(S(2, 2, 3, 2)); Run(st, 0.3f); });
-                G("L16_ortasi", gc => { var st = Open(gc, 16); Play(st, 1); });
-                G("L20_ortasi", gc => { var st = Open(gc, 20); Play(st, 3); });
-                G("L20_kisayol", gc => { var st = Open(gc, 20); Apply(st, new[] { S(1, 3, 2, 3) }); st.ApplyForTest(KatKat.Levels.GlassAction.Merge(1, 2, 2, 2)); Run(st, 0.25f); });
-                G("L20_zafer", gc => { for (int k = 11; k <= 19; k++) KatKat.UI.GlassStage.SaveSolvedForTest(k); var st = Open(gc, 20); Play(st, 9); Run(st, 0.4f); st.FastForward(); });
-                G("L20_koleksiyon", gc => { var st = Open(gc, 20); Play(st, 9); st.FastForward(); st.ContinueForTest(); Run(st, 1.3f); st.FastForward(); });
-
-                // Kare dizileri (30 kare/sn), ChatGPT'nin istediği üç sürekli kayıt:
-                // A) temiz profil L01 açılış → bırakma → zafer → parça oturur → L02 takası; B) L07 roket dolumu + sıfır hamlede kurtarış;
-                // C) dokuz parça kayıtlıyken L10 → son zafer → kelebek tamamlanır.
-                void Video(string name, int total, Func<GameController, KatKat.UI.GlassStage> open, Action<KatKat.UI.GlassStage, int> step) =>
-                    GameCapture.FramesPublic("cam/" + name, 720, 1560, gc => open(gc), total, (gc, f) => { step(gc.GlassStageForTest, f); gc.GlassStageForTest.Tick(1f / 30f); });
-                void DriveDrop(KatKat.UI.GlassStage st, int f, int at, int fromCol, KatKat.Levels.GlassAction a)
-                {
-                    if (f >= at && f < at + 14) st.PreviewDropForTest(UnityEngine.Mathf.Clamp(UnityEngine.Mathf.RoundToInt(UnityEngine.Mathf.Lerp(fromCol, a.A - 1, (f - at) / 13f)), 0, 6));
-                    if (f == at + 14) st.ApplyForTest(a);
-                }
-                KatKat.UI.GlassStage.ClearSavedForTest();
-                Video("video_A", 330, gc => Open(gc, 1), (st, f) =>
-                {
-                    if (st.LevelForTest.Id == 1)
-                    {
-                        DriveDrop(st, f, 60, 0, D(4));
-                        if (f == 140) st.ContinueForTest();
-                        if (f == 190) st.NextForTest();
-                    }
-                    else if (f == 260) st.ApplyForTest(st.LevelForTest.Witness[0]);
-                });
-                Video("video_B", 520, gc => Open(gc, 7), (st, f) =>
-                {
-                    for (int k = 0; k < l07.Length; k++)
-                    {
-                        int at = 30 + k * 54;
-                        if (l07[k].Kind == 'D') DriveDrop(st, f, at, 3, l07[k]);
-                        else if (f == at + 14) st.ApplyForTest(l07[k]);
-                    }
-                    int t = 30 + l07.Length * 54 + 40;
-                    if (f == t) st.TapSocketForTest(0);
-                    if (f == t + 24) st.ApplyForTest(KatKat.Levels.GlassAction.Shot(3));
-                });
-                for (int n = 1; n <= 9; n++) KatKat.UI.GlassStage.SaveSolvedForTest(n);
-                {
-                    var l10 = KatKat.UI.GlassStage.Level(10);
-                    int per = 54, lead = 30, end = lead + l10.Witness.Count * per;
-                    Video("video_C", end + 150, gc => Open(gc, 10), (st, f) =>
-                    {
-                        int k = (f - lead) / per, inK = (f - lead) % per;
-                        if (f >= lead && k < l10.Witness.Count)
-                        {
-                            var a = l10.Witness[k];
-                            if (a.Kind == 'D') DriveDrop(st, f, lead + k * per, 3, a);
-                            else if (inK == 14) st.ApplyForTest(a);
-                        }
-                        if (f == end + 45) st.ContinueForTest();
-                    });
-                }
-                KatKat.UI.GlassStage.ClearSavedForTest();
-                EditorApplication.Exit(0);
-            }
-            catch (Exception e) { UnityEngine.Debug.LogError(e); EditorApplication.Exit(1); }
-        }
 
         public static void RunBatch()
         {
             try
             {
                 EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-                System.IO.Directory.CreateDirectory(System.IO.Path.Combine(PeelCapture.OutDir, "ekranlar"));
+                System.IO.Directory.CreateDirectory(System.IO.Path.Combine("Logs/captures", "ekranlar"));
                 GameController.DropSeedOverride = 11;
                 Shot("01_harita", gc => { CaptureV13Pages.Progress(gc, 12); gc.ShowLevels(); });
                 Shot("02_bolum_acilis", gc => { CaptureV13Pages.Progress(gc, 12); Level(gc, 12, 0); });

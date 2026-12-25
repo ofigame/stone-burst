@@ -1,0 +1,49 @@
+﻿file,x,y,w,h,layer,pivot_x,pivot_y,id,text,font_px,color,stroke_px
+r1/water.png,0,0,1080,2340,1,0.5,0.5,r1/water_1,,,,
+common/glass_bar.png,0,0,1080,154,2,0.5,0.5,glass_bar_2,,,,
+common/logo.png,44,16,215,116,3,0.5,0.5,logo_3,,,,
+common/life.png,369,44,63,56,4,0.5,0.5,life_0_4,,,,
+common/life.png,435,44,63,56,5,0.5,0.5,life_1_5,,,,
+common/life.png,501,44,63,56,6,0.5,0.5,life_2_6,,,,
+common/gold.png,668,31,94,79,7,0.5,0.5,gold_7,,,,
+TMP,757,29,118,84,8,0.5,0.5,gold_value,0,56,#005852,1.6
+common/gear.png,947,33,79,82,9,0.5,0.5,gear_9,,,,
+TMP,95,180,890,149,10,0.5,0.5,title,Akvaryum,99,#00554d,4
+TMP,15,322,1050,68,11,0.5,0.5,summary,77 canlı kurtarıldı  ·  7/13 tür,45,#005852,1.6
+tank/glass_water.png,-61,323,1202,1285,12,0.5,0.5,tank/glass_water_12,,,,
+tank/float.png,23,553,544,223,13,0.5,0.5,tank/float_13,,,,
+animals/penguin.png,112,426,335,220,14,0.5,0.5,animals/penguin_14,,,,
+animals/turtle.png,609,653,403,255,15,0.5,0.5,animals/turtle_15,,,,
+animals/otter.png,245,825,490,301,16,0.5,0.5,animals/otter_16,,,,
+tank/bed.png,368,1245,685,260,17,0.5,0.5,tank/bed_17,,,,
+tank/tunnel.png,27,1061,355,311,18,0.5,0.5,tank/tunnel_18,,,,
+animals/clownfish.png,151,1163,209,151,19,0.5,0.5,animals/clownfish_19,,,,
+animals/seal.png,548,1108,464,312,20,0.5,0.5,animals/seal_20,,,,
+common/jewel.png,371,1316,249,199,21,0.5,0.5,jewel_21,,,,
+tank/bubble.png,890,547,46,46,22,0.5,0.5,tank/bubble_22,,,,
+tank/bubble.png,866,613,20,20,23,0.5,0.5,tank/bubble_23,,,,
+tank/bubble.png,482,705,46,46,24,0.5,0.5,tank/bubble_24,,,,
+tank/bubble.png,451,794,29,29,25,0.5,0.5,tank/bubble_25,,,,
+tank/bubble.png,430,832,16,16,26,0.5,0.5,tank/bubble_26,,,,
+tank/bubble.png,772,988,27,27,27,0.5,0.5,tank/bubble_27,,,,
+tank/bubble.png,736,1044,18,18,28,0.5,0.5,tank/bubble_28,,,,
+tank/bubble.png,939,912,29,29,29,0.5,0.5,tank/bubble_29,,,,
+tank/bubble.png,976,781,14,14,30,0.5,0.5,tank/bubble_30,,,,
+tank/collection.png,20,1564,1040,535,31,0.5,0.5,tank/collection_31,,,,
+TMP,29,1601,438,89,32,0.5,0.5,my_pets,Canlılarım,59,#005852,1.6
+TMP,956,1575,70,117,33,0.5,0.5,more,›,78,#005852,1.6
+tank/portrait_penguin.png,54,1704,208,208,34,0.5,0.5,tank/portrait_penguin_34,,,,
+TMP,35,1935,247,54,35,0.5,0.5,species_0,Penguen,36,#005852,1.6
+TMP,46,1980,224,68,36,0.5,0.5,count_0,×31,45,#005852,1.6
+tank/portrait_seal.png,309,1704,208,208,37,0.5,0.5,tank/portrait_seal_37,,,,
+TMP,290,1935,247,54,38,0.5,0.5,species_1,Fok,36,#005852,1.6
+TMP,301,1980,224,68,39,0.5,0.5,count_1,×12,45,#005852,1.6
+tank/portrait_otter.png,564,1704,208,208,40,0.5,0.5,tank/portrait_otter_40,,,,
+TMP,545,1935,247,54,41,0.5,0.5,species_2,Su samuru,36,#005852,1.6
+TMP,556,1980,224,68,42,0.5,0.5,count_2,×9,45,#005852,1.6
+tank/portrait_turtle.png,819,1704,208,208,43,0.5,0.5,tank/portrait_turtle_43,,,,
+TMP,800,1935,247,54,44,0.5,0.5,species_3,Kaplumbağa,36,#005852,1.6
+TMP,811,1980,224,68,45,0.5,0.5,count_3,×18,45,#005852,1.6
+TMP,410,2047,260,39,46,0.5,0.5,page,●  ○,26,#0ab49c,1.6
+common/back.png,285,2151,510,120,47,0.5,0.5,back_47,,,,
+TMP,292,2168,496,78,48,0.5,0.5,return,← Haritaya dön,52,#ffffff,1.6

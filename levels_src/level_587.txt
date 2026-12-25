@@ -1,19 +1,19 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:pure; şekil merdiven (ayna); çözüm 13 + 0 tepsi / sınır 13; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:pure; şekil merdiven (ayna); çözüm 20 + 0 tepsi / sınır 20; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_587
-moves: 13
+moves: 20
 roll: off
 refill: 28 2-3
 type: pure
 rules: noSpecials, exact
-goals: navy 30, blue 37, coral 29
+goals: navy 30, blue 34, coral 26
 grid:
-#     #     #     #     cnp   bpc   bnp   bcb
-#     #     #     cbb   cnn   bcc   bnp   pnp
-#     #     bpc   cbb   pbnK1:2 bnc   cnp   pbb
-#     npb   ppc   pbb   pnn   bpc   cbc   cbc
-ppn   npb   cbb   cpb   nnn   nnb   nbn   bnc
-pnn   ncp   cnp   cnn   ncb   pcb   pbn   ccn
-ppc   cnn   ccn   ccn   bcb   ccc   bbn   bbb
-ppn   pnn   nbb   nbb   bbb   nnc   bpc   bnb
-ppp   pcp   bcpK1:2 nbp   bbp   ncb   bcc   bcb
-solution: 5,0 ; 6,4 ; 7,2 ; 4,0 ; 4,0 ; 3,1 ; 4,5 ; 6,3 ; 6,0 ; 4,6 ; 4,4 ; 7,1 ; 2,2
+#     #     #     #     cnp   bnc   bnp   bnb
+#     #     #     cbb   ccn   bpc   bbp   ppp
+#     #     bpc   cbb   pbn   bnc   cnpK1:2 pbb
+#     npn   ppc   pbb   pcn   cpc   ccb   cbc
+ppn   ncb   bbb   cpp   nnn   nnb   nbn   bnc
+cnn   npp   cnp   cnn   nbb   ppb   pbnK1:2 bbn
+ppb   cnn   pcc   ccn   pcp   bnc   bpn   cbb
+ppn   pnn   nbb   npb   pbb   ncc   cbc   bcb
+ppp   ncp   pcp   nbn   bbp   npb   pcc   npb
+solution: 5,4 ; 4,1 ; 5,6 ; 6,5 ; 6,3 ; 5,0 ; 4,4 ; 7,2 ; 7,5 ; 3,1 ; 3,1 ; 3,1 ; 5,0 ; 4,3 ; 4,0 ; 3,1 ; 6,0 ; 3,5 ; 4,0 ; 1,6

@@ -24,8 +24,14 @@ namespace KatKat.EditorTools
         {
             Directory.CreateDirectory(Path.Combine(PeelCapture.OutDir, "../globe"));
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            foreach (int p in new[] { 30, 68, 100, 170, 240, 310, 380, 450, 520, 590 })
-                GameCapture.ShotPublic($"../globe/harita_{p:000}.png", 1080, 1920, gc => { CaptureV13Pages.Progress(gc, p); gc.ShowLevels(); });
+            bool tape = KatKat.Game.GameController.TapeIsMain;
+            KatKat.Game.GameController.TapeIsMain = false; // eski küre harita (bant ana oyununda gizli)
+            try
+            {
+                foreach (int p in new[] { 30, 68, 100, 170, 240, 310, 380, 450, 520, 590 })
+                    GameCapture.ShotPublic($"../globe/harita_{p:000}.png", 1080, 1920, gc => { CaptureV13Pages.Progress(gc, p); gc.ShowLevels(); });
+            }
+            finally { KatKat.Game.GameController.TapeIsMain = tape; }
             Debug.Log("[KatKat] küre harita yakalamaları tamam");
         }
     }

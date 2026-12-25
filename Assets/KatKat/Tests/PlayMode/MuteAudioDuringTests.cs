@@ -16,8 +16,10 @@ public sealed class MuteAudioDuringTests
     {
         _saved = AudioListener.volume;
         AudioListener.volume = 0f;
+        // 2026-12-24: ana oyun bant; PlayMode akış testleri blok indirme haritasını sınar.
+        KatKat.Game.GameController.TapeIsMain = false;
     }
 
     [OneTimeTearDown]
-    public void Restore() => AudioListener.volume = _saved;
+    public void Restore() { AudioListener.volume = _saved; KatKat.Game.GameController.TapeIsMain = true; }
 }

@@ -389,7 +389,6 @@ namespace KatKat.Game
 
         private void PlatformKill()
         {
-            GlassKill();
             PlatformCratesClear();
             if (_plat != null) Destroy(_plat.gameObject);
             _plat = null;

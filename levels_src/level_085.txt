@@ -1,18 +1,17 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil dikdörtgen; çözüm 4 + 4 tepsi / sınır 10; rastgele 0,040; açgözlü kaybeder; yumuşak 0,75
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil dikdörtgen; çözüm 9 + 3 tepsi / sınır 13; rastgele 0,000; açgözlü kaybeder; yumuşak 0,13
 id: level_085
-moves: 10
+moves: 13
 roll: off
 specials: on
 refill: 40 2-2
-goals: purple 22, blue 21, coral 33
+goals: yellow 10, blue 12, purple 11
 grid:
-cpk1  cc    pc    yc    yc    bc    cy    np
-yp    yp    pp    nn    yn    bc    cy    pp
-yn    yn    pp    cb    bn    bn    pb    cb
-nn    by    bp    by    cy    nc    pn    bp
-yn    yy    yp    pc    py    pn    pn    pc
-cy    ny    by    bc    by    cb    cb    cp
-cb    cy    bp    bc    cnk1  nn    nb    cc
-cy    cc    bc    yc    nn    nc    cc    cc
-cn    cb    yb    yn    yn    yc    yc    cc
-solution: 7,6 ; 1,0 ; use 0,5,0 ; 0,0 ; use 1,0,0 ; 7,3 ; use 1,0,0 ; use 0,0,3
+cn    yc    yn    bc    bb    bp
+cc    pn    yc    cp    bc    bc
+cn    yn    bn    cc    cn    bp
+cc    bc    by    bc    yn    ny
+bn    nn    pn    pc    pb    pp
+bn    yc    pp    pn    pnk1  ny
+cy    bc    nc    np    nn    nc
+cn    bc    nnk1  bc    yn    nc
+solution: 0,4 ; 3,2 ; 2,4 ; 3,1 ; 4,0 ; 1,1 ; use 0,0,4 ; 0,2 ; use 0,2,0 ; 4,3 ; use 0,0,0 ; 0,5

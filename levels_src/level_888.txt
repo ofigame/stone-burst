@@ -1,18 +1,18 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 nefes; şekil elmas; çözüm 4 + 4 tepsi / sınır 10; rastgele 0,140; açgözlü kazanır; yumuşak 0,92
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 nefes; şekil elmas; çözüm 5 + 2 tepsi / sınır 10; rastgele 0,110; açgözlü kaybeder; yumuşak 0,60
 id: level_888
 moves: 10
 roll: off
 specials: on
 refill: 34 2-2
-goals: blue 25, coral 20
+goals: blue 21, coral 17
 grid:
 #     #     #     pp    nc    #     #     #
-#     #     pp    pp    bc    nc    #     #
+#     #     pp    pp    bn    nc    #     #
 #     bn    cn    pc    bc    nn    nn    #
-nn    cn    pb    cp    pn    pn    bn    bc
+nn    cn    pb    cp    pn    pb    bn    bc
 bc    nc    pn    nn    nc    nn    bc    bc
 bc    bc    bb    nc    pp    np    nc    nb
-#     bp    bn    pb    bp    pp    pp    #
-#     #     bb    cb    pb    nb    #     #
+#     bp    bn    pb    bp    pc    pp    #
+#     #     bb    cc    pb    nb    #     #
 #     #     #     nb    bn    #     #     #
-solution: 4,0 ; use 0,2,1 ; 2,5 ; 0,4 ; 2,4 ; use 0,4,0 ; use 1,2,1 ; use 0,3,0
+solution: 0,4 ; 1,2 ; 2,2 ; use 0,0,3 ; 3,1 ; use 0,5,1 ; 4,0

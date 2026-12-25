@@ -13,7 +13,7 @@ namespace KatKat.Meta
     /// </summary>
     public static class Hearts
     {
-        public const int Max = 5;
+        public const int Max = 3; // 2026-12-24 yapımcı: "5 can değil 3 can olacak"
         public const int RegenSeconds = 30 * 60;
         public const int FreeLevels = 20;
         /// <summary>Ödüllü reklamın verdiği kalp (2026-11-26).</summary>

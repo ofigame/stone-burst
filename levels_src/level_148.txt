@@ -1,4 +1,4 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:reverse; şekil çatı (ayna); çözüm 5 + 4 tepsi / sınır 10; rastgele 0,010; açgözlü kaybeder; yumuşak 0,48
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:reverse; şekil çatı (ayna); çözüm 6 + 5 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,06
 id: level_148
 moves: 10
 roll: off
@@ -6,15 +6,15 @@ specials: on
 refill: 32 2-2
 type: reverse
 rules: exact
-goals: coral 25, yellow 34, purple 34
+goals: coral 30, yellow 36, purple 35
 grid:
 #     #     #     yb    yb    #     #     #
-#     cc    py    yyk1  yy    py    yy    #
-cy    cc    pc    bc    pc    yp    yc    by
-cy    cp    nn    cy    pc    yp    yc    yc
-yp    yp    nn    cy    pp    yp    pc    pb
-yp    yp    bn    cn    nc    nc    yb    bb
-yc    yn    bn    bn    by    pc    bp    bpk1
+#     cc    py    yy    yp    py    yy    #
+cy    bck1  pb    bc    pc    cp    yc    by
+cyk1  cp    nn    cy    pc    yp    bc    yc
+yp    yy    nc    cy    pp    yp    pc    pb
+yp    yp    bn    cn    nc    nc    ybk2  bb
+yc    yn    cb    bn    by    pc    bn    bp
 pp    pp    yc    yc    bc    pp    pp    nyk2
-pb    pb    yc    yp    np    np    nyk2  ny
-solution: 1,3 ; 1,1 ; use 1,0,6 ; 0,2 ; use 1,0,2 ; 2,1 ; use 1,2,1 ; 3,3 ; use 1,3,1
+pb    pb    yc    yp    nn    cp    ny    ny
+solution: 5,2 ; 3,2 ; use 0,4,1 ; 5,2 ; 0,2 ; use 0,4,0 ; 5,3 ; use 1,4,0 ; 2,5 ; use 1,3,1 ; use 0,0,2

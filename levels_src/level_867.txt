@@ -1,19 +1,19 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:pure; şekil dikdörtgen; çözüm 19 + 0 tepsi / sınır 19; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:pure; şekil dikdörtgen; çözüm 21 + 0 tepsi / sınır 21; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_867
-moves: 19
+moves: 21
 roll: off
 refill: 28 2-3
 type: pure
 rules: noSpecials, exact
-goals: coral 40, navy 25, purple 32
+goals: coral 39, navy 27, purple 31
 grid:
-cpc   ppc   cpp   cny   cny   pny   npp
-cnn   cyc   ycp   ypp   npp   pnn   ccp
-cnnk1 yyc   ycy   ppy   ppp   cpc   ccy
-nnck1 pyc   pcn   ppn   ppn   ccp   pcn
-cnn   pyy   nnn   ycn   ynp   cyp   pcp
-ync   yyc   ypn   ccc   cny   ycy   pny
-pcc   ync   ppy   nny   nnpk2 pcc   pcc
-pcc   npy   ppy   ppc   nyc   ccc   ccck1
-ncy   ncy   npp   ppy   ncnk1 cnc   cyp
-solution: 2,3 ; 0,0 ; 0,0 ; 2,1 ; 4,0 ; 5,0 ; 2,0 ; 5,6 ; 2,6 ; 2,5 ; 0,5 ; 1,6 ; 0,0 ; 1,1 ; 0,2 ; 0,0 ; 5,6 ; 0,4 ; 5,0
+cpc   ppc   cpn   cny   cny   pny   ncc
+cnn   cyc   ycy   ypp   npp   pnp   cpp
+cnn   yyc   ycp   pyy   pnc   cpy   ccc
+nyc   ppp   pcn   npn   ppnk1 cnp   pcn
+cnc   pyy   nnck1 ycn   ynp   ccp   ppp
+ynp   yyc   ypn   ccy   cnn   ycy   pyyk2
+pcc   ypc   pcy   nnp   nnck1 ppp   ycc
+pcp   nnn   ppy   pynk1 npc   ccn   ccc
+ncy   ncy   npp   ppy   ncn   cnc   cyc
+solution: 5,3 ; 2,3 ; 3,1 ; 3,0 ; 2,0 ; 2,3 ; 2,2 ; 5,0 ; 6,0 ; 0,0 ; 6,6 ; 5,7 ; 4,6 ; 3,4 ; 6,3 ; 0,0 ; 4,4 ; 4,2 ; 4,3 ; 1,0 ; 1,0

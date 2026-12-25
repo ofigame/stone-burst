@@ -1,4 +1,4 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:exact; şekil U (ayna); çözüm 7 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,13
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:exact; şekil U (ayna); çözüm 9 + 8 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_847
 moves: 10
 roll: off
@@ -8,13 +8,13 @@ type: exact
 rules: exact
 goals: blue 33, purple 40, coral 28, star 3
 grid:
-pcy   cpy   cpn   #     #     ccb   ycc   ycp
-pyp   ppy*  cpn   #     #     ccc   cbc   cbp
-npp   pyp   ppp   #     #     ccb   cbb   cbp
-nyb   nyb   cpp   npy*  nby   pbb   pyb   nyb
-nyb   yyb   pyc   pnn   nny   pyy   pyb   nyb
-ycb   yyb   nnp   nnp   cyc   pny   nyn   pyy
-ypb   npn*  bbb   nbc   bpc   pyb   ncb   pny
-npy   ncn   ppb   nnc   bnb   byb   cnp   cpy
-npy   npb   ypb   yyc   yyb   ypb   ypp   bpp
-solution: 0,3 ; use 0,1,0 ; 1,0 ; use 0,7,0 ; 7,1 ; 6,0 ; use 1,1,0 ; 5,6 ; use 0,1,0 ; 5,0 ; 7,2 ; use 2,1,1 ; use 0,3,3
+ppy   ccy   cpn   #     #     ccb   ypc   ycp*
+bpp*  ppy   cnn   #     #     ncc   cbc   cbp
+nnp   pyp   ppc   #     #     ccp   bbb   cbp
+nyb   nyn   cbp   nyy   nby   pbb   ppp   nyb
+nnn   yyb   pcp   pnn   nnb   pyy   pcb   nyb
+yyb   ycb   nnp   nnb   ycc   pyy*  nny   pcn
+ypp   ppn   ybb   pbp   byc   pnb   ncb   pyy
+npy   bcn   npb   nnc   bnb   bbc   cnp   cpy
+npy   nnb   ypb   cyc   yyb   ypb   ypp   bpp
+solution: 7,0 ; 7,1 ; use 0,5,0 ; 5,0 ; use 0,5,0 ; 0,1 ; use 0,5,0 ; 6,0 ; use 0,6,0 ; 5,3 ; 5,3 ; use 1,0,1 ; use 0,0,0 ; 7,2 ; 7,3 ; use 0,5,0 ; use 0,0,8

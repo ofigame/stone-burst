@@ -1,19 +1,19 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil dikdörtgen; çözüm 15 + 0 tepsi / sınır 19; rastgele 0,000; açgözlü kaybeder; yumuşak 0,02
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil çatı (ayna); çözüm 27 + 0 tepsi / sınır 31; rastgele 0,000; açgözlü kaybeder; yumuşak 0,02
 id: level_370
-moves: 19
+moves: 31
 roll: off
-refill: 32 2-3
+refill: 29 2-3
 type: boss
 rules: noSpecials
-goals: yellow 28, navy 32, envelope 3
+goals: yellow 31, navy 30, envelope 3
 grid:
-ccy   cyn   yyc   nyc   cyn   cby   ncy   ccb
-cyc   byc   nyc   ncc   cnb   cby   nby   ccb
-bbc   bby   cbb   ccb   nny   ccy   ncn   ycb
-yny   bnb   cnb   ycb   nbc   cnn   nny   yny
-byn   byc   nyb   byb   bcyEb nnb   cbn   ybyEb
-yyn   cnyR  cbn   nbc   nyc   cbc   cbb   nby
-bbn   bnc   ybn   nbb   nyb   cbc   ynn   yycR
-nbc   bnn   ynn   nnb   ncc   bbc   bnbR  bcy
-ncy   bny   cny   nnb   byn   bcnEb bcn   bcy
-solution: 3,5 ; 2,2 ; 2,4 ; 1,3 ; 4,5 ; 4,0 ; 2,5 ; 4,5 ; 2,6 ; rot 7,6 ; 7,5 ; 6,3 ; 6,5 ; 6,5 ; 5,1
+#     #     #     nyc   ncbR  #     #     #
+#     bnb   nnn   nbn   cnc   byb   yyb   #
+nnc   bbcEn ccn   nny   nby   yyb   cybEc yny
+nnn   bcc   nyb   bynR  cnc   ncn   ynn   cny
+nyc   byn   ycy   ycy   ycy   bnn   cbn   cny
+cby   ycb   nbc   nnn   nyyEc cbc   bny   cyn
+ccc   ycn   yyb   ccy   nbc   cyb   bcy   ybc
+nbn   yyb   bnc   cnb   bcb   cbc   nby   cyy
+ycn   nyn   yyc   byy   ccb   ynyR  cyn   byn
+solution: 2,4 ; 4,3 ; 7,2 ; 7,2 ; 3,2 ; 2,1 ; rot 5,8 ; 5,8 ; 6,5 ; 0,7 ; 7,3 ; 2,1 ; 5,6 ; 7,5 ; 7,3 ; 5,4 ; 5,1 ; 5,1 ; rot 4,0 ; 3,7 ; 4,6 ; 4,6 ; 3,6 ; 4,6 ; 4,5 ; 5,4 ; 7,2

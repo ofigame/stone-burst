@@ -1,4 +1,4 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:order; şekil kum saati (ayna); çözüm 7 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,10
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:order; şekil kum saati (ayna); çözüm 8 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_807
 moves: 10
 roll: off
@@ -6,14 +6,14 @@ specials: on
 refill: 25 2-3
 type: order
 rules: exact
-goals: navy 24, yellow 32, purple 34, sponge 1
+goals: navy 24, yellow 32, purple 30, sponge 1
 grid:
-yyy   ccn   cby   ccy   pcy   ppb   ppc   bpc
-yynLy3 pcnLy3 pbn   pby   ycy   yybSp ync   bpc
-#     pcy   nbn   nbc   npn   pbb   ybc   #
-#     yyn   nyp   bbp   bnn   pcb   ycc   #
-#     nyy   npp   ybp   ync   nnp   ycp   #
-#     nyy   byn   bnb   bbb   ybp   pcp   #
-pbp   byp   bpp   bnp   bbb   ybc   pyp   pcp
+yyy   ccnLp3 cby   ccb   pcy   ppb   ppc   bpc
+yyn   pcy   pbn   pby   ycy   ybb   yny   bpc
+#     pcn   bbb   ncc   nbn   pbb   ybc   #
+#     yyn   nyp   bbpSn bnn   pcb   ycc   #
+#     ncy   nyp   ybp   ync   nnp   ycn   #
+#     cyy   bbn   bnb   nbb   yby   pcp   #
+pbp   bynLp5 ypb   bnp   bbb   ybp   pyp   pcp
 pyp   ppp   ppp   cny   cny   byy   cyy   cyc
-solution: 5,4 ; 6,0 ; use 1,0,0 ; use 0,6,0 ; 0,6 ; use 0,0,6 ; 3,5 ; use 0,7,0 ; 1,0 ; 1,0 ; use 1,2,0 ; 1,5 ; use 0,0,0
+solution: 2,3 ; 3,4 ; 2,3 ; use 0,4,0 ; 1,2 ; use 0,0,0 ; 2,4 ; 3,5 ; use 1,0,6 ; 5,0 ; use 0,5,0 ; use 0,3,2 ; 3,0 ; use 0,4,0

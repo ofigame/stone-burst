@@ -1,0 +1,252 @@
+# Otomatik çeviri tablosu: ilk sütun Türkçe kaynak metin (sayılar {0}…). Loc.Auto kullanır.
+tr	en	es	ar	de	it	fr	ja	ko
+OYNA	PLAY	JUGAR	العب	SPIELEN	GIOCA	JOUER	プレイ	플레이
+Oyna	Play	Jugar	العب	Spielen	Gioca	Jouer	プレイ	플레이
+Bölüm {0}	Level {0}	Nivel {0}	المرحلة {0}	Level {0}	Livello {0}	Niveau {0}	レベル {0}	레벨 {0}
+BÖLÜM	LEVEL	NIVEL	المرحلة	LEVEL	LIVELLO	NIVEAU	レベル	레벨
+Akvaryum	Aquarium	Acuario	الحوض	Aquarium	Acquario	Aquarium	水族館	수족관
+Bölgeler	Regions	Regiones	المناطق	Regionen	Regioni	Régions	エリア	지역
+Harita	Map	Mapa	الخريطة	Karte	Mappa	Carte	マップ	지도
+Haritaya dön	Back to map	Volver al mapa	العودة إلى الخريطة	Zurück zur Karte	Torna alla mappa	Retour à la carte	マップにもどる	지도로 돌아가기
+← Haritaya dön	← Back to map	← Volver al mapa	← العودة إلى الخريطة	← Zurück zur Karte	← Torna alla mappa	← Retour à la carte	← マップにもどる	← 지도로 돌아가기
+Ayarlar	Settings	Ajustes	الإعدادات	Einstellungen	Impostazioni	Paramètres	設定	설정
+Ses	Sound	Sonido	الصوت	Ton	Audio	Son	サウンド	사운드
+Müzik	Music	Música	الموسيقى	Musik	Musica	Musique	音楽	음악
+Titreşim	Vibration	Vibración	الاهتزاز	Vibration	Vibrazione	Vibration	振動	진동
+Bildirimler	Notifications	Notificaciones	الإشعارات	Benachrichtigungen	Notifiche	Notifications	通知	알림
+Dil	Language	Idioma	اللغة	Sprache	Lingua	Langue	言語	언어
+Azaltılmış hareket	Reduced motion	Movimiento reducido	تقليل الحركة	Reduzierte Bewegung	Movimento ridotto	Animations réduites	動きを減らす	동작 줄이기
+Sıralama	Leaderboard	Clasificación	المتصدرون	Bestenliste	Classifica	Classement	ランキング	순위
+Hesabı sil	Delete account	Eliminar cuenta	حذف الحساب	Konto löschen	Elimina account	Supprimer le compte	アカウントを削除	계정 삭제
+Sil	Delete	Eliminar	حذف	Löschen	Elimina	Supprimer	削除	삭제
+Kaydet	Save	Guardar	حفظ	Speichern	Salva	Enregistrer	保存	저장
+Kapat	Close	Cerrar	إغلاق	Schließen	Chiudi	Fermer	閉じる	닫기
+İlerlemeyi kaydet	Save progress	Guardar progreso	حفظ التقدم	Fortschritt speichern	Salva i progressi	Sauvegarder la progression	しんこうじょうきょうを保存	진행 상황 저장
+Satın alımları geri yükle	Restore purchases	Restaurar compras	استعادة المشتريات	Käufe wiederherstellen	Ripristina acquisti	Restaurer les achats	購入を復元	구매 복원
+Deneme Bölümleri	Trial Levels	Niveles de prueba	مراحل تجريبية	Testlevel	Livelli di prova	Niveaux d'essai	おためしレベル	체험 레벨
+Ana bölümleri etkilemez.	Does not affect the main levels.	No afecta a los niveles principales.	لا يؤثر على المراحل الرئيسية.	Beeinflusst die Hauptlevel nicht.	Non influisce sui livelli principali.	N'affecte pas les niveaux principaux.	メインレベルには影響しません。	메인 레벨에는 영향이 없어요.
+Yeni kurallar: kurallar verilir, çözüm sende.	New rules: the rules are given, the solution is up to you.	Nuevas reglas: te damos las reglas, la solución es tuya.	قواعد جديدة: نعطيك القواعد والحل عليك.	Neue Regeln: Die Regeln stehen fest, die Lösung findest du.	Nuove regole: le regole sono date, la soluzione tocca a te.	Nouvelles règles : les règles sont données, à toi de trouver la solution.	新ルール：ルールはあたえられ、答えはきみしだい。	새 규칙: 규칙은 주어지고 해답은 당신 몫이에요.
+Ses ve titreşim kapalıyken de hedefler, hamle sayısı	Even with sound and vibration off, goals, move count	Incluso sin sonido ni vibración, los objetivos, los movimientos	حتى مع إيقاف الصوت والاهتزاز، تظهر الأهداف وعدد الحركات	Auch ohne Ton und Vibration werden Ziele, Züge	Anche con audio e vibrazione spenti, obiettivi, mosse	Même sans son ni vibration, les objectifs, le nombre de coups	音と振動がオフでも、目標・手かず	사운드와 진동을 꺼도 목표, 이동 횟수
+ve renk işaretleri ekranda gösterilir.	and color markers are shown on screen.	y las marcas de color se muestran en pantalla.	وعلامات الألوان على الشاشة.	und Farbmarkierungen angezeigt.	e segni di colore sono mostrati sullo schermo.	et les repères de couleur s'affichent à l'écran.	色のしるしは画面に出ます。	색 표시가 화면에 나타나요.
+Bölüm {0}’dan itibaren kaybedince veya yarıda	From level {0}, losing or quitting midway	Desde el nivel {0}, al perder o abandonar	من المرحلة {0}، عند الخسارة أو الخروج	Ab Level {0} kostet Verlieren oder Abbrechen	Dal livello {0}, perdendo o abbandonando	Dès le niveau {0}, perdre ou abandonner	レベル{0}から、負けたり途中でやめたりすると	레벨 {0}부터 지거나 중간에 그만두면
+bırakınca {0} kalp gider. Her {1} dakikada {2} kalp dolar.	costs {0} heart. {2} heart refills every {1} minutes.	cuesta {0} corazón. Se recupera {2} corazón cada {1} minutos.	تخسر {0} قلب. يمتلئ {2} قلب كل {1} دقيقة.	{0} Herz. Alle {1} Minuten füllt sich {2} Herz auf.	costa {0} cuore. Si ricarica {2} cuore ogni {1} minuti.	coûte {0} cœur. {2} cœur se recharge toutes les {1} minutes.	ハートが{0}つ減ります。{1}分ごとに{2}つ回復します。	하트 {0}개가 줄어요. {1}분마다 하트 {2}개가 차요.
+Seçtiğin renkteki tüm serbest bantları	All free tapes of the color you choose	Todas las cintas libres del color elegido	كل الأشرطة الحرة باللون الذي تختاره	Alle freien Bänder der gewählten Farbe	Tutti i nastri liberi del colore scelto	Tous les rubans libres de la couleur choisie	えらんだ色の自由なテープを	선택한 색의 풀린 테이프를
+tek seferde eritir.	are melted at once.	se derriten de una vez.	تذوب دفعة واحدة.	werden auf einmal geschmolzen.	si sciolgono in un colpo.	fondent d'un coup.	いっきにとかします。	한 번에 녹여요.
+Görünen bir bandı tek kesişte kaldırır.	Removes a visible tape in one cut.	Quita una cinta visible de un corte.	يزيل شريطًا ظاهرًا بقصة واحدة.	Entfernt ein sichtbares Band mit einem Schnitt.	Rimuove un nastro visibile con un taglio.	Retire un ruban visible en une coupe.	見えているテープを1回で切って外します。	보이는 테이프를 한 번에 잘라 없애요.
+Hamle harcamaz ve zincir başlatmaz.	Uses no move and starts no chain.	No gasta movimientos ni inicia cadenas.	لا يستهلك حركة ولا يبدأ سلسلة.	Kostet keinen Zug und startet keine Kette.	Non usa mosse e non avvia catene.	Ne coûte aucun coup et ne lance pas de chaîne.	手かずを使わず、連鎖も起きません。	이동을 쓰지 않고 연쇄도 일어나지 않아요.
+Her denemede bir kez kullanılır.	Usable once per attempt.	Se usa una vez por intento.	يستخدم مرة واحدة في كل محاولة.	Einmal pro Versuch nutzbar.	Si usa una volta per tentativo.	Utilisable une fois par essai.	1回のチャレンジで1度使えます。	도전마다 한 번 쓸 수 있어요.
+Bu denemeye {0} hamle ekler.	Adds {0} moves to this attempt.	Añade {0} movimientos a este intento.	يضيف {0} حركات لهذه المحاولة.	Gibt diesem Versuch {0} Züge dazu.	Aggiunge {0} mosse a questo tentativo.	Ajoute {0} coups à cet essai.	このチャレンジに{0}手追加します。	이번 도전에 이동 {0}회를 더해요.
+Bu denemeye {0} saniye ekler.	Adds {0} seconds to this attempt.	Añade {0} segundos a este intento.	يضيف {0} ثانية لهذه المحاولة.	Gibt diesem Versuch {0} Sekunden dazu.	Aggiunge {0} secondi a questo tentativo.	Ajoute {0} secondes à cet essai.	このチャレンジに{0}秒追加します。	이번 도전에 {0}초를 더해요.
+Kalpler	Hearts	Corazones	القلوب	Herzen	Cuori	Cœurs	ハート	하트
+Kalplerin bitti	Out of hearts	Sin corazones	نفدت القلوب	Keine Herzen mehr	Cuori finiti	Plus de cœurs	ハートがありません	하트가 없어요
+Kalplerin dolu!	Hearts full!	¡Corazones llenos!	القلوب ممتلئة!	Herzen voll!	Cuori pieni!	Cœurs pleins !	ハートいっぱい！	하트가 가득!
+Kalpleri doldur	Refill hearts	Rellenar corazones	املأ القلوب	Herzen auffüllen	Ricarica i cuori	Remplir les cœurs	ハートを回復	하트 채우기
+Sonraki kalp: {0}:{1}	Next heart: {0}:{1}	Próximo corazón: {0}:{1}	القلب التالي: {0}:{1}	Nächstes Herz: {0}:{1}	Prossimo cuore: {0}:{1}	Prochain cœur : {0}:{1}	次のハート：{0}:{1}	다음 하트: {0}:{1}
+Sonraki kalp: {0}	Next heart: {0}	Próximo corazón: {0}	القلب التالي: {0}	Nächstes Herz: {0}	Prossimo cuore: {0}	Prochain cœur : {0}	次のハート：{0}	다음 하트: {0}
+Sınırsız kalp: {0}:{1}	Unlimited hearts: {0}:{1}	Corazones ilimitados: {0}:{1}	قلوب غير محدودة: {0}:{1}	Unendlich Herzen: {0}:{1}	Cuori illimitati: {0}:{1}	Cœurs illimités : {0}:{1}	ハート無制限：{0}:{1}	하트 무제한: {0}:{1}
+Sınırsız kalp: {0}:{1}:{2}	Unlimited hearts: {0}:{1}:{2}	Corazones ilimitados: {0}:{1}:{2}	قلوب غير محدودة: {0}:{1}:{2}	Unendlich Herzen: {0}:{1}:{2}	Cuori illimitati: {0}:{1}:{2}	Cœurs illimités : {0}:{1}:{2}	ハート無制限：{0}:{1}:{2}	하트 무제한: {0}:{1}:{2}
+Sınırsız kalp	Unlimited hearts	Corazones ilimitados	قلوب غير محدودة	Unendlich Herzen	Cuori illimitati	Cœurs illimités	ハート無制限	하트 무제한
+Sınırsız kalp süresince reklam gerekmez.	No ads needed while hearts are unlimited.	Sin anuncios mientras tengas corazones ilimitados.	لا حاجة للإعلانات أثناء القلوب غير المحدودة.	Keine Werbung nötig, solange Herzen unendlich sind.	Nessuna pubblicità durante i cuori illimitati.	Pas de pub pendant les cœurs illimités.	ハート無制限の間は広告不要です。	하트 무제한 동안에는 광고가 필요 없어요.
+Kalp eksildiğinde açılır.	Unlocks when a heart is missing.	Se activa cuando falta un corazón.	يتاح عندما ينقص قلب.	Verfügbar, wenn ein Herz fehlt.	Disponibile quando manca un cuore.	Disponible quand un cœur manque.	ハートが減ると使えます。	하트가 줄면 열려요.
+Reklam izle: +{0} kalp	Watch ad: +{0} heart	Ver anuncio: +{0} corazón	شاهد إعلانًا: +{0} قلب	Werbung ansehen: +{0} Herz	Guarda un video: +{0} cuore	Regarder une pub : +{0} cœur	広告を見る：ハート+{0}	광고 보기: 하트 +{0}
+{0} saat	{0} hr	{0} h	{0} ساعة	{0} Std.	{0} ore	{0} h	{0}時間	{0}시간
+{0} dakika	{0} min	{0} min	{0} دقيقة	{0} Min.	{0} min	{0} min	{0}分	{0}분
+Mağaza	Shop	Tienda	المتجر	Shop	Negozio	Boutique	ショップ	상점
+Mağazaya git	Go to shop	Ir a la tienda	اذهب إلى المتجر	Zum Shop	Vai al negozio	Aller à la boutique	ショップへ	상점으로
+Bant Mağazası	Tape Shop	Tienda de cintas	متجر الأشرطة	Band-Shop	Negozio dei nastri	Boutique de rubans	テープショップ	테이프 상점
+Araçlar	Tools	Herramientas	الأدوات	Werkzeuge	Strumenti	Outils	アイテム	도구
+Reklamsız	No Ads	Sin anuncios	بدون إعلانات	Werbefrei	Senza pubblicità	Sans pub	広告なし	광고 제거
+Geçiş reklamlarını kaldırır.	Removes interstitial ads.	Elimina los anuncios intersticiales.	يزيل الإعلانات البينية.	Entfernt Zwischenwerbung.	Rimuove gli annunci interstiziali.	Supprime les pubs interstitielles.	インタースティシャル広告を消します。	전면 광고를 없애요.
+Ödüllü reklamlar kalır.	Rewarded ads remain.	Los anuncios con recompensa se mantienen.	تبقى الإعلانات ذات المكافأة.	Belohnte Werbung bleibt.	Gli annunci con premio restano.	Les pubs récompensées restent.	ごほうび広告はのこります。	보상형 광고는 남아요.
+SB Gold yetersiz. Paketleri mağazada incele.	Not enough SB Gold. Check the packs in the shop.	SB Gold insuficiente. Mira los packs en la tienda.	رصيد SB Gold غير كافٍ. تصفح الحزم في المتجر.	Nicht genug SB Gold. Sieh dir die Pakete im Shop an.	SB Gold insufficiente. Guarda i pacchetti nel negozio.	Pas assez de SB Gold. Regarde les packs en boutique.	SB Goldが足りません。ショップでパックを見てね。	SB Gold가 부족해요. 상점에서 팩을 확인하세요.
+SB Gold yetersiz. {0} SB Gold eksik.	Not enough SB Gold. {0} SB Gold short.	SB Gold insuficiente. Faltan {0} SB Gold.	رصيد SB Gold غير كافٍ. ينقصك {0} SB Gold.	Nicht genug SB Gold. Es fehlen {0} SB Gold.	SB Gold insufficiente. Mancano {0} SB Gold.	Pas assez de SB Gold. Il manque {0} SB Gold.	SB Goldが足りません。あと{0} SB Gold必要です。	SB Gold가 부족해요. {0} SB Gold가 더 필요해요.
+{0} SB Gold eksik.	{0} SB Gold short.	Faltan {0} SB Gold.	ينقصك {0} SB Gold.	Es fehlen {0} SB Gold.	Mancano {0} SB Gold.	Il manque {0} SB Gold.	あと{0} SB Gold必要です。	{0} SB Gold가 더 필요해요.
+Üçlü paket için {0} SB Gold eksik.	{0} SB Gold short for the 3-pack.	Faltan {0} SB Gold para el pack de 3.	ينقصك {0} SB Gold للحزمة الثلاثية.	Für das 3er-Paket fehlen {0} SB Gold.	Mancano {0} SB Gold per il pacchetto da 3.	Il manque {0} SB Gold pour le pack de 3.	3個パックにはあと{0} SB Gold必要です。	3개 팩에는 {0} SB Gold가 더 필요해요.
+Satın alınan araçlar stoğuna eklenir.	Purchased tools are added to your stock.	Las herramientas compradas se añaden a tu reserva.	تضاف الأدوات المشتراة إلى مخزونك.	Gekaufte Werkzeuge kommen in deinen Vorrat.	Gli strumenti acquistati vanno nella tua scorta.	Les outils achetés s'ajoutent à ton stock.	買ったアイテムはストックに入ります。	구매한 도구는 보유 수량에 더해져요.
+{0} daha az	{0} less	{0} menos	أقل بـ {0}	{0} weniger	{0} in meno	{0} de moins	{0}おトク	{0} 할인
+{0} adet	×{0}	×{0}	×{0}	×{0}	×{0}	×{0}	×{0}	×{0}
+Onayla	Confirm	Confirmar	تأكيد	Bestätigen	Conferma	Confirmer	確定	확인
+Stok {0}	Stock {0}	Reserva {0}	المخزون {0}	Vorrat {0}	Scorta {0}	Stock {0}	ストック {0}	보유 {0}
+Isı tabancası	Heat gun	Pistola de calor	مسدس الحرارة	Heißluftpistole	Pistola termica	Pistolet à chaleur	ヒートガン	열풍기
+Makas	Scissors	Tijeras	المقص	Schere	Forbici	Ciseaux	ハサミ	가위
+Ekstra	Extra	Extra	إضافي	Extra	Extra	Extra	エクストラ	추가
+Ekstra hamle	Extra moves	Movimientos extra	حركات إضافية	Extra-Züge	Mosse extra	Coups en plus	追加の手かず	추가 이동
+Ekstra süre	Extra time	Tiempo extra	وقت إضافي	Extra-Zeit	Tempo extra	Temps en plus	追加の時間	추가 시간
+Canlılarım	My creatures	Mis criaturas	مخلوقاتي	Meine Tiere	Le mie creature	Mes créatures	なかまたち	내 친구들
+{0} canlı kurtarıldı	{0} creatures rescued	{0} criaturas rescatadas	تم إنقاذ {0} مخلوق	{0} Tiere gerettet	{0} creature salvate	{0} créatures sauvées	{0}匹を救出	{0}마리 구조
+{0}/{1} tür	{0}/{1} species	{0}/{1} especies	{0}/{1} أنواع	{0}/{1} Arten	{0}/{1} specie	{0}/{1} espèces	{0}/{1}種類	{0}/{1}종
+Bölümleri geçip canlıları kurtar	Clear levels to rescue creatures	Supera niveles para rescatar criaturas	اجتز المراحل لإنقاذ المخلوقات	Schaffe Level, um Tiere zu retten	Supera i livelli per salvare le creature	Termine des niveaux pour sauver des créatures	レベルをクリアしてなかまを救おう	레벨을 깨고 친구들을 구하세요
+Penguen	Penguin	Pingüino	بطريق	Pinguin	Pinguino	Manchot	ペンギン	펭귄
+Fok	Seal	Foca	فقمة	Robbe	Foca	Phoque	アザラシ	물범
+Su samuru	Otter	Nutria	ثعلب الماء	Otter	Lontra	Loutre	カワウソ	수달
+Kaplumbağa	Turtle	Tortuga	سلحفاة	Schildkröte	Tartaruga	Tortue	カメ	거북
+Palyaço balığı	Clownfish	Pez payaso	سمكة المهرج	Clownfisch	Pesce pagliaccio	Poisson-clown	クマノミ	흰동가리
+Deniz papağanı	Puffin	Frailecillo	البفن	Papageitaucher	Pulcinella di mare	Macareux	ツノメドリ	퍼핀
+Denizatı	Seahorse	Caballito de mar	حصان البحر	Seepferdchen	Cavalluccio marino	Hippocampe	タツノオトシゴ	해마
+Yavru balina	Baby whale	Ballena bebé	حوت صغير	Babywal	Balenottera cucciola	Baleineau	子クジラ	아기 고래
+Yunus	Dolphin	Delfín	دلفين	Delfin	Delfino	Dauphin	イルカ	돌고래
+Balon balığı	Pufferfish	Pez globo	سمكة منتفخة	Kugelfisch	Pesce palla	Poisson-globe	フグ	복어
+Aksolotl	Axolotl	Ajolote	أكسولوتل	Axolotl	Axolotl	Axolotl	ウーパールーパー	아홀로틀
+Ahtapot	Octopus	Pulpo	أخطبوط	Krake	Polpo	Pieuvre	タコ	문어
+Manta	Manta ray	Manta	سمكة مانتا	Mantarochen	Manta	Raie manta	マンタ	만타가오리
+{0} kurtarıldı	{0} rescued	{0} rescatado	تم إنقاذ {0}	{0} gerettet	{0} salvato	{0} sauvé	{0}を救出	{0} 구조
+{0} dost kurtarıldı	{0} friends rescued	{0} amigos rescatados	تم إنقاذ {0} أصدقاء	{0} Freunde gerettet	{0} amici salvati	{0} amis sauvés	{0}匹のなかまを救出	친구 {0}마리 구조
+İlk Kurtarmalar	First Rescues	Primeros rescates	أولى عمليات الإنقاذ	Erste Rettungen	Primi salvataggi	Premiers sauvetages	はじめての救出	첫 구조
+Renkli Katmanlar	Colorful Layers	Capas de colores	طبقات ملونة	Bunte Schichten	Strati colorati	Couches colorées	カラフルな重なり	알록달록 겹겹
+Donmuş Şeritler	Frozen Strips	Tiras congeladas	شرائط متجمدة	Gefrorene Streifen	Strisce ghiacciate	Bandes gelées	こおったテープ	얼어붙은 테이프
+Kesik Şeritler	Cut Strips	Tiras cortadas	شرائط مقطوعة	Geschnittene Streifen	Strisce tagliate	Bandes coupées	切れたテープ	잘린 테이프
+İki Yön	Two Ways	Dos sentidos	اتجاهان	Zwei Richtungen	Due direzioni	Deux sens	ふたつの向き	두 방향
+Yapışkan Dalgalar	Sticky Waves	Olas pegajosas	أمواج لزجة	Klebrige Wellen	Onde appiccicose	Vagues collantes	ねばねばの波	끈적한 물결
+Renk Zincirleri	Color Chains	Cadenas de color	سلاسل الألوان	Farbketten	Catene di colori	Chaînes de couleurs	色のくさり	색 사슬
+Gizli Kıvrımlar	Hidden Folds	Pliegues ocultos	طيات مخفية	Versteckte Falten	Pieghe nascoste	Plis cachés	かくれた折り目	숨은 주름
+Derin Katmanlar	Deep Layers	Capas profundas	طبقات عميقة	Tiefe Schichten	Strati profondi	Couches profondes	ふかい重なり	깊은 겹겹
+Büyük Kurtarma	Great Rescue	Gran rescate	الإنقاذ الكبير	Große Rettung	Grande salvataggio	Grand sauvetage	大救出	대구조
+Temel soyma ve zincir	Basic peeling and chains	Despegar y cadenas básicas	التقشير والسلاسل الأساسية	Abziehen und Ketten – Grundlagen	Strappo e catene di base	Décollage et chaînes de base	はがし方と連鎖の基本	기본 떼기와 연쇄
+penguen, fok	penguin, seal	pingüino, foca	بطريق، فقمة	Pinguin, Robbe	pinguino, foca	manchot, phoque	ペンギン、アザラシ	펭귄, 물범
+Çift katlı bant	Double-layer tape	Cinta de dos capas	شريط بطبقتين	Doppellagiges Band	Nastro a due strati	Ruban double couche	二重テープ	이중 테이프
+palyaço balığı	clownfish	pez payaso	سمكة المهرج	Clownfisch	pesce pagliaccio	poisson-clown	クマノミ	흰동가리
+Buzlu bant	Icy tape	Cinta helada	شريط جليدي	Eisband	Nastro ghiacciato	Ruban gelé	こおったテープ	얼음 테이프
+deniz papağanı	puffin	frailecillo	البفن	Papageitaucher	pulcinella di mare	macareux	ツノメドリ	퍼핀
+Delikli bant	Perforated tape	Cinta perforada	شريط مثقوب	Gelochtes Band	Nastro forato	Ruban perforé	穴あきテープ	구멍 테이프
+denizatı	seahorse	caballito de mar	حصان البحر	Seepferdchen	cavalluccio marino	hippocampe	タツノオトシゴ	해마
+Çift yönlü bant	Two-way tape	Cinta de doble sentido	شريط باتجاهين	Band mit zwei Richtungen	Nastro a doppio senso	Ruban à double sens	りょうほうこうテープ	양방향 테이프
+yavru balina	baby whale	ballena bebé	حوت صغير	Babywal	balenottera cucciola	baleineau	子クジラ	아기 고래
+Yapışkan kenar	Sticky edge	Borde pegajoso	حافة لزجة	Klebriger Rand	Bordo appiccicoso	Bord collant	ねばねばのふち	끈적한 가장자리
+yunus	dolphin	delfín	دلفين	Delfin	delfino	dauphin	イルカ	돌고래
+Renk geçişli bant	Color-shift tape	Cinta de color cambiante	شريط متدرج الألوان	Farbwechselband	Nastro sfumato	Ruban dégradé	色がかわるテープ	색이 바뀌는 테이프
+balon balığı	pufferfish	pez globo	سمكة منتفخة	Kugelfisch	pesce palla	poisson-globe	フグ	복어
+İçe kıvrılmış bant	Curled-in tape	Cinta enrollada	شريط ملتف للداخل	Eingerolltes Band	Nastro arrotolato	Ruban enroulé	うちがわに丸まったテープ	안으로 말린 테이프
+aksolotl	axolotl	ajolote	أكسولوتل	Axolotl	axolotl	axolotl	ウーパールーパー	아홀로틀
+Birleşik bant özellikleri	Combined tape features	Cintas combinadas	خصائص أشرطة مجتمعة	Kombinierte Bandarten	Nastri combinati	Rubans combinés	テープの合わせわざ	복합 테이프
+ahtapot	octopus	pulpo	أخطبوط	Krake	polpo	pieuvre	タコ	문어
+Ustalık bulmacaları	Master puzzles	Puzles de maestro	ألغاز الإتقان	Meisterrätsel	Puzzle da maestro	Énigmes de maître	達人パズル	달인 퍼즐
+manta	manta ray	manta	مانتا	Mantarochen	manta	raie manta	マンタ	만타가오리
+Hazırlanıyor	Coming soon	Próximamente	قريبًا	Bald verfügbar	In arrivo	Bientôt	準備中	준비 중
+{0} bölüm	{0} levels	{0} niveles	{0} مرحلة	{0} Level	{0} livelli	{0} niveaux	{0}レベル	{0}개 레벨
+{0} bölge.	{0} regions.	{0} regiones.	{0} مناطق.	{0} Regionen.	{0} regioni.	{0} régions.	{0}エリア。	{0}개 지역.
+Bir bölgeye dokun, bölümünü seç.	Tap a region, then pick a level.	Toca una región y elige un nivel.	المس منطقة ثم اختر مرحلة.	Tippe auf eine Region und wähle ein Level.	Tocca una regione e scegli un livello.	Touche une région, puis choisis un niveau.	エリアをタップしてレベルをえらぼう。	지역을 누르고 레벨을 고르세요.
+Geçtiğin bölümleri yeniden oynayabilirsin.	You can replay levels you've cleared.	Puedes volver a jugar los niveles superados.	يمكنك إعادة لعب المراحل التي اجتزتها.	Geschaffte Level kannst du erneut spielen.	Puoi rigiocare i livelli superati.	Tu peux rejouer les niveaux réussis.	クリアしたレベルはもう一度遊べます。	깬 레벨은 다시 플레이할 수 있어요.
+{0} bant	{0} tapes	{0} cintas	{0} أشرطة	{0} Bänder	{0} nastri	{0} rubans	テープ{0}本	테이프 {0}개
+{0} canlı	{0} creatures	{0} criaturas	{0} مخلوقات	{0} Tiere	{0} creature	{0} créatures	なかま{0}匹	친구 {0}마리
+{0} hamle	{0} moves	{0} movimientos	{0} حركات	{0} Züge	{0} mosse	{0} coups	{0}手	이동 {0}회
+Duraklatıldı	Paused	En pausa	متوقف مؤقتًا	Pausiert	In pausa	En pause	一時停止中	일시 정지
+Devam et	Continue	Continuar	متابعة	Weiter	Continua	Continuer	つづける	계속하기
+Yeniden başla	Restart	Reiniciar	إعادة البدء	Neu starten	Ricomincia	Recommencer	やり直す	다시 시작
+Bölümlere dön	Back to levels	Volver a los niveles	العودة إلى المراحل	Zurück zu den Levels	Torna ai livelli	Retour aux niveaux	レベルいちらんへ	레벨 목록으로
+Hepsini kurtardın!	You rescued them all!	¡Los rescataste a todos!	أنقذتهم جميعًا!	Du hast alle gerettet!	Li hai salvati tutti!	Tu les as tous sauvés !	みんな救えた！	모두 구했어요!
+Sonraki bölüm	Next level	Siguiente nivel	المرحلة التالية	Nächstes Level	Livello successivo	Niveau suivant	次のレベル	다음 레벨
+Kutlayalım!	Let's celebrate!	¡A celebrar!	لنحتفل!	Lass uns feiern!	Festeggiamo!	On fête ça !	おいわいしよう！	축하해요!
+Tekrar dene	Try again	Reintentar	حاول مجددًا	Nochmal versuchen	Riprova	Réessayer	もう一度	다시 도전
+Bir kez daha dene.	Give it another try.	Inténtalo otra vez.	جرّب مرة أخرى.	Versuch es noch einmal.	Prova ancora una volta.	Essaie encore une fois.	もう一度チャレンジ。	한 번 더 도전해요.
+Geri al	Undo	Deshacer	تراجع	Rückgängig	Annulla	Annuler	もどす	되돌리기
+Geri alarak dostlarını kurtarabilirsin.	Undo to rescue your friends.	Deshaz para rescatar a tus amigos.	تراجع لتنقذ أصدقاءك.	Mach rückgängig, um deine Freunde zu retten.	Annulla per salvare i tuoi amici.	Annule pour sauver tes amis.	もどしてなかまを救おう。	되돌려서 친구들을 구하세요.
+Geri alıp farklı bir yol deneyebilirsin.	Undo and try a different way.	Deshaz y prueba otro camino.	تراجع وجرّب طريقة مختلفة.	Mach rückgängig und versuch einen anderen Weg.	Annulla e prova un'altra strada.	Annule et essaie un autre chemin.	もどして別の方法をためそう。	되돌리고 다른 방법을 시도하세요.
+Hamlen bitti!	Out of moves!	¡Sin movimientos!	نفدت الحركات!	Keine Züge mehr!	Mosse finite!	Plus de coups !	手かずがなくなった！	이동 횟수를 다 썼어요!
+Bantlar kilitlendi!	The tapes are stuck!	¡Las cintas se atascaron!	علقت الأشرطة!	Die Bänder stecken fest!	I nastri sono bloccati!	Les rubans sont bloqués !	テープが動かない！	테이프가 꼼짝 않아요!
+Süre doldu!	Time's up!	¡Se acabó el tiempo!	انتهى الوقت!	Zeit abgelaufen!	Tempo scaduto!	Temps écoulé !	時間切れ！	시간 종료!
+Dostların buz tuttu. Haydi, tekrar deneyelim!	Your friends froze. Let's try again!	Tus amigos se congelaron. ¡Intentémoslo otra vez!	تجمد أصدقاؤك. هيا نحاول مجددًا!	Deine Freunde sind eingefroren. Versuchen wir es nochmal!	I tuoi amici si sono congelati. Riproviamo!	Tes amis ont gelé. On réessaie !	なかまがこおっちゃった。もう一度やろう！	친구들이 얼었어요. 다시 해 봐요!
+Buz ilerliyor. Bantları çözmeye devam et!	The ice is spreading. Keep freeing the tapes!	El hielo avanza. ¡Sigue soltando cintas!	الجليد يتقدم. واصل فك الأشرطة!	Das Eis breitet sich aus. Löse weiter die Bänder!	Il ghiaccio avanza. Continua a liberare i nastri!	La glace avance. Continue à libérer les rubans !	氷が広がっている。テープをほどき続けよう！	얼음이 번져요. 계속 테이프를 풀어요!
+Kalan hamle: {0}	Moves left: {0}	Movimientos restantes: {0}	الحركات المتبقية: {0}	Übrige Züge: {0}	Mosse rimaste: {0}	Coups restants : {0}	のこり手かず：{0}	남은 이동: {0}
+{0} hamle artırdın!	You saved {0} moves!	¡Te sobraron {0} movimientos!	وفّرت {0} حركات!	{0} Züge übrig!	Hai risparmiato {0} mosse!	{0} coups en réserve !	{0}手のこした！	이동 {0}회를 남겼어요!
+Tam zamanında kurtardın!	Rescued just in time!	¡Rescate justo a tiempo!	أنقذتهم في الوقت المناسب!	Gerade noch rechtzeitig gerettet!	Salvati appena in tempo!	Sauvés juste à temps !	ギリギリで救えた！	아슬아슬하게 구했어요!
+{0} Bölüm Tamamlandı!	{0} Levels Complete!	¡{0} niveles completados!	اكتملت {0} مرحلة!	{0} Level geschafft!	{0} livelli completati!	{0} niveaux terminés !	{0}レベル達成！	{0}개 레벨 완료!
+{0} bölümü tamamladın!	You completed {0} levels!	¡Completaste {0} niveles!	أكملت {0} مرحلة!	Du hast {0} Level geschafft!	Hai completato {0} livelli!	Tu as terminé {0} niveaux !	{0}レベルをクリア！	{0}개 레벨을 깼어요!
+Bütün bantların sırrını çözdün!	You've solved the secret of every tape!	¡Descubriste el secreto de todas las cintas!	كشفت سر كل الأشرطة!	Du hast das Geheimnis aller Bänder gelöst!	Hai svelato il segreto di tutti i nastri!	Tu as percé le secret de tous les rubans !	すべてのテープのなぞをといた！	모든 테이프의 비밀을 풀었어요!
+İlk penguenden son mantaya kadar bütün dostlarını kurtardın!	From the first penguin to the last manta, you rescued all your friends!	¡Del primer pingüino a la última manta, rescataste a todos tus amigos!	من أول بطريق إلى آخر مانتا، أنقذت كل أصدقائك!	Vom ersten Pinguin bis zum letzten Manta hast du alle Freunde gerettet!	Dal primo pinguino all'ultima manta, hai salvato tutti i tuoi amici!	Du premier manchot à la dernière raie manta, tu as sauvé tous tes amis !	最初のペンギンから最後のマンタまで、みんなを救った！	첫 펭귄부터 마지막 만타까지 모든 친구를 구했어요!
+GÖREV	GOAL	OBJETIVO	الهدف	ZIEL	OBIETTIVO	OBJECTIF	ミッション	목표
+Görev	Goal	Objetivo	الهدف	Ziel	Obiettivo	Objectif	ミッション	목표
+HAMLE	MOVES	MOVIMIENTOS	الحركات	ZÜGE	MOSSE	COUPS	手かず	이동
+Hamle	Moves	Movimientos	الحركات	Züge	Mosse	Coups	手かず	이동
+SÜRE	TIME	TIEMPO	الوقت	ZEIT	TEMPO	TEMPS	時間	시간
+Süre	Time	Tiempo	الوقت	Zeit	Tempo	Temps	時間	시간
+Kurtarılan	Rescued	Rescatados	تم إنقاذهم	Gerettet	Salvati	Sauvés	救出	구조
+COMBO!	COMBO!	¡COMBO!	كومبو!	COMBO!	COMBO!	COMBO !	コンボ！	콤보!
+SÜPER COMBO!	SUPER COMBO!	¡SÚPER COMBO!	كومبو خارق!	SUPER-COMBO!	SUPER COMBO!	SUPER COMBO !	スーパーコンボ！	슈퍼 콤보!
+Isı tabancası seçili: eritmek istediğin renge dokun	Heat gun ready: tap the color to melt	Pistola de calor lista: toca el color que quieres derretir	مسدس الحرارة جاهز: المس اللون الذي تريد إذابته	Heißluftpistole bereit: Tippe auf die Farbe zum Schmelzen	Pistola termica pronta: tocca il colore da sciogliere	Pistolet à chaleur prêt : touche la couleur à faire fondre	ヒートガンをえらんだ：とかしたい色をタップ	열풍기 선택됨: 녹일 색을 누르세요
+{0} bant eriyecek: onaylamak için tekrar dokun	{0} tapes will melt: tap again to confirm	Se derretirán {0} cintas: toca otra vez para confirmar	ستذوب {0} أشرطة: المس مجددًا للتأكيد	{0} Bänder schmelzen: zum Bestätigen nochmal tippen	Si scioglieranno {0} nastri: tocca di nuovo per confermare	{0} rubans vont fondre : touche encore pour confirmer	テープ{0}本がとけます：もう一度タップで決定	테이프 {0}개가 녹아요: 다시 눌러 확인
++{0} saniye: onaylamak için tekrar dokun	+{0} seconds: tap again to confirm	+{0} segundos: toca otra vez para confirmar	+{0} ثانية: المس مجددًا للتأكيد	+{0} Sekunden: zum Bestätigen nochmal tippen	+{0} secondi: tocca di nuovo per confermare	+{0} secondes : touche encore pour confirmer	+{0}秒：もう一度タップで決定	+{0}초: 다시 눌러 확인
++{0} hamle: onaylamak için tekrar dokun	+{0} moves: tap again to confirm	+{0} movimientos: toca otra vez para confirmar	+{0} حركات: المس مجددًا للتأكيد	+{0} Züge: zum Bestätigen nochmal tippen	+{0} mosse: tocca di nuovo per confermare	+{0} coups : touche encore pour confirmer	+{0}手：もう一度タップで決定	+이동 {0}회: 다시 눌러 확인
+Makas seçili: kesmek istediğin banda dokun	Scissors ready: tap the tape to cut	Tijeras listas: toca la cinta que quieres cortar	المقص جاهز: المس الشريط الذي تريد قصه	Schere bereit: Tippe auf das Band zum Schneiden	Forbici pronte: tocca il nastro da tagliare	Ciseaux prêts : touche le ruban à couper	ハサミをえらんだ：切りたいテープをタップ	가위 선택됨: 자를 테이프를 누르세요
+Kesmek istediğin banda dokun	Tap the tape you want to cut	Toca la cinta que quieres cortar	المس الشريط الذي تريد قصه	Tippe auf das Band, das du schneiden willst	Tocca il nastro che vuoi tagliare	Touche le ruban à couper	切りたいテープをタップ	자를 테이프를 누르세요
+Kesmek için aynı banda tekrar dokun	Tap the same tape again to cut	Toca la misma cinta otra vez para cortar	المس الشريط نفسه مجددًا للقص	Tippe zum Schneiden nochmal auf dasselbe Band	Tocca di nuovo lo stesso nastro per tagliare	Touche encore le même ruban pour couper	切るには同じテープをもう一度タップ	자르려면 같은 테이프를 다시 누르세요
+Kesmek için tekrar dokun	Tap again to cut	Toca otra vez para cortar	المس مجددًا للقص	Zum Schneiden nochmal tippen	Tocca di nuovo per tagliare	Touche encore pour couper	もう一度タップで切る	다시 눌러 자르기
+Önce parlayan bandı kaldır!	Remove the glowing tape first!	¡Quita primero la cinta brillante!	أزل الشريط المضيء أولًا!	Entferne zuerst das leuchtende Band!	Rimuovi prima il nastro luminoso!	Retire d'abord le ruban brillant !	まず光っているテープを外そう！	먼저 빛나는 테이프를 떼세요!
+Şimdi bırak!	Let go now!	¡Suelta ahora!	اترك الآن!	Jetzt loslassen!	Lascia ora!	Lâche maintenant !	いま、はなして！	지금 놓으세요!
+Yarıyı geçene kadar sürükle!	Drag past halfway!	¡Arrastra hasta pasar la mitad!	اسحب حتى تتجاوز المنتصف!	Zieh über die Hälfte hinaus!	Trascina oltre la metà!	Glisse au-delà de la moitié !	半分をこえるまでドラッグ！	절반을 넘길 때까지 끌어요!
+Biraz daha sürükle!	Drag a bit more!	¡Arrastra un poco más!	اسحب قليلًا بعد!	Zieh noch ein bisschen!	Trascina ancora un po'!	Glisse encore un peu !	もう少しドラッグ！	조금 더 끌어요!
+Harika! Şimdi kalan bantları kaldır!	Great! Now remove the remaining tapes!	¡Genial! ¡Ahora quita las cintas restantes!	رائع! الآن أزل الأشرطة المتبقية!	Super! Jetzt entferne die übrigen Bänder!	Ottimo! Ora rimuovi i nastri rimasti!	Super ! Retire maintenant les rubans restants !	すごい！のこりのテープを外そう！	잘했어요! 이제 남은 테이프를 떼세요!
+Harika! Şimdi kalan taşları kır!	Great! Now break the remaining stones!	¡Genial! ¡Ahora rompe las piedras restantes!	رائع! الآن اكسر الأحجار المتبقية!	Super! Jetzt zerbrich die übrigen Steine!	Ottimo! Ora rompi le pietre rimaste!	Super ! Casse maintenant les pierres restantes !	すごい！のこりの石をくだこう！	잘했어요! 이제 남은 돌을 깨세요!
+Bandı ok yönünde sürükle!	Drag the tape in the arrow's direction!	¡Arrastra la cinta en la dirección de la flecha!	اسحب الشريط باتجاه السهم!	Zieh das Band in Pfeilrichtung!	Trascina il nastro nella direzione della freccia!	Glisse le ruban dans le sens de la flèche !	矢印の向きにテープをドラッグ！	화살표 방향으로 테이프를 끌어요!
+Şimdi {0} bandı sürükle!	Now drag the {0} tape!	¡Ahora arrastra la cinta {0}!	الآن اسحب الشريط {0}!	Jetzt zieh das {0} Band!	Ora trascina il nastro {0}!	Maintenant, glisse le ruban {0} !	つぎは{0}のテープをドラッグ！	이제 {0} 테이프를 끌어요!
+Kırmızı	Red	Rojo	الأحمر	Rote	Rosso	Rouge	赤	빨간
+Sarı	Yellow	Amarillo	الأصفر	Gelbe	Giallo	Jaune	黄色	노란
+Turkuaz	Turquoise	Turquesa	الفيروزي	Türkise	Turchese	Turquoise	ターコイズ	청록색
+Mor	Purple	Morado	البنفسجي	Lila	Viola	Violet	むらさき	보라
+Altın anahtarı bul!	Find the gold key!	¡Encuentra la llave dorada!	ابحث عن المفتاح الذهبي!	Finde den goldenen Schlüssel!	Trova la chiave d'oro!	Trouve la clé dorée !	金のカギをさがそう！	금 열쇠를 찾으세요!
+Gümüş anahtarı bul!	Find the silver key!	¡Encuentra la llave plateada!	ابحث عن المفتاح الفضي!	Finde den silbernen Schlüssel!	Trova la chiave d'argento!	Trouve la clé argentée !	銀のカギをさがそう！	은 열쇠를 찾으세요!
+Kilit açılıyor!	The lock is opening!	¡El candado se abre!	القفل يُفتح!	Das Schloss öffnet sich!	Il lucchetto si apre!	Le cadenas s'ouvre !	カギがあいた！	자물쇠가 열려요!
+Şimdi bandı kaldır!	Now remove the tape!	¡Ahora quita la cinta!	الآن أزل الشريط!	Jetzt entferne das Band!	Ora rimuovi il nastro!	Maintenant, retire le ruban !	さあ、テープを外そう！	이제 테이프를 떼세요!
+Artık bantları kaldırabilirsin!	Now you can remove the tapes!	¡Ya puedes quitar las cintas!	يمكنك الآن إزالة الأشرطة!	Jetzt kannst du die Bänder entfernen!	Ora puoi rimuovere i nastri!	Tu peux maintenant retirer les rubans !	もうテープを外せるよ！	이제 테이프를 뗄 수 있어요!
+Dikişler açılıyor!	The stitches are opening!	¡Las costuras se abren!	الغرز تنفتح!	Die Nähte gehen auf!	Le cuciture si aprono!	Les coutures s'ouvrent !	ぬい目がほどけていく！	바느질이 풀려요!
+Dikişleri çöz, bantları serbest bırak!	Undo the stitches and free the tapes!	¡Deshaz las costuras y libera las cintas!	فك الغرز وحرر الأشرطة!	Löse die Nähte und befreie die Bänder!	Scuci le cuciture e libera i nastri!	Défais les coutures et libère les rubans !	ぬい目をほどいてテープを自由に！	바느질을 풀고 테이프를 풀어 주세요!
+Halkayı makaraya doğru çek!	Pull the ring toward the spool!	¡Tira del aro hacia el carrete!	اسحب الحلقة نحو البكرة!	Zieh den Ring zur Spule!	Tira l'anello verso la bobina!	Tire l'anneau vers la bobine !	リングをリールのほうへ引こう！	고리를 실패 쪽으로 당기세요!
+Alttaki renge dikkat et!	Watch the color underneath!	¡Fíjate en el color de abajo!	انتبه للون الذي تحته!	Achte auf die Farbe darunter!	Fai attenzione al colore sotto!	Attention à la couleur en dessous !	下の色に注意！	아래 색을 잘 보세요!
+Alttaki rengi takip et!	Follow the color underneath!	¡Sigue el color de abajo!	تتبع اللون الذي تحته!	Folge der Farbe darunter!	Segui il colore sotto!	Suis la couleur en dessous !	下の色を追いかけよう！	아래 색을 따라가세요!
+Altın ve gümüşü takip et!	Follow the gold and silver!	¡Sigue el oro y la plata!	تتبع الذهبي والفضي!	Folge Gold und Silber!	Segui l'oro e l'argento!	Suis l'or et l'argent !	金と銀を追いかけよう！	금과 은을 따라가세요!
+Altında başka bir bant var!	There's another tape underneath!	¡Hay otra cinta debajo!	يوجد شريط آخر تحته!	Darunter liegt noch ein Band!	C'è un altro nastro sotto!	Il y a un autre ruban dessous !	下にもう1本テープがあるよ！	아래에 다른 테이프가 있어요!
+Anahtara giden yolu aç!	Clear the way to the key!	¡Abre el camino hacia la llave!	افتح الطريق إلى المفتاح!	Mach den Weg zum Schlüssel frei!	Apri la strada verso la chiave!	Libère le chemin vers la clé !	カギへの道をひらこう！	열쇠로 가는 길을 여세요!
+Anahtarın üstünde üç kat var!	There are three layers on the key!	¡Hay tres capas sobre la llave!	هناك ثلاث طبقات فوق المفتاح!	Auf dem Schlüssel liegen drei Lagen!	Ci sono tre strati sulla chiave!	Il y a trois couches sur la clé !	カギの上に3枚重なっている！	열쇠 위에 세 겹이 있어요!
+Aynı rengi takip et!	Follow the same color!	¡Sigue el mismo color!	تتبع اللون نفسه!	Folge derselben Farbe!	Segui lo stesso colore!	Suis la même couleur !	同じ色を追いかけよう！	같은 색을 따라가세요!
+Aynı renk bandı sök buzu erit!	Peel the same-color tape to melt the ice!	¡Despega la cinta del mismo color para derretir el hielo!	انزع الشريط بنفس اللون لتذيب الجليد!	Zieh das gleichfarbige Band ab, um das Eis zu schmelzen!	Stacca il nastro dello stesso colore per sciogliere il ghiaccio!	Décolle le ruban de même couleur pour faire fondre la glace !	同じ色のテープをはがして氷をとかそう！	같은 색 테이프를 떼서 얼음을 녹여요!
+Aynı renk bantlar birlikte açılır!	Same-color tapes open together!	¡Las cintas del mismo color se abren juntas!	الأشرطة بنفس اللون تُفتح معًا!	Gleichfarbige Bänder öffnen sich zusammen!	I nastri dello stesso colore si aprono insieme!	Les rubans de même couleur s'ouvrent ensemble !	同じ色のテープはいっしょに開くよ！	같은 색 테이프는 함께 열려요!
+Aynı renkli buzlar birlikte erir!	Same-color ice melts together!	¡El hielo del mismo color se derrite junto!	الجليد بنفس اللون يذوب معًا!	Gleichfarbiges Eis schmilzt zusammen!	Il ghiaccio dello stesso colore si scioglie insieme!	La glace de même couleur fond ensemble !	同じ色の氷はいっしょにとけるよ！	같은 색 얼음은 함께 녹아요!
+Balinayı kurtar!	Rescue the whale!	¡Rescata a la ballena!	أنقذ الحوت!	Rette den Wal!	Salva la balena!	Sauve la baleine !	クジラを救おう！	고래를 구하세요!
+Balon balığını kurtar!	Rescue the pufferfish!	¡Rescata al pez globo!	أنقذ السمكة المنتفخة!	Rette den Kugelfisch!	Salva il pesce palla!	Sauve le poisson-globe !	フグを救おう！	복어를 구하세요!
+Başlangıç okunu bul!	Find the starting arrow!	¡Encuentra la flecha inicial!	ابحث عن سهم البداية!	Finde den Startpfeil!	Trova la freccia di partenza!	Trouve la flèche de départ !	スタートの矢印をさがそう！	시작 화살표를 찾으세요!
+Bir anahtar diğerinin yolunu açar!	One key opens the way for the other!	¡Una llave abre el camino a la otra!	مفتاح يفتح الطريق للآخر!	Ein Schlüssel macht den Weg für den anderen frei!	Una chiave apre la strada all'altra!	Une clé ouvre la voie à l'autre !	カギがもう1本への道をひらく！	열쇠 하나가 다른 열쇠의 길을 열어요!
+Bir fermuar diğerinin yolunu açar!	One zipper opens the way for the other!	¡Una cremallera abre el camino a la otra!	سحاب يفتح الطريق للآخر!	Ein Reißverschluss macht den Weg für den anderen frei!	Una cerniera apre la strada all'altra!	Une fermeture éclair ouvre la voie à l'autre !	ファスナーがもう1本への道をひらく！	지퍼 하나가 다른 지퍼의 길을 열어요!
+Bir zincir iki taşı birden kırabilir!	One chain can break two stones at once!	¡Una cadena puede romper dos piedras a la vez!	سلسلة واحدة قد تكسر حجرين معًا!	Eine Kette kann zwei Steine auf einmal brechen!	Una catena può rompere due pietre insieme!	Une chaîne peut casser deux pierres d'un coup !	連鎖で石を2つ同時にくだけるよ！	연쇄 한 번에 돌 두 개를 깰 수 있어요!
+Bu kez bütün bantlar aynı renk!	This time all the tapes are the same color!	¡Esta vez todas las cintas son del mismo color!	هذه المرة كل الأشرطة بلون واحد!	Diesmal haben alle Bänder dieselbe Farbe!	Stavolta tutti i nastri sono dello stesso colore!	Cette fois, tous les rubans ont la même couleur !	今回はぜんぶ同じ色のテープ！	이번엔 모든 테이프가 같은 색이에요!
+Buzu çöz, anahtara ulaş!	Melt the ice, reach the key!	¡Derrite el hielo y llega a la llave!	أذب الجليد واصل إلى المفتاح!	Schmilz das Eis, erreiche den Schlüssel!	Sciogli il ghiaccio, raggiungi la chiave!	Fais fondre la glace, atteins la clé !	氷をとかしてカギへ！	얼음을 녹이고 열쇠에 닿으세요!
+Derin Kurtarma: her canlı üç kat bandın altında!	Deep Rescue: every creature is under three layers of tape!	Rescate profundo: ¡cada criatura está bajo tres capas de cinta!	إنقاذ عميق: كل مخلوق تحت ثلاث طبقات من الأشرطة!	Tiefe Rettung: Jedes Tier liegt unter drei Lagen Band!	Salvataggio profondo: ogni creatura è sotto tre strati di nastro!	Sauvetage profond : chaque créature est sous trois couches de ruban !	ふかい救出：どのなかまもテープ3枚の下！	깊은 구조: 모든 친구가 테이프 세 겹 아래에 있어요!
+Dostların buz tutmadan onları kurtar!	Rescue your friends before they freeze!	¡Rescata a tus amigos antes de que se congelen!	أنقذ أصدقاءك قبل أن يتجمدوا!	Rette deine Freunde, bevor sie einfrieren!	Salva i tuoi amici prima che si congelino!	Sauve tes amis avant qu'ils gèlent !	こおる前になかまを救おう！	얼기 전에 친구들을 구하세요!
+Dostlarını kurtar ve tüm taşları kır!	Rescue your friends and break all the stones!	¡Rescata a tus amigos y rompe todas las piedras!	أنقذ أصدقاءك واكسر كل الأحجار!	Rette deine Freunde und zerbrich alle Steine!	Salva i tuoi amici e rompi tutte le pietre!	Sauve tes amis et casse toutes les pierres !	なかまを救って石をぜんぶくだこう！	친구들을 구하고 돌을 모두 깨세요!
+Her anahtar kendi kilidini açar!	Each key opens its own lock!	¡Cada llave abre su propio candado!	كل مفتاح يفتح قفله!	Jeder Schlüssel öffnet sein eigenes Schloss!	Ogni chiave apre il suo lucchetto!	Chaque clé ouvre son propre cadenas !	カギはそれぞれ自分のロックをあける！	열쇠마다 자기 자물쇠를 열어요!
+Her yarığın yolunu bul!	Find the way through every split!	¡Encuentra el camino de cada corte!	اعثر على طريق كل شق!	Finde den Weg durch jeden Spalt!	Trova la strada di ogni fessura!	Trouve le chemin de chaque fente !	それぞれの切れ目の道をさがそう！	틈마다 길을 찾으세요!
+Katmanları sırayla kaldır!	Remove the layers in order!	¡Quita las capas en orden!	أزل الطبقات بالترتيب!	Entferne die Lagen der Reihe nach!	Rimuovi gli strati in ordine!	Retire les couches dans l'ordre !	重なりを順番に外そう！	겹을 차례대로 떼세요!
+Kilidi aç, yolu temizle!	Open the lock, clear the way!	¡Abre el candado y despeja el camino!	افتح القفل وأفسح الطريق!	Öffne das Schloss, mach den Weg frei!	Apri il lucchetto, libera la strada!	Ouvre le cadenas, libère le chemin !	カギをあけて道をひらこう！	자물쇠를 열고 길을 터요!
+Mavi özel bant komşularını da söker!	The blue special tape peels its neighbors too!	¡La cinta especial azul también despega a sus vecinas!	الشريط الأزرق الخاص ينزع جيرانه أيضًا!	Das blaue Spezialband zieht auch seine Nachbarn ab!	Il nastro speciale blu stacca anche i vicini!	Le ruban spécial bleu décolle aussi ses voisins !	青いスペシャルテープはとなりもはがす！	파란 특수 테이프는 이웃도 떼어 내요!
+Oku takip et!	Follow the arrow!	¡Sigue la flecha!	اتبع السهم!	Folge dem Pfeil!	Segui la freccia!	Suis la flèche !	矢印を追いかけよう！	화살표를 따라가세요!
+Pembe taş dört darbede kırılır!	The pink stone breaks in four hits!	¡La piedra rosa se rompe con cuatro golpes!	الحجر الوردي ينكسر بأربع ضربات!	Der rosa Stein bricht nach vier Treffern!	La pietra rosa si rompe con quattro colpi!	La pierre rose se casse en quatre coups !	ピンクの石は4回でくだける！	분홍 돌은 네 번 맞으면 깨져요!
+Safir üç darbede kırılır!	The sapphire breaks in three hits!	¡El zafiro se rompe con tres golpes!	الياقوت الأزرق ينكسر بثلاث ضربات!	Der Saphir bricht nach drei Treffern!	Lo zaffiro si rompe con tre colpi!	Le saphir se casse en trois coups !	サファイアは3回でくだける！	사파이어는 세 번 맞으면 깨져요!
+Son bandı serbest bırak!	Free the last tape!	¡Libera la última cinta!	حرر الشريط الأخير!	Befreie das letzte Band!	Libera l'ultimo nastro!	Libère le dernier ruban !	最後のテープを自由に！	마지막 테이프를 풀어 주세요!
+Tam Temizlik: bütün bantları sök!	Clean Sweep: peel every tape!	Limpieza total: ¡despega todas las cintas!	تنظيف كامل: انزع كل الأشرطة!	Komplett sauber: Zieh alle Bänder ab!	Pulizia totale: stacca tutti i nastri!	Grand nettoyage : décolle tous les rubans !	ぜんぶおそうじ：テープをすべてはがそう！	완전 정리: 테이프를 모두 떼세요!
+Yalnız buzlu parça bekler!	Only the icy part stays!	¡Solo espera la parte helada!	الجزء الجليدي فقط ينتظر!	Nur das vereiste Stück bleibt!	Resta solo la parte ghiacciata!	Seule la partie gelée attend !	こおった部分だけがのこる！	얼음 부분만 기다려요!
+Yanındaki bandı soy, taşı kır!	Peel the tape beside it and break the stone!	¡Despega la cinta de al lado y rompe la piedra!	انزع الشريط المجاور واكسر الحجر!	Zieh das Band daneben ab und zerbrich den Stein!	Stacca il nastro accanto e rompi la pietra!	Décolle le ruban à côté et casse la pierre !	となりのテープをはがして石をくだこう！	옆 테이프를 떼고 돌을 깨세요!
+Yarıyı geçince bırak!	Let go after halfway!	¡Suelta al pasar la mitad!	اترك بعد تجاوز المنتصف!	Lass nach der Hälfte los!	Lascia dopo la metà!	Lâche après la moitié !	半分をこえたらはなそう！	절반을 넘으면 놓으세요!
+Yeni dostunu kurtar!	Rescue your new friend!	¡Rescata a tu nuevo amigo!	أنقذ صديقك الجديد!	Rette deinen neuen Freund!	Salva il tuo nuovo amico!	Sauve ton nouvel ami !	新しいなかまを救おう！	새 친구를 구하세요!
+Yunusu kurtar!	Rescue the dolphin!	¡Rescata al delfín!	أنقذ الدلفين!	Rette den Delfin!	Salva il delfino!	Sauve le dauphin !	イルカを救おう！	돌고래를 구하세요!
+Zincir de buzu eritir!	Chains melt ice too!	¡La cadena también derrite el hielo!	السلسلة تذيب الجليد أيضًا!	Auch Ketten schmelzen Eis!	Anche la catena scioglie il ghiaccio!	La chaîne fait aussi fondre la glace !	連鎖でも氷がとける！	연쇄로도 얼음이 녹아요!
+Zincir için alt bandı aç!	Open the lower tape for a chain!	¡Abre la cinta de abajo para una cadena!	افتح الشريط السفلي لسلسلة!	Öffne das untere Band für eine Kette!	Apri il nastro sotto per una catena!	Ouvre le ruban du dessous pour une chaîne !	連鎖のために下のテープをあけよう！	연쇄를 위해 아래 테이프를 여세요!
+Zincir tek parçayı alır!	A chain takes one piece!	¡La cadena se lleva una pieza!	السلسلة تأخذ قطعة واحدة!	Eine Kette nimmt ein Stück!	La catena prende un pezzo!	La chaîne prend une pièce !	連鎖は1つだけ取る！	연쇄는 한 조각만 가져가요!
+Zincirle anahtara ulaş!	Reach the key with a chain!	¡Llega a la llave con una cadena!	اصل إلى المفتاح بسلسلة!	Erreiche den Schlüssel mit einer Kette!	Raggiungi la chiave con una catena!	Atteins la clé avec une chaîne !	連鎖でカギにとどこう！	연쇄로 열쇠에 닿으세요!
+Zincirle yolu aç!	Open the way with a chain!	¡Abre el camino con una cadena!	افتح الطريق بسلسلة!	Mach den Weg mit einer Kette frei!	Apri la strada con una catena!	Ouvre le chemin avec une chaîne !	連鎖で道をひらこう！	연쇄로 길을 여세요!
+Zümrüt iki darbede kırılır!	The emerald breaks in two hits!	¡La esmeralda se rompe con dos golpes!	الزمرد ينكسر بضربتين!	Der Smaragd bricht nach zwei Treffern!	Lo smeraldo si rompe con due colpi!	L'émeraude se casse en deux coups !	エメラルドは2回でくだける！	에메랄드는 두 번 맞으면 깨져요!
+Önce anahtarı kurtar!	Free the key first!	¡Libera primero la llave!	حرر المفتاح أولًا!	Befreie zuerst den Schlüssel!	Libera prima la chiave!	Libère d'abord la clé !	まずカギを取り出そう！	먼저 열쇠를 꺼내세요!
+Önce zincirin kilidini aç!	Unlock the chain first!	¡Abre primero el candado de la cadena!	افتح قفل السلسلة أولًا!	Öffne zuerst das Kettenschloss!	Sblocca prima la catena!	Déverrouille d'abord la chaîne !	まず連鎖のロックをあけよう！	먼저 연쇄의 자물쇠를 여세요!
+Önce zincirin yolunu aç!	Clear the chain's path first!	¡Abre primero el camino de la cadena!	افتح طريق السلسلة أولًا!	Mach zuerst den Weg der Kette frei!	Apri prima la strada della catena!	Libère d'abord le chemin de la chaîne !	まず連鎖の道をひらこう！	먼저 연쇄의 길을 여세요!
+Önce zincirin önünü aç!	Clear the way ahead of the chain first!	¡Despeja primero el paso de la cadena!	أفسح أمام السلسلة أولًا!	Mach zuerst vor der Kette Platz!	Libera prima il passaggio della catena!	Dégage d'abord le passage de la chaîne !	まず連鎖の前をあけよう！	먼저 연쇄 앞을 터 주세요!
+Önce üstteki bandı kaldır!	Remove the top tape first!	¡Quita primero la cinta de arriba!	أزل الشريط العلوي أولًا!	Entferne zuerst das obere Band!	Rimuovi prima il nastro sopra!	Retire d'abord le ruban du dessus !	まず上のテープを外そう！	먼저 위 테이프를 떼세요!
+Üç aşamalı buzu sabırla erit!	Patiently melt the three-stage ice!	¡Derrite con paciencia el hielo de tres fases!	أذب الجليد ذي المراحل الثلاث بصبر!	Schmilz das dreistufige Eis mit Geduld!	Sciogli con pazienza il ghiaccio a tre fasi!	Fais fondre patiemment la glace à trois étapes !	3段階の氷をじっくりとかそう！	3단계 얼음을 차근차근 녹여요!
+Üç bandı tek hamlede sök: combo!	Peel three tapes in one move: combo!	Despega tres cintas en un movimiento: ¡combo!	انزع ثلاثة أشرطة بحركة واحدة: كومبو!	Zieh drei Bänder in einem Zug ab: Combo!	Stacca tre nastri in una mossa: combo!	Décolle trois rubans en un coup : combo !	1手でテープ3本：コンボ！	한 번에 테이프 세 개: 콤보!
+İki aşamalı buz: iki kez aynı renk sök!	Two-stage ice: peel the same color twice!	Hielo de dos fases: ¡despega dos veces el mismo color!	جليد بمرحلتين: انزع اللون نفسه مرتين!	Zweistufiges Eis: Zieh zweimal dieselbe Farbe ab!	Ghiaccio a due fasi: stacca due volte lo stesso colore!	Glace à deux étapes : décolle deux fois la même couleur !	2段階の氷：同じ色を2回はがそう！	2단계 얼음: 같은 색을 두 번 떼세요!
+İki dostunu da kurtar!	Rescue both friends!	¡Rescata a tus dos amigos!	أنقذ صديقيك كليهما!	Rette beide Freunde!	Salva entrambi gli amici!	Sauve tes deux amis !	2匹とも救おう！	두 친구를 모두 구하세요!
+İki parçayı ayrı ayrı çek!	Pull the two pieces separately!	¡Tira de las dos piezas por separado!	اسحب القطعتين كلًا على حدة!	Zieh die beiden Teile einzeln!	Tira i due pezzi separatamente!	Tire les deux morceaux séparément !	2つのパーツを別々に引こう！	두 조각을 따로따로 당기세요!
+KURTARILAN	RESCUED	RESCATADOS	تم إنقاذهم	GERETTET	SALVATI	SAUVÉS	救出	구조
+Şu an kullanılamıyor	Unavailable right now	No disponible ahora	غير متاح حاليًا	Derzeit nicht verfügbar	Non disponibile ora	Indisponible pour le moment	現在ご利用いただけません	지금은 이용할 수 없어요
+Etkin	Active	Activo	مفعّل	Aktiv	Attivo	Actif	有効	활성
+Dolu	Full	Lleno	ممتلئ	Voll	Pieno	Plein	いっぱい	가득
+Geri yüklenecek satın alım yok.	No purchases to restore.	No hay compras para restaurar.	لا توجد مشتريات لاستعادتها.	Keine Käufe zum Wiederherstellen.	Nessun acquisto da ripristinare.	Aucun achat à restaurer.	復元できる購入はありません。	복원할 구매 내역이 없어요.
+İLK 10	TOP 10	TOP 10	أفضل 10	TOP 10	TOP 10	TOP 10	トップ10	TOP 10
+ZPE {0}	ZPE {0}	ZPE {0}	ZPE {0}	ZPE {0}	ZPE {0}	ZPE {0}	ZPE {0}	ZPE {0}
+Yıldız {0}	Stars {0}	Estrellas {0}	النجوم {0}	Sterne {0}	Stelle {0}	Étoiles {0}	スター {0}	별 {0}

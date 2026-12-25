@@ -1,20 +1,20 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil zikzak; çözüm 6 + 4 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,13; döndürmeyle başlar;
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil L (ayna); çözüm 10 + 5 tepsi / sınır 14; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00; döndürmeyle başlar;
 id: level_390
-moves: 10
+moves: 14
 roll: off
 specials: on
-refill: 28 2-3
+refill: 27 2-3
 type: boss
 rules: protect
-goals: coral 35, purple 24, envelope 2
+goals: purple 23, yellow 32, envelope 2
 grid:
-#     ypc   nycEp cpn   cpbP  bpb   bpyP  pcc
-ypc   ypc   nyc   nyc   nyb   bbb   yby   #
-#     ycb   pbp   cbc   ybb   ynb   yby   pyy
-cpb   bcp   bpyR  ypb   bpy   ynn   pnn   #
-#     bcn   ccc   ccb   ycp   bcp   cpyR  nyn
-bnn   ynn   cnc   cnb   yyy   nnp   nyp   #
-#     bnn   bnc   cnb   cyyEb cyy   nnc   bnb
-pcn   bcc   ncp   bcp   pyy   yny   npc   #
-#     ybc   cbp   cbn   cyn   pyn   nyc   npcP
-solution: rot 6,4 ; 1,0 ; use 0,1,0 ; 4,1 ; use 0,3,0 ; 2,4 ; 1,4 ; use 0,2,0 ; 2,3 ; use 0,3,0
+#     #     #     bncP  npb   nbb   ypb   ypy
+#     #     #     cny   cpnR  bpc   ynn   ypy
+#     #     #     yby   ccp   ypp   ybb   cbyP
+#     #     #     ccy   ncc   cyc   nyn   nnn
+bcy   bcc   bpb   pnb   pcb   nny   cnc   nnb
+ycy   ccy   bpn   ybc   ybbEn ycy   bpnEc ncy
+nny   yypR  cbc   ppy   bbp   pny   bpn   ypn
+ync   cyy   ypn   ypy   bny   bcb   ycp   ycp
+cnc   ynn   cbb   ynb   npb   bny   cnnP  cbp
+solution: rot 1,6 ; 5,4 ; 5,6 ; 4,6 ; 0,4 ; use 0,0,5 ; 0,4 ; 0,4 ; use 0,3,0 ; 2,4 ; use 1,3,0 ; use 0,3,0 ; 2,4 ; 4,4 ; use 1,7,0

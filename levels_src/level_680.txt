@@ -1,20 +1,20 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil elmas (ayna); çözüm 7 + 5 tepsi / sınır 11; rastgele 0,000; açgözlü kaybeder; yumuşak 0,02
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil elmas (ayna); çözüm 8 + 7 tepsi / sınır 12; rastgele 0,000; açgözlü kaybeder; yumuşak 0,02
 id: level_680
-moves: 11
+moves: 12
 roll: off
 specials: on
 refill: 22 2-3
 type: boss
 rules: scarce
-goals: navy 27, coral 21, purple 20
+goals: navy 25, coral 22, purple 20
 grid:
 #     #     #     G1:nbb G1:nbb #     #     #
-#     #     nbc   nnn   nyb   pyc   #     #
-#     ncb   ybn   ynn   yyc   pcy   pcyLc4 #
-pcb   ppb   cnn   cbpB1 cbp   ccp   nyy   nyn
-pbc   cby   bbnLb6 bbb   nnb   nny   nny   yyp
-pbc   ppp   ppp   bnc   cpb   yny   ybc   yyp
-#     cpp   yyp   pyy   ypn   pnb   bpc   #
-#     #     cby   cby   cbc   bbn   #     #
+#     #     nbb   cny   nyb   pyc   #     #
+#     ncb   ybc   ynn   yyn   pcy   pcy   #
+pcb   ppb   cnn   cbp   cbp   cnp   nyy   byn
+pnc   cby   byn   bby   cnb   nbn   cny   yyp
+pbc   ppp   ppp   bnc   cpb   ynyG  ybcG  yypG
+#     cpp   yypB1 pyy   ypn   pnnG  bccG  #
+#     #     cby   nby   cyb   bbc   #     #
 #     #     #     cby   cbp   #     #     #
-solution: 3,3 ; 3,3 ; 4,2 ; use 0,4,0 ; 4,2 ; 2,2 ; use 0,2,1 ; 3,0 ; use 0,6,2 ; 3,2 ; use 1,1,2 ; use 0,4,1
+solution: 1,5 ; 2,6 ; use 1,4,1 ; 3,1 ; use 1,2,1 ; 2,1 ; 1,5 ; use 1,5,1 ; use 0,5,3 ; use 0,1,6 ; 1,3 ; use 0,3,2 ; 1,2 ; use 0,1,2

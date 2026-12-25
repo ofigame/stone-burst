@@ -1,4 +1,4 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:scarce; şekil L (ayna); çözüm 5 + 4 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,23
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:scarce; şekil L (ayna); çözüm 7 + 4 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,13
 id: level_298
 moves: 10
 roll: off
@@ -6,14 +6,14 @@ specials: on
 refill: 28 2-2
 type: scarce
 rules: scarce
-goals: blue 15, yellow 18, navy 20
+goals: blue 16, yellow 19, navy 18
 grid:
-#     #     #     cp    cp    cp    cb    yb
-#     #     #     bp    yc    nc    nb    nn
-#     #     #     bp    pp    nn    cb    nni2
-cp    ny    yn    yc    pc    nn    nn    by
-cp    cn    yn    by    cb    cn    cy    py
-cp    cy    pp    bp    nb    yb    cb    pyi1
+#     #     #     cp    cy    cp    cbi2  yb
+#     #     #     bp    yc    nc    nb    pn
+#     #     #     bp    pp    nn    cb    nn
+cp    ny    yn    yc    pc    bn    nn    by
+cp    cn    yn    by    cbi1  cn    cy    py
+cp    yy    cp    bp    nb    ybi1  cb    py
 cp    cy    bp    np    ny    yn    yn    pn
-yyi1  yy    yc    pc    py    ny    nb    bb
-solution: 2,5 ; 4,4 ; use 0,0,5 ; 5,3 ; use 0,2,3 ; 2,5 ; use 0,4,0 ; 6,1 ; use 0,7,0
+yy    yy    yc    pc    py    ny    nb    bb
+solution: 5,6 ; 4,5 ; 5,5 ; 5,4 ; use 1,4,0 ; 7,3 ; 5,2 ; use 0,7,0 ; use 0,7,0 ; 1,5 ; use 0,3,0

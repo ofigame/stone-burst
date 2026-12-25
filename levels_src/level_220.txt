@@ -1,19 +1,19 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil U (ayna); çözüm 21 + 0 tepsi / sınır 26; rastgele 0,005; açgözlü kaybeder; yumuşak 0,00
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil U (ayna); çözüm 19 + 0 tepsi / sınır 24; rastgele 0,035; açgözlü kaybeder; yumuşak 0,04
 id: level_220
-moves: 26
+moves: 24
 roll: off
 refill: 33 2-3
 type: boss
 rules: noSpecials
-goals: blue 26, coral 29, envelope 3
+goals: blue 21, coral 23, envelope 3
 grid:
-bby   ccp   ccp   #     #     bcp   ycc   ybp
-cpy   cpc   ccp   #     #     pcc   ycb   ycp
-bpc   cpp   cpp   #     #     ccp   bbb   cpb
-ypp   ypb   bcp   cyp   cbb   cby   bbb   bpb
-ybp   yyb   cpb   pcb   cbcEy ycp   ypb   byc
-ccb   cbp   cyb   ccc   pbc   ybp   byc   bbyEp
-ycb   ycc   pbb   ybc   byb   pyc   bbc   yyc
-pcb   bcb   yby   ypb   yyy   ppp   cyy   yyy
-ycc   ccp   ybb   cbb   bbpEy pbp   cyy   yyy
-solution: 3,5 ; 1,3 ; 6,5 ; 3,6 ; 6,1 ; 5,4 ; 5,4 ; 0,5 ; 0,5 ; 7,0 ; 6,1 ; 3,5 ; 6,3 ; 3,3 ; 1,0 ; 1,0 ; 6,4 ; 5,5 ; 7,6 ; 5,5 ; 5,4
+bpy   ccb   ccp   #     #     bcpEc ycc   ybp
+ccy   cpc   pcb   #     #     pcc   yyb   ycp
+byp   cby   cpp   #     #     ccp   bbb   bpb
+ypp   ypb   bcp   cypEc cbp   pbc   byy   cpb
+ypp   ybb   cpc   pcb   bbc   ycp   ybb   byc
+ccb   cypEy ycb   ccc   cpb   ybp   ppc   bby
+bcb   ypy   bbb   pbc   byc   pyy   cbc   ypc
+ycy   byb   yby   ypb   ccy   pyp   cpy   yyy
+ybc   ypy   cyb   ybb   ybp   pbp   cyy   yyy
+solution: 3,5 ; 4,6 ; 2,5 ; 2,4 ; 4,4 ; 3,4 ; 4,3 ; 6,1 ; 2,2 ; 3,6 ; 3,4 ; 3,3 ; 2,4 ; 2,5 ; 6,7 ; 5,4 ; 5,5 ; 7,0 ; 6,0

@@ -276,6 +276,7 @@ namespace KatKat.Game
         {
             if (!FtueDirectEnabled) return false;
             if (!FtueDirectForce && (Application.isBatchMode || SaveDirectoryOverride != null)) return false;
+            if (TapeIsMain) return TapeFtueStart();
             if (!FtueDirectDue(_save.Data, _catalog.Count)) return false;
             GameAnalytics.Log("ftue_direct_level", ("level_number", 1));
             StartLevel(0); // kalp/çevrimdışı kapısı geçmezse StartLevel haritayı kendisi açar

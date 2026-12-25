@@ -1,19 +1,19 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil kesik köşe; çözüm 8 + 6 tepsi / sınır 11; rastgele 0,000; açgözlü kaybeder; yumuşak 0,06
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil kum saati (ayna); çözüm 9 + 6 tepsi / sınır 13; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_620
-moves: 11
+moves: 13
 roll: off
 specials: on
-refill: 23 2-3
+refill: 25 2-3
 type: boss
 rules: scarce
-goals: navy 21, yellow 15, purple 32
+goals: coral 34, purple 26, yellow 34
 grid:
-#     #     G1:pcc G1:cpb G1:cpb cyb   #     #
-#     ccc   ccc   pcnR  cpc   cpc   pnp   #
-pbn   ccy   pcy   bpb   cpbB1 bpc   pnc   pnn
-pnc   yybR  pby   pyy   cby   bbc   nyc   nbn
-ppc   pbc   cbp   pyn   nbp   bbp   byn   nyp
-ppb   ybb   pbb   bcn   ncn   pncR  pcb   pyb
-#     pbp   pcy   ypp   ppn   ccn   pcb   #
-#     #     pny   ycy   cpc   ccn   #     #
-solution: 1,2 ; rot 5,5 ; 3,4 ; use 1,2,1 ; 1,1 ; 3,1 ; 4,2 ; use 1,5,0 ; use 1,6,1 ; 6,2 ; use 0,0,2 ; 0,3 ; use 0,2,0 ; use 0,6,3
+ncp   ycp   G1:yyc G1:cbc G1:ycb ynp   nyy   ynn
+ncc   pbp   npc   ycy   bbb   ynp   nby   ynn
+#     ncb   cbb   ypn   bpy   bpp   ybn   #
+#     pycB1 npb   yyp   yny   bny   ybn   #
+#     cyy   pnc   ypc   ypn   cybR  ppn   #
+#     ycc   ycp   cnp   yybR  ncy   yny   #
+pcn   nyp   pbp   bbc   byy   ycn   bnc   ycy
+pcn   ncbR  ppc   pcc   bcn   bnc   ynn   ycy
+solution: rot 5,4 ; rot 4,5 ; 4,2 ; use 0,0,1 ; 6,2 ; 3,3 ; use 0,6,0 ; use 0,0,0 ; 4,2 ; 0,0 ; 5,1 ; 5,0 ; use 0,5,0 ; use 0,5,0 ; use 0,0,1

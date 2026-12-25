@@ -1,18 +1,18 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil çatı; çözüm 5 + 5 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,04
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil çatı; çözüm 6 + 4 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_109
 moves: 10
 roll: off
 specials: on
-refill: 32 2-3
-goals: purple 27, blue 24, navy 26
+refill: 32 2-2
+goals: purple 19, blue 20, navy 22
 grid:
-#     #     #     cbp   cbc   #     #     #
-#     pbp   pbp   cbp   ypc   ybci1 ycc   #
-pnn   pnc   ncc   nyc   nbb   nby   ppy   pby
-pnn   nnp   cpp   cpc   ppb   byy   bcy   bnc
-pcnG  ncn   ncy   cpy   yny   pnb   cpb   cnc
-cbnG  ccnG  bpy   npp   bnp   byn   byb   ync
-ybnG  ybyG  npyi1 nyc   nyp   byn   bbc   nbp
-ybbG  cbb   cyy   ycb   bcb   cpn   byc   nyp
-ynb   ynp   cbpi1 cbb   ycn   ypn   yyp   ypp
-solution: 5,2 ; use 0,0,3 ; 4,2 ; use 0,3,0 ; 5,3 ; 2,4 ; use 0,1,1 ; use 0,3,0 ; 7,4 ; use 0,3,0
+#     #     #     cb    cy    #     #     #
+#     pp    pb    cn    yb    yp    yb    #
+pn    pn    nbi1  nc    nb    nb    pci1  pb
+pn    nn    cy    cp    bp    pc    bb    bn
+pc    nc    nc    cy    bn    yn    cp    cn
+cb    cc    bp    np    cn    bb    py    bn
+bc    yb    np    ny    ny    py    bb    nb
+yb    cb    cy    yc    bc    cp    by    ny
+yn    yn    cb    cbi1  yc    yp    yy    yp
+solution: 0,4 ; 0,2 ; use 0,1,1 ; 0,2 ; use 0,3,0 ; 0,3 ; 0,3 ; use 1,0,6 ; 4,4 ; use 1,0,3

@@ -1,18 +1,18 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 nefes; şekil kenar çentikleri; çözüm 4 + 4 tepsi / sınır 10; rastgele 0,095; açgözlü kazanır; yumuşak 0,83
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 nefes; şekil kenar çentikleri; çözüm 4 + 3 tepsi / sınır 10; rastgele 0,015; açgözlü kaybeder; yumuşak 0,54
 id: level_318
 moves: 10
 roll: off
 specials: on
 refill: 48 2-2
-goals: blue 43, coral 28
+goals: blue 27, coral 21
 grid:
 cb    cp    cb    py    yc    bp    bp    yy
-cp    cb    pp    cp    cp    bp    cp    bb
-pb    cb    yy    cy    yb    cc    bb    bb
-pb    pb    cy    by    pb    by    bb    yb
-pc    pc    by    by    cy    yc    by    yy
-pb    pb    bb    cc    yc    pc    yy    yy
-yc    yy    yp    bb    cp    bb    by    by
-yc    yp    cp    yb    pp    bp    yy    yp
-yc    #     #     #     #     bp    bp    yp
-solution: 2,2 ; use 0,5,0 ; 7,1 ; 0,4 ; use 0,0,0 ; 0,1 ; use 1,0,0 ; use 0,0,0
+cp    cb    pp    cp    cp    by    cp    bb
+pb    cc    yy    cy    yb    cc    bb    by
+pb    pb    cp    by    pb    by    cb    yb
+pc    pc    by    bb    cy    yc    by    yy
+pb    pb    bb    cc    yc    pc    yy    yp
+yc    yy    yp    bb    cp    bb    bc    by
+pc    yp    cp    yb    pp    bc    yy    yp
+yc    #     #     #     #     cp    bp    yp
+solution: 5,4 ; 5,3 ; use 0,0,5 ; 6,3 ; use 0,7,0 ; 3,4 ; use 0,0,1

@@ -1,4 +1,4 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:exact; şekil zikzak; çözüm 5 + 4 tepsi / sınır 10; rastgele 0,005; açgözlü kaybeder; yumuşak 0,73
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:exact; şekil zikzak; çözüm 6 + 4 tepsi / sınır 10; rastgele 0,005; açgözlü kaybeder; yumuşak 0,06
 id: level_178
 moves: 10
 roll: off
@@ -6,15 +6,15 @@ specials: on
 refill: 32 2-2
 type: exact
 rules: exact
-goals: coral 32, navy 27, blue 27
+goals: coral 23, navy 21, blue 20
 grid:
-yn    yn    pn    py    bc    cc    cc    #
-#     yn    yn    cb    bc    bp    cp    cb
-np    bc    bb    cb    pb    pp    pp    #
-#     nn    nn    cc    cn    pp    py    py
-bp    bb    bb    yb    nb    pn    nc    #
-#     yb    yb    yc    nc    yn    yc    yb
-pn    pn    bn    bc    cc    yn    yn    #
-#     nc    nc    pp    cn    cn    cc    cc
-cb    nb    bb    pp    cb    cc    yc    #
-solution: 5,4 ; 3,5 ; use 1,6,0 ; 3,1 ; use 1,0,0 ; 4,3 ; use 1,1,0 ; 6,0 ; use 0,1,0
+yn    yn    pc    pn    bc    cc    cc    #
+#     yp    yn    cb    bc    bp    cp    cb
+np    bn    bb    cp    pb    py    pp    #
+#     np    nn    cn    cb    pp    py    yy
+bp    bn    bb    yb    np    pn    nc    #
+#     yb    yb    yc    nc    yn    cc    yb
+pn    pn    bn    bc    cc    yy    yn    #
+#     nc    nc    pp    cn    nn    cc    cc
+cb    nb    bb    pp    bb    cc    yc    #
+solution: 5,1 ; 4,0 ; use 0,1,7 ; 0,6 ; 2,5 ; use 1,5,0 ; 3,5 ; 3,1 ; use 2,1,0 ; use 0,0,0

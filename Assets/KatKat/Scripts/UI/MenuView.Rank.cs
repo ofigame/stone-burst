@@ -34,7 +34,7 @@ namespace KatKat.UI
 
         private RectTransform _rankList;
         private RankFx _rankFx;
-        public bool IsRankShown => _rankFx != null;
+        public bool IsRankShown => _rankFx != null || _satinRank;
 
         // ---- Ölçüler ve renkler (1080 birim) ------------------------------------------------------------------
 
@@ -73,6 +73,7 @@ namespace KatKat.UI
         /// <summary>Sıralama ekranını kurar ya da (aynı ekrandayken) yalnız içeriği yeniler; giriş animasyonu bir kez.</summary>
         public void ShowRanking(RankScreenModel m, Action back, Action info)
         {
+            if (SatinSettings) { ShowRankingSatin(m, back, info); return; } // Saten 19/20 (MenuView.SatinDialogs)
             bool first = !IsRankShown;
             var page = NewPage(Ui3.Ready ? Ui3.GameBackground(0) ?? RankArt("bg") : RankArt("bg")); // ui3/07: şeftali çizgili zemin (Z1)
             _rankFx = page.gameObject.AddComponent<RankFx>();
@@ -90,7 +91,7 @@ namespace KatKat.UI
             RankSelfCard(page, m); // giriş yoksa kayıt düğmesi kartın içinde (2026-11-11)
         }
 
-        public void CloseRanking() { _rankFx = null; }
+        public void CloseRanking() { _rankFx = null; _satinRank = null; }
 
         private void RankHeader(RectTransform page, Action back, Action info)
         {

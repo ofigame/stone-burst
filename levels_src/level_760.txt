@@ -1,20 +1,20 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil artı; çözüm 15 + 0 tepsi / sınır 18; rastgele 0,005; açgözlü kaybeder; yumuşak 0,00
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil artı; çözüm 29 + 1 tepsi / sınır 32; rastgele 0,005; açgözlü kaybeder; yumuşak 0,00
 id: level_760
-moves: 18
+moves: 32
 roll: off
 paint: 2
 refill: 25 2-3
 type: boss
 rules: noSpecials
-goals: blue 32, purple 35, coral 21, envelope 3
+goals: blue 40, purple 44, coral 31
 grid:
-#     #     ppb   ppb   pcb   npb   #     #
-#     #     bcn   bcn   ccn   pbn   #     #
-bcc   ncc   ncbEc npp   nnb   ppp   cpb   ppb
-npn   bpn   nbb   nnp   bnb   ppp   bpp   ppbEn
-ppb   ppn   pnn   pnp   cnb   pbb   bpp   pnb
-cpb   npp   npp   pbn   ncc   pbc   bcb   bnb
-cbb   ccp   ncp   cnb   bbc   ncc   pcc   cnc
-#     #     cnp   cbb   cbb   pcc   #     #
-#     #     bnp   bbp   bbnEp bcn   #     #
-solution: 1,5 ; 4,5 ; 4,2 ; 2,1 ; 2,1 ; 7,4 ; 2,0 ; 3,6 ; 4,6 ; 3,0 ; 3,0 ; 3,2 ; 4,5 ; 6,2 ; 3,2
+#     #     ppbG  ppb   pcb   npb   #     #
+#     #     bcnG  bcnG  cpn   pbn   #     #
+bbc   nccG  ncbG  nppG  nnb   ppp   cpb   ppc
+nnn   bpnG  nbbG  nnc   bnb   npp   bbp   pcb
+ppb   ccn   pnn   ppc   cnb   pbb   bpp   pnb
+ccb   npc   npp   pcp   nbc   pbc   bcb   bnb
+cpb   cpp   ncn   cbb   bnn   ncp   ppc   cnc
+#     #     cnp   cpb   cbb   pcc   #     #
+#     #     bnp   bcc   bnn   bcn   #     #
+solution: 5,2 ; 6,2 ; 4,5 ; 4,2 ; 5,5 ; 6,4 ; 5,3 ; 5,6 ; 6,2 ; 7,2 ; paint 1,4,b ; 0,4 ; 1,4 ; 1,5 ; 3,6 ; paint 2,6,p ; 2,5 ; 0,5 ; use 0,2,0 ; 0,2 ; 2,0 ; 2,1 ; 3,3 ; 4,0 ; 5,3 ; 4,3 ; 2,1 ; 3,2 ; 4,0

@@ -1,20 +1,20 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil T; çözüm 6 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,17
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil T; çözüm 9 + 6 tepsi / sınır 13; rastgele 0,000; açgözlü kaybeder; yumuşak 0,02
 id: level_830
-moves: 10
+moves: 13
 roll: off
 specials: on
 paint: 1
 refill: 23 2-3
 type: boss
 rules: scarce
-goals: navy 32, purple 27, yellow 29, sponge 2
+goals: navy 29, purple 27, yellow 28, sponge 2
 grid:
-pyyk1 yyb   ypp   yyp   nbn   nbn   pbn   nyp
-yby   yyb   bypk1 byp   bnn   bynSyb pnnk1 nyp
-pby   ypp   cyn   bpn   ypp   nbp   bpp   bnp
-pby   npy   bpn   cpy   cnpSb nnn   nnyk1 bny
-pcy   ycc   bcc   ccc   cbn   ccy   nny   bny
-#     #     bcb   cnb   cnp   pcy   #     #
-#     #     ccck2 pnb   ccn   ycy   #     #
+pyy   ynb   yyp   yyp   nbn   nbc   pbn   nypk2
+yby   yyb   bnpk1 nbp   byn   bnn   pyc   nypSy
+pby   ypnk1 cyn   bpn   ybp   nppk1 bpbScn bbp
+pbp   npy   bpn   cyp   pcc   ynn   nby   bnc
+pcy   ycc   byc   ccc   ynn   ccyk1 nnp   bny
+#     #     bcb   ncb   cyc   pcy   #     #
+#     #     cnc   pnb   ccb   ycy   #     #
 #     #     ccc   ccp   ypp   ppp   #     #
-solution: 7,0 ; 6,3 ; use 1,4,0 ; 5,2 ; use 1,5,0 ; use 0,0,0 ; 0,0 ; use 0,2,0 ; 5,3 ; 1,2 ; use 0,0,0 ; use 0,5,0
+solution: paint 4,2,n ; 4,0 ; 2,0 ; use 0,5,0 ; use 0,5,0 ; 2,5 ; 1,4 ; use 0,0,0 ; 5,1 ; 7,0 ; use 1,0,0 ; use 0,1,0 ; 3,6 ; 1,0 ; use 0,0,0

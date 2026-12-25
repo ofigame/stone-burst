@@ -1,19 +1,19 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:pure; şekil dikdörtgen; çözüm 22 + 0 tepsi / sınır 22; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:pure; şekil artı (ayna); çözüm 27 + 1 tepsi / sınır 27; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_968
-moves: 22
+moves: 27
 roll: off
-refill: 28 2-3
+refill: 21 2-3
 type: pure
 rules: noSpecials, exact
-goals: yellow 29, purple 36, coral 29, star 3
+goals: purple 24, coral 16, blue 28, star 4
 grid:
-cyn   cnn   ypp   cyp   cyp   ppc   ypy
-cnn   cnn   ynn   ccp   ccc   ppy   ppy
-cyc   ynp   yyn   nnp   nyc   pyp   cpc
-ppn   pnn   pny   ypc   cpy   yyp   npp
-yyn   ncn*  cyc   pnc   ppc   ynp   npn
-nnp   ccp   cpc   nnp   nnn   ycpG  yyn
-pnp   pcp*  cnc   nyc   ccpG  ycpG  yynG
-nyn   ccy   cnp   yny   ycyG  pcyG  pnnG
-ycc   ccp   ncp   yyp*  ynp   pnpG  pnn
-solution: 5,2 ; 0,5 ; 3,3 ; 6,0 ; 2,0 ; 6,0 ; 5,0 ; 2,3 ; 2,0 ; 3,1 ; 4,0 ; 0,0 ; 1,4 ; 1,4 ; 0,4 ; 1,0 ; 2,7 ; 2,2 ; 0,3 ; 0,6 ; 3,5 ; 2,7
+#     #     pyp   ypb   ypb   #     #
+#     #     pcb   ycc   ybb   #     #
+yby   ycb   ccc*  cbp   bpb   bpy   ybb
+ccc   ppyG  yyb   cyc*  byy   bcp   ybp
+ccbG  pbpG  yyyG  pccG  pbc   pbc   ppy
+byb   bybG  cppG  ybp   ycy   yyy   bby
+bbb   bcy*  bpb   pyp   bpc   pbb   pyb
+#     #     pyy   bpy   pyb*  #     #
+#     #     byy   bpb   cpb   #     #
+solution: 6,4 ; 5,3 ; 5,3 ; 3,5 ; 6,5 ; 3,6 ; 3,6 ; use 0,2,0 ; 2,2 ; 2,6 ; 4,2 ; 2,5 ; 4,4 ; 3,4 ; 3,4 ; 3,0 ; 3,0 ; 4,0 ; 2,2 ; 4,2 ; 2,7 ; 3,7 ; 0,4 ; 2,7 ; 2,4 ; 1,6 ; 0,5

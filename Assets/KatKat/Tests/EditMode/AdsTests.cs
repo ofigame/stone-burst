@@ -13,7 +13,7 @@ namespace KatKat.Tests
         {
             // 2026-11-26 (kullanıcı: "hem oyuncuyu boğmayalım hem de para kazanalım"): ilk 7 bölüm yok, 3 bölümde bir, 150 sn,
             // ödüllüden sonra 90 sn.
-            var p = new InterstitialPolicy(new AdConfig());
+            var p = new InterstitialPolicy(new AdConfig { InterstitialEveryLevels = 3 });
             for (int lv = 1; lv <= 7; lv++) { p.LevelCompleted(lv); Assert.IsFalse(p.ShouldShow(lv, 1000), $"bölüm {lv}"); }
             p.LevelCompleted(8); p.LevelCompleted(9);
             Assert.IsFalse(p.ShouldShow(9, 1000), "8. bölümden beri yalnız 2 bölüm");
@@ -47,7 +47,7 @@ namespace KatKat.Tests
             Assert.AreEqual(2, c.ExtraMoves); // 2026-11-29: +2 hamle
             Assert.AreEqual(1, c.ExtraMovesPerLevel);
             Assert.AreEqual(8, c.InterstitialFirstLevel);
-            Assert.AreEqual(3, c.InterstitialEveryLevels);
+            Assert.AreEqual(5, c.InterstitialEveryLevels); // 2026-12-24: 8. bölüm, sonra 5'te bir
             Assert.AreEqual(150f, c.InterstitialMinSeconds);
             Assert.AreEqual(90f, c.InterstitialAfterRewardedSeconds);
             Assert.AreEqual(12, c.InterstitialSessionCap);
@@ -90,6 +90,14 @@ namespace KatKat.Tests
             RankStars.Record(meta, "level_002", 2);
             Assert.AreEqual(3, RankStars.For(meta, "level_001"));
             Assert.AreEqual(5, RankStars.Total(meta));
+        }
+
+        [Test]
+        public void Tape_Interstitial_At8_ThenEvery5()
+        {
+            // 2026-12-24 yapımcı: "ilk reklam 8. bölümde gelecek 5 bölümde bir reklam çıkacak".
+            foreach (int k in new[] { 8, 13, 18, 23, 498 }) Assert.IsTrue(KatKat.Game.GameController.TapeAdAfter(k), "bölüm " + k);
+            foreach (int k in new[] { 1, 5, 7, 9, 12, 14, 500 }) Assert.IsFalse(KatKat.Game.GameController.TapeAdAfter(k), "bölüm " + k);
         }
     }
 }

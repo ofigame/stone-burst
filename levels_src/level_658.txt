@@ -1,4 +1,4 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:resource; şekil kesik köşe; çözüm 7 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,04
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:resource; şekil L (ayna); çözüm 10 + 5 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_658
 moves: 10
 roll: off
@@ -6,15 +6,15 @@ specials: on
 refill: 23 2-3
 type: resource
 rules: exact
-goals: navy 32, yellow 25, purple 25, star 3
+goals: blue 18, purple 25, yellow 24, star 3
 grid:
-#     #     G1:ybn G1:ypp G1:ynn #     #
-#     cbn   ybn   ypc   ynp   pcn   #
-cnn   cnc   pbc   ppy   pnn   pyb   ppy
-bnn*  ynb   ybc   cyp   cbn   nyn   npb
-cnn   nnb*  ncc   nyp   cbb   nyn   ncp
-ccy   pby   pny   nnp   ynbB1 cpn   ccn
-ccy*  pyy   pyp   nyy   byp   npp   cpp
-#     npn   nyc   yyy   nbb   nbb   #
-#     #     yyc   ypb   npb   #     #
-solution: 0,5 ; 1,3 ; use 0,0,5 ; 1,1 ; use 0,1,1 ; 2,2 ; use 0,2,1 ; 2,4 ; use 0,3,0 ; 3,5 ; use 0,0,2 ; 1,1 ; use 0,1,1
+#     #     #     G1:ncn G1:bcp G1:npb nyb
+#     #     #     ppn   npp   cny   cyn
+#     #     #     cpp   pnnB1 cyy   pyn
+#     #     #     ppn   cbn   ppy   npy
+bpy   ypb   cny   bbc   cpc   pnc   pcb
+pyn   ypy   bny   cpy   ypn   cpn*  cbb
+pyn   nyc   nbc   ycn   ynn   cnp   cpn
+cyb   ncy*  bpc   bpb   ncb   npy   cny
+cnb*  ycp   ycb   bnc   npb   npy   cpy
+solution: 2,4 ; 5,7 ; 4,5 ; 3,5 ; 3,4 ; use 0,4,1 ; use 0,6,0 ; 3,1 ; use 0,4,1 ; 0,4 ; 0,7 ; 0,4 ; 0,6 ; use 0,0,4 ; use 1,5,1

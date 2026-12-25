@@ -1,19 +1,19 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:pure; şekil T (ayna); çözüm 15 + 0 tepsi / sınır 15; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:pure; şekil U (ayna); çözüm 27 + 1 tepsi / sınır 27; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_688
-moves: 15
+moves: 27
 roll: off
-refill: 27 2-3
+refill: 30 2-3
 type: pure
 rules: noSpecials, exact
-goals: blue 28, yellow 37, navy 25, envelope 3
+goals: purple 37, navy 31, blue 31
 grid:
-npn   G1:nbb G1:pbb G1:pbb G1:ybp yybEp yyy   nby
-bpn   nyy   yny   bnp   nnp   yyb   npy   nyy
-byn   yyb   pnn   pnn   pnn   nyb   yyb   pyp
-byy   pnyEn pbn   nyb   pyy   bnb   bnb   pbp
-ypy   ybp   bbn   byb   yyy   ynyEb byp   byp
-ypy   yby   nyp   bbp   pby   pny   npy   nny
-#     #     byp   byn   ppn   ppn   #     #
-#     #     pbp   bbnB1 bpn   ypy   #     #
-#     #     ppn   ppy   ppy   yby   #     #
-solution: 5,1 ; 6,0 ; 4,3 ; 2,2 ; 2,5 ; 0,3 ; 2,3 ; 1,3 ; 3,2 ; 1,3 ; 1,2 ; 1,1 ; 1,3 ; 3,0 ; 3,2
+bnb   G1:bnp G1:nbn #     #     G1:ppy G1:pnn bnn
+ppb   pbp   nbp   #     #     ppy   bnp   npp
+ypy   pyy   ppp   #     #     ynb   ppb   bnp
+ypy   ynb   ypb   yyp   yyp   pyb   ppnB1 bpb
+ppp   nnp   byn   bnb   nby   nyn   bnb   yny
+bbn   ypb   bnn   bbp   nbp   yny   nnyG  nyb
+bby   ypn   pby   yyb   npp   bppG  bbyG  byyG
+yyy   bbp   byn   pbb   ynb   nbn   pnbG  pypG
+nyn   byn   bbn   npy   bpy   npp   pnp   pnp
+solution: 3,5 ; 3,4 ; 2,7 ; 5,2 ; 2,6 ; 2,6 ; 2,5 ; 1,6 ; 2,2 ; 1,3 ; 2,1 ; 0,6 ; 2,5 ; 2,6 ; 5,8 ; 0,7 ; 3,8 ; 3,7 ; 1,8 ; use 0,7,0 ; 4,3 ; 5,1 ; 7,7 ; 5,2 ; 5,2 ; 7,1 ; 7,3

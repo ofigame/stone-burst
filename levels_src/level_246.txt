@@ -1,18 +1,18 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 nefes; şekil zikzak; çözüm 4 + 4 tepsi / sınır 10; rastgele 0,055; açgözlü kaybeder; yumuşak 0,88
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 nefes; şekil zikzak; çözüm 5 + 3 tepsi / sınır 11; rastgele 0,065; açgözlü kaybeder; yumuşak 0,73
 id: level_246
-moves: 10
+moves: 11
 roll: off
 specials: on
 refill: 44 2-2
-goals: blue 43, yellow 35
+goals: blue 36, yellow 30
 grid:
-#     pb    yb    yb    ny    ny    ny    pn
-py    pn    ny    yb    yy    by    by    #
-#     nn    nn    by    bb    pb    yp    yb
-pn    np    ny    pb    bb    bb    ny    #
+#     pb    yb    yb    ny    np    ny    pn
+py    pn    ny    yb    yy    bn    by    #
+#     nn    pn    by    bb    py    yp    yb
+pn    np    ny    pb    bn    bb    ny    #
 #     bp    pn    by    bb    bb    np    ny
 yn    yy    yy    nb    ny    yp    nb    #
-#     yy    nb    np    nb    pb    pb    pb
+#     yy    nb    np    nb    pb    py    pb
 np    bp    bb    nb    ny    bp    nn    #
-#     bn    py    py    py    by    ny    nb
-solution: 4,2 ; use 0,2,0 ; 4,0 ; 3,1 ; use 0,2,0 ; 1,0 ; use 0,6,0 ; use 0,3,0
+#     bn    py    py    pb    by    ny    nb
+solution: 1,0 ; 2,0 ; use 0,4,0 ; 3,1 ; 4,2 ; use 0,5,0 ; 2,0 ; use 0,2,0

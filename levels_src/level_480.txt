@@ -1,20 +1,20 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil elmas; çözüm 6 + 5 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,19
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil T (ayna); çözüm 10 + 5 tepsi / sınır 14; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_480
-moves: 10
+moves: 14
 roll: off
 specials: on
-refill: 22 2-3
+refill: 27 2-3
 type: boss
 rules: protect
-goals: yellow 28, navy 22, sponge 1
+goals: navy 33, blue 31, sponge 1
 grid:
-#     #     #     yyn   yyn   #     #     #
-#     #     cpn   bby   bpn   cpn   #     #
-#     ccb   cpc   pcb   ybc   ybn   cpn   #
-ypb   pyb   ppbSbp pyy   ybcLc6 npc   ypc   ypyP
-ppcP  ppb   cyb   ppy   yby   ycy   bcbLc5 bbc
-bcnP  bpn   cnb   nnn   ybb   byy   pyc   bbc
-#     pcn   pcc   bbb   bpb   bbc   nyc   #
-#     #     ycb   ypb   pnc   bpc   #     #
-#     #     #     npn   pnn   #     #     #
-solution: 7,4 ; 3,3 ; use 0,3,0 ; use 0,2,1 ; 1,2 ; 4,2 ; use 0,5,1 ; 2,1 ; use 0,3,1 ; 4,2 ; use 0,3,0
+bnb   bbb   cbyP  cbyP  cyn   bpn   bpb   pnb
+bnp   bpn   byn   ynp   byc   pcb   ybbSc cbn
+bbpG  ynb   nnp   bnn   byn   ccp   cby   nnn
+ynbG  ncbG  cbc   nby   cnc   yby   cyc   ybn
+nnbG  ypnG  ncp   ccc   ybc   ncc   pyn   ypc
+ynyG  ycyG  nnn   ycn   ycp   cby   pby   ppp
+#     #     cbn   pny   cpy   pnn   #     #
+#     #     bbb   bpy   pnn   pnn   #     #
+#     #     bpb   byb   ppc   bpcP  #     #
+solution: 3,6 ; 2,5 ; 4,5 ; 2,6 ; use 2,6,0 ; 4,3 ; use 2,5,0 ; 4,0 ; 5,0 ; use 2,2,0 ; 2,5 ; use 0,0,0 ; 0,0 ; use 2,0,0

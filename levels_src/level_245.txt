@@ -1,18 +1,18 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil kesik köşe; çözüm 5 + 5 tepsi / sınır 10; rastgele 0,020; açgözlü kaybeder; yumuşak 0,73
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil kesik köşe; çözüm 6 + 5 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,04
 id: level_245
 moves: 10
 roll: off
 specials: on
 refill: 30 2-3
-goals: purple 36, coral 33, envelope 2
+goals: purple 34, coral 34, envelope 2
 grid:
-#     #     pcn   pbb   cyb   ycb   #     #
-#     ncp   ncc   yccEn nnn   ycbEn cbb   #
-byn   nyn   ncn   cbc   ync   bnc   cbp   pbyi2
-nyb   npn   nbn   pyc   ync   cyp   cpp   ppy
-bcb   bpb   ycb   ycb   ypy   cyp   cpb   pnb
-bcc   ppb   cbp   ynpi1 ypy   byp   ccc   pcbi1
-bcc   npc   nbp   cbpi1 pyb   byp   ycp   pcb
-#     ncy   pcy   cpy   pyb   bpy   npy   #
-#     #     ppp   ppp   ppy   ppy   #     #
-solution: 6,2 ; 5,3 ; use 0,4,0 ; 4,4 ; 2,5 ; use 0,2,1 ; use 1,5,0 ; 0,3 ; use 1,3,0 ; use 0,5,0
+#     #     pcnEn pcb   cyp   ycb   #     #
+#     ncp   nyy   ybc   nnc   ycb   cbb   #
+byni2 nyc   ncn   ccb   yny   bnc   cbni1 pby
+cyb   npn   nnn   pbc   bnc   cyb   ypp   npyi1
+bcb   bpyEp ycb   bcb   ypy   cyp   cpb   pnb
+bcc   ppb   cbp   ynp   ypy   byn   ycp   pcb
+bcc   npc   nbp   cbp   pyb   bnp   ccp   pcb
+#     ncy   pcy   cpy   nyb   bpy   yyy   #
+#     #     ppp   pbp   ppyi1 cpy   #     #
+solution: 2,5 ; 2,4 ; 4,4 ; 4,4 ; use 0,3,1 ; use 0,3,0 ; 3,0 ; use 1,2,0 ; 5,4 ; use 1,3,0 ; use 0,1,1

@@ -167,6 +167,7 @@ namespace KatKat.UI
 
         private void ShowSettingsUi1(bool sound, bool vibration, Action back, Action onLevels)
         {
+            if (SatinSettings) { ShowSettingsSatin(sound, vibration, back, onLevels); return; } // bant: Saten 03
             if (Ui3.Ready) { ShowSettingsUi3(sound, vibration, back, onLevels); return; } // ui3/05
             var page = NewPage(RankArt("bg"));
             Ui1.Round("Back", page, "icon-back", new Vector2(0f, 1f), new Vector2(108f, -130f), 140f, onLevels ?? back);
@@ -426,7 +427,9 @@ namespace KatKat.UI
             _trialModal = root;
             var trialDim = Ui1.Dimmer(root, CloseTrials);
             // ui3/09: deneme listesi tam sayfa; alt menü (harita sayfasının) karartılmadan görünür.
-            if (Ui3.Ready) ((RectTransform)trialDim.transform).offsetMin = new Vector2(0f, 400f + ShellBarH);
+            // Bant ana sayfası: alt sekmeler gizli, liste ekranın altına dek iner (mavi boşluk kalmasın).
+            float barH = TapeListTitle != null ? 0f : ShellBarH;
+            if (Ui3.Ready) ((RectTransform)trialDim.transform).offsetMin = new Vector2(0f, 400f + barH);
             var pageBg = Ui3.Ready ? U3SageBg() : RankArt("bg");
             if (pageBg != null)
             {
@@ -434,22 +437,22 @@ namespace KatKat.UI
                 var bgi = UiFactory.Image("PageBg", root, pageBg, Color.white);
                 bgi.preserveAspect = false;
                 bgi.raycastTarget = true;
-                UiFactory.Stretch(bgi.rectTransform, 200f, 200f, 400f, 400f + ShellBarH);
+                UiFactory.Stretch(bgi.rectTransform, 200f, 200f, 400f, 400f + barH);
             }
             var body = UiFactory.Rect("Body", root);
             UiFactory.Stretch(body, 200f, 200f, 400f, 400f); // güvenli alan içi
             Ui1TopBar(body, CloseTrials, null); // yerlesim 09: üst satır haritayla aynı; başlık 821×154 (y 250), açıklama 821×115
-            Ui1.Ribbon(body, Loc.T(TrialListTitleKey), new Vector2(0.5f, 1f), new Vector2(0f, -250f), new Vector2(821f, 154f), 60);
+            Ui1.Ribbon(body, TapeListTitle ?? Loc.T(TrialListTitleKey), new Vector2(0.5f, 1f), new Vector2(0f, -250f), new Vector2(821f, 154f), 60);
             var sub = Ui1.Decor("SubPlate", body, "header-ivory");
             sub.preserveAspect = false;
             UiFactory.Place(sub.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -390f), new Vector2(860f, 125f));
-            var st = Ui1.Label("Sub", sub.transform, Loc.T(TrialListSubKey), 34, Ui1.Navy, false);
+            var st = Ui1.Label("Sub", sub.transform, TapeListSub ?? Loc.T(TrialListSubKey), 34, Ui1.Navy, false);
             UiFactory.Stretch(st.rectTransform, 80, 80, 14, 20);
             st.enableAutoSizing = true; st.fontSizeMax = 34; st.fontSizeMin = 20;
 
             var viewport = UiFactory.Rect("Viewport", body);
             viewport.anchorMin = Vector2.zero; viewport.anchorMax = Vector2.one;
-            viewport.offsetMin = new Vector2(30f, ShellBarH + 10f);
+            viewport.offsetMin = new Vector2(30f, barH + 10f);
             viewport.offsetMax = new Vector2(-20f, -470f);
             viewport.gameObject.AddComponent<RectMask2D>();
             var hit = viewport.gameObject.AddComponent<Image>();
@@ -486,13 +489,14 @@ namespace KatKat.UI
                 var ic = UiFactory.Image("Rule", disc.transform, RuleIcons.For(it.Rules.Count > 0 ? it.Rules[0] : "exact"), Color.white);
                 ic.raycastTarget = false;
                 UiFactory.Stretch(ic.rectTransform, 18f, 18f, 18f, 18f);
-                var nt = Ui1.Label("Name", row.transform, (idx + 1) + ". " + it.Title, 48, ink, true, TextAnchor.MiddleLeft);
+                string label = it.Num == null ? (idx + 1) + ". " + it.Title : it.Num == "" ? it.Title : it.Num + ". " + it.Title;
+                var nt = Ui1.Label("Name", row.transform, label, 48, ink, true, TextAnchor.MiddleLeft);
                 UiFactory.Place(nt.rectTransform, new Vector2(0f, 0.5f), new Vector2(210f + 300f, 30f), new Vector2(600f, 78f));
                 // Arapçada (sağdan sola) üç nokta kesmesi satırı tamamen siliyordu (2026-11-09 dil denetimi): sığmazsa küçülür.
                 nt.textWrappingMode = TextWrappingModes.NoWrap;
                 nt.overflowMode = Loc.IsRtl ? TextOverflowModes.Overflow : TextOverflowModes.Ellipsis;
                 nt.enableAutoSizing = true; nt.fontSizeMax = 48; nt.fontSizeMin = 28;
-                Loc.Set(nt, (idx + 1) + ". " + it.Title);
+                Loc.Set(nt, label);
                 var it2 = Ui1.Label("Intro", row.transform, it.Intro ?? "", 32, ink2, false, TextAnchor.MiddleLeft);
                 UiFactory.Place(it2.rectTransform, new Vector2(0f, 0.5f), new Vector2(210f + 300f, -32f), new Vector2(600f, 56f));
                 it2.enableAutoSizing = true; it2.fontSizeMax = 32; it2.fontSizeMin = 20;

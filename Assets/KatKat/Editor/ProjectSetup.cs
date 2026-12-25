@@ -31,7 +31,6 @@ namespace KatKat.EditorTools
         {
             ApplyPlayerSettings();
             CreateBootScene();
-            CreatePeelLabScene();
             CreateGameScene();
             RegisterBuildScenes();
             AssetDatabase.SaveAssets();
@@ -121,15 +120,6 @@ namespace KatKat.EditorTools
             var boot = new GameObject("Bootstrap");
             boot.AddComponent<Bootstrap>();
             EditorSceneManager.SaveScene(scene, BootScene);
-        }
-
-        [MenuItem("Kat Kat/Kurulum/PeelLab Sahnesi")]
-        public static void CreatePeelLabScene()
-        {
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            CreateCamera();
-            new GameObject("PeelLab").AddComponent<KatKat.View.PeelLab>();
-            EditorSceneManager.SaveScene(scene, PeelLabScene);
         }
 
         [MenuItem("Kat Kat/Kurulum/Game Sahnesi")]

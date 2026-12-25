@@ -1,4 +1,4 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:protect; şekil zikzak; çözüm 7 + 7 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,04
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:protect; şekil zikzak; çözüm 8 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_748
 moves: 10
 roll: off
@@ -6,15 +6,15 @@ specials: on
 refill: 28 2-3
 type: protect
 rules: protect, exact
-goals: yellow 53, blue 32, navy 47
+goals: yellow 42, blue 28, navy 34
 grid:
-yny   ynp   ccyi1 ncy   nyp   ypb   ynbP  #
-#     ycy   ccy   cbb   pbb   ynn   ynb   ynbP
-ycn   ycy   bcy   cbn   nnb   ncn   ncni2 #
-#     yny   bbn   ppbi1 bnb   nbp   cpp   cpb
-bpy   bnni1 pnn   bnb   npc   pnc   pcc   #
-#     ycc   byn   byni1 nnc   cyc   cyc   yyb
-yyc   yyc   yny   nbn   nyy   yyn   yyc   #
-#     byn   yyn   ncb   pcy   ccn   yyn   cpnP
-bny   bnb   ypb   ppb   ppy   ccy   ycn   #
-solution: 4,4 ; use 0,3,0 ; 5,1 ; use 0,0,0 ; 3,1 ; 3,0 ; use 0,5,0 ; 3,0 ; use 0,0,0 ; use 0,0,0 ; 2,2 ; use 0,5,0 ; 2,5 ; use 0,1,0
+ynbP  ynpP  ccy   npy   nyy   ypb   ynb   #
+#     ycy   ccn   cbb   pbbi1 ynn   bnb   ynb
+ycn   yby   bcb   cbyi1 nnb   ncn   ncn   #
+#     yny   bbn   ppb   bny   nbp   cpp   cpb
+bpyi2 byn   pnc   bnb   ncc   ppc   pcc   #
+#     ycci1 bpn   byn   nnp   cyc   cby   yyb
+yyc   nyc   ynb   nyn   cyy   ypni1 yyc   #
+#     byp   yyy   ncb   pby   ccn   yyp   cpn
+bny   bnbP  ypb   ppb   ppy   ccy   ycn   #
+solution: 1,1 ; 1,3 ; 1,2 ; use 0,2,0 ; 2,4 ; 3,5 ; use 1,0,0 ; 6,0 ; use 0,3,0 ; use 0,0,0 ; 1,1 ; 2,1 ; use 0,1,0 ; use 0,0,0

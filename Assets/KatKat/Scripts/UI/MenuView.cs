@@ -1759,8 +1759,12 @@ namespace KatKat.UI
         public void OpenLanguagePickerForCapture() => ShowLanguagePicker();
 
         /// <summary>Dokuz dil, her biri kendi yazısıyla; geçerli dil turkuaz. Dışarı dokununca kapanır.</summary>
+        /// <summary>Yakalama: dil seçici.</summary>
+        public void LanguagePickerForTest() => ShowLanguagePicker();
+
         private void ShowLanguagePicker()
         {
+            if (SatinSettings) { ShowLanguagePickerSatin(); return; } // Saten 21 (MenuView.SatinDialogs)
             if (Ui3.Ready) { ShowLanguagePickerUi3(); return; } // ui3/22
             var root = UiFactory.Stretch(UiFactory.Rect("LanguagePicker", _page));
             var dim = UiFactory.Image("Dim", root, UiArt.Box, new Color(0.03f, 0.08f, 0.1f, 0.6f));

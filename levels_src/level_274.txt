@@ -1,18 +1,18 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil artı; çözüm 5 + 4 tepsi / sınır 10; rastgele 0,015; açgözlü kaybeder; yumuşak 0,42
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil artı; çözüm 6 + 4 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_274
 moves: 10
 roll: off
 specials: on
 refill: 24 2-2
-goals: coral 27, purple 19, envelope 3
+goals: coral 21, purple 18, envelope 3
 grid:
 #     #     yb    yy    by    #     #
 #     #     yp    np    by    #     #
-yy    yc    bc    yb    yb    yy    by
-yc    yc    cc    bc    bn    by    cy
-cp    yb    cb    bb    cn    cy    cp
-pp    pbEp  pb    cb    cn    bb    cy
-bp    ycEc  pc    bb    bn    bbEb  by
-#     #     pc    bc    bn    #     #
+yy    yc    bc    yb    yb    yy    bp
+yc    pc    cp    bc    bn    by    cy
+pp    yb    cn    bb    cy    cpEy  cy
+cp    pb    pb    cc    cn    bb    ypEc
+bp    pcEy  pc    yb    bc    pb    by
+#     #     yb    bc    bn    #     #
 #     #     pc    pn    cn    #     #
-solution: 4,3 ; 1,4 ; use 1,2,1 ; 1,2 ; use 1,3,1 ; 4,3 ; use 0,2,0 ; 2,3 ; use 1,0,5
+solution: 1,4 ; 0,4 ; 0,3 ; use 1,0,5 ; 2,5 ; 3,0 ; 4,1 ; use 2,6,2 ; use 2,3,0 ; use 0,5,2

@@ -1,18 +1,18 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 nefes; şekil kesik köşe; çözüm 4 + 2 tepsi / sınır 10; rastgele 0,140; açgözlü kazanır; yumuşak 0,98
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 nefes; şekil kesik köşe; çözüm 5 + 3 tepsi / sınır 10; rastgele 0,020; açgözlü kaybeder; yumuşak 0,69
 id: level_732
 moves: 10
 roll: off
 specials: on
 refill: 42 2-2
-goals: blue 22, purple 18
+goals: blue 22, purple 19
 grid:
-#     #     py    pn    pn    pp    #     #
-#     ny    ny    pn    bb    pn    bn    #
-by    bn    nn    yn    pb    nn    bn    bn
+#     #     py    pb    pn    pp    #     #
+#     ny    by    pn    bb    pn    bn    #
+by    bb    nn    yn    py    nn    bp    bn
 by    nn    nb    yb    yb    by    py    py
 nb    py    yy    yy    yp    pp    yn    pn
-nb    pb    yn    pn    by    np    bn    pn
+nb    pb    yn    pn    by    np    bn    pb
 py    pp    bn    nn    by    yn    yy    yn
-#     yp    yy    yb    yn    bn    bn    #
+#     yp    py    yb    yn    bp    bn    #
 #     #     yy    yy    by    bn    #     #
-solution: 4,1 ; 3,3 ; use 1,4,0 ; 3,1 ; use 1,2,0 ; 6,2
+solution: 2,3 ; 4,2 ; use 0,4,0 ; 4,1 ; 6,2 ; 5,1 ; use 0,2,0 ; use 0,1,1

@@ -1,19 +1,19 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil kenar çentikleri; çözüm 6 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,02
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil kenar çentikleri; çözüm 7 + 5 tepsi / sınır 11; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_410
-moves: 10
+moves: 11
 roll: off
 specials: on
 refill: 25 2-3
 type: boss
 rules: scarce
-goals: navy 21, coral 28, sponge 1
+goals: navy 21, coral 27, sponge 1
 grid:
-nbc   npc   ypc   #     bbn   bby   cby   cby
-nbcSy npb   npb   nyy   bbn   bby   ynb   ycb
-nbb   ybb   ycb   cbp   byp   cynk1 cbb   bbbk1
-#     yyc   ycc   bbck2 cyck2 ybpk1 bcp   bbp
-#     pyy   pyy   ccy   cny   nyb   nbp   bbpk1
-cpy   ppy   pcp   cyp   byy   byn   #     #
-#     #     npp   cyn   ypc   bpn   #     #
-ncc   ncc   ncc   ccc   ypn   bpy   pyy   pyy
-solution: 1,4 ; 1,1 ; use 0,0,0 ; use 0,1,4 ; 2,2 ; use 0,2,6 ; 1,4 ; use 0,0,1 ; 4,4 ; 2,4 ; use 1,3,1 ; use 0,3,1
+nbc   bpc   ypc   #     bbn   bby   cpy   cbyk2
+nbc   npb   npb   nyy   cbn   bpy   ynb   ybb
+nbb   yby   ycb   cbp   byp   cyn   cbbk1 byb
+#     yyc   ycc   pbck1 cyc   ybp   bpnk2 bbp
+#     pyy   pyb   ccy   cny   nyb   nbp   bbp
+cpySy ppy   pcp   yyp   bcyk1 byn   #     #
+#     #     nyp   cyn   ypc   bpn   #     #
+ncc   ncc   ncck1 ccc   ypn   bpy   pyy   pyy
+solution: 7,3 ; 6,1 ; use 0,1,0 ; 2,2 ; 2,2 ; 6,3 ; use 0,0,0 ; 2,2 ; use 1,2,1 ; 0,5 ; use 1,3,4 ; use 0,2,0

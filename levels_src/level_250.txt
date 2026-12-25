@@ -1,19 +1,19 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil U (ayna); çözüm 15 + 0 tepsi / sınır 20; rastgele 0,005; açgözlü kaybeder; yumuşak 0,04
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil çatı; çözüm 20 + 0 tepsi / sınır 25; rastgele 0,020; açgözlü kaybeder; yumuşak 0,04
 id: level_250
-moves: 20
+moves: 25
 roll: off
-refill: 33 2-3
+refill: 32 2-3
 type: boss
 rules: noSpecials
-goals: coral 28, blue 37, envelope 3
+goals: blue 8, purple 10, envelope 3
 grid:
-cnp   cnp   cpb   #     #     nnb   ccb   ccn
-cpn   nnb   nnc   #     #     nnb   cnb   ccn
-cbb   bnb   bnn   #     #     bnb   bcb   bnn
-cbnk1 cbb   bpb   bnc   pbb   pbc   bbc   bbpEn
-nbb   nbc   ncn   ncb   bbp   npc   npbEb bbp
-cbb   bcb   pcb   bcpEc bbc   cpp   pcb   pcb
-cbb   bcp   npn   cpb   ppc   pbck1 bpn   bpn
-cnp   cpb   pnn   pbp   ppc   ppc   ncb   bcc
-ncn   ncn   nbp   ncn   ppn   npn   nbp   ncck2
-solution: 5,3 ; 5,0 ; 0,4 ; 1,4 ; 5,0 ; 1,1 ; 6,0 ; 6,0 ; 6,0 ; 1,2 ; 0,3 ; 0,3 ; 5,3 ; 4,5 ; 1,1
+#     #     #     cpn   ppp   #     #     #
+#     pbp   pbp   npb   pbp   pcp   bcn   #
+cnb   nnp   pnp   pbn   cbnk2 cbb   npn   cnnEc
+cpn   npn   cbb   cpc   pnn   cnck1 ppp   nnp
+cnb   nnc   npc   pbp   bbcEp bpp   pcn   cnc
+ncb   npc   bnc   bbp   nbp   nnn   pcp   nnb
+cnb   pnb   ncn   cnb   pnc   cnn   pcn   cbc
+pnc   cpcEc pnc   bcb   cbp   bcb   nbc   nnc
+nbnk1 cbn   ccc   ccb   pbb   pbn   ncn   ncb
+solution: 3,4 ; 3,4 ; 1,1 ; 2,7 ; 4,0 ; 0,4 ; 0,6 ; 1,4 ; 1,5 ; 1,3 ; 4,5 ; 0,2 ; 3,6 ; 1,3 ; 4,6 ; 4,4 ; 4,6 ; 4,5 ; 3,1 ; 4,2

@@ -106,6 +106,7 @@ namespace KatKat.Game
         /// <summary>Kalp kartı: sayı, sonraki kalbe kalan süre, reklamla doldurma. Doldurulunca <paramref name="after"/>.</summary>
         private void ShowHeartsCard(Action after)
         {
+            if (TapeIsMain) { ShowTapeHearts(after); return; } // 2026-12-25 Saten kalp kartı
             _menu.ShowHeartsCard(() =>
             {
                 Ads.Show(AdPlacements.ExtraLife, (o, token) =>

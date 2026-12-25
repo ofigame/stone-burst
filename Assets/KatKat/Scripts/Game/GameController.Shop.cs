@@ -51,6 +51,7 @@ namespace KatKat.Game
 
         public void ShowShop()
         {
+            if (TapeIsMain) { ShowTapeShop(); return; } // 2026-12-25 Saten Bant Mağazası (GameController.SatinUi)
             _hud.HidePanel();
             SetPhase(Phase.Loading);
             _menu.ShowShop(ShopModel(), ShowLevels);

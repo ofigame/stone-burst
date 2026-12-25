@@ -1,21 +1,21 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:scarce; şekil kenar çentikleri; çözüm 7 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,06
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:scarce; şekil kenar çentikleri; çözüm 9 + 7 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_928
 moves: 10
 roll: off
 specials: on
 paint: 1
-refill: 30 2-3
+refill: 30 2-2
 type: scarce
 rules: scarce
-goals: purple 34, navy 40, coral 38
+goals: purple 26, navy 26, coral 29
 grid:
-pyn   pyn   pyn   pyp   pcb   bcb   bby   bbyLc5
-#     #     ycc   ynp   ppp   cpn   ccn   cbyLy6
-#     #     ccy   cnb   ypy   cpy   bcb   bby
-#     cpb   ccy   ccb   ypy   nbc   ncb   cpy
-cpb   cnb   yny   pcp   yyp   nny   bcb   ypy
-npn   ync   yyy   bcp   byp   nnp   nnp   ypc
-bpn   nnc   byc   bcn   byp   bnc   pcn   ycn
-bpn   bnc   cbn   cbn   nbb   ncb   pnb   yby
-byn   nyc   nyn   cbn   nyn   nyn   pny   pby
-solution: 4,2 ; 3,0 ; use 0,0,0 ; 2,7 ; 3,4 ; 3,2 ; use 1,4,1 ; use 1,3,1 ; 4,0 ; use 1,0,0 ; use 0,0,0 ; 4,4 ; use 0,3,0
+py    py    py    py    pc    bc    bb    bb
+#     #     yb    yn    pp    cp    cc    cb
+#     #     nc    cn    yc    cp    bc    bb
+#     pp    cc    ccG   ypG   nb    nc    cp
+cp    ccLp5 ynG   pcG   yyG   nnG   bc    yp
+np    yn    yy    bpG   byG   cn    nn    yp
+bp    nn    by    nc    by    bn    pc    yc
+bp    bn    cb    cb    nb    nc    pn    yb
+by    ny    ny    cb    ny    ny    pn    pb
+solution: 4,1 ; 4,0 ; 6,0 ; use 1,6,0 ; use 0,5,0 ; 6,4 ; 6,5 ; 6,4 ; use 2,6,0 ; use 0,1,0 ; 0,4 ; use 0,7,0 ; 0,6 ; use 0,1,0 ; use 0,5,0 ; 1,7

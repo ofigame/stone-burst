@@ -1,4 +1,4 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:scarce; şekil dikdörtgen; çözüm 6 + 4 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,35
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:scarce; şekil dikdörtgen; çözüm 6 + 4 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,13
 id: level_267
 moves: 10
 roll: off
@@ -6,15 +6,15 @@ specials: on
 refill: 36 2-2
 type: scarce
 rules: scarce
-goals: blue 39, navy 28, purple 35
+goals: blue 23, navy 19, purple 24
 grid:
-pn    yn    np    np    np    yb    yc    bp
-pn    yp    np    np    cc    pc    pc    bc
-pn    cy    py    pn    cc    pb    pb    bn
-by    cn    bc    bc    pb    nb    nb    bb
-by    cy    bc    nb    pn    pn    py    bn
-bc    cy    bb    bb    bb    pn    pb    cn
-yc    yb    bb    cp    yp    pn    yb    cb
-yp    pp    pp    cn    yp    cn    cn    bb
-pc    pp    py    py    yc    cc    cc    bb
-solution: 2,3 ; 5,2 ; 3,3 ; 0,0 ; 0,0 ; use 0,6,0 ; use 0,0,0 ; use 1,7,0 ; 4,1 ; use 1,4,0
+pn    yn    np    bp    np    yc    yc    bp
+pn    yp    nn    np    cc    py    pp    bc
+pn    cy    py    pc    cc    pb    py    bn
+by    cn    nc    by    pb    nb    nc    yb
+by    cy    bc    nb    yn    pn    py    bn
+bc    cy    pp    bc    bb    cn    pb    cn
+yc    yb    bb    cp    yp    pc    yb    cc
+yp    pp    pp    cn    yp    cn    cn    by
+pc    pp    py    py    yc    cc    cc    pb
+solution: 0,7 ; 1,7 ; 0,0 ; 0,0 ; use 1,0,0 ; use 0,2,0 ; 0,0 ; use 0,1,2 ; 2,0 ; use 0,1,0

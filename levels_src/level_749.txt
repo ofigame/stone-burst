@@ -1,19 +1,19 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil elmas (ayna); çözüm 6 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil dalga; çözüm 7 + 5 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_749
 moves: 10
 roll: off
 specials: on
 paint: 2
-refill: 22 2-2
-goals: navy 19, coral 24, blue 21
+refill: 29 2-2
+goals: coral 22, blue 35, yellow 26
 grid:
-#     #     #     G1:yb G1:yb #     #     #
-#     #     bp    nb    yy    yy    #     #
-#     bc    bb    yc    bc    yy    nb    #
-cy    cy    cp    cb    bb    cy    yc    yc
-np    nc    cp    cp    yn    yp    yc    ncB1
-nb    ny    yy    cp    yp    yp    nb    nc
-#     cn    yn    yn    nb    nb    cb    #
-#     #     yn    bc    bc    nc    #     #
-#     #     #     by    by    #     #     #
-solution: 6,3 ; 2,3 ; use 1,0,4 ; use 0,4,0 ; 0,4 ; 3,5 ; use 1,5,1 ; use 0,4,1 ; 5,2 ; 3,2 ; use 1,4,2 ; use 0,1,2
+G1:bn #     G1:pp #     G1:pn #     G1:bn #
+bc    py    bc    nn    nn    by    bb    by
+nc    yp    by    ny    nb    by    bp    py
+nc    yp    yp    cn    bp    yp    yc    pp
+nn    cn    ny    cn    by    yyB1  nn    pc
+cb    cb    bn    cn    bc    bc    yc    bn
+yy    bb    np    nc    np    cy    cp    bp
+bp    np    by    py    nb    cb    bc    bp
+#     bp    #     yb    #     cp    #     nb
+solution: 1,2 ; 1,1 ; 3,1 ; 2,3 ; use 0,5,1 ; use 0,7,1 ; 2,3 ; use 0,2,0 ; use 0,5,1 ; 2,1 ; 0,1 ; use 0,4,1

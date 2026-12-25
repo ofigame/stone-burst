@@ -45,7 +45,7 @@ namespace KatKat.Meta
         // 2026-11-26 (kullanıcı: "hem oyuncuyu boğmayalım hem de para kazanalım"): 11→8. bölüm, 4→3 bölümde bir, 240→150 sn,
         // ödüllüden sonra 120→90 sn, oturum sınırı 8→12 (Resources/Ads/ad_config.json ile aynı).
         public int InterstitialFirstLevel = 8;
-        public int InterstitialEveryLevels = 3;
+        public int InterstitialEveryLevels = 5;
         public float InterstitialMinSeconds = 150f;
         public float InterstitialAfterRewardedSeconds = 90f;
         public int InterstitialSessionCap = 12;

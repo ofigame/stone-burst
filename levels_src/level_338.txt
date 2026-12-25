@@ -1,19 +1,19 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:pure; şekil çatı (ayna); çözüm 23 + 0 tepsi / sınır 23; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00; döndürmeyle başlar;
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:pure; şekil zikzak; çözüm 28 + 0 tepsi / sınır 28; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_338
-moves: 23
+moves: 28
 roll: off
-refill: 29 2-3
+refill: 28 2-3
 type: pure
 rules: noSpecials, exact
-goals: yellow 33, coral 33, star 3
+goals: yellow 17, blue 17, star 3
 grid:
-#     #     #     pcc   pcc   #     #     #
-#     cnn   cnn   cny   pyc   pyn*  ypc   #
-yyy   nyy   cyp   ynp   ync   yyc   ypy   cyy
-nyy   ncy   yyp   cpp   cnc   cpy   ppc   yyn
-npy   nnn   cyn   nyn   cpc   ncn   ncn   yyn*
-nynR  nny   pny   nny   yny   npcR  nyp   yyp
-cnp   pnc   yyc   ccc   cpp   cyp   ycn   cpp
-ccy   ppn   pyc   nyn   pcn   ncn   ccy   ypp
-ncy   nyy   nyn   nyn   ycc*  ccc   cnc   ppy
-solution: rot 0,5 ; 7,3 ; 6,5 ; 3,0 ; 5,2 ; 7,2 ; 1,6 ; 0,2 ; 4,8 ; 3,7 ; 4,7 ; 0,7 ; 4,3 ; 4,2 ; 3,7 ; 3,2 ; 6,1 ; 5,1 ; 4,4 ; 4,3 ; 4,2 ; 5,3 ; 4,2
+#     yyy   ncy   nyy*  byb   byy   bbc   nnc
+byy   ycn   yyn   ynb   cby   bbc   nbc   #
+#     byb   ccy   bcn   ccn   yyb   ncy   nby
+nybR  bcy   cyn   cnb   cnb   bnn   ybb   #
+#     ybn   ync*  yyn   ycy   ccc   nnn   cyy
+ybb   bcc*  cbnR  nyb   bnn   yyn   nnn   #
+#     cbc   ynb   ccy   ncb   yny   nny   bcn
+bnc   bbb   cyc   ccb   bcn   nbc   bby   #
+#     bnn   bcn   ybc   yby   ynb   nby   nyn
+solution: 5,6 ; 6,0 ; 6,0 ; 1,0 ; 6,7 ; 5,2 ; rot 2,5 ; 2,5 ; 2,4 ; 2,3 ; 2,2 ; 1,3 ; 1,2 ; 6,4 ; 1,0 ; 1,0 ; 2,0 ; 1,0 ; 3,0 ; 3,1 ; 4,0 ; 1,1 ; 2,0 ; 1,2 ; 2,1 ; 1,2 ; 1,3 ; 0,5

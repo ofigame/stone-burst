@@ -1,4 +1,4 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:resource; şekil dikdörtgen; çözüm 6 + 4 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,06
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:resource; şekil dikdörtgen; çözüm 8 + 4 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_837
 moves: 10
 roll: off
@@ -7,15 +7,15 @@ paint: 2
 refill: 32 2-2
 type: resource
 rules: exact
-goals: blue 41, yellow 20, purple 27
+goals: blue 34, yellow 21, purple 23
 grid:
 bb    bc    G1:bn G1:pn G1:by G1:by bb    bb
-cb    nc    pn    pn    by    by    yb    pp
-bb    by    bn    np    np    yp    yn    pp
-nb    ny    bp    ny    ny    yn    cn    pb
-pb    pc    pp    pp    nb    nb    yn    pn
-pc    pc    bnB1  cb    nb    cb    cc    bn
-pc    nc    bn    yb    cp    cp    cc    bb
+cb    nc    pb    pn    by    by    yb    pp
+bn    by    bn    np    np    yp    yn    pp
+nb    ny    bp    ny    by    yn    cc    pb
+pb    pc    yp    pp    nb    nb    yn    pn
+yc    py    bn    cb    ny    cb    cc    by
+pc    nc    bn    yb    cp    pp    cc    bnB1
 np    bp    bn    cn    yp    yn    cc    bn
-nn    pp    nb    bb    cn    yn    bn    cc
-solution: 2,5 ; 4,4 ; 6,2 ; use 0,4,1 ; 5,1 ; use 0,0,0 ; 3,0 ; 4,0 ; use 0,3,0 ; use 0,0,0
+nn    pp    nb    cb    cn    yn    bn    cc
+solution: paint 3,3,p ; 3,2 ; use 0,0,2 ; 0,0 ; use 0,6,0 ; 4,2 ; 4,2 ; use 1,0,0 ; 6,4 ; use 1,5,0 ; 7,5 ; 4,7

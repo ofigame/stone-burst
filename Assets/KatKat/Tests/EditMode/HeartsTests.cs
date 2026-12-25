@@ -12,15 +12,16 @@ namespace KatKat.Tests
         {
             var m = new MetaSave();
             const long t = 1_000_000;
-            Assert.AreEqual(5, Hearts.Count(m, t));
+            Assert.AreEqual(3, Hearts.Max, "2026-12-24: 3 can");
+            Assert.AreEqual(3, Hearts.Count(m, t));
             Assert.AreEqual(0, Hearts.SecondsToNext(m, t));
             Assert.IsTrue(Hearts.Spend(m, t));
             Assert.IsTrue(Hearts.Spend(m, t + 60));
-            Assert.AreEqual(3, Hearts.Count(m, t + 60));
+            Assert.AreEqual(1, Hearts.Count(m, t + 60));
             Assert.AreEqual(Hearts.RegenSeconds, Hearts.SecondsToNext(m, t), "sayaç ilk harcamada başlar");
-            Assert.AreEqual(4, Hearts.Count(m, t + Hearts.RegenSeconds), "30 dk sonra +1");
+            Assert.AreEqual(2, Hearts.Count(m, t + Hearts.RegenSeconds), "30 dk sonra +1");
             Assert.AreEqual(Hearts.RegenSeconds, Hearts.SecondsToNext(m, t + Hearts.RegenSeconds));
-            Assert.AreEqual(5, Hearts.Count(m, t + 10 * Hearts.RegenSeconds), "en çok 5");
+            Assert.AreEqual(3, Hearts.Count(m, t + 10 * Hearts.RegenSeconds), "en çok 3");
             Assert.AreEqual(0, m.heartsMissing);
         }
 
@@ -29,12 +30,12 @@ namespace KatKat.Tests
         {
             var m = new MetaSave();
             const long t = 5_000_000;
-            for (int i = 0; i < 5; i++) Assert.IsTrue(Hearts.Spend(m, t));
+            for (int i = 0; i < Hearts.Max; i++) Assert.IsTrue(Hearts.Spend(m, t));
             Assert.AreEqual(0, Hearts.Count(m, t));
             Assert.IsFalse(Hearts.Spend(m, t));
             Assert.AreEqual(0, Hearts.Count(m, t - 99999), "saat geri alınınca kalp eksilmez, sayaç yeniden başlar");
             Hearts.Refill(m);
-            Assert.AreEqual(5, Hearts.Count(m, t));
+            Assert.AreEqual(Hearts.Max, Hearts.Count(m, t));
             Assert.AreEqual("29:59", Hearts.Clock(29 * 60 + 59));
             Assert.IsFalse(Hearts.LevelUses(19));
             Assert.IsTrue(Hearts.LevelUses(20));

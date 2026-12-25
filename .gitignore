@@ -41,3 +41,8 @@
 # Firebase REST yapılandırması (AppGallery derlemesi google-services.json'dan üretir)
 /Assets/KatKat/Resources/Online/firebase_rest.json
 /Assets/KatKat/Resources/Online/firebase_rest.json.meta
+
+# 2026-12-25: eski mod arşivleri yerel kalır (yüzlerce MB)
+/Arsiv/
+# Unity test koşucusunun bıraktığı geçici sahneler
+/Assets/InitTestScene*

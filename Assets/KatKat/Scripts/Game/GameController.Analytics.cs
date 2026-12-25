@@ -83,7 +83,6 @@ namespace KatKat.Game
             {
                 // 2026-12-20 analitik 2.0: ilk ön plan olayı ve kurulum özellikleri hedef bağlanınca.
                 if (!Telemetry.Started) Telemetry.Foreground(_save.Data.highestUnlocked > 0);
-                GameAnalytics.Property("glass_progress", KatKat.UI.GlassStage.ContiguousCleared().ToString());
                 GameAnalytics.Property("drop_progress", _save.Data.highestUnlocked.ToString());
             }
         }

@@ -1,20 +1,20 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:order; şekil kenar çentikleri; çözüm 6 + 5 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,02
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:order; şekil çatı (ayna); çözüm 7 + 5 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_838
 moves: 10
 roll: off
 specials: on
-refill: 30 2-2
+refill: 29 2-2
 type: order
 rules: exact
-goals: coral 26, yellow 38, blue 30
+goals: blue 23, yellow 18, purple 21
 grid:
-G1:nb #     #     nci2  G1:nc #     #     G1:py
-by    bb    cyi1  nyi2  ny    py    py    py
-by    bb    cb    ccLy5 cb    ybi1  pb    bb
-yy    yn    yp    cc    yb    yn    yn    yp
-yy    yp    np    bc    bc    cn    cn    yy
-cc    nb    pb    yn    bc    bb    cpi1  yy
-ccLy4 np    pp    pn    pc    ppi1  pp    bp
-cp    cp    cpi1  yp    yc    yy    ypB1  yp
-by    by    by    #     #     by    by    bp
-solution: 5,3 ; 3,3 ; 4,2 ; use 0,0,1 ; 5,3 ; use 0,0,1 ; 2,4 ; use 0,0,1 ; 2,4 ; use 0,4,0 ; use 0,0,1
+#     #     #     bci2  G1:bc #     #     #
+#     bb    nb    pb    pp    np    yp    #
+by    nn    nc    nn    pc    nc    npi1  by
+nc    pn    bn    cc    pn    bc    yc    np
+ny    yy    by    by    yb    yb    bp    nbi1
+nn    yn    cn    yp    nyi1  np    bnB1  pn
+nc    yp    nn    cb    nc    pc    bp    pp
+yci1  ybLn3 nb    pb    bn    pp    cbLn4 bp
+bn    yni1  nn    bn    pc    yc    bb    pci2
+solution: 0,4 ; 0,4 ; use 0,6,1 ; 2,4 ; use 0,0,2 ; 5,5 ; use 0,4,0 ; 4,1 ; use 0,0,6 ; 3,5 ; 5,2 ; use 0,1,2

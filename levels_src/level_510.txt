@@ -1,4 +1,4 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil U; çözüm 6 + 4 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,04
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil U; çözüm 7 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_510
 moves: 10
 roll: off
@@ -6,14 +6,14 @@ specials: on
 refill: 27 2-3
 type: boss
 rules: protect
-goals: blue 32, coral 22, navy 23
+goals: blue 32, coral 30, navy 25
 grid:
-nyn   pyn   pynK1:1 #     #     yby   pbyK1:1 ynb
-nycP  npb   ppb   #     #     ycp   cyy   ynb
-byp   cyb   nyp   npbK1:1 npb   yyp   cyp   ynb
-ncn   ncc   cpy   nyb   nyb   ybb   pcb   pny
-pcb   ppc   ppc   ncy   bcp   byp   byb   ypy
-ypc   pby   npc   cyn   byp   nyp   cbp   cpcP
-ybn   yby   cbb   cyc   bpc   nbb   pbn   npcP
-ybcLp4 ybp   pbb   byc   bpc   ybn   pyy   nyc
-solution: 3,6 ; 4,4 ; use 0,0,0 ; 3,2 ; use 0,7,0 ; 2,3 ; use 0,5,0 ; 1,1 ; use 0,2,0 ; 5,5
+npn   pynP  pyn   #     #     yby   pby   ynb
+nypP  npb   ppb   #     #     ycp   cpyLp4 ynb
+byy   cyb   nyc   npb   npy   yyp   cyp   ynb
+ncn   ncc   cpy   nyp   nbb   ypbK1:2 pcb   pny
+pcb   ppcK1:2 ppc   ncc   bcp   cyp   byb   ypy
+ybcP  pby   npn   cyb   byp   npn   cbp   cpb
+cbc   yyy   cbb   cnc   bpc   nbb   pbcK1:2 npc
+ypc   ync   pbb   byc   ppp   ybc   pyb   nyc
+solution: 3,6 ; 4,4 ; use 0,0,0 ; 0,3 ; use 0,0,5 ; 5,3 ; 7,3 ; use 0,2,2 ; 5,1 ; use 1,6,0 ; 1,4 ; use 1,1,0 ; use 0,0,0

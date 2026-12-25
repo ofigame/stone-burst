@@ -1,20 +1,20 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil merdiven; çözüm 6 + 5 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,04
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil merdiven; çözüm 8 + 6 tepsi / sınır 12; rastgele 0,000; açgözlü kaybeder; yumuşak 0,02
 id: level_780
-moves: 10
+moves: 12
 roll: off
 specials: on
 paint: 1
 refill: 24 2-3
 type: boss
 rules: protect
-goals: coral 22, blue 33, navy 23
+goals: coral 22, blue 31, navy 26
 grid:
-pnc   bnn   bnyi1 npc   #     #     #     #
-pnc   pcb   bpy   cby   cpy   #     #     #
-ppc   cpb   ppb   cyy   cny   nnn   #     #
-pnci2 ybc   bpc   cby   cnb   bnpi1 bnpi1 #
-yyc   yyp   pbb   cyb   bbb   cbp   cbb   ynyP
-pyp   cyp   cbn   bbp   bpp   ppb   ppb   pny
-pcp   bnpi1 ynb   nbb   bnn   bpn   nbn   ycy
-pbp   bbyP  ycbi1 ypb   ynp   ycpP  ncb   ycb
-solution: 4,3 ; 2,1 ; use 0,3,0 ; 4,1 ; use 0,3,0 ; 2,1 ; 0,0 ; use 1,1,0 ; use 0,0,0 ; 1,1 ; use 0,1,0
+pnc   bnn   bny   npc   #     #     #     #
+ync   pcb   bpy   cbyi1 cpy   #     #     #
+ppc   cpb   pyb   cpn   ync   nny   #     #
+pnb   ybc   bpn   cby   cnb   bypi1 bnp   #
+yyc   yyp   pbb   cyn   bbb   cbp   cbb   ynyi2
+pypi1 cyc   cbb   bbp   npp   ppb   ppb   pnyi1
+pcpi1 bnp   ynn   nbb   bnn   bpn   nbn   ycy
+pbpP  bbyP  ncb   ypbP  ynp   ycp   ncb   ycb
+solution: paint 3,6,n ; 2,6 ; use 0,0,4 ; 4,3 ; use 0,0,0 ; 1,1 ; use 0,3,0 ; 5,4 ; use 0,0,0 ; 5,3 ; use 0,1,1 ; 2,4 ; 7,5 ; use 0,0,4

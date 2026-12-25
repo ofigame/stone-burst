@@ -1,18 +1,18 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil L (ayna); çözüm 5 + 4 tepsi / sınır 10; rastgele 0,015; açgözlü kaybeder; yumuşak 0,46
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil L (ayna); çözüm 6 + 4 tepsi / sınır 10; rastgele 0,010; açgözlü kaybeder; yumuşak 0,17
 id: level_103
 moves: 10
 roll: off
 specials: on
 refill: 30 2-2
-goals: blue 31, yellow 26, coral 22
+goals: blue 21, yellow 16, coral 15
 grid:
-#     #     #     pb    pc    pyi1  py    bb
-#     #     #     nb    yy    nb    yy    by
-#     #     #     nb    nb    cb    yy    by
-#     #     #     bb    yy    yc    py    yp
-cc    cy    nn    nn    nc    yb    pn    yc
-cc    cc    bp    nn    bc    nc    pc    py
-yb    pb    pp    nn    cc    ny    py    py
-yb    yb    bb    nci1  bp    cc    cy    py
-bb    bbi1  bc    nn    ybi2  nb    nb    ny
-solution: 3,0 ; use 0,4,0 ; 6,0 ; use 0,4,2 ; 0,6 ; use 0,7,0 ; 5,0 ; use 0,0,4 ; 6,0
+#     #     #     pc    pb    pp    py    bb
+#     #     #     nb    yy    nb    yn    by
+#     #     #     ny    nb    cb    yy    by
+#     #     #     bb    yy    yc    pn    ybi2
+cc    cy    yn    nn    nc    yc    pb    yc
+cc    cc    bp    nn    bc    nb    pp    cy
+yn    pbi1  pp    cn    nb    nyi1  py    pp
+yb    yc    bb    nci1  bc    cp    cy    py
+bb    bb    bc    np    yb    nb    nb    nc
+solution: 5,1 ; 5,2 ; 4,8 ; use 0,6,0 ; 7,1 ; use 0,4,0 ; 6,3 ; use 0,3,0 ; 0,7 ; use 0,3,1

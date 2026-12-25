@@ -1,4 +1,4 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:scarce; şekil dikdörtgen; çözüm 8 + 8 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,02
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:scarce; şekil dikdörtgen; çözüm 9 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_578
 moves: 10
 roll: off
@@ -6,15 +6,15 @@ specials: on
 refill: 32 2-3
 type: scarce
 rules: scarce
-goals: navy 45, yellow 27, purple 44, sponge 1
+goals: navy 38, yellow 30, purple 39, sponge 1
 grid:
-pyn   pyn   yyy   yyy   ncc   ccp   nbp   bbp
-ppb   pybK1:1 pyp   nyp   nbc   nyy   bpn   bby
-pbn   cny   cyp   bnp   bpc   cyp   cpp   bpp
-ccb   ycb   nnp   bcc   bnb   cny   pyc   nyp
-ycp   cny   nyp   npc   nnb   byy   npy   ccpK1:1
-bbp   cyy   cby   cyc   ccb   nyn   npn   ccn
-bbc   byp   byn   ycn   ncb   ybb   nnn   nby
-ncp   cpp   cnp   nyn   pcp   pnb   pny   npy
-ncp   ppp   ppcSbc pnn   pyp   cnp   cnc   ppc
-solution: 1,6 ; use 0,2,0 ; 2,0 ; 1,4 ; use 0,2,0 ; use 0,6,0 ; 6,1 ; 6,4 ; 5,1 ; use 0,5,0 ; use 1,0,0 ; 4,3 ; use 0,2,0 ; use 0,6,1 ; 2,0 ; use 0,0,1
+pyn   pyp   yny   yyy   ncc   ccp   cbb   bbpSc
+pyb   ppn   pyp   ybp   nyc   nyn   bpn   bbp
+pbp   cnn   cnc   byp   bpc   cyb   cpp   bpy
+ccb   ybbK1:2 nnp   byc   bybK1:2 cny   pyc   nyp
+ycp   cny   npp   nyc   nbb   byy   npy   ccp
+bbb   cyy   ccy   bnc   ccb   nyn   ypn   ccy
+bbp   byc   byy   ycn   ncc   ynb   nyn   nny
+ncy   bpp   cbp   nnc   pcp   nyb   pny   ppy
+ncp   ppb   ppc   pcn   ynp   ccp   cbc   ppc
+solution: 5,3 ; 5,5 ; 7,3 ; 5,4 ; 5,5 ; use 1,7,0 ; use 0,0,0 ; 3,3 ; 1,4 ; use 0,1,0 ; 6,1 ; 0,0 ; use 0,2,0 ; use 0,3,0 ; use 0,0,0

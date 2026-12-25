@@ -1,20 +1,20 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:protect; şekil L; çözüm 6 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,21
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:protect; şekil dikdörtgen; çözüm 8 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00; gate çıkarıldı;
 id: level_997
 moves: 10
 roll: off
 specials: on
-refill: 27 2-3
+refill: 32 2-3
 type: protect
 rules: protect, exact
-goals: coral 37, navy 41, blue 29
+goals: purple 31, yellow 39, coral 44
 grid:
-npp   nynP  G1:nyn G1:cbp G1:cbn #     #     #
-cpp   cpp   pnn   pnp   bbn   #     #     #
-cpn   cnp   pnn   bpb   bpb   #     #     #
-npb   nbc   pbn   bpb   bpy   #     #     #
-npb   nbc   pbn   bcb   nbn   cpy   ncp   ncpP
-cpy   ncy   ncy   cnc   ybn   ybn   pcp   nyp
-ccy   ycy   ncb   cnb   ccbB1 npn   ncn   byn
-pyb   yyc   cpp   ynp   ycp   npn   npy   nyy
-cybP  ccy   cpy   cny   ccc   ppc   ppc   ppy
-solution: 4,4 ; use 0,1,0 ; 3,2 ; use 0,3,4 ; 2,1 ; 0,0 ; use 0,1,1 ; use 0,2,0 ; 4,0 ; 2,0 ; use 1,4,0 ; use 0,6,4
+ncb   bpb   yyc   yyc   bpc   ypbP  pyn   pyp
+ccp   ypc   cyn   cbp   ypp   pbp   cyp   bcy
+cccP  ypc   cby   pbc   bny   pbc   ypc   bcy
+cpc   yyy   ync   ppy   cpn   cnc   cyn   ccn
+cnbP  bpn   nyy   cnb   yyb   ccc   cnn   pcb
+nby   cyb   cbb   ybc   ycb   bby   byb   bnb
+yyy   nnp   bnn   ybn   bpc   cbb   cbn   bny
+yyc   npp   ynn   pcn   ybc   cpc   nnb   pyb
+cyc   cnc   ypb   nbb   pyc   cyn   pnc   ccb
+solution: 5,2 ; 4,3 ; use 0,0,0 ; 4,0 ; 5,0 ; use 1,0,0 ; 4,0 ; use 1,1,0 ; 3,4 ; use 1,2,0 ; 5,0 ; use 1,4,0 ; use 0,0,0 ; 2,1

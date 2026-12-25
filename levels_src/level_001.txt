@@ -1,17 +1,15 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 vitrin; şekil dalga; çözüm 4 + 0 tepsi / sınır 8; rastgele 0,330; açgözlü kazanır; yumuşak 1,00; YEDEK: vitrin1 özel taş;
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil dikdörtgen 5×6; çözüm 4 + 0 tepsi / sınır 14; rastgele 1,000; açgözlü kazanır; yumuşak 1,00
 id: level_001
-moves: 10
+moves: 14
 roll: off
 specials: on
-refill: 34 2-2
-goals: coral 12, blue 11
+refill: 40 2-2
+goals: coral 32
 grid:
-#     cc    #     bb    #     cc    #
-yy    bb    bb    cc    cc    bb    cc
-yy    yy    bb    cc    bb    cc    cc
-yy    cc    bb    cc    yy    yy    yy
-bb    bb    cc    bb    cc    yy    bb
-cc    bb    yy    bb    cc    bb    cc
-yy    yy    cc    bb    bb    cc    cc
-yy    #     bb    #     cc    #     cc
-solution: 3,4 ; 3,4 ; 2,4 ; 1,1
+cp    pc    cc    cc    cp
+cc    cp    pp    cc    pp
+cc    cp    pc    cp    pc
+pc    pp    cc    pp    pp
+cp    pc    pc    cp    cc
+pc    pp    cp    pc    cp
+solution: 3,2 ; 1,0 ; 0,0 ; 0,0

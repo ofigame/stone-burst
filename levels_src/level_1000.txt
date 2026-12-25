@@ -1,19 +1,19 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil elmas (ayna); çözüm 19 + 0 tepsi / sınır 23; rastgele 0,000; açgözlü kaybeder; yumuşak 0,04
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil elmas (ayna); çözüm 22 + 1 tepsi / sınır 26; rastgele 0,000; açgözlü kaybeder; yumuşak 0,04
 id: level_1000
-moves: 23
+moves: 26
 roll: off
 refill: 22 2-3
 type: boss
 rules: protect, noSpecials
-goals: blue 21, purple 23, coral 31, envelope 2
+goals: blue 19, purple 21, coral 24, envelope 3
 grid:
-#     #     #     npnP  ncn   #     #     #
-#     #     pcc   ppc   bpb   bpc   #     #
-#     ncc   ncn   npc   nbb   cbn   pbp   #
-pcbP  cpc   bnc   bcc   bpb   ncb   bcp   nbb
-ppnEn pcn   npp   nbb   pnpEn bbn   bcc   pcb
-pcc   pcn   ccc   bcp   pnp   cbp   bbn   pbn
-#     pbn   ccb   bbp   ccp   ccc   ccn   #
-#     #     pnb   pcc   bcc   ccc   #     #
-#     #     #     cppP  cpp   #     #     #
-solution: 1,4 ; 3,5 ; 1,6 ; 2,1 ; 1,3 ; 4,1 ; 3,4 ; 3,3 ; 2,2 ; 2,1 ; 6,5 ; 7,3 ; 2,5 ; 5,5 ; 5,4 ; 5,3 ; 5,4 ; 5,2 ; 4,4
+#     #     #     npnP  ncnP  #     #     #
+#     #     pcp   pbc   bpb   bpc   #     #
+#     ncc   ncn   npc   nbb   cbp   pbpEp #
+pcb   cpc   bnc   bcn   bpb   ncb   bcc   nbb
+ppn   pcnEp npp   nbb   pnp   bbpG  bcbG  pcb
+pcc   pnn   ccp   bcc   pnnG  cbpG  bbnG  pbnP
+#     pbn   ccb   bbp   ccp   ppcG  ccn   #
+#     #     pnb   pcc   bcc   cccEc #     #
+#     #     #     cpp   cpp   #     #     #
+solution: 4,1 ; 1,2 ; 2,2 ; 3,1 ; 2,3 ; use 0,5,2 ; 3,3 ; 3,2 ; 2,2 ; 7,3 ; 5,3 ; 2,3 ; 4,3 ; 5,3 ; 2,1 ; 1,3 ; 3,7 ; 3,7 ; 5,5 ; 0,4 ; 1,3 ; 0,4

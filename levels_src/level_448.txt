@@ -1,20 +1,20 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:resource; şekil dikdörtgen; çözüm 6 + 5 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,15
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:resource; şekil dikdörtgen; çözüm 11 + 8 tepsi / sınır 11; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_448
-moves: 10
+moves: 11
 roll: off
 specials: on
-refill: 28 2-2
+refill: 28 2-3
 type: resource
 rules: exact
-goals: navy 25, purple 28, blue 23
+goals: navy 30, purple 37, blue 25
 grid:
-nn    ny    by    by    nc    nc    nc
-nb    nn    ny    ny    cc    cc    yc
-by    py    nni1  pbi1  pc    bp    yp
-by    by    py    pbk1  py    ny    cy
-bb    yb    py    cy    cbi1  pck1  cc
-yp    yn    cp    cc    cc    pck1  bck1
-np    ny    ny    np    pp    pp    cp
-nb    bbk2  ny    bni2  cy    py    bp
-ny    by    by    ny    pp    cy    pn
-solution: 0,2 ; 4,0 ; use 1,0,0 ; use 0,0,0 ; 1,1 ; use 0,2,1 ; 4,0 ; 4,0 ; use 0,0,1 ; use 0,4,1 ; 3,2
+nny   nppG  bynG  bpnG  ncpG  nyp   ncp
+npp   byp   nnnG  nyyG  cbbG  ccy   ycp
+bnp   nyy   nyy   pbb   pcc   bpn   ypy
+byn   bnn   pcy   pbp   pyc   yyy   cyy
+bbp   ybyk1 pyp   cyp   cbck2 pcc   ccy
+ypc   ync   cpn   pcc   ccp   pyp   ncb
+npy   pcy   nnb   npc   ppc   bnn   ypy
+nby   bbp   nyyk1 yyy   pnbk1 pyp   bpn
+nyc   byn   bbb   nyb   bpb   nyn   pnn
+solution: 3,3 ; 0,1 ; 1,1 ; use 0,1,0 ; 4,2 ; 4,7 ; use 0,0,2 ; 4,5 ; use 0,0,0 ; use 0,1,0 ; 5,3 ; use 0,3,0 ; 2,5 ; 5,1 ; use 0,0,3 ; use 0,1,0 ; 1,1 ; use 0,0,8

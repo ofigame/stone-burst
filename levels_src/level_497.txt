@@ -1,19 +1,19 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:exact; şekil U (ayna); çözüm 6 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:exact; şekil U (ayna); çözüm 7 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_497
 moves: 10
 roll: off
 specials: on
-refill: 27 2-3
+refill: 27 2-2
 type: exact
 rules: exact
-goals: yellow 28, blue 27, sponge 1
+goals: yellow 26, blue 25, sponge 1
 grid:
-nyp   ncb   pcb   #     #     bcc   bby   bpb
-npp   npc   npn   #     #     bcc   pcySpn bpc
-nbp   nbnG  pbnG  ybn   ycn   ycn   yyp   cnc
-bnp   bcbG  bbbG  bbnG  ync   ypc   ncb   cnc
-bny   cnc   cbbG  nnb   cnb   ypc   bcn   cnn
-pcy   cpy   npb   nbb   pyp   bnp   nny   ccn
-pcy   ppn   bpy   bny   cnp   ynp   ccy   pny
-yyy   yyc   yyy   byp   cyp   ypp   cny   pny
-solution: 4,5 ; use 0,5,0 ; 2,6 ; use 0,0,0 ; 5,2 ; use 0,0,0 ; 5,3 ; 7,2 ; use 0,0,6 ; 3,2 ; use 1,5,0 ; use 0,6,1
+ny    nc    nc    #     #     bp    bb    pp
+cp    pp    np    #     #     bc    yc    bp
+nb    nb    yy    yb    bc    yn    yc    cn
+bn    yc    bb    by    yn    bp    py    cn
+bn    cn    cb    nn    yb    np    bc    cn
+pc    cpSbn np    nn    yc    yn    pn    cc
+pc    pp    bp    bn    cn    yb    cc    pp
+yy    yy    yy    bp    cy    yp    cn    pn
+solution: 2,5 ; 3,4 ; use 0,3,2 ; 2,4 ; use 0,5,0 ; 5,5 ; 4,5 ; use 0,6,0 ; use 0,3,2 ; 5,5 ; use 0,0,0 ; 2,2 ; use 0,6,0

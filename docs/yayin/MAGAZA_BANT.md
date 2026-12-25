@@ -1,0 +1,448 @@
+# Bant sürümü — mağaza metinleri ve görselleri (2026-12-25)
+
+Oyun blok indirmeden **bant kurtarma**ya geçti: 500 bölüm, 5 bölge, 13 canlı, akvaryum.
+Gerçek parayla satın alma şimdilik gizli; metinlerde satın almadan söz edilmiyor.
+
+## Görseller (her dil aynı seti kullanır)
+Oyun içi İngilizce arayüzle çekildi, üzerinde ek yazı yok. Sıra: 01 renkli tahta (bölüm 25) · 02 kombo anı (bölüm 400) ·
+03 harita · 04 kilit ve buz (bölüm 250) · 05 kurtarma kartı · 06 akvaryum · 07 bölgeler.
+- Google Play ve AppGallery: `docs/varliklar/magaza/bant/play/` (1080×1920)
+- iPhone: `docs/varliklar/magaza/bant/iphone/` (1206×2622, 6,3")
+- iPad: `docs/varliklar/magaza/bant/ipad/` (2064×2752, 13")
+- Yeniden üretme: `KATKAT_TAPE_STORE=1080x1920,1206x2622,2064x2752 KATKAT_TAPE_STORE_LV=25,250,400 Unity -batchmode … CaptureTape.RunBatch -lang en`
+
+Sınırlar: AD ≤30 · KISA (Play kısa açıklama) ≤80 · ALT (App Store alt başlık) ≤30 · ANAHTAR (App Store) ≤100 · TAM ≤4000 · YENİ ≤500.
+
+<!-- METİNLER -->
+
+## tr
+AD: Stone Burst: Bant Bulmaca
+ALT: Bantları çöz, dostları kurtar
+KISA: Renkli bantları doğru sırayla soy, altında kalan sevimli dostları kurtar!
+ANAHTAR: bant,bulmaca,kurtarma,akvaryum,penguen,zeka,mantık,renk,soyma,çözme,düğüm,sevimli,hayvan,beyin
+TAM:
+Stone Burst, renkli bantları doğru sırayla soyup altında kalan sevimli dostlarını kurtardığın bir bulmaca oyunu.
+
+Tahtadaki her bant ok yönünde çekilir. Önünde ya da üstünde başka bir bant varsa takılır; hangi bandın önce gideceğini düşün. Aynı renk bantlar zincir gibi birlikte açılır, doğru hamleyle tek dokunuşta tahtanın yarısı temizlenir. Hamleler sınırlı, bu yüzden her dokunuş önemli.
+
+Kurtarılmayı bekleyen 13 dost:
+Penguen, fok, su samuru, kaplumbağa, palyaço balığı, deniz papağanı, denizatı, aksolotl, balon balığı, ahtapot, yunus, manta ve yavru balina. Kurtardığın her canlı akvaryumuna katılır.
+
+5 bölge, 500 bölüm:
+• İlk Kurtarmalar: soyma ve renk zincirleri
+• Renkli Katmanlar: çift katlı bantlar
+• Donmuş Şeritler: buzlu bantlar ve ilerleyen buz
+• Kesik Şeritler: delikli bantlar
+• İki Yön: iki yöne çekilebilen bantlar
+
+Yol boyunca yeni şeyler:
+• Kilitler ve anahtarlar, fermuarlar, makaralar
+• Darbeyle kırılan değerli taşlar
+• Komşularını da söken mavi özel bant ve kombolar
+• Isı tabancası, makas ve ekstra hamle yardımcıları
+
+Ayrıca:
+• Haritada ilerle, her bölümde bir dostunu kurtar
+• Dünya ve ülke sıralamaları
+• Türkçe dahil 9 dil
+
+Stone Burst ücretsizdir ve reklam içerir.
+
+YENİ:
+• Yepyeni oyun: bantları soy, sevimli dostlarını kurtar!
+• 500 bölüm, 5 bölge ve yeni harita
+• 13 canlı ve kendi akvaryumun
+• Yenilenen mağaza, sıralama ve ayarlar
+• Daha küçük indirme boyutu
+
+## en
+AD: Stone Burst: Tape Puzzle
+ALT: Peel tapes, rescue friends
+KISA: Peel colorful tapes in the right order and rescue the cute friends beneath!
+ANAHTAR: tape,puzzle,rescue,aquarium,penguin,logic,brain,color,peel,untangle,cute,animal,unblock
+TAM:
+Stone Burst is a puzzle game where you peel colorful tapes in the right order to rescue the cute friends trapped underneath.
+
+Every tape pulls in the direction of its arrow. If another tape is in front of it or on top of it, it gets stuck, so think about which tape should go first. Tapes of the same color open together like a chain: one smart tap can clear half the board. Moves are limited, so every tap counts.
+
+13 friends waiting to be rescued:
+Penguin, seal, otter, turtle, clownfish, puffin, seahorse, axolotl, pufferfish, octopus, dolphin, manta ray and baby whale. Every creature you rescue joins your aquarium.
+
+5 regions, 500 levels:
+• First Rescues: peeling and color chains
+• Colorful Layers: double-layer tapes
+• Frozen Strips: icy tapes and creeping ice
+• Cut Strips: perforated tapes
+• Two Ways: tapes that pull both ways
+
+New things along the way:
+• Locks and keys, zippers and spools
+• Gems that crack with every hit
+• A blue special tape that peels its neighbors, plus combos
+• Heat gun, scissors and extra-move helpers
+
+Also:
+• Travel the map and rescue a friend in every level
+• World and country leaderboards
+• 9 languages
+
+Stone Burst is free to play and contains ads.
+
+YENİ:
+• A brand-new game: peel the tapes and rescue cute friends!
+• 500 levels, 5 regions and a new map
+• 13 creatures and your own aquarium
+• Redesigned shop, leaderboard and settings
+• Smaller download size
+
+## es
+AD: Stone Burst: Puzzle de cintas
+ALT: Despega cintas, salva amigos
+KISA: ¡Despega las cintas de colores en el orden correcto y rescata a tus amigos!
+ANAHTAR: cinta,puzle,rescate,acuario,pingüino,lógica,mente,color,despegar,adorable,animal,ingenio
+TAM:
+Stone Burst es un juego de puzles en el que despegas cintas de colores en el orden correcto para rescatar a los adorables amigos atrapados debajo.
+
+Cada cinta se tira en la dirección de su flecha. Si otra cinta está delante o encima, se atasca, así que piensa cuál debe ir primero. Las cintas del mismo color se abren juntas como una cadena: un toque inteligente puede limpiar medio tablero. Los movimientos son limitados, así que cada toque cuenta.
+
+13 amigos esperan su rescate:
+Pingüino, foca, nutria, tortuga, pez payaso, frailecillo, caballito de mar, ajolote, pez globo, pulpo, delfín, manta y ballenato. Cada criatura que rescatas se une a tu acuario.
+
+5 regiones, 500 niveles:
+• Primeros rescates: despegar y cadenas de color
+• Capas de colores: cintas de doble capa
+• Tiras congeladas: cintas con hielo que avanza
+• Tiras cortadas: cintas perforadas
+• Dos sentidos: cintas que se tiran hacia ambos lados
+
+Novedades por el camino:
+• Candados y llaves, cremalleras y carretes
+• Gemas que se agrietan con cada golpe
+• Una cinta azul especial que despega a sus vecinas, y combos
+• Ayudas: pistola de calor, tijeras y movimientos extra
+
+Además:
+• Recorre el mapa y rescata a un amigo en cada nivel
+• Clasificaciones mundial y por país
+• 9 idiomas
+
+Stone Burst es gratis y contiene anuncios.
+
+YENİ:
+• ¡Un juego totalmente nuevo: despega cintas y rescata amigos!
+• 500 niveles, 5 regiones y un mapa nuevo
+• 13 criaturas y tu propio acuario
+• Tienda, clasificación y ajustes renovados
+• Descarga más pequeña
+
+## ar
+AD: Stone Burst: ألغاز الشرائط
+ALT: انزع الشرائط وأنقذ الأصدقاء
+KISA: انزع الشرائط الملونة بالترتيب الصحيح وأنقذ الأصدقاء اللطفاء تحتها!
+ANAHTAR: شريط,لغز,إنقاذ,حوض,بطريق,منطق,ذكاء,ألوان,حيوانات,لطيف,تفكير
+TAM:
+Stone Burst لعبة ألغاز تنزع فيها الشرائط الملونة بالترتيب الصحيح لإنقاذ الأصدقاء اللطفاء العالقين تحتها.
+
+يُسحب كل شريط في اتجاه سهمه. إذا كان أمامه أو فوقه شريط آخر فسيعلق، لذا فكّر في الشريط الذي يجب أن يذهب أولًا. الشرائط من اللون نفسه تُفتح معًا كالسلسلة: لمسة ذكية واحدة قد تُخلي نصف اللوحة. الحركات محدودة، فكل لمسة مهمة.
+
+13 صديقًا ينتظرون الإنقاذ:
+البطريق والفقمة وثعلب الماء والسلحفاة وسمكة المهرج والبفن وفرس البحر والأكسولوتل والسمكة المنتفخة والأخطبوط والدلفين والمانتا وصغير الحوت. كل مخلوق تنقذه ينضم إلى حوضك المائي.
+
+5 مناطق و500 مرحلة:
+• أولى عمليات الإنقاذ: النزع وسلاسل الألوان
+• طبقات ملونة: شرائط بطبقتين
+• شرائط متجمدة: شرائط جليدية وجليد يزحف
+• شرائط مقطوعة: شرائط مثقبة
+• اتجاهان: شرائط تُسحب في الاتجاهين
+
+جديد على طول الطريق:
+• أقفال ومفاتيح وسحابات وبكرات
+• أحجار كريمة تتشقق مع كل ضربة
+• شريط أزرق خاص ينزع جيرانه، ومجموعات متتالية
+• مساعدات: مسدس الحرارة والمقص والحركات الإضافية
+
+وأيضًا:
+• تقدّم على الخريطة وأنقذ صديقًا في كل مرحلة
+• لوحات صدارة عالمية وحسب البلد
+• 9 لغات
+
+Stone Burst مجانية وتحتوي على إعلانات.
+
+YENİ:
+• لعبة جديدة كليًا: انزع الشرائط وأنقذ الأصدقاء!
+• 500 مرحلة و5 مناطق وخريطة جديدة
+• 13 مخلوقًا وحوضك المائي الخاص
+• متجر ولوحة صدارة وإعدادات بتصميم جديد
+• حجم تنزيل أصغر
+
+## de
+AD: Stone Burst: Klebeband-Puzzle
+ALT: Bänder lösen, Freunde retten
+KISA: Zieh bunte Klebebänder in der richtigen Reihenfolge ab und rette süße Tiere!
+ANAHTAR: klebeband,puzzle,rätsel,rettung,aquarium,pinguin,logik,denken,farben,tiere,süß
+TAM:
+Stone Burst ist ein Puzzlespiel, in dem du bunte Klebebänder in der richtigen Reihenfolge abziehst, um die süßen Freunde darunter zu retten.
+
+Jedes Band wird in Pfeilrichtung abgezogen. Liegt ein anderes Band davor oder darüber, bleibt es hängen – überlege also, welches zuerst dran ist. Bänder gleicher Farbe lösen sich gemeinsam wie eine Kette: Ein kluger Tipp kann das halbe Brett räumen. Die Züge sind begrenzt, jeder Tipp zählt.
+
+13 Freunde warten auf Rettung:
+Pinguin, Robbe, Otter, Schildkröte, Clownfisch, Papageitaucher, Seepferdchen, Axolotl, Kugelfisch, Krake, Delfin, Mantarochen und Babywal. Jedes gerettete Tier zieht in dein Aquarium.
+
+5 Regionen, 500 Level:
+• Erste Rettungen: Abziehen und Farbketten
+• Bunte Schichten: doppellagige Bänder
+• Gefrorene Streifen: vereiste Bänder und wanderndes Eis
+• Geschnittene Streifen: perforierte Bänder
+• Zwei Richtungen: Bänder, die in beide Richtungen gehen
+
+Neues unterwegs:
+• Schlösser und Schlüssel, Reißverschlüsse und Spulen
+• Edelsteine, die mit jedem Treffer springen
+• Ein blaues Spezialband, das seine Nachbarn mitreißt, dazu Kombos
+• Helfer: Heißluftpistole, Schere und Extrazüge
+
+Außerdem:
+• Reise über die Karte und rette in jedem Level einen Freund
+• Welt- und Länderranglisten
+• 9 Sprachen
+
+Stone Burst ist kostenlos und enthält Werbung.
+
+YENİ:
+• Ein ganz neues Spiel: Bänder abziehen, süße Freunde retten!
+• 500 Level, 5 Regionen und eine neue Karte
+• 13 Tiere und dein eigenes Aquarium
+• Neu gestalteter Shop, Rangliste und Einstellungen
+• Kleinerer Download
+
+## it
+AD: Stone Burst: Puzzle di nastri
+ALT: Stacca nastri, salva amici
+KISA: Stacca i nastri colorati nell'ordine giusto e salva i teneri amici sotto!
+ANAHTAR: nastro,puzzle,rompicapo,salvataggio,acquario,pinguino,logica,colori,animali,tenero
+TAM:
+Stone Burst è un gioco di puzzle in cui stacchi nastri colorati nell'ordine giusto per salvare i teneri amici intrappolati sotto.
+
+Ogni nastro si tira nella direzione della sua freccia. Se un altro nastro è davanti o sopra, si blocca: pensa a quale deve andare per primo. I nastri dello stesso colore si aprono insieme come una catena: un tocco furbo può liberare mezzo tabellone. Le mosse sono limitate, ogni tocco conta.
+
+13 amici aspettano di essere salvati:
+Pinguino, foca, lontra, tartaruga, pesce pagliaccio, pulcinella di mare, cavalluccio marino, axolotl, pesce palla, polpo, delfino, manta e balenottero. Ogni creatura salvata entra nel tuo acquario.
+
+5 regioni, 500 livelli:
+• Primi salvataggi: staccare e catene di colore
+• Strati colorati: nastri a doppio strato
+• Strisce ghiacciate: nastri ghiacciati e ghiaccio che avanza
+• Strisce tagliate: nastri perforati
+• Due direzioni: nastri che si tirano in entrambi i versi
+
+Novità lungo il cammino:
+• Lucchetti e chiavi, cerniere e bobine
+• Gemme che si incrinano a ogni colpo
+• Un nastro blu speciale che stacca i vicini, e combo
+• Aiuti: pistola termica, forbici e mosse extra
+
+Inoltre:
+• Viaggia sulla mappa e salva un amico in ogni livello
+• Classifiche mondiali e per paese
+• 9 lingue
+
+Stone Burst è gratuito e contiene pubblicità.
+
+YENİ:
+• Un gioco tutto nuovo: stacca i nastri e salva i teneri amici!
+• 500 livelli, 5 regioni e una nuova mappa
+• 13 creature e il tuo acquario
+• Negozio, classifica e impostazioni rinnovati
+• Download più leggero
+
+## fr
+AD: Stone Burst : Puzzle de rubans
+ALT: Décolle, sauve tes amis
+KISA: Décolle les rubans colorés dans le bon ordre et sauve les adorables amis !
+ANAHTAR: ruban,puzzle,casse-tête,sauvetage,aquarium,pingouin,logique,couleurs,animaux,mignon
+TAM:
+Stone Burst est un jeu de réflexion où tu décolles des rubans colorés dans le bon ordre pour sauver les adorables amis coincés dessous.
+
+Chaque ruban se tire dans le sens de sa flèche. Si un autre ruban est devant ou par-dessus, il bloque : réfléchis à celui qui doit partir en premier. Les rubans de même couleur s'ouvrent ensemble comme une chaîne : un coup malin peut libérer la moitié du plateau. Les coups sont limités, chaque toucher compte.
+
+13 amis attendent d'être sauvés :
+Manchot, phoque, loutre, tortue, poisson-clown, macareux, hippocampe, axolotl, poisson-globe, pieuvre, dauphin, raie manta et baleineau. Chaque créature sauvée rejoint ton aquarium.
+
+5 régions, 500 niveaux :
+• Premiers sauvetages : décoller et chaînes de couleurs
+• Couches colorées : rubans à double couche
+• Bandes gelées : rubans gelés et glace qui avance
+• Bandes coupées : rubans perforés
+• Deux sens : rubans qui se tirent dans les deux sens
+
+Des nouveautés en chemin :
+• Cadenas et clés, fermetures éclair et bobines
+• Des gemmes qui se fissurent à chaque coup
+• Un ruban bleu spécial qui décolle ses voisins, et des combos
+• Aides : pistolet à chaleur, ciseaux et coups en plus
+
+Et aussi :
+• Avance sur la carte et sauve un ami à chaque niveau
+• Classements mondial et par pays
+• 9 langues
+
+Stone Burst est gratuit et contient des publicités.
+
+YENİ:
+• Un tout nouveau jeu : décolle les rubans et sauve tes amis !
+• 500 niveaux, 5 régions et une nouvelle carte
+• 13 créatures et ton propre aquarium
+• Boutique, classement et réglages repensés
+• Téléchargement plus léger
+
+## ja
+AD: Stone Burst: テープパズル
+ALT: テープをはがして仲間を救おう
+KISA: カラフルなテープを正しい順番ではがして、下にいるかわいい仲間を救おう！
+ANAHTAR: テープ,パズル,救出,水族館,ペンギン,脳トレ,ロジック,カラフル,動物,かわいい,謎解き
+TAM:
+Stone Burst は、カラフルなテープを正しい順番ではがし、下に閉じこめられたかわいい仲間を救うパズルゲームです。
+
+テープは矢印の方向に引っぱられます。前や上に別のテープがあると引っかかるので、どれを先にはがすか考えましょう。同じ色のテープはチェーンのように一緒にはがれ、うまくタップすれば盤面の半分が一気に片づきます。手数は限られているので、一手一手が大切です。
+
+救出を待つ13の仲間：
+ペンギン、アザラシ、ラッコ、カメ、カクレクマノミ、ツノメドリ、タツノオトシゴ、ウーパールーパー、フグ、タコ、イルカ、マンタ、子クジラ。救った仲間はあなたの水族館にやってきます。
+
+5つのエリア、500ステージ：
+• はじめての救出：はがしと色のチェーン
+• カラフルな重なり：二重のテープ
+• こおったテープ：氷のテープと迫る氷
+• 切れたテープ：ミシン目のテープ
+• ふたつの向き：両方向に引けるテープ
+
+進むほど新しい仕掛け：
+• 鍵と錠前、ファスナー、リール
+• たたくたびにひびが入る宝石
+• となりもはがす青い特別テープとコンボ
+• ヒートガン、ハサミ、追加の手数
+
+さらに：
+• マップを進み、ステージごとに仲間を救出
+• 世界ランキングと国別ランキング
+• 9つの言語
+
+Stone Burst は無料で遊べます。広告が含まれます。
+
+YENİ:
+• まったく新しいゲーム：テープをはがして仲間を救おう！
+• 500ステージ、5つのエリア、新しいマップ
+• 13の仲間とあなただけの水族館
+• ショップ、ランキング、設定を一新
+• ダウンロードサイズを軽量化
+
+## ko
+AD: Stone Burst: 테이프 퍼즐
+ALT: 테이프를 떼고 친구를 구하세요
+KISA: 알록달록한 테이프를 올바른 순서로 떼어 아래에 갇힌 귀여운 친구들을 구하세요!
+ANAHTAR: 테이프,퍼즐,구조,수족관,펭귄,두뇌,논리,색깔,동물,귀여운,두뇌게임
+TAM:
+Stone Burst는 알록달록한 테이프를 올바른 순서로 떼어 아래에 갇힌 귀여운 친구들을 구하는 퍼즐 게임입니다.
+
+테이프는 화살표 방향으로 당겨집니다. 앞이나 위에 다른 테이프가 있으면 걸리니, 어떤 테이프를 먼저 뗄지 생각해 보세요. 같은 색 테이프는 사슬처럼 함께 떨어져서, 한 번의 똑똑한 터치로 보드의 절반을 비울 수도 있습니다. 이동 횟수가 정해져 있으니 한 번 한 번이 중요합니다.
+
+구조를 기다리는 13마리 친구:
+펭귄, 물범, 해달, 거북이, 흰동가리, 퍼핀, 해마, 아홀로틀, 복어, 문어, 돌고래, 만타가오리, 아기 고래. 구한 친구는 모두 당신의 수족관에 모입니다.
+
+5개 지역, 500개 레벨:
+• 첫 구조: 떼기와 색깔 사슬
+• 알록달록 겹겹: 두 겹 테이프
+• 얼어붙은 테이프: 얼음 테이프와 다가오는 얼음
+• 잘린 테이프: 구멍 뚫린 테이프
+• 두 방향: 양쪽으로 당길 수 있는 테이프
+
+길을 따라 만나는 새로운 요소:
+• 자물쇠와 열쇠, 지퍼, 실패
+• 칠 때마다 금이 가는 보석
+• 이웃 테이프까지 떼어 내는 파란 특수 테이프와 콤보
+• 도우미: 열풍기, 가위, 추가 이동
+
+그리고:
+• 지도를 따라 나아가며 레벨마다 친구를 구조
+• 세계 및 국가별 순위
+• 9개 언어
+
+Stone Burst는 무료이며 광고가 포함되어 있습니다.
+
+YENİ:
+• 완전히 새로운 게임: 테이프를 떼고 귀여운 친구들을 구하세요!
+• 500개 레벨, 5개 지역, 새 지도
+• 13마리 생물과 나만의 수족관
+• 새롭게 디자인한 상점, 순위, 설정
+• 더 작아진 다운로드 크기
+
+## Play sürüm notları (tek blok)
+```
+<tr-TR>
+• Yepyeni oyun: bantları soy, sevimli dostlarını kurtar!
+• 500 bölüm, 5 bölge ve yeni harita
+• 13 canlı ve kendi akvaryumun
+• Yenilenen mağaza, sıralama ve ayarlar
+• Daha küçük indirme boyutu
+</tr-TR>
+<en-US>
+• A brand-new game: peel the tapes and rescue cute friends!
+• 500 levels, 5 regions and a new map
+• 13 creatures and your own aquarium
+• Redesigned shop, leaderboard and settings
+• Smaller download size
+</en-US>
+<es-ES>
+• ¡Un juego totalmente nuevo: despega cintas y rescata amigos!
+• 500 niveles, 5 regiones y un mapa nuevo
+• 13 criaturas y tu propio acuario
+• Tienda, clasificación y ajustes renovados
+• Descarga más pequeña
+</es-ES>
+<ar>
+• لعبة جديدة كليًا: انزع الشرائط وأنقذ الأصدقاء!
+• 500 مرحلة و5 مناطق وخريطة جديدة
+• 13 مخلوقًا وحوضك المائي الخاص
+• متجر ولوحة صدارة وإعدادات بتصميم جديد
+• حجم تنزيل أصغر
+</ar>
+<de-DE>
+• Ein ganz neues Spiel: Bänder abziehen, süße Freunde retten!
+• 500 Level, 5 Regionen und eine neue Karte
+• 13 Tiere und dein eigenes Aquarium
+• Neu gestalteter Shop, Rangliste und Einstellungen
+• Kleinerer Download
+</de-DE>
+<it-IT>
+• Un gioco tutto nuovo: stacca i nastri e salva i teneri amici!
+• 500 livelli, 5 regioni e una nuova mappa
+• 13 creature e il tuo acquario
+• Negozio, classifica e impostazioni rinnovati
+• Download più leggero
+</it-IT>
+<fr-FR>
+• Un tout nouveau jeu : décolle les rubans et sauve tes amis !
+• 500 niveaux, 5 régions et une nouvelle carte
+• 13 créatures et ton propre aquarium
+• Boutique, classement et réglages repensés
+• Téléchargement plus léger
+</fr-FR>
+<ja-JP>
+• まったく新しいゲーム：テープをはがして仲間を救おう！
+• 500ステージ、5つのエリア、新しいマップ
+• 13の仲間とあなただけの水族館
+• ショップ、ランキング、設定を一新
+• ダウンロードサイズを軽量化
+</ja-JP>
+<ko-KR>
+• 완전히 새로운 게임: 테이프를 떼고 귀여운 친구들을 구하세요!
+• 500개 레벨, 5개 지역, 새 지도
+• 13마리 생물과 나만의 수족관
+• 새롭게 디자인한 상점, 순위, 설정
+• 더 작아진 다운로드 크기
+</ko-KR>
+```
+
+## Durum (2026-12-25)
+- Google Play: metinler 9 dil, ikon (yeni penguen), öne çıkan görsel, telefon + 7" + 10" tablet görüntüleri yüklendi; 32 değişiklik incelemeye gönderildi. İkon ve öne çıkan görsel "yapay zekâyla üretildi" etiketli.
+- App Store Connect ve AppGallery: ofigame65 profilinde oturum yok, yapılmadı.
+- AdMob iOS (Stone Burst: Puzzle Game, App Store 6832378501): "İnceleme gerekli / sınırlı reklam". ofigame.com/app-ads.txt doğru (pub-2558895513508689) ama App Store kaydında geliştirici sitesi yok (iTunes lookup sellerUrl boş). 1.2.0 gönderiminde Marketing URL = https://ofigame.com yazılacak, yayınlanınca AdMob → Uygulamayı doğrula → Güncellemeleri kontrol edin.

@@ -1,0 +1,13 @@
+﻿file,x,y,w,h,layer,pivot_x,pivot_y,id,text,font_px,color,stroke_px
+ui/shade.png,0,0,1080,2340,1,0.5,0.5,shade_1,,,,
+ui/modal_shadow.png,30,662,1020,1016,2,0.5,0.5,modal_shadow_2,,,,
+ui/modal.png,80,712,920,916,3,0.5,0.5,modal_3,,,,
+ui/stand.png,425,639,230,230,4,0.5,0.5,stand_4,,,,
+ui/frost.png,400,634,280,238,5,0.5,0.5,frost_5,,,,
+ui/satin_blue.png,114,865,852,168,6,0.5,0.5,satin_blue_6,,,,
+TMP,185,896,711,111,7,0.5,0.5,title,Süre doldu!,71,#FFFFFF,2.49
+TMP,100,1068,881,57,8,0.5,0.5,summary,"Dostların buz tuttu. Haydi, tekrar deneyelim!",36,#315D61,0.65
+ui/primary.png,170,1219,740,132,9,0.5,0.5,proceed_9,,,,
+TMP,230,1244,620,77,10,0.5,0.5,proceed_label,Tekrar dene,49,#FFFFFF,1.72
+ui/flat.png,170,1404,740,112,11,0.5,0.5,map_11,,,,
+TMP,230,1419,620,77,12,0.5,0.5,map_label,Haritaya dön,49,#00524F,1.72

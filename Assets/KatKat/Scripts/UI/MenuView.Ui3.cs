@@ -191,6 +191,7 @@ namespace KatKat.UI
             // ve o gezegen kesitinin bölüm aralığı.
             string name = ThemeDefinition.RegionTitle(region);
             if (GlobeHeader(out var gName, out int gSeg, out int gFirst, out int gLast)) { name = gName; region = gSeg; first = gFirst; last = gLast; }
+            if (TapeRegionName != null) name = TapeRegionName; // bant ana sayfası (MenuView.Tape.cs)
             var title = U3Text("RegionName", front, name, 56, true, Ui3.Ink);
             UiFactory.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(-100f, cy), new Vector2(400f, 72f));
             FitText(title, 32);
@@ -202,7 +203,7 @@ namespace KatKat.UI
                 ? Ui3.Surface("Chip", front, 36f, new Color(0.69f, 0.16f, 0.86f), new Color(0.42f, 0.04f, 0.6f), 72f, 3f, Ui3.Brass)
                 : Ui3.Surface("Chip", front, 36f, Ui3.TealTop, Ui3.TealBottom, 72f, 3f, Ui3.Brass);
             UiFactory.Place(chip.rectTransform, new Vector2(0.5f, 1f), new Vector2(326f, cy), new Vector2(316f, 72f));
-            var ct = U3Text("Text", chip.transform, Loc.F("ui.region", region + 1) + " • " + first + "–" + last, 32, true, Ui3.OnTeal);
+            var ct = U3Text("Text", chip.transform, TapeRegionChip ?? (Loc.F("ui.region", region + 1) + " • " + first + "–" + last), 32, true, Ui3.OnTeal);
             UiFactory.Stretch(ct.rectTransform, 22, 22, 4, 6);
             FitText(ct, 20);
         }

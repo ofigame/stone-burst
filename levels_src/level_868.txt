@@ -1,4 +1,4 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:resource; şekil T; çözüm 7 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,04
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:resource; şekil T; çözüm 7 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_868
 moves: 10
 roll: off
@@ -6,15 +6,15 @@ specials: on
 refill: 23 2-3
 type: resource
 rules: exact
-goals: navy 27, yellow 21, coral 30
+goals: navy 27, yellow 20, coral 27
 grid:
-nbn   cbn   ccp   cbc   cbn   cbc   nnp
-ncc   cbp   ybp   ypn   nbc   ybc   nnc
-pcy   pcp   cyb   cpn   nnn   nyb   npb
-pcyK1:2 nyy   cyy   nyn   pcnK1:2 nyn   cyp
-pby   ncp   npp   ncp   pbn   ybp   cyp
-pby   pnp   cnb   cnp   yyy   ynp   cnb
-#     #     cnb   ync   ybp   #     #
+nbn   cpn   cbp   cyn   cbn   cbc   nnp
+ncc   cbp   ybp   ypn   nbc   ybc   pnc
+pcy   pcp   cnn   cpb   nnn   bpb   nyb
+ycc   nyy   cyy   nyc   pcn   nyn   cyp
+pby   npp   bnp   nny   pbnK1:2 ybp   cppK1:2
+pby   pnp   cnb   cbp   bny   ynp   cnb
+#     #     ppy   ynn   ybp   #     #
 #     #     cnb   bbp   bbb   #     #
-#     #     cpb   cpb   cpb   #     #
-solution: 2,5 ; use 0,1,0 ; 3,1 ; 0,2 ; use 0,2,0 ; 4,2 ; 0,2 ; use 1,0,0 ; 4,0 ; use 1,4,0 ; use 0,2,0 ; 3,2 ; use 0,1,0
+#     #     cpb   cpc   ppb   #     #
+solution: 3,0 ; 2,0 ; use 0,3,0 ; 5,0 ; 2,0 ; use 1,2,1 ; 4,1 ; use 0,0,0 ; 2,0 ; 1,0 ; use 1,2,0 ; use 0,1,0 ; use 0,0,2

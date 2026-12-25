@@ -1,20 +1,20 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:protect; şekil kenar çentikleri; çözüm 6 + 5 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,02
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:protect; şekil elmas; çözüm 7 + 5 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_367
 moves: 10
 roll: off
 specials: on
-refill: 28 2-2
+refill: 22 2-2
 type: protect
 rules: protect, exact
-goals: yellow 21, blue 26, star 3
+goals: purple 20, coral 15, star 3
 grid:
-bn*   cn    ccP   #     np    nc    nb    nb
-bc    cp    bp    bp    bci2  by    #     #
-bpP   pp    bp    bb    bn    cb    #     #
-yni1  pb    yn    ny    ny    cb    yy    py
-ynP   yc    cci2  cn    nc    cy    yc    #
-pn    pci1  cy    cp    nc    by    yn    #
-pb*   pbi1  cn    nc    nc    bb    bn    bc
-cy    ny    cy    np    cp    cp*   ny    bc
-cp    #     #     bp    cp    npi1  np    nc
-solution: 3,7 ; 4,4 ; use 1,0,0 ; use 0,0,0 ; 2,1 ; 0,0 ; use 0,0,0 ; use 0,0,0 ; 2,3 ; 3,2 ; use 0,1,0
+#     #     #     yn    ny    #     #     #
+#     #     bb    bn    nn*   pni1  #     #
+#     bb    yc    cc    ny    cb    cb    #
+nnP   bb    ybi1  yp    nb    np    bp    pcP
+bbP   cn    cb    bp    pp    nc    pn*   bb
+cp    by    cp    yy    bni1  by    pp    pbi2
+#     bpi2  pp*   yy    by    ybi1  cn    #
+#     #     cc    nb    pn    by    #     #
+#     #     #     nb    pn    #     #     #
+solution: 3,3 ; 1,2 ; use 0,4,0 ; 3,1 ; use 0,1,2 ; 2,2 ; use 0,0,4 ; 4,1 ; 7,4 ; use 1,1,6 ; use 0,4,2 ; 4,4

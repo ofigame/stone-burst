@@ -148,7 +148,11 @@ L[9] = rescue_level(9, [(C, 22), (Y, 22), (P, 22)], 9)
 # 10 — final: kasa + buz, iki oluk, iki dalga, büyük görev.
 L[10] = two_slot_level(10, [(C, 23), (Y, 23), (P, 23)], 8, 2, crates=True, layout='C', off=2)
 # 10'da orta sütun kasaları buzlu kasa (c) olur
+# 2026-12-13 (kullanıcı: "bu ikisinide oyuna ekle kasa gibi kırıla kırıla açılsınlar"): 7. bölümün dip sırası Kristal Kaya (x, 4 vuruş),
+# 10. bölümün dip sırası Katmanlı Kaya (y, 3 vuruş).
+L[7]['dropMap'][-1] = L[7]['dropMap'][-1].replace('w', 'x')
 L[10]['dropMap'] = [r[:3] + ('c' if r[3] == 'w' and i < len(L[10]['dropMap']) - 1 else r[3]) + r[4:] for i, r in enumerate(L[10]['dropMap'])]
+L[10]['dropMap'][-1] = L[10]['dropMap'][-1].replace('w', 'y')
 
 for lv, d in L.items():
     d['dropTip'] = f'v2_{lv:02d}'

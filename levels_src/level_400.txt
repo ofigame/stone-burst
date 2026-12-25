@@ -1,19 +1,19 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil kum saati (ayna); çözüm 20 + 0 tepsi / sınır 24; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil kenar çentikleri; çözüm 24 + 1 tepsi / sınır 28; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00; döndürmeyle başlar;
 id: level_400
-moves: 24
+moves: 28
 roll: off
-refill: 30 2-3
+refill: 31 2-3
 type: boss
 rules: protect, noSpecials
-goals: yellow 40, coral 17, star 2
+goals: blue 31, purple 27, coral 30
 grid:
-yby   yby   ybn   bbn   bcn   ncn   nbyR  ybb
-nbyP  nyc   ncnR  ncb   ybb   yyn   bcb   bnbP
-nby   nby   bcy   nby   ycn   cyc   nnn   nnn
-#     byn   bnc   cyb   ynb   ync   nyn   #
-#     ycy   nny   nbnR  yyb   yyn   nyn   #
-#     nyc   ynb*  nnb*  bnb   bcy   ycy   #
-ync   yyc   byy   byy   nnb   bby   byn   yyn
-ync   yny   bby   bbn   nnn   bbn   nyy   yyy
-ybc   bbbP  bbb   cbb   nyb   bby   byy   yyn
-solution: 3,3 ; 3,4 ; 1,4 ; 3,2 ; 2,3 ; 3,2 ; 4,2 ; 4,2 ; 4,2 ; rot 2,1 ; 1,1 ; 0,6 ; 1,4 ; 1,5 ; 1,3 ; 6,2 ; 5,3 ; 6,7 ; 2,0 ; 4,0
+pnb   pbc   #     nbn   nnpG  cnbG  nnc   npcP
+bcc   ppc   #     nbn   bbpG  nnnG  npcG  npn
+pcbR  bcc   bpb   ncpR  ppc   ncpG  bpn   bbcP
+cnc   ccb   bpn   ppc   nbb   pcp   pnp   pbc
+pnb   pcc   cbp   bbn   cpb   bcb   npc   nnn
+pnb   nbc   npc   bpb   bbc   pnb   npp   bbn
+ppb   cnp   bpn   cbn   bcc   ncp   cbb   cbc
+nnn   bpb   pcp   ncp   cbp   bnn   nnc   nppP
+nnc   nnc   nnc   #     bbn   bbp   bpn   nbp
+solution: rot 0,2 ; 1,0 ; 2,7 ; 2,7 ; 2,6 ; 3,6 ; 4,5 ; 4,4 ; 1,4 ; 2,4 ; use 0,3,0 ; 4,0 ; 1,6 ; 1,2 ; 2,6 ; 5,2 ; 0,4 ; 3,0 ; 1,2 ; 6,2 ; 3,0 ; 0,2 ; 2,2 ; 0,0

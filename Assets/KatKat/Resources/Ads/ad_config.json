@@ -5,7 +5,7 @@
   "extraMoves": 2,
   "extraMovesPerLevel": 1,
   "interstitialFirstLevel": 8,
-  "interstitialEveryLevels": 3,
+  "interstitialEveryLevels": 5,
   "interstitialMinSeconds": 150,
   "interstitialAfterRewardedSeconds": 90,
   "interstitialSessionCap": 12

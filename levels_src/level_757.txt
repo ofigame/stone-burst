@@ -1,4 +1,4 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:scarce; şekil kum saati (ayna); çözüm 7 + 7 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,02
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:scarce; şekil çatı (ayna); çözüm 9 + 7 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_757
 moves: 10
 roll: off
@@ -7,14 +7,14 @@ paint: 1
 refill: 25 2-3
 type: scarce
 rules: scarce
-goals: yellow 26, coral 50, navy 30
+goals: purple 35, navy 24, coral 25
 grid:
-ycp   ycp   G1:ybp G1:pcy G1:bcc G1:bpc cpy   cpc
-ncc   ncc   ybc   pcc   bpn   bnp   bpc   cpc
-#     ncn   bcn   ypn   ppn   ppc   cbc   #
-#     pyp   ynp   ybn   pnn   bpp   bbp   #
-#     ycp   pcb   ycb   pcp   cpp   pbn   #
-#     ncn   ncn   yyn   ppn   ccb   cbn   #
-yny   cnb   nnc   nyc   nnc   bcc   cbc   cbp
-yyp   cyc   byc   byn   bynB1 bcp   bcb   cbn
-solution: 4,1 ; use 0,0,6 ; 1,5 ; use 0,7,0 ; 3,5 ; 2,5 ; 5,5 ; use 0,3,0 ; 2,2 ; use 1,0,0 ; 3,2 ; use 2,7,0 ; use 1,1,0 ; use 0,0,6
+#     #     #     G1:pbn G1:pyn #     #     #
+#     ppc   bbc   cyn   byn   ppc   pcc   #
+pnyB1 pnc   byc   cyy   cyp   ppy   pyp   byc
+nny   cyb   bcp   npb   ppc   ynn   byn   bpc
+ncb   cny   cpp   nnb   pnc   cbn   nbc   pnb
+ncy   pnp   cbb   yny   ybc   cbc   nyb   pbn
+nby   pcb   pyp   byb   bpn   ccp   bbn   ppc
+ybp   yby   nyp   bnb   byc   yyc   bbn   pbc
+solution: paint 3,3,c ; 3,3 ; use 0,5,1 ; 5,1 ; use 0,1,1 ; 6,4 ; use 0,0,5 ; 6,3 ; use 0,4,1 ; 7,3 ; use 0,0,2 ; 7,2 ; 5,2 ; use 0,1,1 ; 2,1 ; use 0,0,3

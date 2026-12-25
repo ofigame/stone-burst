@@ -14,7 +14,7 @@ namespace KatKat.Game
     public sealed partial class GameController
     {
         /// <summary>Test listesindeki bölüm sayısı (0: düğme gizli).</summary>
-        public static readonly int PilotCount = DropCount + PlatformLevels + GlassLevels + TideLevels; // + 2026-12-21 Home Tide (TideSlot…) // + 2026-12-20 Cam Atlas 1–10 (GlassSlot…) // + platform bölümleri (PlatformSlot…)
+        public static readonly int PilotCount = DropCount + PlatformLevels + TapeCount; // 2026-12-25: eski Cam/Gelgit/Soyma/Yapı 56 yuvaları kaldırıldı
         private readonly LevelData[] _pilots = new LevelData[PilotCount];
         private int _trialIndex = -1;
 
@@ -37,16 +37,23 @@ namespace KatKat.Game
             var items = new List<MenuView.TrialItem>();
             // 2026-12-20 (kullanıcı: "testte sadece bu 20 bölüm olsun. Eski test bölümlerini kaldır"): listede yalnız Cam Atlas 1–20.
             // 2026-12-21 (kullanıcı: "hemen test etmek istiyorum"): Home Tide listenin başında, ardından Cam Atlas 1–20.
+            // 2026-12-21 (kullanıcı: "test bölümündeki diğerlerinin hepsini kaldır"): listede yalnız Kıyı Hazineleri.
+            // 2026-12-21 (kullanıcı: "Kodlamaya başla"): katman soyma V4 listenin başında, ardından Kıyı Hazineleri.
             var order = new List<int>();
-            for (int i = TideSlot; i < PilotCount; i++) order.Add(i);
-            for (int i = GlassSlot; i < TideSlot; i++) order.Add(i);
+            // 2026-12-22 (kullanıcı: "O versiyondan birkaç bölüm getir bakayım"): yapı 56 bölümleri en başta.
+            // 2026-12-22 (kullanıcı: "bant çöz ... 10 bölüm oluştur test menüsüne koy"): Bant Kurtarma en başta.
+            // 2026-12-23 (kullanıcı: "test menüsüne 1000 bölüm üret koy sadece bant oyunu olsun testte"): listede yalnız
+            // Bant Kurtarma; önce 10 paket satırı, pakete dokununca o paketin 100 bölümü.
+            // 2026-12-24 (yapımcı: "anasayfayı bitir"): giriş Saten Denizler haritası; Bölgeler paket listesini açar.
+            ShowTapeMap();
+            return;
             foreach (int i in order)
             {
                 var d = Trial(i);
                 if (d == null) continue;
                 items.Add(new MenuView.TrialItem
                 {
-                    Index = i, Title = TrialTitle(d), Intro = Loc.T(i >= TideSlot ? "trial.intro.tide" : i >= GlassSlot ? "trial.intro.glass" : i == PlatformSlot ? "trial.intro.platform" : i == PlatformSlot + 1 ? "trial.intro.platform.bridge" : i >= PlatformSlot + 2 ? "trial.intro.platform.escape" : "trial.intro." + d.TrialType), Rules = new List<string>(d.Rules), Done = TrialDone(i), Boss = d.TrialType == "boss",
+                    Index = i, Title = TrialTitle(d), Intro = i >= TapeSlot ? "Bant Kurtarma: bütün hücreleri açık olan banda dokun, okun yönünde sarılır. Aynı renk bant ucunda bekliyorsa zincirle sarılır. Penguen, fok, su samuru ve kaplumbağaları kurtar!" : Loc.T(i == PlatformSlot ? "trial.intro.platform" : i == PlatformSlot + 1 ? "trial.intro.platform.bridge" : i >= PlatformSlot + 2 ? "trial.intro.platform.escape" : "trial.intro." + d.TrialType), Rules = new List<string>(d.Rules), Done = TrialDone(i), Boss = d.TrialType == "boss",
                 });
             }
             _menu.ShowTrials(items, StartV1);

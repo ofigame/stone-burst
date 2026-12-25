@@ -1,20 +1,20 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:reverse; şekil zikzak; çözüm 6 + 5 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,08
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:reverse; şekil kenar çentikleri; çözüm 7 + 4 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_358
 moves: 10
 roll: off
 specials: on
-refill: 28 2-2
+refill: 26 2-2
 type: reverse
 rules: exact
-goals: purple 26, coral 36, blue 23
+goals: yellow 26, blue 22, coral 21
 grid:
-pn    pn    py    ny    cp    cb    bc    #
-#     pb    pb    py    py    bb    bc    cn
-yc    cy    yn    yn    yn    bn    bc    #
-#     yn    cb    cn    cpk1  bb    bci1  yc
-cn    yn    yp    cc    yp    nn    nn    #
-#     cck2  pp    cbi1  yn    cn    cn    cc
-pci1  pc    pb    pb    cy    pc    pc    #
-#     yn    yn    nn    yy    py    pci2  cck1
-ybk1  yb    pb    pb    yy    nc    pc    #
-solution: 2,2 ; 2,0 ; use 1,5,0 ; 5,0 ; 4,0 ; 2,1 ; use 1,2,0 ; 6,0 ; use 3,2,0 ; use 1,4,1 ; use 0,0,6
+yy    yy    yn    yc    cyk1  cbk2  cb    bci1
+py    pb    ny    yc    yyk1  nc    pn    cc
+#     yy    pb    pc    py    nyi2  cc    #
+#     #     bc    nb    cn    nn    #     #
+#     #     nc    bb    cy    ny    #     #
+#     yp    yp    ny    yb    yp    yy    #
+#     ypk1  nb    nyi1  yb    cn    cy    #
+bn    cp    cb    yn    bn    cn    cy    yp
+bc    bc    cb    bp    bb    bp    yp    ypi1
+solution: 3,0 ; 3,0 ; use 0,2,0 ; 2,5 ; 2,5 ; 3,5 ; use 0,2,0 ; use 0,1,0 ; 1,5 ; use 0,1,0 ; 5,0

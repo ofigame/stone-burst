@@ -1,20 +1,19 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:exact; şekil elmas; çözüm 5 + 4 tepsi / sınır 10; rastgele 0,010; açgözlü kaybeder; yumuşak 0,56
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:exact; şekil dalga; çözüm 7 + 3 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,04
 id: level_097
 moves: 10
 roll: off
 specials: on
-refill: 26 2-2
+refill: 35 2-2
 type: exact
 rules: exact
-goals: purple 20, blue 21, navy 13
+goals: yellow 10, blue 9, navy 10
 grid:
-#     #     #     pb    pc    #     #     #
-#     #     pp    pc    bc    yc    #     #
-#     yp    yy    cy    bni1  bb    cb    #
-bp    yp    ny    ny    cn    yn    yb    yc
-bn    yc    bc    yb    bb    bn    bn    bc
-bn    np    bc    by    ybi1  py    py    cn
-#     yp    cp    yy    yp    py    py    #
-#     #     cy    yy    yp    yb    #     #
-#     #     #     bp    bp    #     #     #
-solution: 2,2 ; 4,2 ; 4,2 ; use 1,3,0 ; 3,4 ; use 0,0,4 ; use 0,4,0 ; 4,5 ; use 0,3,0
+#     cc    #     pc    #     pp
+cn    bc    cc    yy    pp    ppi1
+bb    bc    cpi2  cp    cy    cc
+bp    bp    cc    yy    bcG   pc
+np    bc    cc    nnG   pcG   cpG
+nb    np    by    yp    pn    pp
+nci1  nc    nc    yy    yc    yp
+nc    #     cp    #     cc    #
+solution: 1,0 ; 0,3 ; 1,1 ; 1,2 ; 2,1 ; use 2,0,1 ; use 1,0,1 ; 1,0 ; 1,4 ; use 1,0,2

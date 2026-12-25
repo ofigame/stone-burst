@@ -1,20 +1,20 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:reverse; şekil T; çözüm 7 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00; döndürmeyle başlar;
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:reverse; şekil dikdörtgen; çözüm 10 + 5 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00; döndürmeyle başlar;
 id: level_327
 moves: 10
 roll: off
 specials: on
-refill: 27 2-3
+refill: 32 2-3
 type: reverse
 rules: exact
-goals: blue 20, yellow 26, navy 31
+goals: blue 38, yellow 31, purple 29
 grid:
-ppcG  bycG  bpyG  bpy   bbpR  nyc   bcp   pyy
-ypcG  nccG  ppy   pbc   bpb   pyb   pyp   pyb
-nynG  byn   pnp   bbn   bcn   ppy   pcn   pyn
-nyn   nbn   nyn   ybp   pnn   ypn   yncR  nbpR
-pyp   cbc   ync   ynn   ycc   ypp   cpy   cby
-pyp   cyb   cpc   pnc   cpc   nbp   ccy   ccy
-#     #     npb   nbp   cpn   bpn   #     #
-#     #     nnb   nnb   ynn   pnn   #     #
-#     #     bpn   nyn   nyy   nnn   #     #
-solution: rot 6,3 ; 3,2 ; use 0,0,1 ; 5,2 ; 7,0 ; use 0,2,0 ; 4,6 ; use 1,0,2 ; use 0,6,0 ; 1,3 ; use 0,7,1 ; 2,6 ; use 0,2,7
+yyp   cyy   yby   yyp   nbc   cyy   cyn   cbc
+nyb   yyp   pnb   nnb   nyc   nby   cpn   cbc
+ynp   bbb   cnc   cyb   ppp   cby   ycn   cpn
+cnb   pbp   pyy   pnc   ccp   npy   bpb   bbcR
+bnc   ccy   cypR  bpc   pcy   nnb   nny   nny
+cpb   cbb   bpn   npb   nbb   ypp   ypc   ybc
+ycn   ynp   pnn   bpc   nbb   ppc   ppn   ccc
+ypb   ypb   bnn   bbp   pnc   pbb   ncn   ycc
+nyb   npb   ypn   ypbR  cbc   ccb   nbb   ncb
+solution: rot 2,4 ; 0,7 ; 1,6 ; 2,5 ; use 0,0,0 ; 0,3 ; 0,0 ; use 0,2,0 ; 3,3 ; 4,2 ; 3,4 ; use 1,2,0 ; use 1,2,0 ; 1,1 ; use 0,0,0

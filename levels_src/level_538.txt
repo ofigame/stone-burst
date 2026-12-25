@@ -1,4 +1,4 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:protect; şekil elmas; çözüm 6 + 5 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,02
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:protect; şekil elmas; çözüm 9 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_538
 moves: 10
 roll: off
@@ -6,15 +6,15 @@ specials: on
 refill: 22 2-3
 type: protect
 rules: protect, exact
-goals: blue 26, navy 25, purple 22, sponge 1
+goals: blue 25, navy 25, purple 21, sponge 1
 grid:
 #     #     #     bbp   pbp   #     #     #
-#     #     pyb   pyb   pyp   yyp   #     #
-#     nbc   bcbK1:2 byn   pbn   ybn   ppn   #
-ncc   nbc   ncc   ncp   pcc   pbc   bpb   ypn
-ycbP  pnb   ycc   ncb   ncc   bbb   npc   nnn
-ycb   yny   yyb   yyb   bbb   nbcSyp yncK1:2 nnnP
-#     bcy   bcn   pcn   bcp   bcp   ypcK1:2 #
-#     #     nnn   bnp   bcp   ccp   #     #
-#     #     #     pnpP  nnp   #     #     #
-solution: 3,4 ; 1,2 ; use 0,3,0 ; 6,4 ; 2,6 ; use 0,4,0 ; use 0,5,1 ; 4,1 ; use 0,3,0 ; 5,2 ; use 0,1,2
+#     #     pyb   pcb   cyp   yyp   #     #
+#     nbc   bcb   byn   pbn   ybn   ppy   #
+ncc   nby   ncc   nnp   ccc   pbc   bpn   ypn
+ycb   pnb   ypc   ncb   ycc   bbbK1:1 npc   nnn
+ycbP  yny   nyb   yyb   nbbK1:1 bpc   ync   nnnP
+#     bcy   bpn   bcn   ycp   bnp   ypc   #
+#     #     nnn   cncK1:1 bcb   ccpSpb #     #
+#     #     #     bnp   bnpP  #     #     #
+solution: 3,4 ; 3,2 ; 2,3 ; use 0,0,4 ; 2,1 ; 4,0 ; use 0,4,0 ; use 0,3,0 ; 2,4 ; 1,4 ; use 0,5,1 ; use 0,3,0 ; 3,5 ; 3,1 ; use 0,2,2

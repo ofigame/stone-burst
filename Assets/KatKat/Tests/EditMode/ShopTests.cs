@@ -127,7 +127,7 @@ namespace KatKat.Tests
             const long now = 1_000_000;
             var m = new MetaSave { ingots = 500 };
             Hearts.Spend(m, now); Hearts.Spend(m, now);
-            Assert.AreEqual(3, Hearts.Count(m, now));
+            Assert.AreEqual(Hearts.Max - 2, Hearts.Count(m, now));
             Assert.IsTrue(Wallet.BuyHearts(m, HeartOffer.Refill, now));
             Assert.AreEqual(Hearts.Max, Hearts.Count(m, now));
             Assert.AreEqual(500 - ShopCatalog.HeartPrice(HeartOffer.Refill), m.ingots);

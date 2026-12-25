@@ -1,19 +1,19 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:pure; şekil kum saati; çözüm 8 + 0 tepsi / sınır 10; rastgele 0,005; açgözlü kaybeder; yumuşak 0,17
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:pure; şekil kum saati; çözüm 10 + 1 tepsi / sınır 12; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_128
-moves: 10
+moves: 12
 roll: off
 refill: 33 2-2
 type: pure
 rules: noSpecials
-goals: yellow 23, coral 28, purple 20
+goals: yellow 25, coral 25, purple 20
 grid:
-cc    yy    yci1  pc    cy    yci1  yp    yp
-yp    ppi2  yy    cc    yy    cc    pp    py
-py    cc    yy    pc    yp    yp    cc    pc
-#     cc    cy    yp    yc    cc    yc    #
-#     cp    cy    cpLc3 pp    py    pp    #
-#     cc    py    pp    cy    py    yc    #
+cc    yy    ycG   pcG   cyG   ycG   yp    yp
+yp    pp    yy    cp    yyG   cc    pp    py
+py    cc    yy    pc    yc    yy    cc    pp
+#     pc    cy    yp    yy    cc    yc    #
+#     cy    yc    cp    pp    yy    pp    #
+#     cc    py    yp    pyLy4 py    cc    #
 py    yy    cc    cc    yy    cp    pc    pp
-cc    cc    cc    yc    yp    cp    pc    pc
-cy    cy    yy    py    pc    cy    cc    cc
-solution: 5,6 ; 5,4 ; 6,5 ; 2,6 ; 3,4 ; 4,2 ; 3,3 ; 3,2
+cc    cc    pp    yc    yp    cp    py    pc
+cy    yy    cy    py    pc    yy    cc    cc
+solution: 3,3 ; 2,1 ; 5,4 ; 4,4 ; 1,2 ; use 0,0,0 ; 2,2 ; 5,0 ; 3,0 ; 1,2

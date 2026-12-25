@@ -1,19 +1,19 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil U; çözüm 7 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,10
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil U; çözüm 7 + 5 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_706
 moves: 10
 roll: off
 specials: on
 paint: 1
 refill: 27 2-3
-goals: navy 31, yellow 32, blue 24, sponge 2
+goals: navy 33, yellow 27, blue 26, sponge 2
 grid:
-cpb   cbb   nyb   #     ybn   ybn   ybc
-ppy   nyc   nyc   #     cnn   cnn   cbc
-bby   nyn   nbn   #     nny   cbp   bnc
-pny   nnn   nyy   yny   yny   bcp   pbp
-cpn   byn   byy   yny   ynp   bbp   pbn
-cpn   cpc   bcc   yyb   ycb   bby   ccn
-ynp   ybp   bnb   ccp   ycpSc pcp   ccn
-pnp   yny   ynp   pyp   pyb   pyb   pcb
-pnb   pny   ypp   pyc   yyp   yyp   yybScn
-solution: 1,2 ; 4,2 ; use 1,0,6 ; 4,0 ; use 1,0,0 ; 0,1 ; use 1,1,0 ; 0,6 ; use 1,4,0 ; 4,6 ; 6,5 ; use 0,6,0 ; use 1,5,1
+cpb   cbbSpy nyb   #     ybn   ybn   ybc
+ppy   byc   nnc   #     cnn   cnn   cbc
+bby   nyn   nyn   #     nyy   cbp   bnc
+pny   nnc   npy   ynb   yny   bcc   pbp
+cpn   byn   byy   nny   cnc   bbp   pbn
+cpn   cpc   bcc   ybb   ycb   bpp   ccn
+yny   ybp   bnp   ccc   ycp   pnc   ccn
+pbp   bpySc ybn   pnp   pyb   nyb   pcb
+pnb   pny   ynp   pyn   yyp   ybp   yyb
+solution: paint 4,6,b ; 3,5 ; use 0,1,0 ; 0,1 ; 2,1 ; use 1,1,0 ; 1,1 ; use 1,0,0 ; 1,0 ; use 1,1,0 ; 2,2 ; use 1,4,0

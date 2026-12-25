@@ -1,19 +1,19 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:order; şekil T; çözüm 5 + 5 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,35
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:order; şekil T; çözüm 6 + 5 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,06
 id: level_247
 moves: 10
 roll: off
 specials: on
 refill: 30 2-3
 type: order
-goals: navy 24, coral 43, envelope 2
+goals: navy 21, coral 33, envelope 2
 grid:
-yyc   cyb   nnb   nbb   npc   ypp   pyc   pyc
-yyc   yyc   cnb   ybc   npc   cpp   npc   nyc
-byc   ybcEp cyp   ycc   yncEp cnp   ypnLc3 byn
-bpc   bpc   byy   cby   cbp   ynn   ynnLc5 cyn
-ppy   bpy   byy   cnb   ybb   ybb   ybp   bcb
-ppy   ppc   cyc   cnn   yyb   npb   npc   ycc
-#     #     pcc   pyn   nyc   cpb   #     #
-#     #     pcc   nyc   npy   cpn   #     #
-#     #     ccc   cnc   cnb   cpb   #     #
-solution: 1,5 ; use 0,2,0 ; 0,0 ; use 0,3,0 ; 2,2 ; use 0,2,0 ; 2,3 ; 4,2 ; use 0,3,2 ; use 0,6,0
+yyy   cyb   nnb   nbb   npc   ypp   pyc   pyc
+ycc   yyc   cnb   ybc   npb   cbp   npc   nbc
+byp   ybb   cyp   ybc   ync   cnp   ypn   byn
+bbc   bpc   byy   cby   cyb   bnn   ynp   cynLp5
+pppEb bny   byy   pnb   bby   ycb   yby   bcb
+ppy   ppc   cyb   cnnEc yyb   npn   npc   ycc
+#     #     pcc   pynLp4 nyc   cpb   #     #
+#     #     pcp   nyc   npc   cbb   #     #
+#     #     ccc   pny   cnb   cpb   #     #
+solution: 3,1 ; 1,0 ; use 0,0,5 ; 3,1 ; use 0,1,0 ; 3,1 ; use 0,3,0 ; 2,0 ; use 0,2,0 ; 4,1 ; use 0,1,0

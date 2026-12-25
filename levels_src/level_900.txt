@@ -1,19 +1,19 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil U; çözüm 25 + 0 tepsi / sınır 29; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil çatı (ayna); çözüm 18 + 0 tepsi / sınır 22; rastgele 0,005; açgözlü kaybeder; yumuşak 0,00
 id: level_900
-moves: 29
+moves: 22
 roll: off
-refill: 30 2-3
+refill: 29 2-3
 type: boss
 rules: noSpecials, protect
-goals: blue 28, navy 39, purple 39
+goals: blue 31, coral 28, yellow 33
 grid:
-pnp   G1:pbb G1:bnb #     #     G1:pnp G1:pnb cnp
-bnp   bcn   bnb   #     #     cbn   npb   bnp
-bnn   bnc   bpb   #     #     bpp   npc   bnn
-npn   nnn   cnn   pnp   pbc   bbn   npn   bpn
-npnP  ppn   nbc   ncp   bnp   bnn   bcn   nbp
-nbp   nnp   cnb   ccp   bcb   nnb   npn   ppc
-pbpP  pnp   bpc   nnc   cpb   cnb   cpp   cpcP
-cpn   cnb   cncB1 ppp   cpp   cnp   ncp   ppc
-cpb   cnb   cpb   ppc   cpc   ppn   bcc   bnc
-solution: 4,5 ; 3,3 ; 7,2 ; 6,5 ; 1,7 ; 2,4 ; 0,7 ; 1,7 ; 1,0 ; 5,5 ; 1,0 ; 3,3 ; 4,5 ; 4,4 ; 2,3 ; 2,1 ; 5,3 ; 5,2 ; 4,3 ; 6,3 ; 6,3 ; 7,1 ; 1,0 ; 0,0 ; 6,2
+#     #     #     G1:nbn G1:nyc #     #     #
+#     bnn   bnc   ync   nnb   ybb   byc   #
+nbc   ccc   nyb   cby   ncy   nbn   ybn   ncy
+nyc   nyb   cbn   bnn   yny   nbn   ynn   ycy
+ccb   bby   nnc   bbn   cby   cyb   bcb   cby
+nny   yyy   cnn   nnb   ybn   ynn   ccc   bcyB1
+cyc   byy   ycn   bnn   ccc   yny   byy   byb
+yny   cnc   nnb   byy   nbc   cyy   ycc   ycc
+bcy   bcn   nyy   cynP  bbnP  bnb   nnbP  bcc
+solution: 2,3 ; 3,2 ; 5,2 ; 4,1 ; 3,2 ; 4,1 ; 1,3 ; 3,2 ; 6,2 ; 7,2 ; 2,1 ; 5,1 ; 4,2 ; 2,2 ; 4,1 ; 4,2 ; 2,1 ; 0,4

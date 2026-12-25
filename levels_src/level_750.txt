@@ -1,21 +1,21 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil kesik köşe (ayna); çözüm 6 + 5 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,10
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil kesik köşe (ayna); çözüm 7 + 5 tepsi / sınır 11; rastgele 0,000; açgözlü kaybeder; yumuşak 0,06
 id: level_750
-moves: 10
+moves: 11
 roll: off
 specials: on
 paint: 2
 refill: 27 2-3
 type: boss
 rules: protect
-goals: navy 26, coral 22, yellow 31
+goals: navy 24, coral 24, yellow 36
 grid:
-#     #     bnc   bnp   pnp   pyp   #     #
-#     ppb   cpy   bnb   nyp   nyp   nyp   #
-pcc   ppn   cny   pnp   pby   ybn   ybc   yyc
-ppc   ppn   ncn   nny   nbn   nny   byc   pyc
-ycn   npy   ncp   ncy   bby   bby   ybn   pnb
-ypyP  cby   cbb   bbb   pcc   ycb   ynb   pnb
-ypb   ypb   ccb   bpc   ppc   pcb   ybp   pnb
-#     yyc   yyc   bcp   byp   yyn   pbp   #
-#     #     cnpP  bnp   ynnP  yyn   #     #
-solution: paint 3,2,y ; 2,1 ; 1,2 ; use 0,2,0 ; 4,2 ; use 0,2,0 ; 4,1 ; 4,0 ; use 0,5,0 ; use 1,7,2 ; use 0,2,0
+#     #     bnc   bpp   pnc   pyp   #     #
+#     ppb   cpy   bnp   nyp   nyb   nyn   #
+pcc   ypn   cny   pnp   pby   ypy   ybc   yyc
+ppcP  pyn   ncn   bny   ncn   nny   byc   pyc
+ycn   npy   pcy   ncy   bbb   bby   ybn   pnb
+ypy   cbp   cbb   bbb   pcc   ycb   ynb   pny
+ypb   ypb   ccy   bpc   ppc   pcb   ybp   pnb
+#     yyc   yyc   ccp   byp   yyn   pbp   #
+#     #     cnp   bnpP  ynnP  yyn   #     #
+solution: paint 3,2,y ; 2,1 ; 1,2 ; use 0,2,0 ; 4,4 ; use 0,2,0 ; use 0,5,0 ; 5,2 ; 4,3 ; use 0,6,1 ; 7,4 ; use 0,3,1

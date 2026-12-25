@@ -283,6 +283,7 @@ namespace KatKat.Game
             if (!revealPending) FlushStoneToasts(false, () => { if (_menu.IsMapShown) MaybeRemindSignIn(); });
             CloudRetry();
             RefreshRankTab();
+            TapeHomeAfterLevels(); // 2026-12-24: ana sayfa bant haritası (GameController.TapeMain.cs)
         }
 
         /// <summary>
@@ -303,6 +304,8 @@ namespace KatKat.Game
         private void ShowSettings()
         {
             _music.Enter();
+            _menu.SatinSettings = TapeIsMain; // bant ana oyunu: Saten 03 ayarlar
+            if (TapeIsMain) { SatinListKill(); TapeMapKill(); AquariumKill(); }
             _menu.ShowSettings(_save.Data.sound, _save.Data.vibration, ShowHome, ShowLevels);
         }
 

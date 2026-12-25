@@ -1,18 +1,18 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:pure; şekil kenar çentikleri; çözüm 14 + 0 tepsi / sınır 14; rastgele 0,005; açgözlü kaybeder; yumuşak 0,00
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:pure; şekil kenar çentikleri; çözüm 15 + 0 tepsi / sınır 15; rastgele 0,000; açgözlü kaybeder; yumuşak 0,04
 id: level_237
-moves: 14
+moves: 15
 roll: off
 refill: 27 2-2
 type: pure
 rules: noSpecials, exact
-goals: purple 18, navy 14, envelope 3
+goals: purple 15, navy 12, envelope 3
 grid:
-nc    nc    bc    pc    nc    cn    cc    cp
-nb    cb    bp    pb    pc    cb    cp    cc
-nb    cb    bc    pb    pn    bp    bp    bp
-nb    cc    cc    cc    pb    bb    bb    bbEc
+bc    nc    bc    pc    np    cc    cc    cc
+nb    cb    bp    nb    pc    cb    cp    cc
+nc    cb    bc    pb    nc    bpEb  bp    np
+nb    cc    nn    cc    pb    bb    pbEb  bb
 #     #     bc    bc    pn    cn    #     #
-#     #     bc    cn    cn    nbEp  #     #
-#     pb    pb    pnEn  cb    cb    bn    #
-pb    pb    pp    pn    cp    cp    bp    bn
-solution: 4,4 ; 6,1 ; 5,1 ; 6,0 ; 5,1 ; 2,2 ; 4,3 ; 3,0 ; 6,0 ; 6,0 ; 0,1 ; 2,2 ; 0,1 ; 4,7
+#     #     bp    cn    cp    pb    #     #
+#     cb    pb    pn    cb    cb    bn    #
+nb    pb    bp    pn    bp    ppEn  bp    bn
+solution: 3,5 ; 3,6 ; 3,3 ; 5,3 ; 6,1 ; 2,2 ; 4,0 ; 4,0 ; 4,0 ; 3,5 ; 5,5 ; 4,5 ; 7,1 ; 1,6 ; 3,6

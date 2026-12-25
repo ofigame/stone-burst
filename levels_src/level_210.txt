@@ -1,4 +1,4 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil merdiven (ayna); çözüm 5 + 4 tepsi / sınır 10; rastgele 0,005; açgözlü kaybeder; yumuşak 0,17
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil merdiven (ayna); çözüm 6 + 4 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,02
 id: level_210
 moves: 10
 roll: off
@@ -6,15 +6,15 @@ specials: on
 refill: 31 2-3
 type: boss
 rules: protect
-goals: blue 26, purple 25, envelope 2
+goals: blue 26, purple 28, envelope 2
 grid:
-#     #     #     #     bbn   cbn   pbn   pyc
+#     #     #     #     bbnP  cbnP  pbn   pyc
 #     #     #     ncp   pcb   bpn   bcc   bnc
-#     #     nnb   bcp   nbp   bpc   bpb   bbp
-#     bpc   ncb   npp   bny   ync   cnp   cnp
-ypb   pcbEc pcb   pcc   byp   ync   cnc   cbc
-bnb   bnc   nnc   nnc   bbb   yyn   ybn   pbc
-bncP  bnc   npb   npb   cbb   pcn   pnp   pyyP
-bpp   byp   nnp   npy   ccb   ccy   yyy   yyyP
-bpp   ccp   ycy   ycy   cccEc cyc   ypc   cpc
-solution: 4,5 ; 2,6 ; use 1,0,5 ; use 0,5,0 ; 5,1 ; 5,0 ; use 0,0,4 ; 2,3 ; use 1,6,2
+#     #     nnb   bcp   ncp   bpbEp bpc   bbp
+#     bpc   ncb   npp   bny   yyc   cnp   cnp
+ypc   pcb   pcb   pcc   byc   ynb   cnc   cbc
+bnb   bpc   nnn   nnc   bbb   yyn   ybn   pbcP
+pnc   bnc   npb   ypb   cby   pcn   pnp   pyy
+bpp   nyb   pnp   npy   bcbEc cpy   yyy   yyy
+bpp   ccp   ycy   yyy   ccc   cyc   ypc   cpc
+solution: 2,2 ; 1,3 ; use 0,7,0 ; 3,1 ; use 0,4,1 ; 2,6 ; 2,2 ; use 0,5,2 ; 6,3 ; use 0,2,2

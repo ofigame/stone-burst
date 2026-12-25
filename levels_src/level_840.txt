@@ -1,20 +1,20 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil dalga; çözüm 6 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil dalga; çözüm 9 + 6 tepsi / sınır 13; rastgele 0,000; açgözlü kaybeder; yumuşak 0,02
 id: level_840
-moves: 10
+moves: 13
 roll: off
 specials: on
 refill: 29 2-3
 type: boss
 rules: protect
-goals: blue 42, purple 33, navy 19
+goals: blue 36, purple 31, navy 19
 grid:
-#     bnp   #     ync   #     yyn   #     cpb
-bby   bby   yyb   ync   ycb   yyb   cpc   cpbP
-pbc   cpy   cyb   cyc   ccp   byn   ppb   ppb
-ybc   cbc   pny   ppc   pcb   ccn   cpb   cbb
-ybc   pyc   pby   ppyG  bnn   bnc   cbc   bbc
-ypn   pyp   cybG  ypyG  bcnG  ync   bbp   pbc
-bbn   bbp   yypG  ycpG  ycbG  bnb   bnc   pnc
-cbnP  ppc   ppc   ppcG  yyc   bbn   bbn   pbbP
+#     bnp   #     ync   #     yyn   #     cpbP
+bby   bcy   yyb   ync   ycb   yyb   cpp   cny
+pbc   cpy   nyb   cyc   ccb   byn   ppb   ppb
+ypn   cbc   pby   ypc   pcb   ccnG  cppG  cby
+ybcP  byc   pny   ppy   bnnG  bncG  cbcG  bpbG
+ypn   pyp   cyb   ypy   bcn   yycG  bbpG  pbc
+bbn   bbp   yyp   ncp   ycb   bnb   bnc   pnc
+cbnP  ppc   ppy   ppc   yyc   bbn   ybn   pbb
 cbn   #     ppc   #     yyc   #     bbp   #
-solution: 5,4 ; use 0,0,1 ; 0,1 ; use 0,7,0 ; 5,2 ; 2,1 ; use 0,7,0 ; 3,0 ; use 0,0,2 ; 0,2 ; use 1,7,0 ; use 0,5,0
+solution: 4,1 ; 3,0 ; 2,3 ; 3,3 ; use 1,6,1 ; use 2,3,0 ; 4,6 ; use 0,5,0 ; use 1,0,4 ; 6,2 ; 3,2 ; use 1,7,0 ; use 1,1,0 ; 1,1

@@ -1,19 +1,19 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:exact; şekil dalga; çözüm 7 + 5 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:exact; şekil dalga; çözüm 10 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_917
 moves: 10
 roll: off
 specials: on
-refill: 25 2-2
+refill: 25 2-3
 type: exact
 rules: exact
-goals: coral 17, navy 23, blue 18
+goals: coral 29, navy 29, blue 20
 grid:
-#     cn    #     np    #     cb    #     nn
-bb    bb    pp    nyK1:2 cn    nn    nbi1  nb
-nb    nb    yp    cp    cb    byi1  nb    np
-npi2  cp    yn    cp    bb    yy    yc    yp
-np    cn    yp    yp    nb    nb    nc    yb
-yy    yn    cn    yn    npi1  nbi1  ncG   yc
-nyK1:2 ny    cp    cni1  ypG   bbG   ycG   ycG
-ny    #     cp    #     bbG   #     cyG   #
-solution: 0,1 ; use 0,6,5 ; 6,3 ; 4,2 ; use 0,4,1 ; 1,4 ; 5,4 ; use 2,4,1 ; use 1,4,3 ; 7,0 ; use 0,4,1
+#     cnc   #     nny   #     cbci1 #     nnbK1:2
+bbn   bbc   pyy   npy   cnc   nnni2 nbc   nbp
+nbc   nbn   ypc   cpy   cbp   byp   nby   npp
+nppi2 ccc   ynn   cypi1 ybn   yyp   ycc   ypp
+npy   cnn   bpy   ypy   pbbK1:2 nbn   ncc   cbp
+yyy   ynn   cny   ycc   npp   bcyi1 nnc   ycy
+nyy   nyni1 cpp   cny   ypb   yby   ycy   pcc
+nyy   #     cpyi1 #     ybb   #     cyy   #
+solution: 5,6 ; 6,3 ; use 0,3,0 ; 3,1 ; use 0,5,0 ; 4,2 ; 4,1 ; 3,1 ; 6,1 ; use 2,4,1 ; use 1,0,1 ; use 0,0,4 ; 5,0 ; use 0,1,0 ; 0,1 ; 5,0

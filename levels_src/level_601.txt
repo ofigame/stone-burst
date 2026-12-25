@@ -1,18 +1,18 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil artı; çözüm 7 + 5 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,15; döndürmeyle başlar;
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil kum saati (ayna); çözüm 9 + 5 tepsi / sınır 11; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00; döndürmeyle başlar;
 id: level_601
-moves: 10
+moves: 11
 roll: off
 specials: on
-refill: 25 2-3
-goals: purple 26, navy 24, blue 27
+refill: 30 2-3
+goals: purple 27, blue 32, navy 27
 grid:
-#     #     G1:ccb G1:ppp G1:ppb cnc   #     #
-#     #     cbp   cbc   cyb   cnb   #     #
-pcc   ppb   ncc   nbc   nyy   pyb   cyb   cnb
-ccb   nyb   nnc   nbn   nbn   pbb   cny   cncB1
-bcb   ypy   bpy   bny   bcn   pbn   cny   cpbR
-bcp   ypc   ypy   ppn   bpn   pnbR  nby   nnp
-ypp   ycc   ypc   pcc   byc   yby   ybb   nbb
-#     #     yny   bnp   bnp   pny   #     #
-#     #     pny   pyp   ppbR  pny   #     #
-solution: rot 5,5 ; 3,3 ; use 0,2,1 ; 2,1 ; 2,4 ; use 0,1,2 ; use 0,0,2 ; 2,2 ; use 0,3,3 ; 5,1 ; use 0,3,0 ; 2,2
+pnc   pcyR  G1:npb G1:bpb G1:bcy npp   npc   ncc
+bbc   pnc   pbb   ync   npb   ccb   cyc   ncc
+ncy   nny   nny   pyp   pcp   ycy   cyb   cyb
+#     pbc   nnn   bpb   ccn   bpy   bcb   #
+#     cnp   pbn   nyy   byc   bnp   cpb   #
+#     nyb   ypp   nybB1 bcc   ppb   cpp   #
+cnn   nby   nyb   ypb   byp   yyp   pby   yyy
+cyc   pyc   cnc   cpb   yyc   byb   ybnR  yyp
+cyb   cbb   nny   yynR  cpy   cbp   cnb   cbb
+solution: rot 6,7 ; 6,2 ; 5,2 ; 6,0 ; use 0,2,1 ; 5,3 ; 3,4 ; use 0,6,0 ; use 0,2,1 ; 2,1 ; use 0,2,0 ; 3,3 ; 5,6 ; use 0,6,0

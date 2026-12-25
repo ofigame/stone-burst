@@ -1,19 +1,19 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil L (ayna); çözüm 8 + 5 tepsi / sınır 12; rastgele 0,000; açgözlü kaybeder; yumuşak 0,04; döndürmeyle başlar;
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil dalga; çözüm 11 + 8 tepsi / sınır 15; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_360
-moves: 12
+moves: 15
 roll: off
 specials: on
 refill: 25 2-3
 type: boss
 rules: protect
-goals: blue 27, purple 32, navy 25
+goals: purple 24, yellow 23, coral 23
 grid:
-#     #     #     bynG  bynG  cnnG  cpn   ypcP
-#     #     #     bynG  byyG  cnb   bpp   ycnR
-#     #     #     cpnG  cpy   bpp   bbp   ybc
-npy   ppy   pyp   pyn   pyy   ppy   bbp   ybb
-ppc   ncc   npp   npp   byn   ppp   cny   nnb
-ppc   nbc   nbc   ypc   bbp   ppp   cybR  nnn
-pppP  bpnR  bpc   ypp   ybb   ccp   cyy   ynn
-bbp   bbp   ppnP  npp   nbb   yyb   yyy   yyn
-solution: rot 1,6 ; 0,4 ; use 0,0,6 ; 4,2 ; 6,1 ; use 0,6,2 ; 0,3 ; 0,3 ; use 1,7,1 ; use 0,3,0 ; 4,0 ; use 0,4,0
+cbp   #     ypn   #     bppP  #     nyn   #
+nbp   ncb   npc   cyp   byy   byc   bbp   ccp
+nyn   byp   ypb   nbp   ccp   pyb   bcn   byn
+pyp   nbc   ynb   ycn   cbn   ccc   nnn   ynn
+nyp   cbn   cnbG  cby   bcc   pbp   ccc   bypR
+nbbP  yynG  bbnG  cppG  ppn   cpcR  pnb   ncy
+nnb   ynbG  cnnG  pbcG  ppp   ynp   pyp   nyp
+#     nnc   #     ccnR  #     ynnP  #     byy
+solution: rot 5,5 ; 5,4 ; use 0,0,4 ; 7,4 ; use 0,5,1 ; 3,1 ; 3,1 ; 4,4 ; use 0,4,0 ; 4,0 ; use 1,0,3 ; 5,1 ; 3,3 ; use 1,6,0 ; use 1,0,4 ; 3,2 ; 4,0 ; use 2,0,1 ; use 1,4,0

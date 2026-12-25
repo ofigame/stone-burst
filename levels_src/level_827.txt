@@ -1,4 +1,4 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:scarce; şekil dalga; çözüm 6 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,04
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:scarce; şekil dalga; çözüm 8 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_827
 moves: 10
 roll: off
@@ -7,15 +7,15 @@ paint: 1
 refill: 29 2-3
 type: scarce
 rules: scarce
-goals: purple 34, coral 31, yellow 23
+goals: purple 35, coral 31, yellow 26
 grid:
 ccc   #     cbb   #     nnc   #     nnb   #
-ccc   ycn   ybn   pyn   nnn   npn   cbb   nby
-pny   yny   pbb   pyn   ynn   nyn   bpc   nyy
-pby   pby   nby   pnn   ynb   ccb   bnc   byc
-ncn   nbn   cyp   pyb   byb   bnn   bnn   ppc
-ncc   bcn   cyn   ppn   ncb   bcy   cbp   pnp
-bcc   bcc   ccn   cby   cnp   ccp   npp   cpc
-pbp   pbc   pbn   cbp   ypb   bbb   npp   pyc
-#     bbc   #     nnp   #     bpc   #     npc
-solution: 1,1 ; use 0,0,0 ; 7,4 ; use 0,1,1 ; 0,4 ; use 0,2,0 ; 0,4 ; 0,3 ; use 0,2,1 ; use 0,0,0 ; 0,0 ; use 0,2,0
+ccc   ycn   ybn   yyy   nbn   npn   cbb   nby
+pny   yny   bbb   pyc   ynn   npn   pbc   nyy
+pby   pbp   ccy   pnn   ycb   bnb   bnc   byc
+ncb   nbn   cyp   pyn   byb   pbn   bcn   ppc
+ncc   bcn   cyc   pnn   ncb   ncp   cnp   cpy
+bcc   bpy   ccn   ybp   cpn   ycp   nyp   ppc
+pbp   pyc   pbn   cbp   ppb   bpb   nby   pnc
+#     bbc   #     nnc   #     bpc   #     npc
+solution: paint 7,5,c ; 6,2 ; 7,4 ; use 1,6,0 ; 4,3 ; use 0,0,0 ; 4,0 ; use 1,3,1 ; 4,5 ; 5,3 ; use 1,3,1 ; 5,1 ; use 1,6,1 ; use 0,3,1

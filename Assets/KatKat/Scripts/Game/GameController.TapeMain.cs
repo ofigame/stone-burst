@@ -1,0 +1,201 @@
+using System.Collections.Generic;
+using KatKat.Meta;
+using KatKat.UI;
+using UnityEngine;
+
+namespace KatKat.Game
+{
+    /// <summary>
+    /// 2026-12-24 yapımcı: "500 bölümü oyunun ana bölümü yap … oyunda can sistemini aktif et. 5 can değil 3 can olacak. ilk reklam
+    /// 8. bölümde gelecek 5 bölümde bir reklam çıkacak". Ana sayfa bant haritasıdır (menünün harita sayfası üst kabukla birlikte,
+    /// altında Saten Denizler). Yeni oyuncu doğrudan Bant 1'e girer. Can: ilk <see cref="TapeHeartFree"/> bölüm öğretici (can
+    /// harcamaz); sonrasında kayıp ya da hamle yapılmış bölümü bırakmak 1 can götürür; can yoksa bölüm açılmaz, kalp kartı gelir.
+    /// Geçiş reklamı ilk kez kazanılan 8., 13., 18. … bölümden sonra (Reklamsız oyna alınmışsa yok).
+    /// </summary>
+    public sealed partial class GameController
+    {
+        /// <summary>Bant oyunu ana oyun (false: eski blok indirme haritası).</summary>
+        public static bool TapeIsMain = true;
+
+        /// <summary>Can harcamayan öğretici bölümler.</summary>
+        public const int TapeHeartFree = 5;
+
+        public const int TapeAdFirst = 8, TapeAdEvery = 5;
+
+        private bool _tapeBuilding, _tapeAdDue;
+        private SatinAquarium _aquarium;
+
+        public static bool TapeAdAfter(int level) => level >= TapeAdFirst && (level - TapeAdFirst) % TapeAdEvery == 0;
+
+        private static bool TapeUsesHeart(int level) => level > TapeHeartFree;
+
+        /// <summary>ShowLevels sonunda: bant ana oyunsa harita sayfasının üstüne bant haritası kurulur.</summary>
+        private void TapeHomeAfterLevels()
+        {
+            if (!TapeIsMain || _tapeBuilding || _menu == null) return;
+            _menu.SatinSettings = true; // Saten pencereler (ayarlar, dil, hesap, ad, sıralama)
+            _tapeBuilding = true;
+            try { _tapeFromMap = true; ShowTapeMapAt(TapeCurrent()); }
+            finally { _tapeBuilding = false; }
+        }
+
+        /// <summary>Yeni oyuncu: hiç bant bölümü geçilmediyse doğrudan Bant 1.</summary>
+        private bool TapeFtueStart()
+        {
+            for (int k = 1; k <= TapeLevelCount; k++) if (_save.Data.meta.trialDone.Contains(TapeId(k) + "#v1")) return false;
+            GameAnalytics.Log("ftue_direct_level", ("level_number", 1));
+            _tapeFromMap = true;
+            TapePlay(1);
+            return true;
+        }
+
+        /// <summary>Haritadan ya da OYNA'dan bölüm açma: can kapısı.</summary>
+        private void TapePlay(int k)
+        {
+            if (TapeUsesHeart(k) && HeartCount <= 0)
+            {
+                GameAnalytics.Log("hearts_empty", ("level_number", k));
+                ShowHeartsCard(() => TapePlay(k));
+                AskNotifyOnce();
+                return;
+            }
+            TapeMapKill();
+            AquariumKill();
+            _tapeFromMap = true;
+            StartV1(TapeSlot + k - 1);
+        }
+
+        /// <summary>StartTape içinden: can ve reklam kancaları.</summary>
+        private void WireTapeMain(TapeStage tape)
+        {
+            tape.Lost = k => TapeHeartSpend(k);
+            // SB Gold ile araç satın alma (ChatGPT E01/E05, 2026-12-25).
+            tape.GoldNow = () => Meta.ingots;
+            tape.SpendGold = (cost, what) =>
+            {
+                if (cost <= 0 || Meta.ingots < cost) return false;
+                Meta.ingots -= cost;
+                _save.Save();
+                GameAnalytics.Log("tool_buy", ("item", what), ("cost", cost), ("ingots_left", Meta.ingots));
+                TopUpTestGold();
+                return true;
+            };
+            tape.Abandon = k => TapeHeartSpend(k);
+            tape.Gate = (k, go) => TapeAfterWin(() =>
+            {
+                if (TapeUsesHeart(k) && HeartCount <= 0)
+                {
+                    TapeKill();
+                    ShowLevels();
+                    ShowHeartsCard(() => TapePlay(k));
+                    AskNotifyOnce();
+                    return;
+                }
+                go();
+            });
+        }
+
+        private void TapeHeartSpend(int k)
+        {
+            if (!TapeUsesHeart(k)) return;
+            Hearts.Spend(_save.Data.meta, HeartNow);
+            _save.Save();
+        }
+
+        /// <summary>İlk kez kazanılan bölüm reklam sırasındaysa sonraki geçişte geçiş reklamı.</summary>
+        private void TapeMarkWin(int k, bool firstTime)
+        {
+            _tapeAdDue = firstTime && TapeAdAfter(k) && !_save.Data.meta.noAds;
+        }
+
+        private void TapeAfterWin(System.Action next)
+        {
+            if (!_tapeAdDue) { next(); return; }
+            _tapeAdDue = false;
+            GameAnalytics.Log("tape_interstitial");
+            Ads.ShowInterstitial(AdPlacements.LevelComplete, shown =>
+            {
+                if (shown && _interstitial != null) _interstitial.Shown(Time.realtimeSinceStartup);
+                next();
+            });
+        }
+
+        // ---- Akvaryum ---------------------------------------------------------------------------------------------------------------
+        private Dictionary<string, int> TapeRescuedByKind()
+        {
+            var d = new Dictionary<string, int>();
+            for (int k = 1; k <= TapeLevelCount; k++)
+            {
+                if (!_save.Data.meta.trialDone.Contains(TapeId(k) + "#v1")) continue;
+                var lv = TapeStage.Levels[k - 1];
+                for (int a = 0; a < lv.Animals.Count; a++)
+                {
+                    string kind = a < lv.Kinds.Count ? lv.Kinds[a] : "penguin";
+                    d.TryGetValue(kind, out int n);
+                    d[kind] = n + 1;
+                }
+            }
+            return d;
+        }
+
+        private void ShowAquarium() => ShowAquarium(TapeRescuedByKind());
+
+        private void ShowAquarium(IDictionary<string, int> counts) => ShowAquarium(counts, TapeStoneRescued());
+
+        private void ShowAquarium(IDictionary<string, int> counts, bool stone)
+        {
+            AquariumKill();
+            var page = _menu != null ? _menu.TapeOverlayHost() : null;
+            var parent = page ? page : (RectTransform)_hud.transform; // kendi tam ekranı: üst kabuğun da üstünde
+            SatinAquarium.GoldText = _save.Data.meta.ingots.ToString();
+            SatinAquarium.HeartsNow = HeartCount;
+            _aquarium = SatinAquarium.Create(parent, counts, stone);
+            _aquarium.Close = AquariumKill;
+            Telemetry.SetMode("tape", "aquarium");
+        }
+
+        public void ShowAquariumForTest(IDictionary<string, int> counts) => ShowAquarium(counts, true);
+        public SatinAquarium AquariumForTest => _aquarium;
+
+        /// <summary>Akvaryum kristali: taşlı bir bölüm tamamlandı mı.</summary>
+        private bool TapeStoneRescued()
+        {
+            for (int k = 1; k <= TapeLevelCount; k++)
+            {
+                if (!_save.Data.meta.trialDone.Contains(TapeId(k) + "#v1")) continue;
+                var st = TapeStage.Levels[k - 1].Stones;
+                if (st != null && st.Count > 0) return true;
+            }
+            return false;
+        }
+
+        private void AquariumKill()
+        {
+            if (_aquarium) { _aquarium.gameObject.SetActive(false); if (Application.isPlaying) Destroy(_aquarium.gameObject); else DestroyImmediate(_aquarium.gameObject); }
+            _aquarium = null;
+        }
+
+        /// <summary>Yakalama: ana sayfa açılır pencereleri (kalp, kalp kapısı, ayarlar, bölgeler, paket).</summary>
+        public void TapePopupForTest(string which)
+        {
+            var m = _save.Data.meta;
+            switch (which)
+            {
+                case "kalp": ShowHeartsCard(null); break;
+                case "kalp_yok": m.heartsMissing = Hearts.Max; m.heartsStamp = HeartNow; ShowLevels(); _tapeMap?.Tick(0.4f); ShowHeartsCard(null); break;
+                case "kalp_kapi": m.heartsMissing = Hearts.Max; m.heartsStamp = HeartNow; ShowLevels(); _tapeMap?.Tick(0.4f); TapePlay(TapeHeartFree + 3); break;
+                case "ayarlar": ShowSettings(); break;
+                case "bolgeler": ShowTapeRegions(); break;
+                case "paket": ShowTapeLevels(0); break;
+                case "magaza": ShowShop(); break;
+                case "siralama": DevLeaderboardSample = true; CountryOverride = "TR"; _menu.NeedsSignIn = () => false; ShowRanking(); break;
+                case "dil": ShowSettings(); _menu.LanguagePickerForTest(); break;
+                case "hesap_sil": ShowSettings(); _menu.ShowDeleteAccountConfirm(); break;
+                case "ad": _menu.ShowNameEditor("Oyuncu", true, _ => { }, () => { }); break;
+            }
+            // Yakalama oynatma dışında: Saten panellerinin açılış animasyonu elle tamamlanır.
+            foreach (var sp in GetComponentsInChildren<SatinPanel>(true)) sp.Tick(0.5f);
+            if (_menu) foreach (var sp in _menu.GetComponentsInChildren<SatinPanel>(true)) sp.Tick(0.5f);
+        }
+    }
+}

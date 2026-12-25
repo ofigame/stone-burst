@@ -1,18 +1,18 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil U; çözüm 6 + 6 tepsi / sınır 10; rastgele 0,015; açgözlü kaybeder; yumuşak 0,00
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil artı (ayna); çözüm 7 + 4 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,04
 id: level_196
 moves: 10
 roll: off
 specials: on
-refill: 33 2-3
-goals: blue 32, yellow 31, star 3
+refill: 28 2-3
+goals: blue 21, yellow 23, star 3
 grid:
-cyc   ybb   ybb   #     #     pcc   bbc   bbn
-ccn   ccn   cbn   #     #     ybn   ycn   bnn
-cbp   cbn   cbp   #     #     ycc   pcci1 ybp*
-nyc   nyn   ycp   ypc   cbc   cny   ynyi1 ybp
-pyc   nyn   bcp   ypp   npp   pby   pbni2 ybp
-pcc*  pcn   bcp   yyc   nyc   ppn   pcn   ycn
-byb   byy   cby   pyb   bbb   nyb   ccb   ccp
-byb   cbb   cby   cpp   cyp   cyy   bcy   ppp
-byb   byb   cby   nbp   yyp   byy   cpp*  ppp
-solution: 0,6 ; 0,6 ; 0,6 ; 0,6 ; use 3,0,0 ; use 1,7,2 ; use 1,2,0 ; 7,2 ; use 0,6,0 ; use 0,6,0 ; 1,4 ; use 0,0,2
+#     #     pyp   pnc   bnn   bnn   #     #
+#     #     cyy   pyp   npn   nny   #     #
+ccn   cnni2 ccy   ybp   ypy   nyy   ppy   pcn
+bcn   ynb   bnc   bcb   byp   nyp   ppn   pcn
+pbn   cbb   ncn*  bcp   pyy   nbc   cbp   cpc
+ppp   ypp   ccn   ppc   bcp   nbb   ccc   bpc
+bpy   bpy   cyn*  yyy   nyy   bcp   pbb   bpc
+#     #     ccc   yby   yyc   pnb   #     #
+#     #     nyyi1 ybc*  ppci1 pyb   #     #
+solution: 2,4 ; 0,6 ; use 0,0,2 ; 2,2 ; use 0,2,0 ; 4,2 ; 2,1 ; use 0,1,3 ; 2,5 ; 2,4 ; use 1,2,0

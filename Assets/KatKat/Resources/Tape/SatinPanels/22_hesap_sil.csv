@@ -1,0 +1,14 @@
+﻿file,x,y,w,h,layer,pivot_x,pivot_y,id,text,font_px,color,stroke_px
+ui/shade.png,0,0,1080,2340,1,0.5,0.5,shade_0,,,,
+ui/modal_shadow.png,30,662,1020,1016,2,0.5,0.5,modal_shadow_1,,,,
+ui/modal.png,80,712,920,916,3,0.5,0.5,modal_2,,,,
+ui/satin_coral.png,114,754,852,168,4,0.5,0.5,satin_coral_3,,,,
+TMP,167,796,746,89,5,0.5,0.5,title,Hesabın silinsin mi?,60,#FFFFFF,1.50
+TMP,115,961,850,55,6,0.5,0.5,message_0,"Sıralamadaki kaydın, buluttaki ilerleme kaydın",37,#315D61,0.22
+TMP,115,1022,850,55,7,0.5,0.5,message_1,ve çevrimiçi hesabın kalıcı olarak silinir.,37,#315D61,0.22
+TMP,115,1083,850,55,8,0.5,0.5,message_2,Bu cihazdaki ilerlemen kalır.,37,#315D61,0.22
+TMP,115,1141,850,61,9,0.5,0.5,message_3,Bu işlem geri alınamaz.,41,#AC344A,1.03
+ui/sb_del.png,170,1284,740,124,10,0.5,0.5,account_delete,,,,
+TMP,177,1307,726,73,11,0.5,0.5,account_delete_label,Sil,49,#FFFFFF,1.23
+ui/secondary.png,170,1437,740,116,12,0.5,0.5,account_cancel,,,,
+TMP,177,1457,726,70,13,0.5,0.5,account_cancel_label,Vazgeç,47,#00524F,1.18

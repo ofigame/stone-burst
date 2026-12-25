@@ -1,4 +1,4 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:reverse; şekil kenar çentikleri; çözüm 7 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,10
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:reverse; şekil kenar çentikleri; çözüm 8 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_747
 moves: 10
 roll: off
@@ -7,15 +7,15 @@ paint: 1
 refill: 30 2-2
 type: reverse
 rules: exact
-goals: blue 35, navy 29, yellow 30, star 3
+goals: blue 31, navy 27, yellow 26, star 3
 grid:
-yy    yp    bn*   nn    bc    bc    yp    np
-pp    pp    np    np    pn    cc    bc    cp
-yy    pp    np    nb    pb    pc    bn    bb
-cy    ny    yc    ny    yc    bc    bn*   bp
-yb    pb    yc    nn    bn    cb    yn    yy
-#     yc    yb    yc    ny    pn    yn    bn
-#     cb    cb    cp    yp    yp    yc    bc
-bc    yb    cb    nb    np    #     #     bb
-bc    bc    bc    nc*   np    #     #     yb
-solution: 6,2 ; use 0,3,0 ; 2,0 ; use 0,2,0 ; 5,0 ; 0,2 ; use 0,0,0 ; 3,4 ; use 0,1,0 ; use 0,1,1 ; 4,1 ; 2,6 ; use 0,0,4
+yp    yp    bn    nn    cb    pc    yp    np
+pp    pn    cp    np    pn    bb    bc    cp
+yy    pp    np    nb    pb    pc    by    pn
+py    yy    bc    ny*   yc    bc    pb    bn
+yb*   pb    yc    nn*   bp    cn    yn    pp
+#     nc    pb    yc    yb    ny    yn    bn
+#     cb    cb    cp    yy    yp    cc    bc
+bc    yb    cn    nb    np    #     #     bb
+bn    bc    bc    nc    np    #     #     yb
+solution: paint 1,5,b ; 0,4 ; 0,2 ; use 0,2,0 ; 3,0 ; use 0,2,0 ; 2,2 ; use 0,0,2 ; 0,2 ; use 0,5,0 ; 4,3 ; 5,4 ; use 0,0,4 ; use 0,0,4

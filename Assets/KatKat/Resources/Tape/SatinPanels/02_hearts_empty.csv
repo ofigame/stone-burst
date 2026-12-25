@@ -1,0 +1,31 @@
+﻿file,x,y,w,h,layer,pivot_x,pivot_y,id,text,font_px,color,stroke_px
+ui/shade.png,0,0,1080,2340,1,0.5,0.5,shade_1,,,,
+ui/empty_shadow.png,30,430,1020,1520,2,0.5,0.5,empty_shadow_2,,,,
+ui/empty.png,80,480,920,1420,3,0.5,0.5,empty_3,,,,
+ui/satin_mint.png,114,516,852,168,4,0.5,0.5,satin_mint_4,,,,
+TMP,185,552,711,100,5,0.5,0.5,title,Kalplerin bitti,64,#FFFFFF,2.24
+ui/switchheart.png,427,679,226,202,6,0.5,0.5,switchheart_6,,,,
+TMP,454,690,173,153,7,0.5,0.5,balance,0,98,#FFFFFF,3.43
+TMP,130,890,820,85,8,0.5,0.5,status,Sonraki kalp: 30:00,54,#00524F,1.89
+TMP,106,990,868,55,9,0.5,0.5,rule_1,Bölüm 6’dan itibaren kaybedince veya yarıda,35,#315D61,0.28
+TMP,105,1041,870,54,10,0.5,0.5,rule_2,bırakınca 1 kalp gider. Her 30 dakikada 1 kalp dolar.,34,#315D61,0.27
+ui/ad.png,146,1137,788,122,11,0.5,0.5,reward_11,,,,
+ui/video.png,274,1167,62,62,12,0.5,0.5,video_12,,,,
+TMP,264,1159,620,72,13,0.5,0.5,reward_label,Reklam izle: +1 kalp,46,#FFFFFF,1.61
+ui/deal.png,146,1286,788,122,14,0.5,0.5,refill_14,,,,
+ui/gold.png,183,1311,84,73,15,0.5,0.5,gold_15,,,,
+TMP,263,1312,118,71,16,0.5,0.5,refill_price,40,45,#775018,1.58
+ui/line.png,399,1319,3,57,17,0.5,0.5,line_17,,,,
+TMP,410,1316,491,63,18,0.5,0.5,refill_name,Kalpleri doldur,40,#624718,1.4
+ui/deal.png,146,1435,788,122,19,0.5,0.5,hour_19,,,,
+ui/gold.png,183,1460,84,73,20,0.5,0.5,gold_20,,,,
+TMP,263,1461,118,71,21,0.5,0.5,hour_price,90,45,#775018,1.58
+ui/line.png,399,1468,3,57,22,0.5,0.5,line_22,,,,
+TMP,410,1465,491,63,23,0.5,0.5,hour_name,Sınırsız kalp · 1 saat,40,#624718,1.4
+ui/deal.png,146,1579,788,122,24,0.5,0.5,three_hours_24,,,,
+ui/gold.png,183,1604,84,73,25,0.5,0.5,gold_25,,,,
+TMP,263,1605,118,71,26,0.5,0.5,three_hours_price,220,45,#775018,1.58
+ui/line.png,399,1612,3,57,27,0.5,0.5,line_27,,,,
+TMP,410,1609,491,63,28,0.5,0.5,three_hours_name,Sınırsız kalp · 3 saat,40,#624718,1.4
+ui/flat.png,170,1731,740,112,29,0.5,0.5,close_29,,,,
+TMP,230,1746,620,77,30,0.5,0.5,close_label,Kapat,49,#00524F,1.72

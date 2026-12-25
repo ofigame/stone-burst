@@ -1,19 +1,19 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil zikzak; çözüm 5 + 5 tepsi / sınır 7; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00; YEDEK: kısa;
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil zikzak; çözüm 7 + 5 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_735
-moves: 7
+moves: 10
 roll: off
 specials: on
 paint: 2
 refill: 28 2-2
-goals: purple 24, coral 23, blue 24
+goals: purple 25, coral 26, blue 25
 grid:
 #     nc    G1:yy G1:ny G1:cn G1:nn yn    yn
 nc    nc    yp    ny    cb    nb    nc    #
-#     cc    np    cp    nb    pc    nc    cp
+#     cc    np    cn    nb    pc    nbB1  cp
 bb    bb    bc    np    bp    pp    cc    #
-#     pp    pp    nb    yb    yb    yc    yp
-yb    np    yp    nb    yy    yy    yy    #
-#     yc    yc    cb    nb    cy    py    by
-yp    yp    yc    ncB1  nn    yn    yb    #
-#     np    np    nn    nn    yb    cb    cb
-solution: 2,1 ; 4,1 ; 4,4 ; use 1,1,0 ; 3,4 ; use 1,5,2 ; use 1,4,0 ; 2,5 ; use 1,1,0 ; use 0,1,0
+#     pp    pp    nb    yn    nb    yc    yp
+yb    yp    yp    nb    yy    yy    yy    #
+#     cc    pc    cb    nb    cy    pn    by
+yp    bp    yc    nc    pn    yn    yb    #
+#     cp    np    nn    nn    yb    cb    cb
+solution: paint 2,3,p ; 2,1 ; use 0,4,1 ; 3,2 ; 3,5 ; use 0,1,0 ; 6,0 ; use 1,6,0 ; 4,4 ; 5,0 ; use 1,5,0 ; use 0,0,1

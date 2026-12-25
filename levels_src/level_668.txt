@@ -1,4 +1,4 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:exact; şekil dikdörtgen; çözüm 6 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,13
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:exact; şekil dikdörtgen; çözüm 8 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_668
 moves: 10
 roll: off
@@ -6,15 +6,15 @@ specials: on
 refill: 32 2-2
 type: exact
 rules: exact
-goals: blue 26, coral 31, purple 34
+goals: blue 27, coral 30, purple 35
 grid:
-nb    nc    G1:cc G1:cc G1:pc nn    pn    pc
-yb    pc    cc    yp    pn    nn    np    pc
-yb    pn    bn    yy    yn    cp    yp    yc
-py    py    nb    cb    nn    cb    yp    yp
-yy    nc    bpk1  cb    nb    yb    ybk2  yp
-yn    nn    nc    nc    pc    bn    nn    nnk1
-yn    by    nc    ncB1  bn    pc    bc    cn
-yb    by    pp    bp    bc    cc    bc    bn
-yc    pc    py    ppk1  np    np    np    np
-solution: 2,3 ; 3,3 ; 0,5 ; use 1,1,0 ; 2,7 ; use 1,1,0 ; 4,6 ; use 1,1,0 ; 0,3 ; use 1,2,0 ; use 0,0,7 ; use 0,7,1
+nb    nc    cnk2  G1:cc G1:pc G1:nn pn    pc
+yb    pc    cc    ypk1  pn    nn    np    pc
+yb    pn    bn    yb    yc    cp    bb    yc
+py    py    nb    cb    nn    cb    yp    ypk1
+yy    nc    nb    cy    nb    yp    yb    yp
+yn    cn    bc    np    pc    bn    npB1  nn
+yn    by    nc    nc    yn    pc    bc    bn
+cb    by    pp    bp    bc    by    pc    bn
+yc    pc    py    pc    npk1  np    np    np
+solution: 2,5 ; 3,2 ; 2,3 ; use 1,1,0 ; 3,6 ; 0,3 ; use 1,7,0 ; 6,5 ; use 1,5,0 ; use 1,3,1 ; use 0,5,0 ; 3,0 ; 6,2 ; use 1,3,1

@@ -1,18 +1,18 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil artı (ayna); çözüm 6 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,31
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil artı (ayna); çözüm 7 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_351
 moves: 10
 roll: off
 specials: on
 refill: 25 2-3
-goals: blue 29, purple 24, envelope 3
+goals: blue 27, purple 24, envelope 3
 grid:
-#     #     ypy   ypp   ypn   bbb   #     #
-#     #     yby   yyn   ync   nyc   #     #
-nnc   ybc   pby   ccc   nbn   nnc   pnc   pyn
-nbp   yby   cynEb pyy   cny   ncb   bcc   pyc
-nbp   pnp   npy   bnn   bnp   byp   ccy   cyy
-ybp   ycp   ccp   nbbEb cnb   cnp   cyy   byy
-cpb   cpb   npb   cpy   ypn   nnc   byc   byc
-#     #     bpp   cbbEp bpn   nbc   #     #
-#     #     byp   bpb   bbn   nby   #     #
-solution: 0,3 ; use 0,3,0 ; 0,3 ; 0,6 ; use 1,0,3 ; 4,1 ; use 1,2,0 ; 4,0 ; use 1,5,0 ; 4,5 ; use 0,4,0 ; use 0,4,0
+#     #     ypn   ypy   ypn   bbb   #     #
+#     #     ycy   ync   yyc   nny   #     #
+nnc   ybcEn pby   ccc   nnn   nbc   pny   pyn
+nbp   ypyEb cyb   pyy   cny   ncc   bccEb pyc
+nbp   pnp   npy   bny   bcp   byp   ncy   cyy
+ybp   ycb   ccp   nbb   cnc   ccp   cpy   bny
+cpb   cny   npb   ccp   ypn   nnc   byc   byc
+#     #     bbp   cpb   bpn   nbc   #     #
+#     #     bpp   bnb   pbn   nby   #     #
+solution: 4,4 ; 4,4 ; use 0,1,2 ; 1,3 ; use 0,0,3 ; 7,3 ; use 0,2,1 ; 0,2 ; use 0,5,1 ; 3,4 ; use 0,4,0 ; 4,0 ; use 0,4,0

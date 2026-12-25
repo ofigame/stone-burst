@@ -1,19 +1,19 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil artı; çözüm 7 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,10
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil artı; çözüm 8 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_999
 moves: 10
 roll: off
 specials: on
 paint: 1
 refill: 25 2-3
-goals: coral 34, navy 23, purple 25, sponge 2
+goals: coral 33, navy 25, purple 24, sponge 2
 grid:
 #     #     yyy   ycy   ncn   ncp   #     #
-#     #     pyc   yyc   nbn   nbp   #     #
-pcc   cbc   pbc   yyc   cpp   pypScp cyn   cyb
-ccy   cny   cbc   ybn   ypn   pyy   pbb   nyb
-pcy   pcp   bpp   bpn   cnn   pyn   nyp   ncy
-cbc   cbb   cbb   ppp   ycp   pbn   ybc   bcySp
-bpc   bpb   ypn   nyb   ncb   pyn   ync   ync
-#     #     ypn   cpb   cyb   nyc   #     #
+#     #     pyc   yyb   nbn   nbp   #     #
+pcc   cbc   pby   yyc   cpp   pyp   cyn   cyb
+ccy   cny   cbcSpc ybn   ypb   nnnSn pbb   nyb
+pcy   pcp   bpp   bpn   cnc   pyn   nyp   ncy
+cbc   cbb   cbb   ppp   ycp   pbn   ybc   bcy
+byc   bpb   ypn   nyb   ncb   pyn   ync   ync
+#     #     ynn   cpb   cyb   nyc   #     #
 #     #     ypn   cpn   ccc   ncc   #     #
-solution: 3,3 ; paint 4,2,c ; use 0,4,0 ; 2,1 ; use 0,0,4 ; 1,2 ; 2,0 ; use 1,5,0 ; use 0,3,0 ; 2,2 ; use 0,2,1 ; 2,2 ; use 0,3,0
+solution: paint 4,4,n ; 3,3 ; 1,4 ; use 0,2,0 ; 3,3 ; use 1,4,0 ; use 0,0,5 ; 2,1 ; 0,2 ; use 0,2,0 ; use 0,3,0 ; 3,1 ; use 0,3,0 ; 0,2

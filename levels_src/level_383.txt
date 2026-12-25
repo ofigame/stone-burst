@@ -1,18 +1,18 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil dikdörtgen; çözüm 6 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,08
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil dikdörtgen; çözüm 7 + 5 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_383
 moves: 10
 roll: off
 specials: on
-refill: 32 2-3
-goals: blue 29, yellow 42, navy 24
+refill: 32 2-2
+goals: blue 22, yellow 25, navy 16
 grid:
-ycy   ycc   ybc   yby   bbp   cpp   cbb   bbb
-nbc   ybb   ync   yyy   bny   cnp   cyp   bpb
-nyb   ppb   ppc   pyn   pnn   yyb   nyb   bcb
-nyn   pyb   pcy   pyn   yyn   ync   ncp   pcb
-nbn   ybc   bcc   bbp   bpp   ypy   ypy   pcy
-byp   bpy   ppcG  pyn   nnc   nyy   nyy   npn
-yyn   bbpG  ppnG  pcpG  ppy   byy   byb   ypn
-yyp   ypp   bppG  ybn   ypbLb5 pyn   ybb   npn
-yyp   yyp   cbcG  ybp   bcy   ncy   nbcLp5 npn
-solution: 6,0 ; 5,4 ; use 0,5,0 ; 3,2 ; 3,0 ; use 0,0,0 ; use 1,2,0 ; 5,5 ; use 1,4,0 ; 6,0 ; use 1,0,1 ; use 0,0,0
+yc    yc    yb    yb    bb    cp    cb    bb
+nb    yb    byLp6 yc    bn    cn    cc    bp
+ny    pp    cp    py    cn    yb    ny    bc
+ny    cy    pc    pb    yy    py    nc    pc
+nb    pb    bc    by    bp    yp    ynLb5 pc
+by    bn    pp    pn    np    ny    cy    np
+pc    bb    pn    np    pc    bb    by    np
+yy    np    yp    yb    np    yy    yb    np
+by    yy    pb    yb    bc    nc    nb    pp
+solution: 4,4 ; 4,3 ; use 0,6,0 ; 2,0 ; 6,4 ; use 0,0,1 ; 2,0 ; use 0,0,0 ; 2,0 ; use 0,4,0 ; 1,0 ; use 0,2,1

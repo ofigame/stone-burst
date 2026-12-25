@@ -1,18 +1,17 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil kenar çentikleri; çözüm 4 + 4 tepsi / sınır 10; rastgele 0,210; açgözlü kazanır; yumuşak 0,81
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil kenar çentikleri; çözüm 5 + 3 tepsi / sınır 11; rastgele 0,140; açgözlü kaybeder; yumuşak 0,56
 id: level_030
-moves: 10
+moves: 11
 roll: off
 specials: on
-refill: 27 2-2
+refill: 29 2-2
 type: boss
-goals: purple 32, coral 31
+goals: yellow 9, purple 10
 grid:
-pp    pp    yp    cp    #     #     by
-pc    pc    yc    cy    #     #     bp
-#     yc    yc    yy    cy    cp    bp
-#     pp    bc    cy    cy    cc    bc
-bpk2  pp    bp    yp    cpk1  pc    bc
-bp    by    bb    yb    cy    by    cy
-cc    yy    pc    pb    py    cy    #
-cc    yy    pck1  pb    pp    by    by
-solution: 3,1 ; 0,1 ; use 0,4,2 ; use 0,0,0 ; 3,2 ; 2,3 ; use 0,1,0 ; use 0,0,0
+pb    pb    pc    #     #     yb
+pb    bc    pb    #     #     yc
+#     bb    yy    bp    yy    yb
+#     pb    cb    bc    yck1  yy
+pc    cc    by    bc    pb    bc
+pck2  py    bb    bb    bp    #
+cp    bck1  cb    cc    cc    bc
+solution: 2,5 ; 1,6 ; use 0,0,1 ; 0,0 ; 0,0 ; use 1,1,2 ; 5,1 ; use 0,2,0

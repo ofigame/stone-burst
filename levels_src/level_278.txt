@@ -1,19 +1,19 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:order; şekil çatı; çözüm 5 + 5 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,15
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:order; şekil çatı; çözüm 6 + 5 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_278
 moves: 10
 roll: off
 specials: on
 refill: 32 2-3
 type: order
-goals: navy 24, blue 30, star 2
+goals: navy 27, blue 29, star 2
 grid:
 #     #     #     ycb   ycb   #     #     #
-#     cbc   cby   cnp   ybb   ccb   ccc   #
-pnn   pny   bbc   pnb   ycb*  cyb   ccc   cpy
-cny   byc   bbc   pnc   bcc   bcn   ppy   ppy
-cyy   cyc   cbn   cbp   ybn   ypn   cpb   cpy
-ccy   ypc   ypnLy4 cpc   yynLy4 pyn   ccb   nyn
-ypy*  npy   ypy   ypb   ncy   pcn   nyp   nyy
-nbb   nnb   bnn   ccb   ccp   pcn   pby   nby
-nbb   bbc   bpy   cpb   ccb   ycc   ppn   pby
-solution: 3,0 ; 2,2 ; use 0,3,0 ; 1,2 ; use 0,3,1 ; 2,2 ; 1,5 ; use 1,0,6 ; use 0,3,0 ; use 0,0,6
+#     ccnLy3 cby   cnb   ybn   ccb   cyc   #
+pnn   pnp   bbn   pnb   ycy   cnp   ncc   cpy
+cny   byc   bbc   pnc   bcp   bcb   ppy   ppy
+cyy   cyc   pbn   cyy   ybn   ypn   cnb   cpy
+cpy   ynp*  ypn   cpc   yyy   pyc   ccb   nynLy4
+ypc   npy   yyy   ypb   ncn   pnn   nyp   nyy
+nbb   nnb   bny   ccb   cpp   pcb   pby   nby*
+nbb   bbc   bpy   cpb   ccb   ycn   ppn   pby
+solution: 1,3 ; 0,3 ; use 0,2,1 ; 3,0 ; use 0,2,1 ; 3,6 ; 7,2 ; use 0,4,1 ; 0,5 ; use 0,0,2 ; use 0,0,5

@@ -1,4 +1,4 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:order; şekil artı; çözüm 6 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,25
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:order; şekil artı; çözüm 8 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_908
 moves: 10
 roll: off
@@ -6,15 +6,15 @@ specials: on
 refill: 25 2-3
 type: order
 rules: exact
-goals: blue 31, navy 39, yellow 29, envelope 3
+goals: blue 29, navy 36, yellow 34, envelope 3
 grid:
-#     #     bpp   cpn   bpy   nbp   #     #
-#     #     cby   cnnk2 bnbEy npy   #     #
-nny   nnc   pbyk1 nny   npc   npy   ybp   nnp
-nnp   ynnk1 byc   ynb   cpy   ypy   ybp   nbpk1
-nby   pyn   byn   pyn   cbc   cbp   ybpk1 nyp
-yby   pbc   ync   pbn   nyb   pnn   ynb   ynb
-ybpEb ybpEp pnck1 pbn   nnb   bnn   cnbLn5 ynp
-#     #     cnc   pbc   bby   byb   #     #
-#     #     bnb   bnbLn5 bbb   bnb   #     #
-solution: 1,4 ; 1,5 ; 3,5 ; use 2,4,0 ; 4,0 ; use 2,4,0 ; 2,0 ; 4,5 ; use 2,3,1 ; use 2,2,0 ; use 0,2,0 ; use 0,2,0
+#     #     bcp   cpnEp bpy   npp   #     #
+#     #     cby   cnn   bny   nyy   #     #
+nnp   nnyk1 pbc   nny   pyb   npy   ybp   nnp
+nny   ynn   byy   ynbLc4 cpy   ync   ccy   nbp
+nby   pyn   bynk1 pycEc cby   cbp   ybc   nyp
+yyy   pbc   ynbk1 pbn   nyb   pnn   ycb   bnb
+ybp   ybp   pnc   pbnk1 nnb   bnn   cbbEn ynp
+#     #     pnc   pbc   yyy   bnbk2 #     #
+#     #     bcb   ynn   bbbk1 bcbLc4 #     #
+solution: 2,6 ; 3,5 ; 2,5 ; 3,5 ; use 0,2,0 ; 4,3 ; 3,2 ; 2,4 ; use 1,3,0 ; use 1,2,1 ; use 1,4,0 ; 6,5 ; use 1,4,0 ; use 0,0,4

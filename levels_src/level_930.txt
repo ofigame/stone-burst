@@ -1,19 +1,19 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil dalga; çözüm 10 + 6 tepsi / sınır 14; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil dalga; çözüm 7 + 5 tepsi / sınır 11; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_930
-moves: 14
+moves: 11
 roll: off
 specials: on
 refill: 25 2-3
 type: boss
 rules: protect
-goals: yellow 34, navy 31, blue 22, star 4
+goals: yellow 31, navy 29, blue 20, star 4
 grid:
-yynk1 #     yyc   #     nyp   #     ncp   #
-byn   byn   bcc*  ybn   nyn   npc   ccp   ncpP
-byn   pyp*  pbp   nbn   nyck2 cpc*  nby   bnn
-yycP  ycc   ybc   cbpk1 cby   cbyk1 cyy   bpy
-nnn   ynn   yyc   byp   yyn   yyp   byn   bpyP
-nbn   ybck2 ybn   byp   ynp   ynyk1 pcn   pcp
-nbp   ncn   pbn   pby   ync   yny   ncp   pnp
-#     bcn   #     pbp*  #     ynb   #     cnp
-solution: 3,4 ; 3,4 ; 3,4 ; 3,5 ; 3,3 ; 4,3 ; 3,4 ; use 2,2,0 ; use 0,2,0 ; use 0,1,1 ; 0,1 ; use 0,0,2 ; 3,2 ; 0,3 ; use 0,4,0 ; use 0,5,1
+yynP  #     yyc   #     nyp   #     ncp   #
+bnn   byn   bnc*  ypn   cyn   npc   ccp   ncp
+bynP  pyp   pbp   nbn   nyc*  cpck1 nybk1 bnyP
+yyck1 ybc   ypc   cbp   cbbk2 ncy   cyy   bpn
+nnn   ynn   cyc   byp   ppn   yyb   byn   bpy
+nbb   yyck1 ybn   byp   ynp   yny   pcn   pcp
+nyp   ncnk2 pbn*  pby   yny*  ppy   ncp   pnp
+#     bcp   #     pbp   #     ynb   #     cnp
+solution: 1,3 ; 1,2 ; 2,3 ; use 1,0,0 ; 3,2 ; 2,1 ; use 0,4,0 ; use 0,2,0 ; 7,5 ; use 0,2,0 ; 0,0 ; use 0,0,1

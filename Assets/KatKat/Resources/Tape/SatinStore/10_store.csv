@@ -1,0 +1,97 @@
+﻿file,x,y,w,h,layer,pivot_x,pivot_y,id,text,font_px,color,stroke_px
+ui/water.png,0,0,1080,2340,1,0.5,0.5,water_1,,,,
+ui/bar.png,0,0,1080,152,2,0.5,0.5,bar_2,,,,
+ui/circle.png,26,24,102,102,3,0.5,0.5,circle_3,,,,
+ui/back.png,45,40,64,64,4,0.5,0.5,back_4,,,,
+ui/logo.png,173,17,176,116,5,0.5,0.5,logo_5,,,,
+ui/life.png,438,46,63,56,6,0.5,0.5,life_6,,,,
+TMP,502,35,59,77,7,0.5,0.5,lives,2,49,#00524F,1.72
+TMP,570,47,128,55,8,0.5,0.5,timer,12:40,35,#315D61,1.23
+ui/gold.png,776,37,89,73,9,0.5,0.5,gold_9,,,,
+TMP,865,33,154,78,10,0.5,0.5,balance,180,50,#00524F,1.75
+ui/satin_mint.png,114,182,852,168,11,0.5,0.5,satin_mint_11,,,,
+TMP,185,217,711,102,12,0.5,0.5,title,Bant Mağazası,65,#FFFFFF,2.28
+TMP,66,369,430,83,13,0.5,0.5,left_gold_section,SB Gold,53,#00524F,1.86
+ui/card_shadow.png,30,414,384,430,14,0.5,0.5,card_shadow_14,,,,
+ui/card.png,80,464,284,330,15,0.5,0.5,card_15,,,,
+ui/bars.png,123,487,198,131,16,0.5,0.5,bars_16,,,,
+TMP,96,615,252,83,17,0.5,0.5,pack_0,150,53,#00524F,1.86
+ui/teal.png,100,696,245,84,18,0.5,0.5,buy_0_18,,,,
+TMP,108,704,229,60,19,0.5,0.5,iap_0,"₺49,99",38,#FFFFFF,1.33
+ui/card_shadow.png,348,414,384,430,20,0.5,0.5,card_shadow_20,,,,
+ui/card.png,398,464,284,330,21,0.5,0.5,card_21,,,,
+ui/pyramid.png,445,486,190,132,22,0.5,0.5,pyramid_22,,,,
+TMP,414,615,252,83,23,0.5,0.5,pack_1,450,53,#00524F,1.86
+ui/teal.png,418,696,245,84,24,0.5,0.5,buy_1_24,,,,
+TMP,426,704,229,60,25,0.5,0.5,iap_1,"₺129,99",38,#FFFFFF,1.33
+ui/card_shadow.png,666,414,384,430,26,0.5,0.5,card_shadow_26,,,,
+ui/card.png,716,464,284,330,27,0.5,0.5,card_27,,,,
+ui/chest.png,783,480,150,144,28,0.5,0.5,chest_28,,,,
+TMP,732,615,252,83,29,0.5,0.5,pack_2,1.000,53,#00524F,1.86
+ui/teal.png,736,696,245,84,30,0.5,0.5,buy_2_30,,,,
+TMP,744,704,229,60,31,0.5,0.5,iap_2,"₺249,99",38,#FFFFFF,1.33
+TMP,66,833,372,83,32,0.5,0.5,left_tools,Araçlar,53,#00524F,1.86
+TMP,482,852,220,55,33,0.5,0.5,quantity_one,1 adet,35,#315D61,1.23
+TMP,751,852,220,55,34,0.5,0.5,quantity_three,3 adet,35,#315D61,1.23
+ui/tray_shadow.png,3,880,1074,600,35,0.5,0.5,tray_shadow_35,,,,
+ui/tray.png,53,930,974,500,36,0.5,0.5,tray_36,,,,
+ui/heat_normal.png,85,957,121,121,37,0.5,0.5,heat_normal_37,,,,
+TMP,224,964,251,57,38,0.5,0.5,left_item_0,Isı tabancası,36,#00524F,1.26
+TMP,225,1018,215,52,39,0.5,0.5,left_stock_0,Stok 0,33,#315D61,0.4
+ui/cream.png,470,972,244,91,40,0.5,0.5,heat_one_40,,,,
+ui/gold.png,496,987,66,56,41,0.5,0.5,heat_one_gold_41,,,,
+TMP,558,981,127,66,42,0.5,0.5,heat_one_price,60,42,#774713,1.47
+ui/cream.png,739,972,244,91,43,0.5,0.5,heat_three_43,,,,
+ui/gold.png,765,987,66,56,44,0.5,0.5,heat_three_gold_44,,,,
+TMP,827,981,127,66,45,0.5,0.5,heat_three_price,150,42,#774713,1.47
+ui/line.png,109,1096,862,2,46,0.5,0.5,line_46,,,,
+ui/scissors_normal.png,85,1116,121,121,47,0.5,0.5,scissors_normal_47,,,,
+TMP,224,1117,251,68,48,0.5,0.5,left_item_1,Makas,43,#00524F,1.51
+TMP,225,1177,215,52,49,0.5,0.5,left_stock_1,Stok 2,33,#315D61,0.4
+ui/cream.png,470,1131,244,91,50,0.5,0.5,scissors_one_50,,,,
+ui/gold.png,496,1146,66,56,51,0.5,0.5,scissors_one_gold_51,,,,
+TMP,558,1140,127,66,52,0.5,0.5,scissors_one_price,30,42,#774713,1.47
+ui/cream.png,739,1131,244,91,53,0.5,0.5,scissors_three_53,,,,
+ui/gold.png,765,1146,66,56,54,0.5,0.5,scissors_three_gold_54,,,,
+TMP,827,1140,127,66,55,0.5,0.5,scissors_three_price,75,42,#774713,1.47
+ui/line.png,109,1255,862,2,56,0.5,0.5,line_56,,,,
+ui/extra_normal.png,85,1275,121,121,57,0.5,0.5,extra_normal_57,,,,
+TMP,224,1276,251,68,58,0.5,0.5,left_item_2,Ekstra,43,#00524F,1.51
+TMP,225,1336,215,52,59,0.5,0.5,left_stock_2,Stok 1,33,#315D61,0.4
+ui/cream.png,470,1290,244,91,60,0.5,0.5,extra_one_60,,,,
+ui/gold.png,496,1305,66,56,61,0.5,0.5,extra_one_gold_61,,,,
+TMP,558,1299,127,66,62,0.5,0.5,extra_one_price,50,42,#774713,1.47
+ui/cream.png,739,1290,244,91,63,0.5,0.5,extra_three_63,,,,
+ui/gold.png,765,1305,66,56,64,0.5,0.5,extra_three_gold_64,,,,
+TMP,827,1299,127,66,65,0.5,0.5,extra_three_price,130,42,#774713,1.47
+TMP,66,1463,340,82,66,0.5,0.5,left_heart_title,Kalpler,52,#00524F,1.82
+ui/hearts_shadow.png,3,1513,1074,510,67,0.5,0.5,hearts_shadow_67,,,,
+ui/hearts.png,53,1563,974,410,68,0.5,0.5,hearts_68,,,,
+ui/switchheart.png,105,1598,90,82,69,0.5,0.5,heart_0_69,,,,
+TMP,224,1606,487,66,70,0.5,0.5,left_offer_0,Kalpleri doldur,42,#00524F,1.47
+ui/cream.png,739,1594,244,91,71,0.5,0.5,lives_0_71,,,,
+ui/gold.png,765,1609,66,56,72,0.5,0.5,lives_0_gold_72,,,,
+TMP,827,1603,127,66,73,0.5,0.5,lives_0_price,40,42,#774713,1.47
+ui/line.png,109,1702,862,2,74,0.5,0.5,line_74,,,,
+ui/switchheart.png,105,1725,90,82,75,0.5,0.5,heart_1_75,,,,
+ui/infinity.png,117,1737,66,44,76,0.5,0.5,unlimited_1_76,,,,
+TMP,224,1733,487,66,77,0.5,0.5,left_offer_1,Sınırsız kalp · 1 saat,42,#00524F,1.47
+ui/cream.png,739,1721,244,91,78,0.5,0.5,lives_1_78,,,,
+ui/gold.png,765,1736,66,56,79,0.5,0.5,lives_1_gold_79,,,,
+TMP,827,1730,127,66,80,0.5,0.5,lives_1_price,90,42,#774713,1.47
+ui/line.png,109,1829,862,2,81,0.5,0.5,line_81,,,,
+ui/switchheart.png,105,1852,90,82,82,0.5,0.5,heart_2_82,,,,
+ui/infinity.png,117,1864,66,44,83,0.5,0.5,unlimited_2_83,,,,
+TMP,224,1860,487,66,84,0.5,0.5,left_offer_2,Sınırsız kalp · 3 saat,42,#00524F,1.47
+ui/cream.png,739,1848,244,91,85,0.5,0.5,lives_2_85,,,,
+ui/gold.png,765,1863,66,56,86,0.5,0.5,lives_2_gold_86,,,,
+TMP,827,1857,127,66,87,0.5,0.5,lives_2_price,220,42,#774713,1.47
+ui/remove_shadow.png,3,1980,1074,303,88,0.5,0.5,remove_shadow_88,,,,
+ui/remove.png,53,2030,974,203,89,0.5,0.5,remove_89,,,,
+ui/no_ads.png,91,2058,147,147,90,0.5,0.5,no_ads_90,,,,
+TMP,261,2044,430,75,91,0.5,0.5,left_no_ads,Reklamsız,48,#00524F,1.68
+TMP,261,2117,443,52,92,0.5,0.5,left_ads1,Geçiş reklamlarını kaldırır.,33,#315D61,0.4
+TMP,261,2160,440,52,93,0.5,0.5,left_ads2,Ödüllü reklamlar kalır.,33,#315D61,0.4
+ui/teal.png,738,2085,246,92,94,0.5,0.5,teal_94,,,,
+TMP,745,2097,233,61,95,0.5,0.5,ads_price,"₺149,99",39,#FFFFFF,1.37
+TMP,180,2254,720,60,96,0.5,0.5,restore,Satın alımları geri yükle,38,#007D75,1.33

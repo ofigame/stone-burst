@@ -493,7 +493,7 @@ namespace KatKat.UI
 
         public static Text Label(string name, Transform parent, string text, int size, Color color, TextAnchor anchor = TextAnchor.MiddleCenter)
         {
-            var t = UiFactory.Text(name, parent, text, size, color, anchor, FontStyle.Bold); // Nunito 800
+            var t = UiFactory.Text(name, parent, Loc.Auto(text), size, color, anchor, FontStyle.Bold); // Nunito 800; Loc.Auto: Türkçe kaynak → dil
             t.raycastTarget = false;
             t.textWrappingMode = TextWrappingModes.NoWrap;
             return t;

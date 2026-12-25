@@ -1,0 +1,73 @@
+﻿file,x,y,w,h,layer,pivot_x,pivot_y,id,text,font_px,color,stroke_px
+ui/water.png,0,0,1080,2340,1,0.5,0.5,water_1,,,,
+ui/bar.png,0,0,1080,158,2,0.5,0.5,bar_2,,,,
+ui/circle.png,27,26,103,103,3,0.5,0.5,circle_3,,,,
+ui/back.png,46,43,65,65,4,0.5,0.5,back_4,,,,
+ui/logo.png,183,12,197,130,5,0.5,0.5,logo_5,,,,
+ui/gold.png,678,37,90,80,6,0.5,0.5,gold_6,,,,
+TMP,770,35,125,85,7,0.5,0.5,gold_value,0,54,#00524F,1.89
+ui/gear.png,942,32,88,88,8,0.5,0.5,gear_8,,,,
+ui/satin_mint.png,114,199,852,168,9,0.5,0.5,satin_mint_9,,,,
+TMP,185,239,711,93,10,0.5,0.5,title,Deneme Bölümleri,59,#FFFFFF,2.07
+TMP,45,390,990,63,11,0.5,0.5,context,"Yeni kurallar: kurallar verilir, çözüm sende.",40,#315D61,0.56
+TMP,50,445,980,58,12,0.5,0.5,scope,Ana bölümleri etkilemez.,37,#315D61,0.52
+ui/region_shadow.png,7,510,1066,410,13,0.5,0.5,region_shadow_13,,,,
+ui/region.png,57,560,966,310,14,0.5,0.5,region_14,,,,
+ui/face_penguin.png,106,610,174,174,15,0.5,0.5,face_penguin_15,,,,
+ui/score.png,135,760,116,62,16,0.5,0.5,score_16,,,,
+TMP,147,760,92,58,17,0.5,0.5,score_0,0,37,#00524F,1.3
+TMP,321,589,529,80,18,0.5,0.5,left_region_0,İlk Kurtarmalar,51,#00524F,1.79
+TMP,320,661,273,64,19,0.5,0.5,left_range_0,1–100,41,#007D75,1.44
+TMP,679,663,166,61,20,0.5,0.5,count_0,0/100,39,#315D61,1.37
+ui/track.png,312,731,544,15,21,0.5,0.5,track_21,,,,
+TMP,316,770,689,54,22,0.5,0.5,left_theme_0,"Temel soyma ve zincir · penguen, fok",34,#315D61,0.37
+ui/next.png,878,641,104,104,23,0.5,0.5,next_23,,,,
+ui/go.png,905,665,51,51,24,0.5,0.5,go_24,,,,
+ui/region_shadow.png,7,853,1066,410,25,0.5,0.5,region_shadow_25,,,,
+ui/region.png,57,903,966,310,26,0.5,0.5,region_26,,,,
+ui/face_otter.png,106,953,174,174,27,0.5,0.5,face_otter_27,,,,
+ui/score.png,135,1103,116,62,28,0.5,0.5,score_28,,,,
+TMP,147,1103,92,58,29,0.5,0.5,score_1,0,37,#00524F,1.3
+TMP,321,932,529,80,30,0.5,0.5,left_region_1,Renkli Katmanlar,51,#00524F,1.79
+TMP,320,1004,273,64,31,0.5,0.5,left_range_1,101–200,41,#007D75,1.44
+TMP,679,1006,166,61,32,0.5,0.5,count_1,0/100,39,#315D61,1.37
+ui/track.png,312,1074,544,15,33,0.5,0.5,track_33,,,,
+TMP,316,1113,689,54,34,0.5,0.5,left_theme_1,Çift katlı bant · palyaço balığı,34,#315D61,0.37
+ui/next.png,878,984,104,104,35,0.5,0.5,next_35,,,,
+ui/go.png,905,1008,51,51,36,0.5,0.5,go_36,,,,
+ui/region_shadow.png,7,1196,1066,410,37,0.5,0.5,region_shadow_37,,,,
+ui/region.png,57,1246,966,310,38,0.5,0.5,region_38,,,,
+ui/face_puffin.png,106,1296,174,174,39,0.5,0.5,face_puffin_39,,,,
+ui/score.png,135,1446,116,62,40,0.5,0.5,score_40,,,,
+TMP,147,1446,92,58,41,0.5,0.5,score_2,0,37,#00524F,1.3
+TMP,321,1275,529,80,42,0.5,0.5,left_region_2,Donmuş Şeritler,51,#00524F,1.79
+TMP,320,1347,273,64,43,0.5,0.5,left_range_2,201–300,41,#007D75,1.44
+TMP,679,1349,166,61,44,0.5,0.5,count_2,0/100,39,#315D61,1.37
+ui/track.png,312,1417,544,15,45,0.5,0.5,track_45,,,,
+TMP,316,1456,689,54,46,0.5,0.5,left_theme_2,Buzlu bant · deniz papağanı,34,#315D61,0.37
+ui/next.png,878,1327,104,104,47,0.5,0.5,next_47,,,,
+ui/go.png,905,1351,51,51,48,0.5,0.5,go_48,,,,
+ui/region_shadow.png,7,1539,1066,410,49,0.5,0.5,region_shadow_49,,,,
+ui/region.png,57,1589,966,310,50,0.5,0.5,region_50,,,,
+ui/face_axolotl.png,106,1639,174,174,51,0.5,0.5,face_axolotl_51,,,,
+ui/score.png,135,1789,116,62,52,0.5,0.5,score_52,,,,
+TMP,147,1789,92,58,53,0.5,0.5,score_3,0,37,#00524F,1.3
+TMP,321,1618,529,80,54,0.5,0.5,left_region_3,Kesik Şeritler,51,#00524F,1.79
+TMP,320,1690,273,64,55,0.5,0.5,left_range_3,301–400,41,#007D75,1.44
+TMP,679,1692,166,61,56,0.5,0.5,count_3,0/100,39,#315D61,1.37
+ui/track.png,312,1760,544,15,57,0.5,0.5,track_57,,,,
+TMP,316,1799,689,54,58,0.5,0.5,left_theme_3,Delikli bant · denizatı,34,#315D61,0.37
+ui/next.png,878,1670,104,104,59,0.5,0.5,next_59,,,,
+ui/go.png,905,1694,51,51,60,0.5,0.5,go_60,,,,
+ui/region_shadow.png,7,1882,1066,410,61,0.5,0.5,region_shadow_61,,,,
+ui/region.png,57,1932,966,310,62,0.5,0.5,region_62,,,,
+ui/face_whale.png,106,1982,174,174,63,0.5,0.5,face_whale_63,,,,
+ui/score.png,135,2132,116,62,64,0.5,0.5,score_64,,,,
+TMP,147,2132,92,58,65,0.5,0.5,score_4,0,37,#00524F,1.3
+TMP,321,1961,529,80,66,0.5,0.5,left_region_4,İki Yön,51,#00524F,1.79
+TMP,320,2033,273,64,67,0.5,0.5,left_range_4,401–500,41,#007D75,1.44
+TMP,679,2035,166,61,68,0.5,0.5,count_4,0/100,39,#315D61,1.37
+ui/track.png,312,2103,544,15,69,0.5,0.5,track_69,,,,
+TMP,316,2142,689,54,70,0.5,0.5,left_theme_4,Çift yönlü bant · yavru balina,34,#315D61,0.37
+ui/next.png,878,2013,104,104,71,0.5,0.5,next_71,,,,
+ui/go.png,905,2037,51,51,72,0.5,0.5,go_72,,,,

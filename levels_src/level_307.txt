@@ -1,19 +1,19 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:pure; şekil U; çözüm 22 + 0 tepsi / sınır 22; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:pure; şekil zikzak; çözüm 22 + 0 tepsi / sınır 22; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_307
 moves: 22
 roll: off
-refill: 30 2-3
+refill: 28 2-3
 type: pure
 rules: noSpecials, exact
-goals: coral 33, yellow 32, envelope 2
+goals: yellow 24, navy 31, envelope 2
 grid:
-nny   nny   nny   #     #     ybb   ybb   ybn
-ncy   ycb   nnn   #     #     bbbEy byy   byn
-bnb   ycn   ycc   #     #     yyb   yny   bnn
-bnc   bcn   bcn   nyy   byn   ybn   yny   ynn
-cnn   ccn   cnc   byb   cyb   byy   nybR  ncc
-ccy   cyy   cnn   byb   bbbEn ycy   cnn   cnc
-ccy   bbn   nnc   nbb   ybyR  bcc   bbc   bbc
-bbn   bbn   cbc   bcc   bbn   nnb   bny   cnb
-cbn   ccy   bcc   bcc   bcc   ync   ynb   ynb
-solution: rot 6,4 ; 3,4 ; 6,1 ; 2,6 ; 7,4 ; 1,2 ; 1,2 ; 3,7 ; 3,4 ; 2,5 ; 3,3 ; 1,4 ; 0,0 ; 7,0 ; 3,4 ; 3,4 ; 3,3 ; 6,1 ; 7,0 ; rot 4,6 ; 4,3 ; 5,1
+yyc   ncnR  nypR  nny   ccc   cyc   ccn   #
+#     npp   ycc   ynp   ynp   ycp   ycn   ypc
+ncp   ycn   npy   pnc   pyc   nyy   pcp   #
+#     ppp   pyn   nyp   ncn   ncn   ynp   cnc
+nnc   cyp   cpn   ccp   pyp   ypn   cnn   #
+#     yypEc nyy   ppc   ccc   pycEp cpp   ncp
+npn   npn   cnc   npy   pyc   nyp   cpy   #
+#     cpp   pnn   nnn   yny   npy   cnn   pnp
+pnp   ppp   yyp   yyn   nyn   ncy   ppy   #
+solution: 2,7 ; 3,5 ; 3,6 ; 4,3 ; 3,3 ; 3,6 ; 1,7 ; 2,8 ; rot 1,0 ; 4,5 ; 3,5 ; 2,4 ; 2,3 ; 6,5 ; 1,3 ; 2,5 ; 3,4 ; 3,0 ; 4,0 ; 4,1 ; 5,0 ; 4,1

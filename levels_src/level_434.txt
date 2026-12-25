@@ -1,18 +1,18 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil U (ayna); çözüm 6 + 4 tepsi / sınır 10; rastgele 0,015; açgözlü kaybeder; yumuşak 0,10
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil U (ayna); çözüm 7 + 5 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,02
 id: level_434
 moves: 10
 roll: off
 specials: on
 refill: 27 2-3
-goals: blue 32, purple 30, sponge 1
+goals: blue 33, purple 29, sponge 1
 grid:
-cpb   cyp   nnp   #     ybp   pbp   pbp
-cpb   nyc   cbp   #     ypp   ppb   pyy
-ppb   ncb   cbp   #     ycp   ypp   yyy
-bpb   bbb   bbp   pyc   bcc   npn   ypy
-bbn   nnbG  ycpSb bcn   bbb   npn   nny
-nbnG  npnG  bpnG  ccy   ccp   pcp   cnp
-nbp   npcG  ypc   cnn   bcn   cbn   cnp
-bbp   ybc   ynb   ynb   bcn   bby   cpc
-bnc   ync   ynb   ynb   bpp   npc   npc
-solution: 1,0 ; 0,0 ; use 1,0,0 ; 2,7 ; 6,5 ; use 2,4,0 ; 4,5 ; use 0,4,0 ; 5,0 ; use 1,4,0
+cpb   cyp   nnp   #     ybpScp pbp   pbp
+cpb   nyc   cbp   #     ypy   ppb   pyy
+ppp   nbn   cbc   #     ycp   ypp   yyy
+bpb   bnb   bbp   pyc   bcc   nnb   ypy
+byy   nbb   ycp   bcn   bbn   npn   nny
+nbb   ypn   bpn   ccy   cyp   pcp   cnp
+nbp   npc   ypc   cnn   bcn   cby   cnp
+bbp   ybc   bnb   ybb   byn   bbn   cpc
+bnc   nnn   yyb   ynb   bpp   npc   npc
+solution: 6,7 ; 4,5 ; use 0,0,0 ; 0,0 ; 5,0 ; use 0,4,0 ; use 0,4,0 ; 4,5 ; use 0,1,0 ; 1,2 ; 1,5 ; use 0,0,7

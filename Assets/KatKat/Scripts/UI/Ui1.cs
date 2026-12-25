@@ -270,7 +270,7 @@ namespace KatKat.UI
             var d = UiFactory.SpriteButton("Dim", parent, UiArt.Box, new Vector2(10f, 10f), onTap);
             d.GetComponent<Image>().color = Dim;
             d.transition = Selectable.Transition.None;
-            UiFactory.Stretch((RectTransform)d.transform, -200f, -200f, -400f, -400f);
+            UiFactory.Stretch((RectTransform)d.transform, -1500f, -1500f, -1500f, -1500f); // 2026-12-07: dar sayfada iki yan karartılmıyordu (çok büyük değerde karartma hiç çizilmiyor)
             return d;
         }
     }

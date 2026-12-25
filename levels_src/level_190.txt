@@ -1,19 +1,19 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil kum saati; çözüm 9 + 0 tepsi / sınır 13; rastgele 0,010; açgözlü kaybeder; yumuşak 0,33
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil kum saati; çözüm 11 + 0 tepsi / sınır 16; rastgele 0,000; açgözlü kaybeder; yumuşak 0,06
 id: level_190
-moves: 13
+moves: 16
 roll: off
 refill: 33 2-3
 type: boss
 rules: noSpecials
-goals: yellow 43, purple 34, navy 33
+goals: yellow 36, purple 37, navy 37
 grid:
-pyy   pyy   npp   ppy   pyn   ppp   ypn   ypp
-npy   nyy   ynn   ynp   ppy   ppy   ypn   ypn
-npy   nyn   ypy   pnn   yyy   yyy   pyn   yyn
-#     ppy   ypy   nnp   ypn   ynpLp3 pyn   #
-#     ppy   npy   nyn   yyy   nny   npn   #
-#     nnp   pyp   yyp   pnp   nyy   yyp   #
-nnn   npy   yyn   pyp   ypy   ppn   ppn   pnn
-npn   ynp   yny   pnp   pyn   yyn   nyy   yny
-npn   ypy   ppy   npy   ppy   pnp   yyy   yyy
-solution: 2,7 ; 1,5 ; 0,6 ; 2,2 ; 6,0 ; 6,4 ; 2,4 ; 0,0 ; 1,4
+pyn   pyn   npp   ppp   pyn   ppn   yny   ypn
+npp   nyy   ynp   ynn   ppy   pny   ypp   ppn
+npn   nyp   ypy   pnp   yyn   yyy   pnn   yyy
+#     ppy   yyn   nnp   ppn   ynp   pyn   #
+#     ppy   npy   npn   yny   nny   npn   #
+#     nnp   pyn   yyp   ppn   nyn   yyp   #
+pnn   npp   yyp   pny   ypn   ppp   ppn   pnn
+npn   ynp   ynn   nnpLn3 pyp   yyn   nyp   yny
+nyn   ypy   ppp   npy   ppy   pny   ypy   yyp
+solution: 4,5 ; 3,5 ; 3,5 ; 5,4 ; 6,2 ; 3,3 ; 4,0 ; 3,0 ; 3,1 ; 2,1 ; 5,0

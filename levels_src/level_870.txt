@@ -1,21 +1,21 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil merdiven; çözüm 7 + 7 tepsi / sınır 11; rastgele 0,000; açgözlü kaybeder; yumuşak 0,06
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil merdiven; çözüm 8 + 7 tepsi / sınır 12; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_870
-moves: 11
+moves: 12
 roll: off
 specials: on
 paint: 1
 refill: 28 2-3
 type: boss
 rules: protect
-goals: yellow 34, navy 21, blue 36, star 3
+goals: yellow 35, navy 22, blue 39, star 3
 grid:
-pyp   pyb   pbyP  cby   #     #     #     #
-pcb   pyp   cpy   ypp   ccp*  #     #     #
-pcb   pyb   yyb   ypp   cpp   bpy   #     #
-bcp   bbb   bbb   bbc   cyp   byp   pyc   #
-ybn   nbc   ncn   pbn   nbn   npc*  ncb   npy
-yppP  ycp   ccc   nnn   ynn   cyy   pcb   pyy
-ppy   cpb   cbb   nbn   ybn   ncp   pby   pyy
-byy   byp   cyb   ccy   ccy*  ncc   nbc   nyy
-bby   byp   pyp   pcy   pby   bbc   bbc   nbyP
-solution: 2,4 ; 3,1 ; use 0,3,0 ; use 0,4,1 ; 4,6 ; 0,1 ; use 0,2,0 ; 6,4 ; use 1,3,0 ; use 0,0,7 ; 3,4 ; 4,3 ; use 1,4,1 ; use 0,0,5
+pyp   pyb   yby   cby   #     #     #     #
+pcbP  pbb   cpy   ypp   ccp   #     #     #
+pcb   pyc*  yyb   ypp   cnb   bpy   #     #
+bcn   bbb   bpb   bbc   cyp   byp   pyc   #
+ybn   nbc   ncn   nbn   bbb   npc   nnb   npy
+ypp*  ycp   ccy   pnb   ynn   ccp   pcb*  pyy
+ppy   cpb   bbb   nbn   ybn   ncb   pby   pyb
+byy   bcp   cyb   ccy   ccy   nyc   cbc   nyy
+bby   byp   pyp   pny   pby   bbcP  bpcP  nby
+solution: 4,5 ; 3,5 ; use 0,0,4 ; 4,5 ; 2,2 ; use 0,0,0 ; 1,0 ; use 1,0,5 ; use 0,1,0 ; 1,3 ; 0,4 ; use 1,0,5 ; use 0,2,0 ; 1,4 ; use 0,7,4

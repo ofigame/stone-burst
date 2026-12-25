@@ -1,20 +1,20 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:order; şekil L (ayna); çözüm 6 + 5 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,10; döndürmeyle başlar;
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:order; şekil çatı (ayna); çözüm 8 + 5 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00; döndürmeyle başlar;
 id: level_488
 moves: 10
 roll: off
 specials: on
-refill: 27 2-2
+refill: 29 2-2
 type: order
 rules: exact
-goals: purple 32, navy 18, yellow 23
+goals: navy 21, coral 27, yellow 19
 grid:
-#     #     #     pn    cc    cp    cp    pnR
-#     #     #     pn    pb    pp    pb    yp
-#     #     #     pn    bb    cn    pb    ypLc4
-#     #     #     yn    nn    py    yb    bp
-cc    cy    yp    yp    nn    ny    bb    by
-cc    cy    yy    py    ypR   ny    bpLc3 bc
-pc    pp    yp    pb    ccG   cc    cc    bb
-pn    pn    yb    npG   cpG   ccG   pcG   pp
-by    py    yp    np    bpG   byG   by    by
-solution: rot 4,5 ; 5,3 ; 3,0 ; use 0,5,0 ; use 0,3,0 ; 2,4 ; 1,6 ; use 0,5,0 ; 0,4 ; use 1,6,0 ; use 0,0,4
+#     #     #     nc    pc    #     #     #
+#     bb    pp    nc    cy    cbR   pc    #
+cc    cb    pb    ny    ynLy3 pp    cc    cb
+cc    cc    py    np    yb    pb    pyR   ycR
+nyG   cn    cn    bn    cc    nb    pp    cp
+ynG   yc    bn    yc    yc    py    pb    ny
+cpG   cbG   cy    pn    bnLy5 cb    nc    nb
+yyG   np    nn    cp    by    cc    bb    cn
+yp    np    nn    cy    by    bn    cn    cn
+solution: rot 5,1 ; 4,4 ; 3,5 ; 3,0 ; use 0,0,3 ; 3,1 ; use 0,3,1 ; 2,2 ; use 0,3,0 ; 2,1 ; 2,3 ; use 0,3,1 ; use 0,3,0

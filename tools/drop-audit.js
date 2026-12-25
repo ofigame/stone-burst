@@ -42,7 +42,7 @@ function check(d, file, main) {
         if (!hand && m.length > (d.dropView ? view - 1 : view - 4)) err(id, `harita çok yüksek (${m.length} satır, görünen ${view}${d.dropView ? ', kayan' : ''})`);
         for (const r of m) if (r.length !== d.width) err(id, 'harita satır genişliği ' + r.length);
         for (const r of m) for (const c of r) {
-            if (!'.oiIwsWSck'.includes(c) && !(hand && c >= '0' && c <= '5')) err(id, 'bilinmeyen harita harfi ' + c);
+            if (!'.oiIwsWSckxy'.includes(c) && !(hand && c >= '0' && c <= '5')) err(id, 'bilinmeyen harita harfi ' + c);
             if ('wsWS'.includes(c)) crates++;
             if ('iI'.includes(c)) ice++;
             if ('ck'.includes(c)) { iceCrate++; crates++; }

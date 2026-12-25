@@ -1,0 +1,20 @@
+﻿file,x,y,w,h,layer,pivot_x,pivot_y,id,text,font_px,color,stroke_px
+ui/water.png,0,0,1080,2340,1,0.5,0.5,water_0,,,,
+ui/bar.png,0,0,1080,158,2,0.5,0.5,bar_1,,,,
+ui/circle.png,27,26,105,105,3,0.5,0.5,rank_back,,,,
+ui/back.png,45,42,69,69,4,0.5,0.5,back_3,,,,
+ui/circle.png,948,26,105,105,5,0.5,0.5,rank_info,,,,
+ui/sb_info.png,966,42,69,69,6,0.5,0.5,sb_info_5,,,,
+TMP,185,29,710,98,7,0.5,0.5,heading,Sıralama,66,#00524F,1.65
+ui/sb_tab_on.png,65,198,462,106,8,0.5,0.5,rank_world,,,,
+TMP,72,214,448,69,9,0.5,0.5,rank_world_label,Dünya,46,#FFFFFF,1.15
+ui/sb_tab.png,553,198,462,106,10,0.5,0.5,rank_tr,,,,
+TMP,560,214,448,69,11,0.5,0.5,rank_tr_label,Türkiye,46,#00524F,1.15
+ui/sb_login_shadow.png,7,756,1066,710,12,0.5,0.5,sb_login_shadow_11,,,,
+ui/sb_login.png,57,806,966,610,13,0.5,0.5,sb_login_12,,,,
+ui/dot.png,443,854,194,194,14,0.5,0.5,dot_13,,,,
+ui/rank.png,478,887,124,124,15,0.5,0.5,rank_14,,,,
+TMP,110,1069,860,83,16,0.5,0.5,empty_title,Sıralamaya katıl,56,#00524F,1.40
+TMP,78,1168,924,51,17,0.5,0.5,empty_hint,Dünya ve Türkiye sıralamalarını görmek için giriş yap.,34,#315D61,0.20
+ui/primary.png,117,1260,846,122,18,0.5,0.5,rank_login,,,,
+TMP,124,1285,832,66,19,0.5,0.5,rank_login_label,Google Play Games ile giriş yap,44,#FFFFFF,1.10

@@ -1,19 +1,19 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil kenar çentikleri; çözüm 6 + 5 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,23
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil kenar çentikleri; çözüm 9 + 5 tepsi / sınır 11; rastgele 0,000; açgözlü kaybeder; yumuşak 0,02
 id: level_721
-moves: 10
+moves: 11
 roll: off
 specials: on
 paint: 1
 refill: 26 2-3
-goals: navy 24, blue 25, purple 20
+goals: navy 21, blue 25, purple 23
 grid:
 ybb   ybb   #     #     #     #     cyc   nyy
-pbc   cbb   #     #     #     #     cyc   nyy
-pbc   cnp   cbc   ccn   pyy   cyp   ncy   ncpK1:1
-pyp   ynp   bcp   bcy   ccy   cnp   cpy   npy
-pyp   bbp   bnp   yny   nnn   yyn   npn   npn
-#     #     bbb   cnnK1:1 cnn   yyn   #     #
-#     bby   ybc   nnp   ypy   yyy   nyp   #
-cnb   pbc   bpc   yyc   bby   cyc   byc   bby
-cnb   cnc   nyc   nyc   byy   bnc   bbc   bby
-solution: 1,2 ; use 0,1,0 ; 2,2 ; 4,4 ; use 0,1,0 ; 5,4 ; use 1,0,0 ; use 0,0,3 ; 3,4 ; 0,1 ; use 0,2,2
+ppc   cbb   #     #     #     #     cyc   nyy
+pbc   bny   cbn   ccp   cyy   pyp   ncy   ycp
+pyn   ypp   bcp   bcy   pcy   cyp   ppy   npy
+pyp   bnn   ypp   cny   cnn   yyn   npn   bpn
+#     #     bbc   cyn   cnc   ypb   #     #
+#     pbc   bbc   nnpK1:1 ypy   yyy   nyp   #
+cnb   bbc   bpb   yyc   bny   cbc   byc   bby
+cnb   cny   nycK1:1 nnc   byy   byc   bbc   cby
+solution: 2,5 ; 2,5 ; use 0,1,0 ; 4,4 ; 6,2 ; 5,2 ; use 0,0,0 ; 4,2 ; use 0,0,0 ; 2,2 ; use 0,0,3 ; 2,2 ; 2,3 ; use 0,1,0

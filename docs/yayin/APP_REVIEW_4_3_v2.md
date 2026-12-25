@@ -70,7 +70,12 @@ WHERE TO SEE IT
 Gameplay video recorded from this build (levels 120 gravel, 123 water bucket, 125 regular): https://www.youtube.com/watch?v=scb5WnpZoMk
 
 This is the full release build with live ads (optional rewarded ads and ads between levels). No account or login is needed; regular levels play offline. There are no real-money purchases: SB Gold is earned from daily puzzles and collection stones and spent on hearts and boosters.
+
+ABOUT THE 4.3(a) REJECTION
+We understand the app was rejected for similarity, but we respectfully disagree. Stone Burst was designed from scratch around its own mechanics: layered stone stacks that are peeled one layer per tap, no swapping or dragging, no automatic cascades, and Water Bucket, Gravel and Bag levels built on those layers. Could you please tell us which apps you consider Stone Burst to be similar to, and which parts (binary, metadata or concept) you find similar? This would help us address your concerns directly.
 ```
+
+Son paragraf 2026-11-30'da eklendi (kullanıcı: "benzerlikten dolayı reddediyorsunuz fakat oyunumda özgün birçok özellik var ve hangi oyunlara benzettiğinizi öğrenmek isterim"; "Nota ekle"). Yapı incelemedeyken yazışmada yanıt düğmesi olmadığı için mesaj yerine nota eklendi; not 2071 karakter.
 
 ## (C) en-US Promotional Text (170)
 

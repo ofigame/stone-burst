@@ -1,4 +1,4 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:scarce; şekil dalga; çözüm 6 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,04
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:scarce; şekil dalga; çözüm 7 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,02
 id: level_477
 moves: 10
 roll: off
@@ -6,15 +6,15 @@ specials: on
 refill: 29 2-3
 type: scarce
 rules: scarce
-goals: coral 30, purple 44, sponge 1
+goals: coral 28, purple 39, sponge 1
 grid:
-#     ppbi2 #     pbc   #     cnb   #     nbyi1
-yyy   pyp   ypp   pbc   nnn   cnn   pny   pcy
-ypp   ppp   ypy   nbci1 ycc   pnp   pcy   pyp
-ync   bny   ync   nbni1 ybn   ybc   ccp   pyp
-bnc   bby   npc   ncy   bcy   bcn   cpb   nyp
-ppp   cbp   nbn   pcb   bny   byb   nyy   nbySb
-ppp   ppp   bnn   pcc   bcb   nyb   nyy   pcy
-ppp   ypp   ypyi1 pyy   yyni2 nyb   ncb   ycb
+#     ppb   #     pby   #     cnb   #     nby
+yyyi1 pyp   yppi2 pbc   nnn   cnn   pcy   ppy
+ypp   ppp   ypc   nyp   ync   pny   pcy   pnp
+ynb   bny   ynp   cbni1 ybn   ybc   ccp   pyp
+bnc   bby   ncc   nny   bcy   bcbSb cpb   nyp
+cypi1 pbp   nbn   pcp   cpy   byn   yyy   nyy
+ppb   ppp   ccn   pbb   bcb   nyb   nny   bby
+ppp   ybni1 ypy   pyyi2 yyb   nny   ncc   ycb
 ppp   #     ccy   #     nnc   #     ynp   #
-solution: 0,5 ; 5,5 ; use 0,6,1 ; 7,2 ; use 1,3,0 ; 6,5 ; use 1,5,0 ; 2,3 ; use 1,3,0 ; 5,2 ; use 1,0,2 ; use 0,1,0
+solution: 7,0 ; use 0,5,0 ; 3,4 ; use 0,3,1 ; 6,1 ; use 0,5,0 ; 4,1 ; 3,3 ; use 1,0,1 ; use 0,2,1 ; 1,1 ; 4,2 ; use 0,1,1

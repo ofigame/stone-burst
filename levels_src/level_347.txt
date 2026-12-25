@@ -1,20 +1,20 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:resource; şekil T; çözüm 7 + 5 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,19; döndürmeyle başlar;
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:resource; şekil dikdörtgen; çözüm 8 + 5 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,06; döndürmeyle başlar;
 id: level_347
 moves: 10
 roll: off
 specials: on
-refill: 23 2-2
+refill: 28 2-2
 type: resource
 rules: exact
-goals: blue 14, yellow 23, navy 12
+goals: navy 19, coral 24, blue 25
 grid:
-bc    py    pc    yck2  yp    yp    cc
-bc    yc    cc    cyR   bc    yc    cc
-by    pc    pb    np    nc    yc    cn
-pc    pp    pc    pp    np    yb    yn
-cc    cp    cb    pcR   py    pb    bpR
-yc    cyk1  yn    np    yb    pb    yb
-#     #     ynk1  ny    yy    #     #
-#     #     yc    pc    pck1  #     #
-#     #     cc    cp    pp    #     #
-solution: rot 6,4 ; 5,3 ; 6,0 ; use 0,5,0 ; 4,4 ; use 1,0,2 ; 1,2 ; 2,5 ; use 2,0,3 ; use 1,4,0 ; 0,2 ; use 0,0,0
+yn    yn    yy    by    cp    cp    cy
+cp    yb    yb    by    bb    yp    cp
+cp    cbk1  yc    pb    bcR   bb    ny
+yn    yn    bc    yc    yn    cp    ny
+cp    yn    nc    bn    pp    ny    ppk2
+pcR   pp    bnk1  bb    pp    cp    bc
+pp    pn    cb    cp    nn    cy    np
+yp    by    cy    pn    by    py    cp
+ycR   py    cb    by    yp    by    bpk1
+solution: rot 4,2 ; 2,0 ; 3,0 ; 2,2 ; use 0,0,0 ; 0,0 ; 2,2 ; use 0,2,1 ; 1,2 ; use 0,0,1 ; 1,1 ; use 1,2,1 ; use 0,0,6

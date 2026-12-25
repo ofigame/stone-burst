@@ -17,7 +17,13 @@
 # Kareler: KATKAT_TRAILER_LANGS=tr,ar KATKAT_TRAILER_ONLY=g1_harita_su tools/unity.ps1 trailer-promo
 # Kurgu:   powershell -ExecutionPolicy Bypass -File tools/trailer-gads.ps1 -Lang tr   (ve -Lang ar)
 # Çıktı:   Builds/Video/StoneBurst_gads_<dil>_9x16.mp4
-param([switch]$Cover, [string]$Lang = 'tr', [double]$MusicGain = 0.55, [double]$SfxGain = 1.25, [double]$WinFrom = 0)
+#
+# ---- 15 sn sürümü (-Short, 2026-12-01) ------------------------------------------------------------------------------------------
+# Kullanıcı: "15 sn yap ama tek bölüm içerisinde roket ve prizma kullansın", "tek bölümde geçsin reklam". Tek sahne k1_tek (120,
+# harita yok): dev grup → "¡Prisma!" → prizma, satır + sütun roketi, bölüm sonu kartı, bitiş kapağı.
+# Kareler: KATKAT_TRAILER_LANGS=es KATKAT_TRAILER_ONLY=k1_tek tools/unity.ps1 trailer-promo
+# Kurgu:   powershell -ExecutionPolicy Bypass -File tools/trailer-gads.ps1 -Lang es -Short → Builds/Video/StoneBurst_gads15_<dil>_9x16.mp4
+param([switch]$Cover, [switch]$Short, [string]$Lang = 'tr', [double]$MusicGain = 0.55, [double]$SfxGain = 1.25, [double]$WinFrom = 0)
 
 $ErrorActionPreference = 'Stop'
 [Threading.Thread]::CurrentThread.CurrentCulture = [Globalization.CultureInfo]::InvariantCulture
@@ -62,8 +68,47 @@ $T = @{
         win   = 'Bölüm tamam!'
         gravel = 'Çakılı Kürekle temizle!'
     }
+    'en' = @{ # 2026-11-30 Instagram hesabı İngilizce (kullanıcı: "hesap ingilizce olsun bence")
+        map   = 'Start the journey!'
+        water = 'Pour water into the bucket,' + "`n" + 'send it, fill the goal!'
+        map2  = 'Every level' + "`n" + 'is a new puzzle!'
+        bag   = 'Collect stones in the bag!'
+        think = 'Think first!'
+        peel  = 'Peel the top layer,' + "`n" + 'reveal the one below!'
+        big   = 'Burst the giant group!'
+        cta   = 'Download now'
+        store = 'on Google Play'
+        sub   = 'Free puzzle game'
+        live  = 'Now on Google Play!'
+        journey = 'Level by level!'
+        win   = 'Level complete!'
+        gravel = 'Clear gravel with the Shovel!'
+    }
+    'es' = @{ # 2026-12-01 kullanıcı: "ispanyaya reklam oluşturalım … reklam videosunu ispanyolca çek"
+        map   = '¡Empieza el viaje!'
+        water = '¡Vierte el agua en el cubo,' + "`n" + 'envíala y llena el objetivo!'
+        map2  = '¡Cada nivel' + "`n" + 'es un nuevo puzle!'
+        bag   = '¡Recoge piedras en la bolsa!'
+        think = '¡Piensa primero!'
+        peel  = '¡Pela la capa de arriba,' + "`n" + 'descubre la de abajo!'
+        big   = '¡Explota el grupo gigante!'
+        cta   = '¡Descárgalo!'
+        store = 'en Google Play'
+        sub   = 'Juego de puzles gratis'
+        live  = '¡Ya en Google Play!'
+        journey = '¡Nivel a nivel!'
+        win   = '¡Nivel superado!'
+        gravel = '¡Limpia la grava' + "`n" + 'con la Pala!'
+        prism  = '¡Crea el Prisma' + "`n" + 'y borra un color!'
+        rocket = '¡Lanza cohetes!'
+        shovel = '¡Gana la Pala!'
+        gravelS = '¡Limpia la grava!'
+        ponder = '¿Dónde está' + "`n" + 'el grupo grande?'
+        rocketWin = '¡Cohete!'
+        prismWin = '¡Prisma!'
+    }
     'ar' = @{
-        map   = 'انطلق في الرحلة!'                                   # Yolculuğa çık!
+        map   = 'انطلق في الرحلة!'                               # Yolculuğa çık!
         water = 'اسكب الماء في الدلو' + "`n" + 'وأرسله لتملأ الهدف!'  # Suyu kovaya dök / gönder, hedefi doldur!
         map2  = 'كل مرحلة' + "`n" + 'لغز جديد!'                       # Her bölüm yeni bir bulmaca!
         think = 'فكر أولا!'                                           # Önce düşün!
@@ -240,17 +285,42 @@ $gc3 = Frames 'g3_harita_cakil'
 $endD = 3.8; $winD = 2.2
 $c3End = $gc3.max / 30.0
 $winFrom = $(if ($WinFrom -gt 0) { $WinFrom } else { $c3End - $winD - 0.4 })
+# 2026-11-30 kullanıcı: "Oynanış anında biranda kapatıp başka sahneye geçiyor oyun tam anlaşılmadan" → oyun TEK PARÇA:
+# eskiden "Altın Rulo!" uçarken kesilip prizma kullanımına atlıyor, prizma patlamasının başında (taşlar hedefe uçmadan) haritaya
+# geçiyordu. Şimdi soyma → dev grup → prizma tepside → prizma kullanımı → taşlar hedefe uçup yerine oturana dek kesintisiz
+# (rulo_at + 3,0 sn). Süre için harita kısaldı: dokunuştan sonra bölüm kartı (OYNA) görünür, beyaz flaşla çakıl bölümüne geçilir.
 $segs = @(
-    @{ s = 'g2_oyun'; from = $mo['soy'] - 0.35; to = $mo['buyuk'] + 1.5; speed = 1.0; caps = @(
+    @{ s = 'g2_oyun'; from = $mo['soy'] - 0.35; to = $mo['rulo_at'] + 3.0; speed = 1.0; caps = @(
         @{ k = 'peel'; a = 0.25; b = $mo['buyuk'] - $mo['soy'] + 0.2; y = 1805 }
         @{ k = 'big';  a = $mo['buyuk'] - $mo['soy'] + 0.45; b = $mo['buyuk'] - $mo['soy'] + 1.8; y = 1805 }) }
-    @{ s = 'g2_oyun'; from = $mo['rulo_at'] - 0.9; to = $mo['rulo_at'] + 1.1; speed = 1.0; caps = @() }
-    @{ s = 'g3_harita_cakil'; from = $mc['hazir']; to = $mc['oyun'] + 0.6; speed = 1.0; flash = $true; caps = @(
+    @{ s = 'g3_harita_cakil'; from = $mc['hazir']; to = $mc['dokun'] + 1.65; speed = 1.0; flash = $true; caps = @(
         @{ k = 'journey'; a = $mc['kaydir'] - $mc['hazir'] + 0.05; b = $mc['dokun'] - $mc['hazir'] + 0.6; y = 1560 }) }
-    @{ s = 'g3_harita_cakil'; from = $mc['kurek'] - 0.4; to = $mc['kurek'] + 4.4; speed = 1.0; caps = @(
+    @{ s = 'g3_harita_cakil'; from = $mc['kurek'] - 0.4; to = $mc['kurek'] + 4.4; speed = 1.0; flash = $true; caps = @(
         @{ k = 'gravel'; a = 0.3; b = 4.5; y = 600 }) }
     @{ s = 'g3_harita_cakil'; from = $winFrom; to = $winFrom + $winD; speed = 1.0; flash = $true; caps = @() }
 )
+if ($Short) {
+    # 2026-12-01 ikinci istek: "parmak birkaç patlama yapacak kürek kazanacak çakılları temizleyecek sonra büyük gruba ulaşmak için
+    # düşünecek ve büyük grubu bulup patlatacak roket kazanacak ardından diğer büyük grupla prizma kazanacak roket ve prizmayı
+    # kullanacak o patlama animasyonları net görünecek" → reklam bölümü 2 (k2_reklam), kesintisiz tek bölüm; el yolları hızlı,
+    # roket ve prizma patlamaları yavaşlatılmadan.
+    $mk = Marks "k2_reklam"
+    $endD = 2.0
+    $segs = @(
+        @{ s = "k2_reklam"; from = $mk["basla"] / 1.0; to = $mk["kurek_kazan"]; speed = 2.3; caps = @() }
+        @{ s = "k2_reklam"; from = $mk["kurek_kazan"]; to = $mk["kurek"]; speed = 2.0; caps = @(
+            @{ k = "shovel"; a = 0.3; b = 99; y = 1805 }) }
+        @{ s = "k2_reklam"; from = $mk["kurek"]; to = $mk["dusun"]; speed = 3.0; caps = @(
+            @{ k = "gravelS"; a = 0.0; b = 99; y = 1805 }) }
+        @{ s = "k2_reklam"; from = $mk["dusun"]; to = $mk["prizma_kazan"]; speed = 1.6; caps = @(
+            @{ k = "ponder"; a = 0.0; b = 1.1; y = 1805 }
+            @{ k = "rocketWin"; a = 1.15; b = 99; y = 1805 }) }
+        @{ s = "k2_reklam"; from = $mk["prizma_kazan"]; to = $mk["roket"]; speed = 1.6; caps = @(
+            @{ k = "prismWin"; a = 0.0; b = 99; y = 1805 }) }
+        @{ s = "k2_reklam"; from = $mk["roket"]; to = $mk["prizma"]; speed = 1.4; caps = @() }
+        @{ s = "k2_reklam"; from = $mk["prizma"]; to = $mk["kart"] - 0.15; speed = 1.25; caps = @() }
+    )
+}
 foreach ($g in $segs) {
     $fr = Frames $g.s
     $srcEnd = if ($g.to) { [Math]::Min($g.to, $fr.max / 30.0) } else { $fr.max / 30.0 }
@@ -322,7 +392,7 @@ $cat = "$tmp/cat.mov"
 if ($LASTEXITCODE -ne 0) { throw 'ffmpeg birleştirme hatası' }
 $fc = "[0:a]volume=${SfxGain}[sfx];[1:a]atrim=0:$(F $total),asetpts=PTS-STARTPTS,aformat=channel_layouts=stereo,volume=${MusicGain},afade=t=in:d=0.3,afade=t=out:st=$(F ($total - 1.0)):d=1.0[mus];" +
       "[sfx][mus]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]"
-$final = "Builds/Video/StoneBurst_gads_${Lang}_9x16.mp4"
+$final = if ($Short) { "Builds/Video/StoneBurst_gads15_${Lang}_9x16.mp4" } else { "Builds/Video/StoneBurst_gads_${Lang}_9x16.mp4" }
 & $ff -y -loglevel error -i $cat -i $music -filter_complex $fc -map 0:v -map '[a]' -c:v libx264 -preset slow -crf 20 -profile:v high -pix_fmt yuv420p -r 30 -c:a aac -b:a 160k -movflags +faststart -t $total $final
 if ($LASTEXITCODE -ne 0) { throw 'ffmpeg son kurgu hatası' }
 "Video: $final ({0:0.0} sn)" -f $total

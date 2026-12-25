@@ -1,19 +1,19 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil artı; çözüm 7 + 7 tepsi / sınır 10; rastgele 0,020; açgözlü kaybeder; yumuşak 0,02
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil artı; çözüm 9 + 6 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
 id: level_779
 moves: 10
 roll: off
 specials: on
 paint: 2
 refill: 25 2-3
-goals: purple 27, yellow 24, navy 29, star 3
+goals: purple 28, yellow 25, navy 27, star 3
 grid:
-#     #     cnc   cbc   cbc   cbb   #     #
-#     #     cnc   cnc   bbn   bby   #     #
-cpc*  cpn   bpc   ybn   ybp   bpy*  byp   nyp
-cyc   cnb   npb   cnn   ncn   nyn   ypp   bpp
-npc   ncb   ncy   ycb   ncn   byn   bpp   bpp
-ppn   ccb   ccy   cby   ybn   pyp   bbb   ycb
-ppn   ppb*  ypb   yyn   yyc   byp   bbp   ycp
+#     #     cnp   cpc   cbc   cbb   #     #
+#     #     cnc   cnp   bcb   bby   #     #
+cnc   cpc   bpp   yby   ybn   bpy   byp   nyc
+cpc   ccb   npb   cnc   ncn   nyc   ypy   bpp
+npc*  nnb   ncy*  ycb*  nny   byn   ppp   cpp
+ppn   ccb   cny   cby   ybn   ppp   bbb   ycb
+pyn   ppp   bpb   yyn   yyn   byb   bbp   ycp
 #     #     ypy   npn   nny   cpp   #     #
-#     #     ycy   nnn   nny   cpy   #     #
-solution: 3,2 ; use 0,4,0 ; 2,4 ; 5,2 ; use 0,0,2 ; use 0,0,2 ; 0,2 ; use 0,0,2 ; 3,6 ; use 0,4,0 ; 1,3 ; use 0,0,6 ; 5,3 ; use 0,0,2
+#     #     ycy   nnc   nny   cpy   #     #
+solution: paint 4,4,n ; 4,2 ; 2,4 ; use 0,5,1 ; use 0,2,0 ; 2,4 ; 2,4 ; 2,0 ; 2,0 ; use 1,3,0 ; 1,3 ; use 1,2,1 ; 6,5 ; use 0,0,6 ; use 0,2,0

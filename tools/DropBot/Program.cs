@@ -138,6 +138,7 @@ sealed class Sim
                 else if (ch == 'c' || ch == 'k') { b[x, y].Crate = ch == 'k' ? 2 : 1; b[x, y].IceHitsRemaining = 1; }
                 else if (ch == 'i') b[x, y].IceHitsRemaining = 1;
                 else if (ch == 'I') b[x, y].IceHitsRemaining = 2;
+                else if (ch == 'x' || ch == 'y') { b[x, y].CrateKind = ch == 'x' ? CellState.CrateKindCrystal : CellState.CrateKindLayer; b[x, y].Crate = CellState.CrateKindHits(b[x, y].CrateKind); }
                 b[x, y].Layers.Add(NoClash(x, y));
             }
         }

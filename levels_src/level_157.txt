@@ -1,4 +1,4 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:protect; şekil artı; çözüm 5 + 4 tepsi / sınır 10; rastgele 0,005; açgözlü kaybeder; yumuşak 0,25
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:protect; şekil artı; çözüm 6 + 4 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,02
 id: level_157
 moves: 10
 roll: off
@@ -6,15 +6,15 @@ specials: on
 refill: 28 2-2
 type: protect
 rules: protect
-goals: purple 13, navy 21, star 3
+goals: purple 11, navy 19, star 3
 grid:
-#     #     yn    yn    bpP   bp    #     #
-#     #     by    by    bb    bb    #     #
-pcP   pn    cn    nc    pc    bb    np    np
-pc    bb    bc    nc    yy    cy    cy    ny
-yy    yy    yy    nc    ny    yb    yb    np
-ny    yy    nc    cp    nb    yb    bb    bcLn5
-ny    ny    nc    yc    pb    bp    bc    bc*
-#     #     bc    yc*   pc    pb*   #     #
-#     #     by    yy    yy    bn    #     #
-solution: 0,4 ; 2,5 ; use 0,3,0 ; 3,4 ; use 1,3,0 ; 7,5 ; 4,4 ; use 1,5,0 ; use 0,5,0
+#     #     yn    yn    bp    bp    #     #
+#     #     by    by    nb    bb    #     #
+pc    pn    cn    nc    pc    bb    np    np
+pc    bc    bbLb3 nc    yp    cy    cy    ny
+yyP   yp    yy*   nc    ny    yb    yb*   nn
+ny    yy    bc    ny    nb    yy    bb    bc
+nb    ny    nb    yc    py    bb*   yc    bc
+#     #     bc    yc    pn    pb    #     #
+#     #     by    yy    yyP   bb    #     #
+solution: 5,4 ; 5,3 ; 3,2 ; 1,2 ; use 0,0,3 ; use 0,0,4 ; 5,1 ; use 0,0,5 ; 3,3 ; use 0,3,0

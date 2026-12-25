@@ -1,17 +1,17 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil merdiven; çözüm 5 + 4 tepsi / sınır 10; rastgele 0,005; açgözlü kaybeder; yumuşak 0,31
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil artı; çözüm 7 + 2 tepsi / sınır 10; rastgele 0,005; açgözlü kaybeder; yumuşak 0,15
 id: level_235
 moves: 10
 roll: off
 specials: on
-refill: 27 2-2
-goals: navy 34, blue 28, envelope 2
+refill: 24 2-2
+goals: purple 14, blue 13, envelope 2
 grid:
-yn    yn    bn    bn    #     #     #     #
-yp    yy    ny    ny    by    #     #     #
-cp    cp    pc    bc    bbEn  cp    #     #
-bc    bb    ny    nc    nb    cp    cp    #
-by    bc    ybEy  nn    nn    bn    nn    pn
-bc    pc    yc    nb    bb    nb    np    pp
-nc    pc    pn    cc    bb    nb    bb    bp
-nc    pn    pn    nc    nc    nn    pn    py
-solution: 1,4 ; use 0,3,0 ; 3,3 ; 3,1 ; 2,3 ; use 0,0,0 ; 6,3 ; use 0,3,0 ; use 1,0,0
+#     #     cn    cy    cc    pp    #     #
+#     #     yy    yy    cc    cc    #     #
+by    py    yp    pp    cc    bp    bp    bp
+bc    pc    nb    pb    yy    ynEn  yc    bc
+bn    yb    pn    yb    cy    np    pc    ny
+bn    yy    cn    ppEy  yn    py    ny    nc
+#     #     ny    nb    yy    cb    #     #
+#     #     nc    yc    yb    cb    #     #
+solution: 2,3 ; 2,2 ; 4,3 ; 2,1 ; use 0,0,2 ; 4,1 ; 4,0 ; 3,1 ; use 0,3,0

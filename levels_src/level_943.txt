@@ -1,19 +1,19 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil merdiven; çözüm 6 + 4 tepsi / sınır 10; rastgele 0,005; açgözlü kaybeder; yumuşak 0,52; döndürmeyle başlar;
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil L (ayna); çözüm 7 + 5 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00; döndürmeyle başlar;
 id: level_943
 moves: 10
 roll: off
 specials: on
 paint: 1
-refill: 24 2-3
-goals: navy 26, yellow 25, blue 27
+refill: 23 2-3
+goals: yellow 25, purple 30, blue 15
 grid:
-bpb   npy   nny   #     #     #     #
-npb   npy   ypp   pyb   #     #     #
-ybb   ynb   ypp   pyn   pyy   #     #
-ppp   nnp   nyp   nnn   pny   bnc   #
-nyp   nnn   ynn   ypn   ppy   bnc   bcc
-cby   ccy   cnpR  ybn   bcy   bny   ncp
-bby   ncy   nyb   ncb   bcc   byy   yby
-bbp   nbp   bnp   bcb   cyb   cyp   bbp
-bby   bby   bbb   cyn   cyn   bpbR  bbp
-solution: rot 2,5 ; 4,2 ; use 0,0,0 ; 0,0 ; use 0,2,0 ; 1,0 ; 3,1 ; use 1,1,0 ; use 0,0,1 ; 1,7
+#     #     #     pnc   ppp   ppy   nyp
+#     #     #     ynp   npy   npp   nyc
+#     #     #     ypc   nynR  ncp   pcy
+#     #     #     bnp   ynb   bcc   ypb
+ynp   ynp   bpn   yny   byb   bpb   ycn
+ycc   ppp   ycn   ccb   nbc   ybb   ccp
+cnp   ncc   byp   nyb   ncp   ybn   cpc
+pny   cnp   npyR  pnp   pyy   cpy   bbc
+pcy   pcy   npb   pcp   pcy   cby   cyc
+solution: rot 2,7 ; paint 1,6,p ; 0,4 ; use 0,5,0 ; 4,0 ; use 0,0,5 ; 4,3 ; use 0,5,0 ; 3,1 ; use 0,5,0 ; 4,2 ; use 0,4,0

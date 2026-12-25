@@ -1,19 +1,19 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:resource; şekil kum saati; çözüm 11 + 6 tepsi / sınır 11; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 tür:resource; şekil dikdörtgen; çözüm 6 + 4 tepsi / sınır 10; rastgele 0,005; açgözlü kaybeder; yumuşak 0,10
 id: level_137
-moves: 11
+moves: 10
 roll: off
 specials: on
-refill: 28 2-2
+refill: 32 2-2
 type: resource
 rules: exact
-goals: yellow 37, navy 38, star 2
+goals: blue 30, yellow 28, star 2
 grid:
-cp    yn    yn    ny    ny    cb    cb    cn
-cp    cy    cn    bn    ny    nb    cc    ncLp4
-#     cy    bn    bp    by    nn    pc    #
-#     yy    py    cy    cb    np    pp    #
-#     cy    cc    nc    cb    yb    yb    #
-#     bc    cc    cc    yy    py*   yp    #
-nn    cn    yb    yy    cy    py    ny    nn
-cn    cn    bb    by    cc    cc    nn*   nn
-solution: 4,3 ; 5,4 ; 5,4 ; use 0,1,0 ; 7,6 ; 1,0 ; 3,3 ; use 1,1,0 ; 3,0 ; 7,0 ; use 0,3,0 ; 5,3 ; use 0,4,0 ; 2,6 ; 2,4 ; use 3,0,0 ; use 0,0,1
+yy    by    bb    bb    nn    by    cn    cb
+yy*   nb    bn    bn    bn    np    cn    nb
+cc    py    cc    cb    cc    pb    nb    cc
+cc    yy    pn    bb    by    nc    ny    yy
+yy    cc    bc    yy    by    cp    cc    yp
+cn    yc    bb    pb    py    pc    cp    yy
+bn    cc    yy    bb    nc    bc    yp    cp
+by    cyLb3 cc    py*   np    bp    cn    pp
+solution: 4,0 ; 2,0 ; use 0,0,0 ; 1,4 ; use 0,0,0 ; 3,7 ; 0,0 ; use 0,1,0 ; 4,0 ; use 0,2,0

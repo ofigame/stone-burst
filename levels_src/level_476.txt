@@ -1,19 +1,19 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil elmas (ayna); çözüm 6 + 5 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00; döndürmeyle başlar;
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 normal; şekil zikzak; çözüm 7 + 4 tepsi / sınır 10; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00; döndürmeyle başlar; rotor çıkarıldı; YEDEK: mek:rotor;
 id: level_476
 moves: 10
 time: 60
 roll: off
 specials: on
-refill: 22 2-2
-goals: coral 21, yellow 33, sponge 1
+refill: 28 2-2
+goals: purple 22, coral 21, sponge 1
 grid:
-#     #     #     bb    by    #     #     #
-#     #     np    yb    cb    cb    #     #
-#     yb    bcR   yn    cn    ncSbn yb    #
-yb    yy    pb    pb    yn    nb    yb    yy
-yb    ny    pb    pb    ny    ny    cy    py
-bc    yy    by    bn    by    bb    ycR   py
-#     yc    yc    yn    np    nb    nn    #
-#     #     cc    cb    pb    nc    #     #
-#     #     #     nb    pb    #     #     #
-solution: rot 6,5 ; 7,3 ; 3,2 ; use 1,4,0 ; use 0,2,2 ; 3,0 ; 1,2 ; 5,3 ; use 1,4,0 ; use 0,4,2 ; use 0,3,1
+yy    cy    cn    nc    pyR   cb    cbSy  #
+#     yy    cc    pc    pp    pb    py    pb
+yc    yb    pb    cy    nb    yn    yn    #
+#     byR   cb    by    cp    cy    yn    yb
+bb    bb    cc    np    yp    bn    cc    #
+#     bb    cb    np    yn    pb    ny    nb
+py    py    np    pb    yp    nc    bn    #
+#     cb    cp    np    pc    bp    bn    bn
+cp    cb    bn    yy    yy    yy    cn    #
+solution: 5,2 ; 6,1 ; use 0,2,0 ; 5,0 ; use 0,4,1 ; 5,2 ; 3,0 ; use 1,2,0 ; use 0,3,0 ; 6,0 ; 5,0

@@ -1,0 +1,56 @@
+﻿file,x,y,w,h,layer,pivot_x,pivot_y,id,text,font_px,color,stroke_px
+ui/water.png,0,0,1080,2340,1,0.5,0.5,water_1,,,,
+ui/bar.png,0,0,1080,158,2,0.5,0.5,bar_2,,,,
+ui/circle.png,27,26,103,103,3,0.5,0.5,circle_3,,,,
+ui/back.png,46,43,65,65,4,0.5,0.5,back_4,,,,
+TMP,183,26,714,103,5,0.5,0.5,heading,Ayarlar,66,#00524F,2.31
+ui/prefs_shadow.png,8,249,1064,1420,6,0.5,0.5,prefs_shadow_6,,,,
+ui/prefs.png,58,299,964,1320,7,0.5,0.5,prefs_7,,,,
+ui/dot.png,107,378,88,88,8,0.5,0.5,dot_8,,,,
+ui/audio.png,120,391,62,62,9,0.5,0.5,audio_9,,,,
+TMP,222,386,490,72,10,0.5,0.5,left_audio,Ses,46,#00524F,1.61
+ui/line.png,133,511,814,2,11,0.5,0.5,line_11,,,,
+ui/on.png,799,381,152,82,12,0.5,0.5,audio_state_12,,,,
+ui/dot.png,107,557,88,88,13,0.5,0.5,dot_13,,,,
+ui/vibrate.png,120,570,62,62,14,0.5,0.5,vibrate_14,,,,
+TMP,222,565,490,72,15,0.5,0.5,left_vibrate,Titreşim,46,#00524F,1.61
+ui/line.png,133,690,814,2,16,0.5,0.5,line_16,,,,
+ui/on.png,799,560,152,82,17,0.5,0.5,vibrate_state_17,,,,
+ui/dot.png,107,736,88,88,18,0.5,0.5,dot_18,,,,
+ui/motion.png,120,749,62,62,19,0.5,0.5,motion_19,,,,
+TMP,222,744,490,72,20,0.5,0.5,left_motion,Azaltılmış hareket,46,#00524F,1.61
+ui/line.png,133,869,814,2,21,0.5,0.5,line_21,,,,
+ui/off.png,799,739,152,82,22,0.5,0.5,motion_state_22,,,,
+ui/dot.png,107,915,88,88,23,0.5,0.5,dot_23,,,,
+ui/language.png,120,928,62,62,24,0.5,0.5,language_24,,,,
+TMP,222,923,490,72,25,0.5,0.5,left_language,Dil,46,#00524F,1.61
+ui/line.png,133,1048,814,2,26,0.5,0.5,line_26,,,,
+ui/small.png,719,913,244,92,27,0.5,0.5,language_button_27,,,,
+TMP,724,925,235,63,28,0.5,0.5,language_action,Türkçe  ›,40,#00524F,1.4
+ui/dot.png,107,1094,88,88,29,0.5,0.5,dot_29,,,,
+ui/bell.png,120,1107,62,62,30,0.5,0.5,bell_30,,,,
+TMP,222,1102,490,72,31,0.5,0.5,left_bell,Bildirimler,46,#00524F,1.61
+ui/line.png,133,1227,814,2,32,0.5,0.5,line_32,,,,
+ui/off.png,799,1097,152,82,33,0.5,0.5,bell_state_33,,,,
+ui/dot.png,107,1273,88,88,34,0.5,0.5,dot_34,,,,
+ui/cloud.png,120,1286,62,62,35,0.5,0.5,cloud_35,,,,
+TMP,222,1281,490,72,36,0.5,0.5,left_cloud,İlerlemeyi kaydet,46,#00524F,1.61
+ui/line.png,133,1406,814,2,37,0.5,0.5,line_37,,,,
+ui/small.png,719,1271,244,92,38,0.5,0.5,cloud_button_38,,,,
+TMP,724,1283,235,63,39,0.5,0.5,cloud_action,Kaydet,40,#00524F,1.4
+ui/dot.png,107,1452,88,88,40,0.5,0.5,dot_40,,,,
+ui/bin.png,120,1465,62,62,41,0.5,0.5,bin_41,,,,
+TMP,222,1460,490,72,42,0.5,0.5,left_bin,Hesabı sil,46,#AC344A,1.61
+ui/danger.png,719,1450,244,92,43,0.5,0.5,bin_button_43,,,,
+TMP,724,1462,235,63,44,0.5,0.5,bin_action,Sil,40,#AC344A,1.4
+TMP,45,1709,990,57,45,0.5,0.5,help1,"Ses ve titreşim kapalıyken de hedefler, hamle sayısı",36,#315D61,0.29
+TMP,50,1760,980,57,46,0.5,0.5,help2,ve renk işaretleri ekranda gösterilir.,36,#315D61,0.29
+TMP,100,1994,880,55,47,0.5,0.5,version,Stone Burst 1.0.0  ·  OFİGAME,35,#315D61,1.23
+ui/strip_shadow.png,-50,2072,1180,312,48,0.5,0.5,strip_shadow_48,,,,
+ui/strip.png,0,2122,1080,212,49,0.5,0.5,strip_49,,,,
+ui/map.png,160,2152,80,80,50,0.5,0.5,map_50,,,,
+TMP,49,2241,302,60,51,0.5,0.5,nav_0,Harita,38,#00524F,1.33
+ui/rank.png,500,2152,80,80,52,0.5,0.5,rank_52,,,,
+TMP,389,2241,302,60,53,0.5,0.5,nav_1,Sıralama,38,#00524F,1.33
+ui/shop.png,840,2152,80,80,54,0.5,0.5,shop_54,,,,
+TMP,729,2241,302,60,55,0.5,0.5,nav_2,Mağaza,38,#00524F,1.33

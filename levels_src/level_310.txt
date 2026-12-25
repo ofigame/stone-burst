@@ -1,18 +1,18 @@
-// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil çatı; çözüm 17 + 0 tepsi / sınır 21; rastgele 0,015; açgözlü kaybeder; yumuşak 0,50; döndürmeyle başlar;
+// LevelLab gen adayı (BFS en kısa çözüm kayıtlı; yayın onayı analyze/report ile). v14 usta; şekil artı; çözüm 19 + 0 tepsi / sınır 22; rastgele 0,000; açgözlü kaybeder; yumuşak 0,00; döndürmeyle başlar;
 id: level_310
-moves: 21
+moves: 22
 roll: off
-refill: 25 2-3
+refill: 22 2-3
 type: boss
 rules: noSpecials
-goals: yellow 24, coral 24, purple 24
+goals: purple 27, blue 34, navy 25
 grid:
-#     #     #     cyc   cyb   #     #     #
-#     byb   byb   bcc   cyck2 yyb   ybb   #
-ccb   byb   byy   bpb   ypb   bbp   bcp   pbp
-pcp   ypp   bpy   ppb   bby   cbc   ppp   pbp
-pbpk1 ypc   ypy   cyb   byy   bbb   cyb   cpp
-cbp   cbb   yyp   cyc   ypb   ypy   ypc   cpp
-ccck1 cyp   pyck1 ccck1 yyc   ypy   bbc   cby
-pcp   ccp   ppc   ycpR  ycc   pypR  pcb   ppb
-solution: rot 3,7 ; 3,2 ; 3,2 ; 2,2 ; 0,3 ; 2,3 ; 3,0 ; 2,3 ; 3,3 ; 1,6 ; 1,1 ; 1,3 ; 2,4 ; 0,6 ; 1,2 ; 1,1 ; 5,5
+#     #     bnp   pnb   byb   pyyk1 #     #
+#     #     pny   pyp   pnb   bypk1 #     #
+nyb   ypb   bnp   pyn   ybp   bpn   bpn   ppy
+nbyR  ynp   npp   pyn   bnb   ybn   yby   bny
+nbb   bbn   ypb   nnn   nny   ypn   nyp   byn
+ppy   ppy   yby   ynbR  ybp   nby   byb   yyy
+#     #     pyb   nynk2 nbpk1 nby   #     #
+#     #     bbbk1 byb   bnp   byy   #     #
+solution: rot 0,3 ; 5,5 ; 4,5 ; 3,5 ; 2,2 ; 2,2 ; 0,2 ; 2,2 ; 2,1 ; 2,1 ; 3,0 ; 2,2 ; 1,2 ; 5,0 ; 5,2 ; 4,0 ; 0,4 ; 2,3 ; 4,0

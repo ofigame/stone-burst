@@ -1,6 +1,6 @@
 # ofigame.com gizlilik politikası, güncel tam metin (Stone Burst eklendi)
 
-Tarih: 2026-11-09.
+Tarih: 2026-11-09; 2026-12-09 Meta SDK reklam ölçümü paragrafı eklendi (EN ve TR 2. bölüm).
 
 Kaynak: `https://ofigame.com/legal/privacy?lang=en` sayfasının 2026-11-09'daki metni. Değişiklikler:
 - Giriş paragrafına Stone Burst eklendi.
@@ -44,6 +44,8 @@ This processing is governed by each company's own privacy policy:
 
 - Google AdMob: https://policies.google.com/privacy (how Google uses data from partner apps: https://policies.google.com/technologies/partner-sites)
 - Unity Ads (Unity Technologies): https://unity.com/legal/game-player-and-app-user-privacy-policy
+
+**Ad measurement (Stone Burst, Android):** we advertise Stone Burst on Facebook and Instagram. To find out which of our ads lead to installs, the Android version of Stone Burst includes the Meta (Facebook) SDK. When you install and open the game it sends Meta: the app install and app open events, your device's advertising ID (if you have not deleted it or opted out in your device settings), device model, operating system version, language and the Google Play install referrer. We do not send your name, e-mail, Play Games nickname or gameplay data to Meta, and you do not need a Facebook account. Meta uses this data to measure and improve our ad campaigns. Meta privacy policy: https://www.facebook.com/privacy/policy
 
 See Advertising & Ad Partners for details.
 
@@ -111,6 +113,8 @@ Bu işleme, her şirketin kendi gizlilik politikasına tabidir:
 
 - Google AdMob: https://policies.google.com/privacy (Google'ın iş ortağı uygulamalardan gelen verileri nasıl kullandığı: https://policies.google.com/technologies/partner-sites)
 - Unity Ads (Unity Technologies): https://unity.com/legal/game-player-and-app-user-privacy-policy
+
+**Reklam ölçümü (Stone Burst, Android):** Stone Burst'ün reklamlarını Facebook ve Instagram'da yayınlıyoruz. Hangi reklamımızın yüklemeye yol açtığını öğrenmek için Stone Burst'ün Android sürümünde Meta (Facebook) SDK'sı bulunur. Oyunu yükleyip açtığınızda Meta'ya şunlar gönderilir: uygulama yükleme ve açılış olayları, cihazınızın reklam kimliği (cihaz ayarlarınızdan silmediyseniz ya da kapatmadıysanız), cihaz modeli, işletim sistemi sürümü, dil ve Google Play yükleme yönlendiricisi (install referrer). Adınız, e-postanız, Play Games takma adınız ya da oyun verileriniz Meta'ya gönderilmez; Facebook hesabınızın olması gerekmez. Meta bu verileri reklam kampanyalarımızı ölçmek ve iyileştirmek için kullanır. Meta gizlilik politikası: https://www.facebook.com/privacy/policy
 
 Ayrıntılar için Reklamlar ve Reklam Ortakları sayfasına bakın.
 
