@@ -125,6 +125,18 @@ namespace KatKat.UI
             return st;
         }
 
+        /// <summary>Tam ekran genişliği, verilen öğenin yerel biriminde (tablette sayfa dar sütuna kurulsa da zemin ekran kenarına uzar).</summary>
+        public static float ScreenWidthIn(RectTransform rt)
+        {
+            float own = rt.rect.width;
+            var c = rt.GetComponentInParent<Canvas>();
+            if (!c) return own;
+            var cr = (RectTransform)c.rootCanvas.transform;
+            float a = rt.lossyScale.x;
+            if (a <= 1e-6f) return own;
+            return Mathf.Max(own, cr.rect.width * cr.lossyScale.x / a);
+        }
+
         public static void Place(RectTransform rt, Row r) => Place(rt, r.X, r.Y, r.Wd, r.Ht, r.Px, r.Py);
 
         public static void Place(RectTransform rt, float x, float y, float w, float h, float px = 0.5f, float py = 0.5f)

@@ -238,6 +238,23 @@ namespace KatKat.UI
             var root = _root.rect;
             float cover = Mathf.Max(root.width / DW, root.height / DH, s);
             _bgCol.localScale = new Vector3(cover, cover, 1f);
+            WidenHud();
+        }
+
+        /// <summary>2026-12-25 kullanıcı: "oyun sayfasında da üst alan sağdan sola full olsun". Sütun güvenli alan yüksekliğine
+        /// göre küçüldüğünde üst cam panel (ve maske, gölge) ekran genişliğine uzar; HUD öğeleri yerinde kalır.</summary>
+        private readonly System.Collections.Generic.List<RectTransform> _hudWide = new System.Collections.Generic.List<RectTransform>();
+        private RectTransform _hudShadow;
+
+        private void WidenHud()
+        {
+            if (_col == null) return;
+            float s = _col.localScale.x;
+            var root = _root ? _root.rect : default;
+            float sw = _root ? SatinKit.ScreenWidthIn(_root) : 0f;
+            float w = sw > 1f && s > 0.0001f ? Mathf.Max(DW, sw / s + 8f) : DW;
+            foreach (var rt in _hudWide) if (rt) rt.sizeDelta = new Vector2(w, rt.sizeDelta.y);
+            if (_hudShadow) _hudShadow.sizeDelta = new Vector2(w, _hudShadow.sizeDelta.y);
         }
 
         private void Load(int index)
@@ -367,6 +384,7 @@ namespace KatKat.UI
             BuildMech();
             BuildHit();
             BuildHud();
+            WidenHud();
             _fx = Layer("Fx", A31 ? ScaledRoot("FxRoot") : _col);
             RefreshHud(false);
             StartTutorial();
@@ -2746,11 +2764,13 @@ namespace KatKat.UI
             var hud = Layer("Hud", _col);
             var head = GlassArt.Hex(0xF1EBD7);
             var sh = GlassArt.Hex(0x153B43);
-            Put(Art("HudShadow", hud, "A31/Hud/hud_bottom_shadow").rectTransform, 540f, 246f, 1080f, 72f);
+            _hudShadow = Put(Art("HudShadow", hud, "A31/Hud/hud_bottom_shadow").rectTransform, 540f, 246f, 1080f, 72f);
             var glass = Art("HudGlass", hud, "A31/Hud/hud_glass", true);
             Put(glass.rectTransform, 540f, 120f - 200f, 1080f, 240f + 400f);
             // A31-05: panelde düşük yoğunluklu su yansıması (maskeli, ölçek 1,35, alfa ~0,075) ve 2,5 px alt kenar ışığı.
             var pm = Put(UiFactory.Rect("HudGlassMask", hud), 540f, 120f - 200f, 1080f, 640f);
+            _hudWide.Clear();
+            _hudWide.Add(glass.rectTransform); _hudWide.Add(pm);
             pm.gameObject.AddComponent<RectMask2D>();
             _hudCaustics = Art("HudCaustics", pm, "A31/Hud/water_caustics");
             _hudCaustics.rectTransform.anchorMin = _hudCaustics.rectTransform.anchorMax = new Vector2(0f, 1f);

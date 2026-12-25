@@ -95,6 +95,7 @@ namespace KatKat.UI
                     if (img) p.Items[r.Id] = img.rectTransform;
                 }
             }
+            if (!modal) WidenTopBar(p, root);
             if (modal) p.Open(); else p.OpenPage();
             return p;
         }
@@ -196,6 +197,22 @@ namespace KatKat.UI
                     cg.alpha = alpha;
                 }
             if (hit) SatinKit.Tap(hit, () => click?.Invoke());
+        }
+
+        /// <summary>2026-12-25 kullanıcı: "sayfalardaki üst alanı sağa sola full yap". Sahne güvenli alan yüksekliğine göre
+        /// küçüldüğünde (iPhone, tablet) üst çubuk ekran genişliğine uzatılır; yerleşim ve öğeler aynı kalır.</summary>
+        private static void WidenTopBar(SatinPanel p, RectTransform root)
+        {
+            float s = p.Stage ? p.Stage.localScale.x : 1f;
+            float w = SatinKit.ScreenWidthIn(root);
+            if (s <= 0.0001f || w <= 1f) return;
+            float need = w / s + 8f;
+            if (need <= SatinKit.W + 1f) return;
+            foreach (var r in p.Rows)
+            {
+                if (r.File != "ui/bar.png" || r.Y > 1f || !p.Items.TryGetValue(r.Id, out var rt) || !rt) continue;
+                rt.sizeDelta = new Vector2(need, rt.sizeDelta.y);
+            }
         }
 
         public RectTransform Item(string id) => Items.TryGetValue(id, out var rt) ? rt : null;

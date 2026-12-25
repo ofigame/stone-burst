@@ -91,7 +91,7 @@ namespace KatKat.Game
         }
 
         // ---- Ana sayfa: Saten Denizler haritası (MAP-01, 2026-12-24) --------------------------------------------------------------
-        private SatinGlobeHome _tapeMap; // 2026-12-25 Küre Yolculuğu (ChatGPT saten_kure)
+        private SatinPanoHome _tapeMap; // 2026-12-25 Kurtarma Panosu (ChatGPT, yapımcı onayı)
         private bool _tapeFromMap;
 
         /// <summary>İlk bitirilmemiş bölüm (hepsi bitmişse son bölüm).</summary>
@@ -119,7 +119,7 @@ namespace KatKat.Game
             RectTransform host = null;
             if (_menu != null && _menu.TapeHomeHost(SatinHome.RegionNames[0], "") != null) host = _menu.TapeOverlayHost();
             var m = _save.Data.meta; long now = HeartNow;
-            _tapeMap = SatinGlobeHome.Create(host ? host : (RectTransform)_hud.transform, new SatinHome.Info
+            _tapeMap = SatinPanoHome.Create(host ? host : (RectTransform)_hud.transform, new SatinHome.Info
             {
                 Current = current, Total = TapeLevelCount, Gold = m.ingots,
                 Hearts = Hearts.Count(m, now), HeartsMax = Hearts.Max, HeartSeconds = (int)Hearts.SecondsToNext(m, now),
@@ -139,7 +139,7 @@ namespace KatKat.Game
         /// <summary>Yakalama: güncel bölüm zorlanmış harita.</summary>
         public void ShowTapeMapForTest(int current) { _tapeMapAllResidents = true; ShowLevels(); ShowTapeMapAt(current); }
         private bool _tapeMapAllResidents; // yakalama: bölge canlısı kurtarılmış sayılır
-        public SatinGlobeHome TapeMapForTest => _tapeMap;
+        public SatinPanoHome TapeMapForTest => _tapeMap;
 
         private void TapeMapKill()
         {
