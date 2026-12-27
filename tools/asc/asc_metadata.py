@@ -107,7 +107,7 @@ def main():
     print("Sürüm dilleri: " + ", ".join(sorted(locs)))
     for k, code in LOCALES.items():
         d = T[k]
-        attrs = {"description": d["TAM"], "keywords": d["ANAHTAR"], "whatsNew": d["YENI"], "marketingUrl": marketing}
+        attrs = {"description": d["TAM"], "keywords": d["ANAHTAR"], "whatsNew": d["YENI"], "marketingUrl": marketing, "supportUrl": marketing}
         if d.get("PROMO"):
             attrs["promotionalText"] = d["PROMO"]
         if code in locs:
