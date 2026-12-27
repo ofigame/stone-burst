@@ -108,6 +108,8 @@ def main():
     for k, code in LOCALES.items():
         d = T[k]
         attrs = {"description": d["TAM"], "keywords": d["ANAHTAR"], "whatsNew": d["YENI"], "marketingUrl": marketing}
+        if d.get("PROMO"):
+            attrs["promotionalText"] = d["PROMO"]
         if code in locs:
             lid = locs[code]["id"]
             call("PATCH", "/appStoreVersionLocalizations/" + lid,
