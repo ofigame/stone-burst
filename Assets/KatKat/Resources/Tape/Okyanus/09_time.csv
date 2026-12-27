@@ -1,0 +1,12 @@
+﻿file,x,y,w,h,layer,pivot_x,pivot_y,id,text,font_px,color,stroke_px,anchor,key,angle,depth,maxW,style,button,left
+SHADE,0.0,0.0,1080.0,2160.0,0,0.5,0.5,shade,,,,,Fill,,,,,,False,False
+ui/ext_old_panel.png,67.597,724.775,944.808,1003.858,2,0.5,0.5,panel,,,,,Modal,,,,,,False,False
+ui/ext_old_red.png,122.955,774.598,834.089,291.562,6,0.5,0.5,ribbon,,,,,Modal,,,,,,False,False
+ui/pet_penguin.png,329.632,438.748,420.734,420.734,12,0.5,0.5,hero,,,,,Modal,,,,,,False,False
+ui/ext_old_frost.png,325.943,431.367,428.117,420.734,13,0.5,0.5,ice,,,,,Modal,,,,,,False,False
+TMP,235.52,807.815,608.958,119.945,15,0.5,0.5,title,Süre doldu!,86.731,#FFFFFF,3.47,Modal,09_time.title,0,22.144,608.958,0,False,False
+TMP,159.863,1036.635,760.276,107.03,16,0.5,0.5,summary,Dostların buz tuttu.,51.669,#FFFFFF,2.07,Modal,09_time.summary,0,0.0,760.276,0,False,False
+ui/07_win_next.png,209.687,1202.715,660.627,178.997,17,0.5,0.5,proceed_9,,,,,Modal,,,,,,True,False
+TMP,235.52,1210.096,608.958,143.935,18,0.5,0.5,proceed_label,Tekrar dene,71.968,#532000,2.88,Modal,09_time.proceed_label,0,0.0,608.958,2,False,False
+ui/06_pause_restart.png,257.664,1424.153,564.671,116.256,19,0.5,0.5,map_11,,,,,Modal,,,,,,True,False
+TMP,281.654,1429.69,516.691,99.647,20,0.5,0.5,map_label,Haritaya dön,55.361,#FFFFFF,2.21,Modal,09_time.map_label,0,0.0,516.691,0,False,False

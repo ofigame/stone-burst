@@ -1,0 +1,116 @@
+﻿file,x,y,w,h,layer,pivot_x,pivot_y,id,text,font_px,color,stroke_px,anchor,key,angle,depth,maxW,style,button,left
+ui/openwater.png,0.0,0.0,1080.0,2160.0,-1,0.5,0.5,sea,,,,,Center,,,,,,False,False
+ui/openwater.png,0.0,0.0,1080.0,2160.0,0,0.5,0.5,water_0,,,,,Fill,,,,,,False,False
+ui/04_regions_ribbon.png,192.0,14.77,696.001,149.538,11,0.5,0.5,bar_1,,,,,Center,,,,,,False,False
+ui/ext_old_circle.png,40.0,27.692,99.999,92.308,12,0.5,0.5,rank_back,,,,,Center,,,,,,True,False
+ui/04_regions_back.png,30.0,18.461,120.0,110.77,13,0.5,0.5,back_3,,,,,Center,,,,,,True,False
+ui/ext_old_circle.png,948.0,24.0,105.0,96.924,14,0.5,0.5,rank_info,,,,,Center,,,,,,True,False
+TMP,966.001,38.768,69.0,63.693,15,0.5,0.5,sb_info_5,i,55.0,#004949,2.2,Center,19_siralama.sb_info_5,0,0.0,69.0,1,False,False
+TMP,268.0,38.768,543.999,92.308,16,0.5,0.5,heading,Sıralama,71.999,#FFFFFF,2.88,Center,19_siralama.heading,0,16.0,543.999,0,False,False
+ui/07_win_next.png,65.0,182.769,462.0,97.845,17,0.5,0.5,rank_world,,,,,Center,,,,,,True,False
+TMP,71.999,197.539,448.0,63.693,18,0.5,0.5,rank_world_label,Dünya,45.999,#532000,1.84,Center,19_siralama.rank_world_label,0,0.0,448.0,2,False,False
+ui/06_pause_restart.png,553.0,182.769,462.0,97.845,19,0.5,0.5,rank_tr,,,,,Center,,,,,,True,False
+TMP,559.999,197.539,448.0,63.693,20,0.5,0.5,rank_tr_label,Türkiye,45.999,#FFFFFF,1.84,Center,19_siralama.rank_tr_label,0,0.0,448.0,0,False,False
+ui/ext_old_sb_silver.png,83.0,480.001,287.999,169.847,21,0.5,0.5,pod_2,,,,,Center,,,,,,False,False
+ui/ext_old_sb_av1.png,160.0,372.923,134.0,123.692,22,0.5,0.5,pod_2_av,,,,,Center,,,,,,False,False
+TMP,160.0,389.538,134.0,90.461,23,0.5,0.5,pod_2_av_initial,M,66.0,#FFFFFF,2.64,Center,19_siralama.pod_2_av_initial,0,0.0,134.0,0,False,False
+ui/ext_old_circle.png,197.001,468.923,59.999,55.384,24,0.5,0.5,circle_14,,,,,Center,,,,,,False,False
+TMP,200.0,472.616,54.0,47.077,25,0.5,0.5,pod_2_rank,2,34.001,#004949,1.36,Center,19_siralama.pod_2_rank,0,0.0,54.0,1,False,False
+TMP,89.001,528.924,275.999,59.077,26,0.5,0.5,pod_2_name,Mira,43.0,#004949,1.72,Center,19_siralama.pod_2_name,0,0.0,275.999,1,False,False
+TMP,99.999,575.077,254.0,58.153,27,0.5,0.5,pod_2_score,2.655,42.0,#004949,1.68,Center,19_siralama.pod_2_score,0,0.0,254.0,1,False,False
+ui/ext_old_sb_bronze.png,709.001,487.384,287.999,162.462,28,0.5,0.5,pod_3,,,,,Center,,,,,,False,False
+ui/ext_old_sb_av2.png,786.0,380.308,134.0,123.692,29,0.5,0.5,pod_3_av,,,,,Center,,,,,,False,False
+TMP,786.0,396.923,134.0,90.461,30,0.5,0.5,pod_3_av_initial,A,66.0,#FFFFFF,2.64,Center,19_siralama.pod_3_av_initial,0,0.0,134.0,0,False,False
+ui/ext_old_circle.png,823.0,476.307,59.999,55.384,31,0.5,0.5,circle_21,,,,,Center,,,,,,False,False
+TMP,826.0,480.001,54.0,47.077,32,0.5,0.5,pod_3_rank,3,34.001,#004949,1.36,Center,19_siralama.pod_3_rank,0,0.0,54.0,1,False,False
+TMP,715.0,528.924,275.999,59.077,33,0.5,0.5,pod_3_name,Atlas,43.0,#004949,1.72,Center,19_siralama.pod_3_name,0,0.0,275.999,1,False,False
+TMP,726.0,575.077,254.0,58.153,34,0.5,0.5,pod_3_score,2.618,42.0,#004949,1.68,Center,19_siralama.pod_3_score,0,0.0,254.0,1,False,False
+ui/ext_old_sb_gold.png,395.999,454.155,287.999,195.693,35,0.5,0.5,pod_1,,,,,Center,,,,,,False,False
+ui/ext_old_sb_av0.png,458.0,333.231,164.0,151.386,36,0.5,0.5,pod_1_av,,,,,Center,,,,,,False,False
+TMP,458.0,353.538,164.0,110.77,37,0.5,0.5,pod_1_av_initial,D,81.0,#FFFFFF,3.24,Center,19_siralama.pod_1_av_initial,0,0.0,164.0,0,False,False
+ui/ext_old_circle.png,510.0,456.922,59.999,55.384,38,0.5,0.5,circle_28,,,,,Center,,,,,,False,False
+TMP,513.0,460.616,54.0,47.077,39,0.5,0.5,pod_1_rank,1,34.001,#004949,1.36,Center,19_siralama.pod_1_rank,0,0.0,54.0,1,False,False
+TMP,402.0,521.539,275.999,59.077,40,0.5,0.5,pod_1_name,Deniz,43.0,#004949,1.72,Center,19_siralama.pod_1_name,0,0.0,275.999,1,False,False
+TMP,413.001,575.077,254.0,58.153,41,0.5,0.5,pod_1_score,2.692,42.0,#004949,1.68,Center,19_siralama.pod_1_score,0,0.0,254.0,1,False,False
+ui/ext_glass.png,57.0,690.462,966.001,1126.153,42,0.5,0.5,sb_list_33,,,,,Center,,,,,,False,False
+TMP,85.999,721.847,428.001,60.923,43,0.5,0.5,left_top,İLK 10,43.999,#FFFFFF,1.76,Center,19_siralama.left_top,0,0.0,428.001,0,False,True
+TMP,690.0,729.23,310.0,47.077,44,0.5,0.5,points,Sıralama puanı,34.001,#FFFFFF,1.36,Center,19_siralama.points,0,0.0,310.0,0,False,False
+ui/ext_div.png,97.999,795.692,883.999,1.846,45,0.5,0.5,line_36,,,,,Center,,,,,,False,False
+TMP,96.0,820.614,80.0,55.384,46,0.5,0.5,row_1_rank,1,40.0,#FFFFFF,1.6,Center,19_siralama.row_1_rank,0,0.0,80.0,0,False,False
+ui/ext_old_sb_av0.png,192.999,811.384,80.0,73.847,47,0.5,0.5,row_1_av,,,,,Center,,,,,,False,False
+TMP,192.999,820.614,80.0,55.384,48,0.5,0.5,row_1_av_initial,D,40.0,#FFFFFF,1.6,Center,19_siralama.row_1_av_initial,0,0.0,80.0,0,False,False
+TMP,299.0,800.307,421.999,55.384,49,0.5,0.5,left_row_1_name,Deniz,40.0,#FFFFFF,1.6,Center,19_siralama.left_row_1_name,0,0.0,421.999,0,False,True
+TMP,299.0,850.154,512.0,38.768,50,0.5,0.5,left_row_1_stats,ZPE 92 · Bölüm 490 · Yıldız 2.600,29.0,#FFFFFF,1.16,Center,19_siralama.left_row_1_stats,0,0.0,512.0,0,False,True
+TMP,798.0,818.769,193.999,59.077,51,0.5,0.5,row_1_score,2.692,43.0,#FFFFFF,1.72,Center,19_siralama.row_1_score,0,0.0,193.999,0,False,False
+ui/ext_div.png,97.999,896.307,883.999,1.846,52,0.5,0.5,line_43,,,,,Center,,,,,,False,False
+TMP,96.0,921.232,80.0,55.384,53,0.5,0.5,row_2_rank,2,40.0,#FFFFFF,1.6,Center,19_siralama.row_2_rank,0,0.0,80.0,0,False,False
+ui/ext_old_sb_av1.png,192.999,912.001,80.0,73.847,54,0.5,0.5,row_2_av,,,,,Center,,,,,,False,False
+TMP,192.999,921.232,80.0,55.384,55,0.5,0.5,row_2_av_initial,M,40.0,#FFFFFF,1.6,Center,19_siralama.row_2_av_initial,0,0.0,80.0,0,False,False
+TMP,299.0,900.923,421.999,55.384,56,0.5,0.5,left_row_2_name,Mira,40.0,#FFFFFF,1.6,Center,19_siralama.left_row_2_name,0,0.0,421.999,0,False,True
+TMP,299.0,950.769,512.0,38.768,57,0.5,0.5,left_row_2_stats,ZPE 90 · Bölüm 476 · Yıldız 2.565,29.0,#FFFFFF,1.16,Center,19_siralama.left_row_2_stats,0,0.0,512.0,0,False,True
+TMP,798.0,919.384,193.999,59.077,58,0.5,0.5,row_2_score,2.655,43.0,#FFFFFF,1.72,Center,19_siralama.row_2_score,0,0.0,193.999,0,False,False
+ui/ext_div.png,97.999,996.922,883.999,1.846,59,0.5,0.5,line_50,,,,,Center,,,,,,False,False
+TMP,96.0,1021.847,80.0,55.384,60,0.5,0.5,row_3_rank,3,40.0,#FFFFFF,1.6,Center,19_siralama.row_3_rank,0,0.0,80.0,0,False,False
+ui/ext_old_sb_av2.png,192.999,1012.616,80.0,73.847,61,0.5,0.5,row_3_av,,,,,Center,,,,,,False,False
+TMP,192.999,1021.847,80.0,55.384,62,0.5,0.5,row_3_av_initial,A,40.0,#FFFFFF,1.6,Center,19_siralama.row_3_av_initial,0,0.0,80.0,0,False,False
+TMP,299.0,1001.538,421.999,55.384,63,0.5,0.5,left_row_3_name,Atlas,40.0,#FFFFFF,1.6,Center,19_siralama.left_row_3_name,0,0.0,421.999,0,False,True
+TMP,299.0,1051.384,512.0,38.768,64,0.5,0.5,left_row_3_stats,ZPE 88 · Bölüm 462 · Yıldız 2.530,29.0,#FFFFFF,1.16,Center,19_siralama.left_row_3_stats,0,0.0,512.0,0,False,True
+TMP,798.0,1020.001,193.999,59.077,65,0.5,0.5,row_3_score,2.618,43.0,#FFFFFF,1.72,Center,19_siralama.row_3_score,0,0.0,193.999,0,False,False
+ui/ext_div.png,97.999,1097.539,883.999,1.846,66,0.5,0.5,line_57,,,,,Center,,,,,,False,False
+TMP,96.0,1122.462,80.0,55.384,67,0.5,0.5,row_4_rank,4,40.0,#FFFFFF,1.6,Center,19_siralama.row_4_rank,0,0.0,80.0,0,False,False
+ui/ext_old_sb_av3.png,192.999,1113.231,80.0,73.847,68,0.5,0.5,row_4_av,,,,,Center,,,,,,False,False
+TMP,192.999,1122.462,80.0,55.384,69,0.5,0.5,row_4_av_initial,L,40.0,#FFFFFF,1.6,Center,19_siralama.row_4_av_initial,0,0.0,80.0,0,False,False
+TMP,299.0,1102.155,421.999,55.384,70,0.5,0.5,left_row_4_name,Luna,40.0,#FFFFFF,1.6,Center,19_siralama.left_row_4_name,0,0.0,421.999,0,False,True
+TMP,299.0,1151.999,512.0,38.768,71,0.5,0.5,left_row_4_stats,ZPE 86 · Bölüm 448 · Yıldız 2.495,29.0,#FFFFFF,1.16,Center,19_siralama.left_row_4_stats,0,0.0,512.0,0,False,True
+TMP,798.0,1120.616,193.999,59.077,72,0.5,0.5,row_4_score,2.581,43.0,#FFFFFF,1.72,Center,19_siralama.row_4_score,0,0.0,193.999,0,False,False
+ui/ext_div.png,97.999,1198.155,883.999,1.846,73,0.5,0.5,line_64,,,,,Center,,,,,,False,False
+TMP,96.0,1223.077,80.0,55.384,74,0.5,0.5,row_5_rank,5,40.0,#FFFFFF,1.6,Center,19_siralama.row_5_rank,0,0.0,80.0,0,False,False
+ui/ext_old_sb_av4.png,192.999,1213.846,80.0,73.847,75,0.5,0.5,row_5_av,,,,,Center,,,,,,False,False
+TMP,192.999,1223.077,80.0,55.384,76,0.5,0.5,row_5_av_initial,E,40.0,#FFFFFF,1.6,Center,19_siralama.row_5_av_initial,0,0.0,80.0,0,False,False
+TMP,299.0,1202.77,421.999,55.384,77,0.5,0.5,left_row_5_name,Efe,40.0,#FFFFFF,1.6,Center,19_siralama.left_row_5_name,0,0.0,421.999,0,False,True
+TMP,299.0,1252.614,512.0,38.768,78,0.5,0.5,left_row_5_stats,ZPE 84 · Bölüm 434 · Yıldız 2.460,29.0,#FFFFFF,1.16,Center,19_siralama.left_row_5_stats,0,0.0,512.0,0,False,True
+TMP,798.0,1221.231,193.999,59.077,79,0.5,0.5,row_5_score,2.544,43.0,#FFFFFF,1.72,Center,19_siralama.row_5_score,0,0.0,193.999,0,False,False
+ui/ext_div.png,97.999,1298.77,883.999,1.846,80,0.5,0.5,line_71,,,,,Center,,,,,,False,False
+TMP,96.0,1323.692,80.0,55.384,81,0.5,0.5,row_6_rank,6,40.0,#FFFFFF,1.6,Center,19_siralama.row_6_rank,0,0.0,80.0,0,False,False
+ui/ext_old_sb_av0.png,192.999,1314.461,80.0,73.847,82,0.5,0.5,row_6_av,,,,,Center,,,,,,False,False
+TMP,192.999,1323.692,80.0,55.384,83,0.5,0.5,row_6_av_initial,N,40.0,#FFFFFF,1.6,Center,19_siralama.row_6_av_initial,0,0.0,80.0,0,False,False
+TMP,299.0,1303.385,421.999,55.384,84,0.5,0.5,left_row_6_name,Nova,40.0,#FFFFFF,1.6,Center,19_siralama.left_row_6_name,0,0.0,421.999,0,False,True
+TMP,299.0,1353.232,512.0,38.768,85,0.5,0.5,left_row_6_stats,ZPE 82 · Bölüm 420 · Yıldız 2.425,29.0,#FFFFFF,1.16,Center,19_siralama.left_row_6_stats,0,0.0,512.0,0,False,True
+TMP,798.0,1321.846,193.999,59.077,86,0.5,0.5,row_6_score,2.507,43.0,#FFFFFF,1.72,Center,19_siralama.row_6_score,0,0.0,193.999,0,False,False
+ui/ext_div.png,97.999,1399.385,883.999,1.846,87,0.5,0.5,line_78,,,,,Center,,,,,,False,False
+TMP,96.0,1424.307,80.0,55.384,88,0.5,0.5,row_7_rank,7,40.0,#FFFFFF,1.6,Center,19_siralama.row_7_rank,0,0.0,80.0,0,False,False
+ui/ext_old_sb_av1.png,192.999,1415.076,80.0,73.847,89,0.5,0.5,row_7_av,,,,,Center,,,,,,False,False
+TMP,192.999,1424.307,80.0,55.384,90,0.5,0.5,row_7_av_initial,A,40.0,#FFFFFF,1.6,Center,19_siralama.row_7_av_initial,0,0.0,80.0,0,False,False
+TMP,299.0,1404.0,421.999,55.384,91,0.5,0.5,left_row_7_name,Ada,40.0,#FFFFFF,1.6,Center,19_siralama.left_row_7_name,0,0.0,421.999,0,False,True
+TMP,299.0,1453.847,512.0,38.768,92,0.5,0.5,left_row_7_stats,ZPE 80 · Bölüm 406 · Yıldız 2.390,29.0,#FFFFFF,1.16,Center,19_siralama.left_row_7_stats,0,0.0,512.0,0,False,True
+TMP,798.0,1422.461,193.999,59.077,93,0.5,0.5,row_7_score,2.470,43.0,#FFFFFF,1.72,Center,19_siralama.row_7_score,0,0.0,193.999,0,False,False
+ui/ext_div.png,97.999,1500.0,883.999,1.846,94,0.5,0.5,line_85,,,,,Center,,,,,,False,False
+TMP,96.0,1524.922,80.0,55.384,95,0.5,0.5,row_8_rank,8,40.0,#FFFFFF,1.6,Center,19_siralama.row_8_rank,0,0.0,80.0,0,False,False
+ui/ext_old_sb_av2.png,192.999,1515.691,80.0,73.847,96,0.5,0.5,row_8_av,,,,,Center,,,,,,False,False
+TMP,192.999,1524.922,80.0,55.384,97,0.5,0.5,row_8_av_initial,L,40.0,#FFFFFF,1.6,Center,19_siralama.row_8_av_initial,0,0.0,80.0,0,False,False
+TMP,299.0,1504.615,421.999,55.384,98,0.5,0.5,left_row_8_name,Leo,40.0,#FFFFFF,1.6,Center,19_siralama.left_row_8_name,0,0.0,421.999,0,False,True
+TMP,299.0,1554.462,512.0,38.768,99,0.5,0.5,left_row_8_stats,ZPE 78 · Bölüm 392 · Yıldız 2.355,29.0,#FFFFFF,1.16,Center,19_siralama.left_row_8_stats,0,0.0,512.0,0,False,True
+TMP,798.0,1523.076,193.999,59.077,100,0.5,0.5,row_8_score,2.433,43.0,#FFFFFF,1.72,Center,19_siralama.row_8_score,0,0.0,193.999,0,False,False
+ui/ext_div.png,97.999,1600.615,883.999,1.846,101,0.5,0.5,line_92,,,,,Center,,,,,,False,False
+TMP,96.0,1625.539,80.0,55.384,102,0.5,0.5,row_9_rank,9,40.0,#FFFFFF,1.6,Center,19_siralama.row_9_rank,0,0.0,80.0,0,False,False
+ui/ext_old_sb_av3.png,192.999,1616.309,80.0,73.847,103,0.5,0.5,row_9_av,,,,,Center,,,,,,False,False
+TMP,192.999,1625.539,80.0,55.384,104,0.5,0.5,row_9_av_initial,A,40.0,#FFFFFF,1.6,Center,19_siralama.row_9_av_initial,0,0.0,80.0,0,False,False
+TMP,299.0,1605.23,421.999,55.384,105,0.5,0.5,left_row_9_name,Aras,40.0,#FFFFFF,1.6,Center,19_siralama.left_row_9_name,0,0.0,421.999,0,False,True
+TMP,299.0,1655.077,512.0,38.768,106,0.5,0.5,left_row_9_stats,ZPE 76 · Bölüm 378 · Yıldız 2.320,29.0,#FFFFFF,1.16,Center,19_siralama.left_row_9_stats,0,0.0,512.0,0,False,True
+TMP,798.0,1623.691,193.999,59.077,107,0.5,0.5,row_9_score,2.396,43.0,#FFFFFF,1.72,Center,19_siralama.row_9_score,0,0.0,193.999,0,False,False
+ui/ext_div.png,97.999,1701.23,883.999,1.846,108,0.5,0.5,line_99,,,,,Center,,,,,,False,False
+TMP,96.0,1726.154,80.0,55.384,109,0.5,0.5,row_10_rank,10,40.0,#FFFFFF,1.6,Center,19_siralama.row_10_rank,0,0.0,80.0,0,False,False
+ui/ext_old_sb_av4.png,192.999,1716.924,80.0,73.847,110,0.5,0.5,row_10_av,,,,,Center,,,,,,False,False
+TMP,192.999,1726.154,80.0,55.384,111,0.5,0.5,row_10_av_initial,M,40.0,#FFFFFF,1.6,Center,19_siralama.row_10_av_initial,0,0.0,80.0,0,False,False
+TMP,299.0,1705.845,421.999,55.384,112,0.5,0.5,left_row_10_name,Maya,40.0,#FFFFFF,1.6,Center,19_siralama.left_row_10_name,0,0.0,421.999,0,False,True
+TMP,299.0,1755.692,512.0,38.768,113,0.5,0.5,left_row_10_stats,ZPE 74 · Bölüm 364 · Yıldız 2.285,29.0,#FFFFFF,1.16,Center,19_siralama.left_row_10_stats,0,0.0,512.0,0,False,True
+TMP,798.0,1724.309,193.999,59.077,114,0.5,0.5,row_10_score,2.359,43.0,#FFFFFF,1.72,Center,19_siralama.row_10_score,0,0.0,193.999,0,False,False
+ui/ext_row.png,57.0,1850.77,966.001,262.153,115,0.5,0.5,sb_self_107,,,,,Center,,,,,,False,False
+TMP,113.999,1883.077,442.001,50.768,116,0.5,0.5,left_self_header,SENİN SIRAN,37.001,#FFFFFF,1.48,Center,19_siralama.left_self_header,0,0.0,442.001,0,False,True
+TMP,96.0,1967.077,80.0,58.153,117,0.5,0.5,self_rank,—,42.0,#FFFFFF,1.68,Center,19_siralama.self_rank,0,0.0,80.0,0,False,False
+ui/ext_old_sb_av1.png,192.999,1958.77,80.0,73.847,118,0.5,0.5,self_av,,,,,Center,,,,,,False,False
+TMP,192.999,1968.0,80.0,55.384,119,0.5,0.5,self_av_initial,S,40.0,#FFFFFF,1.6,Center,19_siralama.self_av_initial,0,0.0,80.0,0,False,False
+TMP,299.0,1948.615,421.999,55.384,120,0.5,0.5,left_self_name,Sen,40.0,#FFFFFF,1.6,Center,19_siralama.left_self_name,0,0.0,421.999,0,False,True
+TMP,299.0,1997.538,512.0,41.538,121,0.5,0.5,left_self_stats,ZPE 0 · Bölüm 7 · Yıldız 0,29.0,#FFFFFF,1.16,Center,19_siralama.left_self_stats,0,0.0,512.0,0,False,True
+TMP,798.0,1965.231,193.999,60.923,122,0.5,0.5,self_score,—,43.999,#FFFFFF,1.76,Center,19_siralama.self_score,0,0.0,193.999,0,False,False
+TMP,105.0,2048.309,869.999,45.231,123,0.5,0.5,self_note,Sıralamaya girmek için 6/10 bölüm,32.999,#FFFFFF,1.32,Center,19_siralama.self_note,0,0.0,869.999,0,False,False

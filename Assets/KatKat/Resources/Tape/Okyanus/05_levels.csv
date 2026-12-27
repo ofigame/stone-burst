@@ -1,0 +1,67 @@
+﻿file,x,y,w,h,layer,pivot_x,pivot_y,id,text,font_px,color,stroke_px,anchor,key,angle,depth,maxW,style,button,left
+ui/openwater.png,0.0,0.0,1080.0,2160.0,-1,0.5,0.5,sea,,,,,Center,,,,,,False,False
+ui/openwater.png,0.0,0.0,1080.0,2160.0,0,0.5,0.5,water_1,,,,,Fill,,,,,,False,False
+ui/ext_header.png,0.0,0.0,1080.0,145.846,11,0.5,0.5,bar_2,,,,,Center,,,,,,False,False
+ui/ext_old_circle.png,40.0,27.692,99.999,92.308,12,0.5,0.5,circle_3,,,,,Center,,,,,,True,False
+ui/04_regions_back.png,30.0,18.461,120.0,110.77,13,0.5,0.5,back_4,,,,,Center,,,,,,True,False
+ui/ext_logo.png,183.001,11.076,197.001,120.0,14,0.5,0.5,logo_5,,,,,Center,,,,,,False,False
+ui/ext_old_gold.png,678.0,34.153,90.001,73.847,15,0.5,0.5,gold_6,,,,,Center,,,,,,False,False
+TMP,770.0,32.307,124.999,78.462,16,0.5,0.5,gold_value,0,54.0,#FFFFFF,2.16,Center,05_levels.gold_value,0,0.0,124.999,0,False,False
+ui/ext_old_settingsIcon.png,942.0,29.538,88.001,81.23,17,0.5,0.5,gear_8,,,,,Center,,,,,,True,False
+ui/04_regions_ribbon.png,146.0,183.693,787.999,171.693,18,0.5,0.5,satin_mint_9,,,,,Center,,,,,,False,False
+TMP,212.001,219.232,656.001,107.076,19,0.5,0.5,title,Bölümler,78.0,#FFFFFF,3.12,Center,05_levels.title,0,19.999,656.001,0,False,False
+TMP,44.999,360.001,989.999,58.153,20,0.5,0.5,context,500 bölüm · 5 bölge,40.0,#FFFFFF,1.6,Center,05_levels.context,0,0.0,989.999,0,False,False
+TMP,50.001,410.769,980.001,53.538,21,0.5,0.5,scope,Bir bölüm seç.,37.001,#FFFFFF,1.48,Center,05_levels.scope,0,0.0,980.001,0,False,False
+ui/ext_row.png,64.001,521.539,952.001,129.231,22,0.5,0.5,info_14,,,,,Center,,,,,,True,False
+ui/ext_old_back.png,103.001,555.692,64.001,59.077,23,0.5,0.5,back_15,,,,,Center,,,,,,True,False
+TMP,192.999,554.77,214.0,60.923,24,0.5,0.5,left_regions,Bölgeler,42.0,#FFFFFF,1.68,Center,05_levels.left_regions,0,0.0,214.0,0,False,True
+TMP,404.0,555.692,563.001,59.077,25,0.5,0.5,range,İlk Kurtarmalar · 1–100,41.0,#FFFFFF,1.64,Center,05_levels.range,0,0.0,563.001,0,False,False
+ui/ext_row.png,57.0,692.307,966.001,173.538,26,0.5,0.5,entry_19,,,,,Center,,,,,,True,False
+ui/ext_old_score.png,118.001,750.461,116.001,57.232,27,0.5,0.5,score_20,,,,,Center,,,,,,False,False
+TMP,125.999,748.615,99.999,56.308,28,0.5,0.5,score_0,0,39.0,#004949,1.56,Center,05_levels.score_0,0,0.0,99.999,1,False,False
+TMP,280.001,710.769,597.0,71.078,29,0.5,0.5,left_level_0,Bölüm 1,49.001,#FFFFFF,1.96,Center,05_levels.left_level_0,0,0.0,597.0,0,False,True
+TMP,280.001,785.538,607.0,53.538,30,0.5,0.5,left_detail_0,14 bant · 1 canlı,34.001,#FFFFFF,1.36,Center,05_levels.left_detail_0,0,0.0,607.0,0,False,True
+ui/ext_round.png,875.0,731.078,104.001,96.0,31,0.5,0.5,next_24,,,,,Center,,,,,,True,False
+ui/ext_old_go.png,902.0,754.154,51.0,47.077,32,0.5,0.5,go_25,,,,,Center,,,,,,False,False
+ui/ext_row.png,57.0,886.155,966.001,173.538,33,0.5,0.5,entry_27,,,,,Center,,,,,,True,False
+ui/ext_old_score.png,118.001,944.308,116.001,57.232,34,0.5,0.5,score_28,,,,,Center,,,,,,False,False
+TMP,125.999,942.462,99.999,56.308,35,0.5,0.5,score_1,0,39.0,#004949,1.56,Center,05_levels.score_1,0,0.0,99.999,1,False,False
+TMP,280.001,904.616,597.0,71.078,36,0.5,0.5,left_level_1,Bölüm 2,49.001,#FFFFFF,1.96,Center,05_levels.left_level_1,0,0.0,597.0,0,False,True
+TMP,280.001,979.385,607.0,53.538,37,0.5,0.5,left_detail_1,14 bant · 1 canlı,34.001,#FFFFFF,1.36,Center,05_levels.left_detail_1,0,0.0,607.0,0,False,True
+ui/ext_round.png,875.0,924.923,104.001,96.0,38,0.5,0.5,next_32,,,,,Center,,,,,,True,False
+ui/ext_old_go.png,902.0,948.0,51.0,47.077,39,0.5,0.5,go_33,,,,,Center,,,,,,False,False
+ui/ext_row.png,57.0,1080.0,966.001,173.538,40,0.5,0.5,entry_35,,,,,Center,,,,,,True,False
+ui/ext_old_score.png,118.001,1138.153,116.001,57.232,41,0.5,0.5,score_36,,,,,Center,,,,,,False,False
+TMP,125.999,1136.308,99.999,56.308,42,0.5,0.5,score_2,0,39.0,#004949,1.56,Center,05_levels.score_2,0,0.0,99.999,1,False,False
+TMP,280.001,1098.461,597.0,71.078,43,0.5,0.5,left_level_2,Bölüm 3,49.001,#FFFFFF,1.96,Center,05_levels.left_level_2,0,0.0,597.0,0,False,True
+TMP,280.001,1173.23,607.0,53.538,44,0.5,0.5,left_detail_2,14 bant · 1 canlı,34.001,#FFFFFF,1.36,Center,05_levels.left_detail_2,0,0.0,607.0,0,False,True
+ui/ext_round.png,875.0,1118.768,104.001,96.0,45,0.5,0.5,next_40,,,,,Center,,,,,,True,False
+ui/ext_old_go.png,902.0,1141.847,51.0,47.077,46,0.5,0.5,go_41,,,,,Center,,,,,,False,False
+ui/ext_row.png,57.0,1273.845,966.001,173.538,47,0.5,0.5,entry_43,,,,,Center,,,,,,True,False
+ui/ext_old_score.png,118.001,1332.001,116.001,57.232,48,0.5,0.5,score_44,,,,,Center,,,,,,False,False
+TMP,125.999,1330.153,99.999,56.308,49,0.5,0.5,score_3,0,39.0,#004949,1.56,Center,05_levels.score_3,0,0.0,99.999,1,False,False
+TMP,280.001,1292.309,597.0,71.078,50,0.5,0.5,left_level_3,Bölüm 4,49.001,#FFFFFF,1.96,Center,05_levels.left_level_3,0,0.0,597.0,0,False,True
+TMP,280.001,1367.078,607.0,53.538,51,0.5,0.5,left_detail_3,16 bant · 1 canlı,34.001,#FFFFFF,1.36,Center,05_levels.left_detail_3,0,0.0,607.0,0,False,True
+ui/ext_round.png,875.0,1312.616,104.001,96.0,52,0.5,0.5,next_48,,,,,Center,,,,,,True,False
+ui/ext_old_go.png,902.0,1335.692,51.0,47.077,53,0.5,0.5,go_49,,,,,Center,,,,,,False,False
+ui/ext_row.png,57.0,1467.693,966.001,173.538,54,0.5,0.5,entry_51,,,,,Center,,,,,,True,False
+ui/ext_old_score.png,118.001,1525.846,116.001,57.232,55,0.5,0.5,score_52,,,,,Center,,,,,,False,False
+TMP,125.999,1524.0,99.999,56.308,56,0.5,0.5,score_4,0,39.0,#004949,1.56,Center,05_levels.score_4,0,0.0,99.999,1,False,False
+TMP,280.001,1486.154,597.0,71.078,57,0.5,0.5,left_level_4,Bölüm 5,49.001,#FFFFFF,1.96,Center,05_levels.left_level_4,0,0.0,597.0,0,False,True
+TMP,280.001,1560.923,607.0,53.538,58,0.5,0.5,left_detail_4,15 bant · 2 canlı,34.001,#FFFFFF,1.36,Center,05_levels.left_detail_4,0,0.0,607.0,0,False,True
+ui/ext_round.png,875.0,1506.461,104.001,96.0,59,0.5,0.5,next_56,,,,,Center,,,,,,True,False
+ui/ext_old_go.png,902.0,1529.539,51.0,47.077,60,0.5,0.5,go_57,,,,,Center,,,,,,False,False
+ui/ext_row.png,57.0,1661.538,966.001,173.538,61,0.5,0.5,entry_59,,,,,Center,,,,,,True,False
+ui/ext_old_score.png,118.001,1719.693,116.001,57.232,62,0.5,0.5,score_60,,,,,Center,,,,,,False,False
+TMP,125.999,1717.845,99.999,56.308,63,0.5,0.5,score_5,0,39.0,#004949,1.56,Center,05_levels.score_5,0,0.0,99.999,1,False,False
+TMP,280.001,1679.999,597.0,71.078,64,0.5,0.5,left_level_5,Bölüm 6,49.001,#FFFFFF,1.96,Center,05_levels.left_level_5,0,0.0,597.0,0,False,True
+TMP,280.001,1754.77,607.0,53.538,65,0.5,0.5,left_detail_5,15 bant · 2 canlı,34.001,#FFFFFF,1.36,Center,05_levels.left_detail_5,0,0.0,607.0,0,False,True
+ui/ext_round.png,875.0,1700.308,104.001,96.0,66,0.5,0.5,next_64,,,,,Center,,,,,,True,False
+ui/ext_old_go.png,902.0,1723.385,51.0,47.077,67,0.5,0.5,go_65,,,,,Center,,,,,,False,False
+ui/ext_row.png,57.0,1855.385,966.001,173.538,68,0.5,0.5,entry_67,,,,,Center,,,,,,True,False
+ui/ext_old_score.png,118.001,1913.539,116.001,57.232,69,0.5,0.5,score_68,,,,,Center,,,,,,False,False
+TMP,125.999,1911.693,99.999,56.308,70,0.5,0.5,score_6,0,39.0,#004949,1.56,Center,05_levels.score_6,0,0.0,99.999,1,False,False
+TMP,280.001,1873.846,597.0,71.078,71,0.5,0.5,left_level_6,Bölüm 7,49.001,#FFFFFF,1.96,Center,05_levels.left_level_6,0,0.0,597.0,0,False,True
+TMP,280.001,1948.615,607.0,53.538,72,0.5,0.5,left_detail_6,18 bant · 2 canlı · 11 hamle,34.001,#FFFFFF,1.36,Center,05_levels.left_detail_6,0,0.0,607.0,0,False,True
+ui/ext_round.png,875.0,1894.153,104.001,96.0,73,0.5,0.5,next_72,,,,,Center,,,,,,True,False
+ui/ext_old_go.png,902.0,1917.23,51.0,47.077,74,0.5,0.5,go_73,,,,,Center,,,,,,False,False

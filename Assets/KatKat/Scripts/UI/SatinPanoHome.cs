@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -6,44 +7,38 @@ using UnityEngine.UI;
 namespace KatKat.UI
 {
     /// <summary>
-    /// Bant ana sayfası "Kurtarma Panosu" (ChatGPT 2026-12-25, StoneBurst_Kurtarma_Panosu_Katmanli; kurulum_tr.md, ana_sayfa.csv,
-    /// bolgeler.csv). Yapımcı onayı: küre değil pano. Ortada bantlı pano içinde bölgenin canlısı, altında beşli bölüm taşları.
-    /// Tam ekran: sahne ölçeği = genişlik / 1080; üst grup (163) güvenli alanın üstüne, alt grup (300) altına yaslı; zeminleri
-    /// çentiğe, ekran altına ve iki yana uzar. Pano aradaki pencereye sığacak kadar orantılı küçülür (k = (m − 240) / 1100 ≤ 1).
-    /// Kilitli bölümde sayı yok, yalnız kilit (kullanıcı kararı).
+    /// Bant ana sayfası "Kurtarma Panosu", Okyanus HD (ChatGPT 2026-12-28, SBHD paketi; docs/varliklar/bant/okyanus_hd, 00_home.csv
+    /// 1080×2160). Yapımcı onayı: küre değil pano; bantlar tek parça (00_home_tapes), canlı ayrı. Yerleşim paketteki OceanScreen.Reflow
+    /// ile aynı: Top (üst çubuk) ve Bottom (alt menü) grupları kenar ölçeğiyle (edge = min(genişlik/1080, yükseklik/1679,4)) güvenli
+    /// alana yaslı; üst çubuk çentiğe, alt menü ekran altına ve iki yana 9 dilimle uzar. Center grubu (cam, çerçeve, bant, canlı,
+    /// beşli taş) aradaki boşluğa çekirdek ölçeğiyle ortalanır; deniz ve dalga kenar renkleriyle ekrana uzatılır. İlk taş
+    /// Clamp(güncel−2, 1, toplam−4). Kilitli bölümde sayı yok, yalnız kilit ve dokunulmaz (kullanıcı kararı). Logo orijinal logo.
     /// </summary>
     public sealed class SatinPanoHome : MonoBehaviour
     {
-        public const string Dir = "Tape/SatinPano/";
+        public const string Dir = SatinPanel.Dir;
 
         public Action<int> Play;
         public Action Aquarium, Regions, Settings, HeartsPressed, Shop;
 
         private SatinHome.Info _info;
-        private RectTransform _stage, _board;
+        private RectTransform _top, _center, _bottom;
         private TextMeshProUGUI _heartTimer;
         private CanvasGroup _fade;
         private float _t;
-        private int _a;
+        private int _a, _shown = -1;
         private readonly SatinAnim _anim = new SatinAnim();
+        private List<SatinKit.Row> _rows;
 
-        private const float TopH = 163f, BottomH = 300f, BottomOver = 50f;
-        private float _vis = SatinKit.H, _e; // _e: sütun dışında kalan yan pay (tablet), sahne biriminde
-        private float BottomY => _vis - BottomH;
-        private float B(float y) => y - 2040f + BottomY; // ana_sayfa.csv alt satırı → sahne
+        // Paket birimleri (627×1254) × 1080/627: üst 111 → 191,2; alt 241 → 415,1; çekirdek 902 → 1553,7; kenar 975 → 1679,4.
+        private const float TopH = 191.196f, BottomH = 415.12f, Core = 1553.7f, EdgeH = 1679.4f, CoreMid = 968.0f;
+        private const float K = 1080f / 627f;
 
-        // bolgeler.csv: canlı, x, y, w, h, zemin, gök (bölge başına 100 bölüm).
-        private static readonly (string pet, float x, float y, float w, float h, string ground, string sky)[] Themes =
-        {
-            ("seal", 359f, 270f, 362f, 362f, "r1_ground", "pano_sky"),
-            ("otter", 336f, 311f, 409f, 274f, "r2_ground", "r2_sky"),
-            ("puffin", 414f, 270f, 261f, 340f, "r3_ground", "r3_sky"),
-            ("axolotl", 345f, 282f, 398f, 308f, "r4_ground", "r4_sky"),
-            ("whale", 366f, 289f, 357f, 310f, "r5_ground", "r5_sky"),
-        };
+        // Bölge canlısı (04_regions kartlarıyla aynı): fok onaylı ana sayfa pozu, diğerleri pet_* görselleri.
+        private static readonly string[] Pets = { "seal", "otter", "puffin", "axolotl", "whale" };
 
         private int Total => Mathf.Max(1, _info.Total);
-        private bool Done(int k) => k < _a || (_info.IsDone != null && _info.IsDone(k));
+        private bool AllCleared => _info.IsDone != null && _info.IsDone(Total);
 
         public static SatinPanoHome Create(RectTransform parent, SatinHome.Info info)
         {
@@ -81,146 +76,229 @@ namespace KatKat.UI
             return img;
         }
 
-        private static Image Sliced(Transform parent, string name, string file, float x, float y, float w, float h)
+        /// <summary>Dokunun kenar dilimi (deniz/dalga uzatması): içerik esnetilmez, uç renk ekrana yayılır.</summary>
+        private static void Strip(Transform parent, Sprite sp, Rect uv, float x, float y, float w, float h)
         {
-            var img = Pic(parent, name, file, x, y, w, h);
-            img.type = Image.Type.Sliced;
-            img.fillCenter = true;
-            return img;
+            if (!sp || w <= 0f || h <= 0f) return;
+            var go = new GameObject("Edge", typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            go.transform.SetAsFirstSibling();
+            var ri = go.AddComponent<RawImage>();
+            ri.texture = sp.texture;
+            ri.uvRect = uv;
+            ri.raycastTarget = false;
+            Put(ri.rectTransform, x, y, w, h);
         }
 
-        private static SatinKit.Row Row(string id, float x, float y, float w, float h, float font, string color) =>
-            new SatinKit.Row { Id = id, X = x, Y = y, Wd = w, Ht = h, Px = 0.5f, Py = 0.5f, Font = font, Color = color };
+        /// <summary>Kökün ekran kenarlarına uzaklığı (çentik ve alt güvenli alan), kök biriminde.</summary>
+        private static void Insets(RectTransform root, out float top, out float bottom)
+        {
+            top = bottom = 0f;
+            var c = root.GetComponentInParent<Canvas>();
+            if (!c) return;
+            var cr = (RectTransform)c.rootCanvas.transform;
+            var a = new Vector3[4]; var b = new Vector3[4];
+            root.GetWorldCorners(a); cr.GetWorldCorners(b);
+            float k = root.lossyScale.y;
+            if (k <= 1e-6f) return;
+            top = Mathf.Max(0f, (b[1].y - a[1].y) / k);
+            bottom = Mathf.Max(0f, (a[0].y - b[0].y) / k);
+        }
+
+        private SatinKit.Row R(string id) => _rows.Find(r => r.Id == id);
+
+        private static Image Img(Transform parent, SatinKit.Row r) => r == null ? null : SatinKit.Img(parent, r, null, Dir);
+
+        private static RectTransform Group(RectTransform root, string name, float scale, float anchorY, float pivotY, float y)
+        {
+            var g = UiFactory.Rect(name, root);
+            g.anchorMin = g.anchorMax = new Vector2(0.5f, anchorY);
+            g.pivot = new Vector2(0.5f, pivotY);
+            g.sizeDelta = new Vector2(SatinKit.W, 2160f);
+            g.localScale = new Vector3(scale, scale, 1f);
+            g.anchoredPosition = new Vector2(0f, y);
+            return g;
+        }
 
         private void Build()
         {
             foreach (Transform c in transform) Destroy(c.gameObject);
-            _anim.Clear(); _heartTimer = null;
-            SatinKit.HomeShadow(0.48f);
+            _anim.Clear(); _heartTimer = null; _shown = -1;
+            _rows = SatinKit.Csv("00_home", Dir);
             var root = (RectTransform)transform;
-            _stage = SatinKit.Stage(root, "Pano", false, 2340f);
-            var r = root.rect;
-            _vis = SatinKit.H; _e = 0f;
-            if (r.width > 1f && r.height > 1f)
-            {
-                float s = r.width / SatinKit.W;
-                _stage.localScale = new Vector3(s, s, 1f);
-                _vis = r.height / s;
-                _e = Mathf.Max(0f, (SatinKit.ScreenWidthIn(root) - r.width) / 2f / s);
-            }
-            float f = (SatinKit.W + 2f * _e) / SatinKit.W;
-            int region = Mathf.Clamp((_a - 1) / SatinHome.RegionSize, 0, Themes.Length - 1);
-            var th = Themes[region];
+            var rr = root.rect;
+            float width = rr.width > 1f ? rr.width : SatinKit.W, height = rr.height > 1f ? rr.height : 2160f;
+            float screenW = Mathf.Max(width, SatinKit.ScreenWidthIn(root));
+            Insets(root, out float inTop, out float inBottom);
 
-            // Zemin: kar (pencere boyu, en az 2160) ve gök (üstte çentiğe uzar; alt 758 px yumuşak geçiş korunur).
-            Pic(_stage, "Snow", th.ground, -_e, TopH, 1080f * f, Mathf.Max(2160f * f, BottomY - TopH + 200f));
-            var sky = Sliced(_stage, "Sky", th.sky, -_e, -700f, 1080f * f, 700f + TopH + 680f + 758f * (f - 1f));
-            sky.pixelsPerUnitMultiplier = 1f / f; // geniş ekranda dağlar orantılı büyür, yatay gerilmez
+            // OceanScreen.Reflow (ana sayfa): kenar ve çekirdek ölçekleri.
+            float sc = width / SatinKit.W;
+            float edge = Mathf.Min(sc, height / EdgeH);
+            float free = height - edge * (TopH + BottomH);
+            float core = Mathf.Max(0.05f, Mathf.Min(sc, free / Core));
 
-            BuildBoard(th);
+            // Tıklamalar alt katmana geçmesin: ekranın tamamını kaplayan görünmez engel.
+            var block = UiFactory.Image("Block", root, null, new Color(0f, 0f, 0f, 0f));
+            block.raycastTarget = true;
+            var brt = block.rectTransform;
+            brt.anchorMin = Vector2.zero; brt.anchorMax = Vector2.one;
+            brt.offsetMin = new Vector2(-600f, -inBottom - 4f); brt.offsetMax = new Vector2(600f, inTop + 4f);
 
-            // Tam ekran üst zemin (bar: alt köşeler yuvarlak, beyaz yay korunur) ve alt menü zemini.
-            Sliced(_stage, "TopFill", "bar", -_e, -700f, 1080f + 2f * _e, 700f + TopH);
-            Sliced(_stage, "BottomFill", "dock", -300f - _e, BottomY - BottomOver, 1680f + 2f * _e, BottomH + BottomOver + 700f);
-            BuildTop(region);
-            BuildBottom();
+            _center = Group(root, "Center", core, 1f, 1f - CoreMid / 2160f, -(TopH * edge + free / 2f));
+            _bottom = Group(root, "Bottom", edge, 0f, 0f, 0f);
+            _top = Group(root, "Top", edge, 1f, 1f, 0f);
+
+            int region = Mathf.Clamp((_a - 1) / SatinHome.RegionSize, 0, Pets.Length - 1);
+            BuildCenter(region, screenW / core, (height + inTop + inBottom) / core);
+            BuildBottom(screenW / edge, inBottom / edge);
+            BuildTop(screenW / edge, inTop / edge);
 
             if (!SatinPanel.ReducedMotion && !Motion.Reduced)
             {
-                _fade = _stage.gameObject.AddComponent<CanvasGroup>();
+                _fade = gameObject.GetComponent<CanvasGroup>(); if (!_fade) _fade = gameObject.AddComponent<CanvasGroup>();
                 _fade.alpha = 0f;
                 _anim.Add(0.2f, k => { if (_fade) _fade.alpha = k; });
             }
         }
 
-        private void BuildBoard((string pet, float x, float y, float w, float h, string ground, string sky) th)
+        /// <summary>Center grubu: deniz (kenar renkleriyle ekrana uzar), fener, bölge adı, cam, çerçeve, tek parça bant, canlı, taşlar.</summary>
+        private void BuildCenter(int region, float spanW, float spanH)
         {
-            float m = Mathf.Max(1f, BottomY - TopH);
-            float k = Mathf.Clamp((m - 240f) / 1100f, 0.1f, 1f);
-            _board = UiFactory.Rect("Board", _stage);
-            _board.anchorMin = _board.anchorMax = _board.pivot = new Vector2(0f, 1f);
-            _board.sizeDelta = new Vector2(1080f, 1100f);
-            _board.localScale = new Vector3(k, k, 1f);
-            _board.anchoredPosition = new Vector2((1080f - 1080f * k) / 2f, -(TopH + 200f + (m - 200f - 1100f * k) / 2f));
-
-            Pic(_board, "Shadow", "contact", 105f, 738f, 870f, 175f);
-            var tray = Pic(_board, "Tray", "ivory", 110f, 0f, 860f, 860f);
-            Pic(_board, "BandLeft", "band_left", 193f, 248f, 223f, 498f);
-            Pic(_board, "BandBottom", "band_bottom", 298f, 528f, 552f, 224f);
-            Pic(_board, "BandRight", "band_right", 673f, 120f, 218f, 552f);
-            Pic(_board, "BandTop", "band_top", 223f, 79f, 562f, 229f);
-            Pic(_board, "Animal", th.pet, th.x, th.y, th.w, th.h);
-            SatinKit.Tap(tray, () => Play?.Invoke(_a));
-
-            int first = Mathf.Clamp(_a - 2, 1, Mathf.Max(1, Total - 4));
-            for (int j = 0; j < 5; j++)
+            var seaRow = R("sea");
+            var sea = Img(_center, seaRow);
+            if (sea)
             {
-                int no = first + j;
-                if (no > Total) break;
-                bool cur = no == _a, done = !cur && Done(no), locked = !cur && !done;
-                float cx = 136f + 202f * j, h = cur ? 186f : 148f;
-                var gem = Pic(_board, "Gem" + no, cur ? "gem_active" : done ? "gem_done" : "gem_locked", cx - h / 2f, 1000f - h / 2f, h, h);
-                if (locked)
+                var sp = sea.sprite;
+                // Geniş ekranda (tablet) yan şeritler mercanları çizgi gibi gerdiği için deniz oranı korunarak büyütülür;
+                // üstte ve altta kalan pay (çubukların altında) uç renkle doldurulur.
+                float f = Mathf.Max(1f, (spanW + 8f) / seaRow.Wd);
+                float w = seaRow.Wd * f, h = seaRow.Ht * f, x0 = seaRow.X + (seaRow.Wd - w) / 2f, y0 = seaRow.Y + (seaRow.Ht - h) / 2f, up = spanH + 4f;
+                Put(sea.rectTransform, x0, y0, w, h);
+                Strip(_center, sp, new Rect(0f, 0.999f, 1f, 0.001f), x0, y0 - up, w, up + 1f);
+                Strip(_center, sp, new Rect(0f, 0f, 1f, 0.001f), x0, y0 + h - 1f, w, up + 1f);
+            }
+            Img(_center, R("beacon"));
+            SatinKit.Text(_center, R("region"), SatinHome.RegionNames[region]);
+            Img(_center, R("glass"));
+            Img(_center, R("frame"));
+            var tapes = Img(_center, R("tapes"));
+            if (tapes) SatinKit.Tap(tapes, () => Play?.Invoke(_a));
+
+            // Canlı: fok onaylı poz (00_home_animal), diğer bölgelerde pet_* oranı korunarak aynı yuvada. Dokununca kısa tepki.
+            var slot = R("animal");
+            var pet = UiFactory.Image("Animal", _center, region == 0 ? S("00_home_animal") : S("pet_" + Pets[region]), Color.white);
+            pet.preserveAspect = true;
+            Put(pet.rectTransform, slot.X, slot.Y, slot.Wd, slot.Ht);
+            var prt = pet.rectTransform;
+            SatinKit.Tap(pet, () =>
+            {
+                if (SatinPanel.ReducedMotion) return;
+                _anim.Add(0.32f, k =>
                 {
-                    Pic(_board, "Lock" + no, "mark_lock", cx - 30f, 970f, 60f, 60f);
-                    continue;
-                }
-                float fs = (cur ? 76f : 61f) * (no >= 100 ? 0.78f : 1f);
-                SatinKit.Text(_board, Row("num_" + j, cx - 74f, cur ? 942f : 942f, 148f, 90f, fs, "#FFFFFF"), no.ToString(), null, 0.12f);
-                Pic(_board, "Mark" + no, cur ? "mark_play" : "mark_tick", cx - 16f, 984f + Mathf.Round(h / 4f), 32f, 32f);
-                int lv = no;
+                    if (!prt) return;
+                    float b = Mathf.Sin(k * Mathf.PI);
+                    prt.localScale = new Vector3(1f + 0.06f * b, 1f - 0.05f * b + 0.09f * Mathf.Sin(k * Mathf.PI * 2f) * (1f - k), 1f);
+                });
+            });
+
+            // Beşli taş (OceanState.Home, paket birimi × K).
+            bool all = AllCleared;
+            int first = Mathf.Clamp(_a - 2, 1, Mathf.Max(1, Total - 4));
+            float[] xs = { 89.5f, 198f, 314.5f, 434f, 541f };
+            var num0 = R("num0"); var num2 = R("num2");
+            for (int i = 0; i < 5; i++)
+            {
+                int n = first + i;
+                if (n > Total) break;
+                bool active = n == _a && !all, done = !active && (n < _a || all || (_info.IsDone != null && _info.IsDone(n)));
+                float x = xs[i];
+                if (active && i == 0) x = 82f;
+                if (active && i == 4) x = 547f;
+                float side = active ? 121f : done ? 90f : 88f;
+                var gem = Pic(_center, "Gem" + n, active ? "gem_active" : done ? "gem_done" : "gem_locked", (x - side / 2f) * K, (active ? 820f : 835f) * K, side * K, side * K);
+                float mw = active ? 28f : done ? 25f : 40f, my = active ? 910f : done ? 903f : 879f;
+                Pic(_center, "Mark" + n, active ? "mark_play" : done ? "mark_tick" : "mark_lock", (x - mw / 2f) * K, (my - mw / 2f) * K, mw * K, mw * K);
+                if (!active && !done) continue; // kilitli: yalnız kilit, sayı yok, dokunulmaz
+                var nr = (active ? num2 : num0).Copy();
+                float nw = active ? 62f : 47f;
+                nr.Id = "num" + i; nr.X = (x - nw / 2f) * K; nr.Wd = nw * K; nr.MaxW = side * 0.73f * K;
+                SatinKit.Text(_center, nr, n.ToString());
+                int lv = n;
                 SatinKit.Tap(gem, () => Play?.Invoke(lv));
             }
         }
 
-        private void BuildTop(int region)
+        /// <summary>Top grubu: üst çubuk (çentiğe ve iki yana 9 dilim), logo, kalp ve bakiye kapsülleri (tamamı dokunma alanı), ayarlar.</summary>
+        private void BuildTop(float spanW, float notch)
         {
-            SatinKit.Logo(_stage, Row("logo", 37f, 23f, 205f, 132f, 0f, null));
+            float wide = Mathf.Max(SatinKit.W, spanW + 4f);
+            var bar = Pic(_top, "TopBar", "00_home_top_bar", (SatinKit.W - wide) / 2f, -notch - 2f, wide, TopH + notch + 2f);
+            if (bar.sprite && bar.sprite.border.sqrMagnitude > 0f) { bar.type = Image.Type.Sliced; bar.pixelsPerUnitMultiplier = bar.sprite.rect.width / SatinKit.W; }
+
+            SatinKit.Logo(_top, R("logo"));
             bool inf = _info.UnlimitedSeconds > 0;
             bool timer = inf || _info.Hearts < _info.HeartsMax;
-            Sliced(_stage, "LivesPill", "pill", 305f, 21f, 263f, 138f);
-            var life = Pic(_stage, "Heart", "life_heart", 269f, 29f, 128f, 116f);
-            if (!inf && _info.Hearts <= 0) life.color = new Color(0.75f, 0.8f, 0.8f, 1f);
-            string lives = inf ? "∞" : _info.Hearts.ToString();
+            var hearts = Img(_top, R("hearts"));
+            if (hearts)
+            {
+                if (!inf && _info.Hearts <= 0) hearts.color = new Color(0.8f, 0.84f, 0.86f, 1f);
+                Press(hearts, () => HeartsPressed?.Invoke());
+            }
+            var hc = R("heartCount");
+            string lives = inf ? "∞" : Mathf.Clamp(_info.Hearts, 0, 99).ToString();
             if (timer)
             {
-                SatinKit.Text(_stage, Row("lives", 392f, 30f, 137f, 62f, 49f, "#00524F"), lives);
-                _heartTimer = SatinKit.Text(_stage, Row("heart_timer", 392f, 88f, 137f, 40f, 29f, "#00524F"), "");
+                // Dolum süresi: sayı biraz yukarı, altında küçük sayaç (aynı kapsül içinde).
+                var top = hc.Copy(-14f); top.Font *= 0.84f;
+                SatinKit.Text(_top, top, lives);
+                var tm = hc.Copy(36f); tm.Id = "heart_timer"; tm.Font = 34f; tm.Ht = 36f; tm.X = hc.X + hc.Wd / 2f - 60f; tm.Wd = 120f; tm.MaxW = 150f;
+                _heartTimer = SatinKit.Text(_top, tm, Clock(inf ? _info.UnlimitedSeconds : _info.HeartSeconds));
             }
-            else SatinKit.Text(_stage, Row("lives", 392f, 33f, 137f, 105f, 72f, "#00524F"), lives);
-            var hh = UiFactory.Image("HeartsHit", _stage, null, new Color(1f, 1f, 1f, 0f));
-            Put(hh.rectTransform, 269f, 21f, 299f, 138f);
-            SatinKit.Tap(hh, () => HeartsPressed?.Invoke());
+            else SatinKit.Text(_top, hc, lives);
 
-            Sliced(_stage, "WalletPill", "pill", 620f, 21f, 302f, 138f);
-            Pic(_stage, "Ingot", "sb_gold", 570f, 20f, 144f, 134f);
-            var bal = SatinKit.Text(_stage, Row("balance", 706f, 33f, 192f, 105f, 72f, "#00524F"), _info.Gold.ToString());
-            if (bal) { bal.enableAutoSizing = true; bal.fontSizeMin = 32f; bal.fontSizeMax = 72f; }
-            var gh = UiFactory.Image("GoldHit", _stage, null, new Color(1f, 1f, 1f, 0f));
-            Put(gh.rectTransform, 570f, 20f, 352f, 140f);
-            SatinKit.Tap(gh, () => Shop?.Invoke());
-
-            var gear = Pic(_stage, "Gear", "gear", 960f, 43f, 90f, 90f);
-            SatinKit.Button(gear, () => Settings?.Invoke());
-
-            Pic(_stage, "Plaque", "plaque", 195f, 220f, 690f, 148f);
-            Pic(_stage, "Beacon", "beacon", 244f, 238f, 112f, 112f);
-            SatinKit.Text(_stage, Row("region", 354f, 255f, 480f, 78f, 50f, "#00524F"), SatinHome.RegionNames[region]);
+            var gold = Img(_top, R("gold"));
+            if (gold) Press(gold, () => Shop?.Invoke());
+            SatinKit.Text(_top, R("goldCount"), _info.Gold.ToString());
+            var gear = Img(_top, R("settings"));
+            if (gear) Press(gear, () => Settings?.Invoke());
         }
 
-        private void BuildBottom()
+        /// <summary>Bottom grubu: dalga (iki yana uzar), alt menü zemini (ekran altına ve iki yana 9 dilim), akvaryum, OYNA, bölgeler.</summary>
+        private void BuildBottom(float spanW, float below)
         {
-            Pic(_stage, "CtaShadow", "underlay", 155f, B(2098f), 767f, 242f);
-            var play = Pic(_stage, "Play", "map_play_normal", 273f, B(2056f), 534f, 212f);
-            SatinKit.Button(play, () => Play?.Invoke(_a), S("map_play_pressed"));
-            SatinKit.Text(_stage, Row("play", 315f, B(2052f), 450f, 150f, 96f, "#FFFFFF"), "OYNA");
-            SatinKit.Text(_stage, Row("play_label", 335f, B(2168f), 410f, 69f, 44f, "#FFFFFF"), "Bölüm " + _a);
-            var aq = Pic(_stage, "Aquarium", "map_aquarium", 62f, B(2042f), 164f, 158f);
-            SatinKit.Button(aq, () => Aquarium?.Invoke());
-            var rg = Pic(_stage, "Regions", "map_regions", 855f, B(2042f), 164f, 158f);
-            SatinKit.Button(rg, () => Regions?.Invoke());
-            SatinKit.Text(_stage, Row("aquarium", 9f, B(2204f), 270f, 64f, 41f, "#00524F"), "Akvaryum");
-            SatinKit.Text(_stage, Row("regions", 805f, B(2204f), 265f, 64f, 41f, "#00524F"), "Bölgeler");
+            float wide = Mathf.Max(SatinKit.W, spanW + 4f), side = (wide - SatinKit.W) / 2f;
+            var waveRow = R("wave");
+            var wave = Img(_bottom, waveRow);
+            if (wave && side > 0f)
+            {
+                Strip(_bottom, wave.sprite, new Rect(0f, 0f, 0.001f, 1f), -side, waveRow.Y, side + 1f, waveRow.Ht);
+                Strip(_bottom, wave.sprite, new Rect(0.999f, 0f, 0.001f, 1f), SatinKit.W - 1f, waveRow.Y, side + 1f, waveRow.Ht);
+            }
+            var dr = R("dock");
+            var dock = Pic(_bottom, "Dock", "00_home_dock", -side, dr.Y, wide, BottomH + below + 2f);
+            if (dock.sprite && dock.sprite.border.sqrMagnitude > 0f) { dock.type = Image.Type.Sliced; dock.pixelsPerUnitMultiplier = dock.sprite.rect.width / SatinKit.W; }
+
+            var aq = Img(_bottom, R("aquarium"));
+            if (aq) Press(aq, () => Aquarium?.Invoke());
+            var rg = Img(_bottom, R("regions"));
+            if (rg) Press(rg, () => Regions?.Invoke());
+            var play = Img(_bottom, R("play"));
+            if (play) Press(play, () => Play?.Invoke(_a));
+            SatinKit.Text(_bottom, R("playText"), "OYNA");
+            SatinKit.Text(_bottom, R("playLevel"), Loc.AutoF("Bölüm {0}", _a.ToString()));
+            SatinKit.Text(_bottom, R("aquariumText"), "Akvaryum");
+            SatinKit.Text(_bottom, R("regionsText"), "Bölgeler");
+        }
+
+        /// <summary>Basılı renk (0,83 0,88 0,94), 70 ms (Okyanus HD varsayılan basılı süre).</summary>
+        private static void Press(Image img, Action act)
+        {
+            img.raycastTarget = true;
+            var b = img.gameObject.AddComponent<Button>();
+            b.targetGraphic = img;
+            var c = b.colors; c.pressedColor = new Color(0.83f, 0.88f, 0.94f); c.disabledColor = Color.white; c.fadeDuration = 0.07f; b.colors = c;
+            var nav = b.navigation; nav.mode = Navigation.Mode.None; b.navigation = nav;
+            b.onClick.AddListener(() => act());
         }
 
         private static string Clock(int sec) { sec = Mathf.Max(0, sec); return sec >= 3600 ? (sec / 3600) + ":" + (sec % 3600 / 60).ToString("00") + ":" + (sec % 60).ToString("00") : (sec / 60).ToString("00") + ":" + (sec % 60).ToString("00"); }
@@ -238,8 +316,9 @@ namespace KatKat.UI
             if (_heartTimer)
             {
                 int left = _info.UnlimitedSeconds > 0 ? _info.UnlimitedSeconds - (int)_t : _info.HeartSeconds - (int)_t;
-                string s = Clock(left);
-                foreach (var t in _heartTimer.transform.parent.GetComponentsInChildren<TextMeshProUGUI>()) t.text = s;
+                if (left == _shown) return;
+                _shown = left;
+                Loc.Set(_heartTimer, Clock(left));
             }
         }
     }

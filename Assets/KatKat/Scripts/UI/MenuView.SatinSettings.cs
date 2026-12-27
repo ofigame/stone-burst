@@ -30,13 +30,13 @@ namespace KatKat.UI
             if (nameRow) order.Add("name");
             if (del) order.Add("bin");
             if (privacy) order.Add("privacy");
-            const float Y0 = 381f, Step0 = 179f;
+            const float Y0 = 352f, Step0 = 165.23f; // Okyanus HD 03_settings (1080×2160)
             float step = order.Count <= 7 ? Step0 : Step0 * 7f / order.Count;
             var csvRows = new Dictionary<string, int> { { "audio", 0 }, { "vibrate", 1 }, { "motion", 2 }, { "language", 3 }, { "bell", 4 }, { "cloud", 5 }, { "bin", 6 } };
             // Her satır grubu CSV'de 7 satırlık blokta (dot, simge, yazı, çizgi, durum/düğme): kimliğe göre satır indisini bul.
             int RowOf(SatinKit.Row r)
             {
-                if (r.Y < 370f || r.Y > 1560f) return -1;
+                if (r.Y < 340f || r.Y > 1460f) return -1;
                 return Mathf.Clamp(Mathf.RoundToInt((r.Y - Y0 + 10f) / Step0), 0, 6);
             }
             string Kind(int row) { foreach (var kv in csvRows) if (kv.Value == row) return kv.Key; return null; }
@@ -118,11 +118,12 @@ namespace KatKat.UI
 
         private static void ExtraRow(SatinPanel p, float y, string label, string action, Action act)
         {
-            var dot = new SatinKit.Row { File = "ui/dot.png", Id = "x_dot", X = 107f, Y = y - 3f, Wd = 88f, Ht = 88f, Px = 0.5f, Py = 0.5f };
+            // Okyanus HD dil satırının ölçüleri (dot_23, left_language, language_button_27, language_action).
+            var dot = new SatinKit.Row { V2 = true, File = "ui/ext_old_dot.png", Id = "x_dot", X = 107f, Y = y - 3f, Wd = 88f, Ht = 81.2f, Px = 0.5f, Py = 0.5f };
             SatinKit.Img(p.Card, dot, null, SatinPanel.Dir);
-            SatinKit.Text(p.Card, new SatinKit.Row { Id = "left_x", X = 222f, Y = y + 2f, Wd = 490f, Ht = 72f, Px = 0.5f, Py = 0.5f, Color = "#00524F", Font = 44f }, label);
-            var btn = SatinKit.Img(p.Card, new SatinKit.Row { File = "ui/small.png", Id = "x_btn", X = 719f, Y = y - 8f, Wd = 244f, Ht = 92f, Px = 0.5f, Py = 0.5f }, null, SatinPanel.Dir);
-            SatinKit.Text(p.Card, new SatinKit.Row { Id = "x_action", X = 724f, Y = y + 4f, Wd = 235f, Ht = 63f, Px = 0.5f, Py = 0.5f, Color = "#00524F", Font = 38f }, action);
+            SatinKit.Text(p.Card, new SatinKit.Row { V2 = true, Id = "left_x", X = 222f, Y = y + 4.6f, Wd = 490f, Ht = 66.5f, Px = 0.5f, Py = 0.5f, Color = "#FFFFFF", Font = 44f, MaxW = 490f, Left = true }, label);
+            var btn = SatinKit.Img(p.Card, new SatinKit.Row { V2 = true, File = "ui/06_pause_restart.png", Id = "x_btn", X = 719f, Y = y - 9.2f, Wd = 244f, Ht = 84.9f, Px = 0.5f, Py = 0.5f }, null, SatinPanel.Dir);
+            SatinKit.Text(p.Card, new SatinKit.Row { V2 = true, Id = "x_action", X = 724f, Y = y + 1.8f, Wd = 235f, Ht = 58.2f, Px = 0.5f, Py = 0.5f, Color = "#FFFFFF", Font = 40f, MaxW = 225f }, action);
             p.Items["x_btn" + y] = btn.rectTransform;
             p.Click("x_btn" + y, act);
         }

@@ -47,7 +47,7 @@ namespace KatKat.Game
                     case "three_price": return ShopCatalog.HeartPrice(HeartOffer.Unlimited3h).ToString();
                     default: return null;
                 }
-            }, null, null, "Tape/SatinStore/");
+            }, null, null, SatinPanel.Dir);
             _satinHearts = p;
             float acc = 0f;
             p.OnTick = dt => { acc += dt; if (acc >= 0.5f) { acc = 0f; p.SetText("status", Status()); } };
@@ -125,47 +125,47 @@ namespace KatKat.Game
             SatinListKill();
             TapeMapKill();
             int regions = TapeCount / TapePack;
+            // Okyanus HD 04_regions: beş ayrı kart (resim ve boş iz kartta), kilit ve ilerleme ayrı. Kilitli bölge pasif.
+            int open = TestUnlockAll ? TapeLevelCount : TapeCurrent();
+            bool Active(int i) => i == 0 || open > i * TapePack;
+            int Done(int i) => TapeDoneIn(i * TapePack + 1, (i + 1) * TapePack);
             _satinList = SatinPanel.Build(SatinHost(), "04_regions", null, r =>
             {
                 if (r.Id == "title") return "Bölgeler";
-                if (r.Id == "context") return $"{TapeCount} bölüm · {regions} bölge.";
-                if (r.Id == "scope") return "Bir bölgeye dokun, bölümünü seç.";
-                if (r.Id == "gold_value") return Meta.ingots.ToString();
-                int i = r.Id.Length > 2 && char.IsDigit(r.Id[r.Id.Length - 1]) ? r.Id[r.Id.Length - 1] - '0' : -1;
+                int i = r.Id.Length > 1 && char.IsDigit(r.Id[r.Id.Length - 1]) ? r.Id[r.Id.Length - 1] - '0' : -1;
                 if (i < 0 || i >= regions) return null;
-                int a = i * TapePack + 1, b = (i + 1) * TapePack, d = TapeDoneIn(a, b);
-                if (r.Id.StartsWith("score_")) return d.ToString();
-                if (r.Id.StartsWith("left_region_")) return TapePackTitles[i];
-                if (r.Id.StartsWith("left_range_")) return $"{a}–{b}";
-                if (r.Id.StartsWith("count_")) return $"{d}/{TapePack}";
-                if (r.Id.StartsWith("left_theme_")) return TapePackIntros[i];
+                if (r.Id.StartsWith("regionName")) return TapePackTitles[i];
+                if (r.Id.StartsWith("range")) return $"{i * TapePack + 1}–{(i + 1) * TapePack}";
+                if (r.Id.StartsWith("progress")) return $"{Done(i)}/{TapePack}";
                 return null;
-            });
+            }, r => r.Id == "fill0");
             var p = _satinList;
-            // İlerleme: track ile aynı yerde progress, Filled Horizontal Left.
-            int ri = 0;
-            foreach (var row in p.Rows)
+            var fill0 = p.Rows.Find(r => r.Id == "fill0");
+            var prog0 = p.Rows.Find(r => r.Id == "progress0");
+            for (int i = 0; i < regions && i < 5; i++)
             {
-                if (!row.Id.StartsWith("track_")) continue;
-                int idx = ri++, a = idx * TapePack + 1;
-                var fill = SatinKit.Img(p.Card, row, "ui/progress.png", SatinPanel.Dir);
-                fill.type = UnityEngine.UI.Image.Type.Filled;
-                fill.fillMethod = UnityEngine.UI.Image.FillMethod.Horizontal;
-                fill.fillOrigin = 0;
-                fill.fillAmount = Mathf.Clamp01(TapeDoneIn(a, a + TapePack - 1) / (float)TapePack);
-                fill.enabled = fill.fillAmount > 0f;
+                int pi = i, d = Done(i);
+                bool act = Active(i);
+                if (i > 0 && !act) continue; // kilit kartta kalır, ilerleme yok
+                if (i > 0) p.Hide("lock" + i);
+                var lk = p.Rows.Find(r => r.Id == "lock" + i);
+                // OceanScreen: kilitli kartlarda iz kilidin sağında (x 531,6; kilit y + 16,9); ilk kartta fill0 konumu.
+                float fx = i == 0 ? fill0.X : 531.6f, fy = i == 0 ? fill0.Y : lk.Y + 16.9f, full = i == 0 ? 504.1f : 411.3f, fh = i == 0 ? fill0.Ht : 46.4f;
+                if (d > 0)
+                {
+                    var row = fill0.Copy(); row.Id = "fill" + i; row.X = fx; row.Y = fy; row.Ht = fh;
+                    row.Wd = Mathf.Max(10f, full * Mathf.Clamp01(d / (float)TapePack));
+                    SatinKit.Img(p.Card, row, null, SatinPanel.Dir);
+                }
+                if (i > 0)
+                {
+                    var tr = prog0.Copy(); tr.Id = "progress" + i; tr.Y = lk.Y + 23.2f;
+                    var t = SatinKit.Text(p.Card, tr, $"{d}/{TapePack}");
+                    p.Texts[tr.Id] = t; p.Items[tr.Id] = (RectTransform)t.transform.parent;
+                }
+                p.Click("region" + i, () => ShowTapeLevels(pi), "regionName" + i);
             }
-            string[] regionIds = { "region_14", "region_26", "region_38", "region_50", "region_62" };
-            string[] nextIds = { "next_23", "next_35", "next_47", "next_59", "next_71" };
-            for (int i = 0; i < regions && i < regionIds.Length; i++)
-            {
-                int pi = i;
-                p.Click(regionIds[i], () => ShowTapeLevels(pi));
-                p.Click(nextIds[i], () => ShowTapeLevels(pi));
-            }
-            p.Click("circle_3", () => { SatinListKill(); ShowLevels(); });
-            p.Click("gear_8", ShowSettings);
-            p.Click("gold_6", ShowShop);
+            p.Click("back", () => { SatinListKill(); ShowLevels(); });
             if (!Application.isPlaying) p.Tick(1f);
             Telemetry.SetMode("tape", "regions");
         }
@@ -183,13 +183,13 @@ namespace KatKat.Game
                 if (r.Id == "gold_value") return Meta.ingots.ToString();
                 if (r.Id == "range") return $"{TapePackTitles[pack]} · {first}–{(pack + 1) * TapePack}";
                 return null;
-            }, r => r.Layer >= 18); // satırlar veriden, kaydırılabilir
+            }, r => r.Y >= 690f); // satırlar veriden, kaydırılabilir
             _satinList = p;
-            // Satır şablonu: 18–25 katmanları (ilk bölüm), adım 210, ilk merkez y=844.
-            var tpl = p.Rows.FindAll(r => r.Layer >= 18 && r.Layer <= 25);
-            const float Top = 712f, Step = 210f;
+            // Satır şablonu (Okyanus HD): ilk bölüm satırı (y 692–866: kart, puan, yazılar, ok), adım 193,85.
+            var tpl = p.Rows.FindAll(r => r.Y >= 690f && r.Y < 880f);
+            const float Top = 672f, Step = 193.85f;
             var view = UiFactory.Rect("ListView", p.Card);
-            SatinKit.Place(view, 0f, Top, SatinKit.W, SatinKit.H - Top, 0f, 1f);
+            SatinKit.Place(view, 0f, Top, SatinKit.W, p.Card.sizeDelta.y - Top, 0f, 1f);
             view.gameObject.AddComponent<UnityEngine.UI.RectMask2D>();
             var hitBg = UiFactory.Image("Hit", view, null, new Color(1f, 1f, 1f, 0f));
             UiFactory.Stretch(hitBg.rectTransform);
@@ -219,7 +219,7 @@ namespace KatKat.Game
                 }, locked ? (System.Action)null : () => { SatinListKill(); TapePlay(k); }, locked ? 0.45f : 1f);
             }
             p.Click("back_15", () => ShowTapeRegions(), "left_regions");
-            p.Click("circle_3", () => ShowTapeRegions());
+            p.Click("back_4", () => ShowTapeRegions());
             p.Click("gear_8", ShowSettings);
             p.Click("gold_6", ShowShop);
             if (!Application.isPlaying) p.Tick(1f);
@@ -232,7 +232,7 @@ namespace KatKat.Game
         /// (<see cref="ShopCatalog.IapEnabled"/>) SB Gold paketleri ve Reklamsız "Şu an kullanılamıyor"; hak varsa "Etkin".
         /// Logo orijinal Stone Burst logosu (SatinKit.Logo). Geri: önceki sahne (harita).
         /// </summary>
-        private const float StoreGoldY = 369f, StoreToolsY = 833f, StoreIapBottomY = 1980f;
+        private const float StoreGoldY = 340f, StoreToolsY = 768f, StoreIapBottomY = 1850f; // Okyanus HD (1080×2160)
 
         /// <summary>Gerçek para kapalı (2026-12-25 kullanıcı: "gerçek para ile satın almayı gizle"): SB Gold paketleri, Reklamsız ve
         /// geri yükleme çizilmez.</summary>
@@ -280,7 +280,7 @@ namespace KatKat.Game
                 if (r.Id != "logo_5") return false;
                 SatinKit.Logo(card, r); // orijinal Stone Burst logosu
                 return true;
-            }, "Tape/SatinStore/");
+            }, SatinPanel.Dir);
             var p = _satinList;
             // Gerçek para kapalıyken SB Gold paketleri gizli: altındaki araçlar ve kalpler boşluğu kapatacak kadar yukarı çıkar.
             if (!ShopCatalog.IapEnabled)

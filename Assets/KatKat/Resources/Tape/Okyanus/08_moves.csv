@@ -1,0 +1,10 @@
+﻿file,x,y,w,h,layer,pivot_x,pivot_y,id,text,font_px,color,stroke_px,anchor,key,angle,depth,maxW,style,button
+SHADE,0.0,0.0,1080.0,2160.0,0,0.5,0.5,shade,,,,,Fill,,,,,,False
+ui/08_moves_panel.png,42.188,421.875,999.844,1269.844,1,0.5,0.5,panel,,,,,Modal,,,,,,False
+ui/pet_penguin.png,345,459,390,367,1,0.5,0.5,hero,,,,,Modal,,,,,,False
+ui/08_moves_retry.png,187.734,1229.766,700.312,198.281,2,0.5,0.5,retry,,,,,Modal,,,,,,True
+ui/08_moves_home.png,240.469,1449.141,601.172,128.672,3,0.5,0.5,home,,,,,Modal,,,,,,True
+TMP,229.922,831.094,630.703,92.812,4,0.5,0.5,title,Hamlen bitti!,117.492,#FFFEF8,4.704,Modal,08_moves.title,-2,29.531,670.781,0,False
+TMP,299.531,1075.781,499.922,46.406,5,0.5,0.5,summary,Bir kez daha dene.,58.746,#FFFEF8,2.341,Modal,08_moves.summary,0,0.0,664.453,0,False
+TMP,324.844,1290.938,445.078,63.281,6,0.5,0.5,primaryText,Tekrar dene,81.127,#532000,2.848,Modal,08_moves.primaryText,0,0.0,573.75,2,False
+TMP,373.359,1482.891,343.828,52.734,7,0.5,0.5,homeText,Haritaya dön,54.928,#FFFEF8,2.194,Modal,08_moves.homeText,0,0.0,493.594,0,False

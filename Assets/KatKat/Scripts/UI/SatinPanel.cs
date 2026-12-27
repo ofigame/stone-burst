@@ -15,7 +15,7 @@ namespace KatKat.UI
     /// </summary>
     public sealed class SatinPanel : MonoBehaviour
     {
-        public const string Dir = "Tape/SatinPanels/";
+        public const string Dir = "Tape/Okyanus/"; // 2026-12-27 Okyanus teması (ChatGPT StoneBurst_Okyanus): bütün sayfa ve pencereler
 
         /// <summary>Kimlik → nesne (görsel ya da yazı tutucusu).</summary>
         public readonly Dictionary<string, RectTransform> Items = new Dictionary<string, RectTransform>();
@@ -47,24 +47,28 @@ namespace KatKat.UI
             SatinKit.PanelShadow();
             p.Rows = SatinKit.Csv(csv, d);
             p.Folder = d;
-            bool modal = p.Rows.Count > 0 && p.Rows[0].File == "ui/shade.png";
+            bool modal = p.Rows.Count > 0 && (p.Rows[0].File == "ui/shade.png" || p.Rows[0].File == "SHADE");
+            bool v2 = p.Rows.Count > 0 && p.Rows[0].V2;
+            float dh = v2 ? 2160f : SatinKit.H, off = 0f; // HD tuvali 1080×2160
             if (stage)
             {
                 root.anchorMin = root.anchorMax = new Vector2(0f, 1f); root.pivot = new Vector2(0f, 1f);
                 root.sizeDelta = new Vector2(SatinKit.W, SatinKit.H); root.anchoredPosition = Vector2.zero;
                 p.Stage = root;
+                off = (SatinKit.H - dh) * 0.5f; // oyun içi 2340 tutucuda HD pencere dikey ortalı
             }
             else
             {
                 UiFactory.Stretch(root);
-                p.Stage = SatinKit.Stage(root, "Satin", modal); // pencere güvenli alanda ortalı; sayfa üste yaslı
+                p.Stage = SatinKit.Stage(root, "Satin", modal, 0f, d, dh); // pencere güvenli alanda ortalı; sayfa üste yaslı
             }
 
             // Tam sayfa (su) ya da karartma ekranın tamamını kaplar (çentik ve güvenli alan dışı dahil).
             if (p.Rows.Count > 0)
             {
                 var bg = p.Rows[0];
-                var bleed = UiFactory.Image(modal ? "Shade" : "Water", root, modal ? null : SatinKit.S(bg.File, d), modal ? new Color(0f, 0.16f, 0.2f, 0.6f) : Color.white);
+                var shade = v2 ? (Color)new Color32(0, 23, 34, 170) : new Color(0f, 0.16f, 0.2f, 0.6f); // HD SHADE
+                var bleed = UiFactory.Image(modal ? "Shade" : "Water", root, modal ? null : SatinKit.S(bg.File, d), modal ? shade : Color.white);
                 bleed.raycastTarget = true; // alt katman girişleri engellenir
                 var brt = bleed.rectTransform;
                 brt.anchorMin = Vector2.zero; brt.anchorMax = Vector2.one;
@@ -76,11 +80,12 @@ namespace KatKat.UI
             p.Card = UiFactory.Rect("Card", p.Stage);
             p.Card.anchorMin = p.Card.anchorMax = new Vector2(0f, 1f);
             p.Card.pivot = new Vector2(0.5f, 0.5f);
-            p.Card.sizeDelta = new Vector2(SatinKit.W, SatinKit.H);
-            p.Card.anchoredPosition = new Vector2(SatinKit.W / 2f, -SatinKit.H / 2f);
+            p.Card.sizeDelta = new Vector2(SatinKit.W, dh);
+            p.Card.anchoredPosition = new Vector2(SatinKit.W / 2f, -dh / 2f - off);
             for (int i = 1; i < p.Rows.Count; i++)
             {
                 var r = p.Rows[i];
+                if (r.V2 && (r.Anchor == "Fill" || r.File == "SHADE")) continue; // tam ekran zemin/karartma yukarıda
                 if (skip != null && skip(r)) continue;
                 if (custom != null && custom(r, p.Card)) continue;
                 if (r.IsText)
@@ -185,10 +190,10 @@ namespace KatKat.UI
             int first = parent.childCount;
             foreach (var r0 in tpl)
             {
-                var r = new SatinKit.Row { File = r0.File, Id = r0.Id, Text = r0.Text, Color = r0.Color, X = r0.X, Y = r0.Y + dy, Wd = r0.Wd, Ht = r0.Ht, Px = r0.Px, Py = r0.Py, Font = r0.Font, Stroke = r0.Stroke, Layer = r0.Layer };
+                var r = r0.Copy(dy);
                 if (r.IsText) { SatinKit.Text(parent, r, text?.Invoke(r) ?? r.Text); continue; }
                 var img = SatinKit.Img(parent, r, null, Dir);
-                if (r.File == "ui/entry.png") hit = img;
+                if (r.File == "ui/entry.png" || (r.Id != null && r.Id.StartsWith("entry_"))) hit = img;
             }
             if (alpha < 1f) // kilitli satır: soluk
                 for (int i = first; i < parent.childCount; i++)
@@ -203,16 +208,41 @@ namespace KatKat.UI
         /// küçüldüğünde (iPhone, tablet) üst çubuk ekran genişliğine uzatılır; yerleşim ve öğeler aynı kalır.</summary>
         private static void WidenTopBar(SatinPanel p, RectTransform root)
         {
-            float s = p.Stage ? p.Stage.localScale.x : 1f;
-            float w = SatinKit.ScreenWidthIn(root);
-            if (s <= 0.0001f || w <= 1f) return;
-            float need = w / s + 8f;
-            if (need <= SatinKit.W + 1f) return;
             foreach (var r in p.Rows)
             {
-                if (r.File != "ui/bar.png" || r.Y > 1f || !p.Items.TryGetValue(r.Id, out var rt) || !rt) continue;
-                rt.sizeDelta = new Vector2(need, rt.sizeDelta.y);
+                if (!(r.File == "ui/bar.png" || r.File == "ui/ext_header.png" || r.Anchor == "TopFill") || r.Y > 20f || !p.Items.TryGetValue(r.Id, out var rt) || !rt) continue;
+                WideHead(root, p.Stage, rt, r.Ht);
             }
+        }
+
+        /// <summary>
+        /// Okyanus üst çubuğu (TopFill): ekran genişliğine ve çentiğe (güvenli alan üstü) dek uzar; 9 dilimde alt köşeler ve kenar
+        /// ışığı (head alt 44 px) korunur, düz gradyan yukarı gerilir. Yerleşim ve öğeler aynı kalır.
+        /// </summary>
+        public static void WideHead(RectTransform root, RectTransform stage, RectTransform rt, float designH)
+        {
+            float s = stage ? stage.lossyScale.y / Mathf.Max(1e-6f, root.lossyScale.y) : 1f;
+            if (s <= 0.0001f) return;
+            float w = SatinKit.ScreenWidthIn(root), need = Mathf.Max(SatinKit.W, w / s + 8f);
+            float top = 0f;
+            var c = root.GetComponentInParent<Canvas>();
+            if (c)
+            {
+                var cr = (RectTransform)c.rootCanvas.transform;
+                var a = new Vector3[4]; var b = new Vector3[4];
+                stage.GetWorldCorners(a); cr.GetWorldCorners(b);
+                float k = stage.lossyScale.y;
+                if (k > 1e-6f) top = Mathf.Max(0f, (b[1].y - a[1].y) / k);
+            }
+            var img = rt.GetComponent<Image>();
+            if (img && img.sprite && img.sprite.border.y > 0f)
+            {
+                img.type = Image.Type.Sliced;
+                img.pixelsPerUnitMultiplier = img.sprite.rect.height / Mathf.Max(1f, designH);
+            }
+            else top = 0f; // dilimlenemeyen eski çubuk: yalnız genişlik
+            rt.sizeDelta = new Vector2(need, designH + top + 2f);
+            rt.anchoredPosition += new Vector2(0f, (top + 2f) * (1f - rt.pivot.y));
         }
 
         public RectTransform Item(string id) => Items.TryGetValue(id, out var rt) ? rt : null;

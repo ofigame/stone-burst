@@ -1,0 +1,14 @@
+﻿file,x,y,w,h,layer,pivot_x,pivot_y,id,text,font_px,color,stroke_px,anchor,key,angle,depth,maxW,style,button,left
+SHADE,0.0,0.0,1080.0,2160.0,0,0.5,0.5,shade_0,,,,,Fill,,,,,,False,False
+ui/ext_old_panel.png,17.999,651.0,1043.999,1069.999,2,0.5,0.5,modal_2,,,,,Modal,,,,,,False,False
+ui/ext_badge.png,364.0,439.001,352.0,352.0,5,0.5,0.5,crest,,,,,Modal,,,,,,False,False
+ui/04_regions_ribbon.png,92.0,741.0,895.999,198.001,6,0.5,0.5,satin_mint_3,,,,,Modal,,,,,,False,False
+TMP,204.0,774.999,672.0,113.999,13,0.5,0.5,title,Sıralamada görünecek adın,59.999,#FFFFFF,2.4,Modal,23_siralama_adi.title,0,16.0,672.0,0,False,False
+TMP,145.001,943.0,790.001,54.0,14,0.5,0.5,hint_1,3–16 harf ya da rakam. Tüm oyuncular görebilir.,36.001,#FFFFFF,1.44,Modal,23_siralama_adi.hint_1,0,0.0,790.001,0,False,False
+TMP,145.001,998.0,790.001,54.0,15,0.5,0.5,hint_2,Gerçek adını yazmak zorunda değilsin.,36.001,#FFFFFF,1.44,Modal,23_siralama_adi.hint_2,0,0.0,790.001,0,False,False
+ui/ext_old_sb_input.png,167.999,1089.001,744.0,132.0,16,0.5,0.5,name_input,,,,,Modal,,,,,,True,False
+TMP,208.999,1121.0,662.0,64.001,17,0.5,0.5,left_placeholder,Adını yaz,43.0,#004949,1.72,Modal,23_siralama_adi.left_placeholder,0,0.0,662.0,1,False,True
+ui/ext_old_sb_off.png,170.001,1272.999,740.0,132.0,18,0.5,0.5,name_save,,,,,Modal,,,,,,True,False
+TMP,177.0,1300.999,726.0,70.0,19,0.5,0.5,name_save_label,Kaydet,46.999,#004949,1.88,Modal,23_siralama_adi.name_save_label,0,0.0,726.0,1,False,False
+ui/06_pause_restart.png,170.001,1434.0,740.0,116.001,20,0.5,0.5,name_later,,,,,Modal,,,,,,True,False
+TMP,177.0,1454.001,726.0,70.0,21,0.5,0.5,name_later_label,Sonra,46.999,#FFFFFF,1.88,Modal,23_siralama_adi.name_later_label,0,0.0,726.0,0,False,False

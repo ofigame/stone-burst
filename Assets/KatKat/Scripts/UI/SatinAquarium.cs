@@ -8,11 +8,12 @@ using UnityEngine.UI;
 namespace KatKat.UI
 {
     /// <summary>
-    /// Saten akvaryum (ChatGPT 2026-12-25, aquarium.csv + catalog.csv; unity_tr.md "Akvaryum"). Cam, su, kum ve bitkiler tek dekor;
-    /// canlılar, kabarcıklar, kristal, yüzer saten, tünel ve yatak bağımsız. En çok 5 canlı vitrinde (en çok kurtarılandan); ilk
-    /// penguenle yüzer saten, ilk palyaço balığıyla tünel, ilk fokla yatak, ilk taşlı kurtarmada kristal açılır. Koleksiyon şeridi
-    /// 4 portre/sayfa, keşfedilmemiş tür gölgeli. Portreye dokununca tür vitrine gelir. Canlılar 4–8 sn hafif eğriyle dolaşır,
-    /// dokununca türüne özgü kısa tepki (300–650 ms).
+    /// Akvaryum, Okyanus HD (ChatGPT 2026-12-28, 24_aquarium.csv 1080×2160). Onaylı sahnede beş canlı yuvasıyla tek poz: penguen
+    /// (hamak), kaplumbağa, su samuru, palyaço balığı (tünel), fok (yatak). Tür kurtarılmamışsa yuvasıyla gizlenir; boş yuvaya en
+    /// çok kurtarılan diğer tür pet_* pozuyla gelir (PetSlot). Top/Center/Bottom grupları paket Reflow'u gibi: üst güvenli alanın
+    /// üstüne, alt kart ve düğme altına yaslı, canlılar ortada. Koleksiyon kartı 4 portre/sayfa; ilk sayfa onaylı dört portre,
+    /// diğer türler sonraki sayfalarda; kart parmakla sağa sola kayar (kullanıcı 2026-12-25). SB Gold ödülü: bir türden her 10
+    /// kurtarmada canlının üstünde külçe, dokununca kazanılır (hak edişi GameController doğrular).
     /// </summary>
     public sealed class SatinAquarium : MonoBehaviour
     {
@@ -25,22 +26,32 @@ namespace KatKat.UI
         /// <summary>Oyun türü adı → paket dosya adı.</summary>
         private static string File(string kind) => kind == "pufferfish" ? "puffer" : kind;
 
+        // Onaylı sahnedeki yuva → tür; ilk koleksiyon sayfasının onaylı portreleri.
+        private static readonly string[] SlotIds = { "penguin", "turtle", "otter", "fish", "seal" };
+        private static readonly string[] SlotKinds = { "penguin", "turtle", "otter", "clownfish", "seal" };
+        private static readonly string[] PortraitKinds = { "penguin", "seal", "clownfish", "turtle" };
+
         public Action Close;
 
-        private RectTransform _stage, _tankLayer, _strip;
+        /// <summary>Üst çubuk verisi ve ödül bağlantıları (yaratmadan önce verilir).</summary>
+        public static string GoldText;
+        public static int HeartsNow = 3;
+        public static Func<string, int> RewardPending, ClaimReward;
+        /// <summary>2026-12-28: alınan ödülü reklamla ikiye katlama (null ya da false: teklif yok); AdDouble(miktar, bitince).</summary>
+        public static Func<bool> AdDoubleAllowed;
+        public static Action<int, Action<bool>> AdDouble;
+
+        private RectTransform _top, _center, _bottom, _strip;
         private IDictionary<string, int> _counts;
-        private bool _gem;
         private int _page;
         private readonly SatinAnim _anim = new SatinAnim();
         private readonly List<Swimmer> _swim = new List<Swimmer>();
-        private Dictionary<string, SatinKit.Row> _cat;
         private List<SatinKit.Row> _rows;
+        private List<string> _pages;
+        private Image _reward;
         private float _t;
 
-        private sealed class Swimmer { public string Kind; public RectTransform Rt; public Vector2 Home; public float Phase, Period, Face = 1f; public bool Busy; }
-
-        /// <summary>S04: fok yatağında, samur sırtüstü, penguen su çizgisinde: yön değiştirmez.</summary>
-        private static bool Fixed(string k) => k == "seal" || k == "otter" || k == "penguin";
+        private sealed class Swimmer { public string Kind; public RectTransform Rt; public Vector2 Home; public float Phase, Amp; public bool Busy; }
 
         public static SatinAquarium Create(RectTransform parent, IDictionary<string, int> counts, bool stoneRescued)
         {
@@ -50,7 +61,6 @@ namespace KatKat.UI
             go.transform.SetAsLastSibling();
             var a = go.AddComponent<SatinAquarium>();
             a._counts = counts;
-            a._gem = stoneRescued;
             a.Build();
             return a;
         }
@@ -65,173 +75,188 @@ namespace KatKat.UI
             _anim.Tick(dt);
             foreach (var s in _swim)
             {
-                if (!s.Rt || s.Busy) continue;
-                float a = (_t + s.Phase) / s.Period * Mathf.PI * 2f;
-                bool fx = Fixed(s.Kind);
-                float ax = fx ? 8f : 22f;
-                s.Rt.anchoredPosition = s.Home + new Vector2(Mathf.Sin(a) * ax, Mathf.Sin(a * 2f) * (fx ? 4f : 9f));
-                if (!fx)
-                {
-                    // S04: yüzdüğü yöne döner; ani flipX yerine 0,3 sn'lik yumuşak geçiş.
-                    float want = Mathf.Cos(a) >= 0f ? 1f : -1f;
-                    s.Face = Mathf.MoveTowards(s.Face, want, dt / 0.15f);
-                    s.Rt.localScale = new Vector3(Mathf.Abs(s.Face) < 0.08f ? 0.08f * Mathf.Sign(want) : s.Face, 1f, 1f);
-                }
+                if (!s.Rt || s.Busy || s.Amp <= 0f) continue;
+                float a = (_t + s.Phase) * 1.1f;
+                s.Rt.anchoredPosition = s.Home + new Vector2(Mathf.Sin(a * 0.5f) * s.Amp * 0.6f, Mathf.Sin(a) * s.Amp);
+            }
+            if (_reward)
+            {
+                float k = 1f + 0.05f * Mathf.Sin(_t * 4f);
+                _reward.rectTransform.localScale = new Vector3(k, k, 1f);
             }
         }
+
+        private SatinKit.Row R(string id) => _rows.Find(r => r.Id == id);
+
+        private static RectTransform Group(RectTransform root, string name, float scale, Vector2 anchor, Vector2 pivot)
+        {
+            var g = UiFactory.Rect(name, root);
+            g.anchorMin = g.anchorMax = anchor;
+            g.pivot = pivot;
+            g.sizeDelta = new Vector2(SatinKit.W, 2160f);
+            g.localScale = new Vector3(scale, scale, 1f);
+            g.anchoredPosition = Vector2.zero;
+            return g;
+        }
+
+        private RectTransform Layer(SatinKit.Row r) => r.Anchor == "Top" ? _top : r.Anchor == "Bottom" ? _bottom : _center;
 
         private void Build()
         {
             var host = (RectTransform)transform;
-            var bleed = UiFactory.Image("Bleed", host, SatinKit.S("r1/water"), Color.white);
-            UiFactory.Stretch(bleed.rectTransform);
-            bleed.rectTransform.offsetMin = new Vector2(-300f, -400f);
-            bleed.rectTransform.offsetMax = new Vector2(300f, 400f);
-            bleed.raycastTarget = true;
-            _stage = SatinKit.Stage(host, "Satin");
-            SatinKit.HomeShadow(0.48f);
-            _rows = SatinKit.Csv("aquarium");
-            _cat = SatinKit.Catalog("aquarium.csv");
+            var rr = host.rect;
+            _rows = SatinKit.Csv("24_aquarium", SatinPanel.Dir);
+            float width = rr.width > 1f ? rr.width : SatinKit.W, height = rr.height > 1f ? rr.height : 2160f;
+            float s = Mathf.Min(width / SatinKit.W, height / 2160f);
+
+            // Deniz: onaylı akvaryum zemini ekranın tamamını orantılı kaplar (çentik ve yanlar dahil).
+            var sea = UiFactory.Image("Sea", host, SatinKit.S("ui/24_aquarium_sea", SatinPanel.Dir), Color.white);
+            sea.raycastTarget = true; // alt katman girişleri engellenir
+            var srt = sea.rectTransform;
+            srt.anchorMin = srt.anchorMax = new Vector2(0.5f, 0.5f);
+            float sw = Mathf.Max(SatinKit.ScreenWidthIn(host), width) + 4f, sh = height + 900f;
+            float cover = Mathf.Max(sw / SatinKit.W, sh / 2160f);
+            srt.sizeDelta = new Vector2(SatinKit.W * cover, 2160f * cover);
+
+            _center = Group(host, "Center", s, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
+            _bottom = Group(host, "Bottom", s, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f));
+            _top = Group(host, "Top", s, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f));
 
             int total = 0, kinds = 0;
             foreach (var k in Kinds) { int n = N(k); total += n; if (n > 0) kinds++; }
 
-            PickShown();
-            _tankLayer = _stage;
+            // Boş yuvalara gelecek diğer türler: en çok kurtarılandan.
+            var extra = new List<string>(Kinds);
+            extra.RemoveAll(k => Array.IndexOf(SlotKinds, k) >= 0 || N(k) <= 0);
+            extra.Sort((a, b) => N(b).CompareTo(N(a)));
+            int ei = 0;
+
             foreach (var r in _rows)
             {
-                string id = r.Id;
-                // Canlılar kendi katmanında (tünel palyaço balığının, yatak fokun önünde); gizli türler katalog katmanında.
-                foreach (var k in _shown)
-                    if (!_spawned.Contains(k) && _cat.TryGetValue("animals/" + File(k) + ".png", out var cr) && cr.Layer <= r.Layer && !Placed(k)) Spawn(k);
-                if (r.File.StartsWith("animals/"))
+                if (r.Anchor == "Fill") continue;
+                int slot = Array.IndexOf(SlotIds, r.Id);
+                if (slot >= 0)
                 {
-                    foreach (var k in _shown) if (!_spawned.Contains(k) && "animals/" + File(k) + ".png" == r.File) Spawn(k);
+                    string kind = SlotKinds[slot];
+                    if (N(kind) > 0) AddCreature(r, kind, null, kind == "turtle" ? 6f : kind == "clownfish" ? 3f : 0f);
+                    else if (ei < extra.Count) AddCreature(r, extra[ei], SatinKit.S("ui/pet_" + File(extra[ei++]), SatinPanel.Dir), 7f);
                     continue;
                 }
-                if (id.StartsWith("tank/portrait_") || id.StartsWith("species_") || id.StartsWith("count_") || id == "page") continue;
-                if (id.StartsWith("tank/float") && N("penguin") <= 0) continue;
-                if (id.StartsWith("tank/tunnel") && N("clownfish") <= 0) continue;
-                if (id.StartsWith("tank/bed") && N("seal") <= 0) continue;
-                if (id.StartsWith("jewel") && !_gem) continue;
+                if (r.Id.StartsWith("portrait") || r.Id.StartsWith("count") || r.Id == "reward") continue; // şerit ve ödül ayrı
                 if (r.IsText)
                 {
-                    switch (id)
+                    switch (r.Id)
                     {
-                        case "summary": SatinKit.Text(_stage, r, total > 0 ? $"{total} canlı kurtarıldı  ·  {kinds}/{Kinds.Length} tür" : "Bölümleri geçip canlıları kurtar"); break;
-                        case "gold_value": SatinKit.Text(_stage, r, GoldText ?? "0"); break;
-                        case "more": var m = SatinKit.Text(_stage, r); SatinKit.Tap(m, () => { _page = (_page + 1) % Pages; Strip(); }); break;
-                        case "return": BackLabel(r); break;
-                        default: SatinKit.Text(_stage, r); break;
+                        case "title": SatinKit.Text(_top, r, "Akvaryum"); break;
+                        case "subtitle": SatinKit.Text(_top, r, total > 0 ? Loc.AutoF("{0} canlı kurtarıldı · {1}/{2} tür", total.ToString(), kinds.ToString(), Kinds.Length.ToString()) : "Bölümleri geçip canlıları kurtar"); break;
+                        case "collectionTitle": SatinKit.Text(_bottom, r, "Canlılarım"); break;
+                        case "backText": SatinKit.Text(_bottom, r, "Haritaya dön"); break;
+                        default: SatinKit.Text(Layer(r), r); break;
                     }
                     continue;
                 }
-                if (id.StartsWith("life_"))
-                {
-                    if (id[5] != '0') continue; // tek kalp + sayı (ana sayfayla aynı)
-                    var li = SatinKit.Img(_stage, r, HeartsNow > 0 ? "common/life.png" : "common/life_empty.png");
-                    SatinKit.Place(li.rectTransform, 356f, 40f, 70f, 63f);
-                    SatinKit.Text(_stage, new SatinKit.Row { Id = "hearts_value", X = 424f, Y = 29f, Wd = 74f, Ht = 84f, Px = 0.5f, Py = 0.5f, Color = "#005852", Font = 56f }, HeartsNow.ToString());
-                    continue;
-                }
-                var img = SatinKit.Img(_stage, r);
-                if (id.StartsWith("back")) SatinKit.Button(img, () => Close?.Invoke());
-                else if (id.StartsWith("gear")) SatinKit.Button(img, () => Close?.Invoke());
-                else if (id.StartsWith("jewel")) { var rt = img.rectTransform; SatinKit.Tap(img, () => Pop(rt, 1.07f, 0.18f)); }
-                else if (id.StartsWith("tank/bubble")) { var rt = img.rectTransform; var home = rt.anchoredPosition; float ph = r.X * 0.01f; _anim.Add(9999f, k => { if (rt) rt.anchoredPosition = home + new Vector2(Mathf.Sin(_t * 1.3f + ph) * 6f, Mathf.Repeat(_t * 26f + ph * 40f, 60f)); }); }
+                var img = SatinKit.Img(Layer(r), r, null, SatinPanel.Dir);
+                if (!img) continue;
+                if (r.Id == "back" || r.Id == "return") Press(img, () => Close?.Invoke());
             }
+            BuildPages();
             Strip();
+            ShowReward();
         }
 
-        /// <summary>S07: "Haritaya dön" — 46×36 px, 7 px kalın ok + 16 px boşluk + yazı, tek grup olarak ortada.</summary>
-        private void BackLabel(SatinKit.Row r)
+        /// <summary>Canlıyı yuvasına koyar; pet_* yedek pozu oranı korunarak yuvanın %82'sinde. Dokununca türüne özgü tepki.</summary>
+        private void AddCreature(SatinKit.Row r, string kind, Sprite alt, float amp)
         {
-            var t = SatinKit.Text(_stage, r, "Haritaya dön");
-            t.ForceMeshUpdate();
-            float tw = t.preferredWidth, total = 46f + 16f + tw;
-            float cx = r.X + r.Wd / 2f, cy = r.Y + r.Ht / 2f - 2f, left = cx - total / 2f;
-            foreach (Transform ch in t.transform.parent) ((RectTransform)ch).anchoredPosition += new Vector2((46f + 16f) / 2f, 0f);
-            var arrow = UiFactory.Rect("Arrow", _stage);
-            SatinKit.Place(arrow, left, cy - 18f, 46f, 36f);
-            for (int pass = 0; pass < 2; pass++) // gölge sonra beyaz
+            var img = alt ? UiFactory.Image(kind, _center, alt, Color.white) : SatinKit.Img(_center, r, null, SatinPanel.Dir);
+            if (!img) return;
+            if (alt)
             {
-                var col = pass == 0 ? new Color(0f, 0.243f, 0.282f, 0.31f) : Color.white;
-                var g = UiFactory.Rect(pass == 0 ? "Shadow" : "Ink", arrow);
-                UiFactory.Stretch(g);
-                g.anchoredPosition = pass == 0 ? new Vector2(0f, -5f) : Vector2.zero;
-                Seg(g, new Vector2(4f, 18f), new Vector2(44f, 18f), col);
-                Seg(g, new Vector2(4f, 18f), new Vector2(20f, 3f), col);
-                Seg(g, new Vector2(4f, 18f), new Vector2(20f, 33f), col);
+                img.preserveAspect = true;
+                float w = r.Wd * 0.82f, h = r.Ht * 0.82f;
+                SatinKit.Place(img.rectTransform, r.X + (r.Wd - w) / 2f, r.Y + (r.Ht - h) / 2f, w, h);
             }
-        }
-
-        private static void Seg(RectTransform parent, Vector2 a, Vector2 b, Color col)
-        {
-            var im = UiFactory.Image("Seg", parent, null, col);
-            im.raycastTarget = false;
-            var rt = im.rectTransform;
-            rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
-            rt.pivot = new Vector2(0f, 0.5f);
-            var d = b - a;
-            rt.sizeDelta = new Vector2(d.magnitude + 3.5f, 7f);
-            rt.anchoredPosition = new Vector2(a.x - 1.75f, -a.y);
-            rt.localEulerAngles = new Vector3(0f, 0f, -Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
-        }
-
-        /// <summary>Üst çubuk verisi (kalp, külçe) yaratırken verilir.</summary>
-        public static string GoldText;
-        public static int HeartsNow = 3;
-        private static bool LifeFull(string id) { int i = id.Length > 5 && char.IsDigit(id[5]) ? id[5] - '0' : 0; return i < HeartsNow; }
-
-        // ---- Vitrin -------------------------------------------------------------------------------------------------------------------
-        private readonly List<string> _shown = new List<string>();
-
-        private readonly HashSet<string> _spawned = new HashSet<string>();
-
-        private void PickShown()
-        {
-            var list = new List<string>(Kinds);
-            list.RemoveAll(k => N(k) <= 0);
-            list.Sort((a, b) => N(b).CompareTo(N(a)));
-            _shown.Clear();
-            for (int i = 0; i < list.Count && _shown.Count < 5; i++) _shown.Add(list[i]);
-        }
-
-        private bool Placed(string kind)
-        {
-            string f = "animals/" + File(kind) + ".png";
-            foreach (var r in _rows) if (r.File == f) return true;
-            return false;
-        }
-
-        private void Spawn(string kind)
-        {
-            string file = "animals/" + File(kind) + ".png";
-            SatinKit.Row r = null;
-            foreach (var row in _rows) if (row.File == file) { r = row; break; }
-            if (r == null && !_cat.TryGetValue(file, out r)) return;
-            _spawned.Add(kind);
-            // İki tür aynı alternatif yere düşmesin: gizli türler sırayla kaydırılır.
-            var img = UiFactory.Image(kind, _tankLayer, SatinKit.S(file), Color.white);
-            SatinKit.Place(img.rectTransform, r);
-            var s = new Swimmer { Kind = kind, Rt = img.rectTransform, Phase = _swim.Count * 1.7f, Period = 4f + (_swim.Count * 1.3f % 4f) };
-            // S04: yüz merkezleri arasında en az 150 px (hareket genliği dahil ~190 px); tank içinde kalacak şekilde kaydır.
-            var pos = img.rectTransform.anchoredPosition;
-            for (int tries = 0; tries < 8; tries++)
-            {
-                bool hit = false;
-                foreach (var o in _swim) if (Vector2.Distance(Center(o.Rt, o.Home), Center(img.rectTransform, pos)) < 190f) { hit = true; break; }
-                if (!hit) break;
-                pos += new Vector2(tries % 2 == 0 ? 150f : -260f, -110f);
-                pos.x = Mathf.Clamp(pos.x, 160f, 920f); pos.y = Mathf.Clamp(pos.y, -1420f, -480f);
-            }
-            img.rectTransform.anchoredPosition = pos;
-            s.Home = img.rectTransform.anchoredPosition;
+            img.name = kind;
+            var s = new Swimmer { Kind = kind, Rt = img.rectTransform, Home = img.rectTransform.anchoredPosition, Phase = _swim.Count * 1.7f, Amp = amp };
             _swim.Add(s);
             SatinKit.Tap(img, () => React(s));
         }
 
-        private static Vector2 Center(RectTransform rt, Vector2 at) => at + new Vector2((0.5f - rt.pivot.x) * rt.sizeDelta.x, (0.5f - rt.pivot.y) * rt.sizeDelta.y);
+        /// <summary>Ödül: hak edişi olan ilk görünen canlının üstünde külçe; dokununca kazanılır, sonraki hak varsa ona geçer.</summary>
+        private void ShowReward()
+        {
+            if (_reward) { Destroy(_reward.gameObject); _reward = null; }
+            if (RewardPending == null) return;
+            var row = R("reward");
+            if (row == null) return;
+            foreach (var s in _swim)
+            {
+                if (!s.Rt || RewardPending(s.Kind) <= 0) continue;
+                var img = SatinKit.Img(_center, row, null, SatinPanel.Dir);
+                var home = s.Home; var sz = s.Rt.sizeDelta;
+                var rt = img.rectTransform;
+                rt.pivot = new Vector2(0.5f, 0.5f);
+                rt.anchoredPosition = new Vector2(home.x + (0.5f - s.Rt.pivot.x) * sz.x, home.y + (1f - s.Rt.pivot.y) * sz.y + row.Ht * 0.30f);
+                string kind = s.Kind;
+                _reward = img;
+                SatinKit.Tap(img, () =>
+                {
+                    int got = ClaimReward == null ? 0 : ClaimReward(kind);
+                    if (got <= 0) return;
+                    var fly = _reward; _reward = null;
+                    var from = fly.rectTransform.anchoredPosition;
+                    if (AdDouble != null && AdDoubleAllowed != null && AdDoubleAllowed()) DoubleOffer(from, got);
+                    _anim.Add(0.45f, k =>
+                    {
+                        if (!fly) return;
+                        fly.rectTransform.anchoredPosition = from + new Vector2(0f, 160f * SatinAnim.EaseOut(k));
+                        fly.color = new Color(1f, 1f, 1f, 1f - k);
+                        if (k >= 1f) { Destroy(fly.gameObject); ShowReward(); }
+                    });
+                });
+                return;
+            }
+        }
+
+        /// <summary>Ödülün alındığı yerde 6 sn amber hap: "▶ ×2"; dokununca reklam, ödül hak edilirse aynı miktar bir daha.</summary>
+        private void DoubleOffer(Vector2 at, int gold)
+        {
+            var bg = R("return"); var tx = R("backText");
+            if (bg == null || tx == null) return;
+            var pill = SatinKit.Img(_center, bg, null, SatinPanel.Dir);
+            var rt = pill.rectTransform;
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(270f, 92f);
+            rt.anchoredPosition = at;
+            var vr = bg.Copy(); vr.File = "ui/ext_old_video.png";
+            var icon = SatinKit.Img(rt, vr, null, SatinPanel.Dir);
+            icon.raycastTarget = false;
+            SatinKit.Place(icon.rectTransform, 46f, 16f, 54f, 54f);
+            var lr = tx.Copy(); lr.Id = "x2"; lr.X = 110f; lr.Y = 8f; lr.Wd = 140f; lr.Ht = 70f; lr.MaxW = 140f; lr.Depth = 0f; lr.Angle = 0f;
+            SatinKit.Text(rt, lr, "×2", 58f);
+            bool used = false;
+            Press(pill, () =>
+            {
+                if (used) return;
+                used = true;
+                AdDouble(gold, ok => { if (pill) Destroy(pill.gameObject); });
+            });
+            _anim.Add(6f, k =>
+            {
+                if (!pill) return;
+                rt.localScale = Vector3.one * (k < 0.05f ? Mathf.Lerp(0.6f, 1f, k / 0.05f) : 1f + 0.04f * Mathf.Sin(k * 40f));
+                if (k >= 1f && !used) Destroy(pill.gameObject);
+            });
+        }
+
+        private static void Press(Image img, Action act)
+        {
+            img.raycastTarget = true;
+            var b = img.gameObject.AddComponent<Button>();
+            b.targetGraphic = img;
+            var c = b.colors; c.pressedColor = new Color(0.83f, 0.88f, 0.94f); c.disabledColor = Color.white; c.fadeDuration = 0.07f; b.colors = c;
+            var nav = b.navigation; nav.mode = Navigation.Mode.None; b.navigation = nav;
+            b.onClick.AddListener(() => act());
+        }
 
         private void React(Swimmer s)
         {
@@ -244,36 +269,38 @@ namespace KatKat.UI
             {
                 case "pufferfish": dur = 0.6f; f = k => { float g = 1f + 0.18f * Mathf.Sin(k * Mathf.PI); rt.localScale = new Vector3(sc.x * g, g, 1f); }; break;
                 case "dolphin": dur = 0.65f; f = k => rt.anchoredPosition = home + new Vector2(60f * k - 30f, 60f * Mathf.Sin(k * Mathf.PI)); break;
-                case "seahorse": f = k => rt.localEulerAngles = new Vector3(0f, 0f, 360f * SatinAnim.EaseOut(k)); break;
-                case "clownfish": dur = 0.6f; f = k => { var im = rt.GetComponent<Image>(); if (im) im.color = new Color(1f, 1f, 1f, 1f - Mathf.Sin(k * Mathf.PI) * 0.85f); }; break;
+                case "seahorse": f = k => rt.localEulerAngles = new Vector3(0f, 0f, 20f * Mathf.Sin(k * Mathf.PI * 2f)); break;
+                case "clownfish": dur = 0.5f; f = k => rt.anchoredPosition = home + new Vector2(24f * Mathf.Sin(k * Mathf.PI * 2f), 0f); break;
                 case "manta": dur = 0.65f; f = k => rt.anchoredPosition = home + new Vector2(80f * Mathf.Sin(k * Mathf.PI), 0f); break;
                 case "axolotl": case "octopus": f = k => { float g = 1f + 0.08f * Mathf.Sin(k * Mathf.PI * 2f); rt.localScale = new Vector3(sc.x * g, 2f - g, 1f); }; break;
-                case "otter": f = k => rt.localEulerAngles = new Vector3(0f, 0f, 10f * Mathf.Sin(k * Mathf.PI * 3f) * (1f - k)); break;
+                case "otter": f = k => rt.localEulerAngles = new Vector3(0f, 0f, 6f * Mathf.Sin(k * Mathf.PI * 3f) * (1f - k)); break;
                 case "turtle": dur = 0.55f; f = k => rt.anchoredPosition = home + new Vector2(-40f * Mathf.Sin(k * Mathf.PI), 0f); break;
-                case "penguin": f = k => rt.anchoredPosition = home + new Vector2(0f, 16f * Mathf.Sin(k * Mathf.PI)); break;
+                case "penguin": f = k => rt.localEulerAngles = new Vector3(0f, 0f, 5f * Mathf.Sin(k * Mathf.PI * 2f) * (1f - k)); break;
+                case "seal": f = k => { float g = 1f + 0.05f * Mathf.Sin(k * Mathf.PI); rt.localScale = new Vector3(g, 2f - g, 1f); }; break;
                 default: f = k => rt.anchoredPosition = home + new Vector2(0f, 18f * Mathf.Sin(k * Mathf.PI)); break;
             }
-            Bubbles(home);
+            Bubbles(home + new Vector2(0f, rt.sizeDelta.y * 0.25f));
             _anim.Add(dur, k =>
             {
                 if (!rt) return;
                 f(k);
-                if (k >= 1f) { rt.localEulerAngles = Vector3.zero; rt.localScale = sc; var im = rt.GetComponent<Image>(); if (im) im.color = Color.white; s.Busy = false; }
+                if (k >= 1f) { rt.localEulerAngles = Vector3.zero; rt.localScale = sc; rt.anchoredPosition = home; s.Busy = false; }
             });
         }
 
         private void Bubbles(Vector2 at)
         {
             var sp = SatinKit.S("tank/bubble");
+            if (!sp) return;
             for (int i = 0; i < 4; i++)
             {
-                var b = UiFactory.Image("Bubble", _tankLayer, sp, Color.white);
+                var b = UiFactory.Image("Bubble", _center, sp, Color.white);
                 b.raycastTarget = false;
                 var rt = b.rectTransform;
                 rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
                 float sz = 16f + i * 9f;
                 rt.sizeDelta = new Vector2(sz, sz);
-                var from = at + new Vector2((i - 1.5f) * 24f, 40f);
+                var from = at + new Vector2((i - 1.5f) * 24f, 0f);
                 float ph = i * 1.3f;
                 _anim.Add(0.9f + i * 0.1f, k =>
                 {
@@ -285,62 +312,66 @@ namespace KatKat.UI
             }
         }
 
-        private void Pop(RectTransform rt, float amp, float dur)
+        // ---- Koleksiyon kartı -------------------------------------------------------------------------------------------------------
+        /// <summary>Sayfa 0: onaylı dört portre (penguen, fok, palyaço balığı, kaplumbağa); sonra diğer dokuz tür, kurtarılanlar önde.</summary>
+        private void BuildPages()
         {
-            _anim.Add(dur, k => { if (rt) { float s = 1f + (amp - 1f) * Mathf.Sin(k * Mathf.PI); rt.localScale = new Vector3(s, s, 1f); } });
+            _pages = new List<string>(PortraitKinds);
+            var rest = new List<string>(Kinds);
+            rest.RemoveAll(k => Array.IndexOf(PortraitKinds, k) >= 0);
+            rest.Sort((a, b) => (N(b) > 0) != (N(a) > 0) ? (N(b) > 0).CompareTo(N(a) > 0) : Array.IndexOf(Kinds, a).CompareTo(Array.IndexOf(Kinds, b)));
+            _pages.AddRange(rest);
         }
 
-        // ---- Koleksiyon şeridi ------------------------------------------------------------------------------------------------------
-        private List<string> Order()
-        {
-            var l = new List<string>(Kinds);
-            l.Sort((a, b) => (N(b) > 0).CompareTo(N(a) > 0) != 0 ? (N(b) > 0).CompareTo(N(a) > 0) : Array.IndexOf(Kinds, a).CompareTo(Array.IndexOf(Kinds, b)));
-            return l;
-        }
-
-        private int Pages => (Kinds.Length + 3) / 4;
+        private int Pages => (_pages.Count + 3) / 4;
 
         private void Strip()
         {
             if (_strip) { _strip.gameObject.SetActive(false); Destroy(_strip.gameObject); }
-            _strip = UiFactory.Rect("Strip", _stage);
-            SatinKit.Place(_strip, 0f, 0f, SatinKit.W, SatinKit.H, 0f, 1f);
-            // 2026-12-25 (kullanıcı: "alt kart parmakla sağa sola sürüklendiğinde kaysın"): kart alanında yatay sürükleme sayfa değiştirir;
-            // portrelerden başlayan sürükleme de şeride çıkar (Tap yalnız tıklamayı yakalar).
+            _strip = UiFactory.Rect("Strip", _bottom);
+            SatinKit.Place(_strip, 0f, 0f, SatinKit.W, 2160f, 0f, 1f);
+            var card = R("collection");
             var zone = UiFactory.Image("SwipeZone", _strip, null, new Color(1f, 1f, 1f, 0f));
             zone.raycastTarget = true;
-            SatinKit.Place(zone.rectTransform, 20f, 1740f, 1040f, 380f);
+            SatinKit.Place(zone.rectTransform, card.X, card.Y, card.Wd, card.Ht, 0f, 1f);
             var sw = _strip.gameObject.AddComponent<StripSwipe>();
             sw.Strip = _strip;
-            sw.Turn = dir => Turn(dir);
-            var order = Order();
-            var portraits = new List<SatinKit.Row>(); var names = new List<SatinKit.Row>(); var counts = new List<SatinKit.Row>(); SatinKit.Row page = null;
-            foreach (var r in _rows)
-            {
-                if (r.Id.StartsWith("tank/portrait_")) portraits.Add(r);
-                else if (r.Id.StartsWith("species_")) names.Add(r);
-                else if (r.Id.StartsWith("count_")) counts.Add(r);
-                else if (r.Id == "page") page = r;
-            }
+            sw.Turn = Turn;
             for (int i = 0; i < 4; i++)
             {
                 int idx = _page * 4 + i;
-                if (idx >= order.Count || i >= portraits.Count) break;
-                string k = order[idx]; int n = N(k);
-                var p = SatinKit.Img(_strip, portraits[i], "tank/portrait_" + File(k) + ".png");
-                if (n <= 0) p.color = new Color(0.2f, 0.3f, 0.32f, 0.55f);
+                if (idx >= _pages.Count) break;
+                string k = _pages[idx]; int n = N(k);
+                var pr = R("portrait" + i); var cr = R("count" + i);
+                Image p;
+                if (_page == 0) p = SatinKit.Img(_strip, pr, null, SatinPanel.Dir);
+                else
+                {
+                    // Onaylı portresi olmayan türler: koleksiyon portresi, yuvanın camı içinde (%84).
+                    p = UiFactory.Image("portrait_" + k, _strip, SatinKit.S("tank/portrait_" + File(k)), Color.white);
+                    p.preserveAspect = true;
+                    float d = Mathf.Min(pr.Wd, pr.Ht) * 0.84f;
+                    SatinKit.Place(p.rectTransform, pr.X + (pr.Wd - d) / 2f, pr.Y + (pr.Ht - d) / 2f, d, d);
+                }
+                if (!p) continue;
+                if (n <= 0) p.color = new Color(0.14f, 0.26f, 0.36f, 1f);
                 string kk = k;
-                SatinKit.Tap(p, () => Feature(kk));
-                if (i < names.Count) SatinKit.Text(_strip, names[i], n > 0 ? TapeStage.KindName(k) : "???");
-                if (i < counts.Count) SatinKit.Text(_strip, counts[i], n > 0 ? "×" + n : "");
+                var prt = p.rectTransform;
+                SatinKit.Tap(p, () => Feature(kk, prt));
+                if (cr != null)
+                {
+                    var t = SatinKit.Text(_strip, cr, "×" + n);
+                    if (n <= 0) t.alpha = 0.55f;
+                }
             }
-            // S06: aktif 20 px #00AE98, pasif 14 px #A1DCD5, merkezler arası 30 px, grup merkezi (540,2066).
+            // Sayfa noktaları kartın alt kenarında: etkin amber, diğerleri açık turkuaz.
+            float y = card.Y + card.Ht - 30f;
             for (int i = 0; i < Pages; i++)
             {
                 bool on = i == _page;
-                float d = on ? 20f : 14f, cx = 540f + (i - (Pages - 1) / 2f) * 30f;
-                var dot = UiFactory.Image("Dot" + i, _strip, SatinKit.Disc, SatinKit.Hex(on ? "#00AE98" : "#A1DCD5"));
-                SatinKit.Place(dot.rectTransform, cx - d / 2f, 2066f - d / 2f, d, d);
+                float d = on ? 20f : 14f, cx = 540f + (i - (Pages - 1) / 2f) * 32f;
+                var dot = UiFactory.Image("Dot" + i, _strip, SatinKit.Disc, SatinKit.Hex(on ? "#FFC94A" : "#7FC6D6"));
+                SatinKit.Place(dot.rectTransform, cx - d / 2f, y - d / 2f, d, d);
                 int pi = i;
                 SatinKit.Tap(dot, () => { _page = pi; Strip(); });
             }
@@ -380,22 +411,12 @@ namespace KatKat.UI
             }
         }
 
-        /// <summary>Portre: tür vitrinde değilse en eski canlının yerine 200 ms geçişle gelir.</summary>
-        private void Feature(string kind)
+        /// <summary>Portre: tür akvaryumdaysa tepki verir; değilse portre kısa zıplar.</summary>
+        private void Feature(string kind, RectTransform portrait)
         {
             if (N(kind) <= 0) return;
             foreach (var s in _swim) if (s.Kind == kind) { React(s); return; }
-            if (_swim.Count >= 5)
-            {
-                var old = _swim[0];
-                _swim.RemoveAt(0);
-                var im = old.Rt ? old.Rt.GetComponent<Image>() : null;
-                _anim.Add(0.2f, k => { if (im) im.color = new Color(1f, 1f, 1f, 1f - k); if (k >= 1f && old.Rt) Destroy(old.Rt.gameObject); });
-            }
-            Spawn(kind);
-            var nw = _swim[_swim.Count - 1];
-            var ni = nw.Rt.GetComponent<Image>();
-            _anim.Add(0.2f, k => { if (ni) ni.color = new Color(1f, 1f, 1f, k); });
+            _anim.Add(0.2f, k => { if (portrait) { float g = 1f + 0.08f * Mathf.Sin(k * Mathf.PI); portrait.localScale = new Vector3(g, g, 1f); } });
         }
     }
 }

@@ -1,0 +1,23 @@
+﻿file,x,y,w,h,layer,pivot_x,pivot_y,id,text,font_px,color,stroke_px,anchor,key,angle,depth,maxW,style,button
+ui/24_aquarium_sea.png,0.0,0.0,1080.0,2160.0,0,0.5,0.5,sea,,,,,Fill,,,,,,False
+ui/24_aquarium_collection.png,25.312,1398.516,1031.484,434.531,1,0.5,0.5,collection,,,,,Bottom,,,,,,False
+ui/24_aquarium_back.png,21.094,31.641,164.531,158.203,2,0.5,0.5,back,,,,,Top,,,,,,True
+ui/24_aquarium_turtle.png,641.25,438.75,421.875,272.109,3,0.5,0.5,turtle,,,,,Center,,,,,,True
+ui/24_aquarium_penguin.png,0.0,236.25,637.031,449.297,4,0.5,0.5,penguin,,,,,Center,,,,,,True
+ui/24_aquarium_otter.png,267.891,668.672,516.797,312.188,5,0.5,0.5,otter,,,,,Center,,,,,,True
+ui/24_aquarium_fish.png,8.438,947.109,417.656,343.828,6,0.5,0.5,fish,,,,,Center,,,,,,True
+ui/24_aquarium_seal.png,455.625,919.688,609.609,411.328,7,0.5,0.5,seal,,,,,Center,,,,,,True
+ui/24_aquarium_portrait0.png,73.828,1514.531,213.047,206.719,8,0.5,0.5,portrait0,,,,,Bottom,,,,,,True
+ui/24_aquarium_portrait1.png,307.969,1514.531,213.047,206.719,9,0.5,0.5,portrait1,,,,,Bottom,,,,,,True
+ui/24_aquarium_portrait2.png,542.109,1514.531,213.047,206.719,10,0.5,0.5,portrait2,,,,,Bottom,,,,,,True
+ui/24_aquarium_portrait3.png,776.25,1514.531,213.047,206.719,11,0.5,0.5,portrait3,,,,,Bottom,,,,,,True
+ui/24_aquarium_return.png,162.422,1871.016,755.156,213.047,12,0.5,0.5,return,,,,,Bottom,,,,,,True
+ui/24_aquarium_reward.png,672.891,263.672,248.906,213.047,13,0.5,0.5,reward,,,,,Center,,,,,,True
+TMP,320.625,59.062,466.172,92.812,14,0.5,0.5,title,Akvaryum,97.706,#FFFEF8,3.902,Top,24_aquarium.title,0,0.0,561.094,0,False
+TMP,248.906,172.969,596.953,35.859,15,0.5,0.5,subtitle,77 canlı kurtarıldı · 7/13 tür,41.217,#FFFEF8,1.645,Top,24_aquarium.subtitle,0,0.0,850.078,0,False
+TMP,386.016,1438.594,303.75,50.625,16,0.5,0.5,collectionTitle,Canlılarım,64.905,#FFFEF8,2.595,Bottom,24_aquarium.collectionTitle,0,0.0,348.047,0,False
+TMP,137.109,1729.688,101.25,46.406,17,0.5,0.5,count0,×31,59.505,#FFFEF8,2.384,Bottom,24_aquarium.count0,0,0.0,185.625,0,False
+TMP,373.359,1729.688,101.25,46.406,18,0.5,0.5,count1,×12,60.265,#FFFEF8,2.405,Bottom,24_aquarium.count1,0,0.0,185.625,0,False
+TMP,626.484,1729.688,71.719,46.406,19,0.5,0.5,count2,×9,59.505,#FFFEF8,2.384,Bottom,24_aquarium.count2,0,0.0,185.625,0,False
+TMP,854.297,1729.688,103.359,46.406,20,0.5,0.5,count3,×18,59.505,#FFFEF8,2.384,Bottom,24_aquarium.count3,0,0.0,185.625,0,False
+TMP,297.422,1932.188,487.266,84.375,21,0.5,0.5,backText,Haritaya dön,87.898,#532000,3.08,Bottom,24_aquarium.backText,0,0.0,622.266,2,False

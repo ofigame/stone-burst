@@ -147,9 +147,11 @@ namespace KatKat.Levels
         public bool[] Special = new bool[0];
         /// <summary>A3.1 araçlar: ısı tabancası kullanımı ve ekstra (+3 hamle) ile eklenen hamle hakkı (denemede bir kez).</summary>
         public int Heats, ExtraMoves;
+        /// <summary>2026-12-28: hamle bitince ödüllü reklamla eklenen hamle (denemede bir kez, +5).</summary>
+        public int AdMoves;
         /// <summary>A3.1 taş kalan HP (lv.Stones sırasıyla).</summary>
         public int[] StoneHp = new int[0];
-        public TapeState Clone() => new TapeState { Active = (bool[])Active.Clone(), Rescued = (bool[])Rescued.Clone(), Used = Used, Ice = (int[])Ice.Clone(), Zip = (bool[])Zip.Clone(), Spool = (int[])Spool.Clone(), Cuts = Cuts, Special = (bool[])Special.Clone(), Heats = Heats, ExtraMoves = ExtraMoves, StoneHp = (int[])StoneHp.Clone() };
+        public TapeState Clone() => new TapeState { Active = (bool[])Active.Clone(), Rescued = (bool[])Rescued.Clone(), Used = Used, Ice = (int[])Ice.Clone(), Zip = (bool[])Zip.Clone(), Spool = (int[])Spool.Clone(), Cuts = Cuts, Special = (bool[])Special.Clone(), Heats = Heats, ExtraMoves = ExtraMoves, AdMoves = AdMoves, StoneHp = (int[])StoneHp.Clone() };
         public bool IsSpecial(int t) => Special != null && t >= 0 && t < Special.Length && Special[t];
     }
 
@@ -391,7 +393,7 @@ namespace KatKat.Levels
         public static bool Lost(TapeLevel lv, TapeState st) => !Won(lv, st) && ((lv.Limited && st.Used >= MoveCap(lv, st)) || Stuck(lv, st));
 
         /// <summary>Hamle hakkı: bölüm hakkı + ekstra aracıyla eklenen.</summary>
-        public static int MoveCap(TapeLevel lv, TapeState st) => lv.Moves + st.ExtraMoves;
+        public static int MoveCap(TapeLevel lv, TapeState st) => lv.Moves + st.ExtraMoves + st.AdMoves;
 
         /// <summary>A3.1 ekstra: +3 hamle, denemede bir kez, bölüm bitmeden.</summary>
         public static bool CanExtra(TapeLevel lv, TapeState st) => lv.Limited && st.ExtraMoves == 0 && !Over(lv, st);

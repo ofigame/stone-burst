@@ -1,0 +1,92 @@
+﻿file,x,y,w,h,layer,pivot_x,pivot_y,id,text,font_px,color,stroke_px,anchor,key,angle,depth,maxW,style,button,left
+ui/openwater.png,0.0,0.0,1080.0,2160.0,-1,0.5,0.5,sea,,,,,Center,,,,,,False,False
+ui/openwater.png,0.0,0.0,1080.0,2160.0,0,0.5,0.5,water_1,,,,,Fill,,,,,,False,False
+ui/ext_header.png,0.0,0.0,1080.0,140.307,11,0.5,0.5,bar_2,,,,,Center,,,,,,False,False
+ui/ext_old_circle.png,40.0,27.692,99.999,92.308,12,0.5,0.5,circle_3,,,,,Center,,,,,,True,False
+ui/04_regions_back.png,30.0,18.461,120.0,110.77,13,0.5,0.5,back_4,,,,,Center,,,,,,True,False
+ui/ext_logo.png,173.0,15.692,176.0,107.076,14,0.5,0.5,logo_5,,,,,Center,,,,,,False,False
+ui/ext_old_life.png,437.999,42.462,63.001,51.692,15,0.5,0.5,life_6,,,,,Center,,,,,,False,False
+TMP,502.0,32.307,58.999,71.078,16,0.5,0.5,lives,2,49.001,#FFFFFF,1.96,Center,10_store.lives,0,0.0,58.999,0,False,False
+TMP,570.0,43.386,127.999,50.768,17,0.5,0.5,timer,12:40,35.001,#FFFFFF,1.4,Center,10_store.timer,0,0.0,127.999,0,False,False
+ui/ext_old_gold.png,775.999,34.153,89.001,67.384,18,0.5,0.5,gold_9,,,,,Center,,,,,,False,False
+TMP,865.0,30.461,153.999,71.999,19,0.5,0.5,balance,180,50.001,#FFFFFF,2.0,Center,10_store.balance,0,0.0,153.999,0,False,False
+ui/04_regions_ribbon.png,146.0,167.999,787.999,171.693,20,0.5,0.5,satin_mint_11,,,,,Center,,,,,,False,False
+TMP,212.001,203.078,656.001,107.076,21,0.5,0.5,title,Bant Mağazası,78.0,#FFFFFF,3.12,Center,10_store.title,0,19.999,656.001,0,False,False
+TMP,66.0,340.616,430.0,76.615,22,0.5,0.5,left_gold_section,SB Gold,53.0,#FFFFFF,2.12,Center,10_store.left_gold_section,0,0.0,430.0,0,False,True
+ui/ext_card.png,80.0,428.309,284.0,304.615,23,0.5,0.5,card_15,,,,,Center,,,,,,False,False
+ui/ext_old_bars.png,123.0,449.539,198.001,120.922,24,0.5,0.5,bars_16,,,,,Center,,,,,,False,False
+TMP,96.0,567.692,252.001,76.615,25,0.5,0.5,pack_0,150,53.0,#FFFFFF,2.12,Center,10_store.pack_0,0,0.0,252.001,0,False,False
+ui/07_win_next.png,99.999,642.461,245.0,77.539,26,0.5,0.5,buy_0_18,,,,,Center,,,,,,True,False
+TMP,108.0,649.846,229.0,55.384,27,0.5,0.5,iap_0,"₺49,99",38.0,#532000,1.52,Center,10_store.iap_0,0,0.0,229.0,2,False,False
+ui/ext_card.png,397.999,428.309,284.0,304.615,28,0.5,0.5,card_21,,,,,Center,,,,,,False,False
+ui/ext_old_pyramid.png,445.0,448.616,190.0,121.846,29,0.5,0.5,pyramid_22,,,,,Center,,,,,,False,False
+TMP,414.001,567.692,252.001,76.615,30,0.5,0.5,pack_1,450,53.0,#FFFFFF,2.12,Center,10_store.pack_1,0,0.0,252.001,0,False,False
+ui/07_win_next.png,418.0,642.461,245.0,77.539,31,0.5,0.5,buy_1_24,,,,,Center,,,,,,True,False
+TMP,426.001,649.846,229.0,55.384,32,0.5,0.5,iap_1,"₺129,99",38.0,#532000,1.52,Center,10_store.iap_1,0,0.0,229.0,2,False,False
+ui/ext_card.png,716.0,428.309,284.0,304.615,33,0.5,0.5,card_27,,,,,Center,,,,,,False,False
+ui/ext_chest.png,783.0,443.076,150.0,132.922,34,0.5,0.5,chest_28,,,,,Center,,,,,,False,False
+TMP,732.0,567.692,252.001,76.615,35,0.5,0.5,pack_2,1.000,53.0,#FFFFFF,2.12,Center,10_store.pack_2,0,0.0,252.001,0,False,False
+ui/07_win_next.png,736.001,642.461,245.0,77.539,36,0.5,0.5,buy_2_30,,,,,Center,,,,,,True,False
+TMP,744.0,649.846,229.0,55.384,37,0.5,0.5,iap_2,"₺249,99",38.0,#532000,1.52,Center,10_store.iap_2,0,0.0,229.0,2,False,False
+TMP,66.0,768.922,372.001,76.615,38,0.5,0.5,left_tools,Araçlar,53.0,#FFFFFF,2.12,Center,10_store.left_tools,0,0.0,372.001,0,False,True
+TMP,482.001,786.461,219.999,50.768,39,0.5,0.5,quantity_one,1 adet,35.001,#FFFFFF,1.4,Center,10_store.quantity_one,0,0.0,219.999,0,False,False
+TMP,751.001,786.461,219.999,50.768,40,0.5,0.5,quantity_three,3 adet,35.001,#FFFFFF,1.4,Center,10_store.quantity_three,0,0.0,219.999,0,False,False
+ui/ext_glass.png,53.0,858.461,974.0,461.538,41,0.5,0.5,tray_36,,,,,Center,,,,,,False,False
+ui/ext_old_heat_normal.png,84.999,883.385,121.0,111.691,42,0.5,0.5,heat_normal_37,,,,,Center,,,,,,False,False
+TMP,224.001,889.846,251.001,52.616,43,0.5,0.5,left_item_0,Isı tabancası,36.001,#FFFFFF,1.44,Center,10_store.left_item_0,0,0.0,251.001,0,False,True
+TMP,225.001,939.693,215.0,48.001,44,0.5,0.5,left_stock_0,Stok 0,32.999,#FFFFFF,1.32,Center,10_store.left_stock_0,0,0.0,215.0,0,False,True
+ui/06_pause_restart.png,470.0,897.231,244.0,84.0,45,0.5,0.5,heat_one_40,,,,,Center,,,,,,True,False
+ui/ext_old_gold.png,496.001,911.077,66.0,51.692,46,0.5,0.5,heat_one_gold_41,,,,,Center,,,,,,False,False
+TMP,557.999,905.538,126.999,60.923,47,0.5,0.5,heat_one_price,60,42.0,#FFFFFF,1.68,Center,10_store.heat_one_price,0,0.0,126.999,0,False,False
+ui/06_pause_restart.png,739.001,897.231,244.0,84.0,48,0.5,0.5,heat_three_43,,,,,Center,,,,,,True,False
+ui/ext_old_gold.png,765.001,911.077,66.0,51.692,49,0.5,0.5,heat_three_gold_44,,,,,Center,,,,,,False,False
+TMP,826.999,905.538,126.999,60.923,50,0.5,0.5,heat_three_price,150,42.0,#FFFFFF,1.68,Center,10_store.heat_three_price,0,0.0,126.999,0,False,False
+ui/ext_div.png,109.0,1011.692,862.0,1.846,51,0.5,0.5,line_46,,,,,Center,,,,,,False,False
+ui/ext_old_scissors_normal.png,84.999,1030.153,121.0,111.691,52,0.5,0.5,scissors_normal_47,,,,,Center,,,,,,False,False
+TMP,224.001,1031.077,251.001,62.769,53,0.5,0.5,left_item_1,Makas,43.0,#FFFFFF,1.72,Center,10_store.left_item_1,0,0.0,251.001,0,False,True
+TMP,225.001,1086.461,215.0,48.001,54,0.5,0.5,left_stock_1,Stok 2,32.999,#FFFFFF,1.32,Center,10_store.left_stock_1,0,0.0,215.0,0,False,True
+ui/06_pause_restart.png,470.0,1043.999,244.0,84.0,55,0.5,0.5,scissors_one_50,,,,,Center,,,,,,True,False
+ui/ext_old_gold.png,496.001,1057.845,66.0,51.692,56,0.5,0.5,scissors_one_gold_51,,,,,Center,,,,,,False,False
+TMP,557.999,1052.308,126.999,60.923,57,0.5,0.5,scissors_one_price,30,42.0,#FFFFFF,1.68,Center,10_store.scissors_one_price,0,0.0,126.999,0,False,False
+ui/06_pause_restart.png,739.001,1043.999,244.0,84.0,58,0.5,0.5,scissors_three_53,,,,,Center,,,,,,True,False
+ui/ext_old_gold.png,765.001,1057.845,66.0,51.692,59,0.5,0.5,scissors_three_gold_54,,,,,Center,,,,,,False,False
+TMP,826.999,1052.308,126.999,60.923,60,0.5,0.5,scissors_three_price,75,42.0,#FFFFFF,1.68,Center,10_store.scissors_three_price,0,0.0,126.999,0,False,False
+ui/ext_div.png,109.0,1158.462,862.0,1.846,61,0.5,0.5,line_56,,,,,Center,,,,,,False,False
+ui/ext_old_extra_normal.png,84.999,1176.924,121.0,111.691,62,0.5,0.5,extra_normal_57,,,,,Center,,,,,,False,False
+TMP,224.001,1177.845,251.001,62.769,63,0.5,0.5,left_item_2,Ekstra,43.0,#FFFFFF,1.72,Center,10_store.left_item_2,0,0.0,251.001,0,False,True
+TMP,225.001,1233.231,215.0,48.001,64,0.5,0.5,left_stock_2,Stok 1,32.999,#FFFFFF,1.32,Center,10_store.left_stock_2,0,0.0,215.0,0,False,True
+ui/06_pause_restart.png,470.0,1190.77,244.0,84.0,65,0.5,0.5,extra_one_60,,,,,Center,,,,,,True,False
+ui/ext_old_gold.png,496.001,1204.616,66.0,51.692,66,0.5,0.5,extra_one_gold_61,,,,,Center,,,,,,False,False
+TMP,557.999,1199.076,126.999,60.923,67,0.5,0.5,extra_one_price,50,42.0,#FFFFFF,1.68,Center,10_store.extra_one_price,0,0.0,126.999,0,False,False
+ui/06_pause_restart.png,739.001,1190.77,244.0,84.0,68,0.5,0.5,extra_three_63,,,,,Center,,,,,,True,False
+ui/ext_old_gold.png,765.001,1204.616,66.0,51.692,69,0.5,0.5,extra_three_gold_64,,,,,Center,,,,,,False,False
+TMP,826.999,1199.076,126.999,60.923,70,0.5,0.5,extra_three_price,130,42.0,#FFFFFF,1.68,Center,10_store.extra_three_price,0,0.0,126.999,0,False,False
+TMP,66.0,1350.462,340.0,75.693,71,0.5,0.5,left_heart_title,Kalpler,52.0,#FFFFFF,2.08,Center,10_store.left_heart_title,0,0.0,340.0,0,False,True
+ui/ext_glass.png,53.0,1442.768,974.0,378.462,72,0.5,0.5,hearts_68,,,,,Center,,,,,,False,False
+ui/ext_old_switchheart.png,105.0,1475.078,90.001,75.693,73,0.5,0.5,heart_0_69,,,,,Center,,,,,,False,False
+TMP,224.001,1482.462,487.0,60.923,74,0.5,0.5,left_offer_0,Kalpleri doldur,42.0,#FFFFFF,1.68,Center,10_store.left_offer_0,0,0.0,487.0,0,False,True
+ui/06_pause_restart.png,739.001,1471.384,244.0,84.0,75,0.5,0.5,lives_0_71,,,,,Center,,,,,,True,False
+ui/ext_old_gold.png,765.001,1485.23,66.0,51.692,76,0.5,0.5,lives_0_gold_72,,,,,Center,,,,,,False,False
+TMP,826.999,1479.693,126.999,60.923,77,0.5,0.5,lives_0_price,40,42.0,#FFFFFF,1.68,Center,10_store.lives_0_price,0,0.0,126.999,0,False,False
+ui/ext_div.png,109.0,1571.077,862.0,1.846,78,0.5,0.5,line_74,,,,,Center,,,,,,False,False
+ui/ext_old_switchheart.png,105.0,1592.308,90.001,75.693,79,0.5,0.5,heart_1_75,,,,,Center,,,,,,False,False
+ui/ext_old_infinity.png,117.001,1603.384,66.0,40.616,80,0.5,0.5,unlimited_1_76,,,,,Center,,,,,,False,False
+TMP,224.001,1599.693,487.0,60.923,81,0.5,0.5,left_offer_1,Sınırsız kalp · 1 saat,42.0,#FFFFFF,1.68,Center,10_store.left_offer_1,0,0.0,487.0,0,False,True
+ui/06_pause_restart.png,739.001,1588.615,244.0,84.0,82,0.5,0.5,lives_1_78,,,,,Center,,,,,,True,False
+ui/ext_old_gold.png,765.001,1602.461,66.0,51.692,83,0.5,0.5,lives_1_gold_79,,,,,Center,,,,,,False,False
+TMP,826.999,1596.923,126.999,60.923,84,0.5,0.5,lives_1_price,90,42.0,#FFFFFF,1.68,Center,10_store.lives_1_price,0,0.0,126.999,0,False,False
+ui/ext_div.png,109.0,1688.308,862.0,1.846,85,0.5,0.5,line_81,,,,,Center,,,,,,False,False
+ui/ext_old_switchheart.png,105.0,1709.539,90.001,75.693,86,0.5,0.5,heart_2_82,,,,,Center,,,,,,False,False
+ui/ext_old_infinity.png,117.001,1720.615,66.0,40.616,87,0.5,0.5,unlimited_2_83,,,,,Center,,,,,,False,False
+TMP,224.001,1716.924,487.0,60.923,88,0.5,0.5,left_offer_2,Sınırsız kalp · 3 saat,42.0,#FFFFFF,1.68,Center,10_store.left_offer_2,0,0.0,487.0,0,False,True
+ui/06_pause_restart.png,739.001,1705.845,244.0,84.0,89,0.5,0.5,lives_2_85,,,,,Center,,,,,,True,False
+ui/ext_old_gold.png,765.001,1719.693,66.0,51.692,90,0.5,0.5,lives_2_gold_86,,,,,Center,,,,,,False,False
+TMP,826.999,1714.154,126.999,60.923,91,0.5,0.5,lives_2_price,220,42.0,#FFFFFF,1.68,Center,10_store.lives_2_price,0,0.0,126.999,0,False,False
+ui/ext_row.png,53.0,1873.846,974.0,187.384,92,0.5,0.5,remove_89,,,,,Center,,,,,,False,False
+ui/ext_old_no_ads.png,91.001,1899.693,147.0,135.692,93,0.5,0.5,no_ads_90,,,,,Center,,,,,,False,False
+TMP,260.999,1886.768,430.0,69.232,94,0.5,0.5,left_no_ads,Reklamsız,48.001,#FFFFFF,1.92,Center,10_store.left_no_ads,0,0.0,430.0,0,False,True
+TMP,260.999,1954.155,443.0,48.001,95,0.5,0.5,left_ads1,Geçiş reklamlarını kaldırır.,32.999,#FFFFFF,1.32,Center,10_store.left_ads1,0,0.0,443.0,0,False,True
+TMP,260.999,1993.847,440.001,48.001,96,0.5,0.5,left_ads2,Ödüllü reklamlar kalır.,32.999,#FFFFFF,1.32,Center,10_store.left_ads2,0,0.0,440.001,0,False,True
+ui/07_win_next.png,738.001,1924.615,246.0,84.923,97,0.5,0.5,teal_94,,,,,Center,,,,,,True,False
+TMP,745.0,1935.693,232.999,56.308,98,0.5,0.5,ads_price,"₺149,99",39.0,#532000,1.56,Center,10_store.ads_price,0,0.0,232.999,2,False,False
+TMP,179.999,2080.616,719.999,55.384,99,0.5,0.5,restore,Satın alımları geri yükle,38.0,#FFFFFF,1.52,Center,10_store.restore,0,0.0,719.999,0,True,False

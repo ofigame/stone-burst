@@ -1,0 +1,16 @@
+﻿file,x,y,w,h,layer,pivot_x,pivot_y,id,text,font_px,color,stroke_px,anchor,key,angle,depth,maxW,style,button
+SHADE,0.0,0.0,1080.0,2160.0,0,0.5,0.5,shade,,,,,Fill,,,,,,False
+ui/07_win_panel.png,42.188,421.875,999.844,1269.844,1,0.5,0.5,panel,,,,,Modal,,,,,,False
+ui/pet_penguin.png,345,459,390,367,1,0.5,0.5,hero,,,,,Modal,,,,,,False
+ui/07_win_success.png,234.141,985.0,97.031,97.031,2,0.5,0.5,success,,,,,Modal,,,,,,False
+ui/07_win_next.png,187.734,1299.766,700.312,198.281,3,0.5,0.5,next,,,,,Modal,,,,,,True
+ui/07_win_home.png,240.469,1501.141,601.172,128.672,4,0.5,0.5,home,,,,,Modal,,,,,,True
+TMP,297.422,828.984,533.672,99.141,5,0.5,0.5,title,Kazandın!,127.111,#FFFEF8,5.084,Modal,07_win.title,-2,25.312,670.781,0,False
+TMP,358.594,989.0,523.125,56.953,6,0.5,0.5,animalText,Penguen kurtarıldı,59.948,#FFFEF8,2.405,Modal,07_win.animalText,-2,0.0,563.203,0,False
+TMP,468.281,1066.0,221.484,46.406,7,0.5,0.5,moves,3 hamle,59.505,#FFFEF8,2.384,Modal,07_win.moves,-2,0.0,527.344,0,False
+TMP,288.984,1360.938,518.906,63.281,8,0.5,0.5,primaryText,Sonraki bölüm,80.093,#532000,2.805,Modal,07_win.primaryText,0,0.0,573.75,2,False
+TMP,377.578,1534.891,343.828,52.734,9,0.5,0.5,homeText,Haritaya dön,54.928,#FFFEF8,2.194,Modal,07_win.homeText,0,0.0,493.594,0,False
+ui/06_pause_restart.png,240.469,1150.0,601.172,120.0,4,0.5,0.5,ad,,,,,Modal,,,,,,True
+ui/ext_old_video.png,272.0,1180.0,60.0,60.0,10,0.5,0.5,adIcon,,,,,Modal,,,,,,False
+TMP,350.0,1181.0,350.0,56.0,10,0.5,0.5,adText,Reklam izle: +10,50.0,#FFFEF8,2.1,Modal,07_win.adText,0,0.0,360.0,0,False
+ui/ext_old_gold.png,712.0,1180.0,70.0,59.0,10,0.5,0.5,adGold,,,,,Modal,,,,,,False

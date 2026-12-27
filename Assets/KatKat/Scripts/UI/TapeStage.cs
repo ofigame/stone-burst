@@ -3485,9 +3485,10 @@ namespace KatKat.UI
         /// <summary>F39 6.3: hamle sayacı mercan kırmızısıyla büyür, bekleyen canlılar üzülür, 550 ms'de lose-jingle, 850 ms'de panel.</summary>
         private void LoseFlow()
         {
-            LogEnd("kaybetti");
             _ended = true;
-            Lost?.Invoke(_index);
+            // 2026-12-28: hamle bittiyse önce reklamla +5 hamle teklifi; kayıp (kalp) oyuncu vazgeçince yazılır.
+            _lossPending = true;
+            if (!CanAdRevive) CommitLoss();
             Haptic?.Invoke(0);
             var mb = _movesBox;
             if (_movesText) _movesText.color = GlassArt.Hex(0xE0533F);

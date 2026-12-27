@@ -12,7 +12,7 @@ namespace KatKat.UI
     /// </summary>
     public sealed partial class MenuView
     {
-        private const string PanelDir = "Tape/SatinPanels/";
+        private const string PanelDir = SatinPanel.Dir;
         private SatinPanel _satinRank;
 
         private RectTransform DialogHost => _page ? _page : _safe;
@@ -29,8 +29,8 @@ namespace KatKat.UI
                 var g = lang;
                 bool cur = g.Code == Loc.Code;
                 var t = p.Txt("lang_" + g.Code + "_label");
-                if (t) { t.text = ArabicShaper.ShapeLines(g.NativeName); t.color = cur ? Color.white : SatinKit.Hex("#00524F"); }
-                p.Sprite("lang_" + g.Code, cur ? "ui/primary" : "ui/small");
+                if (t) { t.text = ArabicShaper.ShapeLines(g.NativeName); t.color = cur ? SatinKit.Hex("#532604") : SatinKit.Hex("#DEFAFF"); }
+                p.Sprite("lang_" + g.Code, cur ? "ui/amber" : "ui/aqua"); // Okyanus: seçili amber, diğerleri aqua
                 Pressable(p, "lang_" + g.Code, () => p.Close(() => { if (g.Code != Loc.Code) LanguagePicked?.Invoke(g.Code); }));
             }
             Pressable(p, "lang_close", () => p.Close());
@@ -54,7 +54,7 @@ namespace KatKat.UI
             {
                 if (r.Id != "message_0") return false;
                 // Açıklama dört satırlık alanda tek metin olarak kaydırılır (dile göre satır sayısı değişir).
-                var rr = new SatinKit.Row { File = r.File, Id = r.Id, X = r.X, Y = r.Y, Wd = r.Wd, Ht = 1202f - r.Y, Px = r.Px, Py = r.Py, Color = r.Color, Font = r.Font, Stroke = r.Stroke, Layer = r.Layer };
+                var rr = r.Copy(); rr.Ht = 1237f - r.Y; rr.MaxW = 0f; // HD: message_3 alt kenarına dek
                 var t = SatinKit.Text(card, rr, Loc.T("acct.delete.info"));
                 t.textWrappingMode = TextWrappingModes.Normal;
                 t.enableAutoSizing = true; t.fontSizeMax = r.Font; t.fontSizeMin = r.Font * 0.6f;
@@ -106,7 +106,7 @@ namespace KatKat.UI
                 var area = UiFactory.Rect("TextArea", box);
                 UiFactory.Stretch(area, 40f, 40f, 10f, 10f);
                 area.gameObject.AddComponent<UnityEngine.UI.RectMask2D>();
-                var tx = SatinKit.MakeText(area, "Text", "", ph.fontSize, SatinKit.Hex("#00524F"), 0.07f, 0f, Color.clear);
+                var tx = SatinKit.MakeText(area, "Text", "", ph.fontSize, SatinKit.Hex("#083A52"), 0.07f, 0f, Color.clear);
                 UiFactory.Stretch(tx.rectTransform);
                 tx.alignment = TextAlignmentOptions.MidlineLeft;
                 tx.enableAutoSizing = false;
@@ -119,9 +119,7 @@ namespace KatKat.UI
                 input.characterLimit = max;
                 input.richText = false;
                 input.text = firstTime ? "" : (current ?? "");
-                input.onSelect.AddListener(_ => p.Sprite("name_input", "ui/sb_focus"));
-                input.onDeselect.AddListener(_ => p.Sprite("name_input", "ui/sb_input"));
-            }
+                            }
             _nameInput = input;
             _nameError = hint2;
 
@@ -129,8 +127,8 @@ namespace KatKat.UI
             void Face()
             {
                 bool ok = Valid();
-                p.Sprite("name_save", ok ? "ui/primary" : "ui/sb_off");
-                p.Tint("name_save_label", ok ? Color.white : SatinKit.Hex("#557574"));
+                p.Sprite("name_save", ok ? "ui/amber" : "ui/sb_off");
+                p.Tint("name_save_label", ok ? SatinKit.Hex("#532604") : SatinKit.Hex("#083A52"));
             }
             Face();
             if (input) input.onValueChanged.AddListener(_ =>
@@ -146,7 +144,7 @@ namespace KatKat.UI
                 string problem = KatKat.Game.PlayerNameRules.Problem(clean);
                 if (problem != null)
                 {
-                    if (hint2) { Loc.Set(hint2, Loc.F(problem, min)); hint2.color = SatinKit.Hex("#C2413A"); }
+                    if (hint2) { Loc.Set(hint2, Loc.F(problem, min)); hint2.color = SatinKit.Hex("#FFBEAD"); }
                     return;
                 }
                 busy = true;
@@ -233,10 +231,10 @@ namespace KatKat.UI
             if (At(0) == null) foreach (var c in new[] { "circle_14", "circle_21", "circle_28" }) p.Hide(c);
             else { if (At(1) == null) p.Hide("circle_14"); if (At(2) == null) p.Hide("circle_21"); }
             bool world = m.Scope == LeaderboardScope.World;
-            p.Sprite("rank_world", world ? "ui/sb_tab_on" : "ui/sb_tab");
-            p.Sprite("rank_tr", world ? "ui/sb_tab" : "ui/sb_tab_on");
-            p.Tint("rank_world_label", world ? Color.white : SatinKit.Hex("#00524F"));
-            p.Tint("rank_tr_label", world ? SatinKit.Hex("#00524F") : Color.white);
+            p.Sprite("rank_world", world ? "ui/amber" : "ui/aqua");
+            p.Sprite("rank_tr", world ? "ui/aqua" : "ui/amber");
+            p.Tint("rank_world_label", world ? SatinKit.Hex("#532604") : SatinKit.Hex("#FFF8E8"));
+            p.Tint("rank_tr_label", world ? SatinKit.Hex("#FFF8E8") : SatinKit.Hex("#532604"));
             p.Click("rank_back", () => { _satinRank = null; back?.Invoke(); }, "back_3");
             p.Click("rank_info", () => info?.Invoke(), "sb_info_5");
             Pressable(p, "rank_world", () => { if (!world) RankTabPressed?.Invoke(LeaderboardScope.World); });

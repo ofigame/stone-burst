@@ -1,0 +1,12 @@
+﻿file,x,y,w,h,layer,pivot_x,pivot_y,id,text,font_px,color,stroke_px,anchor,key,angle,depth,maxW,style,button
+SHADE,0.0,0.0,1080.0,2160.0,0,0.5,0.5,shade,,,,,Fill,,,,,,False
+ui/06_pause_panel.png,42.188,421.875,999.844,1269.844,1,0.5,0.5,panel,,,,,Modal,,,,,,False
+ui/pet_penguin.png,345,459,390,367,1,0.5,0.5,hero,,,,,Modal,,,,,,False
+ui/06_pause_resume.png,213.047,1113.75,656.016,183.516,2,0.5,0.5,resume,,,,,Modal,,,,,,True
+ui/06_pause_restart.png,225.703,1316.25,639.141,126.562,3,0.5,0.5,restart,,,,,Modal,,,,,,True
+ui/06_pause_home.png,240.469,1453.359,605.391,126.562,4,0.5,0.5,home,,,,,Modal,,,,,,True
+TMP,251.016,833.203,588.516,86.484,5,0.5,0.5,title,Duraklatıldı,110.869,#FFFEF8,4.43,Modal,06_pause.title,-1,25.312,670.781,0,False
+TMP,396.562,1016.719,288.984,48.516,6,0.5,0.5,summary,Bölüm 40,62.205,#FFFEF8,2.489,Modal,06_pause.summary,0,0.0,664.453,0,False
+TMP,373.359,1170.703,339.609,59.062,7,0.5,0.5,primaryText,Devam et,76.697,#532000,2.679,Modal,06_pause.primaryText,0,0.0,573.75,2,False
+TMP,358.594,1350.0,373.359,54.844,8,0.5,0.5,restartText,Yeniden başla,56.531,#FFFEF8,2.257,Modal,06_pause.restartText,0,0.0,531.562,0,False
+TMP,375.469,1485.0,341.719,52.734,9,0.5,0.5,homeText,Haritaya dön,54.928,#FFFEF8,2.194,Modal,06_pause.homeText,0,0.0,493.594,0,False

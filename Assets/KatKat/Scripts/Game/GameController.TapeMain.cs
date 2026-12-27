@@ -10,7 +10,7 @@ namespace KatKat.Game
     /// 8. bölümde gelecek 5 bölümde bir reklam çıkacak". Ana sayfa bant haritasıdır (menünün harita sayfası üst kabukla birlikte,
     /// altında Saten Denizler). Yeni oyuncu doğrudan Bant 1'e girer. Can: ilk <see cref="TapeHeartFree"/> bölüm öğretici (can
     /// harcamaz); sonrasında kayıp ya da hamle yapılmış bölümü bırakmak 1 can götürür; can yoksa bölüm açılmaz, kalp kartı gelir.
-    /// Geçiş reklamı ilk kez kazanılan 8., 13., 18. … bölümden sonra (Reklamsız oyna alınmışsa yok).
+    /// Geçiş reklamı ilk kez kazanılan 6., 9., 12. … bölümden sonra, süre korumalarıyla (2026-12-28; Reklamsız oyna alınmışsa yok).
     /// </summary>
     public sealed partial class GameController
     {
@@ -20,7 +20,8 @@ namespace KatKat.Game
         /// <summary>Can harcamayan öğretici bölümler.</summary>
         public const int TapeHeartFree = 5;
 
-        public const int TapeAdFirst = 8, TapeAdEvery = 5;
+        // 2026-12-28 (kullanıcı: "önerdiğin gibi"): 8/5 → 6/3; süre koruması InterstitialPolicy.TimeOk (ad_config.json).
+        public const int TapeAdFirst = 6, TapeAdEvery = 3;
 
         private bool _tapeBuilding, _tapeAdDue;
         private SatinAquarium _aquarium;
@@ -69,6 +70,7 @@ namespace KatKat.Game
         private void WireTapeMain(TapeStage tape)
         {
             tape.Lost = k => { TapeLogEnd(k, false, false); TapeHeartSpend(k); };
+            WireTapeAds(tape);
             // SB Gold ile araç satın alma (ChatGPT E01/E05, 2026-12-25).
             tape.GoldNow = () => Meta.ingots;
             tape.SpendGold = (cost, what) =>
@@ -122,7 +124,9 @@ namespace KatKat.Game
         /// <summary>İlk kez kazanılan bölüm reklam sırasındaysa sonraki geçişte geçiş reklamı.</summary>
         private void TapeMarkWin(int k, bool firstTime)
         {
-            _tapeAdDue = firstTime && TapeAdAfter(k) && !_save.Data.meta.noAds;
+            _tapeAdDue = firstTime && TapeAdAfter(k) && !_save.Data.meta.noAds
+                && (_interstitial == null || _interstitial.TimeOk(Time.realtimeSinceStartup));
+            if (_tape != null) _tape.WinGoldOffer = firstTime && AdAllowedToday(AdTapeWinGold) ? TapeWinAdGold : 0;
             _tapeReviewDue = firstTime;
         }
 
@@ -177,6 +181,9 @@ namespace KatKat.Game
             var parent = page ? page : (RectTransform)_hud.transform; // kendi tam ekranı: üst kabuğun da üstünde
             SatinAquarium.GoldText = _save.Data.meta.ingots.ToString();
             SatinAquarium.HeartsNow = HeartCount;
+            SatinAquarium.RewardPending = k => AquaPending(counts, k);
+            SatinAquarium.ClaimReward = k => AquaClaim(counts, k);
+            WireAquariumAds();
             _aquarium = SatinAquarium.Create(parent, counts, stone);
             _aquarium.Close = AquariumKill;
             Telemetry.SetMode("tape", "aquarium");
@@ -195,6 +202,37 @@ namespace KatKat.Game
                 if (st != null && st.Count > 0) return true;
             }
             return false;
+        }
+
+        /// <summary>Akvaryum ödülü: bir türden her <see cref="AquaStep"/> kurtarmada <see cref="AquaGold"/> SB Gold (canlının üstünde, dokununca).</summary>
+        private const int AquaStep = 10, AquaGold = 5;
+
+        private int AquaClaimed(string kind)
+        {
+            foreach (var e in _save.Data.meta.aquaClaims)
+                if (e.StartsWith(kind + ":") && int.TryParse(e.Substring(kind.Length + 1), out int n)) return n;
+            return 0;
+        }
+
+        private int AquaPending(IDictionary<string, int> counts, string kind)
+        {
+            int n = counts != null && counts.TryGetValue(kind, out int c) ? c : 0;
+            return Mathf.Max(0, n / AquaStep - AquaClaimed(kind));
+        }
+
+        private int AquaClaim(IDictionary<string, int> counts, string kind)
+        {
+            int p = AquaPending(counts, kind);
+            if (p <= 0) return 0;
+            var m = _save.Data.meta;
+            int had = AquaClaimed(kind);
+            m.aquaClaims.RemoveAll(e => e.StartsWith(kind + ":"));
+            m.aquaClaims.Add(kind + ":" + (had + p));
+            int gold = p * AquaGold;
+            m.ingots += gold;
+            _save.Save();
+            _menu?.ShowToast(Loc.AutoF("+{0} SB Gold", gold.ToString()), 1.6f);
+            return gold;
         }
 
         private void AquariumKill()

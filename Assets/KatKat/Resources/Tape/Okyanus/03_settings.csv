@@ -1,0 +1,50 @@
+﻿file,x,y,w,h,layer,pivot_x,pivot_y,id,text,font_px,color,stroke_px,anchor,key,angle,depth,maxW,style,button,left
+ui/openwater.png,0.0,0.0,1080.0,2160.0,-1,0.5,0.5,sea,,,,,Center,,,,,,False,False
+ui/openwater.png,0.0,0.0,1080.0,2160.0,0,0.5,0.5,water_1,,,,,Fill,,,,,,False,False
+ui/ext_row.png,64.001,1572.923,952.001,166.153,4,0.5,0.5,foot,,,,,Center,,,,,,False,False
+ui/ext_badge.png,435.999,1763.077,207.999,192.0,5,0.5,0.5,crest,,,,,Center,,,,,,False,False
+ui/04_regions_ribbon.png,192.0,14.77,696.001,149.538,11,0.5,0.5,bar_2,,,,,Center,,,,,,False,False
+ui/ext_old_circle.png,40.0,27.692,99.999,92.308,12,0.5,0.5,circle_3,,,,,Center,,,,,,True,False
+ui/04_regions_back.png,30.0,18.461,120.0,110.77,13,0.5,0.5,back_4,,,,,Center,,,,,,True,False
+TMP,268.0,38.768,543.999,92.308,14,0.5,0.5,heading,Ayarlar,71.999,#FFFFFF,2.88,Center,03_settings.heading,0,16.0,543.999,0,False,False
+ui/ext_glass.png,45.999,282.462,988.0,1238.768,15,0.5,0.5,prefs_7,,,,,Center,,,,,,False,False
+ui/ext_old_dot.png,107.0,348.922,88.001,81.23,16,0.5,0.5,dot_8,,,,,Center,,,,,,False,False
+ui/ext_old_audio.png,120.0,360.923,62.001,57.232,17,0.5,0.5,audio_9,,,,,Center,,,,,,False,False
+TMP,221.999,356.307,489.999,66.462,18,0.5,0.5,left_audio,Ses,43.999,#FFFFFF,1.76,Center,03_settings.left_audio,0,0.0,489.999,0,False,True
+ui/ext_div.png,133.0,471.692,813.999,1.846,19,0.5,0.5,line_11,,,,,Center,,,,,,False,False
+ui/ext_old_on.png,799.0,351.692,151.999,75.693,20,0.5,0.5,audio_state_12,,,,,Center,,,,,,True,False
+ui/ext_old_dot.png,107.0,514.154,88.001,81.23,21,0.5,0.5,dot_13,,,,,Center,,,,,,False,False
+ui/ext_old_vibrate.png,120.0,526.154,62.001,57.232,22,0.5,0.5,vibrate_14,,,,,Center,,,,,,False,False
+TMP,221.999,521.539,489.999,66.462,23,0.5,0.5,left_vibrate,Titreşim,43.999,#FFFFFF,1.76,Center,03_settings.left_vibrate,0,0.0,489.999,0,False,True
+ui/ext_div.png,133.0,636.924,813.999,1.846,24,0.5,0.5,line_16,,,,,Center,,,,,,False,False
+ui/ext_old_on.png,799.0,516.923,151.999,75.693,25,0.5,0.5,vibrate_state_17,,,,,Center,,,,,,True,False
+ui/ext_old_dot.png,107.0,679.385,88.001,81.23,26,0.5,0.5,dot_18,,,,,Center,,,,,,False,False
+ui/ext_old_motion.png,120.0,691.386,62.001,57.232,27,0.5,0.5,motion_19,,,,,Center,,,,,,False,False
+TMP,221.999,686.768,489.999,66.462,28,0.5,0.5,left_motion,Azaltılmış hareket,43.999,#FFFFFF,1.76,Center,03_settings.left_motion,0,0.0,489.999,0,False,True
+ui/ext_div.png,133.0,802.153,813.999,1.846,29,0.5,0.5,line_21,,,,,Center,,,,,,False,False
+ui/ext_old_off.png,799.0,682.153,151.999,75.693,30,0.5,0.5,motion_state_22,,,,,Center,,,,,,True,False
+ui/ext_old_dot.png,107.0,844.615,88.001,81.23,31,0.5,0.5,dot_23,,,,,Center,,,,,,False,False
+ui/ext_old_language.png,120.0,856.615,62.001,57.232,32,0.5,0.5,language_24,,,,,Center,,,,,,False,False
+TMP,221.999,852.0,489.999,66.462,33,0.5,0.5,left_language,Dil,43.999,#FFFFFF,1.76,Center,03_settings.left_language,0,0.0,489.999,0,False,True
+ui/ext_div.png,133.0,967.385,813.999,1.846,34,0.5,0.5,line_26,,,,,Center,,,,,,False,False
+ui/06_pause_restart.png,718.999,842.769,244.0,84.923,35,0.5,0.5,language_button_27,,,,,Center,,,,,,True,False
+TMP,724.001,853.845,234.999,58.153,36,0.5,0.5,language_action,Türkçe  ›,40.0,#FFFFFF,1.6,Center,03_settings.language_action,0,0.0,234.999,0,False,False
+ui/ext_old_dot.png,107.0,1009.846,88.001,81.23,37,0.5,0.5,dot_29,,,,,Center,,,,,,False,False
+ui/ext_old_bell.png,120.0,1021.847,62.001,57.232,38,0.5,0.5,bell_30,,,,,Center,,,,,,False,False
+TMP,221.999,1017.231,489.999,66.462,39,0.5,0.5,left_bell,Bildirimler,43.999,#FFFFFF,1.76,Center,03_settings.left_bell,0,0.0,489.999,0,False,True
+ui/ext_div.png,133.0,1132.616,813.999,1.846,40,0.5,0.5,line_32,,,,,Center,,,,,,False,False
+ui/ext_old_off.png,799.0,1012.616,151.999,75.693,41,0.5,0.5,bell_state_33,,,,,Center,,,,,,True,False
+ui/ext_old_dot.png,107.0,1175.078,88.001,81.23,42,0.5,0.5,dot_34,,,,,Center,,,,,,False,False
+ui/ext_old_cloud.png,120.0,1187.076,62.001,57.232,43,0.5,0.5,cloud_35,,,,,Center,,,,,,False,False
+TMP,221.999,1182.461,489.999,66.462,44,0.5,0.5,left_cloud,İlerlemeyi kaydet,43.999,#FFFFFF,1.76,Center,03_settings.left_cloud,0,0.0,489.999,0,False,True
+ui/ext_div.png,133.0,1297.846,813.999,1.846,45,0.5,0.5,line_37,,,,,Center,,,,,,False,False
+ui/06_pause_restart.png,718.999,1173.23,244.0,84.923,46,0.5,0.5,cloud_button_38,,,,,Center,,,,,,True,False
+TMP,724.001,1184.309,234.999,58.153,47,0.5,0.5,cloud_action,Kaydet,40.0,#FFFFFF,1.6,Center,03_settings.cloud_action,0,0.0,234.999,0,False,False
+ui/ext_old_dot.png,107.0,1340.307,88.001,81.23,48,0.5,0.5,dot_40,,,,,Center,,,,,,False,False
+ui/ext_old_bin.png,120.0,1352.308,62.001,57.232,49,0.5,0.5,bin_41,,,,,Center,,,,,,False,False
+TMP,221.999,1347.692,489.999,66.462,50,0.5,0.5,left_bin,Hesabı sil,43.999,#FFFFFF,1.76,Center,03_settings.left_bin,0,0.0,489.999,0,False,True
+ui/ext_old_ruby.png,718.999,1338.462,244.0,84.923,51,0.5,0.5,bin_button_43,,,,,Center,,,,,,True,False
+TMP,724.001,1349.538,234.999,58.153,52,0.5,0.5,bin_action,Sil,40.0,#FFFFFF,1.6,Center,03_settings.bin_action,0,0.0,234.999,0,False,False
+TMP,111.999,1605.23,855.999,52.616,53,0.5,0.5,help1,"Ses ve titreşim kapalıyken de hedefler, hamle sayısı",36.001,#FFFFFF,1.44,Center,03_settings.help1,0,0.0,855.999,0,False,False
+TMP,111.999,1652.307,855.999,52.616,54,0.5,0.5,help2,ve renk işaretleri ekranda gösterilir.,36.001,#FFFFFF,1.44,Center,03_settings.help2,0,0.0,855.999,0,False,False
+TMP,99.999,1975.385,880.0,50.768,55,0.5,0.5,version,Stone Burst 1.0.0  ·  OFİGAME,35.001,#FFFFFF,1.4,Center,03_settings.version,0,0.0,880.0,0,False,False

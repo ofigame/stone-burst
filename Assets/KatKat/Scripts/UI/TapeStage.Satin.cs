@@ -32,6 +32,15 @@ namespace KatKat.UI
                     cr.Hold(pose, mouth);
                     return true;
                 }
+                // Okyanus (2026-12-27): "hero" yuvası (örnek penguen) yerine bölümün gerçek canlısı; şeridin arkasından yükselir.
+                if (r.Id == "hero")
+                {
+                    // Okyanus HD: hero satırı (örnek penguen) panelden ayrı; yerine bölümün gerçek canlısı, ayakları satır altında.
+                    float w = r.Wd * 0.9f, foot = r.Y + r.Ht;
+                    cr = PanelCritter(card, critterKind, foot - w * 0.5f, w, foot);
+                    cr.Hold(pose, mouth);
+                    return true;
+                }
                 if (r.File == "ui/frost.png" && !frost) return true;
                 return false;
             });
@@ -51,7 +60,7 @@ namespace KatKat.UI
                     if (im) im.color = new Color(1f, 1f, 1f, p < 0.35f ? p / 0.35f : 1f - (p - 0.35f) / 0.65f);
                 });
             }
-            if (frost && _satin.Item("frost_5") is RectTransform fr)
+            if (frost && (_satin.Item("ice") ?? _satin.Item("frost_5")) is RectTransform fr)
             {
                 var fi = fr.GetComponent<Image>();
                 if (fi) { fi.color = new Color(1f, 1f, 1f, 0f); T(0.1f, 0.18f, p => { if (fi) fi.color = new Color(1f, 1f, 1f, p); }); }
@@ -70,28 +79,41 @@ namespace KatKat.UI
 
         private void SatinPause()
         {
-            var p = SatinModal("06_pause", r => r.Id == "summary" ? "Bölüm " + _lv.Id : null, Kind(0), "normal", "calm");
-            SatinClick(p, "resume_8", "resume_label", () => p.Close(CloseSheet));
-            SatinClick(p, "restart_10", "restart_label", () => Go(_index));
-            SatinClick(p, "map_12", "map_label", () => Leave());
+            var p = SatinModal("06_pause", r => r.Id == "summary" ? Loc.AutoF("Bölüm {0}", _lv.Id.ToString()) : null, Kind(0), "normal", "calm");
+            SatinClick(p, "resume", "primaryText", () => p.Close(CloseSheet));
+            SatinClick(p, "restart", "restartText", () => Go(_index));
+            SatinClick(p, "home", "homeText", () => Leave());
         }
 
         private void SatinWin()
         {
             int last = Mathf.Max(0, _lv.Animals.Count - 1);
             bool more = _index < Levels.Count;
-            var p = SatinModal("07_win", r => r.Id == "summary" ? RescuedLine() : null, Kind(last), "raised", "laugh");
-            if (more) SatinClick(p, "proceed_11", "proceed_label", () => Go(_index + 1));
-            else { p.Hide("proceed_11"); p.Hide("proceed_label"); }
-            SatinClick(p, "map_13", "map_label", () => Leave());
+            // Okyanus 07: summary = kurtarılan, moves = hamle sayısı (ayrı satır).
+            string Saved() => _lv.Animals.Count == 1 ? Loc.AutoF("{0} kurtarıldı", Loc.Auto(KindName(Kind(0)))) : _lv.Animals.Count + " dost kurtarıldı";
+            bool ad = WinGoldOffer > 0 && Rewarded != null;
+            var p = SatinModal(ad ? "07_win_ad" : "07_win", r => r.Id == "adText" ? Loc.AutoF("Reklam izle: +{0}", WinGoldOffer.ToString()) : r.Id == "animalText" ? Saved() : r.Id == "moves" ? Loc.AutoF("{0} hamle", _st.Used.ToString()) : null, Kind(last), "raised", "laugh");
+            if (ad) SatinClick(p, "ad", "adText", () => AdOffer(p, "tape_win_gold", "moves", () =>
+            {
+                int g = WinGoldOffer;
+                WinGoldOffer = 0;
+                GrantGold?.Invoke(g, "tape_win_gold");
+                foreach (var id in new[] { "ad", "adIcon", "adText", "adGold" }) p.Hide(id);
+                p.SetText("moves", Loc.AutoF("+{0} SB Gold", g.ToString()));
+            }));
+            if (more) SatinClick(p, "next", "primaryText", () => Go(_index + 1));
+            else { p.Hide("next"); p.Hide("primaryText"); }
+            SatinClick(p, "home", "homeText", () => Leave());
         }
 
         private void SatinLost()
         {
             bool stuck = !(_lv.Limited && _st.Used >= TapeRules.MoveCap(_lv, _st));
-            var p = SatinModal("08_moves", r => r.Id == "title" ? (stuck ? "Bantlar kilitlendi!" : "Hamlen bitti!") : null, FirstFree(), "raised", "worry");
-            SatinClick(p, "proceed_8", "proceed_label", () => Go(_index));
-            SatinClick(p, "map_10", "map_label", () => Leave());
+            bool ad = _lossPending && CanAdRevive;
+            var p = SatinModal(ad ? "08_moves_ad" : "08_moves", r => r.Id == "title" ? (stuck ? "Bantlar kilitlendi!" : "Hamlen bitti!") : null, FirstFree(), "raised", "worry");
+            if (ad) SatinClick(p, "ad", "adText", () => AdOffer(p, "tape_moves", "summary", AdRevive));
+            SatinClick(p, "retry", "primaryText", () => Go(_index));
+            SatinClick(p, "home", "homeText", () => Leave());
         }
 
         private void SatinFrozen()

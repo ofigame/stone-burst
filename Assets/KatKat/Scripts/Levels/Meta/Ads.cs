@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using KatKat.Levels;
@@ -102,6 +102,10 @@ namespace KatKat.Meta
             if (now - _lastRewarded < _c.InterstitialAfterRewardedSeconds) return false;
             return true;
         }
+
+        /// <summary>Yalnız süre korumaları (bant oyunu sırayı bölüm numarasıyla sayar): son gösterimden ve ödüllüden bu yana yeterli süre.</summary>
+        public bool TimeOk(double now) => ShownThisSession < _c.InterstitialSessionCap && now - _lastShown >= _c.InterstitialMinSeconds
+            && now - _lastRewarded >= _c.InterstitialAfterRewardedSeconds;
 
         public void Shown(double now)
         {

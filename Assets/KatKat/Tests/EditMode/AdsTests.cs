@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using KatKat.Core;
 using KatKat.Meta;
 using NUnit.Framework;
@@ -46,10 +46,10 @@ namespace KatKat.Tests
             Assert.AreEqual(5f, c.SearchSeconds);
             Assert.AreEqual(2, c.ExtraMoves); // 2026-11-29: +2 hamle
             Assert.AreEqual(1, c.ExtraMovesPerLevel);
-            Assert.AreEqual(8, c.InterstitialFirstLevel);
-            Assert.AreEqual(5, c.InterstitialEveryLevels); // 2026-12-24: 8. bölüm, sonra 5'te bir
-            Assert.AreEqual(150f, c.InterstitialMinSeconds);
-            Assert.AreEqual(90f, c.InterstitialAfterRewardedSeconds);
+            Assert.AreEqual(6, c.InterstitialFirstLevel); // 2026-12-28: 6. bölüm, sonra 3'te bir, ≥120 sn, ödüllüden sonra 180 sn
+            Assert.AreEqual(3, c.InterstitialEveryLevels);
+            Assert.AreEqual(120f, c.InterstitialMinSeconds);
+            Assert.AreEqual(180f, c.InterstitialAfterRewardedSeconds);
             Assert.AreEqual(12, c.InterstitialSessionCap);
         }
 
@@ -93,11 +93,33 @@ namespace KatKat.Tests
         }
 
         [Test]
-        public void Tape_Interstitial_At8_ThenEvery5()
+        public void Tape_Interstitial_At6_ThenEvery3()
         {
-            // 2026-12-24 yapımcı: "ilk reklam 8. bölümde gelecek 5 bölümde bir reklam çıkacak".
-            foreach (int k in new[] { 8, 13, 18, 23, 498 }) Assert.IsTrue(KatKat.Game.GameController.TapeAdAfter(k), "bölüm " + k);
-            foreach (int k in new[] { 1, 5, 7, 9, 12, 14, 500 }) Assert.IsFalse(KatKat.Game.GameController.TapeAdAfter(k), "bölüm " + k);
+            // 2026-12-28 kullanıcı ("önerdiğin gibi"): 6. bölümden sonra her 3 bölümde bir; süre korumaları ayrıca (TimeOk).
+            foreach (int k in new[] { 6, 9, 12, 15, 498 }) Assert.IsTrue(KatKat.Game.GameController.TapeAdAfter(k), "bölüm " + k);
+            foreach (int k in new[] { 1, 5, 7, 8, 10, 13, 500 }) Assert.IsFalse(KatKat.Game.GameController.TapeAdAfter(k), "bölüm " + k);
+        }
+
+        [Test]
+        public void Interstitial_TimeOk_RespectsGaps()
+        {
+            var p = new InterstitialPolicy(new AdConfig { InterstitialMinSeconds = 120f, InterstitialAfterRewardedSeconds = 180f });
+            Assert.IsTrue(p.TimeOk(1000));
+            p.Shown(1000);
+            Assert.IsFalse(p.TimeOk(1100));
+            Assert.IsTrue(p.TimeOk(1121));
+            p.RewardedShown(1200);
+            Assert.IsFalse(p.TimeOk(1350));
+            Assert.IsTrue(p.TimeOk(1381));
+        }
+
+        [Test]
+        public void Tape_AdDailyCaps()
+        {
+            Assert.AreEqual(3, KatKat.Game.GameController.AdDailyCap(KatKat.Game.GameController.AdTapeTool));
+            Assert.AreEqual(10, KatKat.Game.GameController.AdDailyCap(KatKat.Game.GameController.AdTapeWinGold));
+            Assert.AreEqual(10, KatKat.Game.GameController.AdDailyCap(KatKat.Game.GameController.AdAquaDouble));
+            Assert.AreEqual(0, KatKat.Game.GameController.AdDailyCap(KatKat.Game.GameController.AdTapeMoves));
         }
     }
 }

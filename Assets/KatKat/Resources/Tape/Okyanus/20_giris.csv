@@ -1,0 +1,20 @@
+﻿file,x,y,w,h,layer,pivot_x,pivot_y,id,text,font_px,color,stroke_px,anchor,key,angle,depth,maxW,style,button,left
+ui/openwater.png,0.0,0.0,1080.0,2160.0,-1,0.5,0.5,sea,,,,,Center,,,,,,False,False
+ui/openwater.png,0.0,0.0,1080.0,2160.0,0,0.5,0.5,water_0,,,,,Fill,,,,,,False,False
+ui/04_regions_ribbon.png,192.0,14.77,696.001,149.538,11,0.5,0.5,bar_1,,,,,Center,,,,,,False,False
+ui/ext_old_circle.png,40.0,27.692,99.999,92.308,12,0.5,0.5,rank_back,,,,,Center,,,,,,True,False
+ui/04_regions_back.png,30.0,18.461,120.0,110.77,13,0.5,0.5,back_3,,,,,Center,,,,,,True,False
+ui/ext_old_circle.png,948.0,24.0,105.0,96.924,14,0.5,0.5,rank_info,,,,,Center,,,,,,True,False
+TMP,966.001,38.768,69.0,63.693,15,0.5,0.5,sb_info_5,i,55.0,#004949,2.2,Center,20_giris.sb_info_5,0,0.0,69.0,1,False,False
+TMP,268.0,38.768,543.999,92.308,16,0.5,0.5,heading,Sıralama,71.999,#FFFFFF,2.88,Center,20_giris.heading,0,16.0,543.999,0,False,False
+ui/07_win_next.png,65.0,182.769,462.0,97.845,17,0.5,0.5,rank_world,,,,,Center,,,,,,True,False
+TMP,71.999,197.539,448.0,63.693,18,0.5,0.5,rank_world_label,Dünya,45.999,#532000,1.84,Center,20_giris.rank_world_label,0,0.0,448.0,2,False,False
+ui/06_pause_restart.png,553.0,182.769,462.0,97.845,19,0.5,0.5,rank_tr,,,,,Center,,,,,,True,False
+TMP,559.999,197.539,448.0,63.693,20,0.5,0.5,rank_tr_label,Türkiye,45.999,#FFFFFF,1.84,Center,20_giris.rank_tr_label,0,0.0,448.0,0,False,False
+ui/ext_old_panel.png,28.0,699.692,1024.0,773.539,21,0.5,0.5,sb_login_12,,,,,Center,,,,,,False,False
+ui/ext_old_dot.png,489.999,775.385,99.999,92.308,22,0.5,0.5,dot_13,,,,,Center,,,,,,False,False
+ui/ext_cup.png,329.999,529.845,420.0,387.693,23,0.5,0.5,rank_14,,,,,Center,,,,,,False,False
+TMP,110.0,986.77,860.001,76.615,24,0.5,0.5,empty_title,Sıralamaya katıl,56.0,#FFFFFF,2.24,Center,20_giris.empty_title,0,0.0,860.001,0,False,False
+TMP,132.0,1070.769,815.999,66.462,25,0.5,0.5,empty_hint,Dünya ve Türkiye sıralamalarını görmek için giriş yap.,38.0,#FFFFFF,1.52,Center,20_giris.empty_hint,0,0.0,815.999,0,False,False
+ui/07_win_next.png,148.0,1194.461,784.0,144.001,26,0.5,0.5,rank_login,,,,,Center,,,,,,True,False
+TMP,192.0,1201.846,696.001,116.307,27,0.5,0.5,rank_login_label,Google Play Games ile giriş yap,48.001,#532000,1.92,Center,20_giris.rank_login_label,0,0.0,696.001,2,False,False

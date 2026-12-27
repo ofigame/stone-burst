@@ -18,6 +18,7 @@ namespace KatKat.UI
 
         private void Go(int index)
         {
+            CommitLoss();
             if (MidLevel) Abandon?.Invoke(_index);
             _ended = true; // ikinci kez cezalandırılmasın
             if (Gate != null) Gate(index, () => Load(index)); else Load(index);
@@ -25,6 +26,7 @@ namespace KatKat.UI
 
         private void Leave()
         {
+            CommitLoss();
             if (MidLevel) Abandon?.Invoke(_index);
             Exit?.Invoke();
         }

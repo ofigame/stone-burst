@@ -1,0 +1,23 @@
+﻿file,x,y,w,h,layer,pivot_x,pivot_y,id,text,font_px,color,stroke_px,anchor,key,angle,depth,maxW,style,button,left
+SHADE,0.0,0.0,1080.0,2160.0,0,0.5,0.5,shade_1,,,,,Fill,,,,,,False,False
+ui/ext_old_panel.png,59.735,565.694,960.529,1162.939,2,0.5,0.5,full_3,,,,,Modal,,,,,,False,False
+ui/ext_heart.png,394.632,431.367,290.735,290.735,4,0.5,0.5,crest,,,,,Modal,,,,,,False,False
+ui/04_regions_ribbon.png,127.82,642.978,824.363,182.17,6,0.5,0.5,satin_mint_4,,,,,Modal,,,,,,False,False
+TMP,238.224,674.26,603.551,106.726,13,0.5,0.5,title,Kalpler,71.763,#FFFFFF,2.87,Modal,01_hearts_full.title,0,18.4,603.551,0,False,False
+ui/ext_old_switchheart.png,442.475,825.147,195.05,169.288,14,0.5,0.5,switchheart_6,,,,,Modal,,,,,,False,False
+TMP,466.395,841.708,147.207,104.884,15,0.5,0.5,balance,3,82.804,#FFFFFF,3.31,Modal,01_hearts_full.balance,0,0.0,147.207,0,False,False
+TMP,162.78,988.915,754.439,78.203,16,0.5,0.5,status,Kalplerin dolu!,49.682,#FFFFFF,1.99,Modal,01_hearts_full.status,0,0.0,754.439,0,False,False
+TMP,165.542,1080.92,748.919,50.602,17,0.5,0.5,rule_1,Bölüm 6’dan itibaren kaybedince veya yarıda,31.282,#FFFFFF,1.25,Modal,01_hearts_full.rule_1,0,0.0,748.919,0,False,False
+TMP,165.542,1127.843,748.919,49.682,18,0.5,0.5,rule_2,bırakınca 1 kalp gider. Her 30 dakikada 1 kalp dolar.,31.282,#FFFFFF,1.25,Modal,01_hearts_full.rule_2,0,0.0,748.919,0,False,False
+ui/06_pause_restart.png,177.502,1216.166,724.996,112.246,19,0.5,0.5,hour_11,,,,,Modal,,,,,,True,False
+ui/ext_old_gold.png,211.543,1239.167,77.283,67.162,20,0.5,0.5,gold_12,,,,,Modal,,,,,,False,False
+TMP,285.147,1240.089,108.565,65.323,21,0.5,0.5,hour_price,90,41.403,#FFFFFF,1.66,Modal,01_hearts_full.hour_price,0,0.0,108.565,0,False,False
+ui/ext_div.png,410.273,1246.529,2.761,52.443,22,0.5,0.5,line_14,,,,,Modal,,,,,,False,False
+TMP,420.394,1243.768,451.744,57.964,23,0.5,0.5,hour_name,Sınırsız kalp · 1 saat,36.802,#FFFFFF,1.47,Modal,01_hearts_full.hour_name,0,0.0,451.744,0,False,False
+ui/06_pause_restart.png,177.502,1348.654,724.996,112.246,24,0.5,0.5,three_hours_16,,,,,Modal,,,,,,True,False
+ui/ext_old_gold.png,211.543,1371.655,77.283,67.162,25,0.5,0.5,gold_17,,,,,Modal,,,,,,False,False
+TMP,285.147,1372.575,108.565,65.323,26,0.5,0.5,three_hours_price,220,41.403,#FFFFFF,1.66,Modal,01_hearts_full.three_hours_price,0,0.0,108.565,0,False,False
+ui/ext_div.png,410.273,1379.014,2.761,52.443,27,0.5,0.5,line_19,,,,,Modal,,,,,,False,False
+TMP,420.394,1376.255,451.744,57.964,28,0.5,0.5,three_hours_name,Sınırsız kalp · 3 saat,36.802,#FFFFFF,1.47,Modal,01_hearts_full.three_hours_name,0,0.0,451.744,0,False,False
+ui/06_pause_restart.png,199.583,1488.502,680.835,103.045,29,0.5,0.5,close_21,,,,,Modal,,,,,,True,False
+TMP,254.785,1502.301,570.43,70.843,30,0.5,0.5,close_label,Kapat,45.082,#FFFFFF,1.8,Modal,01_hearts_full.close_label,0,0.0,570.43,0,False,False

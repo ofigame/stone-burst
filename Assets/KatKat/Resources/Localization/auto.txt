@@ -1,4 +1,4 @@
-# Otomatik çeviri tablosu: ilk sütun Türkçe kaynak metin (sayılar {0}…). Loc.Auto kullanır.
+﻿# Otomatik çeviri tablosu: ilk sütun Türkçe kaynak metin (sayılar {0}…). Loc.Auto kullanır.
 tr	en	es	ar	de	it	fr	ja	ko
 OYNA	PLAY	JUGAR	العب	SPIELEN	GIOCA	JOUER	プレイ	플레이
 Oyna	Play	Jugar	العب	Spielen	Gioca	Jouer	プレイ	플레이
@@ -251,3 +251,34 @@ Geri yüklenecek satın alım yok.	No purchases to restore.	No hay compras para 
 ZPE {0}	ZPE {0}	ZPE {0}	ZPE {0}	ZPE {0}	ZPE {0}	ZPE {0}	ZPE {0}	ZPE {0}
 Yıldız {0}	Stars {0}	Estrellas {0}	النجوم {0}	Sterne {0}	Stelle {0}	Étoiles {0}	スター {0}	별 {0}
 Kilitli	Locked	Bloqueado	مقفل	Gesperrt	Bloccato	Verrouillé	ロック中	잠김
+Kazandın!	You won!	¡Ganaste!	فزت!	Gewonnen!	Hai vinto!	Gagné !	クリア！	성공!
+Penguen kurtarıldı	Penguin rescued	Pingüino rescatado	تم إنقاذ البطريق	Pinguin gerettet	Pinguino salvato	Manchot sauvé	ペンギンを救出	펭귄 구조 완료
+Dostların buz tuttu.	Your friends froze.	Tus amigos se congelaron.	تجمّد أصدقاؤك.	Deine Freunde sind eingefroren.	I tuoi amici si sono congelati.	Tes amis sont gelés.	仲間が凍ってしまった。	친구들이 얼었어요.
+Adını yaz	Enter name	Escribe tu nombre	اكتب اسمك	Name eingeben	Inserisci nome	Entre ton nom	名前を入力	이름 입력
+Bir bölüm seç.	Choose a level.	Elige un nivel.	اختر مرحلة.	Wähle ein Level.	Scegli un livello.	Choisis un niveau.	ステージを選択	레벨을 선택하세요.
+Bu cihazdaki ilerlemen kalır.	Progress on this device stays.	Conservas el progreso de este dispositivo.	يبقى تقدمك على هذا الجهاز.	Der lokale Fortschritt bleibt erhalten.	I progressi sul dispositivo restano.	Ta progression sur cet appareil reste.	この端末の進行状況は残ります。	이 기기의 진행 상황은 유지됩니다.
+Bu işlem geri alınamaz.	This cannot be undone.	No se puede deshacer.	لا يمكن التراجع عن هذا الإجراء.	Das ist endgültig.	L’azione è irreversibile.	Cette action est irréversible.	元には戻せません。	되돌릴 수 없습니다.
+Bölümler	Levels	Niveles	المراحل	Level	Livelli	Niveaux	ステージ	레벨
+Dünya	World	Mundo	العالم	Welt	Mondo	Monde	世界	세계
+Dünya ve Türkiye sıralamalarını görmek için giriş yap.	Sign in to see world and Türkiye rankings.	Inicia sesión para ver las listas mundial y de Turquía.	سجل الدخول لرؤية الترتيب العالمي والتركي.	Anmelden für die Welt- und Türkei-Rangliste.	Accedi per le classifiche mondiale e turca.	Connecte-toi pour voir les classements mondial et turc.	ログインして世界とトルコの順位を確認。	로그인하여 세계 및 튀르키예 순위를 확인하세요.
+Gerçek adını yazmak zorunda değilsin.	You don’t need to use your real name.	No hace falta usar tu nombre real.	لا يلزم استخدام اسمك الحقيقي.	Du musst nicht deinen echten Namen nutzen.	Non serve il tuo vero nome.	Ton vrai nom n’est pas nécessaire.	本名を使う必要はありません。	실명을 쓰지 않아도 됩니다.
+Google Play Games ile giriş yap	Sign in with Google Play Games	Entrar con Google Play Juegos	الدخول عبر Google Play Games	Mit Google Play Spiele anmelden	Accedi con Google Play Giochi	Connexion avec Google Play Jeux	Google Play ゲームでログイン	Google Play 게임으로 로그인
+Hesabın silinsin mi?	Delete your account?	¿Eliminar tu cuenta?	حذف حسابك؟	Konto löschen?	Eliminare l’account?	Supprimer ton compte ?	アカウントを削除しますか？	계정을 삭제할까요?
+SENİN SIRAN	YOUR RANK	TU PUESTO	ترتيبك	DEIN RANG	LA TUA POSIZIONE	TON RANG	自分の順位	내 순위
+Sen	You	Tú	أنت	Du	Tu	Toi	あなた	나
+Sonra	Later	Después	لاحقًا	Später	Più tardi	Plus tard	あとで	나중에
+Sıralama puanı	Ranking score	Puntuación	نقاط الترتيب	Rangpunkte	Punti classifica	Points	スコア	순위 점수
+Sıralamada görünecek adın	Your leaderboard name	Tu nombre en la clasificación	اسمك في الترتيب	Dein Ranglistenname	Nome in classifica	Ton nom au classement	ランキングの表示名	순위에 표시할 이름
+Sıralamadaki kaydın, buluttaki ilerleme kaydın	Your leaderboard entry, cloud progress	Tu clasificación, tu progreso en la nube	سيتم حذف ترتيبك وتقدمك السحابي	Ranglisteneintrag, Cloud-Fortschritt	Classifica, progressi nel cloud	Ton classement, ta progression en ligne	ランキング記録、クラウドの進行状況、	순위 기록과 클라우드 진행 상황,
+Sıralamaya katıl	Join the leaderboard	Únete a la clasificación	انضم إلى الترتيب	Zur Rangliste	Entra in classifica	Rejoins le classement	ランキングに参加	순위 참여
+Türkiye	Türkiye	Turquía	تركيا	Türkei	Turchia	Turquie	トルコ	튀르키예
+Türkçe  ›	English ›	Español ›	العربية	Deutsch ›	Italiano ›	Français ›	日本語 ›	한국어 ›
+Vazgeç	Cancel	Cancelar	إلغاء	Abbrechen	Annulla	Annuler	キャンセル	취소
+ve çevrimiçi hesabın kalıcı olarak silinir.	and online account will be permanently deleted.	y tu cuenta en línea se borrarán para siempre.	وحسابك عبر الإنترنت نهائيًا.	und Online-Konto werden dauerhaft gelöscht.	e account online saranno eliminati per sempre.	et ton compte seront définitivement supprimés.	オンラインアカウントは完全に削除されます。	온라인 계정이 영구 삭제됩니다.
+{0} canlı kurtarıldı · {1}/{2} tür	{0} rescued · {1}/{2} species	{0} rescatados · {1}/{2} especies	تم إنقاذ {0} · الأنواع {1}/{2}	{0} gerettet · {1}/{2} Arten	{0} salvati · {1}/{2} specie	{0} sauvés · {1}/{2} espèces	救出数 {0} · {1}/{2} 種	{0}마리 구조 · {1}/{2}종
++{0} SB Gold	+{0} SB Gold	+{0} SB Gold	+{0} SB Gold	+{0} SB Gold	+{0} SB Gold	+{0} SB Gold	+{0} SB Gold	+{0} SB Gold
+Reklam izle: +{0} hamle	Watch ad: +{0} moves	Ver anuncio: +{0} movimientos	شاهد إعلانًا: +{0} حركات	Werbung ansehen: +{0} Züge	Guarda un video: +{0} mosse	Regarder une pub : +{0} coups	広告を見る: +{0}手	광고 보기: +{0}수
++{0} hamleyle devam edebilirsin.	Keep going with +{0} moves.	Sigue con +{0} movimientos.	تابع مع +{0} حركات.	Mach weiter mit +{0} Zügen.	Continua con +{0} mosse.	Continue avec +{0} coups.	+{0}手で続けられます。	+{0}수로 계속할 수 있어요.
+Reklam izle: +{0}	Watch ad: +{0}	Ver anuncio: +{0}	شاهد إعلانًا: +{0}	Werbung ansehen: +{0}	Guarda un video: +{0}	Regarder une pub : +{0}	広告を見る: +{0}	광고 보기: +{0}
+Reklam izle: {0} ücretsiz	Watch ad: {0} free	Ver anuncio: {0} gratis	شاهد إعلانًا: {0} مجانًا	Werbung ansehen: {0} gratis	Guarda un video: {0} gratis	Regarder une pub : {0} gratuit	広告を見る: {0}個無料	광고 보기: {0}개 무료
+Reklam şu an hazır değil. Biraz sonra dene.	No ad is ready right now. Try again soon.	No hay anuncios ahora. Inténtalo pronto.	لا يوجد إعلان الآن. حاول بعد قليل.	Gerade ist keine Werbung bereit. Versuch es gleich nochmal.	Nessun video pronto ora. Riprova tra poco.	Aucune pub disponible. Réessaie bientôt.	今は広告がありません。少し後でもう一度。	지금은 광고가 없어요. 잠시 후 다시 시도하세요.

@@ -1,0 +1,28 @@
+﻿file,x,y,w,h,layer,pivot_x,pivot_y,id,text,font_px,color,stroke_px,anchor,key,angle,depth,maxW,style,button,left
+SHADE,0.0,0.0,1080.0,2160.0,0,0.5,0.5,shade_1,,,,,Fill,,,,,,False,False
+ui/ext_old_panel.png,141.664,535.148,796.673,1193.484,2,0.5,0.5,tool_3,,,,,Modal,,,,,,False,False
+ui/ext_hourglass.png,419.43,431.367,241.14,241.14,4,0.5,0.5,crest,,,,,Modal,,,,,,False,False
+ui/04_regions_ribbon.png,198.131,606.88,683.735,151.092,6,0.5,0.5,satin_mint_4,,,,,Modal,,,,,,False,False
+TMP,289.704,632.825,500.593,88.52,13,0.5,0.5,title,Ekstra süre,59.522,#FFFFFF,2.38,Modal,14_time.title,0,15.261,500.593,0,False,False
+ui/ext_old_extra_normal.png,444.612,755.684,190.774,190.774,14,0.5,0.5,extra_normal_6,,,,,Modal,,,,,,False,False
+TMP,217.972,969.351,644.817,50.363,15,0.5,0.5,line1,Bu denemeye 20 saniye ekler.,32.05,#FFFFFF,1.28,Modal,14_time.line1,0,0.0,644.817,0,False,False
+TMP,215.684,1015.137,648.633,50.363,16,0.5,0.5,line2,Her denemede bir kez kullanılır.,32.05,#FFFFFF,1.28,Modal,14_time.line2,0,0.0,648.633,0,False,False
+ui/ext_row.png,345.41,1091.445,389.18,79.363,17,0.5,0.5,wallet_9,,,,,Modal,,,,,,False,False
+ui/ext_old_gold.png,367.54,1104.418,64.1,54.179,18,0.5,0.5,gold_10,,,,,Modal,,,,,,False,False
+TMP,431.639,1105.182,143.463,46.55,19,0.5,0.5,balance_text,SB Gold,29.761,#FFFFFF,1.19,Modal,14_time.balance_text,0,0.0,143.463,0,False,False
+TMP,580.445,1097.552,123.622,61.047,20,0.5,0.5,balance,140,38.918,#FFFFFF,1.56,Modal,14_time.balance,0,0.0,123.622,0,False,False
+ui/07_win_next.png,239.34,1207.438,601.322,96.15,21,0.5,0.5,offer_0_13,,,,,Modal,,,,,,True,False
+TMP,284.363,1224.988,161.776,57.232,22,0.5,0.5,left_offer_0_qty,1 adet,36.629,#532000,1.47,Modal,14_time.left_offer_0_qty,0,0.0,161.776,2,False,True
+ui/ext_old_gold.png,654.465,1229.567,59.522,49.602,23,0.5,0.5,offer_0_gold_15,,,,,Modal,,,,,,False,False
+TMP,705.592,1222.699,122.858,61.047,24,0.5,0.5,offer_0_price,50,38.918,#532000,1.56,Modal,14_time.offer_0_price,0,0.0,122.858,2,False,False
+ui/07_win_next.png,239.34,1322.665,601.322,96.15,25,0.5,0.5,offer_1_17,,,,,Modal,,,,,,True,False
+TMP,284.363,1340.217,161.776,57.232,26,0.5,0.5,left_offer_1_qty,3 adet,36.629,#532000,1.47,Modal,14_time.left_offer_1_qty,0,0.0,161.776,2,False,True
+TMP,433.166,1348.61,183.144,41.207,27,0.5,0.5,offer_1_discount,20 daha az,25.945,#532000,1.04,Modal,14_time.offer_1_discount,0,0.0,183.144,2,False,False
+ui/ext_old_gold.png,654.465,1344.794,59.522,49.602,28,0.5,0.5,offer_1_gold_20,,,,,Modal,,,,,,False,False
+TMP,705.592,1337.926,122.858,61.047,29,0.5,0.5,offer_1_price,130,38.918,#532000,1.56,Modal,14_time.offer_1_price,0,0.0,122.858,2,False,False
+TMP,222.552,1553.0,634.897,41.207,30,0.5,0.5,hint,Satın alınan araçlar stoğuna eklenir.,25.945,#FFFFFF,1.04,Modal,14_time.hint,0,0.0,634.897,0,False,False
+ui/06_pause_restart.png,375.171,1602.0,329.657,75.547,31,0.5,0.5,close_button,,,,,Modal,,,,,,True,False
+TMP,402.642,1608.1,274.714,54.179,32,0.5,0.5,close,Kapat,34.339,#FFFFFF,1.37,Modal,14_time.close,0,0.0,274.714,0,False,False
+ui/06_pause_restart.png,239.34,1437.9,601.322,96.15,33,0.5,0.5,ad_offer,,,,,Modal,,,,,,True,False
+ui/ext_old_video.png,272.0,1460.0,52.0,52.0,34,0.5,0.5,ad_icon,,,,,Modal,,,,,,False,False
+TMP,340.0,1455.0,470.0,57.232,35,0.5,0.5,ad_label,Reklam izle: 1 ücretsiz,36.629,#FFFEF8,1.47,Modal,14_time.ad_label,0,0.0,470.0,0,False,False

@@ -55,6 +55,8 @@ namespace KatKat.UI
             holder.sizeDelta = new Vector2(DW, DH);
             holder.localScale = _col.localScale;
             string csv = key == "heat" ? "11_heat" : key == "scissors" ? "12_scissors" : _lv.Freeze ? "14_time" : "13_extra";
+            bool ad = Rewarded != null && AdAllowed != null && AdAllowed("tape_tool");
+            if (ad) csv += "_ad";
             var (one, three) = PriceOf(key);
             int gold = GoldNow();
             var p = SatinPanel.Build(holder, csv, holder, r =>
@@ -67,7 +69,7 @@ namespace KatKat.UI
                     case "offer_1_discount": return (one * 3 - three) + " daha az";
                     default: return null;
                 }
-            }, null, null, "Tape/SatinStore/");
+            }, null, null, SatinPanel.Dir);
             p.Driven = true;
             _satin = p;
             int pending = -1; float pendAt = 0f;
@@ -80,8 +82,8 @@ namespace KatKat.UI
                 for (int o = 0; o < 2; o++)
                 {
                     bool ok = g >= cost[o];
-                    p.Sprite("offer_" + o + "_1" + (o == 0 ? "3" : "7"), ok ? "ui/ad" : "ui/deal");
-                    var ink = ok ? Color.white : SatinKit.Hex("#774713");
+                    p.Sprite("offer_" + o + "_1" + (o == 0 ? "3" : "7"), ok ? "ui/amber" : "ui/disabled");
+                    var ink = ok ? SatinKit.Hex("#532604") : SatinKit.Hex("#083A52");
                     p.Tint("left_offer_" + o + "_qty", ink);
                     p.Tint("offer_" + o + "_price", ink);
                     p.SetText("left_offer_" + o + "_qty", pending == o ? "Onayla" : (o == 0 ? "1 adet" : "3 adet"));
@@ -89,7 +91,7 @@ namespace KatKat.UI
                     if (!ok && miss == null) miss = (o == 0 ? "" : "Üçlü paket için ") + (cost[o] - g) + " SB Gold eksik.";
                 }
                 p.SetText("hint", g >= three ? "Satın alınan araçlar stoğuna eklenir." : g >= one ? miss : "SB Gold yetersiz. " + (one - g) + " SB Gold eksik.");
-                if (g < three) p.Tint("hint", SatinKit.Hex("#774713"));
+                if (g < three) p.Tint("hint", SatinKit.Hex("#FFBEAD"));
                 // 0. seçenekte yetersizlik yazısı fiyat solunda (15_low: offer_0_action).
                 if (g < one) p.SetText("left_offer_0_qty", "1 · Mağazaya git");
             }
@@ -116,7 +118,15 @@ namespace KatKat.UI
             }
             SatinClick(p, "offer_0_13", "left_offer_0_qty", () => Pick(0));
             SatinClick(p, "offer_1_17", "left_offer_1_qty", () => Pick(1));
-            SatinClick(p, "close", null, () => p.Close(CloseSheet));
+            if (ad) SatinClick(p, "ad_offer", "ad_label", () => AdOffer(p, "tape_tool", "hint", () =>
+            {
+                if (key == "heat") HeatStock += 1; else if (key == "scissors") CutStock += 1; else ExtraStock += 1;
+                Sound?.Invoke("crystal-chime", 0f, 0.6f);
+                Haptic?.Invoke(1);
+                RefreshTools(); RefreshCut();
+                p.Close(CloseSheet);
+            }));
+            SatinClick(p, "close_button", "close", () => p.Close(CloseSheet));
         }
     }
 }

@@ -1,0 +1,31 @@
+﻿file,x,y,w,h,layer,pivot_x,pivot_y,id,text,font_px,color,stroke_px,anchor,key,angle,depth,maxW,style,button,left
+SHADE,0.0,0.0,1080.0,2160.0,0,0.5,0.5,shade_1,,,,,Fill,,,,,,False,False
+ui/ext_old_panel.png,145.608,539.409,788.786,1189.223,2,0.5,0.5,empty_3,,,,,Modal,,,,,,False,False
+ui/ext_heart.png,420.624,431.367,238.752,238.752,4,0.5,0.5,crest,,,,,Modal,,,,,,False,False
+ui/04_regions_ribbon.png,201.517,605.142,676.966,149.597,6,0.5,0.5,satin_mint_4,,,,,Modal,,,,,,False,False
+TMP,292.182,630.83,495.636,87.642,13,0.5,0.5,title,Kalpler,58.932,#FFFFFF,2.36,Modal,17_hearts_refill.title,0,15.112,495.636,0,False,False
+ui/ext_old_switchheart.png,459.913,754.739,160.175,139.02,14,0.5,0.5,switchheart_6,,,,,Modal,,,,,,False,False
+TMP,479.556,768.34,120.886,86.132,15,0.5,0.5,lives,2,67.998,#FFFFFF,2.72,Modal,17_hearts_refill.lives,0,0.0,120.886,0,False,False
+TMP,234.006,927.758,611.989,61.954,16,0.5,0.5,status,Sonraki kalp: 12:40,39.289,#FFFFFF,1.57,Modal,17_hearts_refill.status,0,0.0,611.989,0,False,False
+TMP,232.495,1004.069,615.011,41.555,17,0.5,0.5,rule1,Bölüm 6’dan itibaren kaybedince veya yarıda,25.688,#FFFFFF,1.03,Modal,17_hearts_refill.rule1,0,0.0,615.011,0,False,False
+TMP,232.495,1041.09,615.011,40.8,18,0.5,0.5,rule2,bırakınca 1 kalp gider. Her 30 dakikada 1 kalp dolar.,25.688,#FFFFFF,1.03,Modal,17_hearts_refill.rule2,0,0.0,615.011,0,False,False
+ui/07_win_next.png,242.317,1097.755,595.367,92.175,19,0.5,0.5,reward_11,,,,,Modal,,,,,,True,False
+ui/ext_old_video.png,339.025,1120.422,46.843,46.843,20,0.5,0.5,video_12,,,,,Modal,,,,,,False,False
+TMP,331.471,1114.376,468.435,54.399,21,0.5,0.5,reward_label,Reklam izle: +1 kalp,34.754,#532000,1.39,Modal,17_hearts_refill.reward_label,0,0.0,468.435,2,False,False
+ui/06_pause_restart.png,242.317,1210.332,595.367,92.175,22,0.5,0.5,fill_14,,,,,Modal,,,,,,True,False
+ui/ext_old_gold.png,270.272,1229.219,63.465,55.154,23,0.5,0.5,gold_15,,,,,Modal,,,,,,False,False
+TMP,330.714,1229.974,89.155,53.644,24,0.5,0.5,fill_price,40,33.999,#FFFFFF,1.36,Modal,17_hearts_refill.fill_price,0,0.0,89.155,0,False,False
+ui/ext_div.png,433.468,1235.265,2.268,43.065,25,0.5,0.5,line_17,,,,,Modal,,,,,,False,False
+TMP,441.779,1232.997,370.972,47.6,26,0.5,0.5,fill_name,Kalpleri doldur,30.221,#FFFFFF,1.21,Modal,17_hearts_refill.fill_name,0,0.0,370.972,0,False,False
+ui/06_pause_restart.png,242.317,1317.619,595.367,92.175,27,0.5,0.5,hour_19,,,,,Modal,,,,,,True,False
+ui/ext_old_gold.png,270.272,1336.506,63.465,55.154,28,0.5,0.5,gold_20,,,,,Modal,,,,,,False,False
+TMP,330.714,1337.261,89.155,53.644,29,0.5,0.5,hour_price,90,33.999,#FFFFFF,1.36,Modal,17_hearts_refill.hour_price,0,0.0,89.155,0,False,False
+ui/ext_div.png,433.468,1342.552,2.268,43.065,30,0.5,0.5,line_22,,,,,Modal,,,,,,False,False
+TMP,441.779,1340.284,370.972,47.6,31,0.5,0.5,hour_name,Sınırsız kalp · 1 saat,30.221,#FFFFFF,1.21,Modal,17_hearts_refill.hour_name,0,0.0,370.972,0,False,False
+ui/06_pause_restart.png,242.317,1424.149,595.367,92.175,32,0.5,0.5,three_24,,,,,Modal,,,,,,True,False
+ui/ext_old_gold.png,270.272,1443.038,63.465,55.154,33,0.5,0.5,gold_25,,,,,Modal,,,,,,False,False
+TMP,330.714,1443.793,89.155,53.644,34,0.5,0.5,three_price,220,33.999,#FFFFFF,1.36,Modal,17_hearts_refill.three_price,0,0.0,89.155,0,False,False
+ui/ext_div.png,433.468,1449.082,2.268,43.065,35,0.5,0.5,line_27,,,,,Modal,,,,,,False,False
+TMP,441.779,1446.816,370.972,47.6,36,0.5,0.5,three_name,Sınırsız kalp · 3 saat,30.221,#FFFFFF,1.21,Modal,17_hearts_refill.three_name,0,0.0,370.972,0,False,False
+ui/06_pause_restart.png,260.449,1535.969,559.1,84.62,37,0.5,0.5,close_29,,,,,Modal,,,,,,True,False
+TMP,305.781,1547.302,468.435,58.177,38,0.5,0.5,close_label,Kapat,37.022,#FFFFFF,1.48,Modal,17_hearts_refill.close_label,0,0.0,468.435,0,False,False

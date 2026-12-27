@@ -1,0 +1,26 @@
+﻿file,x,y,w,h,layer,pivot_x,pivot_y,id,text,font_px,color,stroke_px,anchor,key,angle,depth,maxW,style,button
+ui/04_regions_sea.png,0.0,0.0,1080.0,2160.0,0,0.5,0.5,sea,,,,,Fill,,,,,,False
+ui/04_regions_ribbon.png,215.156,50.625,729.844,185.625,1,0.5,0.5,ribbon,,,,,Top,,,,,,False
+ui/04_regions_region0.png,23.203,297.422,1039.922,295.312,2,0.5,0.5,region0,,,,,Center,,,,,,True
+ui/04_regions_region1.png,23.203,611.719,1039.922,295.312,3,0.5,0.5,region1,,,,,Center,,,,,,True
+ui/04_regions_region2.png,23.203,923.906,1039.922,295.312,4,0.5,0.5,region2,,,,,Center,,,,,,True
+ui/04_regions_region3.png,23.203,1240.312,1039.922,295.312,5,0.5,0.5,region3,,,,,Center,,,,,,True
+ui/04_regions_region4.png,23.203,1554.609,1039.922,295.312,6,0.5,0.5,region4,,,,,Center,,,,,,True
+ui/04_regions_back.png,31.641,46.406,149.766,151.875,7,0.5,0.5,back,,,,,Top,,,,,,True
+ui/04_regions_lock1.png,447.188,780.469,69.609,78.047,8,0.5,0.5,lock1,,,,,Center,,,,,,False
+ui/04_regions_lock2.png,447.188,1094.766,69.609,78.047,9,0.5,0.5,lock2,,,,,Center,,,,,,False
+ui/04_regions_lock3.png,447.188,1409.062,69.609,78.047,10,0.5,0.5,lock3,,,,,Center,,,,,,False
+ui/04_regions_lock4.png,447.188,1723.359,69.609,78.047,11,0.5,0.5,lock4,,,,,Center,,,,,,False
+ui/04_regions_fill0.png,438.75,485.156,170.859,54.844,12,0.5,0.5,fill0,,,,,Center,,,,,,False
+TMP,388.125,88.594,381.797,92.812,13,0.5,0.5,title,Bölgeler,97.706,#FFFEF8,3.902,Top,04_regions.title,0,0.0,561.094,0,False
+TMP,795.234,497.812,128.672,29.531,14,0.5,0.5,progress0,39/100,33.94,#FFFEF8,1.35,Center,04_regions.progress0,0,0.0,137.679,0,False
+TMP,436.641,341.719,449.297,56.953,15,0.5,0.5,regionName0,İlk Kurtarmalar,58.113,#FFFEF8,2.32,Center,04_regions.regionName0,0,0.0,525.234,0,False
+TMP,440.859,426.094,120.234,33.75,16,0.5,0.5,range0,1–100,43.263,#FFFEF8,1.73,Center,04_regions.range0,0,0.0,128.651,0,False
+TMP,442.969,660.234,504.141,48.516,17,0.5,0.5,regionName1,Renkli Katmanlar,61.404,#FFFEF8,2.447,Center,04_regions.regionName1,0,0.0,525.234,0,False
+TMP,447.188,736.172,181.406,33.75,18,0.5,0.5,range1,101–200,43.263,#FFFEF8,1.73,Center,04_regions.range1,0,0.0,194.105,0,False
+TMP,442.969,968.203,491.484,65.391,19,0.5,0.5,regionName2,Donmuş Şeritler,67.416,#FFFEF8,2.7,Center,04_regions.regionName2,0,0.0,525.234,0,False
+TMP,451.406,1048.359,187.734,33.75,20,0.5,0.5,range2,201–300,43.263,#FFFEF8,1.73,Center,04_regions.range2,0,0.0,200.876,0,False
+TMP,445.078,1284.609,417.656,63.281,21,0.5,0.5,regionName3,Kesik Şeritler,65.243,#FFFEF8,2.616,Center,04_regions.regionName3,0,0.0,525.234,0,False
+TMP,449.297,1362.656,189.844,33.75,22,0.5,0.5,range3,301–400,43.263,#FFFEF8,1.73,Center,04_regions.range3,0,0.0,203.133,0,False
+TMP,447.188,1594.688,198.281,54.844,23,0.5,0.5,regionName4,İki Yön,55.962,#FFFEF8,2.236,Center,04_regions.regionName4,0,0.0,525.234,0,False
+TMP,453.516,1676.953,194.062,33.75,24,0.5,0.5,range4,401–500,43.263,#FFFEF8,1.73,Center,04_regions.range4,0,0.0,207.647,0,False

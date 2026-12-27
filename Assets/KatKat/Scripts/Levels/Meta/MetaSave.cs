@@ -69,6 +69,9 @@ namespace KatKat.Meta
         /// <summary>2026-11-30 ilk bölüm ödül sandığı (<see cref="EarlyHelp"/>): sandığı verilmiş bölüm numaraları ("3", "5"…); tekrar oynayınca
         /// yeniden verilmez.</summary>
         public List<string> rewardChests = new List<string>();
+        /// <summary>2026-12-28 akvaryum SB Gold ödülü (kullanıcı: "bir canlıdan belli sayılarda toplandığında sb gold versin, canlı üzerinde
+        /// olsun, tıklandığında kazanılsın"): "tür:alınan eşik sayısı".</summary>
+        public List<string> aquaClaims = new List<string>();
         /// <summary>2026-12-03 rakip yarışı: ortalamayı/hedefi geçme ödülü verilmiş bölümler (kimlik; bir kez) ve bölüm başı en iyi
         /// kazanma puanı ("bölüm|puan"; sunucuya yalnız artınca yazılır).</summary>
         public List<string> rivalBeat = new List<string>();
