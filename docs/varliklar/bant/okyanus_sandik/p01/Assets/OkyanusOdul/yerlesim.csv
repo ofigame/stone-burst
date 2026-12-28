@@ -1,0 +1,45 @@
+file,x,y,w,h,layer,pivot_x,pivot_y,id,text,font_px,color,stroke_px,state
+okyanus.png,0,0,1080,2160,0,0.5,0.5,bg,,0,,0,both
+golge.png,50,1438,973,202,1,0.5,0.5,ground,,0,,0,both
+golge.png,112,1495,854,105,2,0.5,0.5,contact,,0,,0,both
+hale.png,9,444,1063,1068,3,0.5,0.5,aura,,0,,0,open
+kapak_ic.png,127,562,823,589,4,0.5,0.026,inner,,0,,0,open
+govde_acik.png,127,1127,823,444,5,0.5,0,base,,0,,0,open
+hale.png,79,575,923,765,6,0.5,0.5,light,,0,,0,open
+isinlar.png,0,431,1080,822,7,0.5,0,rays,,0,,0,open
+hale.png,146,1058,785,226,8,0.5,0.5,mouth,,0,,0,open
+govde_kapali.png,93,1132,892,439,9,0.5,0,body,,0,,0,closed
+kapak_dis.png,93,787,892,518,10,0.5,0.32,lid,,0,,0,closed
+sizinti.png,91,1118,896,152,11,0.5,0.5,seam,,0,,0,closed
+mor.png,38,673,193,260,12,0.5,0.5,conf0,,0,,0,open
+turkuaz.png,844,711,203,234,13,0.5,0.5,conf1,,0,,0,open
+sari.png,19,939,270,231,14,0.5,0.5,conf2,,0,,0,open
+pembe.png,784,906,264,246,15,0.5,0.5,conf3,,0,,0,open
+odul_gold.png,284,694,484,312,16,0.5,0.5,gold,,0,,0,open
+gun.png,272,458,534,117,17,0.5,0.5,day_bg,,0,,0,closed
+golge.png,59,1853,956,157,18,0.5,0.5,button_shadow,,0,,0,both
+dugme.png,138,1673,792,284,19,0.5,0.5,button,,0,,0,both
+,52,177,977,310,20,0.5,0.5,title,Günlük Ödül,150,#FFF5DD,12,closed
+,62,177,956,310,21,0.5,0.5,congrats,Tebrikler!,167,#FFF5DD,12,open
+,386,462,308,96,22,0.5,0.5,day,1. Gün,69,#FFDF82,2,closed
+,293,970,486,193,23,0.5,0.5,amount,+10,205,#FFF7E3,16,open
+,334,1152,413,102,24,0.5,0.5,currency,SB Gold,79,#FFF9EF,10,open
+,177,1710,715,171,25,0.5,0.5,open_btn,Sandığı aç,114,#003849,0,closed
+,177,1710,715,171,26,0.5,0.5,claim_btn,Al,127,#003849,0,open
+parilti.png,215,226,90,90,27,0.5,0.5,star0,,0,,0,closed
+parilti.png,695,1057,74,74,28,0.5,0.5,star1,,0,,0,closed
+parilti.png,33,1092,59,59,29,0.5,0.5,star2,,0,,0,closed
+parilti.png,963,1133,59,59,30,0.5,0.5,star3,,0,,0,closed
+parilti.png,82,1164,40,40,31,0.5,0.5,star4,,0,,0,closed
+parilti.png,929,1157,40,40,32,0.5,0.5,star5,,0,,0,closed
+parilti.png,907,263,88,88,33,0.5,0.5,star7,,0,,0,open
+parilti.png,572,665,93,93,34,0.5,0.5,star8,,0,,0,open
+parilti.png,259,760,71,71,35,0.5,0.5,star9,,0,,0,open
+parilti.png,804,729,60,60,36,0.5,0.5,star10,,0,,0,open
+parilti.png,26,875,52,52,37,0.5,0.5,star11,,0,,0,open
+parilti.png,71,1074,81,81,38,0.5,0.5,star12,,0,,0,open
+parilti.png,896,1040,79,79,39,0.5,0.5,star13,,0,,0,open
+parilti.png,217,978,55,55,40,0.5,0.5,star14,,0,,0,open
+parilti.png,920,891,48,48,41,0.5,0.5,star15,,0,,0,open
+parilti.png,767,1012,36,36,42,0.5,0.5,star16,,0,,0,open
+parilti.png,206,755,29,29,43,0.5,0.5,star17,,0,,0,open

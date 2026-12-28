@@ -284,3 +284,8 @@ Reklam izle: {0} ücretsiz	Watch ad: {0} free	Ver anuncio: {0} gratis	شاهد �
 Reklam şu an hazır değil. Biraz sonra dene.	No ad is ready right now. Try again soon.	No hay anuncios ahora. Inténtalo pronto.	لا يوجد إعلان الآن. حاول بعد قليل.	Gerade ist keine Werbung bereit. Versuch es gleich nochmal.	Nessun video pronto ora. Riprova tra poco.	Aucune pub disponible. Réessaie bientôt.	今は広告がありません。少し後でもう一度。	지금은 광고가 없어요. 잠시 후 다시 시도하세요.
 Bonus reklam {0} sn sonra · Geç	Bonus ad in {0}s · Skip	Anuncio extra en {0} s · Omitir	إعلان إضافي بعد {0} ث · تخطَّ	Bonus-Werbung in {0} s · Überspringen	Video bonus tra {0} s · Salta	Pub bonus dans {0} s · Passer	{0}秒後にボーナス広告 · スキップ	{0}초 후 보너스 광고 · 건너뛰기
 Dokun!	Tap!	¡Toca!	انقر!	Tippen!	Tocca!	Touche !	タップ！	터치!
+Günlük Ödül	Daily Reward	Premio diario	المكافأة اليومية	Tagesbelohnung	Premio giornaliero	Récompense du jour	デイリー報酬	일일 보상
+Tebrikler!	Congrats!	¡Felicidades!	تهانينا!	Glückwunsch!	Complimenti!	Bravo !	おめでとう！	축하해요!
+{0}. Gün	Day {0}	Día {0}	اليوم {0}	Tag {0}	Giorno {0}	Jour {0}	{0}日目	{0}일차
+Sandığı aç	Open chest	Abrir cofre	افتح الصندوق	Truhe öffnen	Apri forziere	Ouvrir le coffre	宝箱を開ける	상자 열기
+Al	Collect	Recoger	استلم	Einsammeln	Raccogli	Récupérer	受け取る	받기

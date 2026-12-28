@@ -135,6 +135,7 @@ namespace KatKat.Game
             _tapeMap.Settings = ShowSettings;
             _tapeMap.HeartsPressed = () => ShowHeartsCard(null);
             Telemetry.SetMode("tape", "map");
+            if (!_chest) TryDailyChest();
         }
 
         /// <summary>Yakalama: güncel bölüm zorlanmış harita.</summary>

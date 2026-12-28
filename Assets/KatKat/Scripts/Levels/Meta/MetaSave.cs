@@ -72,6 +72,10 @@ namespace KatKat.Meta
         /// <summary>2026-12-28 akvaryum SB Gold ödülü (kullanıcı: "bir canlıdan belli sayılarda toplandığında sb gold versin, canlı üzerinde
         /// olsun, tıklandığında kazanılsın"): "tür:alınan eşik sayısı".</summary>
         public List<string> aquaClaims = new List<string>();
+        /// <summary>2026-12-28 Okyanus günlük ödül sandığı (SatinDaily): son alınan gün (yyyy-MM-dd) ve art arda alınan gün sayısı
+        /// (gün atlanırsa 1. güne döner, 7 günde bir döngü).</summary>
+        public string dailyChestLast = "";
+        public int dailyChestStreak;
         /// <summary>2026-12-03 rakip yarışı: ortalamayı/hedefi geçme ödülü verilmiş bölümler (kimlik; bir kez) ve bölüm başı en iyi
         /// kazanma puanı ("bölüm|puan"; sunucuya yalnız artınca yazılır).</summary>
         public List<string> rivalBeat = new List<string>();
@@ -97,6 +101,8 @@ namespace KatKat.Meta
             rivalBeat ??= new List<string>();
             rivalBest ??= new List<string>();
             if (ingots < 0) ingots = 0;
+            dailyChestLast ??= "";
+            if (dailyChestStreak < 0) dailyChestStreak = 0;
             if (boostMoves < 0) boostMoves = 0;
             if (boostRecolor < 0) boostRecolor = 0;
             if (boostBomb < 0) boostBomb = 0;

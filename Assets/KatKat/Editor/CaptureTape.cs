@@ -116,6 +116,7 @@ namespace KatKat.EditorTools
                     switch (e)
                     {
                         case "harita": S("harita", gc => { gc.ShowTapeMapForTest(23); gc.TapeMapForTest.Tick(0.4f); }); break;
+                        case "gunluk": S("gunluk_kapali", gc => { gc.ShowTapeMapForTest(60); gc.DailyForCapture(3, false); }); S("gunluk_acik", gc => { gc.ShowTapeMapForTest(60); gc.DailyForCapture(3, true); }); break;
                         case "akvaryum": S("akvaryum", gc => { gc.ShowTapeMapForTest(60); gc.ShowAquariumForTest(new System.Collections.Generic.Dictionary<string, int> { { "penguin", 24 }, { "seal", 15 }, { "otter", 12 }, { "turtle", 18 }, { "clownfish", 9 }, { "puffin", 7 }, { "seahorse", 6 }, { "dolphin", 4 }, { "octopus", 3 }, { "axolotl", 2 } }); gc.AquariumForTest.Tick(1.2f); }); break;
                         case "kazan": S("kazan", gc => { var st = Open(gc, 3); st.Rewarded = null; foreach (var id in st.LevelForTest.Solution) { st.TapForTest(id); st.FastForward(); } Run(st, 3.5f); }); break;
                         // 2026-12-28 ödüllü geçiş reklamı geri sayımı (7. bölüm: geçiş reklamından sonraki sıra).
