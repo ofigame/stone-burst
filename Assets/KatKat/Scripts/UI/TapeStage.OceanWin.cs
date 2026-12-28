@@ -14,20 +14,31 @@ namespace KatKat.UI
         /// <summary>Bu kazanmada denetleyicinin verdiği (kaydedilmiş) SB Gold; 0 = ödülsüz tekrar, eski pencere.</summary>
         public int WinGoldBase;
 
-        private OceanWinModal _win;
+        private MonoBehaviour _winHost;
+        private IWinModal _win;
+
+        /// <summary>Patron bölümü: bölüm verisinde bayrak yok, paket kuralı her 25. bölüm (2026-12-28).</summary>
+        public static bool IsBoss(int level) => level > 0 && level % BossEvery == 0;
+        public const int BossEvery = 25;
+
+        private bool WinAlive(IWinModal m) => _winHost && ReferenceEquals(_win, m);
 
         private void OceanWin()
         {
             CloseSheet();
             _busy = false;
-            var host = UiFactory.Stretch(UiFactory.Rect("OceanWin", _sheet));
-            var m = host.gameObject.AddComponent<OceanWinModal>();
+            bool boss = IsBoss(_index);
+            var host = UiFactory.Stretch(UiFactory.Rect(boss ? "OceanBoss" : "OceanWin", _sheet));
+            IWinModal m;
+            if (boss) { var b = host.gameObject.AddComponent<OceanBossModal>(); _winHost = b; m = b; }
+            else { var w = host.gameObject.AddComponent<OceanWinModal>(); _winHost = w; m = w; }
             m.Safe = (RectTransform)_col.parent;
             _win = m;
             int total = WinGoldBase;
             bool more = _index < Levels.Count;
             bool Offer() => WinGoldOffer > 0 && Rewarded != null;
-            m.Label("title", Loc.Auto("Harika!"));
+            m.Label("title", Loc.Auto(boss ? "Muhteşem!" : "Harika!"));
+            if (boss) m.Label("boss", Loc.Auto("Patron Bölümü"));
             m.Label("nextText", Loc.Auto("Sonraki bölüm"));
             m.Label("adText", Loc.Auto("Ödülü 3’e katla"));
             m.Label("map", Loc.Auto("Haritaya dön"));
@@ -40,7 +51,7 @@ namespace KatKat.UI
                 var cr = new TapeCritter(slot, Kind(i), true, 31337 + i);
                 cr.Root.anchorMin = cr.Root.anchorMax = new Vector2(0.5f, 0f);
                 // Tek canlı yuvası (523) başlığa bindiği için %86; ayaklar yuva altında kalır.
-                float k = count == 1 ? 0.86f : 1f;
+                float k = count == 1 && !boss ? 0.86f : 1f;
                 cr.Root.localScale = Vector3.one * (s * k / 512f);
                 cr.Root.anchoredPosition = new Vector2(0f, s * k * 0.48f);
                 cr.Hold("raised", "laugh");
@@ -48,7 +59,7 @@ namespace KatKat.UI
                 // Sevinç: 2,8 sn arayla yüzgeç sallama (bant kurtarma sevinci), arada gülen bekleme.
                 void Cheer()
                 {
-                    if (!cr.Root || _win != m || !m.Visible) return;
+                    if (!cr.Root || !WinAlive(m) || !m.Visible) return;
                     cr.Rescue();
                     After(Mathf.Max(0.5f, cr.RescueSec), () => { if (cr.Root) cr.Hold("raised", "laugh"); });
                     After(2.8f, Cheer);
@@ -56,7 +67,13 @@ namespace KatKat.UI
                 After(0.25f + 0.12f * i, Cheer);
                 return null;
             }, total, Offer(), SatinPanel.ReducedMotion);
-            After(1.04f, () => { if (_win == m && m.Visible) Sound?.Invoke("star-gain", 0f, 0.7f); });
+            if (boss)
+            {
+                // Paket: kilit 960 ms, açılma 1160 ms, külçe 1540 ms.
+                After(0.96f, () => { if (WinAlive(m) && m.Visible) Sound?.Invoke("ui-button", 0f, 0.8f); });
+                After(1.54f, () => { if (WinAlive(m) && m.Visible) Sound?.Invoke("star-gain", 0f, 0.8f); });
+            }
+            else After(1.04f, () => { if (WinAlive(m) && m.Visible) Sound?.Invoke("star-gain", 0f, 0.7f); });
 
             void Grant(string why)
             {
@@ -76,7 +93,7 @@ namespace KatKat.UI
                 if (id == "next")
                 {
                     Go(_index + 1);
-                    if (m && _win == m && m.Visible) m.Resume(total, Offer()); // geçiş iptal edildiyse (kalp kapısı)
+                    if (WinAlive(m) && m.Visible) m.Resume(total, Offer()); // geçiş iptal edildiyse (kalp kapısı)
                 }
                 else if (id == "map") Leave();
                 else if (id == "ad")
@@ -86,7 +103,7 @@ namespace KatKat.UI
                     Rewarded("tape_win_gold", ok =>
                     {
                         _adBusy = false;
-                        if (!m || _win != m) return; // eski ekranın gecikmiş yanıtı
+                        if (!WinAlive(m)) return; // eski ekranın gecikmiş yanıtı
                         if (ok) Grant("tape_win_gold");
                         m.Resume(total, Offer());
                     });
@@ -99,7 +116,7 @@ namespace KatKat.UI
                 string baseText = Loc.Auto("Ödülü 3’e katla");
                 void Step()
                 {
-                    if (!countdown || !m || _win != m || !m.Visible || m.Waiting || _adBusy || !Offer()) { if (m && _win == m) m.Label("adText", baseText); return; }
+                    if (!countdown || !WinAlive(m) || !m.Visible || m.Waiting || _adBusy || !Offer()) { if (WinAlive(m)) m.Label("adText", baseText); return; }
                     if (left > 0) { m.Label("adText", baseText + " · " + left); left--; After(1f, Step); return; }
                     m.Label("adText", baseText);
                     var run = RewardedInterstitial ?? Rewarded;
@@ -108,7 +125,7 @@ namespace KatKat.UI
                     run("tape_win_ri", ok =>
                     {
                         _adBusy = false;
-                        if (!m || _win != m) return;
+                        if (!WinAlive(m)) return;
                         if (ok) Grant("tape_win_ri");
                         m.Resume(total, Offer());
                     });
@@ -119,9 +136,9 @@ namespace KatKat.UI
 
         private void OceanWinTick(float dt)
         {
-            if (_win) _win.Tick(dt);
+            if (_winHost) _win.Tick(dt);
         }
 
-        public bool WinOpenForTest => _win && _win.Visible;
+        public bool WinOpenForTest => _winHost && _win.Visible;
     }
 }

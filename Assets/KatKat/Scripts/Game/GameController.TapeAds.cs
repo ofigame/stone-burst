@@ -20,6 +20,8 @@ namespace KatKat.Game
         public const string AdTapeWinRi = "tape_win_ri";
         /// <summary>2026-12-28 Okyanus kutlaması: ilk kazanma temel ödülü; reklam iki katını ekler (toplam 3×). Geçici, ChatGPT ekonomi onayı bekliyor.</summary>
         public const int TapeWinGold = 5, TapeWinAdGold = TapeWinGold * 2, TapeWinAdFrom = 7;
+        /// <summary>Patron bölümü (her 25.) ilk kazanma ödülü (ChatGPT paket örneği 20; reklam +40, toplam 60).</summary>
+        public const int TapeBossGold = 20;
 
         /// <summary>Yerleşim başına günlük üst sınır (0 = sınırsız).</summary>
         public static int AdDailyCap(string placement) =>

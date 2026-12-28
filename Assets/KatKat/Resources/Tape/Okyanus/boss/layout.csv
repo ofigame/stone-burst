@@ -1,0 +1,45 @@
+file,x,y,w,h,layer,pivot_x,pivot_y,id,text,font_px,color,stroke_px,group
+hale,55,410,970,960,0,0.5,0.5,halo,,0,,0,sky
+isinlar,0,535,1080,810,1,0.5,0.5,rays,,0,,0,sky
+mor,103,634,142,222,2,0.5,0.5,ribbon0,,0,,0,sky
+turkuaz,858,624,140,201,3,0.5,0.5,ribbon1,,0,,0,sky
+sari,37,890,99,148,4,0.5,0.5,ribbon2,,0,,0,sky
+pembe,937,829,105,184,5,0.5,0.5,ribbon3,,0,,0,sky
+kurdele,20,311,1040,355,6,0.5,0.5,banner,,0,,0,sky
+tac,381,47,318,237,7,0.5,0.5,crown,,0,,0,sky
+,74,192,932,253,8,0.5,0.5,title,Muhteşem!,170,#FFF3DA,14,sky
+,310,438,460,101,9,0.5,0.5,boss,Patron Bölümü,57,#FFF1C5,4,sky
+parilti,460,56,78,78,10,0.5,0.5,starTitle,,0,,0,sky
+golge,4,687,1072,270,11,0.5,0.5,shadow,,0,,0,card
+kart,70,0,940,1000,12,0.5,1,frame,,0,,0,card
+kose,55,804,200,227,13,0.5,0.5,left,,0,,0,card
+kose,825,804,200,227,14,0.5,0.5,right,,0,,0,card
+elmas,477,911,126,126,15,0.5,0.5,lower,,0,,0,card
+elmas,477,-44,126,126,16,0.5,0.5,upper,,0,,0,card
+reklam,176,455,728,127,17,0.5,0.5,ad,,0,,0,actions
+oynat,256,486,66,66,18,0.5,0.5,play,,0,,0,actions
+,332,462,507,111,19,0.5,0.5,adText,Ödülü 3’e katla,62,#FFF8E4,3,actions
+dugme,119,594,842,218,20,0.5,0.5,next,,0,,0,actions
+,145,606,790,176,21,0.5,0.5,nextText,Sonraki bölüm,92,#003847,0,actions
+,208,804,664,100,22,0.5,0.5,map,Haritaya dön,64,#FFFFFF,5,actions
+golge,0,878,720,120,23,0.5,0.5,floor,,0,,0,chest
+halka,-27,891,774,95,24,0.5,0.5,ring,,0,,0,chest
+kapak_ic,4,-5,712,562,25,0.5,0.026,inner,,0,,0,chest
+govde_acik,4,540,712,433,26,0.5,0,base,,0,,0,chest
+hale,-30,30,780,682,27,0.5,0.5,light,,0,,0,chest
+isinlar,-103,-61,926,716,28,0.5,0.5,beam,,0,,0,chest
+odul_gold,121,516,464,132,29,0.5,0.5,pile,,0,,0,chest
+govde_kapali,4,618,712,355,30,0.5,0,body,,0,,0,chest
+kapak_dis,4,347,712,410,31,0.5,0.32,lid,,0,,0,chest
+sizinti,0,593,720,137,32,0.5,0.5,seam,,0,,0,chest
+parilti,440,489,95,95,33,0.5,0.5,blink,,0,,0,chest
+odul_gold,155,42,410,251,34,0.5,0.5,gold,,0,,0,chest
+parilti,389,7,126,126,35,0.5,0.5,starGold,,0,,0,chest
+parilti,43,125,94,94,36,0.5,0.5,starLeft,,0,,0,chest
+parilti,630,160,80,80,37,0.5,0.5,starRight,,0,,0,chest
+kulce,-85,272,118,85,38,0.5,0.5,fly0,,0,,0,chest
+kulce,682,299,123,89,39,0.5,0.5,fly1,,0,,0,chest
+kulce,-66,456,94,68,40,0.5,0.5,fly2,,0,,0,chest
+kulce,694,495,97,70,41,0.5,0.5,fly3,,0,,0,chest
+,317,1170,446,210,42,0.5,0.5,amount,+20,180,#FFF4D8,14,front
+,302,1344,476,112,43,0.5,0.5,currency,SB Gold,90,#FFF7EA,8,front

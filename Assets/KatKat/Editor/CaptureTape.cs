@@ -139,6 +139,15 @@ namespace KatKat.EditorTools
                             for (int g = 0; g < 900 && !st.WinOpenForTest; g++) st.Tick(1f / 60f);
                             Run(st, float.Parse(System.Environment.GetEnvironmentVariable("KATKAT_WIN_AT") ?? "2.6", System.Globalization.CultureInfo.InvariantCulture));
                         }); break;
+                        // 2026-12-28 Okyanus patron zaferi (25. bölüm; KATKAT_BOSS_AT saniye, varsayılan 3,2).
+                        case "patron": S("patron", gc =>
+                        {
+                            var st = Open(gc, int.Parse(System.Environment.GetEnvironmentVariable("KATKAT_BOSS_LV") ?? "25"));
+                            var sol = st.LevelForTest.Solution;
+                            st.WinAutoAd = false; for (int q = 0; q < sol.Count; q++) { st.TapForTest(sol[q]); if (q < sol.Count - 1) st.FastForward(); }
+                            for (int g = 0; g < 900 && !st.WinOpenForTest; g++) st.Tick(1f / 60f);
+                            Run(st, float.Parse(System.Environment.GetEnvironmentVariable("KATKAT_BOSS_AT") ?? "3.2", System.Globalization.CultureInfo.InvariantCulture));
+                        }); break;
                         case "bolgeler": S("bolgeler", gc => { gc.ShowTapeMapForTest(260); gc.TapeMapForTest.Tick(0.4f); gc.TapePopupForTest("bolgeler"); }); break;
                         case "bolumler": S("bolumler", gc => { gc.ShowTapeMapForTest(6); gc.TapeMapForTest.Tick(0.4f); gc.ShowTapeLevelsForTest(0); }); break;
                     }

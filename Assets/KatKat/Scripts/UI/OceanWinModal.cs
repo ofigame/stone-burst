@@ -15,7 +15,7 @@ namespace KatKat.UI
     /// Bu sınıf bakiyeye dokunmaz; gösterilen tutar denetleyicinin verdiği kesin toplamdır.
     /// </summary>
     [RequireComponent(typeof(RectTransform))]
-    public sealed class OceanWinModal : MonoBehaviour
+    public sealed class OceanWinModal : MonoBehaviour, IWinModal
     {
         public delegate Action Mount(int rescueIndex, RectTransform slot);
         public event Action<string> Pressed;
@@ -23,7 +23,7 @@ namespace KatKat.UI
         public bool Waiting { get; private set; }
         public bool Ready => Visible && !Waiting && _age >= (_reduce ? 0.18f : 2f);
         /// <summary>Güvenli alan referansı (yoksa kök).</summary>
-        public RectTransform Safe;
+        public RectTransform Safe { get; set; }
 
         private sealed class Part { public RectTransform R; public Vector2 Pos; public CanvasGroup Group; public TextMeshProUGUI Text; }
 
@@ -66,7 +66,7 @@ namespace KatKat.UI
             return s;
         }
 
-        private static void Arch(TMP_TextInfo info)
+        internal static void Arch(TMP_TextInfo info)
         {
             if (info.characterCount < 1) return;
             float mid = (info.characterInfo[0].origin + info.characterInfo[info.characterCount - 1].xAdvance) * 0.5f;
@@ -86,7 +86,7 @@ namespace KatKat.UI
         private static readonly Dictionary<string, Material> Mats = new Dictionary<string, Material>();
 
         /// <summary>Kontur malzemesi (OUTLINE_ON + UpdateShaderRatios; yoksa kontur çizilmez).</summary>
-        private static void Style(TextMeshProUGUI t, string key, Color32 outline, float width, float dilate)
+        internal static void Style(TextMeshProUGUI t, string key, Color32 outline, float width, float dilate)
         {
             if (!Mats.TryGetValue(key, out var m) || !m)
             {
@@ -103,7 +103,7 @@ namespace KatKat.UI
             t.fontSharedMaterial = m;
         }
 
-        private static TextMeshProUGUI MakeText(RectTransform r, string text, float size)
+        internal static TextMeshProUGUI MakeText(RectTransform r, string text, float size)
         {
             var t = r.gameObject.AddComponent<TextMeshProUGUI>();
             if (SatinKit.Font) t.font = SatinKit.Font;
