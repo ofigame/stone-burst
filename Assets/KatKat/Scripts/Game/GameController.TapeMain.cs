@@ -129,7 +129,17 @@ namespace KatKat.Game
             // Geçiş reklamı: sırası gelmişse ya da internetsiz oynanmış bölümler varsa dönüşte bir kez.
             _tapeAdDue = ((firstTime && TapeAdAfter(k) && !_save.Data.meta.noAds) || OfflineAdDueNow)
                 && (_interstitial == null || _interstitial.TimeOk(Time.realtimeSinceStartup));
-            if (_tape != null) _tape.WinGoldOffer = firstTime && AdAllowedToday(AdTapeWinGold) ? TapeWinAdGold : 0;
+            // 2026-12-28 Okyanus kutlaması: ilk kazanmada temel SB Gold (kayda önce yazılır, pencere kesin toplamı gösterir);
+            // reklam ödülü 3'e katlar (temelin iki katı eklenir), ilk 7 bölümde teklif yok.
+            int baseGold = firstTime ? TapeWinGold : 0;
+            if (baseGold > 0)
+            {
+                Meta.ingots += baseGold;
+                _save.Save();
+                GameAnalytics.Log("gold_gain", ("source", "tape_win"), ("amount", baseGold), ("ingots_left", Meta.ingots));
+            }
+            if (_tape != null) _tape.WinGoldBase = baseGold;
+            if (_tape != null) _tape.WinGoldOffer = firstTime && k > TapeWinAdFrom && AdAllowedToday(AdTapeWinGold) ? TapeWinAdGold : 0;
             // Ödüllü geçiş reklamı: geçiş reklamı yokken, sırası gelmişse, süre korumaları uygunsa (reklamsız pakette yok).
             if (_tape != null) _tape.WinAutoAd = _tape.WinGoldOffer > 0 && !_tapeAdDue && TapeRiAfter(k) && !_save.Data.meta.noAds
                 && AdAllowedToday(AdTapeWinRi) && (_interstitial == null || _interstitial.TimeOk(Time.realtimeSinceStartup));

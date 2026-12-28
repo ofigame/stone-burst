@@ -8,9 +8,8 @@ using UnityEngine.UI;
 namespace KatKat.UI
 {
     /// <summary>
-    /// Akvaryum, Okyanus HD (ChatGPT 2026-12-28, 24_aquarium.csv 1080×2160). Onaylı sahnede beş canlı yuvasıyla tek poz: penguen
-    /// (hamak), kaplumbağa, su samuru, palyaço balığı (tünel), fok (yatak). Tür kurtarılmamışsa yuvasıyla gizlenir; boş yuvaya en
-    /// çok kurtarılan diğer tür pet_* pozuyla gelir (PetSlot). Top/Center/Bottom grupları paket Reflow'u gibi: üst güvenli alanın
+    /// Akvaryum, Okyanus HD (ChatGPT 2026-12-28, 24_aquarium.csv 1080×2160). Onaylı deniz zemininde kurtarılan bütün türler
+    /// oyunun TapeCritter rig'iyle (göz kırpma, bakış, kurtarma sevinci) yüzer (kullanıcı 2026-12-28; sahnenin beş sabit pozu kalktı). Top/Center/Bottom grupları paket Reflow'u gibi: üst güvenli alanın
     /// üstüne, alt kart ve düğme altına yaslı, canlılar ortada. Koleksiyon kartı 4 portre/sayfa; ilk sayfa onaylı dört portre,
     /// diğer türler sonraki sayfalarda; kart parmakla sağa sola kayar (kullanıcı 2026-12-25). SB Gold ödülü: bir türden her 10
     /// kurtarmada canlının üstünde külçe, dokununca kazanılır (hak edişi GameController doğrular).
@@ -28,7 +27,6 @@ namespace KatKat.UI
 
         // Onaylı sahnedeki yuva → tür; ilk koleksiyon sayfasının onaylı portreleri.
         private static readonly string[] SlotIds = { "penguin", "turtle", "otter", "fish", "seal" };
-        private static readonly string[] SlotKinds = { "penguin", "turtle", "otter", "clownfish", "seal" };
         private static readonly string[] PortraitKinds = { "penguin", "seal", "clownfish", "turtle" };
 
         public Action Close;
@@ -54,7 +52,59 @@ namespace KatKat.UI
         private Sprite _star;
         private float _t, _nextStar;
 
-        private sealed class Swimmer { public string Kind; public RectTransform Rt; public Vector2 Home; public float Phase, Amp; public bool Busy; }
+        private sealed class Swimmer { public string Kind; public RectTransform Rt; public Vector2 Home; public float Phase, Amp, Size, NextCheer; public bool Busy; public TapeCritter Critter; }
+
+        /// <summary>Satır başına canlı sayısı (1–13 tür).</summary>
+        private static readonly int[][] RowsFor =
+        {
+            new[] { 1 }, new[] { 1 }, new[] { 2 }, new[] { 1, 2 }, new[] { 2, 2 }, new[] { 2, 3 }, new[] { 3, 3 }, new[] { 3, 4 },
+            new[] { 3, 2, 3 }, new[] { 3, 3, 3 }, new[] { 3, 4, 3 }, new[] { 4, 3, 4 }, new[] { 3, 3, 3, 3 }, new[] { 3, 4, 3, 3 },
+        };
+
+        /// <summary>
+        /// Kurtarılan bütün türler (en çok kurtarılan önce) başlık ile koleksiyon kartı arasındaki suya satır satır dizilir; satırlar
+        /// yarım adım kaydırılır, her canlı kendi evresinde yavaşça yüzer. Oyundaki kurtarma sevinci (yüzgeç sallama) 4–8 sn'de bir.
+        /// </summary>
+        private void BuildCritters()
+        {
+            var list = new List<string>(Kinds);
+            list.RemoveAll(k => N(k) <= 0);
+            list.Sort((a, b) => N(b) != N(a) ? N(b).CompareTo(N(a)) : Array.IndexOf(Kinds, a).CompareTo(Array.IndexOf(Kinds, b)));
+            int n = Mathf.Min(list.Count, RowsFor.Length - 1);
+            if (n <= 0) return;
+            var rows = RowsFor[n];
+            float top = 470f, bottom = 1240f; // 2160 tuvalinde: ödül kutusuna yer bırakır; koleksiyon kartının üstüne dek
+            float rowH = (bottom - top) / rows.Length;
+            int maxRow = 0; foreach (int c in rows) maxRow = Mathf.Max(maxRow, c);
+            float size = Mathf.Min(rowH * 1.08f, 980f / maxRow * 0.92f, 400f);
+            int idx = 0;
+            var rng = new System.Random(7);
+            for (int r = 0; r < rows.Length; r++)
+            {
+                int c = rows[r];
+                float gap = 980f / c, cy = top + rowH * (r + 0.5f);
+                for (int i = 0; i < c && idx < n; i++, idx++)
+                {
+                    string kind = list[idx];
+                    float cx = 50f + gap * (i + 0.5f) + (rows.Length > 1 && c == maxRow ? 0f : ((r & 1) == 0 ? -1f : 1f) * gap * 0.08f);
+                    float jy = ((idx * 37) % 5 - 2) * 10f;
+                    var cr = new TapeCritter(_center, kind, true, 9001 + idx);
+                    cr.Root.localScale = Vector3.one * (size / 512f);
+                    cr.Root.anchoredPosition = new Vector2(cx, -(cy + jy));
+                    cr.Amplitude = 1f;
+                    var hit = UiFactory.Image("Hit", cr.Root, null, new Color(1f, 1f, 1f, 0f));
+                    UiFactory.Stretch(hit.rectTransform);
+                    hit.rectTransform.SetAsLastSibling();
+                    var s = new Swimmer
+                    {
+                        Kind = kind, Rt = cr.Root, Home = cr.Root.anchoredPosition, Phase = idx * 1.7f, Amp = 14f, Size = size,
+                        Critter = cr, NextCheer = 1.2f + (float)rng.NextDouble() * 5f,
+                    };
+                    _swim.Add(s);
+                    SatinKit.Tap(hit, () => React(s));
+                }
+            }
+        }
 
         public static SatinAquarium Create(RectTransform parent, IDictionary<string, int> counts, bool stoneRescued)
         {
@@ -78,6 +128,15 @@ namespace KatKat.UI
             _anim.Tick(dt);
             foreach (var s in _swim)
             {
+                if (s.Critter != null && s.Rt)
+                {
+                    s.Critter.Tick(dt);
+                    if (!s.Busy && !SatinPanel.ReducedMotion && (s.NextCheer -= dt) <= 0f)
+                    {
+                        s.NextCheer = UnityEngine.Random.Range(4f, 8f);
+                        Cheer(s, false);
+                    }
+                }
                 if (!s.Rt || s.Busy || s.Amp <= 0f) continue;
                 float a = (_t + s.Phase) * 1.1f;
                 s.Rt.anchoredPosition = s.Home + new Vector2(Mathf.Sin(a * 0.5f) * s.Amp * 0.6f, Mathf.Sin(a) * s.Amp);
@@ -137,23 +196,14 @@ namespace KatKat.UI
             int total = 0, kinds = 0;
             foreach (var k in Kinds) { int n = N(k); total += n; if (n > 0) kinds++; }
 
-            // Boş yuvalara gelecek diğer türler: en çok kurtarılandan.
-            var extra = new List<string>(Kinds);
-            extra.RemoveAll(k => Array.IndexOf(SlotKinds, k) >= 0 || N(k) <= 0);
-            extra.Sort((a, b) => N(b).CompareTo(N(a)));
-            int ei = 0;
 
             foreach (var r in _rows)
             {
                 if (r.Anchor == "Fill") continue;
-                int slot = Array.IndexOf(SlotIds, r.Id);
-                if (slot >= 0)
-                {
-                    string kind = SlotKinds[slot];
-                    if (N(kind) > 0) AddCreature(r, kind, null, kind == "turtle" ? 6f : kind == "clownfish" ? 3f : 0f);
-                    else if (ei < extra.Count) AddCreature(r, extra[ei], SatinKit.S("ui/pet_" + File(extra[ei++]), SatinPanel.Dir), 7f);
-                    continue;
-                }
+                // 2026-12-28 (kullanıcı: "kazandığım tüm canlılar akvaryumda değil", "canlıları hareketli yap, bantlardaki
+                // animasyonları uygula"): sahnenin beş sabit pozu yerine kurtarılan her tür, oyunun TapeCritter rig'iyle (göz
+                // kırpma, etrafa bakma, yüzgeç sallama) suda yüzer; ödül hak edişi olan tür artık her zaman görünür.
+                if (Array.IndexOf(SlotIds, r.Id) >= 0) continue;
                 if (r.Id.StartsWith("portrait") || r.Id.StartsWith("count") || r.Id == "reward") continue; // şerit ve ödül ayrı
                 if (r.IsText)
                 {
@@ -171,26 +221,10 @@ namespace KatKat.UI
                 if (!img) continue;
                 if (r.Id == "back" || r.Id == "return") Press(img, () => Close?.Invoke());
             }
+            BuildCritters();
             BuildPages();
             Strip();
             ShowReward();
-        }
-
-        /// <summary>Canlıyı yuvasına koyar; pet_* yedek pozu oranı korunarak yuvanın %82'sinde. Dokununca türüne özgü tepki.</summary>
-        private void AddCreature(SatinKit.Row r, string kind, Sprite alt, float amp)
-        {
-            var img = alt ? UiFactory.Image(kind, _center, alt, Color.white) : SatinKit.Img(_center, r, null, SatinPanel.Dir);
-            if (!img) return;
-            if (alt)
-            {
-                img.preserveAspect = true;
-                float w = r.Wd * 0.82f, h = r.Ht * 0.82f;
-                SatinKit.Place(img.rectTransform, r.X + (r.Wd - w) / 2f, r.Y + (r.Ht - h) / 2f, w, h);
-            }
-            img.name = kind;
-            var s = new Swimmer { Kind = kind, Rt = img.rectTransform, Home = img.rectTransform.anchoredPosition, Phase = _swim.Count * 1.7f, Amp = amp };
-            _swim.Add(s);
-            SatinKit.Tap(img, () => React(s));
         }
 
         /// <summary>
@@ -212,7 +246,9 @@ namespace KatKat.UI
                 box.anchorMin = box.anchorMax = s.Rt.anchorMin;
                 box.pivot = new Vector2(0.5f, 0.5f);
                 box.sizeDelta = new Vector2(300f, 330f);
-                box.anchoredPosition = new Vector2(home.x + (0.5f - s.Rt.pivot.x) * sz.x, home.y + (1f - s.Rt.pivot.y) * sz.y + 165f);
+                box.anchoredPosition = s.Critter != null
+                    ? new Vector2(Mathf.Clamp(home.x, 160f, SatinKit.W - 160f), home.y + s.Size * 0.42f + 150f)
+                    : new Vector2(home.x + (0.5f - s.Rt.pivot.x) * sz.x, home.y + (1f - s.Rt.pivot.y) * sz.y + 165f);
                 _rewardHome = box.anchoredPosition;
                 // Dokunma alanı: bütün kutu (görünmez).
                 var hit = UiFactory.Image("Hit", box, null, new Color(1f, 1f, 1f, 0f));
@@ -329,8 +365,29 @@ namespace KatKat.UI
             b.onClick.AddListener(() => act());
         }
 
+        /// <summary>Oyundaki kurtarma sevinci: gülerek yüzgeç sallar, sonra beklemeye döner; dokununca küçük sıçrama da.</summary>
+        private void Cheer(Swimmer s, bool hop)
+        {
+            var cr = s.Critter;
+            if (cr == null || !cr.Root) return;
+            cr.Rescue();
+            float dur = Mathf.Max(0.6f, cr.RescueSec * 1.4f);
+            _anim.Add(dur, k => { if (cr.Root) { cr.RescuePhase(k); if (k >= 1f) cr.ResetNeutral(); } });
+            if (!hop) return;
+            s.Busy = true;
+            var rt = s.Rt; var home = rt.anchoredPosition;
+            Bubbles(home + new Vector2(0f, s.Size * 0.3f));
+            _anim.Add(0.5f, k =>
+            {
+                if (!rt) return;
+                rt.anchoredPosition = home + new Vector2(0f, 46f * Mathf.Sin(k * Mathf.PI));
+                if (k >= 1f) { rt.anchoredPosition = home; s.Busy = false; }
+            });
+        }
+
         private void React(Swimmer s)
         {
+            if (s.Critter != null) { if (!s.Busy) { s.NextCheer = UnityEngine.Random.Range(4f, 8f); Cheer(s, true); } return; }
             if (s.Busy || !s.Rt) return;
             s.Busy = true;
             var rt = s.Rt; var home = rt.anchoredPosition; var sc = rt.localScale;

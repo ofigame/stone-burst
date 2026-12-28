@@ -238,6 +238,10 @@ namespace KatKat.Game
         /// geri yükleme çizilmez.</summary>
         private static bool IapRow(SatinKit.Row r) => !ShopCatalog.IapEnabled && (r.Y >= StoreGoldY && r.Y < StoreToolsY || r.Y >= StoreIapBottomY);
 
+        /// <summary>10_store eski başlık satırları (çubuk, geri, logo, kalp, süre, bakiye): yerine ana sayfa üst çubuğu.</summary>
+        private const float StoreHeadH = 140.307f;
+        private static bool StoreHeadRow(SatinKit.Row r) => r.Y < StoreHeadH - 1f && r.Anchor != "Fill" && r.Id != "sea";
+
         private void ShowTapeShop()
         {
             SatinListKill();
@@ -275,13 +279,21 @@ namespace KatKat.Game
                     if (r.Id == "lives_" + i + "_price") return ShopCatalog.HeartPrice(offers[i]).ToString();
                 }
                 return null;
-            }, IapRow, (r, card) =>
-            {
-                if (r.Id != "logo_5") return false;
-                SatinKit.Logo(card, r); // orijinal Stone Burst logosu
-                return true;
-            }, SatinPanel.Dir);
+            }, r => IapRow(r) || StoreHeadRow(r), null, SatinPanel.Dir);
             var p = _satinList;
+            // 2026-12-28 kullanıcı: "bant mağazasının üst katmanını düzelt, anasayfanın üst tasarımını uygula": eski başlık çubuğu
+            // yerine ana sayfa üst çubuğu (solda geri); içerik çubuğun yüksekliği kadar aşağı iner.
+            {
+                long now0 = HeartNow;
+                bool full0 = Hearts.UnlimitedSeconds(m, now0) <= 0 && Hearts.Count(m, now0) >= Hearts.Max;
+                float dy = SatinPanoHome.TopBarH - StoreHeadH;
+                foreach (var r in p.Rows)
+                    if (r.Y >= StoreHeadH && p.Items.TryGetValue(r.Id, out var rt0) && rt0) rt0.anchoredPosition -= new Vector2(0f, dy);
+                var top = SatinPanoHome.TopFor(p.Card, Lives(), full0 ? null : Timer(), m.ingots.ToString(),
+                    () => { SatinListKill(); ShowLevels(); }, () => ShowHeartsCard(null), null);
+                foreach (var kv in top) if (kv.Key != "bar") p.Items[kv.Key] = kv.Value;
+                if (top.TryGetValue("bar", out var bar)) SatinPanel.WideHead((RectTransform)p.transform, p.Stage, bar, SatinPanoHome.TopBarH);
+            }
             // Gerçek para kapalıyken SB Gold paketleri gizli: altındaki araçlar ve kalpler boşluğu kapatacak kadar yukarı çıkar.
             if (!ShopCatalog.IapEnabled)
                 foreach (var r in p.Rows)
@@ -352,9 +364,8 @@ namespace KatKat.Game
                     p.Click(b, () => _menu.ShowToast(Loc.Auto(m.noAds && b == "teal_94" ? "Etkin" : "Şu an kullanılamıyor"), 2f));
                 p.Click("restore", () => _menu.ShowToast(Loc.Auto("Geri yüklenecek satın alım yok."), 2f));
             }
-            p.Click("life_6", () => ShowHeartsCard(null), "lives");
-            p.Click("circle_3", () => { SatinListKill(); ShowLevels(); });
             _music.Enter();
+            if (!Application.isPlaying) p.Tick(1f);
             GameAnalytics.Log("shop_open", ("ingots", m.ingots));
         }
 

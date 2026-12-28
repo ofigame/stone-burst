@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 31574599f85d4471accc25acd1be8ca0
+guid: 7d20bee8d97646b1841bcbb68b549778
 TextureImporter:
   internalIDToNameTable:
   - first:
@@ -156,7 +156,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 6ff91be45223842b0800000000000000
+      spriteID: bb1d91a38fe8404fbb19803fd1d48c08
       internalID: -5600171000819769354
       vertices: []
       indices: 
@@ -166,7 +166,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 5e97eb03825dee720800000000000000
+    spriteID: bb1d91a38fe8404fbb19803fd1d48c08
     internalID: 0
     vertices: []
     indices: 

@@ -405,6 +405,61 @@ namespace KatKat.UI
             }
         }
 
+        /// <summary>Ana sayfa üst çubuğunun yüksekliği (1080 tuvalinde).</summary>
+        public const float TopBarH = TopH;
+
+        /// <summary>
+        /// 2026-12-28 kullanıcı: "bant mağazasının üst katmanını düzelt, anasayfanın üst tasarımını uygula". Ana sayfa üst çubuğu
+        /// (çubuk, logo, kalp ve SB Gold kapsülleri, aynı TopK küçültmeleri) bir sayfa kartının tepesine kurulur; ayarlar yerine
+        /// solda geri düğmesi, diğer parçalar bir yuva sağa kayar. <paramref name="timer"/> null ise kalp sayısı ortada (dolu).
+        /// Dönen sözlük: "bar", "lives", "timer", "balance" (yazıların kutuları, SatinPanel.Items'a eklenebilir).
+        /// </summary>
+        public static Dictionary<string, RectTransform> TopFor(RectTransform card, string lives, string timer, string gold,
+            Action back, Action hearts, Action shop)
+        {
+            var rows = SatinKit.Csv("00_home", Dir);
+            SatinKit.Row Row(string id) => rows.Find(r => r.Id == id);
+            var outp = new Dictionary<string, RectTransform>();
+            var set = Row("settings");
+            float dx = set != null ? set.Wd : 174f;
+            SatinKit.Row Sh(SatinKit.Row r) { if (r == null) return null; var c = r.Copy(); c.X += dx; return c; }
+            var bar = Pic(card, "TopBar", "00_home_top_bar", 0f, 0f, SatinKit.W, TopH);
+            if (bar.sprite && bar.sprite.border.sqrMagnitude > 0f) { bar.type = Image.Type.Sliced; bar.pixelsPerUnitMultiplier = bar.sprite.rect.width / SatinKit.W; }
+            bar.raycastTarget = true;
+            outp["bar"] = bar.rectTransform;
+            var bk = Pic(card, "Back", "04_regions_back", dx / 2f - 62f, TopH / 2f - 57f, 124f, 114f);
+            if (bk.sprite) Press(bk, () => back?.Invoke()); else UnityEngine.Object.Destroy(bk.gameObject);
+            var logo = Sh(Row("logo"));
+            if (logo != null) SatinKit.Logo(card, Shrink(logo, logo, TopK));
+            var hr0 = Sh(Row("hearts"));
+            var hi = Img(card, Shrink(hr0, hr0));
+            if (hi) Press(hi, () => hearts?.Invoke());
+            var hc = Sh(Row("heartCount"));
+            if (hc != null)
+            {
+                if (timer != null)
+                {
+                    var top = hc.Copy(-14f); top.Font *= 0.84f;
+                    var lt = SatinKit.Text(card, Shrink(top, hr0), lives);
+                    if (lt) outp["lives"] = (RectTransform)lt.transform.parent;
+                    var tm = hc.Copy(36f); tm.Id = "heart_timer"; tm.Font = 34f; tm.Ht = 36f; tm.X = hc.X + hc.Wd / 2f - 60f; tm.Wd = 120f; tm.MaxW = 150f;
+                    var tt = SatinKit.Text(card, Shrink(tm, hr0), timer);
+                    if (tt) outp["timer"] = (RectTransform)tt.transform.parent;
+                }
+                else
+                {
+                    var lt = SatinKit.Text(card, Shrink(hc, hr0), lives);
+                    if (lt) outp["lives"] = (RectTransform)lt.transform.parent;
+                }
+            }
+            var gr0 = Sh(Row("gold"));
+            var gi = Img(card, Shrink(gr0, gr0));
+            if (gi) Press(gi, () => shop?.Invoke());
+            var gc = Sh(Row("goldCount"));
+            if (gc != null) { var g = SatinKit.Text(card, Shrink(gc, gr0), gold); if (g) outp["balance"] = (RectTransform)g.transform.parent; }
+            return outp;
+        }
+
         /// <summary>Basılı renk (0,83 0,88 0,94), 70 ms (Okyanus HD varsayılan basılı süre).</summary>
         private static void Press(Image img, Action act)
         {

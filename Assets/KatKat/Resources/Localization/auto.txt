@@ -289,3 +289,5 @@ Tebrikler!	Congrats!	¡Felicidades!	تهانينا!	Glückwunsch!	Complimenti!	B
 {0}. Gün	Day {0}	Día {0}	اليوم {0}	Tag {0}	Giorno {0}	Jour {0}	{0}日目	{0}일차
 Sandığı aç	Open chest	Abrir cofre	افتح الصندوق	Truhe öffnen	Apri forziere	Ouvrir le coffre	宝箱を開ける	상자 열기
 Al	Collect	Recoger	استلم	Einsammeln	Raccogli	Récupérer	受け取る	받기
+Harika!	Great!	¡Genial!	رائع!	Super!	Fantastico!	Super !	やったね！	멋져요!
+Ödülü 3’e katla	Triple the reward	Triplica la recompensa	ضاعف المكافأة 3 مرات	Belohnung verdreifachen	Triplica il premio	Tripler la récompense	報酬を3倍にする	보상 3배 받기

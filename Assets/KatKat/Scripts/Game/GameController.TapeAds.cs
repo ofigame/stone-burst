@@ -18,7 +18,8 @@ namespace KatKat.Game
         /// <summary>Ödüllü geçiş reklamı (2026-12-28 kullanıcı: "ödüllü geçiş reklamını ekle"): kazanma penceresinde 5 sn geri sayım,
         /// "Geç" ile vazgeçilir. Geçiş reklamı sırası gelmeyen turlarda, 6. bölümden sonra 3 bölümde bir (geçişten bir sonraki bölüm).</summary>
         public const string AdTapeWinRi = "tape_win_ri";
-        public const int TapeWinAdGold = 10;
+        /// <summary>2026-12-28 Okyanus kutlaması: ilk kazanma temel ödülü; reklam iki katını ekler (toplam 3×). Geçici, ChatGPT ekonomi onayı bekliyor.</summary>
+        public const int TapeWinGold = 5, TapeWinAdGold = TapeWinGold * 2, TapeWinAdFrom = 7;
 
         /// <summary>Yerleşim başına günlük üst sınır (0 = sınırsız).</summary>
         public static int AdDailyCap(string placement) =>

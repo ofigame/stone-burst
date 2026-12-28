@@ -3558,6 +3558,7 @@ namespace KatKat.UI
         /// <summary>Kazanma paneli (Revizyon 02 R05): 870×710, tam gövde sevinçli canlı 228 px, "Hepsini kurtardın!".</summary>
         private void ShowWin()
         {
+            if (UseSatinPopups && WinGoldBase > 0) { OceanWin(); return; } // 2026-12-28 Okyanus kutlaması (ödüllü ilk kazanma)
             if (UseSatinPopups) { SatinWin(); return; } // 2026-12-25 Saten paket
             var card = ResultPanel(820f, true);
             int last = Mathf.Max(0, _lv.Animals.Count - 1);
@@ -3817,6 +3818,7 @@ namespace KatKat.UI
             Fit();
             _now += dt;
             if (_satin) _satin.Tick(dt);
+            OceanWinTick(dt);
             FreezeTick(dt);
             LogTick(dt);
             DragFollow(dt);
