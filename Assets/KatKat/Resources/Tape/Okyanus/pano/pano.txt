@@ -1,0 +1,15 @@
+file,x,y,w,h,layer,pivot_x,pivot_y,id,text,font_px,color,stroke_px,anchor,min,max
+cam.png,90,440,900,900,0,0.5,0.5,cam,,0,#FFFFFF,0,center,0,5
+su.png,186,871,708,420,1,0.5,0.5,su,,0,#FFFFFF,0,center,5,5
+kristal.png,159,510,762,762,2,0.5,0.5,kristal,,0,#FFFFFF,0,center,4,4
+alt.png,174,946,732,279,3,0.5,0.5,alt,,0,#FFFFFF,0,center,0,3
+fok.png,311,725,458,404,4,0.5,0.5,fok,,0,#FFFFFF,0,center,0,4
+ust.png,169,503,742,276,5,0.5,0.5,ust,,0,#FFFFFF,0,center,0,2
+sag.png,707,544,210,624,6,0.5,0.5,sag,,0,#FFFFFF,0,center,0,1
+sol.png,161,586,213,605,7,0.5,0.5,sol,,0,#FFFFFF,0,center,0,0
+mutlu.png,205,491,670,683,8,0.5,0.5,mutlu,,0,#FFFFFF,0,center,5,5
+inci0.png,359,1379,50,50,10,0.5,0.5,inci0,,0,#FFFFFF,0,center,0,5
+inci0.png,437,1379,50,50,11,0.5,0.5,inci1,,0,#FFFFFF,0,center,0,5
+inci0.png,515,1379,50,50,12,0.5,0.5,inci2,,0,#FFFFFF,0,center,0,5
+inci0.png,593,1379,50,50,13,0.5,0.5,inci3,,0,#FFFFFF,0,center,0,5
+inci0.png,671,1379,50,50,14,0.5,0.5,inci4,,0,#FFFFFF,0,center,0,5

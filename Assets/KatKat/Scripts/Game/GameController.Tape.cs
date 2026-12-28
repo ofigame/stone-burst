@@ -113,6 +113,17 @@ namespace KatKat.Game
         /// 2026-12-25 ana sayfa "Saten" (ChatGPT paketi, SatinHome): menünün harita sayfası gizlenir (küre, sekmeler, ip menüler),
         /// üstüne tam ekran saten bant panosu kurulur. Kalp, SB Gold kayıttan; OYNA güncel bölüm; tamamlanan bölüme dokunuş tekrar.
         /// </summary>
+        /// <summary>Okyanus panosunda ana sayfa açılınca oynanacak son zafer (N); oturumluk, kayda yazılmaz.</summary>
+        private int _panoPending = -1;
+
+        /// <summary>Ardışık ilk geçilmiş bölüm sayısı.</summary>
+        private int TapeStreak()
+        {
+            int have = TapeLevelCount, k = 0;
+            while (k < have && _save.Data.meta.trialDone.Contains(TapeId(k + 1) + "#v1")) k++;
+            return k;
+        }
+
         private void ShowTapeMapAt(int current)
         {
             TapeMapKill();
@@ -127,7 +138,10 @@ namespace KatKat.Game
                 IsDone = k => _save.Data.meta.trialDone.Contains(TapeId(k) + "#v1"),
                 Rescued = _tapeMapAllResidents ? null : TapeRescuedByKind(),
                 AquaGold = _tapeMapAllResidents ? _tapeMapAquaGoldForTest : AquaGoldWaiting(),
+                PanoAnimate = _tapeMapAllResidents ? _panoTestAnim : _panoPending == TapeStreak() ? _panoPending : 0,
             });
+            _panoPending = -1; // bir kez tüketilir; eşleşmeyen bekleyen atılır
+            _tapeMap.Sfx = name => { if (!_sound.PlayV18(name, 0f, 0.8f)) _sound.PlayV17(name, 0f, 0.8f); };
             _tapeMap.Play = TapePlay;
             _tapeMap.Aquarium = ShowAquarium;
             _tapeMap.Regions = () => { TapeMapKill(); _tapeFromMap = false; ShowTapeRegions(); };
@@ -141,6 +155,9 @@ namespace KatKat.Game
         /// <summary>Yakalama: güncel bölüm zorlanmış harita.</summary>
         public void ShowTapeMapForTest(int current) { _tapeMapAllResidents = true; ShowLevels(); ShowTapeMapAt(current); }
         private bool _tapeMapAllResidents; // yakalama: bölge canlısı kurtarılmış sayılır
+        private int _panoTestAnim;
+        /// <summary>Yakalama: panoyu güncel bölümle kur; animate ise son zafer (current-1) oynatılır.</summary>
+        public void ShowTapeMapPanoForTest(int current, bool animate) { _panoTestAnim = animate ? current - 1 : 0; ShowTapeMapForTest(current); _panoTestAnim = 0; }
         private int _tapeMapAquaGoldForTest = 15; // yakalama: akvaryum rozeti görünsün
         public SatinPanoHome TapeMapForTest => _tapeMap;
 
@@ -182,7 +199,11 @@ namespace KatKat.Game
             {
                 string key = TapeId(id) + "#v1";
                 bool first = !_save.Data.meta.trialDone.Contains(key);
+                int before = TapeStreak();
                 if (first) { _save.Data.meta.trialDone.Add(key); _save.Save(); }
+                // Okyanus panosu: yalnız ilerlemeyi tam bir artıran yeni ilk zafer kutlanır (tekrar, kayıp, reklam, dönüş değil).
+                int after = TapeStreak();
+                if (first && after == before + 1) _panoPending = after;
                 TapeLogEnd(id, true, first);
                 TapeMarkWin(id, first);
             };

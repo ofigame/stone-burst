@@ -45,6 +45,17 @@ namespace KatKat.UI
         private float _nextBubble, _nextAqBubble = 0.3f, _nextBlink = 2f, _blinkLeft, _nextGemStar, _nextGoldStar;
         private bool Live => !SatinPanel.ReducedMotion && !Motion.Reduced;
 
+        // 2026-12-29 beş aşamalı Okyanus panosu (ChatGPT StoneBurst_Okyanus_Pano). Kapatılırsa eski cam/çerçeve/tek parça bant döner.
+        public static bool OceanPanoOn = true;
+        /// <summary>Ses: "stone-swap" bant çözülürken, "crystal-chime" kristal kırılırken.</summary>
+        public Action<string> Sfx;
+        private OceanPano _pano;
+        private RectTransform _gems;
+        private int _cycle, _panoN, _panoWait = -1;
+        private float _panoAfter = -1f, _aqPulse = -1f;
+        private readonly List<(float at, string name)> _sfxQ = new List<(float, string)>();
+        public OceanPano PanoForTest => _pano;
+
         // Paket birimleri (627×1254) × 1080/627: üst 111 → 191,2; alt 241 → 415,1; çekirdek 902 → 1553,7; kenar 975 → 1679,4.
         private const float TopH = 191.196f, BottomH = 415.12f, Core = 1553.7f, EdgeH = 1679.4f, CoreMid = 968.0f;
         private const float K = 1080f / 627f;
@@ -138,7 +149,7 @@ namespace KatKat.UI
         private void Build()
         {
             foreach (Transform c in transform) Destroy(c.gameObject);
-            _anim.Clear(); _heartTimer = null; _shown = -1;
+            _anim.Clear(); _heartTimer = null; _shown = -1; _pano = null; _gems = null; _panoAfter = _aqPulse = -1f; _sfxQ.Clear();
             _bubbles = _aqBubbles = _aqBox = _heartBeat = _pet = _gemBox = _goldBox = null; _aqGold = _aqRays = _aqIngot = null; _petImg = null; _bob.Clear(); _bobHome.Clear();
             _star = Resources.Load<Sprite>("Tape/Art/FX/star");
             _bubble = SatinKit.S("tank/bubble");
@@ -202,6 +213,7 @@ namespace KatKat.UI
             _bubbleSpan = spanW;
             if (Live) for (int i = 0; i < 14; i++) Bubble(UnityEngine.Random.value);
             SatinKit.Text(_center, R("region"), SatinHome.RegionNames[region]);
+            if (OceanPanoOn && BuildPano()) return;
             Img(_center, R("glass"));
             Img(_center, R("frame"));
             var tapes = Img(_center, R("tapes"));
@@ -229,27 +241,43 @@ namespace KatKat.UI
             });
 
             // Beşli taş (OceanState.Home, paket birimi × K).
-            bool all = AllCleared;
             int first = Mathf.Clamp(_a - 2, 1, Mathf.Max(1, Total - 4));
+            BuildGems(first, -1);
+        }
+
+        /// <summary>Ardışık ilk geçilen bölüm sayısı (ilerleme): güncel bölümden bir eksik, hepsi bitmişse toplam.</summary>
+        private int Streak => AllCleared ? Total : Mathf.Clamp(_a - 1, 0, Total);
+
+        /// <summary>Beş taş. step &lt; 0: eski kural (güncel bölüm ortada); step ≥ 0: pano döngüsü, j&lt;step tik, j==step oyna, diğerleri kilit.</summary>
+        private void BuildGems(int first, int step)
+        {
+            if (_gems) Destroy(_gems.gameObject);
+            _gems = UiFactory.Rect("Gems", _center);
+            _gems.anchorMin = _gems.anchorMax = new Vector2(0f, 1f); _gems.pivot = new Vector2(0f, 1f);
+            _gems.sizeDelta = Vector2.zero; _gems.anchoredPosition = Vector2.zero;
+            _gemBox = null; _bob.Clear(); _bobHome.Clear();
+            bool all = AllCleared;
             float[] xs = { 89.5f, 198f, 314.5f, 434f, 541f };
             var num0 = R("num0"); var num2 = R("num2");
             for (int i = 0; i < 5; i++)
             {
                 int n = first + i;
                 if (n > Total) break;
-                bool active = n == _a && !all, done = !active && (n < _a || all || (_info.IsDone != null && _info.IsDone(n)));
+                bool active, done;
+                if (step < 0) { active = n == _a && !all; done = !active && (n < _a || all || (_info.IsDone != null && _info.IsDone(n))); }
+                else { active = i == step && n == _a && !all; done = i < step || (step >= 5) || (!active && _info.IsDone != null && _info.IsDone(n)); }
                 float x = xs[i];
                 if (active && i == 0) x = 82f;
                 if (active && i == 4) x = 547f;
                 float side = active ? 121f : done ? 90f : 88f;
-                var gem = Pic(_center, "Gem" + n, active ? "gem_active" : done ? "gem_done" : "gem_locked", (x - side / 2f) * K, (active ? 820f : 835f) * K, side * K, side * K);
+                var gem = Pic(_gems, "Gem" + n, active ? "gem_active" : done ? "gem_done" : "gem_locked", (x - side / 2f) * K, (active ? 820f : 835f) * K, side * K, side * K);
                 float mw = active ? 28f : done ? 25f : 40f, my = active ? 910f : done ? 903f : 879f;
-                var mark = Pic(_center, "Mark" + n, active ? "mark_play" : done ? "mark_tick" : "mark_lock", (x - mw / 2f) * K, (my - mw / 2f) * K, mw * K, mw * K);
+                var mark = Pic(_gems, "Mark" + n, active ? "mark_play" : done ? "mark_tick" : "mark_lock", (x - mw / 2f) * K, (my - mw / 2f) * K, mw * K, mw * K);
                 if (!active && !done) continue; // kilitli: yalnız kilit, sayı yok, dokunulmaz
                 var nr = (active ? num2 : num0).Copy();
                 float nw = active ? 62f : 47f;
                 nr.Id = "num" + i; nr.X = (x - nw / 2f) * K; nr.Wd = nw * K; nr.MaxW = side * 0.73f * K;
-                var num = SatinKit.Text(_center, nr, n.ToString());
+                var num = SatinKit.Text(_gems, nr, n.ToString());
                 if (active)
                 {
                     // Güncel (kırmızı) taş: hafif süzülme ve atış; taş, işaret ve sayı birlikte hareket eder.
@@ -259,6 +287,103 @@ namespace KatKat.UI
                 }
                 int lv = n;
                 SatinKit.Tap(gem, () => Play?.Invoke(lv));
+            }
+        }
+
+        /// <summary>Döngünün canlısı: döngünün 5. bölümünde kurtarılan tür (bölüm verisinden, sabit). Rig yoksa fok.</summary>
+        private static string CycleKind(int cycle)
+        {
+            try
+            {
+                var lv = TapeStage.Levels;
+                for (int k = 4; k >= 0; k--)
+                {
+                    int i = cycle * 5 + k;
+                    if (i < 0 || i >= lv.Count || lv[i].Kinds.Count == 0) continue;
+                    foreach (var kind in lv[i].Kinds) if (Array.IndexOf(SatinAquarium.Kinds, kind) >= 0) return kind;
+                }
+            }
+            catch (Exception) { }
+            return "seal";
+        }
+
+        /// <summary>
+        /// Okyanus panosu: cam, dört saten bant, kristal, su, inciler ve döngü canlısı (paket alanı 900×1000; bölge başlığının altı ile
+        /// taşların üstü arasına iki eksende aynı katsayıyla sığar, taşlara en az 24 birim). Eski cam, çerçeve, bant ve penguen gizli.
+        /// </summary>
+        private bool BuildPano()
+        {
+            var reg = R("region");
+            float top = reg != null ? reg.Y + reg.Ht + 26f : 360f;
+            float bottom = 820f * K - 24f;
+            float h = Mathf.Min(1000f, bottom - top), w = Mathf.Min(900f, h * 0.9f);
+            h = Mathf.Min(h, w / 0.9f);
+            // Panoya dokunuş eski tek parça bant gibi güncel bölümü açar (görseller dokunma geçirgen, altta tek görünmez alan).
+            var hit = UiFactory.Image("PanoHit", _center, null, new Color(1f, 1f, 1f, 0f));
+            hit.raycastTarget = true;
+            Put(hit.rectTransform, 540f - w * 0.42f, top + h * 0.04f, w * 0.84f, h * 0.86f);
+            SatinKit.Tap(hit, () => Play?.Invoke(_a));
+            _pano = new OceanPano(_center);
+            _pano.Yerlestir(new Vector2(540f, top + h / 2f), w, h);
+            _pano.AzHareket = !Live;
+            _pano.Cue = s =>
+            {
+                if (s < 5) _sfxQ.Add((_t + 0.05f, "stone-swap"));
+                else _sfxQ.Add((_t + 0.10f, "crystal-chime"));
+            };
+            _pano.Gorunum += step => BuildGems(_cycle * 5 + 1, step);
+            _pano.Bitti += step =>
+            {
+                if (step == 5) { _panoAfter = _t + 0.85f; _panoWait = _panoN; }
+                KatKat.Game.GameAnalytics.Log(step == 5 ? "panel_rescue_shown" : "panel_step_shown", ("step", step), ("cycle", _cycle + 1), ("level", _panoN));
+            };
+
+            int n = Streak, anim = _info.PanoAnimate;
+            _info.PanoAnimate = 0;
+            if (anim > 0 && anim == n && n > 0)
+            {
+                int hedef = 1 + (n - 1) % 5;
+                _cycle = (n - 1) / 5; _panoN = n;
+                _pano.Canli(CycleKind(_cycle));
+                _pano.Goster(hedef - 1);
+                _pano.Ilerle(hedef);
+            }
+            else
+            {
+                int step = OceanPano.Durum(n, Total, false);
+                _cycle = step == 5 ? (n - 1) / 5 : n / 5; _panoN = n;
+                _pano.Canli(CycleKind(_cycle));
+                _pano.Goster(step);
+            }
+            KatKat.Game.GameAnalytics.Log("home_view", ("level", _a), ("step", _pano.Adim), ("cycle", _cycle + 1));
+            return true;
+        }
+
+        /// <summary>Kurtarma sonrası: 850 ms bekle, akvaryum simgesi %108 atış (200 ms), sonra sonraki döngünün boş panosu.</summary>
+        private void PanoTick(float dt)
+        {
+            if (_pano == null) return;
+            _pano.AzHareket = !Live;
+            _pano.Tick(dt);
+            for (int i = _sfxQ.Count - 1; i >= 0; i--) if (_t >= _sfxQ[i].at) { Sfx?.Invoke(_sfxQ[i].name); _sfxQ.RemoveAt(i); }
+            if (_panoAfter >= 0f && _t >= _panoAfter)
+            {
+                _panoAfter = -1f;
+                if (_panoWait != Streak) return; // ilerleme değiştiyse iptal
+                _aqPulse = 0f;
+                if (_panoN < Total)
+                {
+                    _cycle = _panoN / 5;
+                    _pano.Canli(CycleKind(_cycle));
+                    _pano.Goster(0);
+                }
+            }
+            if (_aqPulse >= 0f && _aqBox)
+            {
+                _aqPulse += dt;
+                float k = Mathf.Clamp01(_aqPulse / 0.2f), sc = 1f + 0.08f * Mathf.Sin(k * Mathf.PI);
+                _aqBox.localScale = new Vector3(sc, sc, 1f);
+                if (k >= 1f) { _aqPulse = -1f; _aqBox.localScale = Vector3.one; }
             }
         }
 
@@ -349,7 +474,7 @@ namespace KatKat.UI
             var aq = Img(_bottom, R("aquarium"));
             if (aq)
             {
-                Press(aq, () => Aquarium?.Invoke());
+                Press(aq, () => { KatKat.Game.GameAnalytics.Log("aquarium_open", ("from", "home")); Aquarium?.Invoke(); });
                 // Fanustaki kabarcıklar (ikonun üstünde, yazının altında).
                 _aqBox = aq.rectTransform;
                 _aqBubbles = UiFactory.Rect("AqBubbles", _bottom);
@@ -389,7 +514,7 @@ namespace KatKat.UI
             ing.preserveAspect = true;
             _aqIngot = Put(ing.rectTransform, cx - 64f, cy - 64f, 128f, 128f);
             _aqIngotHome = _aqIngot.anchoredPosition;
-            Press(ing, () => Aquarium?.Invoke());
+            Press(ing, () => { KatKat.Game.GameAnalytics.Log("aquarium_open", ("from", "home_gold")); Aquarium?.Invoke(); });
             // Kırmızı bildirim hapı: "+N" (fanusun sağ üstünde, külçenin altında).
             float px = cx + 6f, py = cy + 58f, pw = 128f, ph = 64f;
             var pill = UiFactory.Image("Pill", _aqGold, S("ext_badge_red"), Color.white);
@@ -627,6 +752,7 @@ namespace KatKat.UI
         {
             _t += dt;
             _anim.Tick(dt);
+            PanoTick(dt);
             Lively(dt);
             if (_heartTimer)
             {

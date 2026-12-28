@@ -22,6 +22,8 @@ namespace KatKat.UI
             public IDictionary<string, int> Rescued;
             /// <summary>2026-12-28: akvaryumda alınmayı bekleyen SB Gold (ana sayfa akvaryum simgesinde rozet).</summary>
             public int AquaGold;
+            /// <summary>2026-12-29 Okyanus panosu: ana sayfa açılınca oynanacak yeni zafer (ardışık ilk geçilen bölüm sayısı N); 0 yok.</summary>
+            public int PanoAnimate;
         }
 
         public Action<int> Play;

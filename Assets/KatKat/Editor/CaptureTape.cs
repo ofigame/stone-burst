@@ -128,6 +128,18 @@ namespace KatKat.EditorTools
                             for (int g = 0; g < 900 && !st.SheetOpenForTest; g++) st.Tick(1f / 60f);
                             Run(st, float.Parse(System.Environment.GetEnvironmentVariable("KATKAT_RI_AT") ?? "1.2", System.Globalization.CultureInfo.InvariantCulture));
                         }); break;
+                        // 2026-12-29 Okyanus panosu: 0–4 durağan, 4 ve 5 geçiş anları, 5 kurtulma sonu (KATKAT_PANO_BASE: döngü başı bölümü - 1).
+                        case "pano":
+                        {
+                            int b0 = int.Parse(System.Environment.GetEnvironmentVariable("KATKAT_PANO_BASE") ?? "0");
+                            for (int q = 0; q <= 4; q++) { int cq = b0 + q + 1; S("pano_" + q, gc => { gc.ShowTapeMapPanoForTest(cq, false); gc.TapeMapForTest.Tick(0.4f); }); }
+                            foreach (var (nm, nn, pat) in new[] { ("pano_1a", 1, 0.2f), ("pano_4a", 4, 0.45f), ("pano_5a", 5, 0.35f), ("pano_5", 5, 1.3f), ("pano_6", 5, 2.6f) })
+                            {
+                                int cn = b0 + nn + 1; float ta = pat;
+                                S(nm, gc => { gc.ShowTapeMapPanoForTest(cn, true); var m = gc.TapeMapForTest; for (float z = 0f; z < ta; z += 1f / 60f) m.Tick(1f / 60f); });
+                            }
+                        }
+                        break;
                         case "magaza": S("magaza", gc => { gc.ShowTapeMapForTest(60); gc.ShowShop(); }); break;
                         // 2026-12-28 Okyanus kutlaması: çok canlılı, reklam teklifli bölüm (KATKAT_WIN_LV, varsayılan 30).
                         case "kazan_cok": S("kazan_cok", gc =>
