@@ -23,6 +23,11 @@ on:
         description: "Sürüm (CFBundleShortVersionString; App Store'daki onaylı sürümden yüksek olmalı)"
         type: string
         default: "1.0.1"
+      runner:
+        description: "Xcode makinesi (macos-26 arm64 kuyruğu dolunca macos-15-intel dene; ikisinde de Xcode 26 var)"
+        type: choice
+        options: [macos-26, macos-15-intel, macos-15]
+        default: macos-26
 
 env:
   UNITY_VERSION: 6000.6.4f1
@@ -71,13 +76,15 @@ jobs:
     name: Xcode → IPA (TestFlight)
     needs: xcode
     # Firebase iOS SDK 13 Swift araç sürümü 6.2 istiyor (Xcode 26+); macos-15'teki Xcode 16.4 paketleri çözemedi (run 2).
-    runs-on: macos-26
+    # 2026-12-28: #125 üç denemede de arm64 makine bulamadı ("not acquired by Runner") → makine seçilebilir.
+    runs-on: ${{ inputs.runner || 'macos-26' }}
     timeout-minutes: 90
     steps:
       - name: Xcode 26 seç
         run: |
           x=$(ls -d /Applications/Xcode_26*.app | grep -v -i beta | sort -V | tail -1)
           if [ -z "$x" ]; then x=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1); fi
+          if [ -z "$x" ]; then echo "::error::Bu makinede Xcode 26 yok"; ls -d /Applications/Xcode*.app; exit 1; fi
           echo "Xcode: $x"; sudo xcode-select -s "$x"; xcodebuild -version
       - uses: actions/checkout@v4
         with:
