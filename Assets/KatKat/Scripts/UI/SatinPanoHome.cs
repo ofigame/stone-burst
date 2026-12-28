@@ -52,7 +52,8 @@ namespace KatKat.UI
         private OceanPano _pano;
         private RectTransform _gems;
         private int _cycle, _panoN, _panoWait = -1;
-        private float _panoAfter = -1f, _aqPulse = -1f;
+        private float _panoAfter = -1f, _aqPulse = -1f, _playGlow = -1f, _nextPlayStar;
+        private RectTransform _playBtn;
         private readonly List<(float at, string name)> _sfxQ = new List<(float, string)>();
         public OceanPano PanoForTest => _pano;
 
@@ -149,7 +150,7 @@ namespace KatKat.UI
         private void Build()
         {
             foreach (Transform c in transform) Destroy(c.gameObject);
-            _anim.Clear(); _heartTimer = null; _shown = -1; _pano = null; _gems = null; _panoAfter = _aqPulse = -1f; _sfxQ.Clear();
+            _anim.Clear(); _heartTimer = null; _shown = -1; _pano = null; _gems = null; _panoAfter = _aqPulse = _playGlow = -1f; _playBtn = null; _sfxQ.Clear();
             _bubbles = _aqBubbles = _aqBox = _heartBeat = _pet = _gemBox = _goldBox = null; _aqGold = _aqRays = _aqIngot = null; _petImg = null; _bob.Clear(); _bobHome.Clear();
             _star = Resources.Load<Sprite>("Tape/Art/FX/star");
             _bubble = SatinKit.S("tank/bubble");
@@ -291,7 +292,7 @@ namespace KatKat.UI
         }
 
         /// <summary>Döngünün canlısı: döngünün 5. bölümünde kurtarılan tür (bölüm verisinden, sabit). Rig yoksa fok.</summary>
-        private static string CycleKind(int cycle)
+        internal static string CycleKind(int cycle)
         {
             try
             {
@@ -325,16 +326,20 @@ namespace KatKat.UI
             SatinKit.Tap(hit, () => Play?.Invoke(_a));
             _pano = new OceanPano(_center);
             _pano.Yerlestir(new Vector2(540f, top + h / 2f), w, h);
+            // Üst ve alt çubukların önünde (büyük kurtarmada karartma ekranı kaplar, canlı akvaryum simgesine uçarken çubuğun arkasında kalmaz).
+            _pano.Root.SetParent(transform, true);
             _pano.AzHareket = !Live;
+            _pano.Buyuk = true;
+            _pano.UcHedef = () => _aqBox ? _aqBox.position : _pano.Root.position;
             _pano.Cue = s =>
             {
                 if (s < 5) _sfxQ.Add((_t + 0.05f, "stone-swap"));
-                else _sfxQ.Add((_t + 0.10f, "crystal-chime"));
+                else { _sfxQ.Add((_t + 0.30f, "stone-swap")); _sfxQ.Add((_t + 0.60f, "crystal-chime")); _sfxQ.Add((_t + 1.0f, "star-gain")); }
             };
             _pano.Gorunum += step => BuildGems(_cycle * 5 + 1, step);
             _pano.Bitti += step =>
             {
-                if (step == 5) { _panoAfter = _t + 0.85f; _panoWait = _panoN; }
+                if (step == 5) { _panoAfter = _t + (_pano.Buyuk && Live ? 0f : 0.85f); _panoWait = _panoN; }
                 KatKat.Game.GameAnalytics.Log(step == 5 ? "panel_rescue_shown" : "panel_step_shown", ("step", step), ("cycle", _cycle + 1), ("level", _panoN));
             };
 
@@ -375,7 +380,20 @@ namespace KatKat.UI
                 {
                     _cycle = _panoN / 5;
                     _pano.Canli(CycleKind(_cycle));
-                    _pano.Goster(0);
+                    _pano.GosterYeni(0);
+                    _playGlow = 0.4f; // 2,5 sn'de OYNA parlar
+                }
+            }
+            if (_playGlow > -0.5f && _playBtn)
+            {
+                _playGlow -= dt;
+                if (_playGlow <= 0f)
+                {
+                    float g = -_playGlow; // 0..1,8 sn: üç atış
+                    float sc = 1f + 0.07f * Mathf.Abs(Mathf.Sin(g * Mathf.PI / 0.6f));
+                    _playBtn.localScale = new Vector3(sc, sc, 1f);
+                    if (Live && (_nextPlayStar -= dt) <= 0f) { _nextPlayStar = 0.12f; Twinkle(_bottom, Inside(_playBtn, 0.05f, 0.95f, 0.1f, 0.9f), UnityEngine.Random.Range(26f, 46f), Color.white); }
+                    if (g >= 1.8f) { _playGlow = -1f; _playBtn.localScale = Vector3.one; }
                 }
             }
             if (_aqPulse >= 0f && _aqBox)
@@ -484,6 +502,7 @@ namespace KatKat.UI
             var rg = Img(_bottom, R("regions"));
             if (rg) Press(rg, () => Regions?.Invoke());
             var play = Img(_bottom, R("play"));
+            _playBtn = play ? play.rectTransform : null;
             if (play) Press(play, () => Play?.Invoke(_a));
             SatinKit.Text(_bottom, R("playText"), "OYNA");
             SatinKit.Text(_bottom, R("playLevel"), Loc.AutoF("Bölüm {0}", _a.ToString()));

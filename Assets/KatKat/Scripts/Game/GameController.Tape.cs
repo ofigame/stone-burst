@@ -203,7 +203,10 @@ namespace KatKat.Game
                 if (first) { _save.Data.meta.trialDone.Add(key); _save.Save(); }
                 // Okyanus panosu: yalnız ilerlemeyi tam bir artıran yeni ilk zafer kutlanır (tekrar, kayıp, reklam, dönüş değil).
                 int after = TapeStreak();
-                if (first && after == before + 1) _panoPending = after;
+                bool step = first && after == before + 1;
+                // 1–4. adım kutlama penceresindeki küçük panoda oynar; ana sayfaya yalnız 5. zaferin büyük kurtarması taşınır.
+                if (step) { _panoPending = after % 5 == 0 ? after : -1; _tape.RescueNext = after % 5 == 0; }
+                _tape.PanoN = after; _tape.PanoNew = step;
                 TapeLogEnd(id, true, first);
                 TapeMarkWin(id, first);
             };

@@ -293,3 +293,4 @@ Harika!	Great!	¡Genial!	رائع!	Super!	Fantastico!	Super !	やったね！	�
 Ödülü 3’e katla	Triple the reward	Triplica la recompensa	ضاعف المكافأة 3 مرات	Belohnung verdreifachen	Triplica il premio	Tripler la récompense	報酬を3倍にする	보상 3배 받기
 Muhteşem!	Amazing!	¡Increíble!	مذهل!	Fantastisch!	Straordinario!	Incroyable !	すごい！	굉장해요!
 Patron Bölümü	Boss Level	Nivel jefe	مرحلة الزعيم	Bosslevel	Livello boss	Niveau boss	ボスステージ	보스 레벨
+KURTAR	RESCUE	RESCATAR	إنقاذ	RETTEN	SALVA	SAUVER	救出する	구조하기

@@ -24,6 +24,8 @@ namespace KatKat.UI
         public bool Ready => Visible && !Waiting && _age >= (_reduce ? 0.18f : 2f);
         /// <summary>Güvenli alan referansı (yoksa kök).</summary>
         public RectTransform Safe { get; set; }
+        /// <summary>Ödül kartı (1080×825, sol üst yerel; küçük kurtarma panosu buraya).</summary>
+        public RectTransform Card => _card;
 
         private sealed class Part { public RectTransform R; public Vector2 Pos; public CanvasGroup Group; public TextMeshProUGUI Text; }
 

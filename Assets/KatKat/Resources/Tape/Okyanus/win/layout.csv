@@ -10,12 +10,12 @@ pembe,903,794,109,147,7,0.5,0.5,ribbon3,,0,,0,sky
 parilti,846,392,126,126,9,0.5,0.5,starTitle,,0,,0,sky
 golge,0,660,1080,250,10,0.5,0.5,shadow,,0,,0,card
 kart,88,0,904,825,11,0.5,1,frame,,0,,0,card
-hale,121,6,502,352,12,0.5,0.5,rewardGlow,,0,,0,card
-odul_gold,204,85,374,236,13,0.5,0.5,gold,,0,,0,card
-,578,42,321,190,14,0.5,0.5,amount,+2,171,#FFF3D7,13,card
-,562,217,337,85,15,0.5,0.5,currency,SB Gold,66,#FFFBF0,6,card
-parilti,413,29,108,108,16,0.5,0.5,starGold,,0,,0,card
-parilti,207,86,60,60,17,0.5,0.5,starLeft,,0,,0,card
+hale,351,43,341,239,12,0.5,0.5,rewardGlow,,0,,0,card
+odul_gold,394,83,254,160,13,0.5,0.5,gold,,0,,0,card
+,601,42,300,176,14,0.5,0.5,amount,+2,158,#FFF3D7,13,card
+,601,216,300,86,15,0.5,0.5,currency,SB Gold,62,#FFFBF0,6,card
+parilti,536,44,74,74,16,0.5,0.5,starGold,,0,,0,card
+parilti,396,84,41,41,17,0.5,0.5,starLeft,,0,,0,card
 parilti,840,71,67,67,18,0.5,0.5,starRight,,0,,0,card
 reklam,192,347,696,119,19,0.5,0.5,ad,,0,,0,actions
 oynat,272,375,61,61,20,0.5,0.5,play,,0,,0,actions

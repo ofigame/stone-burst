@@ -17,6 +17,15 @@ namespace KatKat.UI
         private MonoBehaviour _winHost;
         private IWinModal _win;
 
+        /// <summary>Okyanus panosu: bu zafer beşli grubun son yeni zaferi (kutlama penceresinde KURTAR).</summary>
+        public bool RescueNext;
+        /// <summary>Okyanus panosu: zafer sonrası ardışık ilk geçilen bölüm sayısı ve bu zafer ilerletti mi (kutlama penceresindeki küçük pano).</summary>
+        public int PanoN = -1;
+        public bool PanoNew;
+        private OceanPano _mini;
+        /// <summary>Yakalama: kutlama penceresindeki küçük pano bu N ile yeni zafer gibi kurulur (-1 kapalı).</summary>
+        public static int PanoTestN = -1;
+
         /// <summary>Patron bölümü: bölüm verisinde bayrak yok, paket kuralı her 25. bölüm (2026-12-28).</summary>
         public static bool IsBoss(int level) => level > 0 && level % BossEvery == 0;
         public const int BossEvery = 25;
@@ -39,7 +48,11 @@ namespace KatKat.UI
             bool Offer() => WinGoldOffer > 0 && Rewarded != null;
             m.Label("title", Loc.Auto(boss ? "Muhteşem!" : "Harika!"));
             if (boss) m.Label("boss", Loc.Auto("Patron Bölümü"));
-            m.Label("nextText", Loc.Auto("Sonraki bölüm"));
+            // 2026-12-29 ChatGPT: beşli grubun son yeni zaferinde "Sonraki" yerine KURTAR; ana sayfadaki büyük kurtarmaya gider.
+            if (PanoTestN >= 0) { PanoN = PanoTestN; PanoNew = true; RescueNext = PanoTestN > 0 && PanoTestN % 5 == 0; }
+            bool rescue = RescueNext && more;
+            RescueNext = false;
+            m.Label("nextText", Loc.Auto(rescue ? "KURTAR" : "Sonraki bölüm"));
             m.Label("adText", Loc.Auto("Ödülü 3’e katla"));
             m.Label("map", Loc.Auto("Haritaya dön"));
             m.Label("currency", "SB Gold");
@@ -67,6 +80,7 @@ namespace KatKat.UI
                 After(0.25f + 0.12f * i, Cheer);
                 return null;
             }, total, Offer(), SatinPanel.ReducedMotion);
+            if (!boss && m is OceanWinModal wm) MiniPano(wm, rescue);
             if (boss)
             {
                 // Paket: kilit 960 ms, açılma 1160 ms, külçe 1540 ms.
@@ -90,6 +104,7 @@ namespace KatKat.UI
                 Sound?.Invoke("ui-button", 0f, 1f);
                 Haptic?.Invoke(0);
                 countdown = false;
+                if (id == "next" && rescue) { Leave(); return; }
                 if (id == "next")
                 {
                     Go(_index + 1);
@@ -137,6 +152,43 @@ namespace KatKat.UI
         private void OceanWinTick(float dt)
         {
             if (_winHost) _win.Tick(dt);
+            if (_mini != null && _mini.Root) _mini.Tick(dt); else _mini = null;
+        }
+
+        /// <summary>
+        /// 2026-12-29 ChatGPT kararı: 1–4. yeni zaferde ödül kartının solunda küçük kurtarma panosu (kart yereli 144,41 234×260);
+        /// bant kart göründükten sonra (1,2 sn) 450 ms'de çözülür. 5. zaferde kristalli pano parlar, kurtarma ana sayfada (KURTAR).
+        /// Tekrar oynanan bölümde pano olduğu gibi, ilerlemez.
+        /// </summary>
+        private void MiniPano(OceanWinModal wm, bool rescue)
+        {
+            _mini = null;
+            if (PanoN < 0 || !wm.Card) return;
+            int n = PanoN;
+            var p = new OceanPano(wm.Card);
+            _mini = p;
+            p.Yerlestir(new Vector2(144f + 117f, 41f + 130f), 234f, 260f);
+            p.AzHareket = SatinPanel.ReducedMotion;
+            p.Cue = s => Sound?.Invoke("stone-swap", 0f, 0.7f);
+            if (PanoNew && n > 0)
+            {
+                int hedef = 1 + (n - 1) % 5, cycle = (n - 1) / 5;
+                p.Canli(SatinPanoHome.CycleKind(cycle));
+                if (hedef == 5 || rescue) { p.Goster(4); p.Parla = true; return; }
+                p.Goster(hedef - 1);
+                After(1.2f, () =>
+                {
+                    if (_mini != p || !p.Root) return;
+                    p.Ilerle(hedef);
+                    KatKat.Game.GameAnalytics.Log("panel_step_shown", ("step", hedef), ("cycle", cycle + 1), ("level", n), ("where", "win"));
+                });
+            }
+            else
+            {
+                int step = n % 5;
+                p.Canli(SatinPanoHome.CycleKind(n / 5));
+                p.Goster(step);
+            }
         }
 
         public bool WinOpenForTest => _winHost && _win.Visible;

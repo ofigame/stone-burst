@@ -20,6 +20,19 @@ namespace KatKat.UI
         public bool AzHareket;
         /// <summary>Bant çözülürken / kristal kırılırken (ses için): 1–4 bant, 5 kristal.</summary>
         public Action<int> Cue;
+        /// <summary>
+        /// 2026-12-29 ChatGPT kararı: 5. zafer "büyük kurtarma" (ana sayfada, 2,1 sn): 0–250 ms pano büyür ve çevre kararır,
+        /// 250–600 kristal parlar ve çatlar, 600–950 patlar, 950–1600 canlı sevinir (konfeti), 1600–2100 canlı akvaryum simgesine uçar.
+        /// UcHedef: uçuş hedefi (dünya konumu). Kapalıysa paketteki 920 ms'lik kısa kırılış.
+        /// </summary>
+        public bool Buyuk;
+        /// <summary>Kurtarmaya hazır (4. adım) panoda kristal yavaşça parlar ve atar.</summary>
+        public bool Parla;
+        private float _parla;
+        public Func<Vector3> UcHedef;
+        private Image _dim;
+        private float _intro = -1f;
+        private Vector3 _ucBas;
 
         private sealed class Kat
         {
@@ -58,6 +71,11 @@ namespace KatKat.UI
         public OceanPano(RectTransform parent)
         {
             Root = UiFactory.Rect("OceanPano", parent);
+            _dim = UiFactory.Image("Dim", Root, null, new Color(0.01f, 0.05f, 0.12f, 0f));
+            _dim.raycastTarget = false;
+            _dim.rectTransform.anchorMin = _dim.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            _dim.rectTransform.sizeDelta = new Vector2(6000f, 8000f);
+            _dim.enabled = false;
             _tuval = UiFactory.Rect("Pano900", Root);
             _tuval.anchorMin = _tuval.anchorMax = _tuval.pivot = new Vector2(0.5f, 0.5f);
             _tuval.sizeDelta = new Vector2(900f, 1000f);
@@ -113,7 +131,8 @@ namespace KatKat.UI
             Root.pivot = new Vector2(0.5f, 0.5f);
             Root.sizeDelta = new Vector2(w, h);
             Root.anchoredPosition = new Vector2(center.x, -center.y);
-            _tuval.localScale = Vector3.one * Mathf.Min(w / 900f, h / 1000f);
+            _taban = Mathf.Min(w / 900f, h / 1000f);
+            _tuval.localScale = Vector3.one * _taban;
         }
 
         /// <summary>Döngü canlısı (oyunun animasyonlu rig'i). Aynı tür tekrar verilirse yeniden kurulmaz.</summary>
@@ -166,7 +185,7 @@ namespace KatKat.UI
 
         public void Goster(int s)
         {
-            _gec = 0;
+            _gec = 0; _intro = -1f; Olcek(1f); Karart(0f);
             Ciz(Mathf.Clamp(s, 0, 5));
             if (_cr != null) { if (Adim == 5) _cr.Hold("raised", "laugh"); else _cr.ResetNeutral(); }
             Gorunum?.Invoke(Adim);
@@ -179,7 +198,7 @@ namespace KatKat.UI
             if (AzHareket || Adim != hedef - 1) { Goster(hedef); Bitti?.Invoke(hedef); return; }
             Ciz(hedef - 1);
             _gec = hedef; _z = 0f;
-            _sure = hedef == 5 ? 0.92f : hedef == 4 ? 0.64f : 0.42f;
+            _sure = hedef == 5 ? (Buyuk ? 2.1f : 0.92f) : hedef == 4 ? 0.64f : 0.42f;
             _kat.TryGetValue(hedef == 5 ? "kristal" : Bant[hedef - 1], out _eski);
             Ciz(hedef);
             if (_eski != null) _eski.Im.enabled = true;
@@ -187,10 +206,35 @@ namespace KatKat.UI
             Cue?.Invoke(hedef);
             if (_cr != null)
             {
-                if (hedef == 5) { _cr.Rescue(); _cheer = -1f; }
+                if (hedef == 5) { if (!Buyuk) _cr.Rescue(); _cheer = -1f; }
                 else { _cr.Hold("raised", "smile"); _cheer = 0.7f; }
             }
             Tick(0f);
+        }
+
+        /// <summary>Yeni döngü: pano yerinde belirir (400 ms, %92'den), ardından durağan.</summary>
+        public void GosterYeni(int s)
+        {
+            Goster(s);
+            if (AzHareket) return;
+            _intro = 0f;
+            Tick(0f);
+        }
+
+        private float _taban = 1f;
+        private void Olcek(float k) { if (_tuval) _tuval.localScale = Vector3.one * _taban * k; }
+
+        private void Karart(float a)
+        {
+            if (!_dim) return;
+            _dim.enabled = a > 0.001f;
+            _dim.color = new Color(0.01f, 0.05f, 0.12f, a);
+        }
+
+        private void Saydam(float a)
+        {
+            foreach (var k in _kat.Values) if (k.Im.enabled) { var c = k.Im.color; c.a = a; k.Im.color = c; }
+            if (_cr != null && _cr.Root) { var cg = _cr.Root.GetComponent<CanvasGroup>(); if (!cg) cg = _cr.Root.gameObject.AddComponent<CanvasGroup>(); cg.alpha = a; }
         }
 
         private void Patla(float t)
@@ -216,8 +260,24 @@ namespace KatKat.UI
                 CanliPoz(1f, 10f * Mathf.Sin(_idle * 2.4f));
                 if (_cr != null && _idle > 2.6f) { _idle = 0f; _cr.Rescue(); }
             }
+            if (_intro >= 0f && _gec == 0)
+            {
+                _intro += dt;
+                float k = Mathf.Clamp01(_intro / 0.4f), e = 1f - (1f - k) * (1f - k);
+                Saydam(e);
+                Olcek(0.92f + 0.08f * e);
+                if (k >= 1f) { _intro = -1f; Saydam(1f); Olcek(1f); }
+            }
+            if (Parla && _gec == 0 && Adim == 4 && !AzHareket && _kat.TryGetValue("kristal", out var pk))
+            {
+                _parla += dt;
+                float w = 0.5f - 0.5f * Mathf.Cos(_parla * Mathf.PI * 2f / 1.1f);
+                pk.Poz(1f, 1f + 0.045f * w);
+                pk.Im.color = new Color(0.85f + 0.15f * w, 0.92f + 0.08f * w, 1f, 1f);
+            }
             if (_gec == 0) return;
             _z += dt;
+            if (_gec == 5 && Buyuk) { BuyukTick(); return; }
             int s = _gec;
             float z = _z;
             float t = Mathf.Clamp01(z / 0.42f), u = t * t * (3f - 2f * t);
@@ -253,6 +313,61 @@ namespace KatKat.UI
                 if (s == 5 && _cr != null) _cr.Hold("raised", "laugh");
                 _idle = 0f;
                 Bitti?.Invoke(s);
+            }
+        }
+
+        private void BuyukTick()
+        {
+            float z = _z;
+            _kat.TryGetValue("kristal", out var kr);
+            _kat.TryGetValue("su", out var su);
+            // 0–250 ms: pano büyür, çevre kararır (kurtarma sonuna dek koyu kalır, uçuşta açılır).
+            float g = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(z / 0.25f));
+            float back = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.6f, 2.1f, z));
+            Olcek(1f + 0.06f * g * (1f - back));
+            Karart(0.5f * g * (1f - back));
+            // 250–600 ms: kristal parlar, titrer, çatlar.
+            if (kr != null)
+            {
+                float c = Mathf.InverseLerp(0.25f, 0.6f, z), p = Mathf.InverseLerp(0.6f, 0.95f, z);
+                float shake = z < 0.6f && z > 0.25f ? Mathf.Sin(z * 70f) * 2.5f * c : 0f;
+                kr.Im.enabled = p < 1f;
+                kr.Poz(1f - p * p, 1f + 0.05f * Mathf.Sin(c * Mathf.PI) + 0.16f * p, shake, 0f, shake * 0.6f);
+                var col = kr.Im.color; float glow = 1f + 0.6f * c * (1f - p); kr.Im.color = new Color(Mathf.Min(1f, col.r * glow), Mathf.Min(1f, col.g * glow), 1f, col.a);
+            }
+            // 600–950 ms: patlar, parçalar saçılır; su belirir.
+            float q = Mathf.InverseLerp(0.6f, 1.6f, z);
+            if (z >= 0.6f) Patla(q * 0.9f); else for (int i = 0; i < _fx.Length; i++) if (_fx[i] != null) _fx[i].Im.enabled = false;
+            if (su != null) { float b = Mathf.Clamp01((z - 0.6f) / 0.35f); su.Im.enabled = b > 0f; su.Poz(b * (1f - back), 0.5f + 0.5f * b); }
+            // 950–1600 ms: canlı öne çıkar ve sevinir.
+            if (_cr != null && z >= 0.95f && _cheer > -2f) { _cr.Rescue(); _cheer = -2f; }
+            float h = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.7f, 1.05f, z));
+            float hop = 52f * Mathf.Sin(Mathf.InverseLerp(0.95f, 1.6f, z) * Mathf.PI);
+            if (z < 1.6f) CanliPoz(h, -122f * (1f - h) + hop);
+            else
+            {
+                // 1600–2100 ms: akvaryum simgesine uçar ve küçülür.
+                float f = Mathf.InverseLerp(1.6f, 2.1f, z), e = f * f * (3f - 2f * f);
+                CanliPoz(1f, 0f);
+                if (_cr != null && _cr.Root && UcHedef != null)
+                {
+                    var rt = _cr.Root;
+                    if (_ucBas == Vector3.zero) _ucBas = rt.position;
+                    var to = UcHedef();
+                    var mid = Vector3.Lerp(_ucBas, to, 0.5f) + Vector3.up * Vector3.Distance(_ucBas, to) * 0.25f;
+                    rt.position = Vector3.Lerp(Vector3.Lerp(_ucBas, mid, e), Vector3.Lerp(mid, to, e), e);
+                    rt.localScale *= Mathf.Lerp(1f, 0.18f, e);
+                }
+            }
+            if (_kat.TryGetValue("inci4", out var inci)) inci.Poz(1f, 1f + 0.22f * Mathf.Sin(Mathf.Clamp01(z / 0.42f) * Mathf.PI));
+            if (z >= _sure)
+            {
+                _gec = 0; _ucBas = Vector3.zero; _cheer = -1f;
+                Karart(0f); Olcek(1f);
+                Ciz(5);
+                if (_cr != null) _cr.Hold("raised", "laugh");
+                _idle = 0f;
+                Bitti?.Invoke(5);
             }
         }
 
