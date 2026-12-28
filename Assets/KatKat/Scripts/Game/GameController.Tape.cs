@@ -126,6 +126,7 @@ namespace KatKat.Game
                 UnlimitedSeconds = (int)Hearts.UnlimitedSeconds(m, now),
                 IsDone = k => _save.Data.meta.trialDone.Contains(TapeId(k) + "#v1"),
                 Rescued = _tapeMapAllResidents ? null : TapeRescuedByKind(),
+                AquaGold = _tapeMapAllResidents ? _tapeMapAquaGoldForTest : AquaGoldWaiting(),
             });
             _tapeMap.Play = TapePlay;
             _tapeMap.Aquarium = ShowAquarium;
@@ -139,6 +140,7 @@ namespace KatKat.Game
         /// <summary>Yakalama: güncel bölüm zorlanmış harita.</summary>
         public void ShowTapeMapForTest(int current) { _tapeMapAllResidents = true; ShowLevels(); ShowTapeMapAt(current); }
         private bool _tapeMapAllResidents; // yakalama: bölge canlısı kurtarılmış sayılır
+        private int _tapeMapAquaGoldForTest = 15; // yakalama: akvaryum rozeti görünsün
         public SatinPanoHome TapeMapForTest => _tapeMap;
 
         private void TapeMapKill()

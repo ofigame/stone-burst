@@ -20,6 +20,8 @@ namespace KatKat.UI
             public Func<int, bool> IsDone;
             /// <summary>Tür → kurtarılan sayı (null: yakalama, bölge canlısı olduğu gibi).</summary>
             public IDictionary<string, int> Rescued;
+            /// <summary>2026-12-28: akvaryumda alınmayı bekleyen SB Gold (ana sayfa akvaryum simgesinde rozet).</summary>
+            public int AquaGold;
         }
 
         public Action<int> Play;

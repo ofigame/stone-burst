@@ -36,6 +36,7 @@ namespace KatKat.UI
         /// <summary>Üst çubuk verisi ve ödül bağlantıları (yaratmadan önce verilir).</summary>
         public static string GoldText;
         public static int HeartsNow = 3;
+        /// <summary>RewardPending: türün bekleyen SB Gold miktarı (0: yok); ClaimReward: alır, verilen miktarı döner.</summary>
         public static Func<string, int> RewardPending, ClaimReward;
         /// <summary>2026-12-28: alınan ödülü reklamla ikiye katlama (null ya da false: teklif yok); AdDouble(miktar, bitince).</summary>
         public static Func<bool> AdDoubleAllowed;
@@ -48,8 +49,10 @@ namespace KatKat.UI
         private readonly List<Swimmer> _swim = new List<Swimmer>();
         private List<SatinKit.Row> _rows;
         private List<string> _pages;
-        private Image _reward;
-        private float _t;
+        private RectTransform _reward, _rewardRays, _rewardIngot, _rewardTap;
+        private Vector2 _rewardHome;
+        private Sprite _star;
+        private float _t, _nextStar;
 
         private sealed class Swimmer { public string Kind; public RectTransform Rt; public Vector2 Home; public float Phase, Amp; public bool Busy; }
 
@@ -79,10 +82,19 @@ namespace KatKat.UI
                 float a = (_t + s.Phase) * 1.1f;
                 s.Rt.anchoredPosition = s.Home + new Vector2(Mathf.Sin(a * 0.5f) * s.Amp * 0.6f, Mathf.Sin(a) * s.Amp);
             }
-            if (_reward)
+            // Ödül (kullanıcı 2026-12-28: "daha anlaşılır, dikkat çekici, oyuncu tıklaması gerektiğini anlasın"): dönen ışınlar,
+            // zıplayan külçe, nabız gibi atan "Dokun!" ve yıldız parıltıları.
+            if (_reward && !SatinPanel.ReducedMotion)
             {
-                float k = 1f + 0.05f * Mathf.Sin(_t * 4f);
-                _reward.rectTransform.localScale = new Vector3(k, k, 1f);
+                if (_rewardRays) { _rewardRays.localEulerAngles = new Vector3(0f, 0f, -_t * 35f); float rk = 1f + 0.1f * Mathf.Sin(_t * 2.6f); _rewardRays.localScale = new Vector3(rk, rk, 1f); }
+                if (_rewardIngot)
+                {
+                    float hop = Mathf.Abs(Mathf.Sin(_t * 2.4f));
+                    _rewardIngot.anchoredPosition = new Vector2(0f, 20f + hop * 26f);
+                    _rewardIngot.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(_t * 2.4f) * 7f);
+                }
+                if (_rewardTap) { float tk = 1f + 0.09f * Mathf.Max(0f, Mathf.Sin(_t * 5f)); _rewardTap.localScale = new Vector3(tk, tk, 1f); }
+                if ((_nextStar -= dt) <= 0f) { _nextStar = UnityEngine.Random.Range(0.18f, 0.4f); Sparkle(); }
             }
         }
 
@@ -181,40 +193,99 @@ namespace KatKat.UI
             SatinKit.Tap(img, () => React(s));
         }
 
-        /// <summary>Ödül: hak edişi olan ilk görünen canlının üstünde külçe; dokununca kazanılır, sonraki hak varsa ona geçer.</summary>
+        /// <summary>
+        /// Ödül: hak edişi olan ilk görünen canlının üstünde dönen altın ışınlar, zıplayan SB Gold külçesi, "+N SB Gold" ve
+        /// "Dokun!"; bütün kutu dokunulabilir. Dokununca kazanılır, sonraki hak varsa ona geçer.
+        /// </summary>
         private void ShowReward()
         {
             if (_reward) { Destroy(_reward.gameObject); _reward = null; }
+            _rewardRays = _rewardIngot = _rewardTap = null;
             if (RewardPending == null) return;
-            var row = R("reward");
-            if (row == null) return;
+            var tx = R("collectionTitle"); // beyaz, konturlu yazı
             foreach (var s in _swim)
             {
-                if (!s.Rt || RewardPending(s.Kind) <= 0) continue;
-                var img = SatinKit.Img(_center, row, null, SatinPanel.Dir);
+                int gold = s.Rt ? RewardPending(s.Kind) : 0;
+                if (gold <= 0) continue;
                 var home = s.Home; var sz = s.Rt.sizeDelta;
-                var rt = img.rectTransform;
-                rt.pivot = new Vector2(0.5f, 0.5f);
-                rt.anchoredPosition = new Vector2(home.x + (0.5f - s.Rt.pivot.x) * sz.x, home.y + (1f - s.Rt.pivot.y) * sz.y + row.Ht * 0.30f);
+                var box = UiFactory.Rect("Reward", _center);
+                box.anchorMin = box.anchorMax = s.Rt.anchorMin;
+                box.pivot = new Vector2(0.5f, 0.5f);
+                box.sizeDelta = new Vector2(300f, 330f);
+                box.anchoredPosition = new Vector2(home.x + (0.5f - s.Rt.pivot.x) * sz.x, home.y + (1f - s.Rt.pivot.y) * sz.y + 165f);
+                _rewardHome = box.anchoredPosition;
+                // Dokunma alanı: bütün kutu (görünmez).
+                var hit = UiFactory.Image("Hit", box, null, new Color(1f, 1f, 1f, 0f));
+                UiFactory.Stretch(hit.rectTransform);
+                var rays = UiFactory.Image("Rays", box, SatinKit.S("ui/ext_gold_rays", SatinPanel.Dir), Color.white);
+                rays.raycastTarget = false;
+                _rewardRays = rays.rectTransform;
+                _rewardRays.sizeDelta = new Vector2(380f, 380f); _rewardRays.anchoredPosition = new Vector2(0f, 30f);
+                var ing = UiFactory.Image("Ingot", box, Resources.Load<Sprite>("Shop/ingot"), Color.white);
+                ing.preserveAspect = true; ing.raycastTarget = false;
+                _rewardIngot = ing.rectTransform;
+                _rewardIngot.sizeDelta = new Vector2(190f, 190f); _rewardIngot.anchoredPosition = new Vector2(0f, 20f);
+                if (tx != null)
+                {
+                    // Kırmızı hap: "+N SB Gold"; altında nabız gibi atan "Dokun!".
+                    var pill = UiFactory.Image("Pill", box, SatinKit.S("ui/ext_badge_red", SatinPanel.Dir), Color.white);
+                    pill.raycastTarget = false;
+                    if (pill.sprite && pill.sprite.border.sqrMagnitude > 0f) { pill.type = Image.Type.Sliced; pill.pixelsPerUnitMultiplier = 1.3f; }
+                    pill.rectTransform.sizeDelta = new Vector2(290f, 86f); pill.rectTransform.anchoredPosition = new Vector2(0f, -92f);
+                    var gr = tx.Copy(); gr.Id = "rewardGold"; gr.X = 0f; gr.Y = 0f; gr.Wd = 260f; gr.Ht = 70f; gr.MaxW = 260f; gr.Depth = 0f; gr.Angle = 0f;
+                    var g = SatinKit.Text(box, gr, Loc.AutoF("+{0} SB Gold", gold.ToString()), 46f);
+                    if (g) { g.raycastTarget = false; var grt = (RectTransform)g.transform.parent; grt.anchorMin = grt.anchorMax = new Vector2(0.5f, 0.5f); grt.anchoredPosition = new Vector2(0f, -88f); }
+                    var tr = tx.Copy(); tr.Id = "rewardTap"; tr.X = 0f; tr.Y = 0f; tr.Wd = 300f; tr.Ht = 76f; tr.MaxW = 300f; tr.Depth = 0f; tr.Angle = 0f;
+                    var t = SatinKit.Text(box, tr, "Dokun!", 64f);
+                    if (t) { t.raycastTarget = false; _rewardTap = (RectTransform)t.transform.parent; _rewardTap.anchorMin = _rewardTap.anchorMax = new Vector2(0.5f, 0.5f); _rewardTap.anchoredPosition = new Vector2(0f, -170f); }
+                }
                 string kind = s.Kind;
-                _reward = img;
-                SatinKit.Tap(img, () =>
+                _reward = box;
+                SatinKit.Tap(hit, () =>
                 {
                     int got = ClaimReward == null ? 0 : ClaimReward(kind);
                     if (got <= 0) return;
-                    var fly = _reward; _reward = null;
-                    var from = fly.rectTransform.anchoredPosition;
+                    var fly = _reward; _reward = null; _rewardRays = _rewardIngot = _rewardTap = null;
+                    var from = fly.anchoredPosition;
+                    var cg = fly.gameObject.AddComponent<CanvasGroup>(); cg.blocksRaycasts = false;
                     if (AdDouble != null && AdDoubleAllowed != null && AdDoubleAllowed()) DoubleOffer(from, got);
-                    _anim.Add(0.45f, k =>
+                    for (int i = 0; i < 8; i++) Sparkle(fly.parent as RectTransform, from + UnityEngine.Random.insideUnitCircle * 140f);
+                    _anim.Add(0.5f, k =>
                     {
                         if (!fly) return;
-                        fly.rectTransform.anchoredPosition = from + new Vector2(0f, 160f * SatinAnim.EaseOut(k));
-                        fly.color = new Color(1f, 1f, 1f, 1f - k);
+                        fly.anchoredPosition = from + new Vector2(0f, 200f * SatinAnim.EaseOut(k));
+                        float sc = 1f + 0.3f * k; fly.localScale = new Vector3(sc, sc, 1f);
+                        cg.alpha = 1f - k;
                         if (k >= 1f) { Destroy(fly.gameObject); ShowReward(); }
                     });
                 });
                 return;
             }
+        }
+
+        private void Sparkle() { if (_reward) Sparkle(_reward, new Vector2(UnityEngine.Random.Range(-140f, 140f), UnityEngine.Random.Range(-60f, 150f))); }
+
+        /// <summary>Yıldız parıltısı: belirir, döner, söner.</summary>
+        private void Sparkle(RectTransform parent, Vector2 at)
+        {
+            if (!_star) _star = Resources.Load<Sprite>("Tape/Art/FX/star");
+            if (!_star || !parent) return;
+            var s = UiFactory.Image("Star", parent, _star, Color.white);
+            s.raycastTarget = false;
+            var rt = s.rectTransform;
+            rt.anchorMin = rt.anchorMax = parent == _reward ? new Vector2(0.5f, 0.5f) : rt.anchorMin;
+            float size = UnityEngine.Random.Range(30f, 58f);
+            rt.sizeDelta = new Vector2(size, size);
+            rt.anchoredPosition = at;
+            float spin = UnityEngine.Random.Range(-90f, 90f), dur = UnityEngine.Random.Range(0.5f, 0.85f);
+            _anim.Add(dur, k =>
+            {
+                if (!rt) return;
+                float b = Mathf.Sin(k * Mathf.PI);
+                rt.localScale = new Vector3(b, b, 1f);
+                rt.localEulerAngles = new Vector3(0f, 0f, spin * k);
+                if (k >= 1f) Destroy(s.gameObject);
+            });
         }
 
         /// <summary>Ödülün alındığı yerde 6 sn amber hap: "▶ ×2"; dokununca reklam, ödül hak edilirse aynı miktar bir daha.</summary>

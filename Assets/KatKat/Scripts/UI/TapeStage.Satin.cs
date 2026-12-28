@@ -93,14 +93,20 @@ namespace KatKat.UI
             string Saved() => _lv.Animals.Count == 1 ? Loc.AutoF("{0} kurtarıldı", Loc.Auto(KindName(Kind(0)))) : _lv.Animals.Count + " dost kurtarıldı";
             bool ad = WinGoldOffer > 0 && Rewarded != null;
             var p = SatinModal(ad ? "07_win_ad" : "07_win", r => r.Id == "adText" ? Loc.AutoF("Reklam izle: +{0}", WinGoldOffer.ToString()) : r.Id == "animalText" ? Saved() : r.Id == "moves" ? Loc.AutoF("{0} hamle", _st.Used.ToString()) : null, Kind(last), "raised", "laugh");
-            if (ad) SatinClick(p, "ad", "adText", () => AdOffer(p, "tape_win_gold", "moves", () =>
+            void WinGold(string why)
             {
                 int g = WinGoldOffer;
+                if (g <= 0) return;
                 WinGoldOffer = 0;
-                GrantGold?.Invoke(g, "tape_win_gold");
+                GrantGold?.Invoke(g, why);
                 foreach (var id in new[] { "ad", "adIcon", "adText", "adGold" }) p.Hide(id);
                 p.SetText("moves", Loc.AutoF("+{0} SB Gold", g.ToString()));
-            }));
+            }
+            if (ad) SatinClick(p, "ad", "adText", () => { _autoAdStop?.Invoke(); AdOffer(p, "tape_win_gold", "moves", () => WinGold("tape_win_gold")); });
+            // 2026-12-28 ödüllü geçiş reklamı: geri sayım, "Geç" ile vazgeçilir (bu turda sıradaysa).
+            _autoAdStop = null;
+            if (ad && WinAutoAd) AutoAdCountdown(p, "moves", Loc.AutoF("{0} hamle", _st.Used.ToString()), "tape_win_ri", () => WinGold("tape_win_ri"));
+            WinAutoAd = false;
             if (more) SatinClick(p, "next", "primaryText", () => Go(_index + 1));
             else { p.Hide("next"); p.Hide("primaryText"); }
             SatinClick(p, "home", "homeText", () => Leave());

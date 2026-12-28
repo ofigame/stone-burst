@@ -14,11 +14,12 @@ namespace KatKat.Game.Ads
     /// Reklam yoksa ödüllü <see cref="AdOutcome.Failed"/> (oyun "reklam bulunamadı" bildirimini gösterir), geçiş atlanır.
     /// Kimlikler <see cref="AdUnits"/>. YALNIZ KATKAT_ADMOB tanımlıyken cihazda derlenir. CİHAZDA DENENMEDİ.
     /// </summary>
-    public sealed class AdMobNetwork : IAdNetwork
+    public sealed class AdMobNetwork : IAdNetwork, IRewardedInterstitialAds
     {
         private RewardedAd _rewarded;
         private InterstitialAd _interstitial;
-        private bool _started, _loadingRewarded, _loadingInterstitial, _rewardDiag, _interDiag;
+        private RewardedInterstitialAd _rewardedInter;
+        private bool _started, _loadingRewarded, _loadingInterstitial, _rewardDiag, _interDiag, _loadingRi, _riDiag;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Boot()
@@ -82,7 +83,7 @@ namespace KatKat.Game.Ads
             if (_started) return;
             _started = true;
             Diag("init_start");
-            MobileAds.Initialize(_ => { Diag("init_done"); LoadRewarded(); LoadInterstitial(); });
+            MobileAds.Initialize(_ => { Diag("init_done"); LoadRewarded(); LoadInterstitial(); LoadRewardedInterstitial(); });
         }
 
         // ---- App Tracking Transparency (iOS; 2026-11-09) ----------------------------------------------------------
@@ -178,6 +179,42 @@ namespace KatKat.Game.Ads
                 if (error != null || ad == null) { Debug.LogWarning("[KatKat] Geçiş reklamı yüklenemedi: " + error?.GetMessage()); if (!_interDiag) { _interDiag = true; Diag("interstitial_fail", error?.GetCode() + " " + error?.GetMessage()); } return; }
                 _interstitial = ad;
             });
+        }
+
+        private void LoadRewardedInterstitial()
+        {
+            if (!_started || _loadingRi || string.IsNullOrEmpty(AdUnits.RewardedInterstitial) || (_rewardedInter != null && _rewardedInter.CanShowAd())) return;
+            _loadingRi = true;
+            RewardedInterstitialAd.Load(AdUnits.RewardedInterstitial, new AdRequest(), (ad, error) =>
+            {
+                _loadingRi = false;
+                if (error != null || ad == null) { Debug.LogWarning("[KatKat] Ödüllü geçiş reklamı yüklenemedi: " + error?.GetMessage()); if (!_riDiag) { _riDiag = true; Diag("rewarded_inter_fail", error?.GetCode() + " " + error?.GetMessage()); } return; }
+                _rewardedInter = ad;
+            });
+        }
+
+        /// <summary>Ödüllü geçiş reklamı (2026-12-28). Ödül geri çağrısı ödüllüdeki gibi kapanıştan sonra gelebilir: en çok 2 sn beklenir.</summary>
+        public void ShowRewardedInterstitial(string placement, Action<AdOutcome, string> done)
+        {
+            var ad = _rewardedInter;
+            if (ad == null || !ad.CanShowAd()) { LoadRewardedInterstitial(); done?.Invoke(AdOutcome.Failed, null); return; }
+            _rewardedInter = null;
+            bool finished = false;
+            int earned = 0;
+            string token = placement + "-" + Guid.NewGuid().ToString("N");
+            void Finish(AdOutcome o)
+            {
+                if (finished) return;
+                finished = true;
+                ad.Destroy();
+                LoadRewardedInterstitial();
+                done?.Invoke(o, token);
+            }
+            ad.OnAdFullScreenContentClosed += () => Delay.Run(2f,
+                () => Finish(System.Threading.Volatile.Read(ref earned) == 1 ? AdOutcome.Rewarded : AdOutcome.Cancelled),
+                () => System.Threading.Volatile.Read(ref earned) == 1);
+            ad.OnAdFullScreenContentFailed += _ => Finish(AdOutcome.Failed);
+            ad.Show(_ => System.Threading.Volatile.Write(ref earned, 1));
         }
 
         public void Show(string placement, Action<AdOutcome, string> done)

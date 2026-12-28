@@ -57,6 +57,22 @@ namespace KatKat.Game
                 else FakeAds.Show(placement, wrapped);
             }
 
+            /// <summary>Ödüllü geçiş reklamı: ağ desteklemiyorsa ödüllü reklam. Gösterildiyse geçiş reklamı süre sayacı başlar
+            /// (ödüllüden sonraki 180 sn kuralı uygulanmaz; oyuncu bunu seçmedi, kendiliğinden başladı).</summary>
+            public void ShowRewardedInterstitial(string placement, Action<AdOutcome, string> done)
+            {
+                Action<AdOutcome, string> wrapped = (o, t) =>
+                {
+                    if (o != AdOutcome.Failed) _gc._interstitial?.FullScreenShown(Time.realtimeSinceStartup);
+                    GameAnalytics.Log("ad_rewarded_inter", ("placement", placement), ("outcome", o.ToString().ToLowerInvariant()));
+                    done?.Invoke(o, t);
+                };
+                if (AdNetwork is IRewardedInterstitialAds ri) ri.ShowRewardedInterstitial(placement, wrapped);
+                else if (AdNetwork != null) AdNetwork.Show(placement, wrapped);
+                else if (_gc.UseAdScreen) _gc._adScreen.Show(placement, wrapped);
+                else FakeAds.Show(placement, wrapped);
+            }
+
             public void ShowInterstitial(string placement, Action<bool> done0)
             {
                 Action<bool> done = shown => { GameAnalytics.Log("ad_interstitial", ("placement", placement), ("shown", shown ? 1 : 0)); done0?.Invoke(shown); };

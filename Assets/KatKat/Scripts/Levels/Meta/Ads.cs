@@ -26,6 +26,15 @@ namespace KatKat.Meta
         void ShowInterstitial(string placement, Action<bool> done);
     }
 
+    /// <summary>
+    /// Ödüllü geçiş reklamı (2026-12-28 kullanıcı: "ödüllü geçiş reklamını ekle"): bölüm sonunda geri sayımla kendiliğinden
+    /// başlar, oyuncu "Geç" ile vazgeçebilir; izlerse ödül. Ağ bunu desteklemiyorsa ödüllü reklam kullanılır.
+    /// </summary>
+    public interface IRewardedInterstitialAds
+    {
+        void ShowRewardedInterstitial(string placement, Action<AdOutcome, string> done);
+    }
+
     /// <summary>Gerçek reklam ağı (ödüllü + geçiş). Yükleme yoksa ödüllü <see cref="AdOutcome.Failed"/> döner.</summary>
     public interface IAdNetwork : IRewardedAds, IInterstitialAds
     {
@@ -46,7 +55,7 @@ namespace KatKat.Meta
         // ödüllüden sonra 120→90 sn, oturum sınırı 8→12 (Resources/Ads/ad_config.json ile aynı).
         public int InterstitialFirstLevel = 8;
         public int InterstitialEveryLevels = 5;
-        public float InterstitialMinSeconds = 150f;
+        public float InterstitialMinSeconds = 90f; // 2026-12-28 kullanıcı: "süreyi 90 sn yap"
         public float InterstitialAfterRewardedSeconds = 90f;
         public int InterstitialSessionCap = 12;
 
@@ -106,6 +115,9 @@ namespace KatKat.Meta
         /// <summary>Yalnız süre korumaları (bant oyunu sırayı bölüm numarasıyla sayar): son gösterimden ve ödüllüden bu yana yeterli süre.</summary>
         public bool TimeOk(double now) => ShownThisSession < _c.InterstitialSessionCap && now - _lastShown >= _c.InterstitialMinSeconds
             && now - _lastRewarded >= _c.InterstitialAfterRewardedSeconds;
+
+        /// <summary>Ödüllü geçiş reklamı gösterildi: sonraki geçiş reklamı için süre sayacı başlar (bölüm/oturum sayacı değişmez).</summary>
+        public void FullScreenShown(double now) => _lastShown = now;
 
         public void Shown(double now)
         {

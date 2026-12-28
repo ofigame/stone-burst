@@ -14,6 +14,8 @@ namespace KatKat.Game
     /// <item>Çevrimdışı sınır: internetsiz en çok <see cref="OfflineLevelLimit"/> bölüm kazanılır; sonra "internete bağlan".</item>
     /// </list>
     /// Reklamsız paket (<c>meta.noAds</c>) alan oyuncuya 2 ve 3 uygulanmaz.
+    /// 2026-12-28 (kullanıcı: "internetsiz bütün bölümleri oynayamasın, reklam gelirimizi ciddi etkiler" → "önerdiğin gibi ekle"):
+    /// aynı üç kural ana oyun olan bant bölümlerine de bağlandı (TapePlay, TapeMarkWin, akvaryum SB Gold ödülü).
     /// </summary>
     public sealed partial class GameController
     {
@@ -37,7 +39,7 @@ namespace KatKat.Game
         }
 
         /// <summary>Bölüme giriş: çevrimiçiyse sayaç sıfırlanır; çevrimdışı sınır dolduysa haritada uyarı, false.</summary>
-        private bool OfflineGate()
+        private bool OfflineGate(bool tape = false)
         {
             var m = _save.Data.meta;
             if (OfflineExempt) return true;
@@ -48,7 +50,8 @@ namespace KatKat.Game
             }
             if (m.offlineWins < OfflineLevelLimit) return true;
             GameAnalytics.Log("offline_limit", ("wins", m.offlineWins));
-            if (!_menu.IsMapShown) ShowLevels();
+            if (tape) { if (!_tapeMap) ShowTapeMap(); }
+            else if (!_menu.IsMapShown) ShowLevels();
             _sound.Play(Sfx.Invalid);
             _menu.ShowToast(Loc.F("offline.limit", OfflineLevelLimit), 4f);
             return false;

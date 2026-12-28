@@ -1,12 +1,12 @@
 {
-  "_not": "v12 reklam yapılandırması (kullanıcı 2026-11-08; 2026-11-26 kullanıcı: 'hem oyuncuyu boğmayalım hem de para kazanalım': 8. bölümden, 3 bölümde bir, en az 150 sn, ödüllüden sonra 90 sn, oturumda en çok 12). İleride uzaktan ayar. Arabulucu AdMob (AdMob + Unity Ads); şu an oyunda TEST reklam ekranı. 2026-12-28 kullanıcı ('önerdiğin gibi'): 6. bölümden, 3 bölümde bir, en az 120 sn, ödüllüden sonra 180 sn; ödüllü yerleşimler arttı.",
+  "_not": "v12 reklam yapılandırması (kullanıcı 2026-11-08; 2026-11-26 kullanıcı: 'hem oyuncuyu boğmayalım hem de para kazanalım': 8. bölümden, 3 bölümde bir, en az 150 sn, ödüllüden sonra 90 sn, oturumda en çok 12). İleride uzaktan ayar. Arabulucu AdMob (AdMob + Unity Ads); şu an oyunda TEST reklam ekranı. 2026-12-28 kullanıcı ('önerdiğin gibi'): 6. bölümden, 3 bölümde bir, en az 120 sn, ödüllüden sonra 180 sn; ödüllü yerleşimler arttı. 2026-12-28 kullanıcı: en az 90 sn; ödüllü geçiş reklamı eklendi.",
   "version": 1,
   "searchSeconds": 5,
   "extraMoves": 2,
   "extraMovesPerLevel": 1,
   "interstitialFirstLevel": 6,
   "interstitialEveryLevels": 3,
-  "interstitialMinSeconds": 120,
+  "interstitialMinSeconds": 90,
   "interstitialAfterRewardedSeconds": 180,
   "interstitialSessionCap": 12
 }

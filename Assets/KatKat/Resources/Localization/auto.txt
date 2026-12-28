@@ -282,3 +282,5 @@ Reklam izle: +{0} hamle	Watch ad: +{0} moves	Ver anuncio: +{0} movimientos	شا�
 Reklam izle: +{0}	Watch ad: +{0}	Ver anuncio: +{0}	شاهد إعلانًا: +{0}	Werbung ansehen: +{0}	Guarda un video: +{0}	Regarder une pub : +{0}	広告を見る: +{0}	광고 보기: +{0}
 Reklam izle: {0} ücretsiz	Watch ad: {0} free	Ver anuncio: {0} gratis	شاهد إعلانًا: {0} مجانًا	Werbung ansehen: {0} gratis	Guarda un video: {0} gratis	Regarder une pub : {0} gratuit	広告を見る: {0}個無料	광고 보기: {0}개 무료
 Reklam şu an hazır değil. Biraz sonra dene.	No ad is ready right now. Try again soon.	No hay anuncios ahora. Inténtalo pronto.	لا يوجد إعلان الآن. حاول بعد قليل.	Gerade ist keine Werbung bereit. Versuch es gleich nochmal.	Nessun video pronto ora. Riprova tra poco.	Aucune pub disponible. Réessaie bientôt.	今は広告がありません。少し後でもう一度。	지금은 광고가 없어요. 잠시 후 다시 시도하세요.
+Bonus reklam {0} sn sonra · Geç	Bonus ad in {0}s · Skip	Anuncio extra en {0} s · Omitir	إعلان إضافي بعد {0} ث · تخطَّ	Bonus-Werbung in {0} s · Überspringen	Video bonus tra {0} s · Salta	Pub bonus dans {0} s · Passer	{0}秒後にボーナス広告 · スキップ	{0}초 후 보너스 광고 · 건너뛰기
+Dokun!	Tap!	¡Toca!	انقر!	Tippen!	Tocca!	Touche !	タップ！	터치!

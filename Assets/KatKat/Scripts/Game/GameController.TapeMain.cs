@@ -53,6 +53,7 @@ namespace KatKat.Game
         /// <summary>Haritadan ya da OYNA'dan bölüm açma: can kapısı.</summary>
         private void TapePlay(int k)
         {
+            if (!OfflineGate(tape: true)) return; // internetsiz en çok OfflineLevelLimit bölüm
             if (TapeUsesHeart(k) && HeartCount <= 0)
             {
                 GameAnalytics.Log("hearts_empty", ("level_number", k));
@@ -124,9 +125,14 @@ namespace KatKat.Game
         /// <summary>İlk kez kazanılan bölüm reklam sırasındaysa sonraki geçişte geçiş reklamı.</summary>
         private void TapeMarkWin(int k, bool firstTime)
         {
-            _tapeAdDue = firstTime && TapeAdAfter(k) && !_save.Data.meta.noAds
+            OfflineOnWin();
+            // Geçiş reklamı: sırası gelmişse ya da internetsiz oynanmış bölümler varsa dönüşte bir kez.
+            _tapeAdDue = ((firstTime && TapeAdAfter(k) && !_save.Data.meta.noAds) || OfflineAdDueNow)
                 && (_interstitial == null || _interstitial.TimeOk(Time.realtimeSinceStartup));
             if (_tape != null) _tape.WinGoldOffer = firstTime && AdAllowedToday(AdTapeWinGold) ? TapeWinAdGold : 0;
+            // Ödüllü geçiş reklamı: geçiş reklamı yokken, sırası gelmişse, süre korumaları uygunsa (reklamsız pakette yok).
+            if (_tape != null) _tape.WinAutoAd = _tape.WinGoldOffer > 0 && !_tapeAdDue && TapeRiAfter(k) && !_save.Data.meta.noAds
+                && AdAllowedToday(AdTapeWinRi) && (_interstitial == null || _interstitial.TimeOk(Time.realtimeSinceStartup));
             _tapeReviewDue = firstTime;
         }
 
@@ -148,6 +154,7 @@ namespace KatKat.Game
             Ads.ShowInterstitial(AdPlacements.LevelComplete, shown =>
             {
                 if (shown && _interstitial != null) _interstitial.Shown(Time.realtimeSinceStartup);
+                if (shown) ClearOfflineAdDue();
                 next();
             });
         }
@@ -181,7 +188,7 @@ namespace KatKat.Game
             var parent = page ? page : (RectTransform)_hud.transform; // kendi tam ekranı: üst kabuğun da üstünde
             SatinAquarium.GoldText = _save.Data.meta.ingots.ToString();
             SatinAquarium.HeartsNow = HeartCount;
-            SatinAquarium.RewardPending = k => AquaPending(counts, k);
+            SatinAquarium.RewardPending = k => AquaPending(counts, k) * AquaGold;
             SatinAquarium.ClaimReward = k => AquaClaim(counts, k);
             WireAquariumAds();
             _aquarium = SatinAquarium.Create(parent, counts, stone);
@@ -224,6 +231,7 @@ namespace KatKat.Game
         {
             int p = AquaPending(counts, kind);
             if (p <= 0) return 0;
+            if (!RequireOnline()) return 0; // ödüller yalnız çevrimiçi
             var m = _save.Data.meta;
             int had = AquaClaimed(kind);
             m.aquaClaims.RemoveAll(e => e.StartsWith(kind + ":"));
@@ -235,8 +243,18 @@ namespace KatKat.Game
             return gold;
         }
 
+        /// <summary>Akvaryumda alınmayı bekleyen toplam SB Gold (ana sayfa rozeti).</summary>
+        private int AquaGoldWaiting()
+        {
+            var counts = TapeRescuedByKind();
+            int g = 0;
+            foreach (var k in SatinAquarium.Kinds) g += AquaPending(counts, k) * AquaGold;
+            return g;
+        }
+
         private void AquariumKill()
         {
+            if (_aquarium && _tapeMap) _tapeMap.SetAquaGold(AquaGoldWaiting());
             if (_aquarium) { _aquarium.gameObject.SetActive(false); if (Application.isPlaying) Destroy(_aquarium.gameObject); else DestroyImmediate(_aquarium.gameObject); }
             _aquarium = null;
         }

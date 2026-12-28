@@ -118,6 +118,15 @@ namespace KatKat.EditorTools
                         case "harita": S("harita", gc => { gc.ShowTapeMapForTest(23); gc.TapeMapForTest.Tick(0.4f); }); break;
                         case "akvaryum": S("akvaryum", gc => { gc.ShowTapeMapForTest(60); gc.ShowAquariumForTest(new System.Collections.Generic.Dictionary<string, int> { { "penguin", 24 }, { "seal", 15 }, { "otter", 12 }, { "turtle", 18 }, { "clownfish", 9 }, { "puffin", 7 }, { "seahorse", 6 }, { "dolphin", 4 }, { "octopus", 3 }, { "axolotl", 2 } }); gc.AquariumForTest.Tick(1.2f); }); break;
                         case "kazan": S("kazan", gc => { var st = Open(gc, 3); st.Rewarded = null; foreach (var id in st.LevelForTest.Solution) { st.TapForTest(id); st.FastForward(); } Run(st, 3.5f); }); break;
+                        // 2026-12-28 ödüllü geçiş reklamı geri sayımı (7. bölüm: geçiş reklamından sonraki sıra).
+                        case "kazan_ri": S("kazan_ri", gc =>
+                        {
+                            var st = Open(gc, 7);
+                            var sol = st.LevelForTest.Solution;
+                            for (int q = 0; q < sol.Count; q++) { st.TapForTest(sol[q]); if (q < sol.Count - 1) st.FastForward(); }
+                            for (int g = 0; g < 900 && !st.SheetOpenForTest; g++) st.Tick(1f / 60f);
+                            Run(st, float.Parse(System.Environment.GetEnvironmentVariable("KATKAT_RI_AT") ?? "1.2", System.Globalization.CultureInfo.InvariantCulture));
+                        }); break;
                         case "bolgeler": S("bolgeler", gc => { gc.ShowTapeMapForTest(260); gc.TapeMapForTest.Tick(0.4f); gc.TapePopupForTest("bolgeler"); }); break;
                         case "bolumler": S("bolumler", gc => { gc.ShowTapeMapForTest(6); gc.TapeMapForTest.Tick(0.4f); gc.ShowTapeLevelsForTest(0); }); break;
                     }

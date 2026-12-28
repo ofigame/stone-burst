@@ -30,6 +30,21 @@ namespace KatKat.UI
         private readonly SatinAnim _anim = new SatinAnim();
         private List<SatinKit.Row> _rows;
 
+        // Canlılık (kullanıcı isteği 2026-12-28): arka planda baloncuklar, göz kırpan logo pengueni, ışıltılı güncel taş,
+        // altın külçede yıldız parıltısı, kalpte yavaş atış. Azaltılmış harekette hiçbiri çalışmaz.
+        private RectTransform _bubbles, _aqBubbles, _aqBox, _heartBeat, _pet, _gemBox, _goldBox;
+        private Image _petImg;
+        private Sprite _petOpen, _petBlink, _star, _bubble;
+        private readonly List<RectTransform> _bob = new List<RectTransform>();
+        private readonly List<Vector2> _bobHome = new List<Vector2>();
+        private Vector2 _petHome;
+        // Akvaryumda bekleyen SB Gold rozeti (kullanıcı 2026-12-28: "akvaryumda sb gold var ise anasayfa menü iconunda gösterelim").
+        private RectTransform _aqGold, _aqRays, _aqIngot;
+        private Vector2 _aqIngotHome, _aqGoldAt;
+        private float _nextAqStar;
+        private float _nextBubble, _nextAqBubble = 0.3f, _nextBlink = 2f, _blinkLeft, _nextGemStar, _nextGoldStar;
+        private bool Live => !SatinPanel.ReducedMotion && !Motion.Reduced;
+
         // Paket birimleri (627×1254) × 1080/627: üst 111 → 191,2; alt 241 → 415,1; çekirdek 902 → 1553,7; kenar 975 → 1679,4.
         private const float TopH = 191.196f, BottomH = 415.12f, Core = 1553.7f, EdgeH = 1679.4f, CoreMid = 968.0f;
         private const float K = 1080f / 627f;
@@ -124,6 +139,9 @@ namespace KatKat.UI
         {
             foreach (Transform c in transform) Destroy(c.gameObject);
             _anim.Clear(); _heartTimer = null; _shown = -1;
+            _bubbles = _aqBubbles = _aqBox = _heartBeat = _pet = _gemBox = _goldBox = null; _aqGold = _aqRays = _aqIngot = null; _petImg = null; _bob.Clear(); _bobHome.Clear();
+            _star = Resources.Load<Sprite>("Tape/Art/FX/star");
+            _bubble = SatinKit.S("tank/bubble");
             _rows = SatinKit.Csv("00_home", Dir);
             var root = (RectTransform)transform;
             var rr = root.rect;
@@ -178,18 +196,27 @@ namespace KatKat.UI
                 Strip(_center, sp, new Rect(0f, 0f, 1f, 0.001f), x0, y0 + h - 1f, w, up + 1f);
             }
             Img(_center, R("beacon"));
+            _bubbles = UiFactory.Rect("Bubbles", _center);
+            _bubbles.anchorMin = _bubbles.anchorMax = new Vector2(0f, 1f); _bubbles.pivot = new Vector2(0f, 1f);
+            _bubbles.sizeDelta = Vector2.zero; _bubbles.anchoredPosition = Vector2.zero;
+            _bubbleSpan = spanW;
+            if (Live) for (int i = 0; i < 14; i++) Bubble(UnityEngine.Random.value);
             SatinKit.Text(_center, R("region"), SatinHome.RegionNames[region]);
             Img(_center, R("glass"));
             Img(_center, R("frame"));
             var tapes = Img(_center, R("tapes"));
             if (tapes) SatinKit.Tap(tapes, () => Play?.Invoke(_a));
 
-            // Canlı: fok onaylı poz (00_home_animal), diğer bölgelerde pet_* oranı korunarak aynı yuvada. Dokununca kısa tepki.
+            // Canlı: logo pengueni (00_home_penguin, gözler kapalı karesi 00_home_penguin_blink; kullanıcı kararı 2026-12-28).
+            // Görsel yoksa eski düzen: fok onaylı poz, diğer bölgelerde pet_*. Dokununca kısa tepki.
             var slot = R("animal");
-            var pet = UiFactory.Image("Animal", _center, region == 0 ? S("00_home_animal") : S("pet_" + Pets[region]), Color.white);
+            _petOpen = S("00_home_penguin"); _petBlink = S("00_home_penguin_blink");
+            if (!_petOpen) _petBlink = null;
+            var pet = UiFactory.Image("Animal", _center, _petOpen ? _petOpen : region == 0 ? S("00_home_animal") : S("pet_" + Pets[region]), Color.white);
             pet.preserveAspect = true;
             Put(pet.rectTransform, slot.X, slot.Y, slot.Wd, slot.Ht);
             var prt = pet.rectTransform;
+            _pet = prt; _petImg = pet; _petHome = prt.anchoredPosition;
             SatinKit.Tap(pet, () =>
             {
                 if (SatinPanel.ReducedMotion) return;
@@ -217,12 +244,19 @@ namespace KatKat.UI
                 float side = active ? 121f : done ? 90f : 88f;
                 var gem = Pic(_center, "Gem" + n, active ? "gem_active" : done ? "gem_done" : "gem_locked", (x - side / 2f) * K, (active ? 820f : 835f) * K, side * K, side * K);
                 float mw = active ? 28f : done ? 25f : 40f, my = active ? 910f : done ? 903f : 879f;
-                Pic(_center, "Mark" + n, active ? "mark_play" : done ? "mark_tick" : "mark_lock", (x - mw / 2f) * K, (my - mw / 2f) * K, mw * K, mw * K);
+                var mark = Pic(_center, "Mark" + n, active ? "mark_play" : done ? "mark_tick" : "mark_lock", (x - mw / 2f) * K, (my - mw / 2f) * K, mw * K, mw * K);
                 if (!active && !done) continue; // kilitli: yalnız kilit, sayı yok, dokunulmaz
                 var nr = (active ? num2 : num0).Copy();
                 float nw = active ? 62f : 47f;
                 nr.Id = "num" + i; nr.X = (x - nw / 2f) * K; nr.Wd = nw * K; nr.MaxW = side * 0.73f * K;
-                SatinKit.Text(_center, nr, n.ToString());
+                var num = SatinKit.Text(_center, nr, n.ToString());
+                if (active)
+                {
+                    // Güncel (kırmızı) taş: hafif süzülme ve atış; taş, işaret ve sayı birlikte hareket eder.
+                    _gemBox = gem.rectTransform;
+                    foreach (var r in new[] { gem.rectTransform, mark.rectTransform, num ? num.rectTransform : null })
+                        if (r) { _bob.Add(r); _bobHome.Add(r.anchoredPosition); }
+                }
                 int lv = n;
                 SatinKit.Tap(gem, () => Play?.Invoke(lv));
             }
@@ -235,14 +269,29 @@ namespace KatKat.UI
             var bar = Pic(_top, "TopBar", "00_home_top_bar", (SatinKit.W - wide) / 2f, -notch - 2f, wide, TopH + notch + 2f);
             if (bar.sprite && bar.sprite.border.sqrMagnitude > 0f) { bar.type = Image.Type.Sliced; bar.pixelsPerUnitMultiplier = bar.sprite.rect.width / SatinKit.W; }
 
-            SatinKit.Logo(_top, R("logo"));
+            // 2026-12-28 kullanıcı: "logoyu, kalbi, sb goldu ve ayarlar butonunu ölçülü şekilde biraz küçült": her parça
+            // kendi kapsülünün merkezine doğru TopK oranında (yazılar kapsülle birlikte).
+            var logoRow = R("logo");
+            SatinKit.Logo(_top, Shrink(logoRow, logoRow, TopK));
             bool inf = _info.UnlimitedSeconds > 0;
             bool timer = inf || _info.Hearts < _info.HeartsMax;
-            var hearts = Img(_top, R("hearts"));
+            var hr0 = R("hearts");
+            var hr = Shrink(hr0, hr0);
+            var hearts = Img(_top, hr);
             if (hearts)
             {
                 if (!inf && _info.Hearts <= 0) hearts.color = new Color(0.8f, 0.84f, 0.86f, 1f);
                 Press(hearts, () => HeartsPressed?.Invoke());
+                // Kalp ayrı parça (00_home_hearts içindeki kalbin kesiti, 442×287'de 23,42–226,222): yavaşça büyüyüp küçülür.
+                var beat = UiFactory.Image("HeartBeat", _top, S("00_home_heart_pulse"), hearts.color);
+                if (beat.sprite)
+                {
+                    beat.raycastTarget = false;
+                    float fx = hr.Wd / 442f, fy = hr.Ht / 287f;
+                    Put(beat.rectTransform, hr.X + 23f * fx, hr.Y + 42f * fy, 203f * fx, 180f * fy);
+                    _heartBeat = beat.rectTransform;
+                }
+                else Destroy(beat.gameObject);
             }
             var hc = R("heartCount");
             string lives = inf ? "∞" : Mathf.Clamp(_info.Hearts, 0, 99).ToString();
@@ -250,17 +299,36 @@ namespace KatKat.UI
             {
                 // Dolum süresi: sayı biraz yukarı, altında küçük sayaç (aynı kapsül içinde).
                 var top = hc.Copy(-14f); top.Font *= 0.84f;
-                SatinKit.Text(_top, top, lives);
+                SatinKit.Text(_top, Shrink(top, hr0), lives);
                 var tm = hc.Copy(36f); tm.Id = "heart_timer"; tm.Font = 34f; tm.Ht = 36f; tm.X = hc.X + hc.Wd / 2f - 60f; tm.Wd = 120f; tm.MaxW = 150f;
-                _heartTimer = SatinKit.Text(_top, tm, Clock(inf ? _info.UnlimitedSeconds : _info.HeartSeconds));
+                _heartTimer = SatinKit.Text(_top, Shrink(tm, hr0), Clock(inf ? _info.UnlimitedSeconds : _info.HeartSeconds));
             }
-            else SatinKit.Text(_top, hc, lives);
+            else SatinKit.Text(_top, Shrink(hc, hr0), lives);
 
-            var gold = Img(_top, R("gold"));
-            if (gold) Press(gold, () => Shop?.Invoke());
-            SatinKit.Text(_top, R("goldCount"), _info.Gold.ToString());
-            var gear = Img(_top, R("settings"));
+            var gr0 = R("gold");
+            var gold = Img(_top, Shrink(gr0, gr0));
+            if (gold) { Press(gold, () => Shop?.Invoke()); _goldBox = gold.rectTransform; }
+            SatinKit.Text(_top, Shrink(R("goldCount"), gr0), _info.Gold.ToString());
+            var sr0 = R("settings");
+            var gear = Img(_top, Shrink(sr0, sr0));
             if (gear) Press(gear, () => Settings?.Invoke());
+        }
+
+        // Logo 0,88; kalp, SB Gold kapsülleri ve ayarlar 0,80 (2026-12-28 kullanıcı: "logonun boyutu iyi … bunları biraz daha küçültelim").
+        private const float TopK = 0.88f, TopK2 = 0.80f;
+
+        /// <summary>Satırı <paramref name="g"/> satırının merkezine doğru <see cref="TopK"/> oranında küçültür (yazı boyu dahil).</summary>
+        private static SatinKit.Row Shrink(SatinKit.Row r, SatinKit.Row g, float k = TopK2)
+        {
+            if (r == null || g == null) return r;
+            var c = r.Copy();
+            float cx = g.X + g.Wd / 2f, cy = g.Y + g.Ht / 2f;
+            float mx = r.X + r.Wd / 2f, my = r.Y + r.Ht / 2f;
+            c.Wd = r.Wd * k; c.Ht = r.Ht * k;
+            c.X = cx + (mx - cx) * k - c.Wd / 2f;
+            c.Y = cy + (my - cy) * k - c.Ht / 2f;
+            c.Font *= k; c.Stroke *= k; c.MaxW *= k;
+            return c;
         }
 
         /// <summary>Bottom grubu: dalga (iki yana uzar), alt menü zemini (ekran altına ve iki yana 9 dilim), akvaryum, OYNA, bölgeler.</summary>
@@ -279,7 +347,15 @@ namespace KatKat.UI
             if (dock.sprite && dock.sprite.border.sqrMagnitude > 0f) { dock.type = Image.Type.Sliced; dock.pixelsPerUnitMultiplier = dock.sprite.rect.width / SatinKit.W; }
 
             var aq = Img(_bottom, R("aquarium"));
-            if (aq) Press(aq, () => Aquarium?.Invoke());
+            if (aq)
+            {
+                Press(aq, () => Aquarium?.Invoke());
+                // Fanustaki kabarcıklar (ikonun üstünde, yazının altında).
+                _aqBox = aq.rectTransform;
+                _aqBubbles = UiFactory.Rect("AqBubbles", _bottom);
+                _aqBubbles.anchorMin = _aqBubbles.anchorMax = new Vector2(0f, 1f); _aqBubbles.pivot = new Vector2(0f, 1f);
+                _aqBubbles.sizeDelta = Vector2.zero; _aqBubbles.anchoredPosition = Vector2.zero;
+            }
             var rg = Img(_bottom, R("regions"));
             if (rg) Press(rg, () => Regions?.Invoke());
             var play = Img(_bottom, R("play"));
@@ -288,6 +364,45 @@ namespace KatKat.UI
             SatinKit.Text(_bottom, R("playLevel"), Loc.AutoF("Bölüm {0}", _a.ToString()));
             SatinKit.Text(_bottom, R("aquariumText"), "Akvaryum");
             SatinKit.Text(_bottom, R("regionsText"), "Bölgeler");
+            AquaBadge();
+        }
+
+        /// <summary>Akvaryumda SB Gold alınınca ana sayfa rozeti güncellenir.</summary>
+        public void SetAquaGold(int gold) { _info.AquaGold = gold; AquaBadge(); }
+
+        /// <summary>Akvaryum simgesinin sağ üstünde dönen ışınlı altın külçe ve "+N"; dokununca akvaryum açılır.</summary>
+        private void AquaBadge()
+        {
+            if (_aqGold) Destroy(_aqGold.gameObject);
+            _aqGold = _aqRays = _aqIngot = null;
+            var ar = R("aquarium");
+            if (_info.AquaGold <= 0 || ar == null || !_bottom) return;
+            _aqGold = UiFactory.Rect("AqGold", _bottom);
+            _aqGold.anchorMin = _aqGold.anchorMax = new Vector2(0f, 1f); _aqGold.pivot = new Vector2(0f, 1f);
+            _aqGold.sizeDelta = Vector2.zero; _aqGold.anchoredPosition = Vector2.zero;
+            float cx = ar.X + ar.Wd - 62f, cy = ar.Y + 46f;
+            _aqGoldAt = new Vector2(cx, cy);
+            var rays = UiFactory.Image("Rays", _aqGold, S("ext_gold_rays"), Color.white);
+            rays.raycastTarget = false;
+            _aqRays = Put(rays.rectTransform, cx - 105f, cy - 105f, 210f, 210f);
+            var ing = UiFactory.Image("Ingot", _aqGold, Resources.Load<Sprite>("Shop/ingot"), Color.white);
+            ing.preserveAspect = true;
+            _aqIngot = Put(ing.rectTransform, cx - 64f, cy - 64f, 128f, 128f);
+            _aqIngotHome = _aqIngot.anchoredPosition;
+            Press(ing, () => Aquarium?.Invoke());
+            // Kırmızı bildirim hapı: "+N" (fanusun sağ üstünde, külçenin altında).
+            float px = cx + 6f, py = cy + 58f, pw = 128f, ph = 64f;
+            var pill = UiFactory.Image("Pill", _aqGold, S("ext_badge_red"), Color.white);
+            pill.raycastTarget = false;
+            if (pill.sprite && pill.sprite.border.sqrMagnitude > 0f) { pill.type = Image.Type.Sliced; pill.pixelsPerUnitMultiplier = 1.9f; }
+            Put(pill.rectTransform, px - pw / 2f, py - ph / 2f, pw, ph);
+            var tr = R("aquariumText");
+            if (tr != null)
+            {
+                var r = tr.Copy(); r.Id = "aqGoldText"; r.X = px - pw / 2f + 8f; r.Y = py - ph / 2f + 4f; r.Wd = pw - 16f; r.Ht = ph - 10f; r.MaxW = pw - 16f; r.Font = 40f;
+                var t = SatinKit.Text(_aqGold, r, "+" + _info.AquaGold);
+                if (t) t.raycastTarget = false;
+            }
         }
 
         /// <summary>Basılı renk (0,83 0,88 0,94), 70 ms (Okyanus HD varsayılan basılı süre).</summary>
@@ -309,10 +424,155 @@ namespace KatKat.UI
             Tick(Time.unscaledDeltaTime);
         }
 
+        private float _bubbleSpan = SatinKit.W;
+
+        /// <summary>Denizden yükselen baloncuk; k0 başlangıç ilerlemesi (açılışta ekran boş görünmesin).</summary>
+        private void Bubble(float k0)
+        {
+            if (!_bubbles || !_bubble) return;
+            var b = UiFactory.Image("Bubble", _bubbles, _bubble, Color.white);
+            b.raycastTarget = false;
+            var rt = b.rectTransform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
+            float sz = Mathf.Lerp(18f, 60f, UnityEngine.Random.value * UnityEngine.Random.value);
+            rt.sizeDelta = new Vector2(sz, sz);
+            float side = (_bubbleSpan - SatinKit.W) / 2f;
+            float x0 = UnityEngine.Random.Range(-side + 20f, SatinKit.W + side - 20f), y0 = 1730f, y1 = 230f;
+            float ph = UnityEngine.Random.value * 6.28f, amp = 6f + sz * 0.25f, dur = Mathf.Lerp(9f, 6f, sz / 60f) * (1f - k0);
+            float peak = Mathf.Lerp(0.6f, 0.95f, sz / 60f);
+            _anim.Add(Mathf.Max(0.5f, dur), k =>
+            {
+                if (!rt) return;
+                float q = k0 + k * (1f - k0);
+                rt.anchoredPosition = new Vector2(x0 + Mathf.Sin(q * 9f + ph) * amp, -Mathf.Lerp(y0, y1, q));
+                float a = Mathf.Min(1f, q / 0.08f) * Mathf.Min(1f, (1f - q) / 0.25f);
+                b.color = new Color(1f, 1f, 1f, a * peak);
+                if (k >= 1f) Destroy(b.gameObject);
+            });
+        }
+
+        /// <summary>Akvaryum ikonundaki kabarcık: f = ikon kutusunda oran; su yüzeyine (≈0,31) kadar yükselir.</summary>
+        private void AqBubble(Vector2 f)
+        {
+            if (!_bubble) return;
+            var b = UiFactory.Image("AqBubble", _aqBubbles, _bubble, Color.white);
+            b.raycastTarget = false;
+            var rt = b.rectTransform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
+            var c = _aqBox.anchoredPosition; var z = _aqBox.sizeDelta;
+            float left = c.x - z.x / 2f, top = -c.y - z.y / 2f;
+            float sz = UnityEngine.Random.Range(11f, 22f);
+            rt.sizeDelta = new Vector2(sz, sz);
+            float x0 = left + z.x * f.x, y0 = top + z.y * f.y, y1 = top + z.y * 0.31f, ph = UnityEngine.Random.value * 6.28f;
+            float dur = 0.9f + (y0 - y1) / 120f;
+            _anim.Add(dur, k =>
+            {
+                if (!rt) return;
+                rt.anchoredPosition = new Vector2(x0 + Mathf.Sin(k * 10f + ph) * 3f, -Mathf.Lerp(y0, y1, k));
+                float a = Mathf.Min(1f, k / 0.15f) * Mathf.Min(1f, (1f - k) / 0.2f);
+                float g = k > 0.85f ? 1f + (k - 0.85f) * 2.5f : 1f; // yüzeyde hafif büyüyüp söner
+                rt.localScale = new Vector3(g, g, 1f);
+                b.color = new Color(1f, 1f, 1f, 0.9f * a);
+                if (k >= 1f) Destroy(b.gameObject);
+            });
+        }
+
+        /// <summary>Parlayan yıldız: belirir, döner, söner (center = grup biriminde sol üst köşeye göre).</summary>
+        private void Twinkle(RectTransform parent, Vector2 center, float size, Color c)
+        {
+            if (!_star || !parent) return;
+            var s = UiFactory.Image("Star", parent, _star, c);
+            s.raycastTarget = false;
+            var rt = s.rectTransform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
+            rt.sizeDelta = new Vector2(size, size);
+            rt.anchoredPosition = new Vector2(center.x, -center.y);
+            float spin = UnityEngine.Random.Range(-90f, 90f), dur = UnityEngine.Random.Range(0.55f, 0.9f);
+            _anim.Add(dur, k =>
+            {
+                if (!rt) return;
+                float b = Mathf.Sin(k * Mathf.PI);
+                rt.localScale = new Vector3(b, b, 1f);
+                rt.localEulerAngles = new Vector3(0f, 0f, spin * k);
+                if (k >= 1f) Destroy(s.gameObject);
+            });
+        }
+
+        /// <summary>Bir kutunun (sol üst sabitli) içinde rastgele nokta, oranlarla.</summary>
+        private static Vector2 Inside(RectTransform r, float x0, float x1, float y0, float y1)
+        {
+            var c = r.anchoredPosition; var z = r.sizeDelta;
+            float left = c.x - z.x / 2f, top = -c.y - z.y / 2f;
+            return new Vector2(left + z.x * UnityEngine.Random.Range(x0, x1), top + z.y * UnityEngine.Random.Range(y0, y1));
+        }
+
+        private void Lively(float dt)
+        {
+            if (!Live) return;
+            // Baloncuklar
+            if ((_nextBubble -= dt) <= 0f) { _nextBubble = UnityEngine.Random.Range(0.35f, 0.8f); Bubble(0f); }
+            // Akvaryum ikonu: balığın ağzından ve fanus dibinden yükselen küçük kabarcıklar, su yüzünde söner.
+            if (_aqBubbles && _aqBox && (_nextAqBubble -= dt) <= 0f)
+            {
+                _nextAqBubble = UnityEngine.Random.Range(0.22f, 0.5f);
+                bool mouth = UnityEngine.Random.value < 0.6f;
+                AqBubble(mouth ? new Vector2(0.69f, 0.41f) : new Vector2(UnityEngine.Random.Range(0.38f, 0.72f), 0.54f));
+            }
+            // Kalp: 1,6 sn'de bir yavaş büyüyüp küçülme
+            if (_heartBeat) { float h = 1f + 0.07f * (0.5f - 0.5f * Mathf.Cos(_t * Mathf.PI * 2f / 1.6f)); _heartBeat.localScale = new Vector3(h, h, 1f); }
+            // Güncel taş: süzülme ve hafif atış, çevresinde yıldızlar
+            if (_gemBox)
+            {
+                float y = Mathf.Sin(_t * 2.2f) * 6f, g = 1f + 0.025f * Mathf.Sin(_t * 4.4f);
+                for (int i = 0; i < _bob.Count; i++) if (_bob[i]) { _bob[i].anchoredPosition = _bobHome[i] + new Vector2(0f, y); _bob[i].localScale = new Vector3(g, g, 1f); }
+                if ((_nextGemStar -= dt) <= 0f)
+                {
+                    _nextGemStar = UnityEngine.Random.Range(0.25f, 0.55f);
+                    var p = Inside(_gemBox, 0.05f, 0.95f, 0.05f, 0.95f); p.y -= y;
+                    Twinkle(_center, p, UnityEngine.Random.Range(26f, 52f), new Color(1f, 0.97f, 0.9f, 1f));
+                }
+            }
+            // Akvaryum altın rozeti: ışınlar döner, külçe zıplar ve parlar
+            if (_aqIngot)
+            {
+                if (_aqRays) { _aqRays.localEulerAngles = new Vector3(0f, 0f, -_t * 40f); float rk = 1f + 0.08f * Mathf.Sin(_t * 3f); _aqRays.localScale = new Vector3(rk, rk, 1f); }
+                float hop = Mathf.Abs(Mathf.Sin(_t * 2.6f));
+                _aqIngot.anchoredPosition = _aqIngotHome + new Vector2(0f, hop * 12f);
+                _aqIngot.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(_t * 2.6f) * 6f);
+                if ((_nextAqStar -= dt) <= 0f)
+                {
+                    _nextAqStar = UnityEngine.Random.Range(0.25f, 0.55f);
+                    Twinkle(_aqGold, _aqGoldAt + new Vector2(UnityEngine.Random.Range(-70f, 70f), UnityEngine.Random.Range(-60f, 40f)), UnityEngine.Random.Range(22f, 40f), Color.white);
+                }
+            }
+            // Altın külçe: üstünde yıldız parıltısı
+            if (_goldBox && (_nextGoldStar -= dt) <= 0f)
+            {
+                _nextGoldStar = UnityEngine.Random.Range(0.4f, 0.9f);
+                Twinkle(_top, Inside(_goldBox, 0.1f, 0.42f, 0.24f, 0.68f), UnityEngine.Random.Range(18f, 34f), Color.white);
+            }
+            // Penguen: hafif sallanma ve göz kırpma (ara ara çift kırpma)
+            if (_pet)
+            {
+                _pet.anchoredPosition = _petHome + new Vector2(0f, Mathf.Sin(_t * 1.7f) * 4f);
+                _pet.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(_t * 0.9f) * 1.6f);
+                if (_petImg && _petBlink)
+                {
+                    if (_blinkLeft > 0f) { if ((_blinkLeft -= dt) <= 0f) _petImg.sprite = _petOpen; }
+                    else if ((_nextBlink -= dt) <= 0f)
+                    {
+                        _petImg.sprite = _petBlink; _blinkLeft = 0.13f;
+                        _nextBlink = UnityEngine.Random.value < 0.25f ? 0.22f : UnityEngine.Random.Range(2.2f, 4.5f);
+                    }
+                }
+            }
+        }
+
         public void Tick(float dt)
         {
             _t += dt;
             _anim.Tick(dt);
+            Lively(dt);
             if (_heartTimer)
             {
                 int left = _info.UnlimitedSeconds > 0 ? _info.UnlimitedSeconds - (int)_t : _info.HeartSeconds - (int)_t;

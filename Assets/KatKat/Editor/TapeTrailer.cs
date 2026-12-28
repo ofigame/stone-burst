@@ -41,6 +41,7 @@ namespace KatKat.EditorTools
             Directory.CreateDirectory(Root);
             string only = Environment.GetEnvironmentVariable("KATKAT_TRAILER_ONLY");
             bool Want(string s) => string.IsNullOrEmpty(only) || Array.IndexOf(only.Split(','), s) >= 0;
+            if (only == "s0_ana") { HomeScene(); return; } // ana sayfa canlılık önizlemesi (yalnız istenince)
 
             int hook = EnvInt("KATKAT_TRAILER_HOOK", PickHook(12, 160));
             int flow = EnvInt("KATKAT_TRAILER_FLOW", PickFlow(5, 40));
@@ -474,6 +475,17 @@ namespace KatKat.EditorTools
             });
             File.WriteAllText(Path.Combine(dir, "end.txt"), frames.ToString());
             File.WriteAllText(Path.Combine(dir, "sfx.tsv"), "");
+        }
+
+        /// <summary>Ana sayfa canlılık önizlemesi: baloncuk, göz kırpan penguen, ışıltılı taş ve altın, kalp atışı (6 sn).</summary>
+        private static void HomeScene()
+        {
+            string dir = Path.Combine(Root, "s0_ana");
+            if (Directory.Exists(dir)) Directory.Delete(dir, true);
+            Directory.CreateDirectory(dir);
+            int frames = Mathf.RoundToInt(6f * Fps);
+            GameCapture.FramesPublic(Sub + "/s0_ana/f", W, H, gc => { gc.ShowTapeMapForTest(23); gc.TapeMapForTest.Tick(0.4f); }, frames, (gc, f) => gc.TapeMapForTest.Tick(1f / Fps));
+            File.WriteAllText(Path.Combine(dir, "end.txt"), frames.ToString());
         }
 
         private static void AquariumScene()

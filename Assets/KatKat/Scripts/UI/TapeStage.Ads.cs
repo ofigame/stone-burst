@@ -19,6 +19,11 @@ namespace KatKat.UI
         public Action<int, string> GrantGold;
         /// <summary>Bu kazanmada reklamla verilecek SB Gold (0: teklif yok). Won çağrısında denetleyici belirler.</summary>
         public int WinGoldOffer;
+        /// <summary>(yer, sonuç): ödüllü geçiş reklamı; true = ödül hak edildi. Yoksa <see cref="Rewarded"/> kullanılır.</summary>
+        public Action<string, Action<bool>> RewardedInterstitial;
+        /// <summary>Bu kazanmada ödüllü geçiş reklamı: kazanma penceresinde geri sayım, süre dolunca kendiliğinden başlar.</summary>
+        public bool WinAutoAd;
+        public const int AutoAdSeconds = 5;
 
         public const int AdReviveMoves = 5;
         private bool _lossPending, _adBusy;
@@ -48,6 +53,41 @@ namespace KatKat.UI
                 if (p != null) p.SetText(infoId, Loc.Auto("Reklam şu an hazır değil. Biraz sonra dene."));
             });
         }
+
+        /// <summary>
+        /// Ödüllü geçiş reklamı geri sayımı (2026-12-28): açıklama satırında "Bonus reklam N sn sonra · Geç". Satıra dokunmak
+        /// vazgeçer; reklam düğmesi hemen izletir; pencere kapanırsa (Sonraki/Harita) iptal. Süre dolunca reklam başlar, izlenirse
+        /// <paramref name="reward"/>. Reklam yoksa sessizce eski satıra döner, isteğe bağlı reklam düğmesi kalır.
+        /// </summary>
+        private void AutoAdCountdown(SatinPanel p, string infoId, string infoBack, string placement, Action reward)
+        {
+            bool live = true;
+            int left = AutoAdSeconds;
+            void Show() => p.SetText(infoId, Loc.AutoF("Bonus reklam {0} sn sonra · Geç", left.ToString()));
+            void Stop() { if (!live) return; live = false; if (p && _satin == p) p.SetText(infoId, infoBack); }
+            bool Alive() => live && p && _satin == p && !_adBusy && WinGoldOffer > 0;
+            Show();
+            p.Click(infoId, () => { Sound?.Invoke("ui-button", 0f, 1f); Stop(); }, null, 90f);
+            _autoAdStop = Stop;
+            void Step()
+            {
+                if (!Alive()) { live = false; return; }
+                left--;
+                if (left > 0) { Show(); After(1f, Step); return; }
+                Stop();
+                var run = RewardedInterstitial ?? Rewarded;
+                if (run == null) return;
+                _adBusy = true;
+                run(placement, ok =>
+                {
+                    _adBusy = false;
+                    if (ok && p && _satin == p) reward();
+                });
+            }
+            After(1f, Step);
+        }
+
+        private Action _autoAdStop;
 
         private void AdRevive()
         {
