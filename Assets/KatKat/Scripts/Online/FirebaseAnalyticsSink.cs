@@ -1,26 +1,33 @@
 #if KATKAT_ONLINE && (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
 using System.Collections.Generic;
 using Firebase.Analytics;
+using KatKat.Game.Ads;
 
 namespace KatKat.Game.Online
 {
     /// <summary>
-    /// Firebase Analytics hedefi (kullanıcı, 2026-11-09). Reklam amaçlı sinyaller kapalı: ad_storage, ad_user_data,
-    /// ad_personalization reddedilmiş sayılır; yalnız analytics_storage açık (olay sayımı). CİHAZDA DENENMEDİ.
+    /// Firebase Analytics hedefi (kullanıcı, 2026-11-09). analytics_storage açık (olay sayımı);
+    /// ad_storage, ad_user_data, ad_personalization oyuncunun onayına bağlı (2026-12-29, <see cref="AdConsent"/>). CİHAZDA DENENMEDİ.
     /// </summary>
     internal sealed class FirebaseAnalyticsSink : IAnalyticsSink
     {
         public FirebaseAnalyticsSink()
         {
+            Apply(AdConsent.Current);
+            AdConsent.Changed += Apply;
+            FirebaseAnalytics.SetAnalyticsCollectionEnabled(true);
+        }
+
+        private static void Apply(AdConsent.State s) =>
             FirebaseAnalytics.SetConsent(new Dictionary<ConsentType, ConsentStatus>
             {
                 { ConsentType.AnalyticsStorage, ConsentStatus.Granted },
-                { ConsentType.AdStorage, ConsentStatus.Denied },
-                { ConsentType.AdUserData, ConsentStatus.Denied },
-                { ConsentType.AdPersonalization, ConsentStatus.Denied },
+                { ConsentType.AdStorage, Of(s.Storage) },
+                { ConsentType.AdUserData, Of(s.UserData) },
+                { ConsentType.AdPersonalization, Of(s.Personalization) },
             });
-            FirebaseAnalytics.SetAnalyticsCollectionEnabled(true);
-        }
+
+        private static ConsentStatus Of(bool granted) => granted ? ConsentStatus.Granted : ConsentStatus.Denied;
 
         public void Event(string name, IReadOnlyList<KeyValuePair<string, object>> parameters)
         {

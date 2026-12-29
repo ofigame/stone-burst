@@ -1,5 +1,6 @@
 using System.IO;
 using KatKat.Core;
+using KatKat.Game.Ads;
 using KatKat.Meta;
 using NUnit.Framework;
 
@@ -8,6 +9,33 @@ namespace KatKat.Tests
     /// <summary>v12 reklam kuralları (kullanıcı, 2026-11-08; docs/v12/PLAN.md §1).</summary>
     public class AdsTests
     {
+        private static string Bits(int n, params int[] on)
+        {
+            var c = new string('0', n).ToCharArray();
+            foreach (int i in on) c[i - 1] = '1';
+            return new string(c);
+        }
+
+        [Test]
+        public void AdConsent_FollowsPlayersChoice()
+        {
+            // 2026-12-29: reklam ölçümü izni oyuncunun onayına bağlı; belirsizlikte hep kapalı.
+            string google = Bits(800, 755), all = "1111111111";
+            var none = default(AdConsent.State);
+            var full = new AdConsent.State(true, true, true);
+            Assert.AreEqual(full, AdConsent.Decide(AdConsent.Form.NotRequired, null, null), "AB dışı");
+            Assert.AreEqual(none, AdConsent.Decide(AdConsent.Form.NotRequired, null, null, false), "iOS'ta ATT izni yok");
+            Assert.AreEqual(none, AdConsent.Decide(AdConsent.Form.Unknown, all, google));
+            Assert.AreEqual(none, AdConsent.Decide(AdConsent.Form.Required, all, google), "form yanıtlanmadı");
+            Assert.AreEqual(full, AdConsent.Decide(AdConsent.Form.Obtained, all, google), "kabul");
+            Assert.AreEqual(none, AdConsent.Decide(AdConsent.Form.Obtained, "0000000000", google), "ret");
+            Assert.AreEqual(none, AdConsent.Decide(AdConsent.Form.Obtained, all, Bits(800, 754)), "Google onaylanmadı");
+            Assert.AreEqual(none, AdConsent.Decide(AdConsent.Form.Obtained, "", ""), "kayıt boş");
+            Assert.AreEqual(none, AdConsent.Decide(AdConsent.Form.Obtained, null, null), "kayıt yok");
+            Assert.AreEqual(new AdConsent.State(true, true, false), AdConsent.Decide(AdConsent.Form.Obtained, Bits(10, 1, 7), google), "yalnız ölçüm");
+            Assert.AreEqual(new AdConsent.State(true, false, true), AdConsent.Decide(AdConsent.Form.Obtained, Bits(10, 1, 3, 4), google));
+        }
+
         [Test]
         public void Interstitial_FromLevel8_EveryThreeLevels_150s_NotAfterRewarded()
         {

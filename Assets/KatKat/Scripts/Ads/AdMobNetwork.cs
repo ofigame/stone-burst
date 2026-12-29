@@ -35,6 +35,7 @@ namespace KatKat.Game.Ads
             var req = new ConsentRequestParameters();
             ConsentInformation.Update(req, updateError =>
             {
+                RefreshAdConsent();
                 if (updateError != null)
                 {
                     Debug.LogWarning("[KatKat] UMP güncellenemedi: " + updateError.Message);
@@ -45,16 +46,50 @@ namespace KatKat.Game.Ads
                 ConsentForm.LoadAndShowConsentFormIfRequired(formError =>
                 {
                     if (formError != null) { Debug.LogWarning("[KatKat] Rıza formu: " + formError.Message); Diag("consent_form_error", formError.Message); }
+                    RefreshAdConsent();
                     Diag("consent", ConsentInformation.ConsentStatus + (ConsentInformation.CanRequestAds() ? " ok" : " no"));
                     if (ConsentInformation.CanRequestAds()) TrackingThenStart();
                     else StartIfConsentNotRequired("form");
                 });
             });
+            RefreshAdConsent(); // önceki oturumda verilen seçim
             // Önceki oturumdan rıza varsa formu beklemeden başla.
             if (ConsentInformation.CanRequestAds()) TrackingThenStart();
             // 2026-12-25 (kullanıcı: "apple da reklam çıkmıyor"; AdMob iOS 7 günde 0 istek): rıza akışı hiç dönmez ya da
             // hata verirse SDK hiç başlamıyordu. Rıza zorunlu değilse (AB dışı) 10 sn sonra yine başlatılır.
             Delay.Run(10f, () => StartIfConsentNotRequired("timeout"));
+        }
+
+        /// <summary>Oyuncunun UMP seçimini (ve iOS'ta ATT iznini) reklam ölçümü iznine çevirir (bkz. <see cref="AdConsent"/>).</summary>
+        private static void RefreshAdConsent()
+        {
+            try
+            {
+                AdConsent.Form form;
+                switch (ConsentInformation.ConsentStatus)
+                {
+                    case ConsentStatus.NotRequired: form = AdConsent.Form.NotRequired; break;
+                    case ConsentStatus.Required: form = AdConsent.Form.Required; break;
+                    case ConsentStatus.Obtained: form = AdConsent.Form.Obtained; break;
+                    default: form = AdConsent.Form.Unknown; break;
+                }
+                string purposes = null, vendors = null;
+                if (form == AdConsent.Form.Obtained)
+                {
+                    purposes = ApplicationPreferences.GetString("IABTCF_PurposeConsents");
+                    vendors = ApplicationPreferences.GetString("IABTCF_VendorConsents");
+                }
+#if UNITY_IOS
+                AdConsent.Set(AdConsent.Decide(form, purposes, vendors, _att == 3));
+#else
+                AdConsent.Set(AdConsent.Decide(form, purposes, vendors));
+#endif
+            }
+            catch (Exception e)
+            {
+                AdConsent.Set(default);
+                Debug.LogWarning("[KatKat] Reklam ölçümü izni okunamadı: " + e.Message);
+            }
         }
 
         private void StartIfConsentNotRequired(string why)
@@ -91,6 +126,9 @@ namespace KatKat.Game.Ads
         // gösterilmesini ister (App Store Connect gizlilik sayfası uyarısı). Pencere reklam SDK'sı başlamadan önce
         // istenir; cevap ne olursa olsun reklamlar başlar (reddedilirse kişiselleştirilmemiş reklam).
         private static AdMobNetwork _trackingOwner;
+#if UNITY_IOS
+        private static int _att;
+#endif
         private bool _trackingAsked;
         private int _trackingTries;
 
@@ -127,6 +165,8 @@ namespace KatKat.Game.Ads
             }
             Debug.Log("[KatKat] ATT durumu: " + status);
             Diag("att", status.ToString());
+            _att = status;
+            RefreshAdConsent();
             net.Start();
         }
 #endif
@@ -155,7 +195,7 @@ namespace KatKat.Game.Ads
         public static bool PrivacyOptionsRequired =>
             ConsentInformation.PrivacyOptionsRequirementStatus == PrivacyOptionsRequirementStatus.Required;
 
-        public static void ShowPrivacyOptions() => ConsentForm.ShowPrivacyOptionsForm(_ => { });
+        public static void ShowPrivacyOptions() => ConsentForm.ShowPrivacyOptionsForm(_ => RefreshAdConsent());
 
         private void LoadRewarded()
         {
