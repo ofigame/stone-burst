@@ -23,6 +23,7 @@ namespace KatKat.UI
         public int PanoN = -1;
         public bool PanoNew;
         private OceanPano _mini;
+        private RescueWin _miniStars;
         /// <summary>Yakalama: kutlama penceresindeki küçük pano bu N ile yeni zafer gibi kurulur (-1 kapalı).</summary>
         public static int PanoTestN = -1;
 
@@ -50,9 +51,11 @@ namespace KatKat.UI
             if (boss) m.Label("boss", Loc.Auto("Patron Bölümü"));
             // 2026-12-29 ChatGPT: beşli grubun son yeni zaferinde "Sonraki" yerine KURTAR; ana sayfadaki büyük kurtarmaya gider.
             if (PanoTestN >= 0) { PanoN = PanoTestN; PanoNew = true; RescueNext = PanoTestN > 0 && PanoTestN % 5 == 0; }
-            bool rescue = RescueNext && more;
+            bool rescue = RescueNext && more, build = false;
             RescueNext = false;
-            m.Label("nextText", Loc.Auto(rescue ? "KURTAR" : "Sonraki bölüm"));
+            // Haritada sıradaki yapının eşiği ve bedeli tamamsa ana düğme KUR; reklam ödülünden sonra yeniden bakılır.
+            void NextText() { build = more && BuildReady != null && BuildReady(); m.Label("nextText", Loc.Auto(build ? "KUR" : rescue ? "KURTAR" : "Sonraki bölüm")); }
+            NextText();
             m.Label("adText", Loc.Auto("Ödülü 3’e katla"));
             m.Label("map", Loc.Auto("Haritaya dön"));
             m.Label("currency", "SB Gold");
@@ -80,7 +83,13 @@ namespace KatKat.UI
                 After(0.25f + 0.12f * i, Cheer);
                 return null;
             }, total, Offer(), SatinPanel.ReducedMotion);
-            if (!boss && m is OceanWinModal wm) MiniPano(wm, rescue);
+            _miniStars = null;
+            if (m is OceanWinModal wm)
+            {
+                if (WinStars > 0 && wm.Card) _miniStars = new RescueWin(wm.Card, new Vector2(261f, -171f), WinStars, WinPiece, WinLevel, SatinPanel.ReducedMotion);
+                else MiniPano(wm, rescue);
+            }
+            else if (m is OceanBossModal bm && WinStars > 0) _miniStars = new RescueWin(bm.MiniHost(), new Vector2(251f, -240f), WinStars, WinPiece, WinLevel, SatinPanel.ReducedMotion);
             if (boss)
             {
                 // Paket: kilit 960 ms, açılma 1160 ms, külçe 1540 ms.
@@ -96,6 +105,7 @@ namespace KatKat.UI
                 WinGoldOffer = 0;
                 GrantGold?.Invoke(g, why);
                 total += g;
+                NextText();
             }
             bool countdown = WinAutoAd && Offer();
             WinAutoAd = false;
@@ -104,6 +114,7 @@ namespace KatKat.UI
                 Sound?.Invoke("ui-button", 0f, 1f);
                 Haptic?.Invoke(0);
                 countdown = false;
+                if (id == "next" && build) { BuildPressed?.Invoke(); Leave(); return; }
                 if (id == "next" && rescue) { Leave(); return; }
                 if (id == "next")
                 {
@@ -152,6 +163,7 @@ namespace KatKat.UI
         private void OceanWinTick(float dt)
         {
             if (_winHost) _win.Tick(dt);
+            if (_miniStars != null) { if (_miniStars.Root) _miniStars.Tick(dt); else _miniStars = null; }
             if (_mini != null && _mini.Root) _mini.Tick(dt); else _mini = null;
         }
 
@@ -192,5 +204,6 @@ namespace KatKat.UI
         }
 
         public bool WinOpenForTest => _winHost && _win.Visible;
+        public void PressWinForTest(string id) { if (_win is OceanWinModal w) w.Choose(id); else if (_win is OceanBossModal b) b.Choose(id); }
     }
 }

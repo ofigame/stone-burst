@@ -1,0 +1,348 @@
+{
+  "base": [
+    {
+      "art": "ada",
+      "x": 0,
+      "y": 0,
+      "w": 600,
+      "h": 400,
+      "flip": false
+    },
+    {
+      "art": "kaya",
+      "x": -460,
+      "y": -380,
+      "w": 408,
+      "h": 314,
+      "flip": false
+    },
+    {
+      "art": "lagun",
+      "x": 460,
+      "y": -380,
+      "w": 446,
+      "h": 338,
+      "flip": false
+    },
+    {
+      "art": "palmiye",
+      "x": -68,
+      "y": -105,
+      "w": 108,
+      "h": 140,
+      "flip": false
+    },
+    {
+      "art": "merkez",
+      "x": 0,
+      "y": -790,
+      "w": 616,
+      "h": 322,
+      "flip": false
+    },
+    {
+      "art": "buz",
+      "x": -460,
+      "y": -1200,
+      "w": 468,
+      "h": 263,
+      "flip": false
+    },
+    {
+      "art": "sahil",
+      "x": 465,
+      "y": -1220,
+      "w": 456,
+      "h": 460,
+      "flip": false
+    },
+    {
+      "art": "magara",
+      "x": 0,
+      "y": -1650,
+      "w": 520,
+      "h": 453,
+      "flip": false
+    },
+    {
+      "art": "palmiye",
+      "x": -150,
+      "y": -881,
+      "w": 108,
+      "h": 140,
+      "flip": false
+    }
+  ],
+  "rows": [
+    {
+      "id": "M001-P01",
+      "slot": "A",
+      "level": 2,
+      "gold": 5,
+      "requires": [],
+      "role": "İlk iskele",
+      "nameKey": "project.M001-P01",
+      "art": "iskele",
+      "x": -146,
+      "y": 154,
+      "w": 145,
+      "h": 144,
+      "flip": false
+    },
+    {
+      "id": "M001-P02",
+      "slot": "A",
+      "level": 5,
+      "gold": 10,
+      "requires": [
+        "M001-P01"
+      ],
+      "role": "Sahil kulübesi",
+      "nameKey": "project.M001-P02",
+      "art": "kulube",
+      "x": 35,
+      "y": -38,
+      "w": 184,
+      "h": 154,
+      "flip": false
+    },
+    {
+      "id": "M001-P03",
+      "slot": "A-B",
+      "level": 13,
+      "gold": 5,
+      "requires": [
+        "M001-P16"
+      ],
+      "role": "Samur köprüsü",
+      "nameKey": "project.M001-P03",
+      "art": "kopru",
+      "x": -246,
+      "y": -172,
+      "w": 310,
+      "h": 276,
+      "flip": true
+    },
+    {
+      "id": "M001-P04",
+      "slot": "B",
+      "level": 18,
+      "gold": 10,
+      "requires": [
+        "M001-P03"
+      ],
+      "role": "Samur kayası",
+      "nameKey": "project.M001-P04",
+      "art": "samur",
+      "x": -469,
+      "y": -412,
+      "w": 122,
+      "h": 124,
+      "flip": false
+    },
+    {
+      "id": "M001-P05",
+      "slot": "A-C",
+      "level": 23,
+      "gold": 5,
+      "requires": [
+        "M001-P04"
+      ],
+      "role": "Lagün köprüsü",
+      "nameKey": "project.M001-P05",
+      "art": "kopru",
+      "x": 246,
+      "y": -172,
+      "w": 310,
+      "h": 276,
+      "flip": false
+    },
+    {
+      "id": "M001-P06",
+      "slot": "C",
+      "level": 29,
+      "gold": 10,
+      "requires": [
+        "M001-P05"
+      ],
+      "role": "Kaplumbağa havuzu",
+      "nameKey": "project.M001-P06",
+      "art": "kaplumbaga",
+      "x": 460,
+      "y": -349,
+      "w": 105,
+      "h": 64,
+      "flip": false
+    },
+    {
+      "id": "M001-P07",
+      "slot": "B-D",
+      "level": 35,
+      "gold": 10,
+      "requires": [
+        "M001-P06"
+      ],
+      "role": "Merkez geçidi",
+      "nameKey": "project.M001-P07",
+      "art": "kopru",
+      "x": -228,
+      "y": -573,
+      "w": 325,
+      "h": 291,
+      "flip": false
+    },
+    {
+      "id": "M001-P08",
+      "slot": "D",
+      "level": 42,
+      "gold": 20,
+      "requires": [
+        "M001-P07"
+      ],
+      "role": "Kurtarma evi",
+      "nameKey": "project.M001-P08",
+      "art": "ev",
+      "x": -23,
+      "y": -853,
+      "w": 234,
+      "h": 252,
+      "flip": false
+    },
+    {
+      "id": "M001-P09",
+      "slot": "C-D",
+      "level": 48,
+      "gold": 5,
+      "requires": [
+        "M001-P08"
+      ],
+      "role": "Lagün bağlantısı",
+      "nameKey": "project.M001-P09",
+      "art": "kopru",
+      "x": 228,
+      "y": -573,
+      "w": 325,
+      "h": 291,
+      "flip": true
+    },
+    {
+      "id": "M001-P10",
+      "slot": "D-E",
+      "level": 55,
+      "gold": 10,
+      "requires": [
+        "M001-P09"
+      ],
+      "role": "Buz köprüsü",
+      "nameKey": "project.M001-P10",
+      "art": "kopru",
+      "x": -237,
+      "y": -982,
+      "w": 325,
+      "h": 290,
+      "flip": true
+    },
+    {
+      "id": "M001-P11",
+      "slot": "E",
+      "level": 62,
+      "gold": 15,
+      "requires": [
+        "M001-P10"
+      ],
+      "role": "İglo ve kaydırak",
+      "nameKey": "project.M001-P11",
+      "art": "iglo",
+      "x": -484,
+      "y": -1261,
+      "w": 183,
+      "h": 167,
+      "flip": false
+    },
+    {
+      "id": "M001-P12",
+      "slot": "D-F",
+      "level": 70,
+      "gold": 10,
+      "requires": [
+        "M001-P11"
+      ],
+      "role": "Şelale geçidi",
+      "nameKey": "project.M001-P12",
+      "art": "kopru",
+      "x": 232,
+      "y": -975,
+      "w": 311,
+      "h": 278,
+      "flip": false
+    },
+    {
+      "id": "M001-P13",
+      "slot": "F",
+      "level": 78,
+      "gold": 15,
+      "requires": [
+        "M001-P12"
+      ],
+      "role": "Ağaç ev",
+      "nameKey": "project.M001-P13",
+      "art": "agacev",
+      "x": 582,
+      "y": -1219,
+      "w": 202,
+      "h": 240,
+      "flip": false
+    },
+    {
+      "id": "M001-P14",
+      "slot": "F-G",
+      "level": 88,
+      "gold": 10,
+      "requires": [
+        "M001-P13"
+      ],
+      "role": "Kristal geçidi",
+      "nameKey": "project.M001-P14",
+      "art": "kopru",
+      "x": 241,
+      "y": -1430,
+      "w": 333,
+      "h": 276,
+      "flip": true
+    },
+    {
+      "id": "M001-P15",
+      "slot": "G",
+      "level": 100,
+      "gold": 20,
+      "requires": [
+        "M001-P14"
+      ],
+      "role": "Mağara iskelesi",
+      "nameKey": "project.M001-P15",
+      "art": "rihtim",
+      "x": 15,
+      "y": -1494,
+      "w": 165,
+      "h": 192,
+      "flip": false
+    },
+    {
+      "id": "M001-P16",
+      "slot": "A",
+      "level": 9,
+      "gold": 15,
+      "requires": [
+        "M001-P02"
+      ],
+      "role": "Deniz feneri",
+      "nameKey": "project.M001-P16",
+      "art": "fener",
+      "x": 151,
+      "y": -54,
+      "w": 104,
+      "h": 211,
+      "flip": false
+    }
+  ]
+}

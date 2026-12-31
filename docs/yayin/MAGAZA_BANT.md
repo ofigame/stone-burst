@@ -49,11 +49,11 @@ Ayrıca:
 Stone Burst ücretsizdir ve reklam içerir.
 
 YENİ:
-• Yepyeni oyun: bantları soy, sevimli dostlarını kurtar!
-• 500 bölüm, 5 bölge ve yeni harita
-• 13 canlı ve kendi akvaryumun
-• Yenilenen mağaza, sıralama ve ayarlar
-• Daha küçük indirme boyutu
+• Yeni harita: adaları parça parça kur, ardından sevimli dostların için büyük bir şehir inşa et
+• Güçlü kombolar: 3’lü zincir Elektrik, 4’lü zincir Çapraz bant kazandırır; konfetilerle kutla
+• Yeni sıralama: dünyada ve ülkende kaçıncısın gör, son kurtardığın dostun avatarın olsun
+• Daha eğlenceli ilk bölümler
+• İlk 10 bölümde reklam yok, sonrasında daha seyrek
 
 ## en
 AD: Stone Burst: Tape Puzzle
@@ -89,11 +89,11 @@ Also:
 Stone Burst is free to play and contains ads.
 
 YENİ:
-• A brand-new game: peel the tapes and rescue cute friends!
-• 500 levels, 5 regions and a new map
-• 13 creatures and your own aquarium
-• Redesigned shop, leaderboard and settings
-• Smaller download size
+• New map: build the islands piece by piece, then raise a big city for your cute friends
+• Powerful combos: a chain of 3 earns an Electric tape, a chain of 4 a Cross tape, with confetti
+• New leaderboard: see your rank in the world and your country, with your latest rescued friend as avatar
+• More fun first levels
+• No ads in the first 10 levels and fewer after that
 
 ## es
 AD: Stone Burst: Puzzle de cintas
@@ -129,11 +129,11 @@ Además:
 Stone Burst es gratis y contiene anuncios.
 
 YENİ:
-• ¡Un juego totalmente nuevo: despega cintas y rescata amigos!
-• 500 niveles, 5 regiones y un mapa nuevo
-• 13 criaturas y tu propio acuario
-• Tienda, clasificación y ajustes renovados
-• Descarga más pequeña
+• Nuevo mapa: construye las islas pieza a pieza y después una gran ciudad para tus amigos
+• Combos potentes: una cadena de 3 da una cinta eléctrica y una de 4 una cinta en cruce, con confeti
+• Nueva clasificación mundial y por país, con tu último amigo rescatado como avatar
+• Primeros niveles más divertidos
+• Sin anuncios en los 10 primeros niveles y menos después
 
 ## ar
 AD: Stone Burst: ألغاز الشرائط
@@ -169,11 +169,11 @@ Stone Burst لعبة ألغاز تنزع فيها الشرائط الملونة 
 Stone Burst مجانية وتحتوي على إعلانات.
 
 YENİ:
-• لعبة جديدة كليًا: انزع الشرائط وأنقذ الأصدقاء!
-• 500 مرحلة و5 مناطق وخريطة جديدة
-• 13 مخلوقًا وحوضك المائي الخاص
-• متجر ولوحة صدارة وإعدادات بتصميم جديد
-• حجم تنزيل أصغر
+• خريطة جديدة: ابنِ الجزر قطعة قطعة ثم شيّد مدينة كبيرة لأصدقائك
+• سلاسل قوية: 3 شرائط تمنحك شريطًا كهربائيًا و4 شريطًا متقاطعًا مع احتفال
+• لوحة صدارة جديدة للعالم ولبلدك، وآخر صديق أنقذته هو صورتك
+• مراحل أولى أكثر متعة
+• بلا إعلانات في أول 10 مراحل وأقل بعدها
 
 ## de
 AD: Stone Burst: Klebeband-Puzzle
@@ -209,11 +209,11 @@ Außerdem:
 Stone Burst ist kostenlos und enthält Werbung.
 
 YENİ:
-• Ein ganz neues Spiel: Bänder abziehen, süße Freunde retten!
-• 500 Level, 5 Regionen und eine neue Karte
-• 13 Tiere und dein eigenes Aquarium
-• Neu gestalteter Shop, Rangliste und Einstellungen
-• Kleinerer Download
+• Neue Karte: Baue die Inseln Stück für Stück und danach eine große Stadt für deine Freunde
+• Starke Combos: 3er-Kette bringt ein Elektroband, 4er-Kette ein Querband, mit Konfetti
+• Neue Rangliste für Welt und Land, mit deinem zuletzt geretteten Freund als Avatar
+• Mehr Spaß in den ersten Leveln
+• Keine Werbung in den ersten 10 Leveln, danach seltener
 
 ## it
 AD: Stone Burst: Puzzle di nastri
@@ -249,11 +249,11 @@ Inoltre:
 Stone Burst è gratuito e contiene pubblicità.
 
 YENİ:
-• Un gioco tutto nuovo: stacca i nastri e salva i teneri amici!
-• 500 livelli, 5 regioni e una nuova mappa
-• 13 creature e il tuo acquario
-• Negozio, classifica e impostazioni rinnovati
-• Download più leggero
+• Nuova mappa: costruisci le isole pezzo per pezzo, poi una grande città per i tuoi amici
+• Combo potenti: una catena di 3 dà un nastro elettrico, una di 4 un nastro incrociato, con coriandoli
+• Nuova classifica mondiale e del tuo paese, con l’ultimo amico salvato come avatar
+• Primi livelli più divertenti
+• Niente pubblicità nei primi 10 livelli e meno dopo
 
 ## fr
 AD: Stone Burst : Puzzle de rubans
@@ -289,11 +289,11 @@ Et aussi :
 Stone Burst est gratuit et contient des publicités.
 
 YENİ:
-• Un tout nouveau jeu : décolle les rubans et sauve tes amis !
-• 500 niveaux, 5 régions et une nouvelle carte
-• 13 créatures et ton propre aquarium
-• Boutique, classement et réglages repensés
-• Téléchargement plus léger
+• Nouvelle carte : construis les îles pièce par pièce, puis une grande ville pour tes amis
+• Combos puissants : une chaîne de 3 donne un ruban électrique, une de 4 un ruban croisé, avec confettis
+• Nouveau classement mondial et par pays, avec ton dernier ami sauvé en avatar
+• Premiers niveaux plus amusants
+• Aucune pub dans les 10 premiers niveaux, moins ensuite
 
 ## ja
 AD: Stone Burst: テープパズル
@@ -329,11 +329,11 @@ Stone Burst は、カラフルなテープを正しい順番ではがし、下�
 Stone Burst は無料で遊べます。広告が含まれます。
 
 YENİ:
-• まったく新しいゲーム：テープをはがして仲間を救おう！
-• 500ステージ、5つのエリア、新しいマップ
-• 13の仲間とあなただけの水族館
-• ショップ、ランキング、設定を一新
-• ダウンロードサイズを軽量化
+• 新マップ：島を少しずつ完成させ、仲間のための大きな街をつくろう
+• 強力コンボ：3連鎖で電気テープ、4連鎖でクロステープ。紙吹雪でお祝い
+• 新ランキング：世界と国内の順位を表示。最後に救った仲間がアバターに
+• 序盤のステージがもっと楽しく
+• 最初の10ステージは広告なし、その後も控えめに
 
 ## ko
 AD: Stone Burst: 테이프 퍼즐
@@ -369,76 +369,76 @@ Stone Burst는 알록달록한 테이프를 올바른 순서로 떼어 아래에
 Stone Burst는 무료이며 광고가 포함되어 있습니다.
 
 YENİ:
-• 완전히 새로운 게임: 테이프를 떼고 귀여운 친구들을 구하세요!
-• 500개 레벨, 5개 지역, 새 지도
-• 13마리 생물과 나만의 수족관
-• 새롭게 디자인한 상점, 순위, 설정
-• 더 작아진 다운로드 크기
+• 새 지도: 섬을 하나씩 완성하고 친구들을 위한 큰 도시를 지어 보세요
+• 강력한 콤보: 3연속은 전기 테이프, 4연속은 크로스 테이프, 색종이 축하까지
+• 새 순위표: 세계와 국가 순위 확인, 마지막으로 구한 친구가 아바타로
+• 더 재미있어진 초반 레벨
+• 첫 10레벨은 광고 없음, 이후에도 더 적게
 
 ## Play sürüm notları (tek blok)
 ```
 <tr-TR>
-• Yepyeni oyun: bantları soy, sevimli dostlarını kurtar!
-• 500 bölüm, 5 bölge ve yeni harita
-• 13 canlı ve kendi akvaryumun
-• Yenilenen mağaza, sıralama ve ayarlar
-• Daha küçük indirme boyutu
+• Yeni harita: adaları parça parça kur, ardından sevimli dostların için büyük bir şehir inşa et
+• Güçlü kombolar: 3’lü zincir Elektrik, 4’lü zincir Çapraz bant kazandırır; konfetilerle kutla
+• Yeni sıralama: dünyada ve ülkende kaçıncısın gör, son kurtardığın dostun avatarın olsun
+• Daha eğlenceli ilk bölümler
+• İlk 10 bölümde reklam yok, sonrasında daha seyrek
 </tr-TR>
 <en-US>
-• A brand-new game: peel the tapes and rescue cute friends!
-• 500 levels, 5 regions and a new map
-• 13 creatures and your own aquarium
-• Redesigned shop, leaderboard and settings
-• Smaller download size
+• New map: build the islands piece by piece, then raise a big city for your cute friends
+• Powerful combos: a chain of 3 earns an Electric tape, a chain of 4 a Cross tape, with confetti
+• New leaderboard: see your rank in the world and your country, with your latest rescued friend as avatar
+• More fun first levels
+• No ads in the first 10 levels and fewer after that
 </en-US>
 <es-ES>
-• ¡Un juego totalmente nuevo: despega cintas y rescata amigos!
-• 500 niveles, 5 regiones y un mapa nuevo
-• 13 criaturas y tu propio acuario
-• Tienda, clasificación y ajustes renovados
-• Descarga más pequeña
+• Nuevo mapa: construye las islas pieza a pieza y después una gran ciudad para tus amigos
+• Combos potentes: una cadena de 3 da una cinta eléctrica y una de 4 una cinta en cruce, con confeti
+• Nueva clasificación mundial y por país, con tu último amigo rescatado como avatar
+• Primeros niveles más divertidos
+• Sin anuncios en los 10 primeros niveles y menos después
 </es-ES>
 <ar>
-• لعبة جديدة كليًا: انزع الشرائط وأنقذ الأصدقاء!
-• 500 مرحلة و5 مناطق وخريطة جديدة
-• 13 مخلوقًا وحوضك المائي الخاص
-• متجر ولوحة صدارة وإعدادات بتصميم جديد
-• حجم تنزيل أصغر
+• خريطة جديدة: ابنِ الجزر قطعة قطعة ثم شيّد مدينة كبيرة لأصدقائك
+• سلاسل قوية: 3 شرائط تمنحك شريطًا كهربائيًا و4 شريطًا متقاطعًا مع احتفال
+• لوحة صدارة جديدة للعالم ولبلدك، وآخر صديق أنقذته هو صورتك
+• مراحل أولى أكثر متعة
+• بلا إعلانات في أول 10 مراحل وأقل بعدها
 </ar>
 <de-DE>
-• Ein ganz neues Spiel: Bänder abziehen, süße Freunde retten!
-• 500 Level, 5 Regionen und eine neue Karte
-• 13 Tiere und dein eigenes Aquarium
-• Neu gestalteter Shop, Rangliste und Einstellungen
-• Kleinerer Download
+• Neue Karte: Baue die Inseln Stück für Stück und danach eine große Stadt für deine Freunde
+• Starke Combos: 3er-Kette bringt ein Elektroband, 4er-Kette ein Querband, mit Konfetti
+• Neue Rangliste für Welt und Land, mit deinem zuletzt geretteten Freund als Avatar
+• Mehr Spaß in den ersten Leveln
+• Keine Werbung in den ersten 10 Leveln, danach seltener
 </de-DE>
 <it-IT>
-• Un gioco tutto nuovo: stacca i nastri e salva i teneri amici!
-• 500 livelli, 5 regioni e una nuova mappa
-• 13 creature e il tuo acquario
-• Negozio, classifica e impostazioni rinnovati
-• Download più leggero
+• Nuova mappa: costruisci le isole pezzo per pezzo, poi una grande città per i tuoi amici
+• Combo potenti: una catena di 3 dà un nastro elettrico, una di 4 un nastro incrociato, con coriandoli
+• Nuova classifica mondiale e del tuo paese, con l’ultimo amico salvato come avatar
+• Primi livelli più divertenti
+• Niente pubblicità nei primi 10 livelli e meno dopo
 </it-IT>
 <fr-FR>
-• Un tout nouveau jeu : décolle les rubans et sauve tes amis !
-• 500 niveaux, 5 régions et une nouvelle carte
-• 13 créatures et ton propre aquarium
-• Boutique, classement et réglages repensés
-• Téléchargement plus léger
+• Nouvelle carte : construis les îles pièce par pièce, puis une grande ville pour tes amis
+• Combos puissants : une chaîne de 3 donne un ruban électrique, une de 4 un ruban croisé, avec confettis
+• Nouveau classement mondial et par pays, avec ton dernier ami sauvé en avatar
+• Premiers niveaux plus amusants
+• Aucune pub dans les 10 premiers niveaux, moins ensuite
 </fr-FR>
 <ja-JP>
-• まったく新しいゲーム：テープをはがして仲間を救おう！
-• 500ステージ、5つのエリア、新しいマップ
-• 13の仲間とあなただけの水族館
-• ショップ、ランキング、設定を一新
-• ダウンロードサイズを軽量化
+• 新マップ：島を少しずつ完成させ、仲間のための大きな街をつくろう
+• 強力コンボ：3連鎖で電気テープ、4連鎖でクロステープ。紙吹雪でお祝い
+• 新ランキング：世界と国内の順位を表示。最後に救った仲間がアバターに
+• 序盤のステージがもっと楽しく
+• 最初の10ステージは広告なし、その後も控えめに
 </ja-JP>
 <ko-KR>
-• 완전히 새로운 게임: 테이프를 떼고 귀여운 친구들을 구하세요!
-• 500개 레벨, 5개 지역, 새 지도
-• 13마리 생물과 나만의 수족관
-• 새롭게 디자인한 상점, 순위, 설정
-• 더 작아진 다운로드 크기
+• 새 지도: 섬을 하나씩 완성하고 친구들을 위한 큰 도시를 지어 보세요
+• 강력한 콤보: 3연속은 전기 테이프, 4연속은 크로스 테이프, 색종이 축하까지
+• 새 순위표: 세계와 국가 순위 확인, 마지막으로 구한 친구가 아바타로
+• 더 재미있어진 초반 레벨
+• 첫 10레벨은 광고 없음, 이후에도 더 적게
 </ko-KR>
 ```
 
@@ -460,3 +460,4 @@ YENİ:
 - 1.2.1 (2026-12-28): AAB 39 (284 MB, 38'de 333 MB) Play üretimine incelemeye gönderildi, 9 dil sürüm notu (tools/asc/metin.json YENI ile aynı). App Store 1.2.1 sürümü "App Store bilgileri" #6 ile oluşturuldu (yenilikler, ekran görüntüleri değişmedi); iOS #125 derleniyor. İçerik: ödüllü geçiş reklamı + 90 sn, ana sayfa canlılığı ve küçültülen üst çubuk, akvaryum SB Gold rozeti, bant oyununa internetsiz 5 bölüm sınırı, eski küre/sıralama/Saten görsellerinin silinmesi (Resources 259 → 196 MB, ResourceAudit aracı).
 - 1.2.2 (2026-12-29): AAB 40 (310 MB, gerçek AdMob) Play üretimine incelemeye gönderildi, 9 dil sürüm notu. iOS 1.2.1 build 128 (macos-15) App Store incelemesine gönderildi; "App Store bilgileri" #7 ile 9 dil yenilikler + Türkçe dahil Marketing URL https://ofigame.com. İçerik: günlük ödül sandığı, Okyanus bölüm sonu kutlaması, her 25. bölümde patron sandığı (20 SB Gold, reklamla 60), akvaryumda bütün canlılar hareketli, mağazada ana sayfa üst çubuğu, Unity Ads SKAdNetwork kimlikleri. Testler 35/35. iOS yayınlanınca: AdMob iOS → Uygulamayı doğrula → Güncellemeleri kontrol edin (TR sellerUrl artık dolu olmalı).
 - 1.2.3 (2026-12-29): Okyanus kurtarma panosu (kutlama penceresinde küçük pano, 5. zaferde KURTAR + ana sayfada büyük kurtarma). AAB 41 (314 MB, gerçek AdMob) Play üretimine incelemeye gönderildi, 9 dil not. iOS: 1.2.1 incelemeden geri çekildi, yeni derleme #129 (macos-15) bağlanıp yeniden incelemeye gönderildi (Waiting for Review); yenilikler 'App Store bilgileri' #8 ile 9 dilde güncellendi.
+- 1.3.0 (2027-01-01, HAZIR, yüklenmedi): AAB 42 (gerçek AdMob). İçerik: ada ve şehir haritası, yeni kombolar, sıralama, ilk 10 bölüm reklamsız, ölçülü SB Gold (bölüm 2, ilk 10 bölüm 5, patron 10, sandık 3–15, akvaryum 2), bırakma eşiği %35, bildirim metinleri bant oyununa göre, oyuncu tutma birinci paketi (OYUNCU_TUTMA_2027.md). 153 eski görsel Arsiv/kalinti_2026-12-31 klasöründe; dokular ASTC 5×5/6×6. AAB 140 MB, oyuncunun indireceği ~122 MB (1.2.3 ile aynı). Yayından önce: gizlilik metni siteye yüklenecek.

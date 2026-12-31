@@ -35,11 +35,21 @@ namespace KatKat.Tests
         }
 
         [Test]
-        public void HeartsFull_DroppedWhenWithinTwoHoursOfDaily()
+        public void OnePerDay_ThreePerWeek_HeartsMovesDaily()
         {
             var a = NotifyPlan.Build(D(13, 10), D(13, 17, 0), false);
-            Assert.IsFalse(a.Any(p => p.Kind == NotifyKind.HeartsFull), "günlük 18:00'e 1 saat: kalp bildirimi düşer");
-            Assert.IsTrue(a.Any(p => p.Kind == NotifyKind.Daily));
+            Assert.AreEqual(D(13, 17), a.First(p => p.Kind == NotifyKind.HeartsFull).At);
+            Assert.AreEqual(D(14, 18), a.First(p => p.Kind == NotifyKind.Daily).At, "kalp bugün → sandık yarın");
+            for (int h = 0; h < 24; h++)
+            for (int full = 0; full <= 90; full += 10)
+            foreach (bool done in new[] { false, true })
+            {
+                var now = D(13, h);
+                var p = NotifyPlan.Build(now, full == 0 ? (DateTime?)null : now.AddMinutes(full), done);
+                Assert.AreEqual(p.Count, p.Select(x => x.At.Date).Distinct().Count(), "günde en çok bir: " + string.Join(" ", p));
+                Assert.LessOrEqual(p.Count(x => x.At.Date < now.Date.AddDays(7)), 3, "haftada en çok üç: " + string.Join(" ", p));
+                Assert.IsTrue(p.All(x => x.At > now), "geçmişe planlanmaz: " + now + " " + string.Join(" ", p));
+            }
         }
 
         [Test]

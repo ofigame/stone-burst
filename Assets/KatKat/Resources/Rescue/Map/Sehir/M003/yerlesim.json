@@ -1,0 +1,273 @@
+{
+ "base": [
+  {
+   "art": "Sehir/M003/Zemin/kanal",
+   "x": 0,
+   "y": -3290,
+   "w": 1200,
+   "h": 800,
+   "flip": false
+  },
+  {
+   "art": "Sehir/M003/Zemin/mercan_yol",
+   "x": -184,
+   "y": -3427,
+   "w": 170,
+   "h": 202,
+   "flip": true
+  },
+  {
+   "art": "Sehir/M003/Zemin/mercan_yol",
+   "x": -300,
+   "y": -3190,
+   "w": 172,
+   "h": 151,
+   "flip": false
+  },
+  {
+   "art": "Sehir/M003/Zemin/mercan_yol",
+   "x": 286,
+   "y": -3193,
+   "w": 180,
+   "h": 161,
+   "flip": true
+  },
+  {
+   "art": "Sehir/M003/Zemin/mercan_yol",
+   "x": 208,
+   "y": -3455,
+   "w": 170,
+   "h": 167,
+   "flip": false
+  },
+  {
+   "art": "Sehir/M003/Zemin/mercan_yol",
+   "x": 362,
+   "y": -2990,
+   "w": 176,
+   "h": 114,
+   "flip": false
+  },
+  {
+   "art": "Sehir/M003/Zemin/mercan_yol",
+   "x": -329,
+   "y": -2984,
+   "w": 144,
+   "h": 104,
+   "flip": true
+  }
+ ],
+ "rows": [
+  {
+   "id": "M003-P01",
+   "slot": "I",
+   "level": 201,
+   "gold": 5,
+   "requires": [
+    "M002-P06"
+   ],
+   "role": "Anemon Evleri",
+   "nameKey": "project.M003-P01",
+   "art": "Sehir/M003/Yapi/i01",
+   "x": -192,
+   "y": -3071,
+   "w": 224,
+   "h": 202,
+   "flip": false,
+   "split": false,
+   "foot": 0.4
+  },
+  {
+   "id": "M003-P07",
+   "slot": "I",
+   "level": 210,
+   "gold": 15,
+   "requires": [
+    "M003-P01"
+   ],
+   "role": "Deniz Kabuğu Kreşi",
+   "nameKey": "project.M003-P07",
+   "art": "Sehir/M003/Yapi/i07",
+   "x": -429,
+   "y": -3070,
+   "w": 195,
+   "h": 182,
+   "flip": false,
+   "split": false,
+   "foot": 0.4
+  },
+  {
+   "id": "M003-P02",
+   "slot": "I",
+   "level": 220,
+   "gold": 15,
+   "requires": [
+    "M003-P07"
+   ],
+   "role": "Denizatı Korusu",
+   "nameKey": "project.M003-P02",
+   "art": "Sehir/M003/Yapi/i02",
+   "x": 173,
+   "y": -3290,
+   "w": 213,
+   "h": 193,
+   "flip": false,
+   "split": false,
+   "foot": 0.4
+  },
+  {
+   "id": "M003-P08",
+   "slot": "I",
+   "level": 230,
+   "gold": 15,
+   "requires": [
+    "M003-P02"
+   ],
+   "role": "İnci Tiyatrosu",
+   "nameKey": "project.M003-P08",
+   "art": "Sehir/M003/Yapi/i08",
+   "x": 352,
+   "y": -3540,
+   "w": 296,
+   "h": 237,
+   "flip": false,
+   "split": false,
+   "foot": 0.4
+  },
+  {
+   "id": "M003-P03",
+   "slot": "I",
+   "level": 240,
+   "gold": 20,
+   "requires": [
+    "M003-P08"
+   ],
+   "role": "Kabarcık Hamamı",
+   "nameKey": "project.M003-P03",
+   "art": "Sehir/M003/Yapi/i03",
+   "x": -351,
+   "y": -3324,
+   "w": 248,
+   "h": 244,
+   "flip": false,
+   "split": false,
+   "foot": 0.4
+  },
+  {
+   "id": "M003-P09",
+   "slot": "I",
+   "level": 250,
+   "gold": 20,
+   "requires": [
+    "M003-P03"
+   ],
+   "role": "Resif Kitaplığı",
+   "nameKey": "project.M003-P09",
+   "art": "Sehir/M003/Yapi/i09",
+   "x": -346,
+   "y": -3554,
+   "w": 246,
+   "h": 228,
+   "flip": false,
+   "split": false,
+   "foot": 0.4
+  },
+  {
+   "id": "M003-P04",
+   "slot": "I",
+   "level": 260,
+   "gold": 20,
+   "requires": [
+    "M003-P09"
+   ],
+   "role": "Ahtapot Çarşısı",
+   "nameKey": "project.M003-P04",
+   "art": "Sehir/M003/Yapi/i04",
+   "x": 340,
+   "y": -3101,
+   "w": 302,
+   "h": 164,
+   "flip": false,
+   "split": false,
+   "foot": 0.4
+  },
+  {
+   "id": "M003-P10",
+   "slot": "I",
+   "level": 270,
+   "gold": 20,
+   "requires": [
+    "M003-P04"
+   ],
+   "role": "Asma Yosun Bahçeleri",
+   "nameKey": "project.M003-P10",
+   "art": "Sehir/M003/Yapi/i10",
+   "x": 396,
+   "y": -3335,
+   "w": 214,
+   "h": 230,
+   "flip": false,
+   "split": false,
+   "foot": 0.4
+  },
+  {
+   "id": "M003-P05",
+   "slot": "I",
+   "level": 280,
+   "gold": 25,
+   "requires": [
+    "M003-P10"
+   ],
+   "role": "Cam Su Geçidi",
+   "nameKey": "project.M003-P05",
+   "art": "Sehir/M003/Yapi/i05",
+   "x": 0,
+   "y": -3372,
+   "w": 287,
+   "h": 150,
+   "flip": false,
+   "split": true,
+   "foot": 0.4
+  },
+  {
+   "id": "M003-P11",
+   "slot": "I",
+   "level": 290,
+   "gold": 25,
+   "requires": [
+    "M003-P05"
+   ],
+   "role": "Sedef Limanı",
+   "nameKey": "project.M003-P11",
+   "art": "Sehir/M003/Yapi/i11",
+   "x": 103,
+   "y": -3051,
+   "w": 185,
+   "h": 155,
+   "flip": false,
+   "split": false,
+   "foot": 0.4
+  },
+  {
+   "id": "M003-P06",
+   "slot": "I",
+   "level": 300,
+   "gold": 30,
+   "requires": [
+    "M003-P11"
+   ],
+   "role": "Mercan Meydanı",
+   "nameKey": "project.M003-P06",
+   "art": "Sehir/M003/Yapi/i06",
+   "x": 0,
+   "y": -3628,
+   "w": 332,
+   "h": 239,
+   "flip": false,
+   "split": false,
+   "foot": 0.4
+  }
+ ],
+ "name": "Mercan Kanalları",
+ "sea": 4608
+}

@@ -1,0 +1,92 @@
+{
+ "rows": [
+  {
+   "unlock": "M003-P01",
+   "species": "clownfish",
+   "mode": "swim",
+   "w": 43,
+   "h": 38,
+   "secondsOneWay": 6,
+   "path": [
+    {
+     "x": 0,
+     "y": -3004
+    },
+    {
+     "x": -10,
+     "y": -3060
+    },
+    {
+     "x": -25,
+     "y": -3112
+    }
+   ]
+  },
+  {
+   "unlock": "M003-P02",
+   "species": "seahorse",
+   "mode": "swim",
+   "w": 35,
+   "h": 55,
+   "secondsOneWay": 7,
+   "path": [
+    {
+     "x": -33,
+     "y": -3170
+    },
+    {
+     "x": -18,
+     "y": -3200
+    },
+    {
+     "x": -9,
+     "y": -3255
+    }
+   ]
+  },
+  {
+   "unlock": "M003-P03",
+   "species": "pufferfish",
+   "mode": "swim",
+   "w": 44,
+   "h": 44,
+   "secondsOneWay": 6,
+   "path": [
+    {
+     "x": -25,
+     "y": -3440
+    },
+    {
+     "x": -48,
+     "y": -3460
+    },
+    {
+     "x": -36,
+     "y": -3492
+    }
+   ]
+  },
+  {
+   "unlock": "M003-P04",
+   "species": "octopus",
+   "mode": "swim",
+   "w": 63,
+   "h": 54,
+   "secondsOneWay": 8,
+   "path": [
+    {
+     "x": -30,
+     "y": -3534
+    },
+    {
+     "x": -17,
+     "y": -3548
+    },
+    {
+     "x": -8,
+     "y": -3554
+    }
+   ]
+  }
+ ]
+}

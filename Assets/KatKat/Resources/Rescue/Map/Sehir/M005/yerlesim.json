@@ -1,0 +1,273 @@
+{
+ "sea": 5760,
+ "base": [
+  {
+   "art": "Sehir/M005/Zemin/korfez",
+   "x": 0,
+   "y": -4670,
+   "w": 1200,
+   "h": 800,
+   "flip": false
+  },
+  {
+   "art": "Sehir/M005/Zemin/k_yol",
+   "x": -274,
+   "y": -4600,
+   "w": 130,
+   "h": 161,
+   "flip": false
+  },
+  {
+   "art": "Sehir/M005/Zemin/k_yol",
+   "x": 303,
+   "y": -4601,
+   "w": 163,
+   "h": 150,
+   "flip": true
+  },
+  {
+   "art": "Sehir/M005/Zemin/k_yol",
+   "x": 432,
+   "y": -4854,
+   "w": 112,
+   "h": 119,
+   "flip": false
+  },
+  {
+   "art": "Sehir/M005/Zemin/k_yol",
+   "x": -419,
+   "y": -4828,
+   "w": 140,
+   "h": 143,
+   "flip": true
+  },
+  {
+   "art": "Sehir/M005/Zemin/k_yol",
+   "x": 203,
+   "y": -4430,
+   "w": 136,
+   "h": 127,
+   "flip": false
+  },
+  {
+   "art": "Sehir/M005/Zemin/k_yol",
+   "x": -330,
+   "y": -4374,
+   "w": 175,
+   "h": 95,
+   "flip": true
+  }
+ ],
+ "rows": [
+  {
+   "id": "M005-P01",
+   "slot": "K",
+   "level": 401,
+   "gold": 5,
+   "requires": [
+    "M004-P06"
+   ],
+   "role": "Manta Kemerleri",
+   "nameKey": "project.M005-P01",
+   "art": "Sehir/M005/Yapi/k01",
+   "x": -10,
+   "y": -4483,
+   "w": 267,
+   "h": 146,
+   "flip": false,
+   "split": true,
+   "foot": 0.31
+  },
+  {
+   "id": "M005-P07",
+   "slot": "K",
+   "level": 410,
+   "gold": 15,
+   "requires": [
+    "M005-P01"
+   ],
+   "role": "Dalga Bahçeleri",
+   "nameKey": "project.M005-P07",
+   "art": "Sehir/M005/Yapi/k07",
+   "x": -415,
+   "y": -4486,
+   "w": 190,
+   "h": 168,
+   "flip": false,
+   "split": false,
+   "foot": 0.4
+  },
+  {
+   "id": "M005-P02",
+   "slot": "K",
+   "level": 420,
+   "gold": 20,
+   "requires": [
+    "M005-P07"
+   ],
+   "role": "Derin Su Yuvası",
+   "nameKey": "project.M005-P02",
+   "art": "Sehir/M005/Yapi/k02",
+   "x": 375,
+   "y": -4766,
+   "w": 235,
+   "h": 234,
+   "flip": false,
+   "split": false,
+   "foot": 0.4
+  },
+  {
+   "id": "M005-P08",
+   "slot": "K",
+   "level": 430,
+   "gold": 20,
+   "requires": [
+    "M005-P02"
+   ],
+   "role": "Yankı Koyu",
+   "nameKey": "project.M005-P08",
+   "art": "Sehir/M005/Yapi/k08",
+   "x": -370,
+   "y": -4714,
+   "w": 221,
+   "h": 209,
+   "flip": false,
+   "split": false,
+   "foot": 0.4
+  },
+  {
+   "id": "M005-P03",
+   "slot": "K",
+   "level": 440,
+   "gold": 25,
+   "requires": [
+    "M005-P08"
+   ],
+   "role": "Akıntı Tüneli",
+   "nameKey": "project.M005-P03",
+   "art": "Sehir/M005/Yapi/k03",
+   "x": -11,
+   "y": -4614,
+   "w": 435,
+   "h": 166,
+   "flip": false,
+   "split": true,
+   "foot": 0.31
+  },
+  {
+   "id": "M005-P09",
+   "slot": "K",
+   "level": 450,
+   "gold": 25,
+   "requires": [
+    "M005-P03"
+   ],
+   "role": "Plankton Fidanlığı",
+   "nameKey": "project.M005-P09",
+   "art": "Sehir/M005/Yapi/k09",
+   "x": 331,
+   "y": -4470,
+   "w": 224,
+   "h": 197,
+   "flip": false,
+   "split": false,
+   "foot": 0.4
+  },
+  {
+   "id": "M005-P04",
+   "slot": "K",
+   "level": 460,
+   "gold": 25,
+   "requires": [
+    "M005-P09"
+   ],
+   "role": "Gelgit Sahnesi",
+   "nameKey": "project.M005-P04",
+   "art": "Sehir/M005/Yapi/k04",
+   "x": -346,
+   "y": -4973,
+   "w": 238,
+   "h": 196,
+   "flip": false,
+   "split": false,
+   "foot": 0.4
+  },
+  {
+   "id": "M005-P10",
+   "slot": "K",
+   "level": 470,
+   "gold": 25,
+   "requires": [
+    "M005-P04"
+   ],
+   "role": "Mavi Geçit",
+   "nameKey": "project.M005-P10",
+   "art": "Sehir/M005/Yapi/k10",
+   "x": 0,
+   "y": -4940,
+   "w": 532,
+   "h": 164,
+   "flip": false,
+   "split": true,
+   "foot": 0.37
+  },
+  {
+   "id": "M005-P05",
+   "slot": "K",
+   "level": 480,
+   "gold": 25,
+   "requires": [
+    "M005-P10"
+   ],
+   "role": "Işık Lagünü",
+   "nameKey": "project.M005-P05",
+   "art": "Sehir/M005/Yapi/k05",
+   "x": 360,
+   "y": -4955,
+   "w": 221,
+   "h": 194,
+   "flip": false,
+   "split": false,
+   "foot": 0.4
+  },
+  {
+   "id": "M005-P11",
+   "slot": "K",
+   "level": 490,
+   "gold": 30,
+   "requires": [
+    "M005-P05"
+   ],
+   "role": "Okyanus Orkestrası",
+   "nameKey": "project.M005-P11",
+   "art": "Sehir/M005/Yapi/k11",
+   "x": -227,
+   "y": -4440,
+   "w": 177,
+   "h": 166,
+   "flip": false,
+   "split": false,
+   "foot": 0.4
+  },
+  {
+   "id": "M005-P06",
+   "slot": "K",
+   "level": 500,
+   "gold": 35,
+   "requires": [
+    "M005-P11"
+   ],
+   "role": "Büyük Su Şenliği",
+   "nameKey": "project.M005-P06",
+   "art": "Sehir/M005/Yapi/k06",
+   "x": 0,
+   "y": -5080,
+   "w": 353,
+   "h": 270,
+   "flip": false,
+   "split": false,
+   "foot": 0.4
+  }
+ ],
+ "name": "Balina Körfezi"
+}

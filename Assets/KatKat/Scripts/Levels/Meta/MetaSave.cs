@@ -72,14 +72,26 @@ namespace KatKat.Meta
         /// <summary>2026-12-28 akvaryum SB Gold ödülü (kullanıcı: "bir canlıdan belli sayılarda toplandığında sb gold versin, canlı üzerinde
         /// olsun, tıklandığında kazanılsın"): "tür:alınan eşik sayısı".</summary>
         public List<string> aquaClaims = new List<string>();
-        /// <summary>2026-12-28 Okyanus günlük ödül sandığı (SatinDaily): son alınan gün (yyyy-MM-dd) ve art arda alınan gün sayısı
-        /// (gün atlanırsa 1. güne döner, 7 günde bir döngü).</summary>
+        /// <summary>2026-12-28 Okyanus günlük ödül sandığı (SatinDaily): son alınan gün (yyyy-MM-dd) ve döngüde alınan son
+        /// gün (1–7; 2027-01-01'den beri gün atlanınca başa dönmez).</summary>
         public string dailyChestLast = "";
         public int dailyChestStreak;
+        /// <summary>2027-01-01 kayıp yardımı: henüz geçilmemiş son kaybedilen bant bölümü ve oradaki kayıp sayısı.</summary>
+        public int tapeLossLevel, tapeLossCount;
         /// <summary>2026-12-03 rakip yarışı: ortalamayı/hedefi geçme ödülü verilmiş bölümler (kimlik; bir kez) ve bölüm başı en iyi
         /// kazanma puanı ("bölüm|puan"; sunucuya yalnız artınca yazılır).</summary>
         public List<string> rivalBeat = new List<string>();
         public List<string> rivalBest = new List<string>();
+        /// <summary>2026-12-31 Burst Score: bölüm başı en iyi deneme ("bölüm|puan|kural sürümü"). Kaydı olmayan ama geçilmiş bölüm 1 yıldız sayılır.</summary>
+        public List<string> burstBest = new List<string>();
+        /// <summary>Önceki koy sahnesinde kurulmuş parça sayısı (-1: hiç girilmedi). Yalnız haritaya ilk geçişte okunur.</summary>
+        public int rescueBuilt = -1;
+        /// <summary>2026-12-31 takımadalar haritası: kurulmuş projeler (kimlik; bedeli ödenmiş ya da eskiden taşınmış).</summary>
+        public List<string> mapBuilt = new List<string>();
+        /// <summary>Eski parçalar haritaya taşındı (bir kez) / ilk kurulum el işareti artık gerekmez.</summary>
+        public bool mapMoved, mapGuided;
+        /// <summary>Zafer penceresindeki KUR ile gelinip kurulmadan geçilen proje: aynı proje için yeniden yönlendirilmez.</summary>
+        public string mapSkip = "";
 
         public void Sanitize()
         {
@@ -100,6 +112,9 @@ namespace KatKat.Meta
             rewardChests ??= new List<string>();
             rivalBeat ??= new List<string>();
             rivalBest ??= new List<string>();
+            burstBest ??= new List<string>();
+            mapBuilt ??= new List<string>();
+            mapSkip ??= "";
             if (ingots < 0) ingots = 0;
             dailyChestLast ??= "";
             if (dailyChestStreak < 0) dailyChestStreak = 0;

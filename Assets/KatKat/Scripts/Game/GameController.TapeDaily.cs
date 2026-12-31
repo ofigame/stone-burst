@@ -7,14 +7,14 @@ namespace KatKat.Game
 {
     /// <summary>
     /// 2026-12-28 Okyanus günlük ödül sandığı (kullanıcı: "Evet, ekle"; görsel ve akış ChatGPT paketi). Ana sayfa her kurulduğunda
-    /// günün sandığı alınmadıysa tam ekran açılır; ödül 7 günlük döngü, gün atlanırsa 1. güne dönülür. Kurallar: yalnız çevrimiçi
+    /// günün sandığı alınmadıysa tam ekran açılır; ödül 7 günlük döngü; gün atlanırsa kaldığı yerden sürer (2027-01-01: gelmeyeni cezalandırma). Kurallar: yalnız çevrimiçi
     /// (ödüller çevrimdışı verilmez), ilk <see cref="DailyMinLevels"/> bölüm bitmeden gösterilmez, cihaz saati geri alınmışsa açılmaz.
     /// Gün kimliği şimdilik yerel takvim (reklam günlük sınırlarıyla aynı); sunucu günü gelince yalnız <see cref="DailyToday"/> değişir.
     /// </summary>
     public partial class GameController
     {
         /// <summary>Geçici ödül tablosu (SB Gold, 1–7. gün); ChatGPT ekonomi onayına kadar.</summary>
-        public static readonly int[] DailyGold = { 10, 15, 20, 25, 30, 40, 60 };
+        public static readonly int[] DailyGold = { 3, 4, 5, 6, 8, 10, 15 }; // 2026-12-31: haftada 200 → 51
         private const int DailyMinLevels = 2;
 
         private SatinDaily _chest;
@@ -33,9 +33,7 @@ namespace KatKat.Game
             string today = DailyToday;
             if (string.Equals(m.dailyChestLast, today, StringComparison.Ordinal)) return 0;
             if (!string.IsNullOrEmpty(m.dailyChestLast) && string.CompareOrdinal(m.dailyChestLast, today) > 0) return 0; // saat geri alınmış
-            string yesterday = DailyNow.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-            int streak = string.Equals(m.dailyChestLast, yesterday, StringComparison.Ordinal) ? m.dailyChestStreak : 0;
-            int day = streak % DailyGold.Length + 1;
+            int day = m.dailyChestStreak % DailyGold.Length + 1;
             gold = DailyGold[day - 1];
             return day;
         }
@@ -80,6 +78,7 @@ namespace KatKat.Game
             m.dailyChestLast = DailyToday;
             _save.Save();
             Telemetry.App("daily_chest", "tape", ("day", day), ("gold", gold));
+            GameAnalytics.Log("daily_chest", ("day", day), ("amount", gold), ("ingots_left", m.ingots));
             return true;
         }
 

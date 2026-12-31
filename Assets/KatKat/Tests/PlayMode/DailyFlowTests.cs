@@ -86,11 +86,7 @@ namespace KatKat.Tests
         [Test]
         public void Collection_Shows12Items_WithRealArt_TreasuresHidden()
         {
-            foreach (var s in _gc.Stones.Stones)
-            {
-                var sp = Resources.Load<Sprite>(s.ArtKey);
-                Assert.IsNotNull(sp, s.StoneId + ": görsel sprite olarak yüklenmedi (" + s.ArtKey + ")");
-            }
+            // 2026-12-31: eski koleksiyon taşlarının görselleri paketten çıkarıldı (bant oyununda koleksiyon ekranı yok).
             _gc.ShowCollection();
             var cells = new List<GameObject>();
             foreach (var rt in Object.FindObjectsByType<RectTransform>(FindObjectsSortMode.None))

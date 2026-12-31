@@ -74,11 +74,11 @@ namespace KatKat.Tests
             Assert.AreEqual(5f, c.SearchSeconds);
             Assert.AreEqual(2, c.ExtraMoves); // 2026-11-29: +2 hamle
             Assert.AreEqual(1, c.ExtraMovesPerLevel);
-            Assert.AreEqual(6, c.InterstitialFirstLevel); // 2026-12-28: 6. bölüm, sonra 3'te bir, ≥120 sn, ödüllüden sonra 180 sn
-            Assert.AreEqual(3, c.InterstitialEveryLevels);
-            Assert.AreEqual(90f, c.InterstitialMinSeconds);
-            Assert.AreEqual(180f, c.InterstitialAfterRewardedSeconds);
-            Assert.AreEqual(12, c.InterstitialSessionCap);
+            Assert.AreEqual(11, c.InterstitialFirstLevel); // 2026-12-31: 11. bölüm, sonra 5'te bir, ≥180 sn, ödüllüden sonra 240 sn
+            Assert.AreEqual(5, c.InterstitialEveryLevels);
+            Assert.AreEqual(180f, c.InterstitialMinSeconds);
+            Assert.AreEqual(240f, c.InterstitialAfterRewardedSeconds);
+            Assert.AreEqual(6, c.InterstitialSessionCap);
         }
 
         [Test]
@@ -121,11 +121,11 @@ namespace KatKat.Tests
         }
 
         [Test]
-        public void Tape_Interstitial_At6_ThenEvery3()
+        public void Tape_Interstitial_At11_ThenEvery5()
         {
-            // 2026-12-28 kullanıcı ("önerdiğin gibi"): 6. bölümden sonra her 3 bölümde bir; süre korumaları ayrıca (TimeOk).
-            foreach (int k in new[] { 6, 9, 12, 15, 498 }) Assert.IsTrue(KatKat.Game.GameController.TapeAdAfter(k), "bölüm " + k);
-            foreach (int k in new[] { 1, 5, 7, 8, 10, 13, 500 }) Assert.IsFalse(KatKat.Game.GameController.TapeAdAfter(k), "bölüm " + k);
+            // 2026-12-31 kullanıcı ("reklamlar 11. bölümde gelsin"): ilk 10 bölümde hiç yok, sonra 5'te bir; süre korumaları ayrıca (TimeOk).
+            foreach (int k in new[] { 11, 16, 21, 26, 496 }) Assert.IsTrue(KatKat.Game.GameController.TapeAdAfter(k), "bölüm " + k);
+            foreach (int k in new[] { 1, 5, 6, 9, 10, 12, 15, 500 }) Assert.IsFalse(KatKat.Game.GameController.TapeAdAfter(k), "bölüm " + k);
         }
 
         [Test]
@@ -151,14 +151,39 @@ namespace KatKat.Tests
             Assert.AreEqual(8, KatKat.Game.GameController.AdDailyCap(KatKat.Game.GameController.AdTapeWinRi));
         }
 
+        /// <summary>2026-12-31 kullanıcı: "sb gold miktarlarını ölçülü yapalım". Sandık, akvaryum ve reklam hiç alınmasa da yapılar eşiğinde kurulabilir.</summary>
+        [Test]
+        public void Gold_BuildsNeverWait()
+        {
+            int gold = 0, spent = 0, earned = 0, at = 0;
+            var order = KatKat.UI.MapArt.Order;
+            for (int k = 1; k <= 500; k++)
+            {
+                int w = KatKat.Game.GameController.TapeGoldFor(k); gold += w; earned += w;
+                while (at < order.Length && KatKat.UI.MapArt.Projects[order[at]].level <= k)
+                {
+                    var p = KatKat.UI.MapArt.Projects[order[at++]];
+                    Assert.GreaterOrEqual(gold, p.gold, p.id + " bölüm " + k); gold -= p.gold; spent += p.gold;
+                }
+            }
+            Assert.AreEqual(order.Length, at);
+            Assert.LessOrEqual(earned, spent * 5 / 4, "bölüm ödülü yapı bedellerini çok aşmasın");
+        }
+
         [Test]
         public void Tape_RewardedInterstitial_NextLevelAfterInterstitial()
         {
-            // 2026-12-28 kullanıcı ("ödüllü geçiş reklamını ekle"): geçiş reklamıyla aynı bölümde değil, bir sonrakinde.
-            foreach (int k in new[] { 7, 10, 13, 499 }) Assert.IsTrue(KatKat.Game.GameController.TapeRiAfter(k), "bölüm " + k);
-            foreach (int k in new[] { 1, 6, 8, 9, 12 }) Assert.IsFalse(KatKat.Game.GameController.TapeRiAfter(k), "bölüm " + k);
+            // 2026-12-31: kendiliğinden başlayan ödüllü reklam kapalı; açılırsa geçiş reklamından bir sonraki bölümde.
+            for (int k = 1; k <= 500; k++) Assert.IsFalse(KatKat.Game.GameController.TapeRiAfter(k), "kapalı " + k);
+            KatKat.Game.GameController.TapeAutoRewarded = true;
+            try
+            {
+            foreach (int k in new[] { 12, 17, 22, 497 }) Assert.IsTrue(KatKat.Game.GameController.TapeRiAfter(k), "bölüm " + k);
+            foreach (int k in new[] { 1, 7, 11, 13, 16 }) Assert.IsFalse(KatKat.Game.GameController.TapeRiAfter(k), "bölüm " + k);
             for (int k = 1; k <= 500; k++)
                 Assert.IsFalse(KatKat.Game.GameController.TapeRiAfter(k) && KatKat.Game.GameController.TapeAdAfter(k), "çakışma " + k);
+            }
+            finally { KatKat.Game.GameController.TapeAutoRewarded = false; }
         }
 
         [Test]

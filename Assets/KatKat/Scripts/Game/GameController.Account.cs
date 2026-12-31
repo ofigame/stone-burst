@@ -20,6 +20,11 @@ namespace KatKat.Game
         /// <summary>Gerçek hizmet (Play Games) bağlandığında buraya atanır; null: test hesabı.</summary>
         public static IAccountService AccountProvider;
         private IAccountService _account;
+        /// <summary>Ad yazarak sıralamaya katılma (gerçek hizmet bağlanınca atanır; null: hesap girişi).</summary>
+        public static IRankIdentity RankIdentity;
+
+        /// <summary>Oyuncunun puanı sunucuya yazılabilir mi.</summary>
+        private bool RankJoined => RankIdentity != null ? RankIdentity.Joined : Account.State == AccountState.SignedIn;
 
         public IAccountService Account => _account ??= AccountProvider ?? new TestAccountService();
 
@@ -59,14 +64,14 @@ namespace KatKat.Game
 
         /// <summary>Kayıtsız, hesabını kendisi silmemiş ve sıralamaya girebilecek oyuncu.</summary>
         private bool RankSignInWanted =>
-            StoreFlavor.AccountsEnabled && Account.State == AccountState.SignedOut && !AccountDeletedByPlayer
-            && RankScore.Eligible(_save.Data.completed.Count);
+            StoreFlavor.AccountsEnabled && Account.State != AccountState.SigningIn && !RankJoined && !AccountDeletedByPlayer
+            && RankScore.Eligible(RescueRankOn ? TapeDoneCount() : _save.Data.completed.Count);
 
         /// <summary>Girişliyse puanı Sıralama açılmadan yazar (yalnız değiştiyse).</summary>
         private void RankAutoSubmit()
         {
             if (RankResetIfPending(RankAutoSubmit)) return;
-            if (!(Provider is ILeaderboardWriter w) || Account.State != AccountState.SignedIn) return;
+            if (!(Provider is ILeaderboardWriter w) || !RankJoined) return;
             var self = SelfEntry();
             if (self.Score <= 0) return;
             string key = self.Score + "/" + self.Level + "/" + self.Stars + "/" + self.Zpe;
@@ -84,7 +89,7 @@ namespace KatKat.Game
         {
             if (!_save.Data.rankResetPending) return false;
             if (_rankResetting) return true;
-            if (!(Provider is ILeaderboardEraser e) || Account.State != AccountState.SignedIn) return true;
+            if (!(Provider is ILeaderboardEraser e) || !RankJoined) return true;
             _rankResetting = true;
             e.ClearSelf(ok =>
             {
@@ -103,7 +108,7 @@ namespace KatKat.Game
         {
             if (Application.isBatchMode && !RemindInBatchForTest) return;
             if (!RankSignInWanted) return;
-            int completed = _save.Data.completed.Count;
+            int completed = RescueRankOn ? TapeDoneCount() : _save.Data.completed.Count;
             int shown = PlayerPrefs.GetInt(RemindShownKey, 0);
             if (!RankReminder.Due(completed, PlayerPrefs.GetInt(RemindNextKey, RankReminder.First))) return;
             shown++;
@@ -185,6 +190,11 @@ namespace KatKat.Game
         private void SignInForRanking()
         {
             AccountDeletedByPlayer = false;
+            if (RankIdentity != null)
+            {
+                _menu.ShowNameEditor(RankIdentity.Name, true, name => JoinRanking(name, null), null);
+                return;
+            }
             Account.SignIn(false, ok =>
             {
                 if (!ok) { _menu.ShowToast(SignInFailText); return; }
@@ -194,6 +204,43 @@ namespace KatKat.Game
                 if (Account is IRenamableAccount r && !r.HasChosenName)
                     _menu.ShowNameEditor(Account.PlayerName, true, name => { r.Rename(name); AfterRankSignIn(); }, AfterRankSignIn);
                 else AfterRankSignIn();
+            });
+        }
+
+        /// <summary>Sıralama sayfasının katılma düğmeleri (hizmet açılıştan sonra bağlandığı için sayfa açılırken atanır).</summary>
+        private void RankPageActions()
+        {
+            _menu.RankJoin = RankIdentity != null ? JoinRanking : (System.Action<string, System.Action<bool>>)null;
+            _menu.RankNameNow = () => RankIdentity?.Name;
+#if UNITY_ANDROID && !KATKAT_VR1PROTO
+            _menu.RankConnect = RankIdentity != null && StoreFlavor.CloudSaveEnabled ? ConnectRanking : (System.Action<System.Action<bool>>)null;
+#endif
+        }
+
+        /// <summary>Ad ile sıralamaya katılır; sayfa açıksa liste yenilenir.</summary>
+        private void JoinRanking(string name, System.Action<bool> done)
+        {
+            AccountDeletedByPlayer = false;
+            RankIdentity.Join(name, ok =>
+            {
+                done?.Invoke(ok);
+                if (!ok) { _menu.ShowToast(Application.internetReachability == NetworkReachability.NotReachable ? Loc.Auto("İnternet bağlantısı yok") : Loc.T("acct.signin.fail")); return; }
+                _menu.HideRankAttention();
+                _menu.ShowToast(Loc.F("acct.signed", name));
+                _rankSubmitted = null;
+                if (_menu.IsRankShown) ShowRanking(_rankScope); else RankAutoSubmit();
+            });
+        }
+
+        /// <summary>İkincil yol: Play Games girişi. Deneme APK'sı Google'ın tanımadığı anahtarla imzalı olduğundan orada düğme çıkmaz.</summary>
+        private void ConnectRanking(System.Action<bool> done)
+        {
+            AccountDeletedByPlayer = false;
+            Account.SignIn(false, ok =>
+            {
+                ok &= RankJoined;
+                done?.Invoke(ok);
+                if (ok) AfterRankSignIn(); else _menu.ShowToast(SignInFailText);
             });
         }
 
@@ -209,6 +256,19 @@ namespace KatKat.Game
         /// <summary>Ayarlar → "Sıralamadaki adın" → değiştir: yeni ad hemen sıralama kaydına yazılır.</summary>
         private void ChangePlayerName()
         {
+            if (RankIdentity != null)
+            {
+                if (!RankIdentity.Joined) return;
+                _menu.ShowNameEditor(RankIdentity.Name, false, name =>
+                {
+                    RankIdentity.Rename(name);
+                    _rankSubmitted = null;
+                    RankAutoSubmit();
+                    _menu.ShowToast(Loc.F("acct.name.saved", name));
+                    _menu.RefreshSettings();
+                }, null);
+                return;
+            }
             if (!(Account is IRenamableAccount r) || Account.State != AccountState.SignedIn) return;
             _menu.ShowNameEditor(Account.PlayerName, false, name =>
             {
@@ -221,7 +281,7 @@ namespace KatKat.Game
         }
 
         /// <summary>Ayarlar'da ad satırı: adı oyuncunun seçtiği, girişli hesap.</summary>
-        private string EditableName => Account is IRenamableAccount && Account.State == AccountState.SignedIn ? Account.PlayerName : null;
+        private string EditableName => RankIdentity != null ? (RankIdentity.Joined ? RankIdentity.Name : null) : Account is IRenamableAccount && Account.State == AccountState.SignedIn ? Account.PlayerName : null;
 
         /// <summary>Buluttaki kaydı okur; ilerideyse geri yükler (ya da haritaya dönüşe bırakır). Sonra <paramref name="then"/>.</summary>
         private void CloudCheck(System.Action then)

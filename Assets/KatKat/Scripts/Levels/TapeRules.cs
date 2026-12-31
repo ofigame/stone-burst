@@ -145,14 +145,19 @@ namespace KatKat.Levels
         public int Cuts;
         /// <summary>A3.1: elektrik mavisi özel bantlar (combo ödülü; oksuz, iki yöne soyulur, komşularını söker).</summary>
         public bool[] Special = new bool[0];
+        /// <summary>2026-12-31 P10: özel banttan hangileri altın Çapraz Bant (4'lü zincir ödülü; false = elektrik).</summary>
+        public bool[] Cross = new bool[0];
         /// <summary>A3.1 araçlar: ısı tabancası kullanımı ve ekstra (+3 hamle) ile eklenen hamle hakkı (denemede bir kez).</summary>
         public int Heats, ExtraMoves;
         /// <summary>2026-12-28: hamle bitince ödüllü reklamla eklenen hamle (denemede bir kez, +5).</summary>
         public int AdMoves;
+        /// <summary>2027-01-01: 3. kayıptan sonraki denemenin başında verilen hediye hamle (+2).</summary>
+        public int GiftMoves;
         /// <summary>A3.1 taş kalan HP (lv.Stones sırasıyla).</summary>
         public int[] StoneHp = new int[0];
-        public TapeState Clone() => new TapeState { Active = (bool[])Active.Clone(), Rescued = (bool[])Rescued.Clone(), Used = Used, Ice = (int[])Ice.Clone(), Zip = (bool[])Zip.Clone(), Spool = (int[])Spool.Clone(), Cuts = Cuts, Special = (bool[])Special.Clone(), Heats = Heats, ExtraMoves = ExtraMoves, AdMoves = AdMoves, StoneHp = (int[])StoneHp.Clone() };
+        public TapeState Clone() => new TapeState { Active = (bool[])Active.Clone(), Rescued = (bool[])Rescued.Clone(), Used = Used, Ice = (int[])Ice.Clone(), Zip = (bool[])Zip.Clone(), Spool = (int[])Spool.Clone(), Cuts = Cuts, Special = (bool[])Special.Clone(), Cross = (bool[])Cross.Clone(), Heats = Heats, ExtraMoves = ExtraMoves, AdMoves = AdMoves, GiftMoves = GiftMoves, StoneHp = (int[])StoneHp.Clone() };
         public bool IsSpecial(int t) => Special != null && t >= 0 && t < Special.Length && Special[t];
+        public bool IsCross(int t) => IsSpecial(t) && t < Cross.Length && Cross[t];
     }
 
     /// <summary>Bir dokunuşun sonucu: sarılan bantlar sırayla (ilki manuel, gerisi zincir) ve her adımda kurtulan penguenler.</summary>
@@ -173,12 +178,28 @@ namespace KatKat.Levels
         public int Wasted;
         /// <summary>A3.1: özel bant patlaması (Peeled = tetiklenen özel bantlar + söktükleri), tetiklenen özeller, buzu 1 azalanlar.</summary>
         public bool Blast;
+        /// <summary>P10: patlamayı başlatan bant altın Çapraz Bant.</summary>
+        public bool Cross;
         /// <summary>A3.1 ısı tabancası: rulosuz erime (Peeled = eriyen bantlar).</summary>
         public bool Heat;
         public readonly List<int> Triggered = new List<int>();
         public readonly List<int> IceHit = new List<int>();
+        /// <summary>P12: özel bandın etkisi (dalga ve temas hücreleri; görsel buna göre oynar).</summary>
+        public BlastPlan Plan;
         /// <summary>A3.1 taş: her söküm adımında darbe alan taşlar (lv.Stones indeksi, Peeled ile aynı sırada; kırılanlar HP 0).</summary>
         public readonly List<List<int>> StoneHit = new List<List<int>>();
+    }
+
+    /// <summary>P12 özel bant etkisi: oyun, önizleme ve çözücü aynı sonucu kullanır (<see cref="TapeRules.PlanBlast"/>).</summary>
+    public sealed class BlastPlan
+    {
+        /// <summary>Sırayla etkilenen bantlar, dalgaları (0 tabanlı), temas hücreleri; Ice: sökülmez, buzu 1 azalır.</summary>
+        public readonly List<int> Tapes = new List<int>(), Wave = new List<int>();
+        public readonly List<TCell> At = new List<TCell>();
+        public readonly List<bool> Ice = new List<bool>();
+        /// <summary>Çapraz: her taramada sağ, sol, yukarı, aşağı kolun uzunluğu (hücre).</summary>
+        public readonly List<int[]> Arms = new List<int[]>();
+        public int Count => Tapes.Count;
     }
 
     public static class TapeRules
@@ -190,7 +211,7 @@ namespace KatKat.Levels
 
         public static TapeState NewGame(TapeLevel lv)
         {
-            var st = new TapeState { Active = new bool[lv.Tapes.Count], Rescued = new bool[lv.Animals.Count], Ice = new int[lv.Tapes.Count], Zip = new bool[lv.Zippers.Count], Spool = new int[lv.Spools.Count], Special = new bool[lv.Tapes.Count], StoneHp = new int[lv.Stones.Count] };
+            var st = new TapeState { Active = new bool[lv.Tapes.Count], Rescued = new bool[lv.Animals.Count], Ice = new int[lv.Tapes.Count], Zip = new bool[lv.Zippers.Count], Spool = new int[lv.Spools.Count], Special = new bool[lv.Tapes.Count], Cross = new bool[lv.Tapes.Count], StoneHp = new int[lv.Stones.Count] };
             for (int i = 0; i < st.Active.Length; i++) { st.Active[i] = true; st.Ice[i] = lv.Tapes[i].Ice; }
             for (int k = 0; k < lv.Stones.Count; k++) st.StoneHp[k] = lv.Stones[k].Hp;
             return st;
@@ -393,7 +414,7 @@ namespace KatKat.Levels
         public static bool Lost(TapeLevel lv, TapeState st) => !Won(lv, st) && ((lv.Limited && st.Used >= MoveCap(lv, st)) || Stuck(lv, st));
 
         /// <summary>Hamle hakkı: bölüm hakkı + ekstra aracıyla eklenen.</summary>
-        public static int MoveCap(TapeLevel lv, TapeState st) => lv.Moves + st.ExtraMoves + st.AdMoves;
+        public static int MoveCap(TapeLevel lv, TapeState st) => lv.Moves + st.ExtraMoves + st.AdMoves + st.GiftMoves;
 
         /// <summary>A3.1 ekstra: +3 hamle, denemede bir kez, bölüm bitmeden.</summary>
         public static bool CanExtra(TapeLevel lv, TapeState st) => lv.Limited && st.ExtraMoves == 0 && !Over(lv, st);
@@ -489,8 +510,11 @@ namespace KatKat.Levels
         // ---- A3.1 combo ve elektrik mavisi özel bant ------------------------------------------------------------------------------
         public const int MaxSpecial = 3;
 
-        /// <summary>A3.1 combo ödülü: 3–4 söküm 1, 5+ söküm 2 özel bant; tahtada en çok 3. Fazlası boşa gider.</summary>
+        /// <summary>P10 (2026-12-31): 3'lü zincir bir elektrik, 4'lü bir Çapraz, 5+ bir Çapraz ve bir elektrik; tahtada en çok 3.</summary>
         public static int ComboReward(int peeled) => peeled >= 5 ? 2 : peeled >= 3 ? 1 : 0;
+
+        /// <summary>Ödülün k. bandı Çapraz mı.</summary>
+        public static bool RewardCross(int peeled, int k) => peeled >= 4 && k == 0;
 
         private static void Reward(TapeLevel lv, TapeState st, TapeTurn turn)
         {
@@ -501,9 +525,10 @@ namespace KatKat.Levels
             int last = turn.Peeled[turn.Peeled.Count - 1];
             for (int k = 0; k < want; k++)
             {
-                int c = have < MaxSpecial ? PickSpecial(lv, st, last) : -1;
-                if (c < 0) { turn.Wasted += want - k; break; }
-                st.Special[c] = true; have++;
+                bool cross = RewardCross(turn.Combo, k);
+                int c = have < MaxSpecial ? PickSpecial(lv, st, last, cross) : -1;
+                if (c < 0) { turn.Wasted++; continue; }
+                st.Special[c] = true; st.Cross[c] = cross; have++;
                 turn.Converted.Add(c);
             }
         }
@@ -513,14 +538,13 @@ namespace KatKat.Levels
         /// çift katın üstü değil), en az bir etkilenebilir komşusu olan bant. Sıra: en çok komşu, canlıyı örten, son zincir bandına
         /// en yakın, küçük kimlik. Aday yoksa −1.
         /// </summary>
-        public static int PickSpecial(TapeLevel lv, TapeState st, int last)
+        public static int PickSpecial(TapeLevel lv, TapeState st, int last, bool cross = false)
         {
             int best = -1, bn = 0, bAnimal = 0, bDist = 0;
             for (int i = 0; i < lv.Tapes.Count; i++)
             {
                 if (!SpecialCandidate(lv, st, i)) continue;
-                var (rm, ice, trig) = BlastTargets(lv, st, new List<int> { i }, false);
-                int n = rm.Count + ice.Count + trig.Count;
+                int n = PlanOf(lv, st, i, cross).Count;
                 if (n == 0) continue;
                 int an = 0;
                 for (int a = 0; a < lv.Animals.Count; a++) if (!st.Rescued[a] && Covers(lv.Tapes[i], lv.Animals[a])) an = 1;
@@ -550,75 +574,163 @@ namespace KatKat.Levels
             return true;
         }
 
-        /// <summary>Bandın 4 yönlü komşu hücreleri (kendi hücreleri hariç, tahta içinde).</summary>
-        public static List<TCell> Neighbors(TapeLevel lv, int t)
+        // ---- P12 özel bant etkisi (2026-12-31) ---------------------------------------------------------------------------------------
+        public const int ElectricMax = 5, CrossMax = 8, CrossPasses = 3; // kaynak bant dahil
+
+        /// <summary>Hücre başına örten bantlar (üstten alta) ve bandın hücreleri; bölüm başına bir kez kurulur.</summary>
+        private sealed class Geo { public int[][] Cover; public TCell[][] Cells; public string[] Id; }
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<TapeLevel, Geo> Geos = new System.Runtime.CompilerServices.ConditionalWeakTable<TapeLevel, Geo>();
+
+        private static Geo GeoOf(TapeLevel lv) => Geos.GetValue(lv, l =>
         {
-            var d = lv.Tapes[t];
-            var r = new List<TCell>();
-            var dirs = new[] { TCell.Up, TCell.Down, TCell.Left, TCell.Right };
-            for (int k = 0; k < d.Len; k++)
-                foreach (var v in dirs)
+            int n = l.Tapes.Count;
+            var g = new Geo { Cover = new int[l.Cols * l.Rows][], Cells = new TCell[n][], Id = new string[n] };
+            for (int i = 0; i < n; i++)
+            {
+                var c = new TCell[l.Tapes[i].Len];
+                for (int k = 0; k < c.Length; k++) c[k] = l.Tapes[i].Cell(k);
+                g.Cells[i] = c; g.Id[i] = l.Tapes[i].Id;
+            }
+            for (int y = 0; y < l.Rows; y++)
+                for (int x = 0; x < l.Cols; x++)
                 {
-                    var c = d.Cell(k) + v;
-                    if (!lv.CellOn(c) || Covers(d, c) || r.Contains(c)) continue;
-                    r.Add(c);
+                    var at = new List<int>();
+                    for (int j = 0; j < n; j++) if (Covers(l.Tapes[j], new TCell(x, y))) at.Add(j);
+                    at.Sort((a, b) => l.Tapes[b].Layer != l.Tapes[a].Layer ? l.Tapes[b].Layer.CompareTo(l.Tapes[a].Layer) : a.CompareTo(b));
+                    g.Cover[y * l.Cols + x] = at.ToArray();
                 }
-            return r;
-        }
+            return g;
+        });
+
+        private static readonly TCell[] Four = { TCell.Right, TCell.Left, TCell.Up, TCell.Down };
 
         /// <summary>
-        /// A3.1 etki alanı (başlangıç durumuna göre): komşu hücrelerin en üst bandı — özel bant tetiklenir (recurse ise alanı birleşir),
-        /// buzlu bant 1 aşama azalır, serbest söklebilir bant sökülür; kilitli, dikili, fermuarlı, yapışık, kıvrık ve kapalı bant korunur.
+        /// Özel bandın etkisi. m: aktif bantlar; guard: hamle boyunca bağışık bantlar (başka özel, kilit, fermuar, dikiş, kıvrık, yapışık);
+        /// iced: buzlu bantlar. Vurulan hücrede en üstte görünmek yeter; bant başka yerde örtülü olabilir.
+        /// Elektrik: kendi izi ve komşuları, en çok 2 bant; sonra açılan yer ile sökülenlerin çevresi, en çok 2 bant daha. Buzluda buz 1 azalır.
+        /// Çapraz: oklu ucun satırı ve sütunu, en çok 3 tarama ve 7 bant; bağışık ya da buzlu bant o kolu durdurur.
         /// </summary>
-        public static (List<int> remove, List<int> ice, List<int> trig) BlastTargets(TapeLevel lv, TapeState st, List<int> seeds, bool recurse)
+        private static BlastPlan PlanBlast(TapeLevel lv, int t, bool cross, long m, long guard, long iced)
         {
-            var rm = new List<int>(); var ice = new List<int>(); var trig = new List<int>();
-            var q = new Queue<int>(seeds);
-            var done = new HashSet<int>(seeds);
-            while (q.Count > 0)
+            var g = GeoOf(lv);
+            var p = new BlastPlan();
+            m &= ~(1L << t);
+            var tip = lv.Tapes[t].End;
+            long used = 0;
+            int TopAt(TCell c)
             {
-                int s = q.Dequeue();
-                foreach (var c in Neighbors(lv, s))
-                {
-                    int j = Top(lv, st, c);
-                    if (j < 0 || done.Contains(j) || rm.Contains(j) || ice.Contains(j)) continue;
-                    if (st.IsSpecial(j))
-                    {
-                        if (!CanPeel(lv, st, j)) continue;
-                        done.Add(j); trig.Add(j);
-                        if (recurse) q.Enqueue(j);
-                    }
-                    else if (st.Ice != null && st.Ice[j] > 0) ice.Add(j);
-                    else if (!lv.Tapes[j].Folded && CanPeel(lv, st, j)) rm.Add(j);
-                }
+                if (!lv.CellOn(c)) return -1;
+                foreach (int j in g.Cover[c.y * lv.Cols + c.x]) if ((m & (1L << j)) != 0) return j;
+                return -1;
             }
-            return (rm, ice, trig);
+            var cand = new List<(int grp, int dist, int y, int x, int j)>();
+            void Add(int grp, TCell c, int j)
+            {
+                var k = (grp, dist: Math.Abs(c.x - tip.x) + Math.Abs(c.y - tip.y), y: -c.y, c.x, j);
+                for (int i = 0; i < cand.Count; i++)
+                    if (cand[i].j == j) { if ((k.grp, k.dist, k.y, k.x).CompareTo((cand[i].grp, cand[i].dist, cand[i].y, cand[i].x)) < 0) cand[i] = k; return; }
+                cand.Add(k);
+            }
+            void Take(int wave, int max)
+            {
+                cand.Sort((a, b) =>
+                {
+                    int r = (a.grp, a.dist, a.y, a.x).CompareTo((b.grp, b.dist, b.y, b.x));
+                    return r != 0 ? r : string.CompareOrdinal(g.Id[a.j], g.Id[b.j]);
+                });
+                for (int i = 0; i < cand.Count && i < max; i++)
+                {
+                    int j = cand[i].j;
+                    bool ice = (iced & (1L << j)) != 0;
+                    p.Tapes.Add(j); p.Wave.Add(wave); p.At.Add(new TCell(cand[i].x, -cand[i].y)); p.Ice.Add(ice);
+                    used |= 1L << j;
+                }
+                cand.Clear();
+                foreach (int i in p.Tapes) if ((iced & (1L << i)) == 0) m &= ~(1L << i);
+            }
+            if (cross)
+            {
+                for (int pass = 0; pass < CrossPasses && p.Count < CrossMax - 1; pass++)
+                {
+                    int mid = TopAt(tip);
+                    var arms = new int[4];
+                    if (mid >= 0 && ((guard | iced) & (1L << mid)) != 0) break;
+                    if (mid >= 0) Add(0, tip, mid);
+                    for (int a = 0; a < 4; a++)
+                        for (var c = tip + Four[a]; c.x >= 0 && c.y >= 0 && c.x < lv.Cols && c.y < lv.Rows; c = c + Four[a])
+                        {
+                            int j = TopAt(c);
+                            if (j >= 0 && ((guard | iced) & (1L << j)) != 0) break;
+                            arms[a]++;
+                            if (j >= 0) Add(0, c, j);
+                        }
+                    if (cand.Count == 0) break;
+                    p.Arms.Add(arms);
+                    Take(pass, CrossMax - 1 - p.Count);
+                }
+                return p;
+            }
+            void Look(int grp, TCell c)
+            {
+                int j = TopAt(c);
+                if (j >= 0 && ((guard | used) & (1L << j)) == 0) Add(grp, c, j);
+            }
+            void Around(int grp, TCell[] cells) { foreach (var c in cells) foreach (var v in Four) Look(grp, c + v); }
+            for (int wave = 0; wave < 2; wave++)
+            {
+                int before = p.Count;
+                foreach (var c in g.Cells[t]) Look(0, c);
+                Around(1, g.Cells[t]);
+                if (wave == 1)
+                    for (int i = 0; i < before; i++)
+                        if (!p.Ice[i]) { foreach (var c in g.Cells[p.Tapes[i]]) Look(1, c); Around(1, g.Cells[p.Tapes[i]]); }
+                Take(wave, (ElectricMax - 1) / 2);
+                if (p.Count == before) break;
+            }
+            return p;
         }
 
-        /// <summary>A3.1 özel bant kullanımı: 1 hamle; tetiklenen özeller ve söktükleri aynı işlemde kalkar. Yeni combo üretmez.</summary>
+        /// <summary>Durumdan etki: t'nin özel olması gerekmez (ödül adayını ve önizlemeyi de ölçer).</summary>
+        public static BlastPlan PlanOf(TapeLevel lv, TapeState st, int t, bool cross)
+        {
+            long m = 0, guard = 0, iced = 0;
+            for (int i = 0; i < lv.Tapes.Count; i++)
+            {
+                if (!st.Active[i]) continue;
+                long b = 1L << i;
+                m |= b;
+                var d = lv.Tapes[i];
+                if (st.IsSpecial(i) || d.Folded || LockedBy(lv, st, i) >= 0 || ZippedBy(lv, st, i) >= 0 || StitchedBy(lv, st, i).s >= 0) guard |= b;
+                if (d.Glue != null) { int gl = IndexOf(lv, d.Glue); if (gl >= 0 && st.Active[gl]) guard |= b; }
+                if (st.Ice != null && st.Ice[i] > 0) iced |= b;
+            }
+            return PlanBlast(lv, t, cross, m, guard, iced);
+        }
+
+        /// <summary>Özel bant kullanımı: 1 hamle; kaynak ve etkilediği bantlar kalkar. Yeni combo üretmez, başka özel bandı tetiklemez.</summary>
         public static TapeTurn Blast(TapeLevel lv, TapeState st, int t)
         {
             if (Over(lv, st) || !st.IsSpecial(t) || !CanPeel(lv, st, t)) return null;
-            var turn = new TapeTurn { Blast = true };
+            var turn = new TapeTurn { Blast = true, Cross = st.IsCross(t) };
             st.Used++;
-            var (rm, ice, trig) = BlastTargets(lv, st, new List<int> { t }, true);
-            turn.Triggered.Add(t); turn.Triggered.AddRange(trig);
-            foreach (int j in ice) { st.Ice[j]--; turn.IceHit.Add(j); }
+            var plan = turn.Plan = PlanOf(lv, st, t, turn.Cross);
+            turn.Triggered.Add(t);
+            var order = new List<int> { t };
+            for (int i = 0; i < plan.Count; i++)
+                if (plan.Ice[i]) { st.Ice[plan.Tapes[i]]--; turn.IceHit.Add(plan.Tapes[i]); } else order.Add(plan.Tapes[i]);
             var wasOpen = new bool[lv.Locks.Count];
             for (int k = 0; k < wasOpen.Length; k++) wasOpen[k] = LockOpen(lv, st, k);
-            var order = new List<int>(turn.Triggered); order.AddRange(rm);
             for (int idx = 0; idx < order.Count; idx++)
             {
                 int cur = order[idx];
-                bool sp = st.Special[cur];
-                st.Active[cur] = false; st.Special[cur] = false;
+                st.Active[cur] = false; st.Special[cur] = false; st.Cross[cur] = false;
                 turn.Peeled.Add(cur); turn.Reversed.Add(false);
-                if (sp) turn.Thawed.Add(idx == 0 ? new List<int>(turn.IceHit) : new List<int>()); // özel bandın kendisi buzu düşürmez
+                if (idx == 0) turn.Thawed.Add(new List<int>(turn.IceHit)); // özel bandın kendisi buzu düşürmez
                 else Thaw(lv, st, cur, turn);
                 var un = new List<int>();
                 for (int k = 0; k < wasOpen.Length; k++) if (!wasOpen[k] && LockOpen(lv, st, k)) { wasOpen[k] = true; un.Add(k); }
                 turn.Unlocked.Add(un);
-                turn.Rescued.Add(Settle(lv, st, cur, turn, sp));
+                turn.Rescued.Add(Settle(lv, st, cur, turn, idx == 0));
             }
             turn.Won = Won(lv, st);
             turn.Lost = !turn.Won && Lost(lv, st);
@@ -878,25 +990,11 @@ namespace KatKat.Levels
             int ext0 = 0;
             for (int z = 0; z < nz && z < st.Zip.Length; z++) if (st.Zip[z]) ext0 |= 1 << z;
             for (int sI = 0; sI < ns && sI < st.Spool.Length; sI++) ext0 |= (st.Spool[sI] & 7) << (4 + 3 * sI);
-            // A3.1 combo/özel bant: hücre başına örten bantlar (katman azalan), komşu hücreler, adayın sabit koşulları, kimlik sırası.
-            var cellIdx = new Dictionary<TCell, int>();
-            var cover = new List<int[]>();
-            int CellId(TCell c)
-            {
-                if (cellIdx.TryGetValue(c, out int id)) return id;
-                var l = new List<int>();
-                for (int j = 0; j < n; j++) if (Covers(lv.Tapes[j], c)) l.Add(j);
-                l.Sort((x, y) => lv.Tapes[y].Layer != lv.Tapes[x].Layer ? lv.Tapes[y].Layer.CompareTo(lv.Tapes[x].Layer) : x.CompareTo(y));
-                cellIdx[c] = cover.Count; cover.Add(l.ToArray());
-                return cover.Count - 1;
-            }
-            var nbr = new int[n][]; var candOk = new bool[n]; var under = new int[n]; var rank = new int[n];
+            // Özel bant: adayın sabit koşulları ve kimlik sırası; etki oyunla aynı PlanBlast'tan gelir.
+            var candOk = new bool[n]; var under = new int[n]; var rank = new int[n];
             for (int k = 0; k < order.Count; k++) rank[order[k]] = k;
             for (int i = 0; i < n; i++)
             {
-                var cl = new List<int>();
-                foreach (var c in Neighbors(lv, i)) cl.Add(CellId(c));
-                nbr[i] = cl.ToArray();
                 var d = lv.Tapes[i];
                 bool ok = !d.Folded && !d.Bidir && d.Color2 == null && string.IsNullOrEmpty(d.Split) && d.Glue == null && d.Ice <= 0;
                 foreach (var lk in lv.Locks) if (lk.Tape == i) ok = false;
@@ -904,29 +1002,20 @@ namespace KatKat.Levels
                 candOk[i] = ok;
                 under[i] = UnderOf(lv, i);
             }
-            int TopM(long m, int cid) { foreach (int j in cover[cid]) if ((m & (1L << j)) != 0) return j; return -1; }
             bool PeelM(int t, long m, long ice, int ext) => (m & (1L << t)) != 0 && (m & block[t]) == 0 && IceOf(ice, t) == 0 && !Held(ext, t);
-            // Hedefler (başlangıç durumu): rm sökülür, ic buzu 1 azalır, tr tetiklenen özel.
-            (long rm, long ic, long tr) Targets(long seeds, bool recurse, long m, long ice, int ext, long sp)
+            var keyCover = new long[lv.Locks.Count];
+            for (int k = 0; k < keyCover.Length; k++)
+                for (int j = 0; j < n; j++) if (j != lv.Locks[k].Tape && Covers(lv.Tapes[j], lv.Locks[k].Key)) keyCover[k] |= 1L << j;
+            var glueOf = new int[n];
+            long fold = 0;
+            for (int i = 0; i < n; i++) { glueOf[i] = lv.Tapes[i].Glue != null ? IndexOf(lv, lv.Tapes[i].Glue) : -1; if (lv.Tapes[i].Folded) fold |= 1L << i; }
+            BlastPlan PlanM(int t, bool cross, long m, long ice, int ext, long sp)
             {
-                long rm = 0, ic = 0, tr = 0, done = seeds;
-                var qq = new Stack<int>();
-                for (int i = 0; i < n; i++) if ((seeds & (1L << i)) != 0) qq.Push(i);
-                while (qq.Count > 0)
-                {
-                    int s0 = qq.Pop();
-                    foreach (int cid in nbr[s0])
-                    {
-                        int j = TopM(m, cid);
-                        if (j < 0) continue;
-                        long bj = 1L << j;
-                        if (((done | rm | ic) & bj) != 0) continue;
-                        if ((sp & bj) != 0) { if (!PeelM(j, m, ice, ext)) continue; done |= bj; tr |= bj; if (recurse) qq.Push(j); }
-                        else if (IceOf(ice, j) > 0) ic |= bj;
-                        else if (!lv.Tapes[j].Folded && PeelM(j, m, ice, ext)) rm |= bj;
-                    }
-                }
-                return (rm, ic, tr);
+                long guard = (sp | fold) & m, iced = 0;
+                for (int k = 0; k < keyCover.Length; k++) if ((m & keyCover[k]) != 0) guard |= 1L << lv.Locks[k].Tape;
+                for (int i = 0; i < n; i++) if (Held(ext, i) || glueOf[i] >= 0 && (m & (1L << glueOf[i])) != 0) guard |= 1L << i;
+                for (int k = 0; k < iceIdx.Count; k++) if (((ice >> (2 * k)) & 3) > 0) iced |= 1L << iceIdx[k];
+                return PlanBlast(lv, t, cross, m, guard, iced);
             }
             int Pop(long x) { int c = 0; while (x != 0) { x &= x - 1; c++; } return c; }
             long ThawBy(long ice, long nm, int tape)
@@ -941,37 +1030,38 @@ namespace KatKat.Levels
                 }
                 return ice;
             }
-            long Reward(int peeled, int last, long m, long ice, int ext, long sp)
+            (long sp, long cx) Reward(int peeled, int last, long m, long ice, int ext, long sp, long cx)
             {
                 int want = ComboReward(peeled);
                 for (int w = 0; w < want; w++)
                 {
                     if (Pop(sp & m) >= MaxSpecial) break;
+                    bool cross = RewardCross(peeled, w);
                     int best = -1, bn = 0, ba = 0, bd = 0;
                     for (int i = 0; i < n; i++)
                     {
                         long bi = 1L << i;
                         if (!candOk[i] || (sp & bi) != 0 || !PeelM(i, m, ice, ext) || (under[i] >= 0 && (m & (1L << under[i])) != 0)) continue;
-                        var (r1, i1, t1) = Targets(bi, false, m, ice, ext, sp);
-                        int cnt = Pop(r1) + Pop(i1) + Pop(t1);
+                        int cnt = PlanM(i, cross, m, ice, ext, sp).Count;
                         if (cnt == 0) continue;
                         int an = 0;
                         foreach (var am in amask) if ((am & bi) != 0 && (m & am) != 0) an = 1;
                         int dd = last < 0 ? 0 : Dist2(lv.Tapes[i], lv.Tapes[last]);
                         if (best < 0 || cnt > bn || (cnt == bn && (an > ba || (an == ba && (dd < bd || (dd == bd && rank[i] < rank[best])))))) { best = i; bn = cnt; ba = an; bd = dd; }
                     }
-                    if (best < 0) break;
+                    if (best < 0) continue;
                     sp |= 1L << best;
+                    if (cross) cx |= 1L << best;
                 }
-                return sp;
+                return (sp, cx);
             }
-            long sp0 = 0;
-            for (int i = 0; i < n && i < st.Special.Length; i++) if (st.Special[i] && st.Active[i]) sp0 |= 1L << i;
-            var startKey = (Mask(st), st.Ice != null ? IcePack(st.Ice) : 0L, ext0, sp0);
-            var prev = new Dictionary<(long, long, int, long), ((long, long, int, long) from, int tap)> { [startKey] = ((-1, -1, 0, 0), -1) };
-            var q = new Queue<(long, long, int, long)>();
+            long sp0 = 0, cx0 = 0;
+            for (int i = 0; i < n && i < st.Special.Length; i++) if (st.Special[i] && st.Active[i]) { sp0 |= 1L << i; if (st.IsCross(i)) cx0 |= 1L << i; }
+            var startKey = (Mask(st), st.Ice != null ? IcePack(st.Ice) : 0L, ext0, sp0, cx0);
+            var prev = new Dictionary<(long, long, int, long, long), ((long, long, int, long, long) from, int tap)> { [startKey] = ((-1, -1, 0, 0, 0), -1) };
+            var q = new Queue<(long, long, int, long, long)>();
             q.Enqueue(startKey);
-            bool Push((long, long, int, long) from, (long m, long i, int e, long s) nk, int tap, out List<int> found)
+            bool Push((long, long, int, long, long) from, (long m, long i, int e, long s, long c) nk, int tap, out List<int> found)
             {
                 found = null;
                 if (prev.ContainsKey(nk)) return false;
@@ -989,10 +1079,10 @@ namespace KatKat.Levels
             while (q.Count > 0)
             {
                 var key = q.Dequeue();
-                long m = key.Item1, ice = key.Item2, spm = key.Item4;
+                long m = key.Item1, ice = key.Item2, spm = key.Item4, cxm = key.Item5;
                 int ext = key.Item3;
                 for (int z = 0; z < nz; z++)
-                    if (((ext >> z) & 1) == 0 && (m & zipBlock[z]) == 0 && Push(key, (m, ice, ext | (1 << z), spm), 10000 + z, out var fz)) return fz;
+                    if (((ext >> z) & 1) == 0 && (m & zipBlock[z]) == 0 && Push(key, (m, ice, ext | (1 << z), spm, cxm), 10000 + z, out var fz)) return fz;
                 for (int sI = 0; sI < ns; sI++)
                 {
                     var sp = lv.Spools[sI];
@@ -1004,7 +1094,7 @@ namespace KatKat.Levels
                         if ((m & pathBlock[sI][i]) != 0) break;
                         if (nx2 < sp.StitchAt.Count && sp.StitchAt[nx2] == i) nx2++;
                     }
-                    if (nx2 > pr && Push(key, (m, ice, (ext & ~(7 << (4 + 3 * sI))) | (nx2 << (4 + 3 * sI)), spm), 20000 + sI, out var fs)) return fs;
+                    if (nx2 > pr && Push(key, (m, ice, (ext & ~(7 << (4 + 3 * sI))) | (nx2 << (4 + 3 * sI)), spm, cxm), 20000 + sI, out var fs)) return fs;
                 }
                 if (prev.Count > cap) return null;
                 foreach (int act in acts)
@@ -1013,16 +1103,18 @@ namespace KatKat.Levels
                     if ((m & (1L << t)) == 0 || (m & block[t]) != 0 || IceOf(ice, t) > 0 || lv.Tapes[t].Folded || Held(ext, t)) continue;
                     if ((spm & (1L << t)) != 0)
                     {
-                        // A3.1 özel bant patlaması: hedefler başlangıç durumuna göre; özeller buzu düşürmez, söktükleri düşürür.
+                        // özel bandın kendisi buzu düşürmez, söktükleri düşürür
                         if (act >= n) continue;
-                        var (rmB, icB, trB) = Targets(1L << t, true, m, ice, ext, spm);
+                        var plan = PlanM(t, (cxm & (1L << t)) != 0, m, ice, ext, spm);
+                        long rmB = 0, icB = 0;
+                        for (int k = 0; k < plan.Count; k++) if (plan.Ice[k]) icB |= 1L << plan.Tapes[k]; else rmB |= 1L << plan.Tapes[k];
                         long bi2 = ice;
                         for (int k = 0; k < iceIdx.Count; k++)
                             if ((icB & (1L << iceIdx[k])) != 0) { long v = (bi2 >> (2 * k)) & 3; bi2 = (bi2 & ~(3L << (2 * k))) | ((v - 1) << (2 * k)); }
-                        long gone = rmB | trB | (1L << t);
+                        long gone = rmB | (1L << t);
                         long bm = m & ~gone;
                         for (int j = 0; j < n; j++) if ((rmB & (1L << j)) != 0) bi2 = ThawBy(bi2, bm, j);
-                        if (Push(key, (bm, bi2, ext, spm & ~gone), t, out var fb)) return fb;
+                        if (Push(key, (bm, bi2, ext, spm & ~gone, cxm & ~gone), t, out var fb)) return fb;
                         if (prev.Count > cap) return null;
                         continue;
                     }
@@ -1048,10 +1140,10 @@ namespace KatKat.Levels
                         }
                         cur = nx; co = no;
                     }
-                    long nsp = spm;
-                    if (cnt >= 3 && !WonM(nm)) nsp = Reward(cnt, last, nm, ni, ext, spm);
+                    long nsp = spm, ncx = cxm;
+                    if (cnt >= 3 && !WonM(nm)) (nsp, ncx) = Reward(cnt, last, nm, ni, ext, spm, cxm);
                     // ters yön: ~t; fermuar 10000 + z, makara 20000 + s
-                    if (Push(key, (nm, ni, ext, nsp), act < n ? t : ~t, out var ft)) return ft;
+                    if (Push(key, (nm, ni, ext, nsp, ncx), act < n ? t : ~t, out var ft)) return ft;
                     if (prev.Count > cap) return null;
                 }
             }
@@ -1068,7 +1160,7 @@ namespace KatKat.Levels
             string Key(TapeState s)
             {
                 var sb = new System.Text.StringBuilder();
-                for (int i = 0; i < s.Active.Length; i++) sb.Append(s.Active[i] ? (s.Special[i] ? 'S' : (char)('a' + Math.Min(9, s.Ice[i]))) : '.');
+                for (int i = 0; i < s.Active.Length; i++) sb.Append(s.Active[i] ? (s.Special[i] ? (s.Cross[i] ? 'X' : 'S') : (char)('a' + Math.Min(9, s.Ice[i]))) : '.');
                 foreach (var z in s.Zip) sb.Append(z ? 'z' : 'Z');
                 foreach (var p in s.Spool) sb.Append((char)('0' + p));
                 foreach (var h in s.StoneHp) sb.Append((char)('0' + h));

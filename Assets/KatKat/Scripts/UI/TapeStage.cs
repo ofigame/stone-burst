@@ -274,7 +274,9 @@ namespace KatKat.UI
             _tutorialDone = false;
             _cutMode = false; _cutSel = -1; _cutCatch = null; ResetTools();
             _clearTip = false; _stoneTip = false; _stoneCountText = null;
+            HelpReset();
             BuildScene();
+            ApplyHelp();
         }
 
         private void BuildScene()
@@ -418,7 +420,7 @@ namespace KatKat.UI
         private void BuildTapes()
         {
             RestoreBidir();
-            _spView.Clear(); _blueRoll.Clear();
+            _spView.Clear(); _blueRoll.Clear(); _goldRoll.Clear();
             for (int i = _tapes.childCount - 1; i >= 0; i--) Kill(_tapes.GetChild(i).gameObject);
             _peeling.Clear();
             _view = new TapeView[_lv.Tapes.Count];
@@ -1141,7 +1143,7 @@ namespace KatKat.UI
         }
 
         /// <summary>A3.1: özel bandın cep dudağı elektrik mavisi.</summary>
-        private string LipColor(int t) => _st.IsSpecial(t) ? "special" : _lv.Tapes[t].Color;
+        private string LipColor(int t) => _st.IsCross(t) ? "yellow" : _st.IsSpecial(t) ? "special" : _lv.Tapes[t].Color;
 
         private void RefreshLips()
         {
@@ -1257,7 +1259,7 @@ namespace KatKat.UI
         private float _tutAlpha;
 
         // ---- Sürükleyerek soyma ----------------------------------------------------------------------------------------------------
-        /// <summary>Parmakla sürüklenen soyma: rulo parmağı izler, engelde durur; yarıyı geçip bırakılırsa tamamlanır, yoksa geri yapışır.</summary>
+        /// <summary>Parmakla sürüklenen soyma: rulo parmağı izler, engelde durur; <see cref="DragCommit"/> oranını geçip bırakılırsa tamamlanır, yoksa geri yapışır.</summary>
         private sealed class PeelHandle
         {
             public int T;
@@ -1271,6 +1273,9 @@ namespace KatKat.UI
             public Action<List<(float at, Action fn)>, int, bool> Finish;
             public Action Cancel;
         }
+
+        /// <summary>Bırakınca bandın kendiliğinden söküldüğü oran (2027-01-01 yapımcı: %50 → %35).</summary>
+        public const float DragCommit = 0.35f;
 
         private PeelHandle _drag;
 
@@ -1360,11 +1365,11 @@ namespace KatKat.UI
             cur += (tg - cur) * (1f - Mathf.Exp(-dt / 0.016f));
             if (Mathf.Abs(tg - cur) > 14f) cur = tg - Mathf.Sign(tg - cur) * 14f;
             if (Mathf.Abs(tg - cur) < 0.05f) cur = tg;
-            // F28: %50 geçişi bir kez (yeniden kurma %44).
+            // F28: eşik geçişi bir kez (yeniden kurma 6 puan altında).
             bool open = h.Max >= h.L;
-            if (open && h.Armed && cur >= h.L / 2f) { h.Armed = false; h.PulseT0 = _now; Sound?.Invoke("ui-stone-tap", 6f, 0.55f); Haptic?.Invoke(0); TutorialSay("Şimdi bırak!"); }
-            else if (!h.Armed && cur < h.L * 0.44f) h.Armed = true;
-            if (cur >= h.L * 0.2f && h.Peak < 0.2f) TutorialSay("Yarıyı geçene kadar sürükle!");
+            if (open && h.Armed && cur >= h.L * DragCommit) { h.Armed = false; h.PulseT0 = _now; Sound?.Invoke("ui-stone-tap", 6f, 0.55f); Haptic?.Invoke(0); TutorialSay("Şimdi bırak!"); }
+            else if (!h.Armed && cur < h.L * (DragCommit - 0.06f)) h.Armed = true;
+            if (cur >= h.L * 0.15f && h.Peak < 0.15f) TutorialSay("Biraz daha sürükle!");
             h.Peak = Mathf.Max(h.Peak, cur / h.L);
             h.Set?.Invoke(cur);
         }
@@ -1375,7 +1380,7 @@ namespace KatKat.UI
             _drag = null;
             _pressed = -1;
             if (h == null) return;
-            if (h.Visual && h.Pulled >= h.L / 2f && h.Max >= h.L && TapeRules.CanPeel(_lv, _st, h.T)) { CommitDrag(h); return; }
+            if (h.Visual && h.Pulled >= h.L * DragCommit && h.Max >= h.L && TapeRules.CanPeel(_lv, _st, h.T)) { CommitDrag(h); return; }
             h.Cancelled = true;
             if (h.Visual && h.Pulled > 20f && h.Max >= h.L) TutorialSay("Biraz daha sürükle!");
             h.Cancel?.Invoke();
@@ -1590,6 +1595,8 @@ namespace KatKat.UI
         private void PlayTurn(TapeTurn turn, TapeState before, PeelHandle drag = null)
         {
             _busy = true;
+            if (turn.Combo >= 3) ComboMade?.Invoke(_index, turn.Combo);
+            if (turn.Peeled.Count > 0 && before.IsSpecial(turn.Peeled[0])) SpecialUsed?.Invoke(_index, before.IsCross(turn.Peeled[0]));
             var active = (bool[])before.Active.Clone();
             var nearDone = new HashSet<int>();
             var iceNow = before.Ice != null ? (int[])before.Ice.Clone() : null;
@@ -1625,7 +1632,8 @@ namespace KatKat.UI
                 for (int k = 0; k < nP; k++) tt += gaps[k] + extra[k] + (k == 0 ? (drag != null ? 0f : 0.23f) : 0.04f) + pulls[k];
                 return tt;
             }
-            float budget = ChainBudget(nP);
+            if (turn.Blast) for (int k = 1; k < nP; k++) pulls[k] = 0.27f;
+            float budget = turn.Blast ? float.MaxValue : ChainBudget(nP);
             if (Total() > budget) for (int k = 2; k < nP; k++) gaps[k] = 0.11f;
             if (Total() > budget)
             {
@@ -1634,7 +1642,7 @@ namespace KatKat.UI
                 if (room > 0f) for (int k = 2; k < nP; k++) pulls[k] -= (pulls[k] - 0.24f) * Mathf.Min(1f, over / room);
             }
             float at = 0f, prevEnd = 0f;
-            if (turn.Blast) { BlastFx(turn); foreach (int sp in turn.Triggered) _blueRoll.Add(sp); }
+            if (turn.Blast) { BlastFx(turn); foreach (int sp in turn.Triggered) (turn.Cross ? _goldRoll : _blueRoll).Add(sp); }
             // V3.1 M01: bu turda açılan kilitlerin bitiş anı (bant → s); zincir kilitli banda ulaştıysa sarım açılışı bekler (§6.4).
             var lockDone = new Dictionary<int, float>();
             float unlockEnd = 0f, unlockLast = -1f;
@@ -1648,9 +1656,10 @@ namespace KatKat.UI
                 float pullAt = dragged ? 0f : manual ? 0.23f : 0.10f;
                 float pull = pulls[k];
                 _pullDur[t] = pull;
-                float start = k == 0 ? 0f : turn.Blast ? 0.42f + 0.035f * Mathf.Min(k - 1, 8) : prevEnd + gaps[k] - 0.06f + extra[k]; // A3.1: komşular 520 ms'de birlikte
+                float start = k == 0 ? 0f : turn.Blast ? BlastStart(turn, t) : prevEnd + gaps[k] - 0.06f + extra[k]; // P12: dalga dalga
                 if (lockDone.TryGetValue(t, out var ldone) && start < ldone) { prevEnd += ldone - start; start = ldone; }
                 if (k > 0 && !turn.Blast) ChainLink(turn.Peeled[k - 1], t, k, nP, prevEnd, gaps[k], turn.Reversed.Count > k - 1 && turn.Reversed[k - 1]);
+                if (!turn.Blast && !turn.Heat && nP > 1) ComboStep(t, k + 1, start + pullAt);
                 var rescued = turn.Rescued[k];
                 // Canlı tepkileri: komşu bant sarılırken şaşkınlık (zincir başına bir kez), üstünde tek bant kalınca heyecan.
                 var nearNow = new List<(int a, Vector2 dir)>();
@@ -1732,7 +1741,7 @@ namespace KatKat.UI
             }
             at = Mathf.Max(at, unlockEnd);
             if (turn.Blast) foreach (int ih in turn.IceHit) { var fl = _view[ih] != null ? _view[ih].Flash : null; if (fl) fl.color = new Color(1f, 1f, 1f, 0f); }
-            at += ComboFx(turn, at); // A3.1 combo: dönüşüm 1160 ms
+            at += ComboFx(turn, at);
             After(at + 6 * F, () =>
             {
                 RefreshHud(true);
@@ -1800,7 +1809,7 @@ namespace KatKat.UI
             float[] th = { 48f, 73f, 95f };
             bool hz = d.Dir.x != 0;
             string sfx = d.DirName == "up" ? "" : "_" + d.DirName;
-            string rc = _blueRoll.Contains(t) ? "special" : d.Color; // A3.1: özel bandın rulosu ve kalkan ucu elektrik mavisi
+            string rc = _blueRoll.Contains(t) ? "special" : _goldRoll.Contains(t) ? "yellow" : d.Color; // A3.1: özel bandın rulosu ve kalkan ucu elektrik mavisi
             var u = v.Dir;
             // Eksen boyunca konum ve boy: yatay bantta (genişlik=eksen, yükseklik=karşı eksen).
             void Ax(RectTransform rt, float along, Vector2 off, float alongSize, float acrossSize)
@@ -1972,9 +1981,9 @@ namespace KatKat.UI
                 if (h != null)
                 {
                     bool open = h.Max >= L;
-                    float rd = open ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.45f * L, 0.5f * L, pulled)) : 0f;
+                    float rd = open ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp((DragCommit - 0.05f) * L, DragCommit * L, pulled)) : 0f;
                     arK = Mathf.Lerp(1f, 1.06f, rd); glA = Mathf.Lerp(0.48f, 0.62f, rd); slide = 5f * rd;
-                    if (open && pulled >= L / 2f) { arK = 1.08f; glA = 0.72f; }
+                    if (open && pulled >= L * DragCommit) { arK = 1.08f; glA = 0.72f; }
                     float pt = (_now - h.PulseT0) * 1000f;
                     if (h.PulseT0 >= 0f && pt < 200f)
                     {
@@ -3176,6 +3185,7 @@ namespace KatKat.UI
             bool next = _lv.Id == 1 && _tutStep == 0 && _lv.Solution != null && _lv.Solution.Count > 1 && _lv.Tapes[t].Id == _lv.Solution[0];
             if (next) { _tutStep = 1; _idle = 0f; _hinted = false; }
             else _tutorialDone = true;
+            HelpEnd();
             if (!_tutorial) return;
             var tu = _tutorial; float a0 = tu.alpha;
             T(0f, 0.11f, p => { if (tu) tu.alpha = a0 * (1f - p); }, () =>
@@ -3201,6 +3211,13 @@ namespace KatKat.UI
             if (_tutorialDone || _busy || SheetOpenForTest) return;
             _idle += dt;
             // L01: 800 ms dokunulmazsa serbest bant iki kez %12 parlar (850 ms); sonra 2,4 sn'de bir.
+            if (_helpHint)
+            {
+                if (_idle < (_hinted ? 3.2f : 0.9f)) return;
+                _idle = 0f; _hinted = true;
+                HelpShow();
+                return;
+            }
             float wait = _lv.Id == 1 && !_hinted ? 0.8f : _lv.Id == 1 ? (_handShown < 2 ? 2.3f : 4f) : 2.4f;
             if (_idle < wait) return;
             _idle = 0f;

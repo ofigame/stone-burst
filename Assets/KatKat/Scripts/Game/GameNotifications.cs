@@ -12,7 +12,7 @@ namespace KatKat.Game
 {
     /// <summary>
     /// Yerel bildirimler (kullanıcı, 2026-11-13; plan <see cref="NotifyPlan"/>). Unity Mobile Notifications 2.5 (birleşik API).
-    /// - İzin ilk kez kalp bitince oyun içi kartla sorulur ("Kalpler dolunca haber verelim mi?"); "Evet" → işletim sistemi izni.
+    /// - İzin ilk yapı kurulunca oyun içi kartla bir kez sorulur (2027-01-01; hiç sorulmadıysa kalp bitince); "Evet" → işletim sistemi izni.
     /// - Oyuncu kabul etmediyse ya da sistem izni yoksa hiçbir şey planlanmaz.
     /// - Arka plana geçişte plan kurulur, açılışta / öne gelişte hepsi iptal edilir (oyundayken bildirim gelmez).
     /// Editörde ve toplu çalıştırmada gerçek API yok: <see cref="ScheduledForTest"/> kaydedilir.
@@ -75,6 +75,29 @@ namespace KatKat.Game
 #else
             yield return null;
             done?.Invoke(true);
+#endif
+        }
+
+        private static string _openLogged;
+
+        /// <summary>Oyun bir bildirime dokunularak açıldıysa ölçüme yazar (aynı tür oturumda bir kez). CancelAll'dan önce çağrılır.</summary>
+        public static IEnumerator LogOpened()
+        {
+#if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
+            if (!Enabled) yield break;
+            Init();
+            QueryLastRespondedNotificationOp op = null;
+            try { op = NotificationCenter.QueryLastRespondedNotification(); }
+            catch (Exception e) { Debug.LogWarning("[KatKat] Bildirim açılışı okunamadı: " + e.Message); }
+            if (op == null) yield break;
+            yield return op;
+            if (op.State != QueryLastRespondedNotificationState.HaveRespondedNotification) yield break;
+            string kind = op.Notification.Data;
+            if (string.IsNullOrEmpty(kind) || kind == _openLogged) yield break;
+            _openLogged = kind;
+            GameAnalytics.Log("notify_open", ("kind", kind));
+#else
+            yield break;
 #endif
         }
 

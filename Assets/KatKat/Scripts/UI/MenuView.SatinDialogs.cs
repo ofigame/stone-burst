@@ -14,6 +14,7 @@ namespace KatKat.UI
     {
         private const string PanelDir = SatinPanel.Dir;
         private SatinPanel _satinRank;
+        private RescueRankPage _rescueRank;
 
         private RectTransform DialogHost => _page ? _page : _safe;
 
@@ -160,6 +161,15 @@ namespace KatKat.UI
         {
             bool signIn = AccountsOn && NeedsSignIn != null && NeedsSignIn();
             var page = NewPage(null);
+            if (KatKat.Game.GameController.RescueHomeOn && KatKat.Game.GameController.TapeIsMain)
+            {
+                _rescueRank = RescueRankPage.Create(page, m, signIn, new RescueRankPage.Actions
+                {
+                    Back = () => { _rescueRank = null; back?.Invoke(); }, Tab = s => RankTabPressed?.Invoke(s), Retry = () => RankRetryPressed?.Invoke(),
+                    Login = () => RankSignInPressed?.Invoke(), Join = RankJoin, Connect = RankConnect, Name = RankNameNow?.Invoke(),
+                });
+                return;
+            }
             string country = !string.IsNullOrEmpty(m.CountryName) ? m.CountryName : Loc.T("rank.country");
             var res = m.Result;
             var top = res != null && res.Status == LeaderboardStatus.Ready ? res.Top : null;

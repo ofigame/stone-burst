@@ -1,0 +1,281 @@
+{
+ "sea": 5184,
+ "base": [
+  {
+   "art": "Sehir/M004/Zemin/teras",
+   "x": 0,
+   "y": -3980,
+   "w": 1200,
+   "h": 800,
+   "flip": false
+  },
+  {
+   "art": "Sehir/M004/Zemin/j_yol",
+   "x": -343,
+   "y": -3918,
+   "w": 147,
+   "h": 123,
+   "flip": true
+  },
+  {
+   "art": "Sehir/M004/Zemin/j_yol",
+   "x": -195,
+   "y": -4095,
+   "w": 131,
+   "h": 171,
+   "flip": false
+  },
+  {
+   "art": "Sehir/M004/Zemin/j_yol",
+   "x": 281,
+   "y": -3926,
+   "w": 181,
+   "h": 118,
+   "flip": false
+  },
+  {
+   "art": "Sehir/M004/Zemin/j_yol",
+   "x": 272,
+   "y": -4192,
+   "w": 122,
+   "h": 122,
+   "flip": true
+  },
+  {
+   "art": "Sehir/M004/Zemin/j_yol",
+   "x": -438,
+   "y": -4144,
+   "w": 115,
+   "h": 123,
+   "flip": false
+  },
+  {
+   "art": "Sehir/M004/Zemin/j_yol",
+   "x": -206,
+   "y": -3722,
+   "w": 144,
+   "h": 92,
+   "flip": true
+  },
+  {
+   "art": "Sehir/M004/Zemin/j_yol",
+   "x": 372,
+   "y": -3723,
+   "w": 159,
+   "h": 106,
+   "flip": true
+  }
+ ],
+ "rows": [
+  {
+   "id": "M004-P01",
+   "slot": "J",
+   "level": 301,
+   "gold": 5,
+   "requires": [
+    "M003-P06"
+   ],
+   "role": "Nilüfer Kreşi",
+   "nameKey": "project.M004-P01",
+   "art": "Sehir/M004/Yapi/j01",
+   "x": -192,
+   "y": -3812,
+   "w": 201,
+   "h": 193,
+   "flip": false,
+   "split": false,
+   "foot": 0.4
+  },
+  {
+   "id": "M004-P07",
+   "slot": "J",
+   "level": 310,
+   "gold": 15,
+   "requires": [
+    "M004-P01"
+   ],
+   "role": "Pınar Konakları",
+   "nameKey": "project.M004-P07",
+   "art": "Sehir/M004/Yapi/j07",
+   "x": -409,
+   "y": -3806,
+   "w": 222,
+   "h": 201,
+   "flip": false,
+   "split": false,
+   "foot": 0.4
+  },
+  {
+   "id": "M004-P02",
+   "slot": "J",
+   "level": 320,
+   "gold": 20,
+   "requires": [
+    "M004-P07"
+   ],
+   "role": "Serin Su Bahçesi",
+   "nameKey": "project.M004-P02",
+   "art": "Sehir/M004/Yapi/j02",
+   "x": 181,
+   "y": -3826,
+   "w": 212,
+   "h": 212,
+   "flip": false,
+   "split": false,
+   "foot": 0.4
+  },
+  {
+   "id": "M004-P08",
+   "slot": "J",
+   "level": 330,
+   "gold": 20,
+   "requires": [
+    "M004-P02"
+   ],
+   "role": "Sisli Vadi Köprüsü",
+   "nameKey": "project.M004-P08",
+   "art": "Sehir/M004/Yapi/j08",
+   "x": 9,
+   "y": -3998,
+   "w": 299,
+   "h": 154,
+   "flip": false,
+   "split": true,
+   "foot": 0.39
+  },
+  {
+   "id": "M004-P03",
+   "slot": "J",
+   "level": 340,
+   "gold": 20,
+   "requires": [
+    "M004-P08"
+   ],
+   "role": "Penguen Kızak Yolu",
+   "nameKey": "project.M004-P03",
+   "art": "Sehir/M004/Yapi/j03",
+   "x": -352,
+   "y": -4253,
+   "w": 262,
+   "h": 248,
+   "flip": false,
+   "split": false,
+   "foot": 0.4
+  },
+  {
+   "id": "M004-P09",
+   "slot": "J",
+   "level": 350,
+   "gold": 20,
+   "requires": [
+    "M004-P03"
+   ],
+   "role": "Buz Amfisi",
+   "nameKey": "project.M004-P09",
+   "art": "Sehir/M004/Yapi/j09",
+   "x": -338,
+   "y": -4035,
+   "w": 231,
+   "h": 198,
+   "flip": false,
+   "split": false,
+   "foot": 0.4
+  },
+  {
+   "id": "M004-P04",
+   "slot": "J",
+   "level": 360,
+   "gold": 20,
+   "requires": [
+    "M004-P09"
+   ],
+   "role": "Yunus Parkuru",
+   "nameKey": "project.M004-P04",
+   "art": "Sehir/M004/Yapi/j04",
+   "x": 399,
+   "y": -3820,
+   "w": 217,
+   "h": 189,
+   "flip": false,
+   "split": false,
+   "foot": 0.4
+  },
+  {
+   "id": "M004-P10",
+   "slot": "J",
+   "level": 370,
+   "gold": 25,
+   "requires": [
+    "M004-P04"
+   ],
+   "role": "Şelale Değirmeni",
+   "nameKey": "project.M004-P10",
+   "art": "Sehir/M004/Yapi/j10",
+   "x": 384,
+   "y": -4050,
+   "w": 246,
+   "h": 215,
+   "flip": false,
+   "split": false,
+   "foot": 0.4
+  },
+  {
+   "id": "M004-P05",
+   "slot": "J",
+   "level": 380,
+   "gold": 25,
+   "requires": [
+    "M004-P10"
+   ],
+   "role": "Su Asansörü",
+   "nameKey": "project.M004-P05",
+   "art": "Sehir/M004/Yapi/j05",
+   "x": 170,
+   "y": -4105,
+   "w": 144,
+   "h": 191,
+   "flip": false,
+   "split": false,
+   "foot": 0.4
+  },
+  {
+   "id": "M004-P11",
+   "slot": "J",
+   "level": 390,
+   "gold": 25,
+   "requires": [
+    "M004-P05"
+   ],
+   "role": "Gökkuşağı Seyirliği",
+   "nameKey": "project.M004-P11",
+   "art": "Sehir/M004/Yapi/j11",
+   "x": 354,
+   "y": -4263,
+   "w": 175,
+   "h": 210,
+   "flip": false,
+   "split": false,
+   "foot": 0.4
+  },
+  {
+   "id": "M004-P06",
+   "slot": "J",
+   "level": 400,
+   "gold": 35,
+   "requires": [
+    "M004-P11"
+   ],
+   "role": "İkiz Şelaleler",
+   "nameKey": "project.M004-P06",
+   "art": "Sehir/M004/Yapi/j06",
+   "x": 0,
+   "y": -4316,
+   "w": 278,
+   "h": 266,
+   "flip": false,
+   "split": false,
+   "foot": 0.4
+  }
+ ],
+ "name": "Şelale Terasları"
+}

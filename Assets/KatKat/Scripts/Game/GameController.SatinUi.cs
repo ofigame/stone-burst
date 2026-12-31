@@ -24,6 +24,38 @@ namespace KatKat.Game
 
         private static string Clock(int sec) => (sec / 60).ToString("00") + ":" + (sec % 60).ToString("00");
 
+        /// <summary>Bildirim izni sorusu: Okyanus penceresi (08_moves kalıbı, penguenli); metin iki satıra sarılır.</summary>
+        private void ShowTapeNotifyAsk(Action yes, Action no)
+        {
+            TapeCritter pet = null;
+            var p = SatinPanel.Build(SatinHost(), "08_moves", null, r =>
+                r.Id == "title" ? Loc.T("notify.ask.title") : r.Id == "primaryText" ? Loc.T("notify.ask.yes") : r.Id == "homeText" ? Loc.T("notify.ask.no") : null,
+                null, (r, card) =>
+                {
+                    if (r.Id == "hero")
+                    {
+                        // Oyundaki canlı penguen; ayakları kurdelenin üstünde.
+                        pet = new TapeCritter(card, "penguin", true, 2027);
+                        pet.Root.anchorMin = pet.Root.anchorMax = new Vector2(0f, 1f);
+                        pet.Root.localScale = Vector3.one * (r.Wd / 512f);
+                        pet.Root.anchoredPosition = new Vector2(r.X + r.Wd / 2f, -(r.Y + r.Ht - r.Wd * 0.47f));
+                        pet.Hold("raised", "laugh");
+                        return true;
+                    }
+                    if (r.Id != "summary") return false;
+                    var rr = r.Copy(); rr.X = 190f; rr.Wd = 700f; rr.Y = 1000f; rr.Ht = 205f; rr.MaxW = 0f;
+                    var t = SatinKit.Text(card, rr, Loc.T("notify.ask.body"));
+                    t.textWrappingMode = TMPro.TextWrappingModes.Normal;
+                    t.enableAutoSizing = true; t.fontSizeMax = 46f; t.fontSizeMin = 28f;
+                    return true;
+                }, SatinPanel.Dir);
+            p.OnTick = dt => { if (pet != null && pet.Root) pet.Tick(dt); };
+            bool done = false;
+            void Pick(Action act) { if (done) return; done = true; p.Close(); act?.Invoke(); }
+            p.Click("retry", () => Pick(yes), "primaryText");
+            p.Click("home", () => Pick(no), "homeText");
+        }
+
         private void ShowTapeHearts(Action after)
         {
             if (_satinHearts) { _satinHearts.gameObject.SetActive(false); Destroy(_satinHearts.gameObject); }

@@ -57,11 +57,17 @@ namespace KatKat.Game.Online
         private static void LinkFirebase(Action<bool> done)
         {
             var auth = FirebaseAuth.DefaultInstance;
-            if (auth.CurrentUser != null) { done(true); return; }
+            if (auth.CurrentUser != null && !auth.CurrentUser.IsAnonymous) { done(true); return; }
             PlayGamesPlatform.Instance.RequestServerSideAccess(false, code =>
             {
                 if (string.IsNullOrEmpty(code)) { done(false); return; }
                 var cred = PlayGamesAuthProvider.GetCredential(code);
+                if (auth.CurrentUser != null)
+                {
+                    // Ad yazarak katılmış oyuncu: aynı sıralama kaydı Play Games hesabına bağlanır; bağlanamazsa anonim oturum sürer.
+                    auth.CurrentUser.LinkWithCredentialAsync(cred).ContinueWithOnMainThread(_ => done(auth.CurrentUser != null));
+                    return;
+                }
                 auth.SignInAndRetrieveDataWithCredentialAsync(cred).ContinueWithOnMainThread(t =>
                     done(!t.IsFaulted && !t.IsCanceled && auth.CurrentUser != null));
             });

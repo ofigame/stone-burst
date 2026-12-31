@@ -20,8 +20,9 @@ namespace KatKat.EditorTools
     /// </summary>
     public static class TapeTrailer
     {
-        private const int W = 1080, H = 1920;
-        private const float Fps = 30f;
+        private static int W = 1080, H = 1920;
+        /// <summary>KATKAT_TRAILER_FPS=60: Instagram kayıtları (varsayılan 30).</summary>
+        private static readonly float Fps = EnvInt("KATKAT_TRAILER_FPS", 30) == 60 ? 60f : 30f;
 
         public static void RunBatch()
         {
@@ -42,6 +43,65 @@ namespace KatKat.EditorTools
             string only = Environment.GetEnvironmentVariable("KATKAT_TRAILER_ONLY");
             bool Want(string s) => string.IsNullOrEmpty(only) || Array.IndexOf(only.Split(','), s) >= 0;
             if (only == "s0_ana") { HomeScene(); return; } // ana sayfa canlılık önizlemesi (yalnız istenince)
+
+            // 2026-12-30 Instagram Reels 1 "Can you save me?" (docs/yayin/INSTAGRAM_BANT.md): yalnız istenince.
+            if (!string.IsNullOrEmpty(only) && only.StartsWith("ig"))
+            {
+                int ig = EnvInt("KATKAT_TRAILER_IG", 4);
+                if (Want("ig_bekle")) { W = 2160; H = 3840; try { Level("ig_bekle", ig, 9f, IdleScript); } finally { W = 1080; H = 1920; } }
+                if (Want("ig_kurtar")) Level("ig_kurtar", ig, 45f, RescueScript);
+                if (Want("ig_asmr"))
+                {
+                    int al = EnvInt("KATKAT_TRAILER_ASMR", PickAsmr(5, 200));
+                    W = 1080; H = 2340; // telefon ekranı (19,5:9); masa üstü sahneye yerleştirilir
+                    try { Level("ig_asmr", al, 25f, AsmrScript); } finally { W = 1080; H = 1920; }
+                }
+                if (Want("merkez"))
+                {
+                    // Kurtarma Merkezi uçtan uca: 2. bölüm gerçekten kazanılır (5 → 10 SB Gold), pencerede KUR, haritada onay kartı ve ilk iskelenin kurulumu.
+                    TapeStage mst = null;
+                    GameCapture.FramesPublic(Sub + "/merkez/f", 1080, 2340, gc =>
+                    {
+                        gc.RescueSeedForTest();
+                        mst = CaptureTape.Open(gc, 2);
+                        var sol = mst.LevelForTest.Solution;
+                        for (int i = 0; i < sol.Count - 1; i++) { mst.TapForTest(sol[i]); mst.FastForward(); }
+                    }, (int)Fps * 15, (gc, f) =>
+                    {
+                        if (f == (int)Fps / 2) { var sol = mst.LevelForTest.Solution; mst.TapForTest(sol[sol.Count - 1]); }
+                        if (mst) mst.Tick(1f / Fps);
+                        if (f == (int)(Fps * 7f) && mst) { Debug.Log("[KatKat] merkez pencere=" + mst.WinOpenForTest); mst.PressWinForTest("next"); }
+                        var rh = gc.RescueNowForTest;
+                        if (rh) rh.Tick(1f / Fps);
+                        if (rh && f == (int)(Fps * 9f)) rh.PressBuildForTest();
+                        if (f == (int)Fps * 15 - 1) { var md = gc.SaveService.Data.meta; Debug.Log($"[KatKat] merkez son: yıldız={gc.TapeStarTotal()} yapı={string.Join(",", md.mapBuilt)} altın={md.ingots} süren={(rh ? rh.Running : false)} kayıt={string.Join(",", md.burstBest)}"); }
+                    });
+                }
+                if (Want("sehir"))
+                {
+                    // Şehir: adalardan limana yolculuk (15. yapı) ve son yapıdan sonraki gösteri.
+                    foreach (var part in new[] { (15, 9, "a"), (UI.MapArt.Order.Length - 1, 15, "b") })
+                    {
+                        var pt = part; UI.RescueHome rh = null;
+                        System.IO.Directory.CreateDirectory("Logs/captures/" + Sub + "/sehir_" + pt.Item3);
+                        GameCapture.FramesPublic(Sub + "/sehir_" + pt.Item3 + "/f", 1080, 2340, gc => rh = gc.MapForTest(pt.Item1), (int)Fps * pt.Item2, (gc, f) =>
+                        {
+                            rh.Tick(1f / Fps);
+                            if (f == (int)(Fps * 0.8f)) rh.TapForTest(UI.MapArt.Order[pt.Item1]);
+                            if (f == (int)(Fps * 1.8f)) rh.PressBuildForTest();
+                        });
+                    }
+                }
+                if (Want("ig_soru"))
+                {
+                    var q = PickQuiz(5, 250);
+                    int ql = EnvInt("KATKAT_TRAILER_SORU", q.level);
+                    _quizFrom = EnvInt("KATKAT_TRAILER_SORU_FROM", q.from);
+                    W = 1080; H = 2340;
+                    try { Level("ig_soru", ql, 32f, QuizScript); } finally { W = 1080; H = 1920; }
+                }
+                return;
+            }
 
             int hook = EnvInt("KATKAT_TRAILER_HOOK", PickHook(12, 160));
             int flow = EnvInt("KATKAT_TRAILER_FLOW", PickFlow(5, 40));
@@ -153,6 +213,168 @@ namespace KatKat.EditorTools
             foreach (var x in Hold(c, 3.6f)) yield return x;
         }
 
+        private static int _quizFrom;
+
+        /// <summary>Soru anındaki kapalı ama tutulabilen iki bant (uzun olan önce).</summary>
+        private static List<int> QuizWrong(TapeLevel lv, TapeState s)
+        {
+            var w = new List<int>();
+            for (int i = 0; i < lv.Tapes.Count; i++)
+            {
+                var t = lv.Tapes[i];
+                if (!s.Active[i] || t.Bidir || t.Folded || s.IsSpecial(i) || TapeRules.CanPeel(lv, s, i)) continue;
+                if (TapeRules.Top(lv, s, t.Start) != i || TapeRules.Blockers(lv, s, i).Count == 0) continue;
+                w.Add(i);
+            }
+            w.Sort((x, y) => lv.Tapes[y].Len.CompareTo(lv.Tapes[x].Len));
+            return w;
+        }
+
+        /// <summary>Reels 3 "Which tape first?": tahtada yalnız TEK bant açılabilir, en az iki bant kapalı; kalan çözüm 3–5 hamle.</summary>
+        private static (int level, int from) PickQuiz(int a, int b)
+        {
+            var list = new List<(int score, int level, int from, string info)>();
+            for (int k = a; k <= Mathf.Min(b, TapeStage.Levels.Count); k++)
+            {
+                var lv = TapeStage.Levels[k - 1];
+                if (lv.Freeze || lv.Locks.Count > 0 || lv.Zippers.Count > 0 || lv.Spools.Count > 0 || lv.Stones.Count > 0) continue;
+                bool ice = false; foreach (var t in lv.Tapes) if (t.Ice > 0) ice = true;
+                if (ice) continue;
+                var s = TapeRules.NewGame(lv);
+                for (int i = 0; i < lv.Solution.Count; i++)
+                {
+                    int left = lv.Solution.Count - i, t = TapeRules.IndexOf(lv, lv.Solution[i]);
+                    if (left >= 3 && left <= 5 && t >= 0)
+                    {
+                        int free = 0, act = 0;
+                        for (int j = 0; j < lv.Tapes.Count; j++) if (s.Active[j]) { act++; if (TapeRules.CanPeel(lv, s, j)) free++; }
+                        bool drag = true; for (int j = i; j < lv.Solution.Count; j++) if (!Draggable(lv, s, lv.Solution[j])) drag = false;
+                        if (free == 1 && drag && TapeRules.CanPeel(lv, s, t) && QuizWrong(lv, s).Count >= 2)
+                            list.Add((act * 3 + (i == 0 ? 12 : 0) - left * 2, k, i, $"açık bant={act} kalan={left}"));
+                    }
+                    if (t < 0 || TapeRules.Tap(lv, s, t, lv.Solution[i].EndsWith("<")) == null) break;
+                }
+            }
+            list.Sort((x, y) => y.score.CompareTo(x.score));
+            for (int i = 0; i < Mathf.Min(8, list.Count); i++) Debug.Log($"[KatKat] tanıtım soru aday {list[i].level}@{list[i].from}: {list[i].score} {list[i].info}");
+            return list.Count > 0 ? (list[0].level, list[0].from) : (a, 0);
+        }
+
+        /// <summary>8 sn soru beklemesi (kurguda baştan kırpılır), sonra doğru bant ve kurtarmaya kadar çözüm.</summary>
+        private static IEnumerable<int> QuizScript(Ctx c)
+        {
+            var lv = c.St.LevelForTest;
+            c.Clock = -1000f;
+            for (int i = 0; i < _quizFrom; i++) { c.St.TapForTest(lv.Solution[i]); c.St.FastForward(); c.Clock += 5f; }
+            c.Sfx.Clear();
+            c.Clock = 0f;
+            int right = TapeRules.IndexOf(lv, lv.Solution[_quizFrom]);
+            var w = QuizWrong(lv, c.St.StateForTest);
+            void Pos(string n, int t)
+            {
+                var g = c.St.GrabForTest(lv.Tapes[t].Id);
+                c.Marks.Append(n).Append('\t').Append(Mathf.RoundToInt(g.x)).Append('\t').Append(Mathf.RoundToInt(g.y)).Append('\t').Append(lv.Tapes[t].Color).Append(':').Append(lv.Tapes[t].Len).Append('\n');
+            }
+            Pos("dogru", right); Pos("yanlis1", w[0]); Pos("yanlis2", w[1]);
+            c.Pos = new Vector2(900f, 1960f); c.Alpha = 1f;
+            foreach (var x in Hold(c, 8f)) yield return x;
+            c.Mark("cevap");
+            for (int i = _quizFrom; i < lv.Solution.Count; i++)
+            {
+                foreach (var x in Drag(c, lv.Solution[i], 0.9f, 0.8f, i == _quizFrom ? 0.6f : 0.4f)) yield return x;
+                if (i == lv.Solution.Count - 1) break;
+                for (int g = 0; g < 300 && c.St.BusyForTest; g++) { c.Step(); yield return 0; }
+            }
+            c.Mark("win");
+            foreach (var x in Exit(c, 0.35f)) yield return x;
+            foreach (var x in Hold(c, 5f)) yield return x;
+        }
+
+        private const int AsmrMoves = 5;
+
+        /// <summary>Reels 2 "Sound ON": son 5 hamlesi uzun ve farklı renkte, son hamlede fok ya da kaplumbağa kurtaran bölüm.</summary>
+        private static int PickAsmr(int a, int b)
+        {
+            var list = new List<(int score, int level, string info)>();
+            for (int k = a; k <= Mathf.Min(b, TapeStage.Levels.Count); k++)
+            {
+                var lv = TapeStage.Levels[k - 1];
+                if (lv.Freeze || lv.Locks.Count > 0 || lv.Zippers.Count > 0 || lv.Spools.Count > 0 || lv.Stones.Count > 0 || lv.Solution.Count < AsmrMoves) continue;
+                bool ice = false; foreach (var t in lv.Tapes) if (t.Ice > 0) ice = true;
+                if (ice) continue;
+                var s = TapeRules.NewGame(lv);
+                int from = lv.Solution.Count - AsmrMoves, len = 0;
+                bool ok = true, friend = false;
+                var colors = new HashSet<string>();
+                string info = "";
+                for (int i = 0; i < lv.Solution.Count && ok; i++)
+                {
+                    int t = TapeRules.IndexOf(lv, lv.Solution[i]);
+                    if (i >= from)
+                    {
+                        if (!Draggable(lv, s, lv.Solution[i])) { ok = false; break; }
+                        len += Mathf.Min(lv.Tapes[t].Len, 7);
+                        colors.Add(lv.Tapes[t].Color.ToString());
+                        info += lv.Tapes[t].Color + ":" + lv.Tapes[t].Len + " ";
+                    }
+                    var tr = TapeRules.Tap(lv, s, t, lv.Solution[i].EndsWith("<"));
+                    if (tr == null) { ok = false; break; }
+                    if (i == lv.Solution.Count - 1)
+                        foreach (var l in tr.Rescued) foreach (var an in l) if (lv.Kinds[an] == "seal" || lv.Kinds[an] == "turtle") friend = true;
+                }
+                if (ok && friend) list.Add((len * 2 + colors.Count * 6, k, info));
+            }
+            list.Sort((x, y) => y.score.CompareTo(x.score));
+            for (int i = 0; i < Mathf.Min(6, list.Count); i++) Debug.Log($"[KatKat] tanıtım asmr aday {list[i].level}: {list[i].score} {list[i].info}");
+            return list.Count > 0 ? list[0].level : a;
+        }
+
+        /// <summary>Son 5 hamle yavaş ve ritimli; parmak hep görünür; kurtarmadan sonra 3 sn pay.</summary>
+        private static IEnumerable<int> AsmrScript(Ctx c)
+        {
+            var lv = c.St.LevelForTest;
+            int from = lv.Solution.Count - AsmrMoves;
+            c.Clock = -1000f;
+            for (int i = 0; i < from; i++) { c.St.TapForTest(lv.Solution[i]); c.St.FastForward(); c.Clock += 5f; }
+            c.Sfx.Clear();
+            c.Clock = 0f;
+            c.Pos = c.St.GrabForTest(lv.Solution[from]) + new Vector2(120f, 190f);
+            for (int i = from; i < lv.Solution.Count; i++)
+            {
+                c.Mark("move" + (i - from + 1));
+                foreach (var x in Drag(c, lv.Solution[i], 0.9f, 0.85f, i == from ? 0.25f : 0.4f)) yield return x;
+                if (i == lv.Solution.Count - 1) break;
+                for (int g = 0; g < 300 && c.St.BusyForTest; g++) { c.Step(); yield return 0; }
+            }
+            c.Mark("win");
+            foreach (var x in Exit(c, 0.35f)) yield return x;
+            foreach (var x in Hold(c, 3f)) yield return x;
+        }
+
+        /// <summary>Yakın çekim kaynağı: parmak yok, canlı bantların arasında bekler (2160×3840).</summary>
+        private static IEnumerable<int> IdleScript(Ctx c)
+        {
+            c.Alpha = 0f;
+            foreach (var x in Hold(c, 9f)) yield return x;
+        }
+
+        /// <summary>Bölümün tamamı sakin tempoda; başta ve sonda 2 sn kurgu payı.</summary>
+        private static IEnumerable<int> RescueScript(Ctx c)
+        {
+            var lv = c.St.LevelForTest;
+            foreach (var x in Hold(c, 2f)) yield return x;
+            c.Pos = c.St.GrabForTest(lv.Solution[0]) + new Vector2(240f, 380f);
+            for (int i = 0; i < lv.Solution.Count; i++)
+            {
+                c.Mark("move" + (i + 1));
+                foreach (var x in Drag(c, lv.Solution[i], 0.8f, 0.6f, i == 0 ? 0.6f : 0.45f)) yield return x;
+                if (i == lv.Solution.Count - 1) { c.Mark("win"); foreach (var x in Exit(c, 0.35f)) yield return x; break; }
+                foreach (var x in Hold(c, 0.3f)) yield return x;
+                for (int g = 0; g < 300 && c.St.BusyForTest; g++) { c.Step(); yield return 0; }
+            }
+            foreach (var x in Hold(c, 9f)) yield return x;
+        }
+
         private static int EnvInt(string k, int d) => int.TryParse(Environment.GetEnvironmentVariable(k), out int v) ? v : d;
 
         // ---- Bölüm seçimi --------------------------------------------------------------------------------------------------------
@@ -257,7 +479,7 @@ namespace KatKat.EditorTools
             {
                 St.TrailerFingerForTest(Pos, Press, Alpha, Ring < 0f ? 0f : Ring);
                 St.Tick(1f / 60f);
-                St.Tick(1f / 60f);
+                if (Fps < 60f) St.Tick(1f / 60f);
                 Clock += 1f / Fps;
                 Frame++;
             }

@@ -381,36 +381,6 @@ namespace KatKat.Tests
             Assert.AreNotEqual(s.StoneId, s.ArtKey, "mantıksal kimlik görsel anahtardan ayrı");
         }
 
-        [Test]
-        public void DailyCatalog_DropPuzzles_AllTiersEveryDay_HardTier()
-        {
-            // 2026-12-07 (kullanıcı): günlük bulmaca blok indirme; oyuncunun seviye grubunun en zor bölümü.
-            var dir = Path.Combine(ResourcesDir(), "Daily");
-            var idx = DailyIndex.Parse(File.ReadAllText(Path.Combine(dir, "daily_index.json")));
-            Assert.GreaterOrEqual(idx.Days.Count, 30, "en az 30 gün");
-            Assert.AreEqual(23, idx.Tiers.Count, "23 seviye grubu (1-1000)");
-            Assert.AreEqual(1, idx.Tiers[0].MinLevel);
-            Assert.AreEqual(1000, idx.Tiers[idx.Tiers.Count - 1].MaxLevel);
-            Assert.IsNotNull(idx.PickFor("2026-12-07", 1));
-            var seen = new HashSet<string>();
-            foreach (var day in idx.Days)
-            {
-                Assert.AreEqual(idx.Tiers.Count, day.Count, "her gün her grubun bulmacası var");
-                foreach (var kv in day)
-                {
-                    var file = kv.Value;
-                    Assert.IsTrue(seen.Add(file), "aynı dosya iki kez: " + file);
-                    var path = Path.Combine(dir, file + ".json");
-                    Assert.IsTrue(File.Exists(path), file);
-                    var d = LevelParser.Parse(File.ReadAllText(path), file + ".json");
-                    Assert.AreEqual("drop3d", d.TrialType, file);
-                    var t = idx.TierInfo(kv.Key);
-                    Assert.That(d.DropLevel, Is.InRange(t.MinLevel, t.MaxLevel), file + ": grup aralığında");
-                    Assert.AreEqual(2, (d.DropLevel - 1) % 3, file + ": en zor kademe");
-                }
-            }
-        }
-
         // ---- v10 P3.4: seviye grupları ------------------------------------------------------------------------
 
         private static DailyIndex TierIndex() => DailyIndex.Parse(

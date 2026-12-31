@@ -26,15 +26,21 @@ namespace KatKat.UI
             public LeaderboardResult Result;
             public LeaderboardEntry Self;            // yerel değerler (puan, ZPE, bölüm, yıldız); Rank sunucudan
             public int Completed, MinLevels;
+            public bool RiseForTest;
             public Sprite SelfAvatar;
         }
 
         public Action<LeaderboardScope> RankTabPressed;
         public Action RankRetryPressed, RankPressed;
+        /// <summary>Sıralama sayfasındaki ad alanı: ad ile katılma (null: ad alanı yok, hesap girişi).</summary>
+        public Action<string, Action<bool>> RankJoin;
+        /// <summary>Sıralama sayfasındaki ikincil "Play Games ile bağlan" (null: düğme yok).</summary>
+        public Action<Action<bool>> RankConnect;
+        public Func<string> RankNameNow;
 
         private RectTransform _rankList;
         private RankFx _rankFx;
-        public bool IsRankShown => _rankFx != null || _satinRank;
+        public bool IsRankShown => _rankFx != null || _satinRank || _rescueRank;
 
         // ---- Ölçüler ve renkler (1080 birim) ------------------------------------------------------------------
 
@@ -73,7 +79,7 @@ namespace KatKat.UI
         /// <summary>Sıralama ekranını kurar ya da (aynı ekrandayken) yalnız içeriği yeniler; giriş animasyonu bir kez.</summary>
         public void ShowRanking(RankScreenModel m, Action back, Action info)
         {
-            if (SatinSettings) { ShowRankingSatin(m, back, info); return; } // Saten 19/20 (MenuView.SatinDialogs)
+            if (SatinSettings || KatKat.Game.GameController.RescueHomeOn && KatKat.Game.GameController.TapeIsMain) { ShowRankingSatin(m, back, info); return; } // Saten 19/20 (MenuView.SatinDialogs)
             bool first = !IsRankShown;
             var page = NewPage(Ui3.Ready ? Ui3.GameBackground(0) ?? RankArt("bg") : RankArt("bg")); // ui3/07: şeftali çizgili zemin (Z1)
             _rankFx = page.gameObject.AddComponent<RankFx>();
@@ -91,7 +97,7 @@ namespace KatKat.UI
             RankSelfCard(page, m); // giriş yoksa kayıt düğmesi kartın içinde (2026-11-11)
         }
 
-        public void CloseRanking() { _rankFx = null; _satinRank = null; }
+        public void CloseRanking() { _rankFx = null; _satinRank = null; _rescueRank = null; }
 
         private void RankHeader(RectTransform page, Action back, Action info)
         {

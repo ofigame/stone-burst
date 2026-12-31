@@ -27,8 +27,10 @@ namespace KatKat.Game.Online
             {
                 if (t.Result == DependencyStatus.Available)
                 {
-                    GameController.LeaderboardProvider = new FirestoreLeaderboard(() => account.PlayerName);
-                    GameController.LevelScoreService = new FirestoreLevelScores(() => account.PlayerName); // 2026-12-03 rakip yarışı
+                    var rank = new FirebaseRankIdentity(account);
+                    GameController.RankIdentity = rank;
+                    GameController.LeaderboardProvider = new FirestoreLeaderboard(() => rank.Name);
+                    GameController.LevelScoreService = new FirestoreLevelScores(() => rank.Name); // 2026-12-03 rakip yarışı
                     GameAnalytics.Sink = new FirebaseAnalyticsSink(); // oyun olayları (iOS 2026-11-09, Android 2026-11-10)
                 }
                 else Debug.LogWarning("KatKat: Firebase kullanılamıyor: " + t.Result);

@@ -14,7 +14,7 @@ namespace KatKat.UI
     /// beşli taş) aradaki boşluğa çekirdek ölçeğiyle ortalanır; deniz ve dalga kenar renkleriyle ekrana uzatılır. İlk taş
     /// Clamp(güncel−2, 1, toplam−4). Kilitli bölümde sayı yok, yalnız kilit ve dokunulmaz (kullanıcı kararı). Logo orijinal logo.
     /// </summary>
-    public sealed class SatinPanoHome : MonoBehaviour
+    public sealed class SatinPanoHome : TapeHomeBase
     {
         public const string Dir = SatinPanel.Dir;
 
@@ -82,7 +82,7 @@ namespace KatKat.UI
         public void Refresh(SatinHome.Info info) { _info = info; _a = Mathf.Clamp(info.Current, 1, Total); Build(); }
 
         /// <summary>Yakalama/test: gösterilen bölüm.</summary>
-        public void SetPosition(float p) { _a = Mathf.Clamp(Mathf.RoundToInt(p), 1, Total); Build(); }
+        public override void SetPosition(float p) { _a = Mathf.Clamp(Mathf.RoundToInt(p), 1, Total); Build(); }
 
         private static Sprite S(string f) => SatinKit.S("ui/" + f, Dir);
 
@@ -512,7 +512,7 @@ namespace KatKat.UI
         }
 
         /// <summary>Akvaryumda SB Gold alınınca ana sayfa rozeti güncellenir.</summary>
-        public void SetAquaGold(int gold) { _info.AquaGold = gold; AquaBadge(); }
+        public override void SetAquaGold(int gold) { _info.AquaGold = gold; AquaBadge(); }
 
         /// <summary>Akvaryum simgesinin sağ üstünde dönen ışınlı altın külçe ve "+N"; dokununca akvaryum açılır.</summary>
         private void AquaBadge()
@@ -767,7 +767,7 @@ namespace KatKat.UI
             }
         }
 
-        public void Tick(float dt)
+        public override void Tick(float dt)
         {
             _t += dt;
             _anim.Tick(dt);

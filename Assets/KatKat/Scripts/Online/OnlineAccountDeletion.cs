@@ -24,6 +24,7 @@ namespace KatKat.Game.Online
             var auth = FirebaseAuth.DefaultInstance;
             var user = auth.CurrentUser;
             if (user == null) { done?.Invoke(true); return; } // sunucuda bu oturuma bağlı kayıt yok
+            if (user.IsAnonymous) { DeleteData(auth, user, done); return; } // ad yazarak katılan oyuncu: yeniden doğrulama yok
             credential(cred =>
             {
                 if (cred == null) { DeleteData(auth, user, done); return; }
@@ -46,8 +47,9 @@ namespace KatKat.Game.Online
                 if (t.IsFaulted || t.IsCanceled) { done?.Invoke(false); return; }
                 user.DeleteAsync().ContinueWithOnMainThread(d =>
                 {
-                    bool ok = !d.IsFaulted && !d.IsCanceled;
-                    if (ok) auth.SignOut();
+                    // Anonim oturumda kayıtlar silindiyse iş bitmiştir; boş kullanıcı kaydında veri yoktur.
+                    bool ok = user.IsAnonymous || !d.IsFaulted && !d.IsCanceled;
+                    if (ok) { auth.SignOut(); FirebaseRankIdentity.Forget(); }
                     done?.Invoke(ok);
                 });
             });

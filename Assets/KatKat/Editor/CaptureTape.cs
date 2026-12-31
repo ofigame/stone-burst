@@ -23,7 +23,7 @@ namespace KatKat.EditorTools
             EditorApplication.Exit(code);
         }
 
-        private static TapeStage Open(GameController gc, int n)
+        internal static TapeStage Open(GameController gc, int n)
         {
             GameController.ToursOverride = false;
             gc.StartV1(GameController.TapeSlot + n - 1);
@@ -34,6 +34,8 @@ namespace KatKat.EditorTools
         }
 
         /// <summary>Tam kareler + son kısmi adım (F17: kayan nokta birikimi bir kare fazla ilerletiyordu).</summary>
+        private static void MapRun(RescueHome h, float sec) { for (float z = 0f; z < sec; z += 1f / 60f) h.Tick(1f / 60f); }
+
         private static void Run(TapeStage st, float sec)
         {
             int n = Mathf.FloorToInt(sec * 60f + 1e-4f);
@@ -115,6 +117,72 @@ namespace KatKat.EditorTools
                 {
                     switch (e)
                     {
+                        case "merkez": // Takımadalar: her yapının kurulumu (iniş, toz, sihir, ada geçişi), hedef kartının dört durumu, onay kartı
+                            for (int pc = 0; pc < 16; pc++)
+                            {
+                                int q = pc;
+                                float tt = new[] { 1.05f, 2.1f, 2.75f, 4.7f }[q % 4];
+                                S("merkez_" + (q + 1).ToString("00"), gc => { var rh = gc.MapForTest(q); MapRun(rh, 0.6f); rh.TapForTest(KatKat.UI.MapArt.Order[q]); MapRun(rh, 0.3f); rh.PressBuildForTest(); MapRun(rh, tt); });
+                            }
+                            goto case "hedef";
+                        case "sehir": // Adalardan şehre yolculuk, semtlerin aşamaları, kurulum ve gezinme
+                            foreach (var v in new[] { 0.5f, 1.4f, 2.1f, 2.7f, 3.4f }) { var q = v; S("sehir_gecis_" + Mathf.RoundToInt(q * 10f).ToString("00"), gc => { var rh = gc.MapForTest(15); MapRun(rh, 0.6f); rh.TapForTest(KatKat.UI.MapArt.Order[15]); MapRun(rh, 0.3f); rh.PressBuildForTest(); MapRun(rh, 3.4f + q); }); }
+                            foreach (var dd in KatKat.UI.MapArt.City)
+                            {
+                                int a = dd.First, n = dd.Rows.Length;
+                                foreach (int k in new[] { 0, n / 2, n }) { int q = a + k; S("sehir_" + dd.Id + "_" + k.ToString("00"), gc => MapRun(gc.MapForTest(q), 1.2f)); }
+                                foreach (int k in new[] { 0, 1, n - 1 }) { int q = a + k; float when = k == 0 ? 1.05f : k == 1 ? 2.75f : 2.1f; S("sehir_" + dd.Id + "_kur" + k, gc => { var rh = gc.MapForTest(q); MapRun(rh, 0.6f); rh.TapForTest(KatKat.UI.MapArt.Order[q]); MapRun(rh, 0.3f); rh.PressBuildForTest(); MapRun(rh, when); }); }
+                                if (a > 16) foreach (var v in new[] { 0.2f, 0.9f, 1.5f, 2.2f }) { var q = v; S("sehir_" + dd.Id + "_gecis" + Mathf.RoundToInt(q * 10f).ToString("00"), gc => { var rh = gc.MapForTest(a - 1); MapRun(rh, 0.6f); rh.TapForTest(KatKat.UI.MapArt.Order[a - 1]); MapRun(rh, 0.3f); rh.PressBuildForTest(); MapRun(rh, 3.4f + q); }); }
+                                S("sehir_" + dd.Id + "_uzak", gc => { var rh = gc.MapForTest(a + n); MapRun(rh, 0.6f); rh.Map.LookForTest(new Vector2(0f, -1900f), 0.24f); MapRun(rh, 0.2f); });
+                                S("sehir_" + dd.Id + "_yakin", gc => { var rh = gc.MapForTest(a + n); MapRun(rh, 0.6f); rh.Map.LookForTest(new Vector2(-250f, dd.Ground[0].y + 50f), 0.8f); MapRun(rh, 0.2f); });
+                            }
+                            break;
+                        case "final": // Son yapıdan sonraki gösteri
+                            foreach (var v in new[] { 0.6f, 1.4f, 2.6f, 5f, 7f, 9.6f }) { var q = v; S("final_" + Mathf.RoundToInt(q * 10f).ToString("00"), gc => { int z = KatKat.UI.MapArt.Order.Length - 1; var rh = gc.MapForTest(z); MapRun(rh, 0.6f); rh.TapForTest(KatKat.UI.MapArt.Order[z]); MapRun(rh, 0.3f); rh.PressBuildForTest(); MapRun(rh, 3.42f + q); }); }
+                            break;
+                        case "gezinme": // açık adalara bakış, dış pay ve en uzak görünüm
+                            foreach (var q in new[] { (0, 0, 0f), (0, 9, 0.38f), (5, 0, 0f), (5, 1, 0f), (5, 9, 0.38f), (9, 0, 0f), (9, 2, 0f), (9, 9, 0.3f), (14, 0, 0f), (14, 9, 0.29f) })
+                            {
+                                var t = q;
+                                S("gez_" + t.Item1.ToString("00") + "_" + t.Item2, gc =>
+                                {
+                                    var rh = gc.MapForTest(t.Item1); MapRun(rh, 0.6f);
+                                    var at = t.Item2 == 9 ? new Vector2(-2000f, -4000f) : new Vector2(KatKat.UI.MapArt.Cam.rows[t.Item2].x, KatKat.UI.MapArt.Cam.rows[t.Item2].y);
+                                    rh.Map.LookForTest(at, t.Item3); MapRun(rh, 0.2f);
+                                });
+                            }
+                            break;
+                        case "hedef":
+                            foreach (int n in new[] { 0, 3, 7, 12 }) { int q = n; S("hedef_hazir_" + q.ToString("00"), gc => MapRun(gc.MapForTest(q), 0.9f)); }
+                            S("hedef_eksik", gc => MapRun(gc.MapForTest(1, 3), 0.9f));
+                            S("hedef_kilitli", gc => { var rh = gc.MapForTest(8, 240, false); MapRun(rh, 0.6f); rh.TapForTest(KatKat.UI.MapArt.Order[8]); MapRun(rh, 0.6f); });
+                            S("kart_sehir", gc => { var rh = gc.MapForTest(48, 155); MapRun(rh, 0.6f); rh.TapForTest(KatKat.UI.MapArt.Order[48]); MapRun(rh, 0.9f); });
+                            S("kart_alt", gc => { var rh = gc.MapForTest(38, 155); MapRun(rh, 0.6f); rh.TapForTest(KatKat.UI.MapArt.Order[38]); MapRun(rh, 0.9f); });
+                            S("hedef_bitti", gc => MapRun(gc.MapForTest(KatKat.UI.MapArt.Order.Length), 0.9f));
+                            S("onay_acik", gc => { var rh = gc.MapForTest(5); MapRun(rh, 0.6f); rh.TapForTest(KatKat.UI.MapArt.Order[5]); MapRun(rh, 0.5f); });
+                            S("onay_eksik", gc => { var rh = gc.MapForTest(8, 7); MapRun(rh, 0.6f); rh.TapForTest(KatKat.UI.MapArt.Order[8]); MapRun(rh, 0.5f); });
+                            S("onay_el", gc => { var rh = gc.MapForTest(0); MapRun(rh, 1.75f); });
+                            break;
+                        case "sira": // Sıralama: liste, sırasız, yükleniyor, hata, boş, giriş gerekli (yalnız düzen; örnek kayıtlar)
+                            foreach (var sw in new[] { "liste", "sirasiz", "yukleniyor", "hata", "bos", "giris", "kilit", "yuksel" })
+                            {
+                                string ww = sw;
+                                S("sira_" + ww, gc =>
+                                {
+                                    GameController.DevLeaderboardSample = false; GameController.CountryOverride = "TR";
+                                    GameController.LeaderboardProvider = new RankStub { Mode = ww };
+                                    gc.RescueSeedForTest();
+                                    gc.Menu.NeedsSignIn = () => ww == "giris";
+                                    GameController.RankIdentity = new RankStubIdentity();
+                                    GameController.RankDoneForTest = 30;
+                                    gc.ShowRanking();
+                                    GameController.RankDoneForTest = 0;
+                                    if (ww == "kilit" || ww == "yuksel") gc.RankPageForTest(ww == "kilit" ? 6 : 30, ww == "yuksel");
+                                    GameController.RankIdentity = null;
+                                    GameController.LeaderboardProvider = null;
+                                });
+                            }
+                            break;
                         case "harita": S("harita", gc => { gc.ShowTapeMapForTest(23); gc.TapeMapForTest.Tick(0.4f); }); break;
                         case "gunluk": S("gunluk_kapali", gc => { gc.ShowTapeMapForTest(60); gc.DailyForCapture(3, false); }); S("gunluk_acik", gc => { gc.ShowTapeMapForTest(60); gc.DailyForCapture(3, true); }); break;
                         case "akvaryum": S("akvaryum", gc => { gc.ShowTapeMapForTest(60); gc.ShowAquariumForTest(new System.Collections.Generic.Dictionary<string, int> { { "penguin", 24 }, { "seal", 15 }, { "otter", 12 }, { "turtle", 18 }, { "clownfish", 9 }, { "puffin", 7 }, { "seahorse", 6 }, { "dolphin", 4 }, { "octopus", 3 }, { "axolotl", 2 } }); gc.AquariumForTest.Tick(1.2f); }); break;
@@ -183,13 +251,50 @@ namespace KatKat.EditorTools
             }
         }
 
+        private sealed class RankStubIdentity : IRankIdentity
+        {
+            public bool Joined => false;
+            public string Name => "";
+            public void Join(string name, System.Action<bool> done) => done?.Invoke(false);
+            public void Rename(string name) { }
+        }
+
+        private sealed class RankStub : KatKat.Meta.ILeaderboardProvider
+        {
+            public string Mode;
+            public void Fetch(KatKat.Meta.LeaderboardScope scope, string country, KatKat.Meta.LeaderboardEntry self, System.Action<KatKat.Meta.LeaderboardResult> done)
+            {
+                if (Mode == "yukleniyor") return;
+                var r = new KatKat.Meta.LeaderboardResult { Scope = scope, Country = country, Self = self };
+                r.Status = Mode == "hata" ? KatKat.Meta.LeaderboardStatus.Error : Mode == "bos" ? KatKat.Meta.LeaderboardStatus.Empty : KatKat.Meta.LeaderboardStatus.Ready;
+                if (Mode == "liste" || Mode == "yuksel") { self.Rank = 284; self.Score = 41250; self.Stars = 118; self.Level = 47; }
+                var names = new[] { "Örnek Oyuncu 1", "Çok Uzun Bir Oyuncu Adı Örneği", "Örnek 3", "أحمد", "さくら", "Örnek 6", "Örnek 7" };
+                if (r.Status == KatKat.Meta.LeaderboardStatus.Ready)
+                    for (int i = 0; i < names.Length; i++) r.Top.Add(new KatKat.Meta.LeaderboardEntry { Rank = i + 1, Name = names[i], Score = 486200 - 31750 * i, Stars = 1480 - 97 * i, Level = 500 - 31 * i });
+                done(r);
+            }
+        }
+
         private static void Popups()
         {
-            foreach (var w in new[] { "kalp", "kalp_yok", "kalp_kapi", "ayarlar", "bolgeler", "paket", "magaza", "siralama", "dil", "hesap_sil", "ad" })
+            foreach (var w in new[] { "izin", "kalp", "kalp_yok", "kalp_kapi", "ayarlar", "bolgeler", "paket", "magaza", "siralama", "dil", "hesap_sil", "ad" })
             {
                 string ww = w;
                 G("pop_" + ww, gc => { gc.ShowTapeMapForTest(6); gc.TapeMapForTest.Tick(0.4f); gc.TapePopupForTest(ww); });
             }
+            // 2027-01-01 kayıp yardımı: hediyeli deneme, kayıp penceresindeki söz, zaferde yapıya kalan bölüm.
+            G("yardim_hediye", gc => { var st = Open(gc, 40); st.Losses = _ => 3; st.LoadForTest(40); Run(st, 2.1f); });
+            foreach (int ls in new[] { 1, 2 })
+                foreach (bool ad in new[] { false, true })
+                {
+                    int l = ls; bool a = ad;
+                    G("yardim_kayip" + (l + 1) + (a ? "_reklam" : ""), gc =>
+                    {
+                        var st = Open(gc, 40); st.Losses = _ => l;
+                        if (a) { st.Rewarded = (w, d) => { }; st.AdAllowed = _ => true; } else st.Rewarded = null;
+                        st.LoseForTest(); Run(st, 2.5f);
+                    });
+                }
             G("pop_duraklat", gc => { var st = Open(gc, 6); st.PauseForTest(); Run(st, 0.6f); });
             G("pop_kazan", gc => { var st = Open(gc, 3); foreach (var id in st.LevelForTest.Solution) { st.TapForTest(id); st.FastForward(); } Run(st, 3.5f); });
             G("pop_kaybet", gc =>
@@ -260,6 +365,25 @@ namespace KatKat.EditorTools
                 GameCapture.ShotPublic("bant/harita_" + cur + "_ref.png", 1080, 1920, gc => { gc.ShowTapeMapForTest(cur); gc.TapeMapForTest.Tick(0.4f); });
                 return;
             }
+            // KATKAT_TAPE_DRAG=1: bırakma eşiği denetimi — eşiğin 5 puan altında geri yapışır, 3 puan üstünde sökülür.
+            if (!string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("KATKAT_TAPE_DRAG")))
+            {
+                foreach (int ln in new[] { 1, 5, 12, 40, 150, 300 })
+                    foreach (float off in new[] { -0.05f, 0.03f })
+                    {
+                        int n = ln; float o = off;
+                        G("esik_" + n + (o < 0f ? "_geri" : "_soy"), gc =>
+                        {
+                            var st = Open(gc, n); var lv = st.LevelForTest; int t = -1;
+                            for (int i = 0; i < lv.Tapes.Count && t < 0; i++) if (!lv.Tapes[i].Bidir && !lv.Tapes[i].Folded && KatKat.Levels.TapeRules.CanPeel(lv, st.StateForTest, i)) t = i;
+                            st.DragBeginForTest(lv.Tapes[t].Id); Run(st, 0.2f);
+                            for (int k = 1; k <= 30; k++) { st.DragToForTest((TapeStage.DragCommit + o) * k / 30f); Run(st, 1f / 60f); }
+                            Run(st, 0.3f); st.DragEndForTest(); Run(st, 1.5f);
+                            UnityEngine.Debug.Log($"[esik] bölüm {n} oran {TapeStage.DragCommit + o:0.00} bant {lv.Tapes[t].Id} boy {lv.Tapes[t].Len} söküldü={!st.StateForTest.Active[t]}");
+                        });
+                    }
+                return;
+            }
             // KATKAT_TAPE_POPUPS=1: bütün açılır pencereler → bant/pop_*.png
             if (!string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("KATKAT_TAPE_STORE"))) { Store(); return; }
             if (!string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("KATKAT_TAPE_POPUPS"))) { Popups(); return; }
@@ -295,7 +419,7 @@ namespace KatKat.EditorTools
             G("06_L01_kurtarma", gc => { var st = Open(gc, 1); float pull = PullAt(st, "j"); st.TapForTest("m"); st.FastForward(); st.TapForTest("j"); Run(st, 10f / 60f + pull + 0.22f); });
             G("D1_surukle_40", gc => { var st = Open(gc, 1); st.DragBeginForTest("m"); Run(st, 0.2f); for (int k = 1; k <= 8; k++) { st.DragToForTest(0.05f * k); Run(st, 1f / 60f); } Run(st, 0.1f); });
             G("D2_engel", gc => { var st = Open(gc, 1); st.DragBeginForTest("j"); Run(st, 0.2f); for (int k = 1; k <= 10; k++) { st.DragToForTest(0.1f * k); Run(st, 1f / 60f); } Run(st, 0.05f); });
-            G("D3_birak_geri", gc => { var st = Open(gc, 1); st.DragBeginForTest("m"); Run(st, 0.2f); st.DragToForTest(0.4f); Run(st, 0.05f); st.DragEndForTest(); Run(st, 0.4f); });
+            G("D3_birak_geri", gc => { var st = Open(gc, 1); st.DragBeginForTest("m"); Run(st, 0.2f); st.DragToForTest(0.3f); Run(st, 0.05f); st.DragEndForTest(); Run(st, 0.4f); });
             G("D4_birak_soy", gc => { var st = Open(gc, 1); st.DragBeginForTest("m"); Run(st, 0.2f); st.DragToForTest(0.7f); Run(st, 0.05f); st.DragEndForTest(); Run(st, 0.8f); });
             G("D5_ikinci_bant", gc => { var st = Open(gc, 1); st.TapForTest("m"); st.FastForward(); Run(st, 0.5f); st.DragBeginForTest("j"); Run(st, 0.2f); st.DragToForTest(0.7f); Run(st, 0.05f); st.DragEndForTest(); Run(st, 0.25f); });
             G("D6_egitim_eli", gc => { var st = Open(gc, 1); Run(st, 0.8f + 0.9f); });

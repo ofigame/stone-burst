@@ -255,9 +255,9 @@ Kazandın!	You won!	¡Ganaste!	فزت!	Gewonnen!	Hai vinto!	Gagné !	クリア�
 Penguen kurtarıldı	Penguin rescued	Pingüino rescatado	تم إنقاذ البطريق	Pinguin gerettet	Pinguino salvato	Manchot sauvé	ペンギンを救出	펭귄 구조 완료
 Dostların buz tuttu.	Your friends froze.	Tus amigos se congelaron.	تجمّد أصدقاؤك.	Deine Freunde sind eingefroren.	I tuoi amici si sono congelati.	Tes amis sont gelés.	仲間が凍ってしまった。	친구들이 얼었어요.
 Adını yaz	Enter name	Escribe tu nombre	اكتب اسمك	Name eingeben	Inserisci nome	Entre ton nom	名前を入力	이름 입력
-Bir bölüm seç.	Choose a level.	Elige un nivel.	اختر مرحلة.	Wähle ein Level.	Scegli un livello.	Choisis un niveau.	ステージを選択	레벨을 선택하세요.
-Bu cihazdaki ilerlemen kalır.	Progress on this device stays.	Conservas el progreso de este dispositivo.	يبقى تقدمك على هذا الجهاز.	Der lokale Fortschritt bleibt erhalten.	I progressi sul dispositivo restano.	Ta progression sur cet appareil reste.	この端末の進行状況は残ります。	이 기기의 진행 상황은 유지됩니다.
-Bu işlem geri alınamaz.	This cannot be undone.	No se puede deshacer.	لا يمكن التراجع عن هذا الإجراء.	Das ist endgültig.	L’azione è irreversibile.	Cette action est irréversible.	元には戻せません。	되돌릴 수 없습니다.
+Bir bölüm seç.	Choose a level.	Elige un nivel.	اختر مرحلة.	Wähle ein Level.	Scegli un livello.	Choisis un niveau.	ステージをえらぼう	레벨을 선택하세요.
+Bu cihazdaki ilerlemen kalır.	Progress on this device stays.	Conservas el progreso de este dispositivo.	يبقى تقدمك على هذا الجهاز.	Der lokale Fortschritt bleibt erhalten.	I progressi sul dispositivo restano.	Ta progression sur cet appareil reste.	この端末の進み具合はのこります。	이 기기의 진행 상황은 유지됩니다.
+Bu işlem geri alınamaz.	This cannot be undone.	No se puede deshacer.	لا يمكن التراجع عن هذا الإجراء.	Das ist endgültig.	L’azione è irreversibile.	Cette action est irréversible.	元にはもどせません。	되돌릴 수 없습니다.
 Bölümler	Levels	Niveles	المراحل	Level	Livelli	Niveaux	ステージ	레벨
 Dünya	World	Mundo	العالم	Welt	Mondo	Monde	世界	세계
 Dünya ve Türkiye sıralamalarını görmek için giriş yap.	Sign in to see world and Türkiye rankings.	Inicia sesión para ver las listas mundial y de Turquía.	سجل الدخول لرؤية الترتيب العالمي والتركي.	Anmelden für die Welt- und Türkei-Rangliste.	Accedi per le classifiche mondiale e turca.	Connecte-toi pour voir les classements mondial et turc.	ログインして世界とトルコの順位を確認。	로그인하여 세계 및 튀르키예 순위를 확인하세요.
@@ -269,13 +269,13 @@ Sen	You	Tú	أنت	Du	Tu	Toi	あなた	나
 Sonra	Later	Después	لاحقًا	Später	Più tardi	Plus tard	あとで	나중에
 Sıralama puanı	Ranking score	Puntuación	نقاط الترتيب	Rangpunkte	Punti classifica	Points	スコア	순위 점수
 Sıralamada görünecek adın	Your leaderboard name	Tu nombre en la clasificación	اسمك في الترتيب	Dein Ranglistenname	Nome in classifica	Ton nom au classement	ランキングの表示名	순위에 표시할 이름
-Sıralamadaki kaydın, buluttaki ilerleme kaydın	Your leaderboard entry, cloud progress	Tu clasificación, tu progreso en la nube	سيتم حذف ترتيبك وتقدمك السحابي	Ranglisteneintrag, Cloud-Fortschritt	Classifica, progressi nel cloud	Ton classement, ta progression en ligne	ランキング記録、クラウドの進行状況、	순위 기록과 클라우드 진행 상황,
+Sıralamadaki kaydın, buluttaki ilerleme kaydın	Your leaderboard entry, cloud progress	Tu clasificación, tu progreso en la nube	سيتم حذف ترتيبك وتقدمك السحابي	Ranglisteneintrag, Cloud-Fortschritt	Classifica, progressi nel cloud	Ton classement, ta progression en ligne	ランキングのデータ、クラウドの進み具合、	순위 기록과 클라우드 진행 상황,
 Sıralamaya katıl	Join the leaderboard	Únete a la clasificación	انضم إلى الترتيب	Zur Rangliste	Entra in classifica	Rejoins le classement	ランキングに参加	순위 참여
 Türkiye	Türkiye	Turquía	تركيا	Türkei	Turchia	Turquie	トルコ	튀르키예
 Türkçe  ›	English ›	Español ›	العربية	Deutsch ›	Italiano ›	Français ›	日本語 ›	한국어 ›
 Vazgeç	Cancel	Cancelar	إلغاء	Abbrechen	Annulla	Annuler	キャンセル	취소
 ve çevrimiçi hesabın kalıcı olarak silinir.	and online account will be permanently deleted.	y tu cuenta en línea se borrarán para siempre.	وحسابك عبر الإنترنت نهائيًا.	und Online-Konto werden dauerhaft gelöscht.	e account online saranno eliminati per sempre.	et ton compte seront définitivement supprimés.	オンラインアカウントは完全に削除されます。	온라인 계정이 영구 삭제됩니다.
-{0} canlı kurtarıldı · {1}/{2} tür	{0} rescued · {1}/{2} species	{0} rescatados · {1}/{2} especies	تم إنقاذ {0} · الأنواع {1}/{2}	{0} gerettet · {1}/{2} Arten	{0} salvati · {1}/{2} specie	{0} sauvés · {1}/{2} espèces	救出数 {0} · {1}/{2} 種	{0}마리 구조 · {1}/{2}종
+{0} canlı kurtarıldı · {1}/{2} tür	{0} rescued · {1}/{2} species	{0} rescatados · {1}/{2} especies	تم إنقاذ {0} · الأنواع {1}/{2}	{0} gerettet · {1}/{2} Arten	{0} salvati · {1}/{2} specie	{0} sauvés · {1}/{2} espèces	救出 {0} · {1}/{2} 種	{0}마리 구조 · {1}/{2}종
 +{0} SB Gold	+{0} SB Gold	+{0} SB Gold	+{0} SB Gold	+{0} SB Gold	+{0} SB Gold	+{0} SB Gold	+{0} SB Gold	+{0} SB Gold
 Reklam izle: +{0} hamle	Watch ad: +{0} moves	Ver anuncio: +{0} movimientos	شاهد إعلانًا: +{0} حركات	Werbung ansehen: +{0} Züge	Guarda un video: +{0} mosse	Regarder une pub : +{0} coups	広告を見る: +{0}手	광고 보기: +{0}수
 +{0} hamleyle devam edebilirsin.	Keep going with +{0} moves.	Sigue con +{0} movimientos.	تابع مع +{0} حركات.	Mach weiter mit +{0} Zügen.	Continua con +{0} mosse.	Continue avec +{0} coups.	+{0}手で続けられます。	+{0}수로 계속할 수 있어요.
@@ -294,3 +294,104 @@ Harika!	Great!	¡Genial!	رائع!	Super!	Fantastico!	Super !	やったね！	�
 Muhteşem!	Amazing!	¡Increíble!	مذهل!	Fantastisch!	Straordinario!	Incroyable !	すごい！	굉장해요!
 Patron Bölümü	Boss Level	Nivel jefe	مرحلة الزعيم	Bosslevel	Livello boss	Niveau boss	ボスステージ	보스 레벨
 KURTAR	RESCUE	RESCATAR	إنقاذ	RETTEN	SALVA	SAUVER	救出する	구조하기
+Kurtarma Merkezi	Rescue Center	Centro de rescate	مركز الإنقاذ	Rettungszentrum	Centro di soccorso	Centre de secours	レスキューセンター	구조 센터
+Fok Yuvası	Seal Shelter	Refugio de focas	مأوى الفقمات	Robbenheim	Rifugio delle foche	Abri des phoques	アザラシの家	물범의 집
+Fok Yuvası kuruluyor	Building the seal shelter	Construyendo el refugio	جارٍ بناء مأوى الفقمات	Robbenheim im Bau	Rifugio in costruzione	Construction de l’abri	アザラシの家を建設中	물범의 집 건설 중
+Tamamlandı!	Complete!	¡Listo!	اكتمل!	Geschafft!	Completato!	Terminé !	完成！	완성!
+Salın bağlanması	Mooring the Raft	Amarre de la balsa	ربط الطوف	Floß festmachen	Ormeggio della zattera	Amarrage du radeau	いかだの係留	뗏목 묶기
+İlk iskele	First Pier	Primer muelle	الرصيف الأول	Erster Steg	Primo molo	Premier ponton	最初のさんばし	첫 번째 부두
+Su samuru kayası	Otter Rock	Roca de la nutria	صخرة ثعلب الماء	Otterfelsen	Roccia della lontra	Rocher de la loutre	カワウソの岩	수달 바위
+Küçük lagün	Little Lagoon	Laguna pequeña	البحيرة الصغيرة	Kleine Lagune	Piccola laguna	Petit lagon	小さなラグーン	작은 석호
+Kaplumbağa havuzu	Turtle Pool	Piscina de la tortuga	حوض السلحفاة	Schildkrötenbecken	Piscina della tartaruga	Bassin de la tortue	カメのプール	거북이 수영장
+Buz kıyısı	Icy Shore	Orilla helada	الشاطئ الجليدي	Eisufer	Riva ghiacciata	Rivage glacé	氷の海岸	얼음 해안
+Penguen kaydırağı	Penguin Slide	Tobogán del pingüino	زلاقة البطريق	Pinguinrutsche	Scivolo del pinguino	Toboggan du manchot	ペンギンのすべり台	펭귄 미끄럼틀
+İglo	Igloo	Iglú	كوخ الإسكيمو	Iglu	Igloo	Igloo	イグルー	이글루
+İskele feneri	Pier Lantern	Farol del muelle	فانوس الرصيف	Steglaterne	Lanterna del molo	Lanterne du ponton	さんばしのランタン	부두 등불
+KUR	BUILD	CONSTRUIR	ابنِ	BAUEN	COSTRUISCI	CONSTRUIRE	たてる	짓기
+Ülke	Country	País	البلد	Land	Paese	Pays	国	국가
+Oyuncu	Player	Jugador	اللاعب	Spieler	Giocatore	Joueur	プレイヤー	플레이어
+Yıldız	Stars	Estrellas	النجوم	Sterne	Stelle	Étoiles	星	별
+Bölüm	Level	Nivel	المرحلة	Level	Livello	Niveau	レベル	레벨
+Puan	Score	Puntos	النقاط	Punkte	Punti	Score	スコア	점수
+Senin sıran	Your rank	Tu puesto	ترتيبك	Dein Rang	La tua posizione	Ton rang	あなたの順位	내 순위
+Yükleniyor…	Loading…	Cargando…	جارٍ التحميل…	Lädt…	Caricamento…	Chargement…	ロード中…	불러오는 중…
+Henüz sonuç yok	No results yet	Aún no hay resultados	لا توجد نتائج بعد	Noch keine Ergebnisse	Ancora nessun risultato	Aucun résultat pour le moment	まだ結果がありません	아직 결과가 없어요
+İnternet bağlantısı yok	No internet connection	Sin conexión a Internet	لا يوجد اتصال بالإنترنت	Keine Internetverbindung	Connessione assente	Pas de connexion Internet	インターネットに接続されていません	인터넷 연결이 없어요
+Henüz sıralaman yok	You're not ranked yet	Aún no tienes puesto	ليس لديك ترتيب بعد	Noch keine Platzierung	Non sei ancora in classifica	Pas encore de classement	まだ順位がありません	아직 순위가 없어요
+Sal	Raft	Balsa	طوف	Floß	Zattera	Radeau	いかだ	뗏목
+Sahil kulübesi	Beach hut	Cabaña de playa	كوخ الشاطئ	Strandhütte	Capanna sulla spiaggia	Cabane de plage	浜の小屋	해변 오두막
+Samur köprüsü	Otter bridge	Puente de la nutria	جسر القضاعة	Otterbrücke	Ponte della lontra	Pont de la loutre	ラッコの橋	해달 다리
+Samur kayası	Otter rock	Roca de la nutria	صخرة القضاعة	Otterfelsen	Roccia della lontra	Rocher de la loutre	ラッコの岩	해달 바위
+Lagün köprüsü	Lagoon bridge	Puente de la laguna	جسر البحيرة	Lagunenbrücke	Ponte della laguna	Pont du lagon	ラグーンの橋	석호 다리
+{0} SB Gold eksik	Need {0} more SB Gold	Faltan {0} SB Gold	ينقصك {0} من SB Gold	Noch {0} SB Gold nötig	Mancano {0} SB Gold	Il manque {0} SB Gold	あと{0} SB Gold必要	SB Gold {0}개 부족
+Merkez geçidi	Rescue crossing	Paso al centro	ممر المركز	Brücke zum Zentrum	Passaggio al centro	Passage du centre	センターへの橋	센터 연결교
+Kurtarma evi	Rescue house	Casa de rescate	بيت الإنقاذ	Rettungshaus	Casa di soccorso	Maison de secours	レスキューハウス	구조 센터
+Lagün bağlantısı	Lagoon link	Conexión de la laguna	وصلة البحيرة	Lagunenverbindung	Collegamento alla laguna	Liaison du lagon	ラグーン連絡橋	석호 연결교
+Buz köprüsü	Ice bridge	Puente de hielo	جسر الجليد	Eisbrücke	Ponte di ghiaccio	Pont de glace	氷の橋	얼음 다리
+İglo ve kaydırak	Igloo and slide	Iglú y tobogán	كوخ ثلجي وزحليقة	Iglu und Rutsche	Igloo e scivolo	Igloo et toboggan	イグルーと滑り台	이글루와 미끄럼틀
+Şelale geçidi	Waterfall crossing	Paso de la cascada	ممر الشلال	Wasserfallbrücke	Passaggio della cascata	Passage de la cascade	たきへの橋	폭포 다리
+Ağaç ev	Treehouse	Casa del árbol	بيت الشجرة	Baumhaus	Casa sull’albero	Cabane dans les arbres	ツリーハウス	나무 위의 집
+Kristal geçidi	Crystal crossing	Paso de cristal	ممر البلور	Kristallbrücke	Passaggio di cristallo	Passage de cristal	クリスタルの橋	수정 다리
+Mağara iskelesi	Cave pier	Muelle de la cueva	رصيف الكهف	Höhlensteg	Molo della grotta	Ponton de la grotte	洞窟のさんばし	동굴 부두
+Deniz feneri	Lighthouse	Faro	منارة	Leuchtturm	Faro	Phare	灯台	등대
+{0}. bölümü bitir	Beat level {0}	Supera el nivel {0}	أكمل المرحلة {0}	Schließe Level {0} ab	Completa il livello {0}	Termine le niveau {0}	ステージ{0}をクリア	{0}단계 완료하기
+Kucak Limanı	Haven Harbor	Puerto Refugio	ميناء الأمان	Schutzhafen	Porto Rifugio	Port du Refuge	やすらぎ港	포근한 항구
+Karşılama İskelesi	Welcome Pier	Muelle de bienvenida	رصيف الترحيب	Willkommenssteg	Molo di benvenuto	Quai d’accueil	お出迎えさんばし	환영 부두
+Samur Atölyesi	Otter Workshop	Taller de nutrias	ورشة القُضاعات	Otterwerkstatt	Officina delle lontre	Atelier des loutres	ラッコ工房	해달 공방
+Fok Evleri	Seal Cottages	Casitas de focas	بيوت الفقمات	Robbenhäuser	Casette delle foche	Maisons des phoques	アザラシの家	물범 마을
+Kaplumbağa Bahçesi	Turtle Garden	Jardín de tortugas	حديقة السلاحف	Schildkrötengarten	Giardino delle tartarughe	Jardin des tortues	カメの庭	거북이 정원
+Yelken Çarşısı	Sail Market	Mercado de las velas	سوق الأشرعة	Segelmarkt	Mercato delle vele	Marché aux voiles	帆の市場	돛단배 시장
+Liman Köprüsü	Harbor Bridge	Puente del puerto	جسر الميناء	Hafenbrücke	Ponte del porto	Pont du port	港の橋	항구 다리
+Teras Evleri	Terrace Homes	Casas en terrazas	بيوت المدرجات	Terrassenhäuser	Case a terrazze	Maisons en terrasse	段々の家	테라스 주택
+Kayıkhane	Boathouse	Cobertizo de botes	بيت القوارب	Bootshaus	Rimessa per barche	Hangar à bateaux	ボート小屋	보트 창고
+Kıyı Serası	Coastal Greenhouse	Invernadero costero	دفيئة الساحل	Küstengewächshaus	Serra costiera	Serre du littoral	海の花ハウス	해안 온실
+Satış Galerisi	Market Arcade	Galería comercial	رواق السوق	Marktgalerie	Galleria del mercato	Galerie marchande	市場通り	상점가
+Fok Su Parkı	Seal Water Park	Parque acuático de focas	منتزه الفقمات المائي	Robben-Wasserpark	Parco acquatico delle foche	Parc aquatique des phoques	アザラシの水遊び場	물범 워터파크
+Mercan Kanalları	Coral Canals	Canales de coral	قنوات المرجان	Korallenkanäle	Canali di corallo	Canaux de corail	サンゴ運河	산호 수로
+Anemon Evleri	Anemone Homes	Casas de anémonas	بيوت شقائق البحر	Anemonenhäuser	Case degli anemoni	Maisons des anémones	イソギンチャクの家	말미잘 집
+Deniz Kabuğu Kreşi	Conch Nursery	Guardería Caracola	حضانة المحارة	Muschelkita	Asilo Conchiglia	Crèche Coquillage	巻き貝の保育園	소라 어린이집
+Denizatı Korusu	Seahorse Grove	Bosque de caballitos de mar	بستان أفراس البحر	Seepferdchenhain	Boschetto dei cavallucci marini	Bosquet des hippocampes	タツノオトシゴの森	해마 숲
+İnci Tiyatrosu	Pearl Theater	Teatro de la Perla	مسرح اللؤلؤ	Perlentheater	Teatro della Perla	Théâtre de la perle	真珠劇場	진주 극장
+Kabarcık Hamamı	Bubble Baths	Baños de burbujas	حمّام الفقاعات	Sprudelbad	Bagni di bolle	Bains à bulles	泡のお風呂	거품 목욕탕
+Resif Kitaplığı	Reef Library	Biblioteca del arrecife	مكتبة الشعاب	Riffbibliothek	Biblioteca della barriera	Bibliothèque du récif	サンゴ礁図書館	산호초 도서관
+Ahtapot Çarşısı	Octopus Bazaar	Bazar del pulpo	سوق الأخطبوط	Oktopusbasar	Bazar del polpo	Bazar des poulpes	タコのバザール	문어 장터
+Asma Yosun Bahçeleri	Hanging Kelp Gardens	Jardines colgantes de algas	حدائق الطحالب المعلقة	Hängende Algengärten	Giardini pensili di alghe	Jardins suspendus d’algues	海藻の空中庭園	공중 해초 정원
+Cam Su Geçidi	Glass Waterway	Canal de cristal	ممر مائي زجاجي	Gläserner Wasserweg	Canale di vetro	Canal de verre	ガラスの水路	유리 물길
+Sedef Limanı	Nacre Harbor	Puerto Nácar	ميناء الصدف	Perlmutthafen	Porto Madreperla	Port de nacre	真珠貝の港	자개 항구
+Mercan Meydanı	Coral Square	Plaza del Coral	ساحة المرجان	Korallenplatz	Piazza del corallo	Place du corail	サンゴ広場	산호 광장
+Şelale Terasları	Waterfall Terraces	Terrazas de la cascada	مصاطب الشلال	Wasserfallterrassen	Terrazze della cascata	Terrasses des cascades	たきのテラス	폭포 테라스
+Nilüfer Kreşi	Water Lily Nursery	Guardería de nenúfares	حضانة زنابق الماء	Seerosen-Kita	Nido delle ninfee	Crèche des nénuphars	スイレンの保育園	수련 어린이집
+Pınar Konakları	Spring Lodges	Casas del manantial	بيوت النبع	Quellhäuser	Case della sorgente	Chalets de la source	泉の宿	샘물 산장
+Serin Su Bahçesi	Cool Water Garden	Jardín de aguas frescas	حديقة المياه الباردة	Kühlwassergarten	Giardino delle acque fresche	Jardin des eaux fraîches	涼しい水の庭	시원한 물 정원
+Sisli Vadi Köprüsü	Misty Valley Bridge	Puente del valle brumoso	جسر وادي الضباب	Nebeltalbrücke	Ponte della valle nebbiosa	Pont de la vallée brumeuse	霧の谷の橋	안개 계곡 다리
+Penguen Kızak Yolu	Penguin Sled Run	Pista de trineos de pingüinos	مضمار زلاجات البطاريق	Pinguinrodelbahn	Pista da slittino dei pinguini	Piste de luge des manchots	ペンギンのそりコース	펭귄 썰매장
+Buz Amfisi	Ice Amphitheater	Anfiteatro de hielo	مدرج الجليد	Eisamphitheater	Anfiteatro di ghiaccio	Amphithéâtre de glace	氷の野外劇場	얼음 원형극장
+Yunus Parkuru	Dolphin Course	Circuito de delfines	مسار الدلافين	Delfinparcours	Percorso dei delfini	Parcours des dauphins	イルカのコース	돌고래 코스
+Şelale Değirmeni	Falls Mill	Molino de la cascada	طاحونة الشلال	Wasserfallmühle	Mulino della cascata	Moulin des chutes	たきの水車小屋	폭포 물레방앗간
+Su Asansörü	Water Lift	Ascensor acuático	مصعد مائي	Wasseraufzug	Ascensore d’acqua	Ascenseur aquatique	水のエレベーター	물 엘리베이터
+Gökkuşağı Seyirliği	Rainbow Lookout	Mirador del arcoíris	شرفة قوس قزح	Regenbogenblick	Belvedere arcobaleno	Belvédère arc-en-ciel	虹の展望台	무지개 전망대
+İkiz Şelaleler	Twin Falls	Cascadas gemelas	الشلالان التوأمان	Zwillingsfälle	Cascate gemelle	Cascades jumelles	双子のたき	쌍둥이 폭포
+Balina Körfezi	Whale Bay	Bahía de las Ballenas	خليج الحيتان	Walbucht	Baia delle balene	Baie des baleines	クジラわん	고래 만
+Manta Kemerleri	Manta Arches	Arcos de mantarrayas	أقواس المانتا	Manta-Bögen	Archi delle mante	Arches des mantas	マンタのアーチ	만타 아치
+Dalga Bahçeleri	Wave Gardens	Jardines de olas	حدائق الأمواج	Wellengärten	Giardini delle onde	Jardins des vagues	波の庭園	파도 정원
+Derin Su Yuvası	Deepwater Nest	Nido de aguas profundas	عش الأعماق	Tiefseenest	Nido degli abissi	Nid des profondeurs	深海のすみか	깊은 바다 둥지
+Yankı Koyu	Echo Cove	Cala del eco	خليج الصدى	Echobucht	Baia dell’eco	Crique de l’écho	こだまの入り江	메아리 만
+Akıntı Tüneli	Current Tunnel	Túnel de la corriente	نفق التيار	Strömungstunnel	Tunnel della corrente	Tunnel du courant	海流トンネル	해류 터널
+Plankton Fidanlığı	Plankton Nursery	Criadero de plancton	مشتل العوالق	Planktonzucht	Vivaio di plancton	Pépinière de plancton	プランクトン育成場	플랑크톤 양식장
+Gelgit Sahnesi	Tidal Stage	Escenario de mareas	مسرح المد والجزر	Gezeitenbühne	Palco delle maree	Scène des marées	潮のステージ	밀물 무대
+Mavi Geçit	Blue Passage	Paso Azul	الممر الأزرق	Blaue Passage	Passaggio blu	Passage bleu	青の回廊	푸른 통로
+Işık Lagünü	Lagoon of Light	Laguna de luz	بحيرة الأنوار	Lichtlagune	Laguna di luce	Lagon des lumières	光のラグーン	빛의 석호
+Okyanus Orkestrası	Ocean Orchestra	Orquesta del océano	أوركسترا المحيط	Ozeanorchester	Orchestra dell’oceano	Orchestre de l’océan	海のオーケストラ	바다 오케스트라
+Büyük Su Şenliği	Grand Water Festival	Gran fiesta del agua	مهرجان المياه الكبير	Großes Wasserfest	Grande festa dell’acqua	Grande fête de l’eau	大水まつり	물의 대축제
+Katıl	Join	Unirme	انضم	Beitreten	Partecipa	Participer	参加	참여
+Play Games ile bağlan	Connect with Play Games	Conectar con Play Games	الاتصال عبر Play Games	Mit Play Games verbinden	Collegati a Play Games	Connexion via Play Games	Play Games に接続	Play Games로 연결
+Henüz kimse yok	No players yet	Aún no hay jugadores	لا يوجد لاعبون بعد	Noch keine Spieler	Nessun giocatore	Pas encore de joueurs	まだ参加者がいません	아직 참가자가 없어요
+Sıran yükseldi!	You moved up!	¡Subiste de puesto!	تحسن ترتيبك!	Rang verbessert!	Sei salito in classifica!	Tu as progressé !	ランクアップ！	순위 상승!
+{0} bölüm tamamla	Complete {0} levels	Completa {0} niveles	أكمل {0} مراحل	Schließe {0} Level ab	Completa {0} livelli	Termine {0} niveaux	{0}レベルクリアしよう	레벨 {0}개 완료하기
+Dört bandı birden sök: altın Çapraz Bant!	Peel four tapes at once: golden Cross Tape!	Despega cuatro cintas a la vez: ¡Cinta Cruzada dorada!	انزع أربعة أشرطة معًا: شريط متقاطع ذهبي!	Zieh vier Bänder auf einmal ab: goldenes Kreuzband!	Stacca quattro nastri insieme: Nastro Incrociato dorato!	Décolle quatre rubans d’un coup : Ruban Croisé doré !	テープを4本まとめてはがそう：金のクロステープ！	테이프 네 개를 한 번에 떼면 황금 크로스 테이프!
+1 bölüm kaldı	1 level left	Falta 1 nivel	بقيت مرحلة واحدة	Noch 1 Level	Manca 1 livello	Plus que 1 niveau	あと1レベル	1레벨 남음
+{0} bölüm kaldı	{0} levels left	Faltan {0} niveles	المراحل المتبقية: {0}	Noch {0} Level	Mancano {0} livelli	Encore {0} niveaux	あと{0}レベル	{0}레벨 남음
+Hediye: +2 hamle	Gift: +2 moves	Regalo: +2 movimientos	هدية: +2 حركة	Geschenk: +2 Züge	Regalo: +2 mosse	Cadeau : +2 coups	プレゼント：+2手	선물: 이동 +2
+İpucu: buradan başla	Hint: start here	Pista: empieza aquí	تلميح: ابدأ من هنا	Tipp: Fang hier an	Suggerimento: inizia da qui	Indice : commence ici	ヒント：ここからはじめよう	힌트: 여기서 시작해요
++2 hamle hediyen hazır!	+2 free moves ready!	¡+2 movimientos gratis!	+2 حركة هدية جاهزة!	+2 Gratis-Züge bereit!	+2 mosse in regalo!	+2 coups offerts !	+2手プレゼント！	이동 +2 선물!
+İpucun hazır!	Your hint is ready!	¡Tu pista está lista!	تلميحك جاهز!	Dein Tipp ist bereit!	Il tuo aiuto è pronto!	Ton indice est prêt !	ヒントがつかえるよ！	힌트가 준비됐어요!

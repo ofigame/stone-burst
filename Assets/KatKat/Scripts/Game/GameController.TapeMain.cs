@@ -10,7 +10,7 @@ namespace KatKat.Game
     /// 8. bölümde gelecek 5 bölümde bir reklam çıkacak". Ana sayfa bant haritasıdır (menünün harita sayfası üst kabukla birlikte,
     /// altında Saten Denizler). Yeni oyuncu doğrudan Bant 1'e girer. Can: ilk <see cref="TapeHeartFree"/> bölüm öğretici (can
     /// harcamaz); sonrasında kayıp ya da hamle yapılmış bölümü bırakmak 1 can götürür; can yoksa bölüm açılmaz, kalp kartı gelir.
-    /// Geçiş reklamı ilk kez kazanılan 6., 9., 12. … bölümden sonra, süre korumalarıyla (2026-12-28; Reklamsız oyna alınmışsa yok).
+    /// Geçiş reklamı ilk kez kazanılan 11., 16., 21. … bölümden sonra, süre korumalarıyla (2026-12-31; Reklamsız oyna alınmışsa yok).
     /// </summary>
     public sealed partial class GameController
     {
@@ -18,10 +18,11 @@ namespace KatKat.Game
         public static bool TapeIsMain = true;
 
         /// <summary>Can harcamayan öğretici bölümler.</summary>
-        public const int TapeHeartFree = 5;
+        public const int TapeHeartFree = 10; // 2027-01-01: 5 → 10 (reklamla birlikte 11. bölümde başlar)
 
-        // 2026-12-28 (kullanıcı: "önerdiğin gibi"): 8/5 → 6/3; süre koruması InterstitialPolicy.TimeOk (ad_config.json).
-        public const int TapeAdFirst = 6, TapeAdEvery = 3;
+        // 2026-12-31 (kullanıcı: "reklamlar 11. bölümde gelsin … reklam aralığını genişletelim … amacımız oyuncuyu kaçırmamak"):
+        // 6/3 → 11/5; süre koruması InterstitialPolicy.TimeOk (ad_config.json).
+        public const int TapeAdFirst = 11, TapeAdEvery = 5;
 
         private bool _tapeBuilding, _tapeAdDue;
         private SatinAquarium _aquarium;
@@ -61,16 +62,24 @@ namespace KatKat.Game
                 AskNotifyOnce();
                 return;
             }
-            TapeMapKill();
-            AquariumKill();
-            _tapeFromMap = true;
-            StartV1(TapeSlot + k - 1);
+            // Kurtarma Merkezi: sırası gelen geçiş reklamı ve puan isteği yeni bölüm başlarken (kutlamanın ortasında değil).
+            TapeAfterWin(() =>
+            {
+                TapeMapKill();
+                AquariumKill();
+                _tapeFromMap = true;
+                StartV1(TapeSlot + k - 1);
+            });
         }
 
         /// <summary>StartTape içinden: can ve reklam kancaları.</summary>
         private void WireTapeMain(TapeStage tape)
         {
-            tape.Lost = k => { TapeLogEnd(k, false, false); TapeHeartSpend(k); };
+            tape.Lost = k => { TapeLossAdd(k); TapeLogEnd(k, false, false); TapeHeartSpend(k); };
+            tape.Losses = TapeLosses;
+            tape.Helped = (k, kind) => GameAnalytics.Log("loss_help", ("level_number", k), ("kind", kind), ("losses", TapeLosses(k)));
+            tape.ComboMade = (k, n) => GameAnalytics.Log("combo", ("level_number", k), ("size", n));
+            tape.SpecialUsed = (k, cross) => GameAnalytics.Log("special_used", ("level_number", k), ("kind", cross ? "cross" : "electric"));
             WireTapeAds(tape);
             // SB Gold ile araç satın alma (ChatGPT E01/E05, 2026-12-25).
             tape.GoldNow = () => Meta.ingots;
@@ -88,6 +97,7 @@ namespace KatKat.Game
             {
                 if (TapeUsesHeart(k) && HeartCount <= 0)
                 {
+                    GameAnalytics.Log("hearts_empty", ("level_number", k));
                     TapeKill();
                     ShowLevels();
                     ShowHeartsCard(() => TapePlay(k));
@@ -104,15 +114,26 @@ namespace KatKat.Game
         /// </summary>
         private void TapeLogStart(int k)
         {
-            GameAnalytics.Log("level_start", ("level_number", k), ("level_id", TapeId(k)), ("kind", "tape"),
+            GameAnalytics.Log("level_start", ("level_number", k), ("level_id", TapeId(k)), ("kind", "tape"), ("losses", TapeLosses(k)),
                 ("first_attempt", _save.Data.meta.trialDone.Contains(TapeId(k) + "#v1") ? 0 : 1));
         }
 
         private void TapeLogEnd(int k, bool success, bool firstWin)
         {
             GameAnalytics.Log("level_end", ("level_number", k), ("level_id", TapeId(k)), ("kind", "tape"),
-                ("success", success ? 1 : 0), ("first_win", firstWin ? 1 : 0));
+                ("success", success ? 1 : 0), ("first_win", firstWin ? 1 : 0), ("losses", Meta.tapeLossLevel == k ? Meta.tapeLossCount : 0));
             if (success && firstWin) GameAnalytics.Property("highest_level", k.ToString());
+        }
+
+        /// <summary>Henüz geçilmemiş bölümdeki kayıp sayısı (yalnız son kaybedilen bölüm tutulur; kazanınca sıfırlanır).</summary>
+        private int TapeLosses(int k) => Meta.tapeLossLevel == k && !Meta.trialDone.Contains(TapeId(k) + "#v1") ? Meta.tapeLossCount : 0;
+
+        private void TapeLossAdd(int k)
+        {
+            if (Meta.trialDone.Contains(TapeId(k) + "#v1")) return;
+            Meta.tapeLossCount = TapeLosses(k) + 1;
+            Meta.tapeLossLevel = k;
+            _save.Save();
         }
 
         private void TapeHeartSpend(int k)
@@ -127,11 +148,11 @@ namespace KatKat.Game
         {
             OfflineOnWin();
             // Geçiş reklamı: sırası gelmişse ya da internetsiz oynanmış bölümler varsa dönüşte bir kez.
-            _tapeAdDue = ((firstTime && TapeAdAfter(k) && !_save.Data.meta.noAds) || OfflineAdDueNow)
+            _tapeAdDue = ((firstTime && TapeAdAfter(k) && !_save.Data.meta.noAds) || (k >= TapeAdFirst && OfflineAdDueNow))
                 && (_interstitial == null || _interstitial.TimeOk(Time.realtimeSinceStartup));
             // 2026-12-28 Okyanus kutlaması: ilk kazanmada temel SB Gold (kayda önce yazılır, pencere kesin toplamı gösterir);
-            // reklam ödülü 3'e katlar (temelin iki katı eklenir), ilk 7 bölümde teklif yok.
-            int baseGold = firstTime ? (KatKat.UI.TapeStage.IsBoss(k) ? TapeBossGold : TapeWinGold) : 0;
+            // reklam ödülü 3'e katlar (temelin iki katı eklenir), ilk 10 bölümde teklif yok.
+            int baseGold = firstTime ? TapeGoldFor(k) : 0;
             if (baseGold > 0)
             {
                 Meta.ingots += baseGold;
@@ -139,7 +160,7 @@ namespace KatKat.Game
                 GameAnalytics.Log("gold_gain", ("source", "tape_win"), ("amount", baseGold), ("ingots_left", Meta.ingots));
             }
             if (_tape != null) _tape.WinGoldBase = baseGold;
-            if (_tape != null) _tape.WinGoldOffer = firstTime && k > TapeWinAdFrom && AdAllowedToday(AdTapeWinGold) ? baseGold * 2 : 0;
+            if (_tape != null) _tape.WinGoldOffer = firstTime && k >= TapeAdFirst && AdAllowedToday(AdTapeWinGold) ? baseGold * 2 : 0;
             // Ödüllü geçiş reklamı: geçiş reklamı yokken, sırası gelmişse, süre korumaları uygunsa (reklamsız pakette yok).
             if (_tape != null) _tape.WinAutoAd = _tape.WinGoldOffer > 0 && !_tapeAdDue && TapeRiAfter(k) && !_save.Data.meta.noAds
                 && AdAllowedToday(AdTapeWinRi) && (_interstitial == null || _interstitial.TimeOk(Time.realtimeSinceStartup));
@@ -222,7 +243,7 @@ namespace KatKat.Game
         }
 
         /// <summary>Akvaryum ödülü: bir türden her <see cref="AquaStep"/> kurtarmada <see cref="AquaGold"/> SB Gold (canlının üstünde, dokununca).</summary>
-        private const int AquaStep = 10, AquaGold = 5;
+        private const int AquaStep = 10, AquaGold = 2; // 2026-12-31: 5 → 2
 
         private int AquaClaimed(string kind)
         {
@@ -275,6 +296,7 @@ namespace KatKat.Game
             var m = _save.Data.meta;
             switch (which)
             {
+                case "izin": ShowTapeNotifyAsk(null, null); break;
                 case "kalp": ShowHeartsCard(null); break;
                 case "kalp_yok": m.heartsMissing = Hearts.Max; m.heartsStamp = HeartNow; ShowLevels(); _tapeMap?.Tick(0.4f); ShowHeartsCard(null); break;
                 case "kalp_kapi": m.heartsMissing = Hearts.Max; m.heartsStamp = HeartNow; ShowLevels(); _tapeMap?.Tick(0.4f); TapePlay(TapeHeartFree + 3); break;

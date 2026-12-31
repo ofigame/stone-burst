@@ -36,9 +36,10 @@ namespace KatKat.Game
             AbandonDailyIfOpen();
             _hud.HidePanel();
             _rankScope = scope;
+            RankPageActions();
             string code = DeviceCountry();
             var self = SelfEntry();
-            int completed = _save.Data.completed.Count;
+            int completed = RankDoneForTest > 0 ? RankDoneForTest : RescueRankOn ? TapeDoneCount() : _save.Data.completed.Count;
             var model = new MenuView.RankScreenModel
             {
                 Scope = scope, CountryCode = code, CountryName = CountryName(code), Loading = true, Self = self,
@@ -54,6 +55,19 @@ namespace KatKat.Game
                 model.Result = r;
                 _menu.ShowRanking(model, ShowLevels, _menu.ShowRankInfo);
             });
+        }
+
+        /// <summary>Yakalama: tamamlanmış bölüm sayısı yerine.</summary>
+        public static int RankDoneForTest;
+
+        /// <summary>Yakalama: sayfayı verilen tamamlanmış bölüm sayısıyla (kilit) ya da sıra yükselmesi kutlamasıyla yeniden kurar.</summary>
+        public void RankPageForTest(int completed, bool rise)
+        {
+            Provider.Fetch(_rankScope, "TR", SelfEntry(), r => _menu.ShowRanking(new MenuView.RankScreenModel
+            {
+                Scope = _rankScope, CountryCode = "TR", CountryName = CountryName("TR"), Self = r.Self, Result = r,
+                Completed = completed, MinLevels = RankScore.MinLevels, RiseForTest = rise,
+            }, ShowLevels, null));
         }
 
         private float _rankTabAt = -999f;
@@ -83,6 +97,7 @@ namespace KatKat.Game
         /// <summary>Oyuncunun yerel değerleri (sıra sunucudan). Uygun değilse puan 0 (ekranda "—").</summary>
         private LeaderboardEntry SelfEntry()
         {
+            if (RescueRankOn) return RescueSelfEntry();
             int completed = _save.Data.completed.Count;
             int reached = Mathf.Clamp(_save.Data.highestUnlocked + 1, 1, Mathf.Max(1, _catalog.Count));
             int zpe = CurrentZpe().Count > 0 ? CurrentZpe().Score : 0;

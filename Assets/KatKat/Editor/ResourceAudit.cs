@@ -98,6 +98,21 @@ namespace KatKat.EditorTools
                 }
                 Run(st, 2.5f);
             });
+            // 2026-12-31: Kurtarma Merkezi (adalar, şehir, kurulum), patron, günlük sandık, sıralama, akvaryumdan dönüş.
+            void Map(RescueHome h, float sec) { for (float q = 0f; q < sec; q += 1f / 30f) h.Tick(1f / 30f); }
+            foreach (int m in new[] { 0, 3, 7, 12, 15, 16, 24, 38, 48, MapArt.Order.Length - 1 })
+            {
+                int q = m;
+                S("merkez_" + q, gc => { var h = gc.MapForTest(q); Map(h, 0.6f); h.TapForTest(MapArt.Order[q]); Map(h, 0.3f); h.PressBuildForTest(); Map(h, 6f); });
+            }
+            S("merkez_bitti", gc => Map(gc.MapForTest(MapArt.Order.Length), 4f));
+            foreach (int b in new[] { 25, 50 })
+            {
+                int bb = b;
+                S("patron_" + bb, gc => { var st = Open(gc, bb); st.WinAutoAd = false; var sol = st.LevelForTest.Solution; for (int q = 0; q < sol.Count; q++) { st.TapForTest(sol[q]); if (q < sol.Count - 1) st.FastForward(); } Run(st, 9f); });
+            }
+            for (int d = 1; d <= 7; d++) { int dd = d; S("gunluk_" + dd, gc => { gc.ShowTapeMapForTest(60); gc.DailyForCapture(dd, false); Collect(); gc.DailyForCapture(dd, true); }); }
+            foreach (int n in new[] { 6, 30, 70, 420, 470 }) { int nn = n; S("sira_" + nn, gc => { GameController.DevLeaderboardSample = true; GameController.CountryOverride = "TR"; gc.RescueSeedForTest(); gc.ShowRanking(); gc.RankPageForTest(nn, true); }); }
             int fz = -1;
             for (int k = 0; k < TapeStage.Levels.Count && fz < 0; k++) if (TapeStage.Levels[k].Freeze) fz = k + 1;
             if (fz > 0) S("sure_doldu", gc => { var st = Open(gc, fz); st.FreezeOutForTest(); Run(st, 2.5f); });

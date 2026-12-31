@@ -69,12 +69,14 @@ namespace KatKat.Game
         public static bool NotifyAskInBatch;
 
         /// <summary>İlk kalp bitişinde bir kez: "Kalpler dolunca haber verelim mi?" (kalp kartının üstünde).</summary>
-        private void AskNotifyOnce()
+        /// <summary>Bant oyununda ilk yapı kurulunca (2027-01-01); hiç sorulmadıysa kalp bitince. Dönüş: soruldu.</summary>
+        private bool AskNotifyOnce()
         {
-            if (GameNotifications.Asked || (Application.isBatchMode && !NotifyAskInBatch)) return;
+            if (GameNotifications.Asked || (Application.isBatchMode && !NotifyAskInBatch)) return false;
             GameNotifications.Asked = true;
             GameAnalytics.Log("notify_ask");
-            _menu.ShowNotifyAsk(
+            void Ask(Action yes, Action no) { if (TapeIsMain) ShowTapeNotifyAsk(yes, no); else _menu.ShowNotifyAsk(yes, no); }
+            Ask(
                 () => StartCoroutine(GameNotifications.RequestPermission(ok =>
                 {
                     GameNotifications.Enabled = ok;
@@ -82,6 +84,7 @@ namespace KatKat.Game
                     if (ok) _menu.ShowToast(Loc.T("notify.on"), 2.4f);
                 })),
                 () => GameAnalytics.Log("notify_declined"));
+            return true;
         }
 
         /// <summary>Arka plana geçiş: planı kur (oyuncu istediyse).</summary>
@@ -92,7 +95,9 @@ namespace KatKat.Game
             var local = DateTimeOffset.FromUnixTimeSeconds(now).LocalDateTime;
             var full = NotifyPlan.HeartsFullUnix(_save.Data.meta, now);
             DateTime? fullLocal = full.HasValue ? DateTimeOffset.FromUnixTimeSeconds(full.Value).LocalDateTime : (DateTime?)null;
-            var plan = NotifyPlan.Build(local, fullLocal, _daily != null && _daily.WonToday);
+            // 2027-01-01: günlük bulmaca kalktı; hatırlatma günlük sandığı söyler (bugün alındıysa yarına kurulur).
+            bool dailyDone = TapeIsMain ? DailyDue(out _) == 0 : _daily != null && _daily.WonToday;
+            var plan = NotifyPlan.Build(local, fullLocal, dailyDone);
 #if KATKAT_NOTIFY_TEST
             // Yalnız cihaz deneme APK'sı (BuildAndroidNotifyTest): 1 dk sonra "kalpler doldu" metniyle deneme bildirimi.
             plan.Insert(0, new PlannedNotify { Kind = NotifyKind.HeartsFull, At = local.AddMinutes(1) });

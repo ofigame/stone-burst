@@ -1,0 +1,265 @@
+{
+ "base": [
+  {
+   "art": "Sehir/M002/Zemin/liman",
+   "x": 0,
+   "y": -2600,
+   "w": 1200,
+   "h": 800,
+   "flip": false
+  },
+  {
+   "art": "Sehir/M002/Zemin/liman_yol",
+   "x": -172,
+   "y": -2749,
+   "w": 150,
+   "h": 185,
+   "flip": true
+  },
+  {
+   "art": "Sehir/M002/Zemin/liman_yol",
+   "x": -319,
+   "y": -2563,
+   "w": 170,
+   "h": 118,
+   "flip": false
+  },
+  {
+   "art": "Sehir/M002/Zemin/liman_yol",
+   "x": 372,
+   "y": -2550,
+   "w": 160,
+   "h": 140,
+   "flip": true
+  },
+  {
+   "art": "Sehir/M002/Zemin/liman_yol",
+   "x": 168,
+   "y": -2799,
+   "w": 140,
+   "h": 160,
+   "flip": false
+  },
+  {
+   "art": "Sehir/M002/Zemin/liman_yol",
+   "x": -469,
+   "y": -2785,
+   "w": 116,
+   "h": 175,
+   "flip": false
+  }
+ ],
+ "rows": [
+  {
+   "id": "M002-P01",
+   "slot": "H",
+   "level": 101,
+   "gold": 5,
+   "requires": [
+    "M001-P15"
+   ],
+   "role": "Karşılama İskelesi",
+   "nameKey": "project.M002-P01",
+   "art": "Sehir/M002/Yapi/h01_iskele",
+   "x": -174,
+   "y": -2380,
+   "w": 248,
+   "h": 262,
+   "flip": false,
+   "split": false,
+   "foot": 0.4
+  },
+  {
+   "id": "M002-P07",
+   "slot": "H",
+   "level": 110,
+   "gold": 10,
+   "requires": [
+    "M002-P01"
+   ],
+   "role": "Teras Evleri",
+   "nameKey": "project.M002-P07",
+   "art": "Sehir/M002/Yapi/h07",
+   "x": -327,
+   "y": -2894,
+   "w": 321,
+   "h": 202,
+   "flip": false,
+   "split": false,
+   "foot": 0.4
+  },
+  {
+   "id": "M002-P02",
+   "slot": "H",
+   "level": 120,
+   "gold": 15,
+   "requires": [
+    "M002-P07"
+   ],
+   "role": "Samur Atölyesi",
+   "nameKey": "project.M002-P02",
+   "art": "Sehir/M002/Yapi/h02_atolye",
+   "x": -332,
+   "y": -2691,
+   "w": 290,
+   "h": 250,
+   "flip": false,
+   "split": false,
+   "foot": 0.4
+  },
+  {
+   "id": "M002-P08",
+   "slot": "H",
+   "level": 130,
+   "gold": 15,
+   "requires": [
+    "M002-P02"
+   ],
+   "role": "Kayıkhane",
+   "nameKey": "project.M002-P08",
+   "art": "Sehir/M002/Yapi/h08",
+   "x": -406,
+   "y": -2480,
+   "w": 202,
+   "h": 171,
+   "flip": false,
+   "split": false,
+   "foot": 0.4
+  },
+  {
+   "id": "M002-P03",
+   "slot": "H",
+   "level": 140,
+   "gold": 15,
+   "requires": [
+    "M002-P08"
+   ],
+   "role": "Fok Evleri",
+   "nameKey": "project.M002-P03",
+   "art": "Sehir/M002/Yapi/h03_evler",
+   "x": 350,
+   "y": -2460,
+   "w": 268,
+   "h": 230,
+   "flip": false,
+   "split": false,
+   "foot": 0.4
+  },
+  {
+   "id": "M002-P09",
+   "slot": "H",
+   "level": 150,
+   "gold": 20,
+   "requires": [
+    "M002-P03"
+   ],
+   "role": "Kıyı Serası",
+   "nameKey": "project.M002-P09",
+   "art": "Sehir/M002/Yapi/h09",
+   "x": 438,
+   "y": -2650,
+   "w": 206,
+   "h": 157,
+   "flip": false,
+   "split": false,
+   "foot": 0.4
+  },
+  {
+   "id": "M002-P04",
+   "slot": "H",
+   "level": 160,
+   "gold": 20,
+   "requires": [
+    "M002-P09"
+   ],
+   "role": "Kaplumbağa Bahçesi",
+   "nameKey": "project.M002-P04",
+   "art": "Sehir/M002/Yapi/h04_bahce",
+   "x": 191,
+   "y": -2640,
+   "w": 236,
+   "h": 165,
+   "flip": false,
+   "split": false,
+   "foot": 0.4
+  },
+  {
+   "id": "M002-P10",
+   "slot": "H",
+   "level": 170,
+   "gold": 20,
+   "requires": [
+    "M002-P04"
+   ],
+   "role": "Satış Galerisi",
+   "nameKey": "project.M002-P10",
+   "art": "Sehir/M002/Yapi/h10",
+   "x": 311,
+   "y": -2767,
+   "w": 278,
+   "h": 106,
+   "flip": false,
+   "split": false,
+   "foot": 0.4
+  },
+  {
+   "id": "M002-P05",
+   "slot": "H",
+   "level": 180,
+   "gold": 20,
+   "requires": [
+    "M002-P10"
+   ],
+   "role": "Yelken Çarşısı",
+   "nameKey": "project.M002-P05",
+   "art": "Sehir/M002/Yapi/h05_carsi",
+   "x": 302,
+   "y": -2880,
+   "w": 290,
+   "h": 180,
+   "flip": false,
+   "split": false,
+   "foot": 0.4
+  },
+  {
+   "id": "M002-P11",
+   "slot": "H",
+   "level": 190,
+   "gold": 20,
+   "requires": [
+    "M002-P05"
+   ],
+   "role": "Fok Su Parkı",
+   "nameKey": "project.M002-P11",
+   "art": "Sehir/M002/Yapi/h11",
+   "x": 85,
+   "y": -2449,
+   "w": 196,
+   "h": 188,
+   "flip": false,
+   "split": false,
+   "foot": 0.4
+  },
+  {
+   "id": "M002-P06",
+   "slot": "H",
+   "level": 200,
+   "gold": 30,
+   "requires": [
+    "M002-P11"
+   ],
+   "role": "Liman Köprüsü",
+   "nameKey": "project.M002-P06",
+   "art": "Sehir/M002/Yapi/h06_kemer",
+   "x": 0,
+   "y": -2898,
+   "w": 272,
+   "h": 154,
+   "flip": false,
+   "split": true,
+   "foot": 0.4
+  }
+ ],
+ "name": "Kucak Limanı",
+ "sea": 3840
+}

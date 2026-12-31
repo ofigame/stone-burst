@@ -63,7 +63,6 @@ namespace KatKat.Tests
             var keys = new HashSet<string>();
             foreach (var s in cat.Stones)
             {
-                Assert.IsTrue(File.Exists(Path.Combine(res, s.ArtKey + ".png")), $"{s.StoneId}: görsel yok ({s.ArtKey})");
                 Assert.IsTrue(keys.Add(s.UnlockType + "|" + s.UnlockValue + "|" + s.UnlockKey), $"{s.StoneId}: aynı koşul iki öğede");
                 Assert.IsNotEmpty(s.NameKey);
                 Assert.IsNotEmpty(s.DescKey);

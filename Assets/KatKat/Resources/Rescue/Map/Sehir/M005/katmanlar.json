@@ -1,0 +1,103 @@
+{
+ "rows": [
+  {
+   "index": 0,
+   "art": "Sehir/Temel/buyuk",
+   "x": -10,
+   "y": -4467,
+   "w": 234,
+   "h": 105,
+   "flip": false
+  },
+  {
+   "index": 1,
+   "art": "Sehir/Temel/buyuk",
+   "x": -415,
+   "y": -4460,
+   "w": 167,
+   "h": 98,
+   "flip": false
+  },
+  {
+   "index": 2,
+   "art": "Sehir/Temel/buyuk",
+   "x": 375,
+   "y": -4724,
+   "w": 206,
+   "h": 122,
+   "flip": false
+  },
+  {
+   "index": 3,
+   "art": "Sehir/Temel/buyuk",
+   "x": -370,
+   "y": -4679,
+   "w": 194,
+   "h": 114,
+   "flip": false
+  },
+  {
+   "index": 4,
+   "art": "Sehir/Temel/buyuk",
+   "x": -11,
+   "y": -4596,
+   "w": 382,
+   "h": 119,
+   "flip": false
+  },
+  {
+   "index": 5,
+   "art": "Sehir/Temel/buyuk",
+   "x": 331,
+   "y": -4440,
+   "w": 197,
+   "h": 116,
+   "flip": false
+  },
+  {
+   "index": 6,
+   "art": "Sehir/Temel/buyuk",
+   "x": -346,
+   "y": -4945,
+   "w": 209,
+   "h": 123,
+   "flip": false
+  },
+  {
+   "index": 7,
+   "art": "Sehir/Temel/buyuk",
+   "x": 0,
+   "y": -4922,
+   "w": 468,
+   "h": 118,
+   "flip": false
+  },
+  {
+   "index": 8,
+   "art": "Sehir/Temel/buyuk",
+   "x": 360,
+   "y": -4925,
+   "w": 194,
+   "h": 114,
+   "flip": false
+  },
+  {
+   "index": 9,
+   "art": "Sehir/Temel/buyuk",
+   "x": -227,
+   "y": -4412,
+   "w": 155,
+   "h": 92,
+   "flip": false
+  },
+  {
+   "index": 10,
+   "art": "Sehir/Temel/buyuk",
+   "x": 0,
+   "y": -5047,
+   "w": 310,
+   "h": 183,
+   "flip": false
+  }
+ ]
+}

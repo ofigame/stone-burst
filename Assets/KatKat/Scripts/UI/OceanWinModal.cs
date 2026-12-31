@@ -239,7 +239,7 @@ namespace KatKat.UI
             var m = _ui["map"]; m.Pos = _ui["next"].Pos + new Vector2(0f, 40f);
         }
 
-        private void Choose(string id)
+        internal void Choose(string id)
         {
             if (!Ready || (id == "ad" && !_withAd) || Pressed == null) return;
             Waiting = true; _actionAlpha.interactable = false; Pressed.Invoke(id);

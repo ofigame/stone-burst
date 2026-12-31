@@ -182,6 +182,10 @@ namespace KatKat.UI
             catch { Hide(); throw; }
         }
 
+        private float _mini;
+        /// <summary>Ödül kartının soluna küçük harita kartı gelir: sandık ve tutar kalan alanda ortalanır.</summary>
+        public RectTransform MiniHost() { _mini = 1f; Draw(); return _card; }
+
         private void SetOffer(bool value)
         {
             _withAd = value;
@@ -197,7 +201,7 @@ namespace KatKat.UI
             _ui["nextText"].R.gameObject.SetActive(false);
         }
 
-        private void Choose(string id)
+        internal void Choose(string id)
         {
             if (!Ready || (id == "ad" && !_withAd) || Pressed == null) return;
             Waiting = true; _actionAlpha.interactable = false; Pressed.Invoke(id);
@@ -286,7 +290,7 @@ namespace KatKat.UI
             // Tek sandık: gövde ve kapak aynı ebeveynle kartın içine taşınır.
             float jump = E(t, 0.13f, 0.47f);
             float shake = 8f * Mathf.Sin(t * 68f) * E(t, 0.6f, 0.7f) * (1f - E(t, 0.92f, 1.04f));
-            _chest.anchoredPosition = new Vector2(-187f * dock + shake, -1932f + 596f * dock - 46f * (1f - jump));
+            _chest.anchoredPosition = new Vector2((-187f + 150f * _mini) * dock + shake, -1932f + 596f * dock - 46f * (1f - jump));
             _chest.localScale = Vector3.one * (jump * (1f - 0.62f * dock));
             foreach (string k in OldPose) _ui[k].Group.alpha = 1f - pose;
             foreach (string k in NewPose) _ui[k].Group.alpha = pose;
@@ -321,8 +325,8 @@ namespace KatKat.UI
             _ui["map"].R.anchoredPosition = _ui["map"].Pos + Vector2.up * (up + (_noNext ? 170f : 0f));
             _actionAlpha.alpha = E(t, 2.54f, 2.99f);
             _actionAlpha.interactable = _actionAlpha.blocksRaycasts = Ready;
-            MoveText("amount", new Vector2(746f, -1090f), 0.88f, dock, E(t, 1.41f, 1.71f));
-            MoveText("currency", new Vector2(746f, -1221f), 0.76f, dock, E(t, 1.48f, 1.77f));
+            MoveText("amount", new Vector2(746f + 78f * _mini, -1090f), 0.88f, dock, E(t, 1.41f, 1.71f));
+            MoveText("currency", new Vector2(746f + 78f * _mini, -1221f), 0.76f, dock, E(t, 1.48f, 1.77f));
         }
 
         private void MoveText(string key, Vector2 end, float scale, float f, float a)

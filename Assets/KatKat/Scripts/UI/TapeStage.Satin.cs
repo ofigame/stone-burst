@@ -116,7 +116,8 @@ namespace KatKat.UI
         {
             bool stuck = !(_lv.Limited && _st.Used >= TapeRules.MoveCap(_lv, _st));
             bool ad = _lossPending && CanAdRevive;
-            var p = SatinModal(ad ? "08_moves_ad" : "08_moves", r => r.Id == "title" ? (stuck ? "Bantlar kilitlendi!" : "Hamlen bitti!") : null, FirstFree(), "raised", "worry");
+            string help = NextHelpText(); // sonraki denemedeki karşılıksız yardım
+            var p = SatinModal(ad ? "08_moves_ad" : "08_moves", r => r.Id == "title" ? (stuck ? "Bantlar kilitlendi!" : "Hamlen bitti!") : r.Id == "summary" ? help : null, FirstFree(), "raised", "worry");
             if (ad) SatinClick(p, "ad", "adText", () => AdOffer(p, "tape_moves", "summary", AdRevive));
             SatinClick(p, "retry", "primaryText", () => Go(_index));
             SatinClick(p, "home", "homeText", () => Leave());

@@ -19,15 +19,14 @@ namespace KatKat.Meta
     /// Kurallar:
     /// - Sessiz saatler 22:00–09:00: bu aralığa düşen bildirim ertesi 09:00'a kayar.
     /// - Kalpler doldu: eksik kalp varsa dolma anında (5 dk'dan yakınsa gönderilmez).
-    /// - Günlük bulmaca: <see cref="DailyHour"/>'da; bugünkü kazanılmadıysa ve saat geçmediyse bugün, yoksa yarın.
+    /// - Günlük sandık: <see cref="DailyHour"/>'da; bugünkü kazanılmadıysa ve saat geçmediyse bugün, yoksa yarın.
     /// - Seni özledik: son oynamadan 3 ve 7 gün sonra <see cref="DailyHour"/>'da (en çok 2, sonra durur).
-    /// - Birbirine 2 saatten yakın iki bildirimden kalp bildirimi düşer (günlük hatırlatma zaten oyuna çağırır).
+    /// - 2027-01-01: bir takvim gününde en çok bir, ilk yedi günde en çok üç bildirim. Kalp dolduğu gün günlük hatırlatma ertesi güne kayar.
     /// </summary>
     public static class NotifyPlan
     {
         public const int DailyHour = 18;
         public const int QuietStart = 22, QuietEnd = 9;
-        public static readonly TimeSpan MinGap = TimeSpan.FromHours(2);
 
         public static DateTime OutOfQuiet(DateTime t)
         {
@@ -45,13 +44,14 @@ namespace KatKat.Meta
 
             var todayDaily = now.Date.AddHours(DailyHour);
             var daily = !dailyWonToday && now < todayDaily ? todayDaily : todayDaily.AddDays(1);
-            list.Add(new PlannedNotify { Kind = NotifyKind.Daily, At = daily });
 
             if (heartsFullAt.HasValue && heartsFullAt.Value > now.AddMinutes(5))
             {
                 var h = OutOfQuiet(heartsFullAt.Value);
-                if ((h - daily).Duration() >= MinGap) list.Add(new PlannedNotify { Kind = NotifyKind.HeartsFull, At = h });
+                list.Add(new PlannedNotify { Kind = NotifyKind.HeartsFull, At = h });
+                if (h.Date == daily.Date) daily = daily.AddDays(1);
             }
+            list.Add(new PlannedNotify { Kind = NotifyKind.Daily, At = daily });
 
             list.Add(new PlannedNotify { Kind = NotifyKind.Miss3, At = now.Date.AddDays(3).AddHours(DailyHour) });
             list.Add(new PlannedNotify { Kind = NotifyKind.Miss7, At = now.Date.AddDays(7).AddHours(DailyHour) });

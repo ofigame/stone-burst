@@ -180,6 +180,7 @@ namespace KatKat.Game
                     _menu.ShowToast(Loc.T(ok ? "notify.on" : "notify.denied"), 2.8f);
                 }));
             };
+            StartCoroutine(GameNotifications.LogOpened());
             GameNotifications.CancelAll(); // açılış: önceki planı temizle (oyun açıkken bildirim yok)
             _menu.LanguagePicked += OnLanguagePicked;
             _menu.Hide();
@@ -204,7 +205,7 @@ namespace KatKat.Game
             SetupHearts();
             SetupAccount();
             SetupShop(); // 2026-11-20 mağaza, külçe, güçlendiriciler
-            _menu.NeedsSignIn = () => Account.State != AccountState.SignedIn;
+            _menu.NeedsSignIn = () => !RankJoined;
             _menu.StonePreviewRequested = id => ShowStone(id, false);
             _menu.ZpePressed = ShowZpeStats;
             _menu.RankPressed = ShowRanking;
@@ -1478,7 +1479,7 @@ namespace KatKat.Game
             if (paused && _save != null) { _cloudDirty = true; CloudAutoSave(true); }
             // Yerel bildirimler: arka planda planlanır, öne gelince temizlenir (oyundayken bildirim yok).
             if (paused) ScheduleNotifications();
-            else GameNotifications.CancelAll();
+            else { StartCoroutine(GameNotifications.LogOpened()); GameNotifications.CancelAll(); }
         }
     }
 }

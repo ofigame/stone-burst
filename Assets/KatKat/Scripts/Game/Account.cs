@@ -52,6 +52,18 @@ namespace KatKat.Game
     }
 
     /// <summary>
+    /// Sıralama kimliği (2026-12-31 kullanıcı: "sıralamayı aktif edelim … kaydol dediğimde hata veriyor"): oyuncu yalnız adını yazar,
+    /// Play Games / Game Center penceresi gerekmez. Sessiz giriş zaten çalıştıysa o kimlik kullanılır. null: hesap hizmetinin kendisi.
+    /// </summary>
+    public interface IRankIdentity
+    {
+        bool Joined { get; }
+        string Name { get; }
+        void Join(string name, Action<bool> done);
+        void Rename(string name);
+    }
+
+    /// <summary>
     /// Oyuncunun yazdığı ad: baştaki/sondaki ve art arda boşluklar atılır; yalnız harf, rakam, boşluk ve . _ -
     /// kalır (emoji ve denetim karakterleri düşer). 3–16 karakter. Kaba sözcük içeren ad kabul edilmez.
     /// </summary>

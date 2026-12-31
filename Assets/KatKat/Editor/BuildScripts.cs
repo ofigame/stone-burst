@@ -330,11 +330,18 @@ namespace KatKat.EditorTools
                 if (imp.isReadable) continue;
                 // v10: kendi içe aktarma kuralı Android ASTC ayarını veren klasörler (ShellAssetImporter,
                 // CollectionArtImporter, StoneModelImporter) burada yeniden ayarlanmaz (her derlemede çekişme olmasın).
-                if (path.Contains("/PremiumV6/shell/") || path.Contains("/PremiumV6/collection/") || path.Contains("/PremiumV6/game/") || path.Contains("/PremiumV6/skills/") || path.Contains("/PremiumV6/rank/") || path.Contains("/Resources/UI1/")
+                if (path.Contains("/PremiumV6/shell/") || path.Contains("/PremiumV6/collection/") || path.Contains("/PremiumV6/game/") || path.Contains("/PremiumV6/skills/") || path.Contains("/PremiumV6/rank/") || path.Contains("/Resources/Rescue/") || path.Contains("/Resources/UI1/")
                     || path.Contains("/Collection/stones") || path.Contains("/Models/Stones/")) continue;
                 imp.GetSourceTextureWidthAndHeight(out int w, out int h);
                 bool big = Mathf.Max(w, h) > 1024 || path.Contains("/backgrounds/") || path.Contains("/map/");
                 var want = big ? TextureImporterFormat.ASTC_5x5 : TextureImporterFormat.ASTC_4x4;
+                // 2027-01-01 (kullanıcı: "boyutu tekrar gözden geçirelim"): yumuşak boyalı pencere görselleri büyükte 6×6, küçükte 5×5;
+                // bant ve tahta parçaları 5×5. Işık haleleri 6×6'da bantlanabildiği için 5×5 kalır.
+                string file = Path.GetFileNameWithoutExtension(path);
+                bool glow = file.Contains("hale") || file.Contains("glow") || file.Contains("light") || file.Contains("isik");
+                if (path.Contains("/Tape/Okyanus/")) want = big && !glow ? TextureImporterFormat.ASTC_6x6 : TextureImporterFormat.ASTC_5x5;
+                else if (path.Contains("/Tape/Art/")) want = TextureImporterFormat.ASTC_5x5;
+                else if (path.Contains("/PremiumV4/ui/") || path.Contains("/PremiumV6/") || path.Contains("/UI3/") || path.Contains("/Shop/") || path.Contains("/Branding/")) want = TextureImporterFormat.ASTC_5x5;
                 // Unity 6.6: 2'nin kuvveti olmayan (NPOT) dokuda mipmap açıkken ASTC uygulanmıyor, doku ham RGBA kalıyordu
                 // (harita parçası 10,4 MB). Bu dokular ekranda ~kendi boyutunda çizilir; mipmap kapatılır.
                 // 2'nin kuvveti olanlar (taş atlası 1024) mipmap'i korur: küçültülen taşlar keskin kalır.

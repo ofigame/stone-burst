@@ -91,7 +91,7 @@ namespace KatKat.Game
         }
 
         // ---- Ana sayfa: Saten Denizler haritası (MAP-01, 2026-12-24) --------------------------------------------------------------
-        private SatinPanoHome _tapeMap; // 2026-12-25 Kurtarma Panosu (ChatGPT, yapımcı onayı)
+        private TapeHomeBase _tapeMap; // 2026-12-31 Kurtarma Merkezi (RescueHome); öncesi 2026-12-25 Kurtarma Panosu (ChatGPT, yapımcı onayı)
         private bool _tapeFromMap;
 
         /// <summary>İlk bitirilmemiş bölüm (hepsi bitmişse son bölüm).</summary>
@@ -129,8 +129,16 @@ namespace KatKat.Game
             TapeMapKill();
             RectTransform host = null;
             if (_menu != null && _menu.TapeHomeHost(SatinHome.RegionNames[0], "") != null) host = _menu.TapeOverlayHost();
+            if (RescueHomeOn)
+            {
+                _panoPending = -1;
+                ShowRescueAt(host ? host : (RectTransform)_hud.transform, current);
+                Telemetry.SetMode("tape", "map");
+                if (!_chest && !((RescueHome)_tapeMap).AskOpen) TryDailyChest(); // KUR ile gelindiyse sandık kurulumdan sonra
+                return;
+            }
             var m = _save.Data.meta; long now = HeartNow;
-            _tapeMap = SatinPanoHome.Create(host ? host : (RectTransform)_hud.transform, new SatinHome.Info
+            var pano = SatinPanoHome.Create(host ? host : (RectTransform)_hud.transform, new SatinHome.Info
             {
                 Current = current, Total = TapeLevelCount, Gold = m.ingots,
                 Hearts = Hearts.Count(m, now), HeartsMax = Hearts.Max, HeartSeconds = (int)Hearts.SecondsToNext(m, now),
@@ -141,25 +149,26 @@ namespace KatKat.Game
                 PanoAnimate = _tapeMapAllResidents ? _panoTestAnim : _panoPending == TapeStreak() ? _panoPending : 0,
             });
             _panoPending = -1; // bir kez tüketilir; eşleşmeyen bekleyen atılır
-            _tapeMap.Sfx = name => { if (!_sound.PlayV18(name, 0f, 0.8f)) _sound.PlayV17(name, 0f, 0.8f); };
-            _tapeMap.Play = TapePlay;
-            _tapeMap.Aquarium = ShowAquarium;
-            _tapeMap.Regions = () => { TapeMapKill(); _tapeFromMap = false; ShowTapeRegions(); };
-            _tapeMap.Shop = ShowShop;
-            _tapeMap.Settings = ShowSettings;
-            _tapeMap.HeartsPressed = () => ShowHeartsCard(null);
+            _tapeMap = pano;
+            pano.Sfx = name => { if (!_sound.PlayV18(name, 0f, 0.8f)) _sound.PlayV17(name, 0f, 0.8f); };
+            pano.Play = TapePlay;
+            pano.Aquarium = ShowAquarium;
+            pano.Regions = () => { TapeMapKill(); _tapeFromMap = false; ShowTapeRegions(); };
+            pano.Shop = ShowShop;
+            pano.Settings = ShowSettings;
+            pano.HeartsPressed = () => ShowHeartsCard(null);
             Telemetry.SetMode("tape", "map");
             if (!_chest) TryDailyChest();
         }
 
         /// <summary>Yakalama: güncel bölüm zorlanmış harita.</summary>
-        public void ShowTapeMapForTest(int current) { _tapeMapAllResidents = true; ShowLevels(); ShowTapeMapAt(current); }
+        public void ShowTapeMapForTest(int current) { _tapeMapAllResidents = true; _mapTest = Mathf.Max(0, current - 1); ShowLevels(); ShowTapeMapAt(current); }
         private bool _tapeMapAllResidents; // yakalama: bölge canlısı kurtarılmış sayılır
         private int _panoTestAnim;
         /// <summary>Yakalama: panoyu güncel bölümle kur; animate ise son zafer (current-1) oynatılır.</summary>
         public void ShowTapeMapPanoForTest(int current, bool animate) { _panoTestAnim = animate ? current - 1 : 0; ShowTapeMapForTest(current); _panoTestAnim = 0; }
         private int _tapeMapAquaGoldForTest = 15; // yakalama: akvaryum rozeti görünsün
-        public SatinPanoHome TapeMapForTest => _tapeMap;
+        public TapeHomeBase TapeMapForTest => _tapeMap;
 
         private void TapeMapKill()
         {
@@ -200,20 +209,29 @@ namespace KatKat.Game
                 string key = TapeId(id) + "#v1";
                 bool first = !_save.Data.meta.trialDone.Contains(key);
                 int before = TapeStreak();
-                if (first) { _save.Data.meta.trialDone.Add(key); _save.Save(); }
+                int runStars = RescueScore(id, _tape.ScoreRun(), first);
+                if (first) { _save.Data.meta.trialDone.Add(key); }
+                _save.Save();
                 // Okyanus panosu: yalnız ilerlemeyi tam bir artıran yeni ilk zafer kutlanır (tekrar, kayıp, reklam, dönüş değil).
                 int after = TapeStreak();
                 bool step = first && after == before + 1;
                 // 1–4. adım kutlama penceresindeki küçük panoda oynar; ana sayfaya yalnız 5. zaferin büyük kurtarması taşınır.
-                if (step) { _panoPending = after % 5 == 0 ? after : -1; _tape.RescueNext = after % 5 == 0; }
-                _tape.PanoN = after; _tape.PanoNew = step;
+                if (step && !RescueHomeOn) { _panoPending = after % 5 == 0 ? after : -1; _tape.RescueNext = after % 5 == 0; }
+                if (!RescueHomeOn) { _tape.PanoN = after; _tape.PanoNew = step; }
                 TapeLogEnd(id, true, first);
+                if (_save.Data.meta.tapeLossLevel == id) _save.Data.meta.tapeLossLevel = _save.Data.meta.tapeLossCount = 0;
                 TapeMarkWin(id, first);
+                RescueWinInfo(_tape, runStars, first);
             };
             WireTapeMain(_tape);
+            _tape.ApplyHelp();
             TapeLogStart(i - TapeSlot + 1);
             _tapePackBack = (i - TapeSlot) / TapePack;
-            _tape.Exit = () => TapeAfterWin(() => { TapeKill(); ShowLevels(); if (TapeIsMain) return; if (_tapeFromMap) ShowTapeMap(); else if (_tapePackBack >= 0) ShowTapePack(_tapePackBack); else ShowSet(); });
+            _tape.Exit = () =>
+            {
+                void Go() { TapeKill(); ShowLevels(); if (TapeIsMain) return; if (_tapeFromMap) ShowTapeMap(); else if (_tapePackBack >= 0) ShowTapePack(_tapePackBack); else ShowSet(); }
+                if (_mapConfirm) Go(); else TapeAfterWin(Go); // KUR ile çıkıldıysa sırası gelen reklam OYNA'ya kalır, kurulumu bölmez
+            };
             Telemetry.SetMode("tape", "board");
         }
 

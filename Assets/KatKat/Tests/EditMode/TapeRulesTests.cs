@@ -134,6 +134,65 @@ namespace KatKat.Tests
             Assert.IsFalse(TapeRules.CanCut(lv, TapeRules.NewGame(lv), 5), "buzlu bant kesilmez");
         }
 
+        /// <summary>P10: 4'lü zincir altın Çapraz Bant verir; Çapraz, oklu ucunun satır ve sütununu katman katman söker; buzlu ve
+        /// özel bantta o kol durur, ikisi de yerinde kalır. Çözücü aynı kuralı kullanır.</summary>
+        [Test]
+        public void FourChainMakesCrossThatClearsRowAndColumn()
+        {
+            Assert.IsFalse(TapeRules.RewardCross(3, 0)); Assert.IsTrue(TapeRules.RewardCross(4, 0));
+            Assert.IsTrue(TapeRules.RewardCross(5, 0)); Assert.IsFalse(TapeRules.RewardCross(5, 1));
+            var lv = new TapeLevel { Cols = 5, Rows = 4 };
+            void Add(string id, string col, int x, int y, int len, string dir, int ice = 0) =>
+                lv.Tapes.Add(new TapeDef { Id = id, Color = col, X = x, Y = y, Len = len, DirName = dir, Dir = TapeRules.DirOf(dir), Layer = 1, Ice = ice });
+            Add("a", "red", 0, 0, 1, "right"); Add("b", "red", 1, 0, 1, "right"); Add("c", "red", 2, 0, 1, "right"); Add("d", "red", 3, 0, 1, "right");
+            Add("e", "yellow", 0, 1, 3, "right"); // ucu (2,1): satırda f; sütunda g ve h
+            Add("f", "mint", 3, 1, 2, "right"); Add("g", "purple", 2, 2, 1, "up"); Add("h", "mint", 2, 3, 1, "up", 1);
+            Add("k", "purple", 0, 2, 2, "left"); Add("m", "yellow", 3, 2, 2, "right"); Add("n", "purple", 0, 3, 2, "left"); Add("o", "purple", 3, 3, 2, "right");
+            lv.Tapes.Add(new TapeDef { Id = "u", Color = "mint", X = 2, Y = 2, Len = 2, DirName = "right", Dir = TapeRules.DirOf("right"), Layer = 0 }); // g'nin altında, m örtüyor
+            lv.Animals.Add(new TCell(0, 3)); lv.Kinds.Add("penguin");
+            var st = TapeRules.NewGame(lv);
+            var t1 = TapeRules.Tap(lv, st, 0);
+            Assert.AreEqual(4, t1.Combo);
+            Assert.AreEqual(1, t1.Converted.Count);
+            Assert.IsTrue(st.IsCross(t1.Converted[0]));
+            var s2 = TapeRules.NewGame(lv);
+            int e = TapeRules.IndexOf(lv, "e"), f = TapeRules.IndexOf(lv, "f"), g = TapeRules.IndexOf(lv, "g"), h = TapeRules.IndexOf(lv, "h");
+            for (int i = 0; i < 4; i++) s2.Active[i] = false;
+            s2.Special[e] = s2.Cross[e] = true; s2.Special[f] = true;
+            var copy = s2.Clone();
+            Assert.IsTrue(copy.IsCross(e), "kopya özel türü taşır");
+            var path = TapeRules.Solve(lv, s2.Clone());
+            Assert.IsNotNull(path);
+            foreach (int p in path) TapeRules.Tap(lv, copy, p < 0 ? ~p : p, p < 0);
+            Assert.IsTrue(TapeRules.Won(lv, copy), "çözücünün yolu gerçek kuralda bölümü bitirir");
+            var t2 = TapeRules.Tap(lv, s2, e);
+            Assert.IsTrue(t2.Blast && t2.Cross);
+            CollectionAssert.AreEqual(new[] { e, g, TapeRules.IndexOf(lv, "u") }, t2.Peeled, "g kalkınca altındaki u da ikinci taramada kalkar");
+            Assert.IsTrue(s2.Active[f] && s2.Special[f], "yoldaki özel bant yerinde kalır");
+            CollectionAssert.AreEqual(new[] { e }, t2.Triggered, "yoldaki özel bant patlamaz");
+            Assert.IsTrue(s2.Active[h], "buzlu bant kalır");
+            Assert.AreEqual(0, t2.Converted.Count);
+        }
+
+        /// <summary>P12: Elektrik iki dalgada komşudan komşuya sıçrar (dalga başına en çok 2 bant), uzağa ve üçüncü halkaya gitmez.</summary>
+        [Test]
+        public void ElectricJumpsTwiceToNeighbours()
+        {
+            var lv = new TapeLevel { Cols = 6, Rows = 3 };
+            for (int x = 0; x < 6; x++) lv.Tapes.Add(new TapeDef { Id = "t" + x, Color = "red", X = x, Y = 0, Len = 3, DirName = "up", Dir = TCell.Up, Layer = 1 });
+            lv.Animals.Add(new TCell(5, 0)); lv.Kinds.Add("penguin");
+            var st = TapeRules.NewGame(lv);
+            st.Special[0] = true;
+            var plan = TapeRules.PlanOf(lv, st, 0, false);
+            CollectionAssert.AreEqual(new[] { 1, 2 }, plan.Tapes);
+            CollectionAssert.AreEqual(new[] { 0, 1 }, plan.Wave);
+            var turn = TapeRules.Tap(lv, st, 0);
+            CollectionAssert.AreEqual(new[] { 0, 1, 2 }, turn.Peeled);
+            var mid = TapeRules.NewGame(lv);
+            mid.Special[2] = mid.Cross[2] = true;
+            Assert.AreEqual(5, TapeRules.PlanOf(lv, mid, 2, true).Count, "Çapraz bütün satırı alır");
+        }
+
         private static TapeLevel StoneBoard(int cols, int rows, params (string id, int x, int y, string dir)[] tapes)
         {
             var lv = new TapeLevel { Cols = cols, Rows = rows };
@@ -269,7 +328,7 @@ namespace KatKat.Tests
         [Test]
         public void CoveredTapeIsBlockedAndTapIsFree()
         {
-            var lv = Levels[1]; // L02: yalnız bir bant serbest
+            var lv = Levels[1];
             var st = TapeRules.NewGame(lv);
             int free = -1, covered = -1;
             for (int i = 0; i < lv.Tapes.Count; i++)

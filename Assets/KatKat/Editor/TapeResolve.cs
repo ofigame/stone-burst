@@ -148,6 +148,50 @@ namespace KatKat.EditorTools
             Write(sols);
         }
 
+        /// <summary>
+        /// Oyuncu deneyimi ölçümü (KATKAT_RESOLVE=1-10): her bölüm iki tür oyuncuyla 400 kez oynanır (rastgele: her serbest bant eşit; combo:
+        /// %70 en uzun zinciri seçer). Satır: kazanma %, ortalama hamle, tur başına söküm, 2'li/3'lü/4'lü/5+ zincir ve özel bant kullanımı sayısı.
+        /// </summary>
+        public static void Feel()
+        {
+            var p = (System.Environment.GetEnvironmentVariable("KATKAT_RESOLVE") ?? "1-10").Split('-');
+            int lo = int.Parse(p[0]), hi = int.Parse(p[p.Length - 1]);
+            var sb = new StringBuilder("bölüm oyuncu kazanma hamle söküm/tur x2 x3 x4 x5+ özel\n");
+            foreach (var lv in TapeStage.Levels)
+            {
+                if (lv.Id < lo || lv.Id > hi) continue;
+                foreach (float love in new[] { 0f, 0.7f })
+                {
+                    var rnd = new System.Random(lv.Id * 7 + 1);
+                    int n = 400, win = 0, turns = 0, peeled = 0, blast = 0; var c = new int[6];
+                    for (int g = 0; g < n; g++)
+                    {
+                        var st = TapeRules.NewGame(lv);
+                        for (int guard = 0; guard < 80; guard++)
+                        {
+                            var opt = new List<(int t, int k)>();
+                            for (int t = 0; t < lv.Tapes.Count; t++)
+                            {
+                                var s2 = st.Clone();
+                                var tr = TapeRules.Tap(lv, s2, t);
+                                if (tr != null) opt.Add((t, tr.Peeled.Count));
+                            }
+                            if (opt.Count == 0) break;
+                            int pick = rnd.Next(opt.Count);
+                            if (rnd.NextDouble() < love) for (int q = 0; q < opt.Count; q++) if (opt[q].k > opt[pick].k) pick = q;
+                            var r = TapeRules.Tap(lv, st, opt[pick].t);
+                            turns++; peeled += r.Peeled.Count;
+                            if (r.Blast) blast++; else c[Mathf.Min(5, r.Peeled.Count)]++;
+                            if (r.Won) { win++; break; }
+                            if (r.Lost) break;
+                        }
+                    }
+                    sb.Append($"{lv.Id} {(love > 0f ? "combo" : "rastgele")} %{100f * win / n:0} {turns / (float)n:0.0} {peeled / (float)turns:0.00} {c[2] / (float)n:0.0} {c[3] / (float)n:0.0} {c[4] / (float)n:0.0} {c[5] / (float)n:0.0} {blast / (float)n:0.0}\n");
+                }
+            }
+            File.WriteAllText("Logs/bant_his.txt", sb.ToString(), new UTF8Encoding(false));
+        }
+
         private static bool Plain(TapeLevel lv, int t)
         {
             var d = lv.Tapes[t];

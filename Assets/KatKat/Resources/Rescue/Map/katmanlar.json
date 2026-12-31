@@ -1,0 +1,40 @@
+{
+  "rows": [
+    {
+      "index": 14,
+      "art": "kopru",
+      "x": -235,
+      "y": -1410,
+      "w": 338,
+      "h": 317,
+      "flip": false
+    },
+    {
+      "index": 7,
+      "art": "fok",
+      "x": 92,
+      "y": -738,
+      "w": 103,
+      "h": 72,
+      "flip": false
+    },
+    {
+      "index": 10,
+      "art": "kaydirak",
+      "x": -433,
+      "y": -1178,
+      "w": 150,
+      "h": 126,
+      "flip": true
+    },
+    {
+      "index": 10,
+      "art": "penguen",
+      "x": -437,
+      "y": -1203,
+      "w": 61,
+      "h": 63,
+      "flip": false
+    }
+  ]
+}
