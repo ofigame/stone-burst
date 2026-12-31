@@ -149,7 +149,7 @@ namespace KatKat.UI
                 if (_rewardIngot)
                 {
                     float hop = Mathf.Abs(Mathf.Sin(_t * 2.4f));
-                    _rewardIngot.anchoredPosition = new Vector2(0f, 20f + hop * 26f);
+                    _rewardIngot.anchoredPosition = new Vector2(0f, 78f + hop * 18f);
                     _rewardIngot.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(_t * 2.4f) * 7f);
                 }
                 if (_rewardTap) { float tk = 1f + 0.09f * Mathf.Max(0f, Mathf.Sin(_t * 5f)); _rewardTap.localScale = new Vector3(tk, tk, 1f); }
@@ -256,24 +256,24 @@ namespace KatKat.UI
                 var rays = UiFactory.Image("Rays", box, SatinKit.S("ui/ext_gold_rays", SatinPanel.Dir), Color.white);
                 rays.raycastTarget = false;
                 _rewardRays = rays.rectTransform;
-                _rewardRays.sizeDelta = new Vector2(380f, 380f); _rewardRays.anchoredPosition = new Vector2(0f, 30f);
+                _rewardRays.sizeDelta = new Vector2(340f, 340f); _rewardRays.anchoredPosition = new Vector2(0f, 78f);
                 var ing = UiFactory.Image("Ingot", box, Resources.Load<Sprite>("Shop/ingot"), Color.white);
                 ing.preserveAspect = true; ing.raycastTarget = false;
                 _rewardIngot = ing.rectTransform;
-                _rewardIngot.sizeDelta = new Vector2(190f, 190f); _rewardIngot.anchoredPosition = new Vector2(0f, 20f);
+                _rewardIngot.sizeDelta = new Vector2(156f, 156f); _rewardIngot.anchoredPosition = new Vector2(0f, 78f);
                 if (tx != null)
                 {
-                    // Kırmızı hap: "+N SB Gold"; altında nabız gibi atan "Dokun!".
+                    // Kırmızı hap: "+N SB Gold"; altında nabız gibi atan "Dokun!" (2027-01-01: canlının yüzünü örtmez).
                     var pill = UiFactory.Image("Pill", box, SatinKit.S("ui/ext_badge_red", SatinPanel.Dir), Color.white);
                     pill.raycastTarget = false;
                     if (pill.sprite && pill.sprite.border.sqrMagnitude > 0f) { pill.type = Image.Type.Sliced; pill.pixelsPerUnitMultiplier = 1.3f; }
-                    pill.rectTransform.sizeDelta = new Vector2(290f, 86f); pill.rectTransform.anchoredPosition = new Vector2(0f, -92f);
+                    pill.rectTransform.sizeDelta = new Vector2(290f, 86f); pill.rectTransform.anchoredPosition = new Vector2(0f, -12f);
                     var gr = tx.Copy(); gr.Id = "rewardGold"; gr.X = 0f; gr.Y = 0f; gr.Wd = 260f; gr.Ht = 70f; gr.MaxW = 260f; gr.Depth = 0f; gr.Angle = 0f;
                     var g = SatinKit.Text(box, gr, Loc.AutoF("+{0} SB Gold", gold.ToString()), 46f);
-                    if (g) { g.raycastTarget = false; var grt = (RectTransform)g.transform.parent; grt.anchorMin = grt.anchorMax = new Vector2(0.5f, 0.5f); grt.anchoredPosition = new Vector2(0f, -88f); }
+                    if (g) { g.raycastTarget = false; var grt = (RectTransform)g.transform.parent; grt.anchorMin = grt.anchorMax = new Vector2(0.5f, 0.5f); grt.anchoredPosition = new Vector2(0f, -8f); }
                     var tr = tx.Copy(); tr.Id = "rewardTap"; tr.X = 0f; tr.Y = 0f; tr.Wd = 300f; tr.Ht = 76f; tr.MaxW = 300f; tr.Depth = 0f; tr.Angle = 0f;
                     var t = SatinKit.Text(box, tr, "Dokun!", 64f);
-                    if (t) { t.raycastTarget = false; _rewardTap = (RectTransform)t.transform.parent; _rewardTap.anchorMin = _rewardTap.anchorMax = new Vector2(0.5f, 0.5f); _rewardTap.anchoredPosition = new Vector2(0f, -170f); }
+                    if (t) { t.raycastTarget = false; _rewardTap = (RectTransform)t.transform.parent; _rewardTap.anchorMin = _rewardTap.anchorMax = new Vector2(0.5f, 0.5f); _rewardTap.anchoredPosition = new Vector2(0f, -90f); }
                 }
                 string kind = s.Kind;
                 _reward = box;

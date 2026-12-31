@@ -183,6 +183,18 @@ namespace KatKat.EditorTools
                                 });
                             }
                             break;
+                        // 2027-01-01 mağaza seti: adalar, şehir ve reklam teklifsiz çok canlılı zafer.
+                        case "vitrin":
+                            foreach (var z in new[] { 34, 44 }) { int q = z; S("adalar" + q, gc => { var rh = gc.MapForTest(14); MapRun(rh, 0.6f); rh.Map.LookForTest(new Vector2(0f, -330f), q / 100f); MapRun(rh, 0.2f); }); }
+                            S("sehir", gc => { var dd = KatKat.UI.MapArt.City[KatKat.UI.MapArt.City.Length - 1]; var rh = gc.MapForTest(dd.First + dd.Rows.Length); MapRun(rh, 0.6f); rh.Map.LookForTest(new Vector2(-250f, dd.Ground[0].y + 50f), 0.8f); MapRun(rh, 0.2f); });
+                            S("zafer", gc =>
+                            {
+                                var st = Open(gc, 30); st.Rewarded = null;
+                                foreach (var id in st.LevelForTest.Solution) { st.TapForTest(id); st.FastForward(); }
+                                for (int g = 0; g < 900 && !st.WinOpenForTest; g++) st.Tick(1f / 60f);
+                                Run(st, 2.6f);
+                            });
+                            break;
                         case "harita": S("harita", gc => { gc.ShowTapeMapForTest(23); gc.TapeMapForTest.Tick(0.4f); }); break;
                         case "gunluk": S("gunluk_kapali", gc => { gc.ShowTapeMapForTest(60); gc.DailyForCapture(3, false); }); S("gunluk_acik", gc => { gc.ShowTapeMapForTest(60); gc.DailyForCapture(3, true); }); break;
                         case "akvaryum": S("akvaryum", gc => { gc.ShowTapeMapForTest(60); gc.ShowAquariumForTest(new System.Collections.Generic.Dictionary<string, int> { { "penguin", 24 }, { "seal", 15 }, { "otter", 12 }, { "turtle", 18 }, { "clownfish", 9 }, { "puffin", 7 }, { "seahorse", 6 }, { "dolphin", 4 }, { "octopus", 3 }, { "axolotl", 2 } }); gc.AquariumForTest.Tick(1.2f); }); break;

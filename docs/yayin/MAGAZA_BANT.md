@@ -4,12 +4,12 @@ Oyun blok indirmeden **bant kurtarma**ya geçti: 500 bölüm, 5 bölge, 13 canl�
 Gerçek parayla satın alma şimdilik gizli; metinlerde satın almadan söz edilmiyor.
 
 ## Görseller (her dil aynı seti kullanır)
-Oyun içi İngilizce arayüzle çekildi, üzerinde ek yazı yok. Sıra: 01 renkli tahta (bölüm 25) · 02 kombo anı (bölüm 400) ·
-03 harita · 04 kilit ve buz (bölüm 250) · 05 kurtarma kartı · 06 akvaryum · 07 bölgeler.
-- Google Play ve AppGallery: `docs/varliklar/magaza/bant/play/` (1080×1920)
-- iPhone: `docs/varliklar/magaza/bant/iphone/` (1206×2622, 6,3")
-- iPad: `docs/varliklar/magaza/bant/ipad/` (2064×2752, 13")
-- Yeniden üretme: `KATKAT_TAPE_STORE=1080x1920,1206x2622,2064x2752 KATKAT_TAPE_STORE_LV=25,250,400 Unity -batchmode … CaptureTape.RunBatch -lang en`
+Oyun içi İngilizce arayüzle çekildi, üzerinde ek yazı yok. Sıra (2027-01-01, `docs/varliklar/magaza/bant/1.3.0/`): 01 renkli tahta (bölüm 10) · 02 Çapraz bant kombosu (bölüm 300) ·
+03 adalar · 04 buz ve kilit (bölüm 250) · 05 şehir · 06 zafer · 07 akvaryum. Eski set (1.2.x) üst klasörlerde.
+- Google Play ve AppGallery: `docs/varliklar/magaza/bant/1.3.0/play/` (1080×1920)
+- iPhone: `docs/varliklar/magaza/bant/1.3.0/iphone/` (1206×2622, 6,3")
+- iPad: `docs/varliklar/magaza/bant/1.3.0/ipad/` (2064×2752, 13")
+- Yeniden üretme: `KATKAT_TAPE_STORE=1080x1920,1206x2622,2064x2752 KATKAT_TAPE_STORE_LV=10,250,300 KATKAT_TAPE_STORE_EXTRA=vitrin,akvaryum Unity -batchmode … CaptureTape.RunBatch -lang en`
 
 Sınırlar: AD ≤30 · KISA (Play kısa açıklama) ≤80 · ALT (App Store alt başlık) ≤30 · ANAHTAR (App Store) ≤100 · TAM ≤4000 · YENİ ≤500.
 
