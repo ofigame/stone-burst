@@ -7,9 +7,9 @@ Gerçek parayla satın alma şimdilik gizli; metinlerde satın almadan söz edil
 Oyun içi İngilizce arayüzle çekildi, üzerinde ek yazı yok. Sıra (2027-01-01, `docs/varliklar/magaza/bant/1.3.0/`): 01 renkli tahta (bölüm 10) · 02 Çapraz bant kombosu (bölüm 300) ·
 03 adalar · 04 buz ve kilit (bölüm 250) · 05 şehir · 06 zafer · 07 akvaryum. Eski set (1.2.x) üst klasörlerde.
 - Google Play ve AppGallery: `docs/varliklar/magaza/bant/1.3.0/play/` (1080×1920)
-- iPhone: `docs/varliklar/magaza/bant/1.3.0/iphone/` (1206×2622, 6,3")
+- iPhone: `docs/varliklar/magaza/bant/1.3.0/iphone/` (1290×2796, 6,7" — App Store yuvası yalnız bu ölçüyü kabul ediyor)
 - iPad: `docs/varliklar/magaza/bant/1.3.0/ipad/` (2064×2752, 13")
-- Yeniden üretme: `KATKAT_TAPE_STORE=1080x1920,1206x2622,2064x2752 KATKAT_TAPE_STORE_LV=10,250,300 KATKAT_TAPE_STORE_EXTRA=vitrin,akvaryum Unity -batchmode … CaptureTape.RunBatch -lang en`
+- Yeniden üretme: `KATKAT_TAPE_STORE=1080x1920,1290x2796,2064x2752 KATKAT_TAPE_STORE_LV=10,250,300 KATKAT_TAPE_STORE_EXTRA=vitrin,akvaryum Unity -batchmode … CaptureTape.RunBatch -lang en`
 
 Sınırlar: AD ≤30 · KISA (Play kısa açıklama) ≤80 · ALT (App Store alt başlık) ≤30 · ANAHTAR (App Store) ≤100 · TAM ≤4000 · YENİ ≤500.
 

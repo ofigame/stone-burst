@@ -179,11 +179,15 @@ def main():
         call("PATCH", "/appScreenshotSets/" + sid + "/relationships/appScreenshots",
              {"data": [{"type": "appScreenshots", "id": i} for i in ids]}, write=True)
     # Yükleme işlenmesini bekle ve durumları yaz
-    time.sleep(20)
+    time.sleep(45)
+    bozuk = []
     for dtype, s in {s["attributes"]["screenshotDisplayType"]: s for s in all_pages("/appStoreVersionLocalizations/" + pl["id"] + "/appScreenshotSets")}.items():
         shots = all_pages("/appScreenshotSets/" + s["id"] + "/appScreenshots")
         st = [(x["attributes"].get("fileName"), (x["attributes"].get("assetDeliveryState") or {}).get("state")) for x in shots]
         print("Durum " + dtype + ": " + json.dumps(st, ensure_ascii=False))
+        bozuk += [str(ad) + " " + str(du) for ad, du in st if du != "COMPLETE"]
+    if bozuk:
+        sys.exit("Apple bu görüntüleri kabul etmedi (ölçü iPhone 1290x2796, iPad 2064x2752 olmalı): " + ", ".join(bozuk))
 
 
 if __name__ == "__main__":
